@@ -1,0 +1,20 @@
+# Keep text files stable across Windows and other development machines.
+* text=auto eol=lf
+
+# Never normalize binary resources that a real Cocos project may add later.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.bmp binary
+*.psd binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.m4a binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.zip binary

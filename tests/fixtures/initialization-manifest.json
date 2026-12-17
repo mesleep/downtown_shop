@@ -1,0 +1,71 @@
+{
+  "taskId": "TASK-001A",
+  "recordedAt": "2026-12-17",
+  "documents": [
+    {
+      "source": "AGENTS.md",
+      "destination": "AGENTS.md",
+      "sourceSha256": "d6cabbf02b15a809d6a4e8befeb663008ff01effbb0da60a562bf867677dae7d",
+      "repositorySha256": "d6cabbf02b15a809d6a4e8befeb663008ff01effbb0da60a562bf867677dae7d"
+    },
+    {
+      "source": "GDD.md",
+      "destination": "docs/GDD.md",
+      "sourceSha256": "ab60d8c400b709238dbfa599716609ce085bf6d9b24a1aee80e52375c7ab359f",
+      "repositorySha256": "ab60d8c400b709238dbfa599716609ce085bf6d9b24a1aee80e52375c7ab359f"
+    },
+    {
+      "source": "MVP.md",
+      "destination": "docs/MVP.md",
+      "sourceSha256": "7e83d33f30ce4a14886354abe716c682c73af98b8e8bee54029ee5f1e3cccc34",
+      "repositorySha256": "7e83d33f30ce4a14886354abe716c682c73af98b8e8bee54029ee5f1e3cccc34"
+    },
+    {
+      "source": "ARCHITECTURE.md",
+      "destination": "docs/ARCHITECTURE.md",
+      "sourceSha256": "f301f905b081a9e81508309d566dc036007bbca253c59089b58e2aba0b54f1eb",
+      "repositorySha256": "f301f905b081a9e81508309d566dc036007bbca253c59089b58e2aba0b54f1eb"
+    },
+    {
+      "source": "DATA_SCHEMA.md",
+      "destination": "docs/DATA_SCHEMA.md",
+      "sourceSha256": "8b675178f010488875689f4dce01e57c40dbc9b737e74452aa2baa42dd6ef904",
+      "repositorySha256": "8b675178f010488875689f4dce01e57c40dbc9b737e74452aa2baa42dd6ef904"
+    },
+    {
+      "source": "ROADMAP.md",
+      "destination": "docs/ROADMAP.md",
+      "sourceSha256": "44c7642de1b1d4595ff9fc3f96551312ea007eec8a66538e72cdb3aab68b9bad",
+      "repositorySha256": "ecddf2fe4d96349e1c6f65823a6919937af730b51c627bd36439ee0cba01f616"
+    }
+  ],
+  "requiredFiles": [
+    "AGENTS.md",
+    "README.md",
+    ".gitignore",
+    ".gitattributes",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.core.json",
+    "vitest.config.ts",
+    "docs/GDD.md",
+    "docs/MVP.md",
+    "docs/ARCHITECTURE.md",
+    "docs/DATA_SCHEMA.md",
+    "docs/ROADMAP.md",
+    "docs/DECISIONS.md",
+    "docs/tasks/TASK-001A.md",
+    "tests/fixtures/initialization-manifest.json",
+    "tests/unit/initialization.test.ts"
+  ],
+  "expectedPinnedDevDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "5.9.3",
+    "vitest": "4.0.18"
+  },
+  "roadmapStatuses": {
+    "TASK-001A": "DONE",
+    "TASK-001B": "IN_PROGRESS",
+    "TASK-001C": "BLOCKED"
+  }
+}
