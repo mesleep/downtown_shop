@@ -36,6 +36,7 @@ import { WorldView } from "../presentation/world/WorldView";
 import { CustomerWorldView } from "../presentation/customer/CustomerWorldView";
 import { EmployeeControlView } from "../presentation/employee/EmployeeControlView";
 import { ConsultationControlView } from "../presentation/customer/ConsultationControlView";
+import { EmployeeWorldView } from "../presentation/employee/EmployeeWorldView";
 import { ShopUiController } from "../presentation/shop/ShopUiController";
 import { ShopView } from "../presentation/shop/ShopView";
 import { GameRuntime } from "./GameRuntime";
@@ -54,6 +55,7 @@ export class GameBootstrap extends Component {
   private debugView: ClockDebugView | null = null;
   private customerDebugView: CustomerDebugView | null = null;
   private customerWorldView: CustomerWorldView | null = null;
+  private employeeWorldView: EmployeeWorldView | null = null;
   private employeeControlView: EmployeeControlView | null = null;
   private consultationControlView: ConsultationControlView | null = null;
   private keyboardInput: KeyboardInput | null = null;
@@ -166,6 +168,8 @@ export class GameBootstrap extends Component {
       }
     }
     this.customerWorldView?.sync();
+    const employeeRuntime = GameRuntime.peek();
+    if (this.employeeWorldView !== null && employeeRuntime !== null) this.employeeWorldView.sync(employeeRuntime.employeeAutomation.getPresentationState());
 
     const moveResult = this.playerController?.updateMovement(deltaTime);
     if (moveResult !== undefined && moveResult.movedDistance > 0) {
@@ -206,6 +210,8 @@ export class GameBootstrap extends Component {
     this.customerDebugView = null;
     this.customerWorldView?.destroy();
     this.customerWorldView = null;
+    this.employeeWorldView?.destroy();
+    this.employeeWorldView = null;
     this.employeeControlView?.destroy();
     this.employeeControlView = null;
     this.consultationControlView?.destroy();
@@ -252,7 +258,11 @@ export class GameBootstrap extends Component {
     worldView.root.setSiblingIndex(0);
     this.customerWorldView?.destroy();
     this.customerWorldView = null;
+    this.employeeWorldView?.destroy();
+    this.employeeWorldView = null;
     if (region.id === runtime.customerSimulation.getRegistry().config.route.regionId) {
+      this.employeeWorldView = new EmployeeWorldView(worldView.root);
+      this.employeeWorldView.sync(runtime.employeeAutomation.getPresentationState());
       this.customerWorldView = new CustomerWorldView(worldView.root, runtime.customerSimulation);
       this.customerWorldView.sync();
     }

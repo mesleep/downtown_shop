@@ -36,7 +36,7 @@
                           "source":  "ROADMAP.md",
                           "destination":  "docs/ROADMAP.md",
                           "sourceSha256":  "44c7642de1b1d4595ff9fc3f96551312ea007eec8a66538e72cdb3aab68b9bad",
-                          "repositorySha256":  "22c8d991d565d79e0b96d4cb4bf69ca68a52f200b72c6e2fa8aabd52288fa896"
+                          "repositorySha256":  "c1a157bfeda652f7dc2a91f79f3ee78723f97c67c70ddc48894a29c99f1c454f"
                       }
                   ],
     "requiredFiles":  [
@@ -223,7 +223,9 @@
                           "assets/scripts/application/shop/UpgradeShop.ts",
                           "tests/unit/shop/ShopGrowth.test.ts",
                           "assets/scripts/application/customer/CustomerConsultationService.ts",
-                          "assets/scripts/presentation/customer/ConsultationControlView.ts"
+                          "assets/scripts/presentation/customer/ConsultationControlView.ts",
+                          "docs/PLAYTEST-GUIDE.md",
+                          "assets/scripts/presentation/employee/EmployeeWorldView.ts"
                       ],
     "expectedPinnedDevDependencies":  {
                                           "@types/node":  "24.19.5",
@@ -242,6 +244,11 @@
                             "TASK-006A":  "DONE",
                             "TASK-007A":  "DONE",
                             "TASK-006B":  "IMPLEMENTED_PENDING_REVIEW",
-                            "TASK-007B":  "IN_PROGRESS"
+                            "TASK-007B":  "IMPLEMENTED_PENDING_REVIEW",
+                            "TASK-007C":  "IMPLEMENTED_PENDING_REVIEW",
+                            "TASK-007D":  "IMPLEMENTED_PENDING_REVIEW",
+                            "TASK-008":  "IMPLEMENTED_PENDING_REVIEW",
+                            "TASK-008A":  "IMPLEMENTED_PENDING_REVIEW",
+                            "TASK-008B":  "IMPLEMENTED_PENDING_REVIEW"
                         }
 }
