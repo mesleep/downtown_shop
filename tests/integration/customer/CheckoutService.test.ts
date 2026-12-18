@@ -11,7 +11,7 @@ import { createTestSession } from "../../fixtures/config/ProductionConfigFixture
 import { PRODUCTION_GAME_CONFIG } from "../../fixtures/config/ProductionConfigFixture";
 import { createEconomy, purchase, SNACK_SHELF, transfer, WAREHOUSE_ID, WATER } from "../../fixtures/economy/EconomyFixture";
 
-function setup() {
+function setup(options: { maxActive?: number; visitEndMinute?: number; scanPreferenceBps?: number; scanUnlocked?: boolean; rules?: ConstructorParameters<typeof CheckoutService>[3] } = {}) {
   const economy = createEconomy(PRODUCTION_GAME_CONFIG);
   purchase(economy, "co-buy", [{ itemId: WATER, quantity: 10 }]);
   transfer(economy, "co-shelf", WATER, WAREHOUSE_ID, SNACK_SHELF, 6);
@@ -19,14 +19,14 @@ function setup() {
     (id) => PRODUCTION_GAME_CONFIG.getRegion(id), new Set(["shop_main"]), () => PRODUCTION_GAME_CONFIG.getShop("shop_main").shelfContainerIds).routes[0]!;
   const base = PRODUCTION_GAME_CONFIG.getCustomerArchetype("customer_student");
   const archetype = { ...base, id: "customer_checkout_test", spawnWeight: 1, preferredCategoryWeights: { category_drinks: 1 },
-    scanPaymentPreferenceBps: 0, purchaseQuantityMin: 2, purchaseQuantityMax: 2, budgetMinCents: 300, budgetMaxCents: 300,
+    scanPaymentPreferenceBps: options.scanPreferenceBps ?? 0, purchaseQuantityMin: 2, purchaseQuantityMax: 2, budgetMinCents: 300, budgetMaxCents: 300,
     priceToleranceMinBps: 20000, priceToleranceMaxBps: 20000, browsingMinutesMin: 1, browsingMinutesMax: 1,
     patienceMinutesMin: 40, patienceMinutesMax: 40 };
   const sim = new CustomerStoreSimulation({ shopId: "shop_main", archetypes: [archetype], route,
-    spawnRules: { checkIntervalMinutes: 1, spawnProbabilityBps: 10000, maxActiveCustomers: 6, visitStartMinuteOfDay: 0, visitEndMinuteOfDay: 482, maxSpawnPerCheck: 1 } },
+    spawnRules: { checkIntervalMinutes: 1, spawnProbabilityBps: 10000, maxActiveCustomers: options.maxActive ?? 6, visitStartMinuteOfDay: 0, visitEndMinuteOfDay: options.visitEndMinute ?? 482, maxSpawnPerCheck: 1 } },
     XorShift32Random.fromSeed(7), { getShelfOffers: (id) => readCustomerShelfOffers(economy, PRODUCTION_GAME_CONFIG, id) },
     new ShopEconomyCustomerGateway(economy), 480);
-  const checkout = new CheckoutService(economy, sim, PRODUCTION_GAME_CONFIG);
+  const checkout = new CheckoutService(economy, sim, PRODUCTION_GAME_CONFIG, options.rules, () => options.scanUnlocked === true);
   return { economy, sim, checkout };
 }
 describe("TASK-007C 正式收银与真实销售", () => {
@@ -92,5 +92,34 @@ describe("TASK-007C 正式收银与真实销售", () => {
     checkout.enterStation(512);
     expect(checkout.advanceTo(530)).toBeNull();
     expect(economy.getWalletBalanceCents()).toBe(98900);
+  });
+  it("连续接待两名真实排队顾客：队首前移后自动开始下一单，各只结算一次；可用扫码设备时6分钟完成", () => {
+    const { economy, sim, checkout } = setup({ maxActive: 2, visitEndMinute: 483, scanPreferenceBps: 10000, scanUnlocked: true });
+    const wallet = economy.getWalletBalanceCents();
+    sim.advanceTo(512);
+    expect(sim.getQueueEntries().map((q) => q.customerId)).toEqual(["customer_000001", "customer_000002"]);
+    expect(sim.getQueueEntries().every((q) => q.arrival === "arrived")).toBe(true);
+    checkout.enterStation(512);
+    expect(checkout.getActive()).toMatchObject({ customerId: "customer_000001", paymentMethod: "scan", startedAtMinute: 512, completesAtMinute: 518, totalCents: 300 });
+    // 统一分钟逐分推进模拟运行时；完成首单后第二名自动前移/开始。
+    let firstDone: ReturnType<typeof checkout.advanceTo> = null;
+    for (let minute = 512; minute <= 535; minute += 1) {
+      sim.advanceTo(minute);
+      const done = checkout.advanceTo(minute);
+      if (done !== null) firstDone = firstDone ?? done;
+    }
+    expect(firstDone).toMatchObject({ customerId: "customer_000001", paymentMethod: "scan", revenueCents: 300, completedAtMinute: 518 });
+    expect(checkout.getView()).toMatchObject({ completedCount: 2, active: null, waitingCount: 0 });
+    expect(checkout.getLastResult()).toMatchObject({ customerId: "customer_000002", paymentMethod: "scan", revenueCents: 300 });
+    expect(economy.getWalletBalanceCents()).toBe(wallet + 600);
+    expect(economy.getInventoryRecord(SNACK_SHELF, WATER)).toMatchObject({ quantity: 2, reservedQuantity: 0 });
+    expect(economy.getLedgerEntries().filter((e) => e.type === "sale")).toHaveLength(2);
+    expect(economy.getOrders().filter((o) => o.status === "completed")).toHaveLength(2);
+    expect(economy.getOrders().filter((o) => o.status === "serving" || o.status === "reserved")).toEqual([]);
+  });
+  it("扫码偏好顾客在设备未解锁时按配置回落现金12分钟，不伪报扫码", () => {
+    const { sim, checkout } = setup({ scanPreferenceBps: 10000, scanUnlocked: false });
+    sim.advanceTo(505); checkout.enterStation(505);
+    expect(checkout.getActive()).toMatchObject({ paymentMethod: "cash", completesAtMinute: 517 });
   });
 });
