@@ -6,6 +6,8 @@ import { planAutomaticRestock } from "../../application/shop/AutomaticRestockPla
 import { ExecuteAutomaticRestock } from "../../application/shop/ExecuteAutomaticRestock";
 import { CheckoutService, type CheckoutServiceView } from "../../application/shop/CheckoutService";
 import type { OperatingFinance, OperatingFinanceTotals } from "../../application/finance/OperatingFinance";
+import { UpgradeShop } from "../../application/shop/UpgradeShop";
+import type { UpgradeQuote } from "../../domain/shop/ShopEconomy";
 import { ReserveSaleOrder } from "../../application/economy/ReserveSaleOrder";
 import { SetRetailPrice } from "../../application/economy/SetRetailPrice";
 import { TransferStock } from "../../application/economy/TransferStock";
@@ -418,6 +420,23 @@ export class ShopUiController {
     return this.checkoutService?.getLastResult() ?? null;
   }
   public getFinanceTotals(): OperatingFinanceTotals | null { return this.operatingFinance?.getTotals() ?? null; }
+  public getUpgradeQuote(): UpgradeQuote { return this.economy.getUpgradeQuote(); }
+  public upgradeShop(): boolean {
+    const quote = this.economy.getUpgradeQuote();
+    if (quote.nextLevel === null || quote.costCents === null) {
+      this.feedback = { kind: "info", message: "已达当前版本最高门店等级，无需升级。" };
+      return false;
+    }
+    try {
+      const t = this.session.getTime();
+      const result = new UpgradeShop(this.economy).execute({ upgradeId: `shop_upgrade_level_${quote.nextLevel}`, shopId: this.economy.shopId }, t);
+      this.feedback = { kind: "success", message: `升级完成：${quote.nextName}，资金已扣 ${formatYuan(result.costCents)}；已解锁设备与扩容。` };
+      return true;
+    } catch (error: unknown) {
+      this.feedback = { kind: "error", message: `升级未完成：${describeEconomyError(error)}` };
+      return false;
+    }
+  }
   public getItemDisplayName(itemId: string): string {
     try { return this.config.getItem(itemId).name; } catch { return itemId; }
   }

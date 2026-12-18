@@ -15,6 +15,7 @@
     "customer_routes",
     "checkout_rules",
     "employees",
-    "finance_rules"
+    "finance_rules",
+    "growth_rules"
   ]
 }

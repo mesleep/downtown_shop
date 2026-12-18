@@ -32,6 +32,7 @@ import {
 import type { CustomerArchetype } from "../customer/CustomerSimulation";
 import { parseCustomerRoutesConfig } from "../customer/CustomerRoutes";
 import { parseEmployeesConfig } from "../employee/Employee";
+import { validateGrowthRules } from "../shop/GrowthRules";
 
 export interface ConfigIssue {
   readonly collection: string;
@@ -927,6 +928,9 @@ export function buildGameConfigRegistry(
     throw new ConfigValidationError([{ collection: "employees", fieldPath: "$", code: "INVALID_EMPLOYEES_CONFIG", message: error instanceof Error ? error.message : String(error) }]);
   }
   const financeRules = parseFinanceRules(rawCollections.get("finance_rules"));
+  let growthRules: ReturnType<typeof validateGrowthRules>;
+  try { growthRules = validateGrowthRules(rawCollections.get("growth_rules")); }
+  catch (error: unknown) { throw new ConfigValidationError([{ collection: "growth_rules", fieldPath: "$", code: "INVALID_GROWTH_RULES", message: error instanceof Error ? error.message : String(error) }]); }
 
   const issues: ConfigIssue[] = [];
   const add = (collection: string, recordId: string | undefined, fieldPath: string, code: string, message: string): void => {
@@ -948,6 +952,10 @@ export function buildGameConfigRegistry(
   const equipmentIds = new Set(equipment.map((record) => record.id));
   const supplierIds = new Set(suppliers.map((record) => record.id));
   const shopLevelsSet = new Set(shopLevels.map((record) => record.level));
+  for (const rule of growthRules.rules) {
+    if (!shopLevelsSet.has(rule.fromLevel) || !shopLevelsSet.has(rule.toLevel)) add("growth_rules", undefined, "levels", "UNKNOWN_SHOP_LEVEL_REFERENCE", `升级需要存在等级 ${rule.fromLevel}/${rule.toLevel}。`);
+    for (const equipmentId of rule.unlockEquipmentIds) if (!equipmentIds.has(equipmentId)) add("growth_rules", undefined, "unlockEquipmentIds", "UNKNOWN_EQUIPMENT_REFERENCE", `引用了不存在的设备 ${equipmentId}。`);
+  }
   const itemById = new Map(items.map((record) => [record.id, record]));
   if (!equipmentIds.has(checkoutRules.scanEquipmentId)) add("checkout_rules", undefined, "scanEquipmentId", "UNKNOWN_EQUIPMENT_REFERENCE", `引用了不存在的设备 ${checkoutRules.scanEquipmentId}。`);
   for (const a of customerArchetypes.archetypes) for (const categoryId of Object.keys(a.preferredCategoryWeights)) if (!categoryIds.has(categoryId)) add("customer_archetypes", a.id, "preferredCategoryWeights", "UNKNOWN_CATEGORY_REFERENCE", `引用了不存在的类别 ${categoryId}。`);
@@ -1061,5 +1069,6 @@ export function buildGameConfigRegistry(
     checkoutRules,
     employeeConfig.employees,
     financeRules,
+    growthRules,
   );
 }

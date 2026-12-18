@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "fromLevel": 1,
+      "toLevel": 2,
+      "upgradeCostCents": 20000,
+      "requiredCompletedSales": 3,
+      "warehouseCapacityBonus": 60,
+      "shelfCapacityBonus": 10,
+      "unlockEquipmentIds": ["equipment_qr_payment"]
+    }
+  ]
+}

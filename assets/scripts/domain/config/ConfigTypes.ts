@@ -5,6 +5,7 @@ import type { CustomerRoutesConfig } from "../customer/CustomerRoutes";
 import type { CheckoutRulesConfig } from "../shop/CheckoutRules";
 import type { EmployeesConfig, EmployeeDefinition } from "../employee/Employee";
 import type { FinanceRulesConfig } from "../shop/FinanceRules";
+import type { GrowthRulesConfig } from "../shop/GrowthRules";
 
 export const CONFIG_SCHEMA_VERSION = 1;
 
@@ -23,9 +24,10 @@ export const CONFIG_COLLECTION_NAMES = [
   "checkout_rules",
   "employees",
   "finance_rules",
+  "growth_rules",
 ] as const;
 
-export type { CustomerRoutesConfig, CheckoutRulesConfig, EmployeesConfig, EmployeeDefinition, FinanceRulesConfig };
+export type { CustomerRoutesConfig, CheckoutRulesConfig, EmployeesConfig, EmployeeDefinition, FinanceRulesConfig, GrowthRulesConfig };
 
 export type ConfigCollectionName = (typeof CONFIG_COLLECTION_NAMES)[number];
 

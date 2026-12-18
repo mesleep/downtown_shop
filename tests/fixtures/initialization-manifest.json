@@ -216,7 +216,12 @@
                           "assets/scripts/application/economy/PayOperatingExpense.ts",
                           "assets/scripts/application/finance/OperatingFinance.ts",
                           "tests/unit/shop/OperatingExpense.test.ts",
-                          "tests/unit/shop/OperatingFinance.test.ts"
+                          "tests/unit/shop/OperatingFinance.test.ts",
+                          "docs/tasks/TASK-008B.md",
+                          "assets/resources/configs/growth_rules.json",
+                          "assets/scripts/domain/shop/GrowthRules.ts",
+                          "assets/scripts/application/shop/UpgradeShop.ts",
+                          "tests/unit/shop/ShopGrowth.test.ts"
                       ],
     "expectedPinnedDevDependencies":  {
                                           "@types/node":  "24.19.5",

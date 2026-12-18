@@ -53,7 +53,10 @@ import {
   type SetRetailPriceResult,
   type TransferStockCommand,
   type TransferStockResult,
+  type UpgradeShopCommand,
+  type UpgradeShopResult,
 } from "./ShopState";
+import { capacityBonusesAtLevel } from "./GrowthRules";
 
 interface DraftState {
   readonly wallet: Wallet;
@@ -62,6 +65,13 @@ interface DraftState {
   readonly orders: Map<string, SaleOrder>;
   readonly retailPrices: Map<string, MoneyCents>;
   readonly transactions: Map<string, EconomyTransactionRecord>;
+  shopLevel: number;
+  equipmentIds: string[];
+}
+export interface UpgradeQuote {
+  readonly currentLevel: number; readonly currentName: string; readonly nextLevel: number | null; readonly nextName: string | null;
+  readonly costCents: number | null; readonly requiredCompletedSales: number | null; readonly completedSales: number;
+  readonly eligible: boolean; readonly reasons: readonly string[]; readonly unlocksEquipmentIds: readonly string[];
 }
 
 const SALE_STATUSES: readonly SaleOrderStatus[] = ["reserved", "serving", "completed", "cancelled"];
@@ -178,6 +188,8 @@ export class ShopEconomy {
       orders,
       retailPrices: new Map(this.retailPrices),
       transactions,
+      shopLevel: this.shopLevel,
+      equipmentIds: [...this.equipmentIds],
     };
   }
 
@@ -190,6 +202,8 @@ export class ShopEconomy {
     this.orders = draft.orders;
     this.retailPrices = draft.retailPrices;
     this.transactions = draft.transactions;
+    this.shopLevel = draft.shopLevel;
+    this.equipmentIds = draft.equipmentIds;
     return result;
   }
 
@@ -237,6 +251,11 @@ export class ShopEconomy {
 
   public getEquipmentIds(): readonly string[] {
     return Object.freeze([...this.equipmentIds]);
+  }
+  public getContainerCapacity(containerId: string): number {
+    const container = this.containers.get(containerId);
+    if (container === undefined) throw new EconomyError("CONTAINER_NOT_FOUND", `库存容器不存在：${containerId}。`);
+    return container.getCapacity();
   }
 
   public getRetailPrice(itemId: string): MoneyCents {
@@ -392,6 +411,64 @@ export class ShopEconomy {
       });
       draft.transactions.set(transactionId, Object.freeze({ transactionId, type: "expense", fingerprint, expenseId, category: command.category, amountCents }));
       return { transactionId, expenseId, amountCents, idempotent: false };
+    });
+  }
+
+  /** TASK-008B 下一等级目标、价格、解锁能力与当前达标情况；只读。 */
+  public getUpgradeQuote(): UpgradeQuote {
+    const current = this.config.getShopLevel(this.shopLevel);
+    const rule = this.config.getGrowthRule(this.shopLevel);
+    const completedSales = this.ledger.getEntries().filter((entry) => entry.type === "sale").length;
+    if (rule === null) return { currentLevel: current.level, currentName: current.name, nextLevel: null, nextName: null,
+      costCents: null, requiredCompletedSales: null, completedSales, eligible: false, reasons: ["已达当前版本最高门店等级"], unlocksEquipmentIds: [] };
+    const next = this.config.getShopLevel(rule.toLevel);
+    const reasons: string[] = [];
+    if (completedSales < rule.requiredCompletedSales) reasons.push(`还需完成 ${rule.requiredCompletedSales - completedSales} 笔真实成交`);
+    if (this.wallet.getBalanceCents() < rule.upgradeCostCents) reasons.push(`资金不足，还差 ${rule.upgradeCostCents - this.wallet.getBalanceCents()} 分`);
+    return { currentLevel: current.level, currentName: current.name, nextLevel: next.level, nextName: next.name,
+      costCents: rule.upgradeCostCents, requiredCompletedSales: rule.requiredCompletedSales, completedSales,
+      eligible: reasons.length === 0, reasons, unlocksEquipmentIds: [...rule.unlockEquipmentIds] };
+  }
+
+  /**
+   * TASK-008B 原子升级：校验等级链/成交条件/余额，统一钱包扣费并写 upgrade 账本和幂等记录，
+   * 同一事务提升等级、解锁设备、扩充仓库/货架容量；失败不改任何字段，重复请求不重复扣款。
+   */
+  public upgradeShop(command: UpgradeShopCommand, gameTime: GameTime): UpgradeShopResult {
+    const upgradeId = requireNonEmptyString(command.upgradeId, "upgradeId");
+    this.requireShop(requireNonEmptyString(command.shopId, "shopId"));
+    const transactionId = `upgrade:${upgradeId}`;
+    const existing = this.transactions.get(transactionId);
+    if (existing !== undefined) {
+      if (existing.type !== "upgrade" || existing.upgradeId !== upgradeId) {
+        throw new EconomyError("IDEMPOTENCY_CONFLICT", `升级交易 ${transactionId} 已用于不同参数。`);
+      }
+      return { transactionId, upgradeId, fromLevel: existing.fromLevel, toLevel: existing.toLevel, costCents: existing.costCents, idempotent: true };
+    }
+    const rule = this.config.getGrowthRule(this.shopLevel);
+    const fingerprint = rule === null ? JSON.stringify(["upgrade", upgradeId, this.shopId, this.shopLevel, null, null])
+      : JSON.stringify(["upgrade", upgradeId, this.shopId, rule.fromLevel, rule.toLevel, rule.upgradeCostCents]);
+    if (rule === null) throw new EconomyError("MAX_SHOP_LEVEL", "已达当前版本最高门店等级。");
+    if (this.shopLevel !== rule.fromLevel) throw new EconomyError("INVALID_UPGRADE_LEVEL", "门店等级与升级规则不一致。");
+    const completedSales = this.ledger.getEntries().filter((entry) => entry.type === "sale").length;
+    if (completedSales < rule.requiredCompletedSales) throw new EconomyError("UPGRADE_REQUIREMENTS_NOT_MET", "真实成交笔数尚未达到升级条件。");
+    if (this.wallet.getBalanceCents() < rule.upgradeCostCents) throw new EconomyError("INSUFFICIENT_FUNDS", "钱包余额不足以支付升级费用。");
+    const ledgerTime = this.validateGameTime(gameTime);
+    return this.transact((draft) => {
+      draft.wallet.debit(rule.upgradeCostCents);
+      draft.ledger.append({
+        entryId: `entry:${transactionId}`, transactionId, shopId: this.shopId, gameTime: ledgerTime, type: "upgrade",
+        cashDeltaCents: negateCents(rule.upgradeCostCents), revenueCents: 0, costOfGoodsSoldCents: 0, operatingExpenseCents: 0,
+      });
+      draft.containers.forEach((container, id) => {
+        const bonus = container.kind === "warehouse" ? rule.warehouseCapacityBonus : rule.shelfCapacityBonus;
+        draft.containers.set(id, InventoryContainer.fromRecords(id, container.kind, container.getCapacity() + bonus, container.getRecords()));
+      });
+      for (const equipmentId of rule.unlockEquipmentIds) if (!draft.equipmentIds.includes(equipmentId)) draft.equipmentIds.push(equipmentId);
+      draft.shopLevel = rule.toLevel;
+      draft.transactions.set(transactionId, Object.freeze({ transactionId, type: "upgrade", fingerprint, upgradeId,
+        fromLevel: rule.fromLevel, toLevel: rule.toLevel, costCents: rule.upgradeCostCents }));
+      return { transactionId, upgradeId, fromLevel: rule.fromLevel, toLevel: rule.toLevel, costCents: rule.upgradeCostCents, idempotent: false };
     });
   }
 
@@ -829,9 +906,10 @@ export class ShopEconomy {
 
     const rawContainers = readSnapshotArray(root, "containers", "快照");
     const expectedContainers = new Map<string, { kind: InventoryContainerKind; capacity: number }>();
-    expectedContainers.set(shop.warehouseContainerId, { kind: "warehouse", capacity: shop.warehouseCapacity });
+    const bonuses = capacityBonusesAtLevel(config.getGrowthRules(), shopLevel);
+    expectedContainers.set(shop.warehouseContainerId, { kind: "warehouse", capacity: shop.warehouseCapacity + bonuses.warehouse });
     for (const shelfId of shop.shelfContainerIds) {
-      expectedContainers.set(shelfId, { kind: "shelf", capacity: shop.shelfCapacity });
+      expectedContainers.set(shelfId, { kind: "shelf", capacity: shop.shelfCapacity + bonuses.shelf });
     }
     const containers = new Map<string, InventoryContainer>();
     for (let index = 0; index < rawContainers.length; index += 1) {
@@ -946,7 +1024,7 @@ export class ShopEconomy {
         rawTime.minuteOfDay >= config.getBalance().calendar.minutesPerDay
       ) snapshotFail(`账本 ${entryId} 的游戏时间非法。`);
       const type = entry.type;
-      if (type !== "purchase" && type !== "sale" && type !== "expense") snapshotFail(`账本 ${entryId} 类型非法。`);
+      if (type !== "purchase" && type !== "sale" && type !== "expense" && type !== "upgrade") snapshotFail(`账本 ${entryId} 类型非法。`);
       const cashDeltaCents = entry.cashDeltaCents;
       const revenueCents = entry.revenueCents;
       const costOfGoodsSoldCents = entry.costOfGoodsSoldCents;
@@ -957,6 +1035,8 @@ export class ShopEconomy {
         if (cashDeltaCents > 0 || revenueCents !== 0 || costOfGoodsSoldCents !== 0 || operatingExpenseCents !== 0) snapshotFail(`采购账本 ${entryId} 字段关系不一致。`);
       } else if (type === "sale") {
         if (cashDeltaCents !== revenueCents || operatingExpenseCents !== 0) snapshotFail(`销售账本 ${entryId} 字段关系不一致。`);
+      } else if (type === "upgrade") {
+        if (cashDeltaCents >= 0 || revenueCents !== 0 || costOfGoodsSoldCents !== 0 || operatingExpenseCents !== 0) snapshotFail(`升级账本 ${entryId} 字段关系不一致。`);
       } else if (revenueCents !== 0 || costOfGoodsSoldCents !== 0 || cashDeltaCents !== negateCents(operatingExpenseCents)) {
         snapshotFail(`费用账本 ${entryId} 字段关系不一致。`);
       }
@@ -1008,6 +1088,14 @@ export class ShopEconomy {
         const amountCents = entry.amountCents;
         if (transactionId !== `expense:${expenseId}` || (category !== "wage" && category !== "rent") || !isValidMoneyCents(amountCents) || (amountCents as number) <= 0) snapshotFail(`费用交易记录 ${transactionId} 非法。`);
         transactions.set(transactionId, Object.freeze({ transactionId, type: "expense", fingerprint, expenseId, category, amountCents: amountCents as MoneyCents }));
+      } else if (type === "upgrade") {
+        const upgradeId = readSnapshotString(entry, "upgradeId", `transactions[${index}]`);
+        const fromLevel = entry.fromLevel; const toLevel = entry.toLevel; const costCents = entry.costCents;
+        const rule = config.getGrowthRule(fromLevel as number);
+        if (transactionId !== `upgrade:${upgradeId}` || rule === null || fromLevel !== rule.fromLevel || toLevel !== rule.toLevel
+          || !isPositiveSafeInteger(costCents) || costCents !== rule.upgradeCostCents) snapshotFail(`升级交易记录 ${transactionId} 非法。`);
+        transactions.set(transactionId, Object.freeze({ transactionId, type: "upgrade", fingerprint, upgradeId,
+          fromLevel: fromLevel as number, toLevel: toLevel as number, costCents: costCents as MoneyCents }));
       } else {
         snapshotFail(`交易记录 ${transactionId} 类型非法。`);
       }
@@ -1021,11 +1109,25 @@ export class ShopEconomy {
         if (entry.type !== "sale" || entry.revenueCents !== record.revenueCents || entry.costOfGoodsSoldCents !== record.costOfGoodsSoldCents) snapshotFail(`销售账本 ${entry.entryId} 与交易金额不一致。`);
       } else if (record.type === "expense") {
         if (entry.type !== "expense" || entry.cashDeltaCents !== negateCents(record.amountCents) || entry.operatingExpenseCents !== record.amountCents) snapshotFail(`费用账本 ${entry.entryId} 与交易金额不一致。`);
+      } else if (record.type === "upgrade") {
+        if (entry.type !== "upgrade" || entry.cashDeltaCents !== negateCents(record.costCents)) snapshotFail(`升级账本 ${entry.entryId} 与交易金额不一致。`);
       }
     }
     for (const record of transactions.values()) {
-      if ((record.type === "purchase" || record.type === "sale" || record.type === "expense") && !ledgerTransactionIds.has(record.transactionId)) snapshotFail(`交易记录 ${record.transactionId} 缺少账本记录。`);
+      if ((record.type === "purchase" || record.type === "sale" || record.type === "expense" || record.type === "upgrade") && !ledgerTransactionIds.has(record.transactionId)) snapshotFail(`交易记录 ${record.transactionId} 缺少账本记录。`);
     }
+    for (const rule of config.getGrowthRules().rules) {
+      if (rule.toLevel <= shopLevel) {
+        let applied = false;
+        transactions.forEach((record) => { if (record.type === "upgrade" && record.fromLevel === rule.fromLevel && record.toLevel === rule.toLevel && record.costCents === rule.upgradeCostCents) applied = true; });
+        if (!applied) snapshotFail(`门店等级 ${shopLevel} 缺少等级 ${rule.fromLevel}→${rule.toLevel} 的升级交易。`);
+        for (const equipmentId of rule.unlockEquipmentIds) if (!equipmentIds.includes(equipmentId)) snapshotFail(`门店等级 ${shopLevel} 缺少已解锁设备 ${equipmentId}。`);
+      }
+    }
+    transactions.forEach((record) => { if (record.type === "upgrade" && record.toLevel > shopLevel) snapshotFail(`门店等级 ${shopLevel} 含超出等级的升级交易。`); });
+    const allowedEquipment = new Set(shop.initialEquipmentIds);
+    for (const rule of config.getGrowthRules().rules) if (rule.toLevel <= shopLevel) for (const equipmentId of rule.unlockEquipmentIds) allowedEquipment.add(equipmentId);
+    for (const equipmentId of equipmentIds) if (!allowedEquipment.has(equipmentId)) snapshotFail(`门店等级 ${shopLevel} 含未解锁设备 ${equipmentId}。`);
     for (const order of orders.values()) {
       if (order.status === "completed" && !transactions.has(`sale:${order.orderId}`)) snapshotFail(`已完成订单 ${order.orderId} 缺少销售交易记录。`);
     }

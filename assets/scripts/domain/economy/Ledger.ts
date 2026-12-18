@@ -2,7 +2,7 @@ import { EconomyError, requireNonEmptyString } from "./EconomyError";
 import type { MoneyCents } from "./Money";
 import { copyGameTime, type GameTime } from "../time/GameTime";
 
-export type LedgerEntryType = "purchase" | "sale" | "expense";
+export type LedgerEntryType = "purchase" | "sale" | "expense" | "upgrade";
 
 export interface LedgerEntry {
   readonly entryId: string;

@@ -58,9 +58,8 @@ export class CheckoutService {
       || rules.scanEquipmentId.trim() === "") throw new Error("CHECKOUT_RULES_INVALID");
   }
   private hasScanEquipment(): boolean {
-    // TASK-008B 前店铺初始设备仅基础收银；未解锁扫码设备时一律现金。由经济状态只读判断。
-    const unlocked = (this.economy as unknown as { getUnlockedEquipmentIds?: () => readonly string[] }).getUnlockedEquipmentIds;
-    return typeof unlocked === "function" && unlocked.call(this.economy).includes(this.rules.scanEquipmentId);
+    // 设备解锁状态由统一经济核心保存；初始仅基础收银，升级解锁扫码设备后生效。
+    return this.economy.getEquipmentIds().includes(this.rules.scanEquipmentId);
   }
   private get shopId(): string { return this.economy.shopId; }
   private get scanAvailable(): boolean { return this.isScanUnlocked(); }

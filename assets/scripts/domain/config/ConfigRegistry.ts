@@ -4,6 +4,7 @@ import type { CustomerRouteDefinition, CustomerRoutesConfig } from "../customer/
 import { DEFAULT_CHECKOUT_RULES, type CheckoutRulesConfig } from "../shop/CheckoutRules";
 import type { EmployeeDefinition } from "../employee/Employee";
 import { DEFAULT_FINANCE_RULES, type FinanceRulesConfig } from "../shop/FinanceRules";
+import { DEFAULT_GROWTH_RULES, type GrowthRule, type GrowthRulesConfig } from "../shop/GrowthRules";
 import type {
   BalanceDefinition,
   CategoryDefinition,
@@ -58,6 +59,7 @@ export class GameConfigRegistry {
   private readonly checkoutRules: CheckoutRulesConfig;
   private readonly employees: readonly EmployeeDefinition[];
   private readonly financeRules: FinanceRulesConfig;
+  private readonly growthRules: GrowthRulesConfig;
 
   public constructor(
     manifest: ConfigManifest,
@@ -75,6 +77,7 @@ export class GameConfigRegistry {
     checkoutRules: CheckoutRulesConfig = DEFAULT_CHECKOUT_RULES,
     employees: readonly EmployeeDefinition[] = [],
     financeRules: FinanceRulesConfig = DEFAULT_FINANCE_RULES,
+    growthRules: GrowthRulesConfig = DEFAULT_GROWTH_RULES,
   ) {
     this.manifest = deepFreeze({
       schemaVersion: manifest.schemaVersion,
@@ -118,6 +121,7 @@ export class GameConfigRegistry {
     this.checkoutRules = deepFreeze({ ...checkoutRules });
     this.employees = deepFreeze(employees.map((employee) => ({ ...employee })));
     this.financeRules = deepFreeze({ ...financeRules });
+    this.growthRules = deepFreeze({ schemaVersion: growthRules.schemaVersion, rules: growthRules.rules.map((r) => ({ ...r, unlockEquipmentIds: [...r.unlockEquipmentIds] })) });
   }
 
   public getManifest(): ConfigManifest {
@@ -241,6 +245,10 @@ export class GameConfigRegistry {
     return this.requireValue(this.employees.find((employee) => employee.id === id), `Unknown employee: ${id}`);
   }
   public getFinanceRules(): FinanceRulesConfig { return this.financeRules; }
+  public getGrowthRules(): GrowthRulesConfig { return this.growthRules; }
+  public getGrowthRule(fromLevel: number): GrowthRule | null {
+    return this.growthRules.rules.find((rule) => rule.fromLevel === fromLevel) ?? null;
+  }
   private requireValue<T>(value: T | undefined, message: string): T {
     if (value === undefined) {
       throw new Error(message);

@@ -703,9 +703,19 @@ export class ShopView {
         `费用与净收益基础 · 已付工资 ${formatYuan(finance.wagesPaidCents)} · 已付房租 ${formatYuan(finance.rentPaidCents)} · 待付 ${formatYuan(finance.unpaidCents)}${finance.overdueCents > 0 ? `（逾期 ${formatYuan(finance.overdueCents)}，可从后续回款补缴）` : ""}`,
         16, 0, top - 522, w - 80, 28, debt ? new Color(255, 190, 120, 255) : MUTED, Label.HorizontalAlign.CENTER);
     }
-    modal.addButton({ x: 0, y: -modal.height / 2 + 108, width: 320, height: 52, text: "离开收银岗位", fontSize: 22,
+    const quote = this.controller.getUpgradeQuote();
+    modal.addLabel("OfficialGrowthReport",
+      quote.nextLevel === null
+        ? `当前门店：${quote.currentName}（已达最高等级）`
+        : `当前：${quote.currentName} → 下一等级：${quote.nextName} · 升级费 ${formatYuan(quote.costCents ?? 0)} · 真实成交 ${quote.completedSales}/${quote.requiredCompletedSales}${quote.reasons.length > 0 ? ` · ${quote.reasons.join("；")}` : " · 已满足升级条件"}`,
+      16, 0, top - 548, w - 80, 28, quote.eligible ? GREEN : MUTED, Label.HorizontalAlign.CENTER);
+    modal.addButton({ x: -230, y: -modal.height / 2 + 108, width: 300, height: 52, text: "离开收银岗位", fontSize: 22,
       fill: WARN_FILL, stroke: WARN_STROKE,
       onClick: () => { this.controller.leaveCheckoutStation(); this.afterAction(); } });
+    modal.addButton({ x: 220, y: -modal.height / 2 + 108, width: 360, height: 52,
+      text: quote.nextLevel === null ? "已达最高门店等级" : `升级为${quote.nextName ?? ""} · ${formatYuan(quote.costCents ?? 0)}`, fontSize: 20,
+      fill: quote.eligible ? PRIMARY_FILL : ROW_FILL, stroke: quote.eligible ? PRIMARY_STROKE : ROW_STROKE,
+      onClick: () => this.act(() => { this.controller.upgradeShop(); }) });
     modal.addLabel("OfficialCheckoutAutoNote", "本界面不冻结世界时钟；服务计时只在手动暂停、后台或场景切换等统一暂停时停止。", 16,
       0, -modal.height / 2 + 64, w - 100, 28, MUTED, Label.HorizontalAlign.CENTER);
   }

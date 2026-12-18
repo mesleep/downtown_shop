@@ -23,6 +23,7 @@ describe("TASK-004 正式内容文件校验", () => {
     "checkout_rules",
     "employees",
     "finance_rules",
+    "growth_rules",
     ]);
     expect(registry.getCategories().map((record) => record.id)).toEqual([
       "category_food_and_drinks",

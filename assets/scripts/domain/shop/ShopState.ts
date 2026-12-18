@@ -64,12 +64,27 @@ export interface PayOperatingExpenseResult {
   readonly amountCents: MoneyCents;
   readonly idempotent: boolean;
 }
+export interface UpgradeTransactionRecord {
+  readonly transactionId: string;
+  readonly type: "upgrade";
+  readonly fingerprint: string;
+  readonly upgradeId: string;
+  readonly fromLevel: number;
+  readonly toLevel: number;
+  readonly costCents: MoneyCents;
+}
+export interface UpgradeShopCommand { readonly upgradeId: string; readonly shopId: string; }
+export interface UpgradeShopResult {
+  readonly transactionId: string; readonly upgradeId: string; readonly fromLevel: number; readonly toLevel: number;
+  readonly costCents: MoneyCents; readonly idempotent: boolean;
+}
 
 export type EconomyTransactionRecord =
   | PurchaseTransactionRecord
   | SaleTransactionRecord
   | TransferTransactionRecord
-  | ExpenseTransactionRecord;
+  | ExpenseTransactionRecord
+  | UpgradeTransactionRecord;
 
 /** 独立经营快照 v1；完整存档/跨系统整合留给 TASK-012。 */
 export interface EconomySnapshot {
