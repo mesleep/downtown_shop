@@ -11,6 +11,7 @@
     "shops",
     "locations",
     "customer_archetypes",
-    "customer_spawn_rules"
+    "customer_spawn_rules",
+    "customer_routes"
   ]
 }

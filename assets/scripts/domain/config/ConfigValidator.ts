@@ -25,8 +25,10 @@ import {
   type SupplierDefinition,
   type CustomerArchetypesConfig,
   type CustomerSpawnRulesConfig,
+  type CustomerRoutesConfig,
 } from "./ConfigTypes";
 import type { CustomerArchetype } from "../customer/CustomerSimulation";
+import { parseCustomerRoutesConfig } from "../customer/CustomerRoutes";
 
 export interface ConfigIssue {
   readonly collection: string;
@@ -885,6 +887,17 @@ export function buildGameConfigRegistry(
   const add = (collection: string, recordId: string | undefined, fieldPath: string, code: string, message: string): void => {
     issues.push(recordId === undefined ? { collection, fieldPath, code, message } : { collection, recordId, fieldPath, code, message });
   };
+  let customerRoutes: CustomerRoutesConfig = { schemaVersion: 1, routes: [] };
+  try {
+    customerRoutes = parseCustomerRoutesConfig(
+      rawCollections.get("customer_routes"),
+      (regionId) => regionRegistry.get(regionId),
+      new Set(shops.map((record) => record.id)),
+      (shopId) => shops.find((record) => record.id === shopId)?.shelfContainerIds ?? [],
+    );
+  } catch (error: unknown) {
+    add("customer_routes", undefined, "$", "INVALID_CUSTOMER_ROUTES", error instanceof Error ? error.message : String(error));
+  }
   const categoryIds = new Set(categories.map((record) => record.id));
   const leafCategoryIds = new Set(categories.filter((r) => r.parentId !== null).map((record) => record.id));
   const equipmentIds = new Set(equipment.map((record) => record.id));
@@ -998,5 +1011,6 @@ export function buildGameConfigRegistry(
     regionRegistry,
     customerArchetypes,
     customerSpawnRules,
+    customerRoutes,
   );
 }

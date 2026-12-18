@@ -18,7 +18,8 @@ describe("TASK-004 正式内容文件校验", () => {
       "shops",
       "locations",
       "customer_archetypes",
-      "customer_spawn_rules",
+    "customer_spawn_rules",
+    "customer_routes",
     ]);
     expect(registry.getCategories().map((record) => record.id)).toEqual([
       "category_food_and_drinks",

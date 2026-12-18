@@ -196,7 +196,8 @@
                           "tests/unit/customer/CustomerMovement.test.ts",
                           "assets/scripts/domain/customer/CustomerStoreSimulation.ts",
                           "assets/scripts/application/customer/ShopEconomyCustomerGateway.ts",
-                          "tests/integration/customer/CustomerStoreFlow.test.ts"
+                          "tests/integration/customer/CustomerStoreFlow.test.ts",
+                          "assets/scripts/presentation/customer/CustomerWorldView.ts"
                       ],
     "expectedPinnedDevDependencies":  {
                                           "@types/node":  "24.19.5",

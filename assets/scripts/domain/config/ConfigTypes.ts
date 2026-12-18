@@ -1,6 +1,7 @@
 import type { CalendarConfig } from "../time/GameCalendar";
 import type { GameTime } from "../time/GameTime";
 import type { CustomerArchetype } from "../customer/CustomerSimulation";
+import type { CustomerRoutesConfig } from "../customer/CustomerRoutes";
 
 export const CONFIG_SCHEMA_VERSION = 1;
 
@@ -15,7 +16,10 @@ export const CONFIG_COLLECTION_NAMES = [
   "locations",
   "customer_archetypes",
   "customer_spawn_rules",
+  "customer_routes",
 ] as const;
+
+export type { CustomerRoutesConfig };
 
 export type ConfigCollectionName = (typeof CONFIG_COLLECTION_NAMES)[number];
 

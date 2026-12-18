@@ -1,12 +1,16 @@
 import { Color, Graphics, Label, Node, UITransform } from "cc";
 import type { CustomerSimulation } from "../../domain/customer/CustomerSimulation";
+import type { CustomerStoreSimulation } from "../../domain/customer/CustomerStoreSimulation";
 
 const STATUS_TEXT: Readonly<Record<string, string>> = {
   entering: "刚进店", browsing: "浏览中", ready_to_order: "准备购买", leaving: "离店中",
+  walking_to_browse: "走向货架区", walking_to_shelf: "前往选购", selecting: "到架确认",
+  waiting_for_queue: "候补等待", walking_to_queue: "前往收银", queued: "排队中",
 };
 const REASON_TEXT: Readonly<Record<string, string>> = {
   out_of_stock: "商品缺货", price_too_high: "价格过高", budget_insufficient: "预算不足",
   no_matching_items: "无匹配商品", patience_exhausted: "等待过久",
+  queue_timeout: "排队超时",
 };
 
 /** 只读顾客调试面板：默认折叠为一个按钮，不写顾客/经济/会话状态。 */
@@ -57,14 +61,14 @@ export class CustomerDebugView {
   }
 
   /** 每帧只读刷新；这里的文本不是正式 HUD 常驻经营数值。 */
-  public refresh(simulation: CustomerSimulation): void {
+  public refresh(simulation: CustomerSimulation | CustomerStoreSimulation): void {
     if (this.destroyed || !this.expanded) return;
     const active = simulation.getActiveCustomers();
-    const counts = { ready_to_order: 0, browsing: 0, entering: 0, leaving: 0 };
-    for (const c of active) counts[c.status] += 1;
+    const counts: Record<string, number> = {};
+    for (const c of active) counts[c.status] = (counts[c.status] ?? 0) + 1;
     const lines: string[] = [
       `运行中  当前顾客 ${active.length}/${simulation.getRegistry().config.spawnRules.maxActiveCustomers}`,
-      `准备购买 ${counts.ready_to_order} · 浏览/进店 ${counts.browsing + counts.entering} · 离店 ${counts.leaving}`,
+      `浏览 ${counts.browsing ?? 0} · 选购/候补 ${(counts.walking_to_shelf ?? 0) + (counts.selecting ?? 0) + (counts.waiting_for_queue ?? 0)} · 排队 ${(counts.walking_to_queue ?? 0) + (counts.queued ?? 0)} · 离店 ${counts.leaving ?? 0}`,
       "",
     ];
     for (const c of active.slice(0, 6)) {
@@ -72,12 +76,12 @@ export class CustomerDebugView {
       const id = c.id.replace("customer_", "顾客 ");
       const plan = c.plan?.lines.map((l) => `${l.itemId.replace("item_", "")}×${l.quantity} @${(l.quotedUnitPriceCents / 100).toFixed(2)}`).join("、");
       lines.push(`${id} · ${archetype?.displayName ?? c.archetypeId} · ${STATUS_TEXT[c.status] ?? c.status}`);
-      lines.push(`  ${plan ?? (c.status === "browsing" ? "正在浏览并形成需求" : c.status === "leaving" ? `原因：${REASON_TEXT[c.leaveReason ?? ""] ?? c.leaveReason}` : "进入中")}`);
+      lines.push(`  ${plan ?? (c.status === "browsing" ? "正在浏览并形成需求" : c.status === "leaving" ? `原因：${REASON_TEXT[c.leaveReason ?? ""] ?? c.leaveReason}` : "步行中")}`);
     }
     if (active.length === 0) lines.push("当前没有活跃顾客（空货架也可能进店观察）");
     const reason = simulation.getLastLeaveReason();
     lines.push("", `最近离店原因：${reason === null ? "暂无" : REASON_TEXT[reason] ?? reason}`);
-    lines.push("只读模拟：不预留、不订单、不产生销售收入。");
+    lines.push("当前为顾客排队测试阶段，正式收银将在TASK-007C接入；真实预留经经济核心，不产生销售收入。");
     this.body.string = lines.join("\n");
     this.canvas.clear();
     this.canvas.fillColor = new Color(10, 23, 34, 244);

@@ -33,6 +33,7 @@ import { CameraController } from "../presentation/world/CameraController";
 import { PlayerController } from "../presentation/world/PlayerController";
 import { SceneTransitionController } from "../presentation/world/SceneTransitionController";
 import { WorldView } from "../presentation/world/WorldView";
+import { CustomerWorldView } from "../presentation/customer/CustomerWorldView";
 import { ShopUiController } from "../presentation/shop/ShopUiController";
 import { ShopView } from "../presentation/shop/ShopView";
 import { GameRuntime } from "./GameRuntime";
@@ -50,6 +51,7 @@ export class GameBootstrap extends Component {
   private runtime: GameRuntime | null = null;
   private debugView: ClockDebugView | null = null;
   private customerDebugView: CustomerDebugView | null = null;
+  private customerWorldView: CustomerWorldView | null = null;
   private keyboardInput: KeyboardInput | null = null;
   private playerInput: CompositePlayerInput | null = null;
   private playerController: PlayerController | null = null;
@@ -149,6 +151,7 @@ export class GameBootstrap extends Component {
       const gameTime = session.getTime();
       runtime.customerSimulation.advanceTo(gameTime.dayIndex * 1440 + gameTime.minuteOfDay);
     }
+    this.customerWorldView?.sync();
 
     const moveResult = this.playerController?.updateMovement(deltaTime);
     if (moveResult !== undefined && moveResult.movedDistance > 0) {
@@ -187,6 +190,8 @@ export class GameBootstrap extends Component {
     this.runtime = null;
     this.customerDebugView?.destroy();
     this.customerDebugView = null;
+    this.customerWorldView?.destroy();
+    this.customerWorldView = null;
     this.debugView = null;
     this.keyboardInput = null;
     this.playerInput = null;
@@ -227,6 +232,12 @@ export class GameBootstrap extends Component {
       runtime.navigation.getLocationSnapshot(),
     );
     worldView.root.setSiblingIndex(0);
+    this.customerWorldView?.destroy();
+    this.customerWorldView = null;
+    if (region.id === runtime.customerSimulation.getRegistry().config.route.regionId) {
+      this.customerWorldView = new CustomerWorldView(worldView.root, runtime.customerSimulation);
+      this.customerWorldView.sync();
+    }
     const cameraController = new CameraController(worldView.root, viewport);
 
     const hudNode = new Node("DebugHud");

@@ -1,5 +1,6 @@
 import type { RegionDefinition, RegionRegistry } from "../world/RegionDefinition";
 import type { CustomerArchetype } from "../customer/CustomerSimulation";
+import type { CustomerRouteDefinition, CustomerRoutesConfig } from "../customer/CustomerRoutes";
 import type {
   BalanceDefinition,
   CategoryDefinition,
@@ -50,6 +51,7 @@ export class GameConfigRegistry {
   private readonly shopById: ReadonlyMap<string, ShopDefinition>;
   private readonly customerArchetypes: CustomerArchetypesConfig;
   private readonly customerSpawnRules: CustomerSpawnRulesConfig;
+  private readonly customerRoutes: CustomerRoutesConfig;
 
   public constructor(
     manifest: ConfigManifest,
@@ -63,6 +65,7 @@ export class GameConfigRegistry {
     private readonly regionRegistry: RegionRegistry,
     customerArchetypes: CustomerArchetypesConfig = { schemaVersion: 1, archetypes: [] },
     customerSpawnRules: CustomerSpawnRulesConfig = { schemaVersion: 1, shopId: "shop_main", checkIntervalMinutes: 15, spawnProbabilityBps: 7000, maxActiveCustomers: 6, visitStartMinuteOfDay: 480, visitEndMinuteOfDay: 1200, maxSpawnPerCheck: 1 },
+    customerRoutes: CustomerRoutesConfig = { schemaVersion: 1, routes: [] },
   ) {
     this.manifest = deepFreeze({
       schemaVersion: manifest.schemaVersion,
@@ -102,6 +105,7 @@ export class GameConfigRegistry {
     this.shopById = indexById(this.shops);
     this.customerArchetypes = deepFreeze({ schemaVersion: customerArchetypes.schemaVersion, archetypes: customerArchetypes.archetypes.map((a) => ({ ...a, preferredCategoryWeights: { ...a.preferredCategoryWeights } })) });
     this.customerSpawnRules = deepFreeze({ ...customerSpawnRules });
+    this.customerRoutes = deepFreeze({ schemaVersion: customerRoutes.schemaVersion, routes: customerRoutes.routes.map((r) => ({ ...r, queuePointIds: [...r.queuePointIds], waitingPointIds: [...r.waitingPointIds], shelfAccessPoints: r.shelfAccessPoints.map((x) => ({ ...x })), points: r.points.map((p) => ({ id: p.id, position: { ...p.position } })), edges: r.edges.map((e) => ({ ...e })) })) });
   }
 
   public getManifest(): ConfigManifest {
@@ -215,6 +219,10 @@ export class GameConfigRegistry {
     return this.requireValue(this.customerArchetypes.archetypes.find((a) => a.id === id), `Unknown customer archetype: ${id}`);
   }
   public getCustomerSpawnRules(): CustomerSpawnRulesConfig { return this.customerSpawnRules; }
+  public getCustomerRoutes(): CustomerRoutesConfig { return this.customerRoutes; }
+  public getCustomerRoute(shopId: string): CustomerRouteDefinition {
+    return this.requireValue(this.customerRoutes.routes.find((route) => route.shopId === shopId), `Unknown customer route: ${shopId}`);
+  }
   private requireValue<T>(value: T | undefined, message: string): T {
     if (value === undefined) {
       throw new Error(message);
