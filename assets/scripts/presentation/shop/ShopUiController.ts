@@ -15,9 +15,11 @@ import { describeEconomyError } from "../ui/EconomyFeedback";
 import { formatYuan } from "../ui/MoneyFormat";
 import { buildOperatingSummaryRows, type OperatingSummaryRow } from "./OperatingSummaryView";
 import {
+  classifyAvailability,
   classifyStockStatus,
   priceSliderBounds,
   sliderFractionToQuantity,
+  type StockAvailability,
   type StockStatus,
 } from "./StockStatus";
 
@@ -52,6 +54,16 @@ export interface PurchaseLineView {
   readonly selectedQuantity: number;
   readonly lineTotalCents: MoneyCents;
   readonly maxPurchasableQuantity: number;
+  readonly categoryId: string;
+  readonly primaryCategoryId: string;
+  readonly categoryName: string;
+  readonly stockStatus: StockAvailability;
+}
+
+export interface PurchaseCategoryView {
+  readonly id: string;
+  readonly displayName: string;
+  readonly children: readonly { readonly id: string; readonly displayName: string }[];
 }
 
 export interface PurchaseViewModel {
@@ -63,6 +75,11 @@ export interface PurchaseViewModel {
   readonly draftTotalCents: MoneyCents;
   readonly projectedBalanceCents: MoneyCents;
   readonly lines: readonly PurchaseLineView[];
+  readonly categories: readonly PurchaseCategoryView[];
+  readonly selectedCategoryId: string | null;
+  readonly visibleLines: readonly PurchaseLineView[];
+  readonly cartLines: readonly PurchaseLineView[];
+  readonly selectedItemId: string | null;
 }
 
 export interface InventoryLineView {
@@ -176,6 +193,8 @@ export class ShopUiController {
   private feedback: UiFeedback | null = null;
   private purchaseSupplierId: string | null = null;
   private readonly purchaseDraft = new Map<string, number>();
+  private purchaseCategoryFilter: string | null = null;
+  private purchaseSelectedItemId: string | null = null;
   private purchaseRequestSequence = 0;
   private purchaseRequestId: string | null = null;
   private purchaseLastCompleted = false;
@@ -238,6 +257,7 @@ export class ShopUiController {
     if (this.modal !== "purchase") return false;
     const line = this.getPurchaseView()?.lines.find((candidate) => candidate.itemId === itemId);
     if (line === undefined) return false;
+    this.purchaseSelectedItemId = itemId;
     this.numericEditor = { kind: "purchase_quantity", itemId, text: String(line.selectedQuantity), error: null };
     return true;
   }
@@ -330,6 +350,8 @@ export class ShopUiController {
     this.beginModal("purchase");
     this.purchaseSupplierId = supplierId;
     this.purchaseDraft.clear();
+    this.purchaseCategoryFilter = null;
+    this.purchaseSelectedItemId = null;
     this.purchaseRequestId = null;
     this.purchaseLastCompleted = false;
     this.lastPurchaseResult = null;
@@ -376,6 +398,8 @@ export class ShopUiController {
     this.modal = null;
     this.feedback = null;
     this.purchaseSupplierId = null;
+    this.purchaseCategoryFilter = null;
+    this.purchaseSelectedItemId = null;
     this.shelfId = null;
     this.selectedShelfItemId = null;
     this.restockDraftQuantity = 0;
@@ -422,18 +446,30 @@ export class ShopUiController {
     } catch {
       return null;
     }
+    const categories: PurchaseCategoryView[] = this.config.getPrimaryCategories().map((primary) => ({
+      id: primary.id,
+      displayName: primary.displayName,
+      children: this.config.getChildCategories(primary.id).map((child) => ({ id: child.id, displayName: child.displayName })),
+    }));
+    const procurementReference = this.shop.warehouseCapacity + this.shop.shelfCapacity * this.shop.shelfContainerIds.length;
     const lines: PurchaseLineView[] = this.config.getItems().map((item) => {
       const selectedQuantity = this.purchaseDraft.get(item.id) ?? 0;
+      const category = this.config.getCategory(item.categoryId);
+      const ownedQuantity = this.itemQuantityInAllContainers(item.id);
       return {
         itemId: item.id,
         name: item.name,
         unit: shortUnit(item.unit),
         purchasePriceCents: item.basePurchasePriceCents,
         referenceRetailPriceCents: item.referenceRetailPriceCents,
-        ownedQuantity: this.itemQuantityInAllContainers(item.id),
+        ownedQuantity,
         selectedQuantity,
         lineTotalCents: multiplyCents(item.basePurchasePriceCents, selectedQuantity),
         maxPurchasableQuantity: 0,
+        categoryId: category.id,
+        primaryCategoryId: category.parentId ?? category.id,
+        categoryName: category.displayName,
+        stockStatus: classifyAvailability("procurement_total", ownedQuantity, procurementReference),
       };
     });
     const draftTotalCents = sumCents(lines.map((line) => line.lineTotalCents));
@@ -452,6 +488,11 @@ export class ShopUiController {
         maxPurchasableQuantity: Math.max(0, Math.min(999, maxByFunds, maxByCapacity)),
       };
     });
+    const selectedCategoryId = this.purchaseCategoryFilter;
+    const visibleLines = selectedCategoryId === null ? boundedLines : boundedLines.filter((line) => {
+      const category = this.config.getCategory(selectedCategoryId);
+      return category.parentId === null ? line.primaryCategoryId === selectedCategoryId : line.categoryId === selectedCategoryId;
+    });
     return {
       supplierId: this.purchaseSupplierId,
       supplierName,
@@ -461,7 +502,38 @@ export class ShopUiController {
       draftTotalCents,
       projectedBalanceCents: subtractCents(this.economy.getWalletBalanceCents(), draftTotalCents),
       lines: boundedLines,
+      categories,
+      selectedCategoryId,
+      visibleLines,
+      cartLines: boundedLines.filter((line) => line.selectedQuantity > 0),
+      selectedItemId: this.purchaseSelectedItemId,
     };
+  }
+
+  /** 仅切换左侧菜单浏览过滤；同一采购草稿保留，因此右侧购物清单始终可见全部跨分类已选。 */
+  public setPurchaseCategoryFilter(categoryId: string | null): boolean {
+    if (this.modal !== "purchase") return false;
+    if (categoryId !== null) {
+      try { this.config.getCategory(categoryId); } catch { return false; }
+      if (this.config.getCategory(categoryId).parentId !== null) {
+        // 允许二级，但过滤条仍保留并高亮其一级归属。
+      }
+    }
+    this.purchaseCategoryFilter = categoryId;
+    return true;
+  }
+
+  public selectPurchaseItem(itemId: string | null): boolean {
+    if (this.modal !== "purchase") return false;
+    if (itemId !== null) {
+      try { this.config.getItem(itemId); } catch { return false; }
+    }
+    this.purchaseSelectedItemId = itemId;
+    return true;
+  }
+
+  public removePurchaseLine(itemId: string): boolean {
+    return this.setPurchaseQuantity(itemId, 0);
   }
 
   public adjustPurchaseQuantity(itemId: string, delta: number): boolean {
@@ -477,6 +549,7 @@ export class ShopUiController {
     const next = Math.max(0, Math.min(999, current + delta));
     if (next === 0) this.purchaseDraft.delete(itemId);
     else this.purchaseDraft.set(itemId, next);
+    if (next === 0 && this.purchaseSelectedItemId === itemId) this.purchaseSelectedItemId = null;
     this.purchaseRequestId = null;
     this.purchaseLastCompleted = false;
     this.lastPurchaseResult = null;
@@ -546,6 +619,7 @@ export class ShopUiController {
       }, this.session.getTime());
       this.lastPurchaseResult = result;
       this.purchaseDraft.clear();
+      this.purchaseSelectedItemId = null;
       this.purchaseRequestId = null;
       this.purchaseLastCompleted = true;
       this.feedback = { kind: "success", message: `采购成功：支出 ${formatYuan(result.totalCostCents)}，商品已入仓库。` };
