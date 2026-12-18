@@ -57,6 +57,8 @@ export class ClockDebugView extends Component {
   private messageLabel: Label | null = null;
   private guidanceLabel: Label | null = null;
   private pauseButtonLabel: Label | null = null;
+  private debugButtonLabel: Label | null = null;
+  private debugExpanded = false;
   private hintLabel: Label | null = null;
   private backgroundGraphics: Graphics | null = null;
   private joystick: VirtualJoystick | null = null;
@@ -121,7 +123,7 @@ export class ClockDebugView extends Component {
 
   public setContentInfo(contentVersion: string, itemCount: number): void {
     if (this.contentLabel !== null) {
-      this.contentLabel.string = `内容 v${contentVersion} · 商品 ${itemCount}`;
+      this.contentLabel.string = `Development Build · 内容 v${contentVersion} · 商品 ${itemCount}`;
     }
   }
 
@@ -154,13 +156,13 @@ export class ClockDebugView extends Component {
     const date = this.session.getDate();
     const paused = this.session.isPaused();
     if (this.dateLabel !== null) {
-      this.dateLabel.string = `第 ${date.year} 年 · ${SEASON_NAMES[date.seasonId]}第 ${date.dayOfSeason} 天`;
+      this.dateLabel.string = `${SEASON_NAMES[date.seasonId]} ${date.dayOfSeason}日`;
     }
     if (this.timeLabel !== null) {
       this.timeLabel.string = `${pad2(date.hour)}:${pad2(date.minute)}`;
     }
     if (this.statusLabel !== null) {
-      this.statusLabel.string = paused ? "Paused" : "Running";
+      this.statusLabel.string = paused ? "已暂停" : "营业中";
       this.statusLabel.color = paused ? PAUSED_COLOR : RUNNING_COLOR;
     }
     if (this.pauseButtonLabel !== null) {
@@ -168,8 +170,9 @@ export class ClockDebugView extends Component {
     }
     if (this.economyLabel !== null && this.economy !== null) {
       this.economyLabel.string =
-        `经营：资金 ${formatYuan(this.economy.getWalletBalanceCents())} · 库存 ${this.economy.getTotalInventoryQuantity()} 件`;
+        `资金 ${formatYuan(this.economy.getWalletBalanceCents())} · 库存 ${this.economy.getTotalInventoryQuantity()} 件`;
     }
+    if (this.debugButtonLabel !== null) this.debugButtonLabel.string = this.debugExpanded ? "调试 ▴" : "调试 ▾";
   }
 
   protected onDestroy(): void {
@@ -177,6 +180,8 @@ export class ClockDebugView extends Component {
     if (pauseNode !== null && pauseNode.isValid) {
       pauseNode.off(Node.EventType.TOUCH_END, this.handlePauseTouch, this);
     }
+    const debugNode = this.debugButtonLabel?.node ?? null;
+    if (debugNode !== null && debugNode.isValid) debugNode.off(Node.EventType.TOUCH_END, this.handleDebugTouch, this);
     this.session = null;
     this.economy = null;
     this.onTogglePause = null;
@@ -224,6 +229,8 @@ export class ClockDebugView extends Component {
       48,
     );
     this.pauseButtonLabel.node.on(Node.EventType.TOUCH_END, this.handlePauseTouch, this);
+    this.debugButtonLabel = this.createLabel("HudDebugToggle", "调试 ▾", 17, 0, 0, BUTTON_COLOR, 90, 34);
+    this.debugButtonLabel.node.on(Node.EventType.TOUCH_END, this.handleDebugTouch, this);
 
     this.hintLabel = this.createLabel(
       "Hint",
@@ -265,43 +272,48 @@ export class ClockDebugView extends Component {
   private applyLayout(): void {
     const halfWidth = this.viewport.width / 2;
     const halfHeight = this.viewport.height / 2;
-    const panelTop = halfHeight - 20;
-    // 长屏手机可见高度更矮：按比例缩放左上状态面板，避免遮住出生点/出口附近的玩家。
-    const panelHeight = 336;
-    const panelScale = Math.min(1, Math.max(0.7, (halfHeight - 40) / panelHeight));
-    const panelLeft = -halfWidth + 5;
-    const panelBottom = panelTop - panelHeight * panelScale;
+    // 正式玩家 HUD：顶部紧凑横向状态栏约占可见高度 5%–8%；详细调试默认收纳。
+    const barHeight = Math.max(44, Math.min(58, Math.round(this.viewport.height * 0.072)));
+    const barTop = halfHeight - 6;
+    const barCenter = barTop - barHeight / 2;
     const background = this.backgroundGraphics;
     if (background !== null) {
       background.clear();
       background.fillColor = PANEL_COLOR;
-      background.roundRect(panelLeft, panelBottom, 455 * panelScale, panelHeight * panelScale, 16 * panelScale);
+      background.roundRect(-halfWidth + 10, barTop - barHeight, this.viewport.width - 20, barHeight, 12);
       background.fill();
-      // 标题/操作提示的独立底板，避免地图滚动时建筑与摊位文字透到 HUD 下方。
-      const titleTop = halfHeight - 6;
-      background.roundRect(-390, titleTop - 92, 790, 92, 14);
-      background.fill();
-    }
-    const labelX = panelLeft + 215 * panelScale;
-    const placePanelLabel = (label: Label | null, offset: number): void => {
-      if (label === null) {
-        return;
+      if (this.debugExpanded) {
+        background.fillColor = new Color(8, 16, 26, 236);
+        background.roundRect(-halfWidth + 12, barTop - barHeight - 278, Math.min(470, this.viewport.width - 24), 270, 10);
+        background.fill();
       }
-      label.node.setPosition(labelX, panelTop - offset * panelScale, 0);
-      label.node.setScale(panelScale, panelScale, 1);
+    }
+    const place = (label: Label | null, x: number, y: number, visible = true): void => {
+      if (label === null) return;
+      label.node.active = visible;
+      label.node.setPosition(x, y, 0);
     };
-    placePanelLabel(this.regionLabel, 36);
-    placePanelLabel(this.dateLabel, 77);
-    placePanelLabel(this.timeLabel, 124);
-    placePanelLabel(this.statusLabel, 168);
-    placePanelLabel(this.contentLabel, 195);
-    placePanelLabel(this.rngLabel, 221);
-    placePanelLabel(this.speedLabel, 245);
-    placePanelLabel(this.economyLabel, 271);
-    placePanelLabel(this.pauseButtonLabel, 300);
-    this.hintLabel?.node.setPosition(0, halfHeight - 74, 0);
+    const left = -halfWidth + 20;
+    place(this.dateLabel, left + 72, barCenter, true);
+    place(this.timeLabel, left + 205, barCenter, true);
+    place(this.economyLabel, left + 405, barCenter, true);
+    place(this.statusLabel, left + 620, barCenter, true);
+    place(this.pauseButtonLabel, halfWidth - 228, barCenter, true);
+    place(this.debugButtonLabel, halfWidth - 76, barCenter, true);
+    // 调试面板关闭时不渲染技术信息、区域内部ID、RNG/倍率/版本等；可触摸“调试”展开。
+    place(this.regionLabel, left + 130, barTop - barHeight - 28, this.debugExpanded);
+    place(this.rngLabel, left + 130, barTop - barHeight - 64, this.debugExpanded);
+    place(this.speedLabel, left + 130, barTop - barHeight - 96, this.debugExpanded);
+    place(this.contentLabel, left + 130, barTop - barHeight - 128, this.debugExpanded);
+    place(this.hintLabel, 0, barTop - barHeight - 30, this.debugExpanded);
+    this.dateLabel?.node.setScale(1, 1, 1);
+    if (this.dateLabel !== null) this.dateLabel.fontSize = 21;
+    if (this.timeLabel !== null) this.timeLabel.fontSize = 26;
+    if (this.economyLabel !== null) this.economyLabel.fontSize = 19;
+    if (this.statusLabel !== null) this.statusLabel.fontSize = 17;
+    if (this.pauseButtonLabel !== null) this.pauseButtonLabel.fontSize = 19;
     this.interactionPromptLabel?.node.setPosition(0, -(halfHeight - 110), 0);
-    this.messageLabel?.node.setPosition(0, -(halfHeight - 155), 0);
+    this.messageLabel?.node.setPosition(0, -(halfHeight - 180), 0);
     this.guidanceLabel?.node.setPosition(0, -halfHeight + 34, 0);
     this.joystick?.node.setPosition(-halfWidth + 110, -(halfHeight - 125), 0);
     this.interactButton?.node.setPosition(halfWidth - 105, -(halfHeight - 122), 0);
@@ -344,5 +356,11 @@ export class ClockDebugView extends Component {
     if (this.onTogglePause !== null) {
       this.onTogglePause();
     }
+  }
+
+  private handleDebugTouch(): void {
+    this.debugExpanded = !this.debugExpanded;
+    this.applyLayout();
+    this.refresh();
   }
 }

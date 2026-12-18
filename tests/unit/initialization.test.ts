@@ -167,7 +167,7 @@ describe("town-shop 工程基线（TASK-001A 初始化，TASK-001B 接入后）"
     const labels = scene.filter((entry) => entry.__type__ === "cc.Label");
     expect(labels).toHaveLength(1);
     const label = labels[0];
-    expect(label?._string).toBe("小城有间店 — Development Build");
+    expect(label?._string).toBe("小城有间店");
     const titleIndex = label?.node?.__id__;
     expect(titleIndex).not.toBe(canvasIndex);
     expect(titleIndex).toBeDefined();
