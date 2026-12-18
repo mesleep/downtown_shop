@@ -27,6 +27,7 @@ import {
   type CustomerSpawnRulesConfig,
   type CustomerRoutesConfig,
   type CheckoutRulesConfig,
+  type FinanceRulesConfig,
 } from "./ConfigTypes";
 import type { CustomerArchetype } from "../customer/CustomerSimulation";
 import { parseCustomerRoutesConfig } from "../customer/CustomerRoutes";
@@ -882,6 +883,21 @@ function parseCheckoutRules(raw: unknown): CheckoutRulesConfig {
   if (issues.length > 0) throw new ConfigValidationError(issues);
   return { schemaVersion: 1, cashServiceMinutes, scanServiceMinutes, scanEquipmentId: String(raw.scanEquipmentId), allowScanFallbackToCash: raw.allowScanFallbackToCash as boolean };
 }
+function parseFinanceRules(raw: unknown): FinanceRulesConfig {
+  const issues: ConfigIssue[] = [];
+  const bad = (path: string, message: string): void => { issues.push({ collection: "finance_rules", fieldPath: path, code: "INVALID_FINANCE_RULES", message }); };
+  if (!isRecord(raw) || raw.schemaVersion !== 1) { bad("$", "schemaVersion 必须为1。"); throw new ConfigValidationError(issues); }
+  const positive = (key: string, max = 100000000): number => {
+    const v = raw[key]; if (typeof v !== "number" || !Number.isSafeInteger(v) || v <= 0 || v > max) { bad(key, "必须为正安全整数。"); return 1; } return v;
+  };
+  const employeeDailyWageCents = positive("employeeDailyWageCents"); const dailyRentCents = positive("dailyRentCents");
+  const minute = (key: string): number => { const v = raw[key]; if (typeof v !== "number" || !Number.isSafeInteger(v) || v < 0 || v >= 1440) { bad(key, "必须为0..1439游戏分钟。"); return 0; } return v; };
+  const wageDueMinuteOfDay = minute("wageDueMinuteOfDay"); const rentDueMinuteOfDay = minute("rentDueMinuteOfDay");
+  const graceMinutes = raw.graceMinutes; if (typeof graceMinutes !== "number" || !Number.isSafeInteger(graceMinutes) || graceMinutes < 0 || graceMinutes > 1440) bad("graceMinutes", "必须为0..1440整数。");
+  const firstBillDayIndex = raw.firstBillDayIndex; if (typeof firstBillDayIndex !== "number" || !Number.isSafeInteger(firstBillDayIndex) || firstBillDayIndex < 0) bad("firstBillDayIndex", "必须为非负安全整数。");
+  if (issues.length > 0) throw new ConfigValidationError(issues);
+  return { schemaVersion: 1, employeeDailyWageCents, dailyRentCents, wageDueMinuteOfDay, rentDueMinuteOfDay, graceMinutes: graceMinutes as number, firstBillDayIndex: firstBillDayIndex as number };
+}
 export function buildGameConfigRegistry(
   manifestRaw: unknown,
   rawCollections: ReadonlyMap<string, unknown>,
@@ -910,6 +926,7 @@ export function buildGameConfigRegistry(
   catch (error: unknown) {
     throw new ConfigValidationError([{ collection: "employees", fieldPath: "$", code: "INVALID_EMPLOYEES_CONFIG", message: error instanceof Error ? error.message : String(error) }]);
   }
+  const financeRules = parseFinanceRules(rawCollections.get("finance_rules"));
 
   const issues: ConfigIssue[] = [];
   const add = (collection: string, recordId: string | undefined, fieldPath: string, code: string, message: string): void => {
@@ -1043,5 +1060,6 @@ export function buildGameConfigRegistry(
     customerRoutes,
     checkoutRules,
     employeeConfig.employees,
+    financeRules,
   );
 }

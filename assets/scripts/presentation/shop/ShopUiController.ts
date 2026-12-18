@@ -5,6 +5,7 @@ import { PurchaseStock } from "../../application/economy/PurchaseStock";
 import { planAutomaticRestock } from "../../application/shop/AutomaticRestockPlanner";
 import { ExecuteAutomaticRestock } from "../../application/shop/ExecuteAutomaticRestock";
 import { CheckoutService, type CheckoutServiceView } from "../../application/shop/CheckoutService";
+import type { OperatingFinance, OperatingFinanceTotals } from "../../application/finance/OperatingFinance";
 import { ReserveSaleOrder } from "../../application/economy/ReserveSaleOrder";
 import { SetRetailPrice } from "../../application/economy/SetRetailPrice";
 import { TransferStock } from "../../application/economy/TransferStock";
@@ -231,6 +232,7 @@ export class ShopUiController {
     private readonly economy: ShopEconomy,
     private readonly config: GameConfigRegistry,
     private readonly checkoutService: CheckoutService | null = null,
+    private readonly operatingFinance: OperatingFinance | null = null,
   ) {}
 
   public getActiveModal(): ShopModalKind | null {
@@ -415,6 +417,7 @@ export class ShopUiController {
   public getLastOfficialCheckoutResult(): ReturnType<CheckoutService["getLastResult"]> {
     return this.checkoutService?.getLastResult() ?? null;
   }
+  public getFinanceTotals(): OperatingFinanceTotals | null { return this.operatingFinance?.getTotals() ?? null; }
   public getItemDisplayName(itemId: string): string {
     try { return this.config.getItem(itemId).name; } catch { return itemId; }
   }

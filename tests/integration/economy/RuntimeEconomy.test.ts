@@ -96,6 +96,8 @@ describe("TASK-005 完整经营交易案例与 GameRuntime 跨场景接入", () 
       salesRevenueCents: 600,
       costOfGoodsSoldCents: 440,
       grossProfitCents: 160,
+      operatingExpenseCents: 0,
+      netProfitCents: 160,
       netCashChangeCents: -500,
       remainingInventoryValueCents: 660,
     });

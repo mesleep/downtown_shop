@@ -209,7 +209,14 @@
                           "assets/resources/configs/employees.json",
                           "assets/scripts/domain/employee/Employee.ts",
                           "assets/scripts/application/employee/EmployeeAutomation.ts",
-                          "assets/scripts/presentation/employee/EmployeeControlView.ts"
+                          "assets/scripts/presentation/employee/EmployeeControlView.ts",
+                          "docs/tasks/TASK-008A.md",
+                          "assets/resources/configs/finance_rules.json",
+                          "assets/scripts/domain/shop/FinanceRules.ts",
+                          "assets/scripts/application/economy/PayOperatingExpense.ts",
+                          "assets/scripts/application/finance/OperatingFinance.ts",
+                          "tests/unit/shop/OperatingExpense.test.ts",
+                          "tests/unit/shop/OperatingFinance.test.ts"
                       ],
     "expectedPinnedDevDependencies":  {
                                           "@types/node":  "24.19.5",

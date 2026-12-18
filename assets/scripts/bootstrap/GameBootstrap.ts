@@ -156,6 +156,7 @@ export class GameBootstrap extends Component {
       runtime.customerSimulation.advanceTo(absMinute);
       runtime.employeeAutomation.advanceTo(absMinute);
       runtime.checkoutService.advanceTo(absMinute);
+      runtime.operatingFinance.advanceTo(absMinute);
       if (this.shopUi?.isOfficialCheckout() === true && absMinute !== this.lastCheckoutRenderMinute) {
         this.lastCheckoutRenderMinute = absMinute;
         this.shopView?.render();
@@ -287,7 +288,7 @@ export class GameBootstrap extends Component {
       return automation.getTask();
     });
     debugView.bindWorld(region.displayName, joystickState);
-    this.shopUi = new ShopUiController(runtime.session, runtime.economy, runtime.config, runtime.checkoutService);
+    this.shopUi = new ShopUiController(runtime.session, runtime.economy, runtime.config, runtime.checkoutService, runtime.operatingFinance);
     this.shopView = new ShopView(this.node, viewport, this.shopUi, () => {
       this.fractionalMilliseconds = 0;
       this.clearInput();

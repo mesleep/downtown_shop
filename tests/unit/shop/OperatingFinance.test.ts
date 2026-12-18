@@ -1,0 +1,65 @@
+import { describe, expect, it } from "vitest";
+import { OperatingFinance } from "../../../assets/scripts/application/finance/OperatingFinance";
+import { DEFAULT_FINANCE_RULES, type FinanceRulesConfig } from "../../../assets/scripts/domain/shop/FinanceRules";
+import { PRODUCTION_GAME_CONFIG } from "../../fixtures/config/ProductionConfigFixture";
+import { createEconomy } from "../../fixtures/economy/EconomyFixture";
+
+describe("TASK-008A 工资房租账单、宽限与净收益", () => {
+  it("首日不扣费，次日起工资/房租按配置到期经费用事务自动支付一次并计入净收益", () => {
+    const economy = createEconomy(PRODUCTION_GAME_CONFIG);
+    const finance = new OperatingFinance(economy, DEFAULT_FINANCE_RULES, 0);
+    finance.advanceTo(1440 + 599);
+    expect(economy.getWalletBalanceCents()).toBe(100000);
+    expect(finance.getBills().every((b) => b.status === "pending")).toBe(true);
+    finance.advanceTo(1440 + 600);
+    expect(finance.getBills().find((b) => b.kind === "rent" && b.dueAtMinute === 1440 + 600)).toMatchObject({ amountCents: 12000, status: "paid", paidAtMinute: 2040 });
+    expect(economy.getWalletBalanceCents()).toBe(88000);
+    finance.advanceTo(1440 + 1139);
+    expect(economy.getWalletBalanceCents()).toBe(88000);
+    finance.advanceTo(1440 + 1140);
+    expect(economy.getWalletBalanceCents()).toBe(82000);
+    expect(finance.getBills().map((b) => [b.kind, b.status])).toEqual([["rent", "paid"], ["wage", "paid"]]);
+    expect(finance.getTotals()).toMatchObject({ wagesPaidCents: 6000, rentPaidCents: 12000, totalPaidCents: 18000, unpaidCents: 0 });
+    expect(economy.getDailySummary(1)).toMatchObject({ operatingExpenseCents: 18000, grossProfitCents: 0, netProfitCents: -18000, netCashChangeCents: -18000 });
+    const before = JSON.stringify(economy.exportSnapshot());
+    finance.advanceTo(1440 + 1140);
+    expect(JSON.stringify(economy.exportSnapshot())).toBe(before);
+  });
+  it("余额不足不产生负余额或半笔扣款，保留待付与宽限期，逾期不删除", () => {
+    const rules: FinanceRulesConfig = { schemaVersion: 1, employeeDailyWageCents: 200000, dailyRentCents: 100, wageDueMinuteOfDay: 10, rentDueMinuteOfDay: 10, graceMinutes: 30, firstBillDayIndex: 0 };
+    const economy = createEconomy(PRODUCTION_GAME_CONFIG);
+    const finance = new OperatingFinance(economy, rules, 0);
+    finance.advanceTo(10);
+    expect(economy.getWalletBalanceCents()).toBe(99900);
+    expect(finance.getBills().find((b) => b.kind === "wage")).toMatchObject({ status: "pending", paidAtMinute: null });
+    expect(finance.getBills().find((b) => b.kind === "rent")).toMatchObject({ status: "paid", paidAtMinute: 10 });
+    expect(finance.payBill("wage_employee_young_clerk_day_0000", 20)).toBe(false);
+    expect(finance.getLastError()).toContain("余额不足");
+    finance.advanceTo(39);
+    expect(finance.getBills().find((b) => b.kind === "wage")?.status).toBe("pending");
+    finance.advanceTo(41);
+    expect(finance.getBills().find((b) => b.kind === "wage")?.status).toBe("overdue");
+    expect(finance.getBills()).toHaveLength(2);
+    expect(finance.getTotals()).toMatchObject({ unpaidCents: 200000, overdueCents: 200000, pendingBills: 1 });
+    expect(economy.getWalletBalanceCents()).toBe(99900);
+  });
+  it("独立快照往返恢复不重复扣款/丢失账单；非法快照拒绝", () => {
+    const economy = createEconomy(PRODUCTION_GAME_CONFIG);
+    const finance = new OperatingFinance(economy, DEFAULT_FINANCE_RULES, 0);
+    finance.advanceTo(2040 + 1);
+    const snap = JSON.parse(JSON.stringify(finance.exportSnapshot()));
+    expect(snap.bills).toHaveLength(2);
+    const restored = new OperatingFinance(economy, DEFAULT_FINANCE_RULES, 0);
+    restored.restoreSnapshot(snap);
+    expect(restored.exportSnapshot()).toEqual(finance.exportSnapshot());
+    const before = JSON.stringify(economy.exportSnapshot());
+    restored.advanceTo(1440 + 1140);
+    expect(restored.getBills().every((b) => b.status === "paid")).toBe(true);
+    expect(economy.getWalletBalanceCents()).toBe(82000);
+    expect(economy.getLedgerEntries().filter((e) => e.type === "expense")).toHaveLength(2);
+    expect(JSON.stringify(economy.exportSnapshot())).not.toBe(before);
+    const dup = JSON.parse(JSON.stringify(snap)); dup.bills[1].billId = dup.bills[0].billId; expect(() => restored.restoreSnapshot(dup)).toThrow();
+    const bad = JSON.parse(JSON.stringify(snap)); bad.bills[0].status = "cancelled"; expect(() => restored.restoreSnapshot(bad)).toThrow();
+    const badPaid = JSON.parse(JSON.stringify(snap)); badPaid.bills[0].paidAtMinute = null; expect(() => restored.restoreSnapshot(badPaid)).toThrow();
+  });
+});

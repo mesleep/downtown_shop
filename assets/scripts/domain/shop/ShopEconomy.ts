@@ -41,6 +41,9 @@ import {
   type DailyOperatingSummary,
   type EconomySnapshot,
   type EconomyTransactionRecord,
+  type OperatingExpenseCategory,
+  type PayOperatingExpenseCommand,
+  type PayOperatingExpenseResult,
   type PurchaseStockCommand,
   type PurchaseStockResult,
   type ReserveSaleOrderCommand,
@@ -329,12 +332,15 @@ export class ShopEconomy {
     let purchaseSpendingCents: MoneyCents = 0;
     let salesRevenueCents: MoneyCents = 0;
     let costOfGoodsSoldCents: MoneyCents = 0;
+    let operatingExpenseCents: MoneyCents = 0;
     let netCashChangeCents: MoneyCents = 0;
     for (const entry of this.ledger.getEntries()) {
       if (entry.gameTime.dayIndex !== dayIndex) continue;
       netCashChangeCents = addCents(netCashChangeCents, entry.cashDeltaCents);
       if (entry.type === "purchase") {
         purchaseSpendingCents = addCents(purchaseSpendingCents, negateCents(entry.cashDeltaCents));
+      } else if (entry.type === "expense") {
+        operatingExpenseCents = addCents(operatingExpenseCents, entry.operatingExpenseCents);
       } else {
         salesRevenueCents = addCents(salesRevenueCents, entry.revenueCents);
         costOfGoodsSoldCents = addCents(costOfGoodsSoldCents, entry.costOfGoodsSoldCents);
@@ -347,8 +353,45 @@ export class ShopEconomy {
       salesRevenueCents,
       costOfGoodsSoldCents,
       grossProfitCents: subtractCents(salesRevenueCents, costOfGoodsSoldCents),
+      operatingExpenseCents,
+      netProfitCents: subtractCents(subtractCents(salesRevenueCents, costOfGoodsSoldCents), operatingExpenseCents),
       netCashChangeCents,
       remainingInventoryValueCents: this.getInventoryValueCents(),
+    });
+  }
+
+  /**
+   * TASK-008A 受校验的经营费用事务：工资/房租等经此原子扣款并写 expense 账本；
+   * 同一 expenseId+参数幂等，余额不足整笔拒绝，钱包永不为负。
+   */
+  public payOperatingExpense(command: PayOperatingExpenseCommand, gameTime: GameTime): PayOperatingExpenseResult {
+    const expenseId = requireNonEmptyString(command.expenseId, "expenseId");
+    const shopId = requireNonEmptyString(command.shopId, "shopId");
+    if (shopId !== this.shopId) throw new EconomyError("SHOP_MISMATCH", "费用门店与当前经营门店不一致。");
+    const categories: readonly OperatingExpenseCategory[] = ["wage", "rent"];
+    if (!categories.includes(command.category)) throw new EconomyError("INVALID_EXPENSE_CATEGORY", "费用类别必须为 wage 或 rent。");
+    const amountCents = requirePositiveInteger(command.amountCents, "费用金额");
+    const transactionId = `expense:${expenseId}`;
+    const fingerprint = JSON.stringify(["expense", expenseId, shopId, command.category, amountCents]);
+    const existing = this.transactions.get(transactionId);
+    if (existing !== undefined) {
+      if (existing.type !== "expense" || existing.fingerprint !== fingerprint) {
+        throw new EconomyError("IDEMPOTENCY_CONFLICT", `费用交易 ${transactionId} 已用于不同参数。`);
+      }
+      return { transactionId, expenseId, amountCents: existing.amountCents, idempotent: true };
+    }
+    if (amountCents > this.wallet.getBalanceCents()) {
+      throw new EconomyError("INSUFFICIENT_FUNDS", "钱包余额不足以支付该费用。");
+    }
+    const ledgerTime = this.validateGameTime(gameTime);
+    return this.transact((draft) => {
+      draft.wallet.debit(amountCents);
+      draft.ledger.append({
+        entryId: `entry:${transactionId}`, transactionId, shopId, gameTime: ledgerTime, type: "expense",
+        cashDeltaCents: negateCents(amountCents), revenueCents: 0, costOfGoodsSoldCents: 0, operatingExpenseCents: amountCents,
+      });
+      draft.transactions.set(transactionId, Object.freeze({ transactionId, type: "expense", fingerprint, expenseId, category: command.category, amountCents }));
+      return { transactionId, expenseId, amountCents, idempotent: false };
     });
   }
 
@@ -903,7 +946,7 @@ export class ShopEconomy {
         rawTime.minuteOfDay >= config.getBalance().calendar.minutesPerDay
       ) snapshotFail(`账本 ${entryId} 的游戏时间非法。`);
       const type = entry.type;
-      if (type !== "purchase" && type !== "sale") snapshotFail(`账本 ${entryId} 类型非法。`);
+      if (type !== "purchase" && type !== "sale" && type !== "expense") snapshotFail(`账本 ${entryId} 类型非法。`);
       const cashDeltaCents = entry.cashDeltaCents;
       const revenueCents = entry.revenueCents;
       const costOfGoodsSoldCents = entry.costOfGoodsSoldCents;
@@ -912,8 +955,10 @@ export class ShopEconomy {
       if (!isValidMoneyCents(revenueCents) || !isValidMoneyCents(costOfGoodsSoldCents) || !isValidMoneyCents(operatingExpenseCents)) snapshotFail(`账本 ${entryId} 金额字段非法。`);
       if (type === "purchase") {
         if (cashDeltaCents > 0 || revenueCents !== 0 || costOfGoodsSoldCents !== 0 || operatingExpenseCents !== 0) snapshotFail(`采购账本 ${entryId} 字段关系不一致。`);
-      } else {
+      } else if (type === "sale") {
         if (cashDeltaCents !== revenueCents || operatingExpenseCents !== 0) snapshotFail(`销售账本 ${entryId} 字段关系不一致。`);
+      } else if (revenueCents !== 0 || costOfGoodsSoldCents !== 0 || cashDeltaCents !== negateCents(operatingExpenseCents)) {
+        snapshotFail(`费用账本 ${entryId} 字段关系不一致。`);
       }
       ledgerCashDelta = addCents(ledgerCashDelta, cashDeltaCents);
       ledger.append({
@@ -957,6 +1002,12 @@ export class ShopEconomy {
         }
         if (!transactionId.startsWith("transfer:") || !expectedContainers.has(fromContainerId) || !expectedContainers.has(toContainerId) || fromContainerId === toContainerId || !isPositiveSafeInteger(quantity) || !isValidMoneyCents(costCents)) snapshotFail(`转移交易记录 ${transactionId} 非法。`);
         transactions.set(transactionId, Object.freeze({ transactionId, type: "transfer", fingerprint, itemId, fromContainerId, toContainerId, quantity, costCents }));
+      } else if (type === "expense") {
+        const expenseId = readSnapshotString(entry, "expenseId", `transactions[${index}]`);
+        const category = entry.category;
+        const amountCents = entry.amountCents;
+        if (transactionId !== `expense:${expenseId}` || (category !== "wage" && category !== "rent") || !isValidMoneyCents(amountCents) || (amountCents as number) <= 0) snapshotFail(`费用交易记录 ${transactionId} 非法。`);
+        transactions.set(transactionId, Object.freeze({ transactionId, type: "expense", fingerprint, expenseId, category, amountCents: amountCents as MoneyCents }));
       } else {
         snapshotFail(`交易记录 ${transactionId} 类型非法。`);
       }
@@ -968,10 +1019,12 @@ export class ShopEconomy {
         if (entry.type !== "purchase" || entry.cashDeltaCents !== negateCents(record.totalCostCents)) snapshotFail(`采购账本 ${entry.entryId} 与交易金额不一致。`);
       } else if (record.type === "sale") {
         if (entry.type !== "sale" || entry.revenueCents !== record.revenueCents || entry.costOfGoodsSoldCents !== record.costOfGoodsSoldCents) snapshotFail(`销售账本 ${entry.entryId} 与交易金额不一致。`);
+      } else if (record.type === "expense") {
+        if (entry.type !== "expense" || entry.cashDeltaCents !== negateCents(record.amountCents) || entry.operatingExpenseCents !== record.amountCents) snapshotFail(`费用账本 ${entry.entryId} 与交易金额不一致。`);
       }
     }
     for (const record of transactions.values()) {
-      if ((record.type === "purchase" || record.type === "sale") && !ledgerTransactionIds.has(record.transactionId)) snapshotFail(`交易记录 ${record.transactionId} 缺少账本记录。`);
+      if ((record.type === "purchase" || record.type === "sale" || record.type === "expense") && !ledgerTransactionIds.has(record.transactionId)) snapshotFail(`交易记录 ${record.transactionId} 缺少账本记录。`);
     }
     for (const order of orders.values()) {
       if (order.status === "completed" && !transactions.has(`sale:${order.orderId}`)) snapshotFail(`已完成订单 ${order.orderId} 缺少销售交易记录。`);

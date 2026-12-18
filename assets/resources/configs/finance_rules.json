@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "employeeDailyWageCents": 6000,
+  "dailyRentCents": 12000,
+  "wageDueMinuteOfDay": 1140,
+  "rentDueMinuteOfDay": 600,
+  "graceMinutes": 180,
+  "firstBillDayIndex": 1
+}

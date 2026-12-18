@@ -14,6 +14,7 @@
     "customer_spawn_rules",
     "customer_routes",
     "checkout_rules",
-    "employees"
+    "employees",
+    "finance_rules"
   ]
 }

@@ -9,6 +9,7 @@ import { CustomerStoreSimulation } from "../domain/customer/CustomerStoreSimulat
 import { ShopEconomyCustomerGateway } from "../application/customer/ShopEconomyCustomerGateway";
 import { CheckoutService } from "../application/shop/CheckoutService";
 import { EmployeeAutomation } from "../application/employee/EmployeeAutomation";
+import { OperatingFinance } from "../application/finance/OperatingFinance";
 import { readCustomerShelfOffers } from "../application/customer/CustomerShopOffers";
 
 /**
@@ -28,6 +29,7 @@ export class GameRuntime {
     public readonly customerSimulation: CustomerStoreSimulation,
     public readonly checkoutService: CheckoutService,
     public readonly employeeAutomation: EmployeeAutomation,
+    public readonly operatingFinance: OperatingFinance,
   ) {}
 
   /** 同一运行只加载一次配置；并发调用共享同一次加载，失败后不缓存残缺世界。 */
@@ -75,7 +77,8 @@ export class GameRuntime {
       const startAbs = initialTime.dayIndex * 1440 + initialTime.minuteOfDay;
       const employeeAutomation = new EmployeeAutomation(economy, config, customerSimulation, checkoutService, employee, startAbs);
       employeeAutomation.advanceTo(startAbs);
-      const runtime = new GameRuntime(config, session, navigation, economy, customerSimulation, checkoutService, employeeAutomation);
+      const operatingFinance = new OperatingFinance(economy, config.getFinanceRules(), startAbs);
+      const runtime = new GameRuntime(config, session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance);
       GameRuntime.current = runtime;
       return runtime;
     })();

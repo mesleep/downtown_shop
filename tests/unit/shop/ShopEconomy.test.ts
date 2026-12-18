@@ -82,6 +82,8 @@ describe("TASK-005 采购、库存转移、定价与订单", () => {
       salesRevenueCents: 0,
       costOfGoodsSoldCents: 0,
       grossProfitCents: 0,
+      operatingExpenseCents: 0,
+      netProfitCents: 0,
       netCashChangeCents: -1100,
       remainingInventoryValueCents: 1100,
     });
@@ -387,6 +389,8 @@ describe("TASK-005 收银结算、幂等、价格锁定与守恒", () => {
       salesRevenueCents: 600,
       costOfGoodsSoldCents: 440,
       grossProfitCents: 160,
+      operatingExpenseCents: 0,
+      netProfitCents: 160,
       netCashChangeCents: -500,
       remainingInventoryValueCents: 660,
     });

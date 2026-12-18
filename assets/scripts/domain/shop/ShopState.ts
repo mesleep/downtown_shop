@@ -43,10 +43,33 @@ export interface TransferTransactionRecord {
   readonly costCents: MoneyCents;
 }
 
+export type OperatingExpenseCategory = "wage" | "rent";
+export interface ExpenseTransactionRecord {
+  readonly transactionId: string;
+  readonly type: "expense";
+  readonly fingerprint: string;
+  readonly expenseId: string;
+  readonly category: OperatingExpenseCategory;
+  readonly amountCents: MoneyCents;
+}
+export interface PayOperatingExpenseCommand {
+  readonly expenseId: string;
+  readonly shopId: string;
+  readonly category: OperatingExpenseCategory;
+  readonly amountCents: MoneyCents;
+}
+export interface PayOperatingExpenseResult {
+  readonly transactionId: string;
+  readonly expenseId: string;
+  readonly amountCents: MoneyCents;
+  readonly idempotent: boolean;
+}
+
 export type EconomyTransactionRecord =
   | PurchaseTransactionRecord
   | SaleTransactionRecord
-  | TransferTransactionRecord;
+  | TransferTransactionRecord
+  | ExpenseTransactionRecord;
 
 /** 独立经营快照 v1；完整存档/跨系统整合留给 TASK-012。 */
 export interface EconomySnapshot {
@@ -70,6 +93,10 @@ export interface DailyOperatingSummary {
   readonly costOfGoodsSoldCents: MoneyCents;
   /** 销售额 − 销售商品成本；本任务不包含工资/租金/水电，不称为净利润。 */
   readonly grossProfitCents: MoneyCents;
+  /** 当日通过正式费用事务支付的工资/房租合计。 */
+  readonly operatingExpenseCents: MoneyCents;
+  /** 毛利润 − 经营费用；仅作为当前经营净收益口径，不含未付账单或税费。 */
+  readonly netProfitCents: MoneyCents;
   /** 当日钱包现金净变化 = 销售收款 − 采购支出；销售成本不是第二笔现金流出。 */
   readonly netCashChangeCents: MoneyCents;
   /** 查询时点当前剩余库存价值（非历史估值）。 */

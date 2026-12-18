@@ -3,6 +3,7 @@ import type { CustomerArchetype } from "../customer/CustomerSimulation";
 import type { CustomerRouteDefinition, CustomerRoutesConfig } from "../customer/CustomerRoutes";
 import { DEFAULT_CHECKOUT_RULES, type CheckoutRulesConfig } from "../shop/CheckoutRules";
 import type { EmployeeDefinition } from "../employee/Employee";
+import { DEFAULT_FINANCE_RULES, type FinanceRulesConfig } from "../shop/FinanceRules";
 import type {
   BalanceDefinition,
   CategoryDefinition,
@@ -56,6 +57,7 @@ export class GameConfigRegistry {
   private readonly customerRoutes: CustomerRoutesConfig;
   private readonly checkoutRules: CheckoutRulesConfig;
   private readonly employees: readonly EmployeeDefinition[];
+  private readonly financeRules: FinanceRulesConfig;
 
   public constructor(
     manifest: ConfigManifest,
@@ -72,6 +74,7 @@ export class GameConfigRegistry {
     customerRoutes: CustomerRoutesConfig = { schemaVersion: 1, routes: [] },
     checkoutRules: CheckoutRulesConfig = DEFAULT_CHECKOUT_RULES,
     employees: readonly EmployeeDefinition[] = [],
+    financeRules: FinanceRulesConfig = DEFAULT_FINANCE_RULES,
   ) {
     this.manifest = deepFreeze({
       schemaVersion: manifest.schemaVersion,
@@ -114,6 +117,7 @@ export class GameConfigRegistry {
     this.customerRoutes = deepFreeze({ schemaVersion: customerRoutes.schemaVersion, routes: customerRoutes.routes.map((r) => ({ ...r, queuePointIds: [...r.queuePointIds], waitingPointIds: [...r.waitingPointIds], shelfAccessPoints: r.shelfAccessPoints.map((x) => ({ ...x })), points: r.points.map((p) => ({ id: p.id, position: { ...p.position } })), edges: r.edges.map((e) => ({ ...e })) })) });
     this.checkoutRules = deepFreeze({ ...checkoutRules });
     this.employees = deepFreeze(employees.map((employee) => ({ ...employee })));
+    this.financeRules = deepFreeze({ ...financeRules });
   }
 
   public getManifest(): ConfigManifest {
@@ -236,6 +240,7 @@ export class GameConfigRegistry {
   public getEmployee(id: string): EmployeeDefinition {
     return this.requireValue(this.employees.find((employee) => employee.id === id), `Unknown employee: ${id}`);
   }
+  public getFinanceRules(): FinanceRulesConfig { return this.financeRules; }
   private requireValue<T>(value: T | undefined, message: string): T {
     if (value === undefined) {
       throw new Error(message);
