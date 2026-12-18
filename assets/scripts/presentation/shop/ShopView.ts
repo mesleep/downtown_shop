@@ -345,14 +345,36 @@ export class ShopView {
     const w = modal.width;
     const top = modal.height / 2 - 78;
     const feedbackY = this.feedbackY("shelf");
-    const listTop = top - 44;
+    const listTop = top - 86;
     const listBottom = feedbackY + 34;
-    const rowStep = (listTop - listBottom) / 10;
+    const rowStep = (listTop - listBottom) / Math.max(1, view.visibleItems.length);
     const rowH = Math.min(48, rowStep - 3);
     const leftWidth = Math.min(430, w * 0.38);
     const leftX = -w / 2 + 26 + leftWidth / 2;
-    for (let index = 0; index < view.items.length; index += 1) {
-      const item = view.items[index];
+    const filters: readonly [typeof view.filter, string][] = [["restockable", "可补货"], ["listed", "已上架"], ["low", "库存不足"], ["all", "全部"]];
+    filters.forEach(([value, label], index) => {
+      const active = view.filter === value;
+      modal.addButton({
+        x: leftX - 159 + index * 106, y: top - 10, width: 100, height: 30, text: label, fontSize: 15,
+        fill: active ? PRIMARY_FILL : ROW_FILL, stroke: active ? PRIMARY_STROKE : ROW_STROKE,
+        onClick: () => this.act(() => this.controller.setShelfFilter(value)),
+      });
+    });
+    const categoryChoices: readonly [string | null, string][] = [[null, "全类"], ["category_food_and_drinks", "食品饮料"], ["category_drinks", "饮料"], ["category_snacks", "零食"], ["category_food", "食品"], ["category_education_and_office", "文教"], ["category_stationery", "文具"]];
+    categoryChoices.forEach(([value, label], index) => {
+      const active = view.categoryFilter === value;
+      modal.addButton({
+        x: leftX - 174 + index * 58, y: top - 44, width: 54, height: 28, text: label, fontSize: 13,
+        fill: active ? SELECTED_FILL : ROW_FILL, stroke: active ? SELECTED_STROKE : ROW_STROKE,
+        onClick: () => this.act(() => this.controller.setShelfCategoryFilter(value)),
+      });
+    });
+    if (view.visibleItems.length === 0) {
+      modal.addLabel("ShelfFilterEmpty", "当前分类/筛选下没有可补货商品；可切换“已上架 / 全部”查看。", 17,
+        leftX, (listTop + listBottom) / 2, leftWidth - 10, 50, MUTED, Label.HorizontalAlign.CENTER);
+    }
+    for (let index = 0; index < view.visibleItems.length; index += 1) {
+      const item = view.visibleItems[index];
       if (item === undefined) continue;
       const y = listTop - rowStep * index - rowStep / 2;
       const saleText = item.reservedQuantity > 0 ? " 可售" + item.availableQuantity : "";
@@ -370,9 +392,21 @@ export class ShopView {
     const rightWidth = w / 2 - 24 - rightLeft;
     const rightCenter = rightLeft + rightWidth / 2;
     modal.addLabel(
-      "ShelfHeader", `${view.shelfName}${view.isFull ? " · 整体[已满]" : ""}  占用 ${view.usedQuantity}/${view.capacity} 件 · 可再上架 ${view.remainingCapacity} 件`, 23,
-      rightCenter, top, rightWidth, 38, ACCENT, Label.HorizontalAlign.CENTER,
+      "ShelfHeader", `${view.shelfName}${view.isFull ? " · 整体[已满]" : ""}  占用 ${view.usedQuantity}/${view.capacity} · 可上架 ${view.remainingCapacity}`, 18,
+      rightCenter - 75, top, rightWidth - 180, 34, ACCENT, Label.HorizontalAlign.CENTER,
     );
+    modal.addButton({
+      x: rightLeft + rightWidth - 82, y: top, width: 164, height: 36,
+      text: this.controller.getAutoRestockPricingMode() === "reference" ? "一键补货 · 参考价" : "一键补货 · 保持价", fontSize: 15,
+      fill: PRIMARY_FILL, stroke: PRIMARY_STROKE, textColor: GREEN,
+      onClick: () => this.act(() => this.controller.executeStoreAutoRestock()),
+    });
+    modal.addButton({
+      x: rightLeft + rightWidth - 68, y: top - 32, width: 138, height: 26,
+      text: this.controller.getAutoRestockPricingMode() === "reference" ? "改：保持售价" : "改：参考售价", fontSize: 13,
+      fill: WARN_FILL, stroke: WARN_STROKE,
+      onClick: () => this.act(() => { this.controller.toggleAutoRestockPricingMode(); }),
+    });
     const detail = view.detail;
     if (detail === null) {
       modal.addLabel("ShelfEmpty", "当前没有可管理的商品。", 22, rightCenter, top - 90, rightWidth, 40, MUTED, Label.HorizontalAlign.CENTER);
@@ -380,7 +414,7 @@ export class ShopView {
     }
     modal.addLabel(
       "ShelfItemName", `${detail.name} [${stockStatusLabel(detail.stockStatus)}] · 参考价 ${formatYuan(detail.referenceRetailPriceCents)}/${detail.unit}`, 21,
-      rightCenter, top - 36, rightWidth, 30, stockColor(detail.stockStatus), Label.HorizontalAlign.CENTER,
+      rightCenter - 65, top - 36, rightWidth - 160, 30, stockColor(detail.stockStatus), Label.HorizontalAlign.CENTER,
     );
     modal.addLabel(
       "ShelfStock",

@@ -416,7 +416,7 @@ describe("TASK-006A 补充验收 FIX-02/FIX-03", () => {
     reserve(economy, "fix03-reserved", [{ itemId: "item_biscuit", containerId: SNACK_SHELF, quantity: 5 }]);
     ui.selectShelfItem("item_biscuit");
     const reserved = ui.getShelfView()?.items.find((item) => item.itemId === "item_biscuit");
-    expect(reserved).toMatchObject({ shelfQuantity: 5, reservedQuantity: 5, availableQuantity: 0, availableStatus: "out", stockStatus: "low" });
+    expect(reserved).toMatchObject({ shelfQuantity: 5, reservedQuantity: 5, availableQuantity: 0, availableStatus: "out", stockStatus: "out" });
   });
 });
 });
