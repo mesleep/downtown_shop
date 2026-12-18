@@ -688,27 +688,27 @@ export class ShopView {
         0, top - 385, w - 110, 42, MUTED, Label.HorizontalAlign.CENTER);
     }
     const last = this.controller.getLastOfficialCheckoutResult();
-    if (last !== null) {
-    modal.addLabel("OfficialCheckoutLastReceipt", `最近结算：+${formatYuan(last.revenueCents)} · ${last.paymentMethod === "cash" ? "现金" : "扫码"} · 完成于游戏分钟 ${last.completedAtMinute}`, 19,
-        0, top - 438, w - 100, 30, GREEN, Label.HorizontalAlign.CENTER);
+    if (last !== null && active === null) {
+      modal.addLabel("OfficialCheckoutLastReceipt", `最近结算：+${formatYuan(last.revenueCents)} · ${last.paymentMethod === "cash" ? "现金" : "扫码"} · 完成于游戏分钟 ${last.completedAtMinute}`, 19,
+        0, -modal.height / 2 + 256, w - 100, 30, GREEN, Label.HorizontalAlign.CENTER);
     }
     const stats = view.statistics;
     modal.addLabel("OfficialCheckoutReport",
       `经营统计 · 到访 ${stats.arrivals} · 成交 ${stats.served} · 缺货离店 ${stats.leftByReason.out_of_stock} · 价格过高 ${stats.leftByReason.price_too_high} · 等待过久 ${stats.leftByReason.queue_timeout + stats.leftByReason.patience_exhausted}`,
-      17, 0, top - 492, w - 80, 28, MUTED, Label.HorizontalAlign.CENTER);
+      17, 0, -modal.height / 2 + 166, w - 80, 28, MUTED, Label.HorizontalAlign.CENTER);
     const finance = this.controller.getFinanceTotals();
     if (finance !== null) {
       const debt = finance.unpaidCents > 0;
       modal.addLabel("OfficialFinanceReport",
         `费用与净收益基础 · 已付工资 ${formatYuan(finance.wagesPaidCents)} · 已付房租 ${formatYuan(finance.rentPaidCents)} · 待付 ${formatYuan(finance.unpaidCents)}${finance.overdueCents > 0 ? `（逾期 ${formatYuan(finance.overdueCents)}，可从后续回款补缴）` : ""}`,
-        16, 0, top - 522, w - 80, 28, debt ? new Color(255, 190, 120, 255) : MUTED, Label.HorizontalAlign.CENTER);
+        16, 0, -modal.height / 2 + 190, w - 80, 28, debt ? new Color(255, 190, 120, 255) : MUTED, Label.HorizontalAlign.CENTER);
     }
     const quote = this.controller.getUpgradeQuote();
     modal.addLabel("OfficialGrowthReport",
       quote.nextLevel === null
         ? `当前门店：${quote.currentName}（已达最高等级）`
         : `当前：${quote.currentName} → 下一等级：${quote.nextName} · 升级费 ${formatYuan(quote.costCents ?? 0)} · 真实成交 ${quote.completedSales}/${quote.requiredCompletedSales}${quote.reasons.length > 0 ? ` · ${quote.reasons.join("；")}` : " · 已满足升级条件"}`,
-      16, 0, top - 548, w - 80, 28, quote.eligible ? GREEN : MUTED, Label.HorizontalAlign.CENTER);
+      16, 0, -modal.height / 2 + 214, w - 80, 28, quote.eligible ? GREEN : MUTED, Label.HorizontalAlign.CENTER);
     modal.addButton({ x: -230, y: -modal.height / 2 + 108, width: 300, height: 52, text: "离开收银岗位", fontSize: 22,
       fill: WARN_FILL, stroke: WARN_STROKE,
       onClick: () => { this.controller.leaveCheckoutStation(); this.afterAction(); } });
