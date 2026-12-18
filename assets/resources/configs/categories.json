@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "categories": [
+    {"id": "category_drinks", "name": "饮料"},
+    {"id": "category_snacks", "name": "零食"},
+    {"id": "category_food", "name": "食品"},
+    {"id": "category_stationery", "name": "文具"}
+  ]
+}

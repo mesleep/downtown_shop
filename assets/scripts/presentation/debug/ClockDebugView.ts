@@ -1,0 +1,348 @@
+import {
+  Color,
+  Component,
+  Graphics,
+  Label,
+  Node,
+  UITransform,
+  _decorator,
+} from "cc";
+import type { GameSession } from "../../application/session/GameSession";
+import type { JoystickInputState } from "../../application/world/PlayerInput";
+import type { CameraViewport } from "../../application/world/WorldNavigation";
+import type { ShopEconomy } from "../../domain/shop/ShopEconomy";
+import type { SeasonId } from "../../domain/time/GameCalendar";
+import { VirtualInteractButton } from "../input/VirtualInteractButton";
+import { VirtualJoystick } from "../input/VirtualJoystick";
+import { formatYuan } from "../ui/MoneyFormat";
+
+const { ccclass } = _decorator;
+
+const SEASON_NAMES: Record<SeasonId, string> = {
+  spring: "春季",
+  summer: "夏季",
+  autumn: "秋季",
+  winter: "冬季",
+};
+
+const TEXT_COLOR = new Color(240, 240, 240, 255);
+const RUNNING_COLOR = new Color(125, 225, 160, 255);
+const PAUSED_COLOR = new Color(255, 205, 110, 255);
+const MUTED_COLOR = new Color(170, 185, 200, 255);
+const BUTTON_COLOR = new Color(140, 220, 255, 255);
+const PROMPT_COLOR = new Color(255, 225, 130, 255);
+const PANEL_COLOR = new Color(8, 16, 26, 238);
+
+function pad2(value: number): string {
+  return value < 10 ? `0${value}` : String(value);
+}
+
+/**
+ * TASK-002/003 临时调试 HUD：只读展示时钟/区域/交互提示并转发输入。
+ * 所有节点位于 Canvas 的 DebugHud 子节点下；不推进时钟、不读 RNG、不改 Canvas 尺寸。
+ */
+@ccclass("ClockDebugView")
+export class ClockDebugView extends Component {
+  private session: GameSession | null = null;
+  private onTogglePause: (() => void) | null = null;
+  private regionLabel: Label | null = null;
+  private dateLabel: Label | null = null;
+  private timeLabel: Label | null = null;
+  private statusLabel: Label | null = null;
+  private rngLabel: Label | null = null;
+  private speedLabel: Label | null = null;
+  private contentLabel: Label | null = null;
+  private economyLabel: Label | null = null;
+  private interactionPromptLabel: Label | null = null;
+  private messageLabel: Label | null = null;
+  private guidanceLabel: Label | null = null;
+  private pauseButtonLabel: Label | null = null;
+  private hintLabel: Label | null = null;
+  private backgroundGraphics: Graphics | null = null;
+  private joystick: VirtualJoystick | null = null;
+  private interactButton: VirtualInteractButton | null = null;
+  private viewport: CameraViewport = { width: 1280, height: 720 };
+  private economy: ShopEconomy | null = null;
+
+  protected onLoad(): void {
+    this.ensureUi();
+  }
+
+  public bind(
+    session: GameSession,
+    onTogglePause: () => void,
+    viewport: CameraViewport = { width: 1280, height: 720 },
+  ): void {
+    this.session = session;
+    this.onTogglePause = onTogglePause;
+    this.viewport = { width: viewport.width, height: viewport.height };
+    this.ensureUi();
+    this.applyLayout();
+    if (this.rngLabel !== null) {
+      this.rngLabel.string = `RNG: ${session.getRandomAlgorithm()}`;
+    }
+    if (this.speedLabel !== null) {
+      this.speedLabel.string = `1 min = ${session.getConfig().timeSpeed.realMillisecondsPerGameMinute} ms`;
+    }
+    this.refresh();
+  }
+
+  public bindWorld(regionName: string, joystickState: JoystickInputState): void {
+    this.ensureUi();
+    if (this.regionLabel !== null) {
+      this.regionLabel.string = `区域：${regionName}`;
+    }
+    if (this.joystick === null) {
+      const joystickNode = new Node("VirtualJoystick");
+      joystickNode.layer = this.node.layer;
+      joystickNode.parent = this.node;
+      joystickNode.setPosition(-530, -235, 0);
+      const joystick = joystickNode.addComponent(VirtualJoystick);
+      joystick.bind(joystickState);
+      this.joystick = joystick;
+    }
+    if (this.interactButton === null) {
+      const buttonNode = new Node("VirtualInteractButton");
+      buttonNode.layer = this.node.layer;
+      buttonNode.parent = this.node;
+      buttonNode.setPosition(535, -238, 0);
+      const button = buttonNode.addComponent(VirtualInteractButton);
+      button.bind(joystickState);
+      this.interactButton = button;
+    }
+    this.applyLayout();
+  }
+
+  public setInteractionPrompt(prompt: string | null): void {
+    if (this.interactionPromptLabel !== null) {
+      this.interactionPromptLabel.string = prompt === null ? "" : `[E] ${prompt}`;
+    }
+  }
+
+  public setContentInfo(contentVersion: string, itemCount: number): void {
+    if (this.contentLabel !== null) {
+      this.contentLabel.string = `内容 v${contentVersion} · 商品 ${itemCount}`;
+    }
+  }
+
+  /** TASK-005 只读调试摘要：格式化只在此表现层进行，核心只保存整数分。 */
+  public bindEconomy(economy: ShopEconomy): void {
+    this.economy = economy;
+    this.refresh();
+  }
+
+  public showMessage(message: string | null): void {
+    if (this.messageLabel !== null) {
+      this.messageLabel.string = message ?? "";
+    }
+  }
+
+  public setGuidance(guidance: string): void {
+    if (this.guidanceLabel !== null) {
+      this.guidanceLabel.string = guidance;
+    }
+  }
+
+  public clearTouchControls(): void {
+    this.joystick?.reset();
+  }
+
+  public refresh(): void {
+    if (this.session === null) {
+      return;
+    }
+    const date = this.session.getDate();
+    const paused = this.session.isPaused();
+    if (this.dateLabel !== null) {
+      this.dateLabel.string = `第 ${date.year} 年 · ${SEASON_NAMES[date.seasonId]}第 ${date.dayOfSeason} 天`;
+    }
+    if (this.timeLabel !== null) {
+      this.timeLabel.string = `${pad2(date.hour)}:${pad2(date.minute)}`;
+    }
+    if (this.statusLabel !== null) {
+      this.statusLabel.string = paused ? "Paused" : "Running";
+      this.statusLabel.color = paused ? PAUSED_COLOR : RUNNING_COLOR;
+    }
+    if (this.pauseButtonLabel !== null) {
+      this.pauseButtonLabel.string = paused ? "恢复（空格）" : "暂停（空格）";
+    }
+    if (this.economyLabel !== null && this.economy !== null) {
+      this.economyLabel.string =
+        `经营：资金 ${formatYuan(this.economy.getWalletBalanceCents())} · 库存 ${this.economy.getTotalInventoryQuantity()} 件`;
+    }
+  }
+
+  protected onDestroy(): void {
+    const pauseNode = this.pauseButtonLabel?.node ?? null;
+    if (pauseNode !== null && pauseNode.isValid) {
+      pauseNode.off(Node.EventType.TOUCH_END, this.handlePauseTouch, this);
+    }
+    this.session = null;
+    this.economy = null;
+    this.onTogglePause = null;
+    this.joystick = null;
+    this.interactButton = null;
+  }
+
+  private ensureUi(): void {
+    if (this.dateLabel !== null) {
+      return;
+    }
+
+    this.backgroundGraphics = this.node.getComponent(Graphics) ?? this.node.addComponent(Graphics);
+
+    this.regionLabel = this.createLabel("Region", "", 28, -420, 304, TEXT_COLOR);
+    this.dateLabel = this.createLabel("Date", "", 24, -420, 263, TEXT_COLOR);
+    this.timeLabel = this.createLabel("Time", "08:00", 46, -420, 214, TEXT_COLOR);
+    this.statusLabel = this.createLabel("Status", "Running", 28, -420, 168, RUNNING_COLOR);
+    this.rngLabel = this.createLabel("Random", "", 20, -420, 126, MUTED_COLOR);
+    this.speedLabel = this.createLabel("Speed", "", 20, -420, 98, MUTED_COLOR);
+    this.contentLabel = this.createLabel(
+      "ContentInfo",
+      "",
+      18,
+      -420,
+      140,
+      new Color(190, 225, 180, 255),
+    );
+    this.economyLabel = this.createLabel(
+      "EconomyInfo",
+      "",
+      18,
+      -420,
+      112,
+      new Color(255, 222, 150, 255),
+    );
+    this.pauseButtonLabel = this.createLabel(
+      "PauseButton",
+      "暂停（空格）",
+      24,
+      -420,
+      54,
+      BUTTON_COLOR,
+      260,
+      48,
+    );
+    this.pauseButtonLabel.node.on(Node.EventType.TOUCH_END, this.handlePauseTouch, this);
+
+    this.hintLabel = this.createLabel(
+      "Hint",
+      "WASD / 方向键移动 · E 交互 · 空格暂停",
+      20,
+      0,
+      286,
+      MUTED_COLOR,
+    );
+    this.interactionPromptLabel = this.createLabel("InteractionPrompt", "", 30, 0, -250, PROMPT_COLOR);
+    this.messageLabel = this.createLabel(
+      "Message",
+      "",
+      22,
+      0,
+      -205,
+      TEXT_COLOR,
+      920,
+      58,
+      true,
+    );
+    this.guidanceLabel = this.createLabel(
+      "Guidance",
+      "",
+      21,
+      0,
+      -318,
+      new Color(205, 228, 238, 255),
+      1040,
+      38,
+    );
+    this.applyLayout();
+  }
+
+  /**
+   * 设计分辨率固定宽度 1280，不同横屏比例下可见高度不同（例如 16:9 为 720，手机长屏更矮）。
+   * HUD 以真实可见尺寸四角/上下锚定，避免使用 1280×720 固定坐标造成刘海屏裁切。
+   */
+  private applyLayout(): void {
+    const halfWidth = this.viewport.width / 2;
+    const halfHeight = this.viewport.height / 2;
+    const panelTop = halfHeight - 20;
+    // 长屏手机可见高度更矮：按比例缩放左上状态面板，避免遮住出生点/出口附近的玩家。
+    const panelHeight = 336;
+    const panelScale = Math.min(1, Math.max(0.7, (halfHeight - 40) / panelHeight));
+    const panelLeft = -halfWidth + 5;
+    const panelBottom = panelTop - panelHeight * panelScale;
+    const background = this.backgroundGraphics;
+    if (background !== null) {
+      background.clear();
+      background.fillColor = PANEL_COLOR;
+      background.roundRect(panelLeft, panelBottom, 455 * panelScale, panelHeight * panelScale, 16 * panelScale);
+      background.fill();
+      // 标题/操作提示的独立底板，避免地图滚动时建筑与摊位文字透到 HUD 下方。
+      const titleTop = halfHeight - 6;
+      background.roundRect(-390, titleTop - 92, 790, 92, 14);
+      background.fill();
+    }
+    const labelX = panelLeft + 215 * panelScale;
+    const placePanelLabel = (label: Label | null, offset: number): void => {
+      if (label === null) {
+        return;
+      }
+      label.node.setPosition(labelX, panelTop - offset * panelScale, 0);
+      label.node.setScale(panelScale, panelScale, 1);
+    };
+    placePanelLabel(this.regionLabel, 36);
+    placePanelLabel(this.dateLabel, 77);
+    placePanelLabel(this.timeLabel, 124);
+    placePanelLabel(this.statusLabel, 168);
+    placePanelLabel(this.contentLabel, 195);
+    placePanelLabel(this.rngLabel, 221);
+    placePanelLabel(this.speedLabel, 245);
+    placePanelLabel(this.economyLabel, 271);
+    placePanelLabel(this.pauseButtonLabel, 300);
+    this.hintLabel?.node.setPosition(0, halfHeight - 74, 0);
+    this.interactionPromptLabel?.node.setPosition(0, -(halfHeight - 110), 0);
+    this.messageLabel?.node.setPosition(0, -(halfHeight - 155), 0);
+    this.guidanceLabel?.node.setPosition(0, -halfHeight + 34, 0);
+    this.joystick?.node.setPosition(-halfWidth + 110, -(halfHeight - 125), 0);
+    this.interactButton?.node.setPosition(halfWidth - 105, -(halfHeight - 122), 0);
+  }
+
+  private createLabel(
+    name: string,
+    text: string,
+    fontSize: number,
+    x: number,
+    y: number,
+    color: Color,
+    width?: number,
+    height?: number,
+    wrap = false,
+  ): Label {
+    const child = new Node(name);
+    child.layer = this.node.layer;
+    child.parent = this.node;
+    const transform = child.addComponent(UITransform);
+    if (width !== undefined && height !== undefined) {
+      transform.setContentSize(width, height);
+    }
+    const label = child.addComponent(Label);
+    label.string = text;
+    label.fontSize = fontSize;
+    label.lineHeight = Math.round(fontSize * 1.25);
+    label.color = color;
+    label.horizontalAlign = Label.HorizontalAlign.CENTER;
+    label.verticalAlign = Label.VerticalAlign.CENTER;
+    label.useSystemFont = true;
+    label.fontFamily = "Arial";
+    label.enableWrapText = wrap;
+    label.overflow = width !== undefined ? Label.Overflow.CLAMP : Label.Overflow.NONE;
+    child.setPosition(x, y, 0);
+    return label;
+  }
+
+  private handlePauseTouch(): void {
+    if (this.onTogglePause !== null) {
+      this.onTogglePause();
+    }
+  }
+}

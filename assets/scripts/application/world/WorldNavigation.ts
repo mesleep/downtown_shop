@@ -1,0 +1,285 @@
+import type { GameSession } from "../session/GameSession";
+import type {
+  RegionDefinition,
+  RegionRegistry,
+} from "../../domain/world/RegionDefinition";
+import {
+  copyWorldPosition,
+  type Direction,
+  type WorldPosition,
+} from "../../domain/world/WorldPosition";
+import {
+  findNearestInteractionTarget,
+  type InteractionCandidate,
+} from "./InteractionTarget";
+import { resolveMoveDirection, type MoveIntent } from "./PlayerInput";
+import { PlayerLocationState, type PlayerLocationSnapshot } from "./PlayerLocationState";
+
+export interface WorldNavigationOptions {
+  readonly moveSpeedUnitsPerSecond: number;
+  readonly initialLocation: PlayerLocationSnapshot;
+}
+
+export interface MovePlayerResult {
+  readonly movedDistance: number;
+  readonly blocked: boolean;
+  readonly position: WorldPosition;
+  readonly facing: Direction;
+}
+
+export interface SceneTransitionPlan {
+  readonly exitId: string;
+  readonly targetRegionId: string;
+  readonly targetSceneName: string;
+  readonly targetSpawnId: string;
+  readonly targetPosition: WorldPosition;
+}
+
+export interface CameraViewport {
+  readonly width: number;
+  readonly height: number;
+}
+
+export const DEFAULT_CAMERA_VIEWPORT: CameraViewport = Object.freeze({ width: 1280, height: 720 });
+
+/**
+ * 2D 世界镜头中心：大地图跟随玩家并夹在边缘，小地图始终居中。
+ * 只返回镜头中心，不修改玩家位置，也不依赖 Canvas 尺寸。
+ */
+export function computeCameraCenter(
+  region: RegionDefinition,
+  playerPosition: WorldPosition,
+  viewport: CameraViewport = DEFAULT_CAMERA_VIEWPORT,
+): WorldPosition {
+  if (!(viewport.width > 0) || !(viewport.height > 0)) {
+    throw new Error("Camera viewport must be positive.");
+  }
+  const mapWidth = region.gridWidth * region.tileSize;
+  const mapHeight = region.gridHeight * region.tileSize;
+  const clampAxis = (value: number, viewportSize: number, mapSize: number): number => {
+    if (mapSize <= viewportSize) {
+      return mapSize / 2;
+    }
+    return Math.min(Math.max(value, viewportSize / 2), mapSize - viewportSize / 2);
+  };
+  return {
+    x: clampAxis(playerPosition.x, viewport.width, mapWidth),
+    y: clampAxis(playerPosition.y, viewport.height, mapHeight),
+  };
+}
+
+/** 场景加载端口：纯逻辑测试可用假实现，Cocos 实现只在 presentation。 */
+export interface SceneLoader {
+  loadScene(sceneName: string): Promise<void>;
+}
+
+export type WorldNavigationErrorCode =
+  | "INVALID_DELTA_SECONDS"
+  | "UNKNOWN_EXIT"
+  | "INVALID_TRANSITION_TARGET"
+  | "SCENE_LOAD_FAILED";
+
+export class WorldNavigationError extends Error {
+  public constructor(
+    public readonly code: WorldNavigationErrorCode,
+    message: string,
+  ) {
+    super(message);
+    this.name = "WorldNavigationError";
+  }
+}
+
+const EPSILON = 1e-9;
+
+function verticallyOverlaps(y: number, halfHeight: number, obstacleY: number, obstacleHeight: number): boolean {
+  return y + halfHeight > obstacleY + EPSILON && y - halfHeight < obstacleY + obstacleHeight - EPSILON;
+}
+
+function horizontallyOverlaps(x: number, halfWidth: number, obstacleX: number, obstacleWidth: number): boolean {
+  return x + halfWidth > obstacleX + EPSILON && x - halfWidth < obstacleX + obstacleWidth - EPSILON;
+}
+
+/**
+ * 玩家逻辑位置、统一时钟会话与区域注册之间的应用服务。
+ * 移动仅消费主轴方向，按轴连续扫掠到最近障碍/边界，不依赖物理引擎，也不读现实日期。
+ */
+export class WorldNavigation {
+  private readonly location: PlayerLocationState;
+  private readonly moveSpeedUnitsPerSecond: number;
+
+  public constructor(
+    private readonly session: GameSession,
+    private readonly registry: RegionRegistry,
+    options: WorldNavigationOptions,
+  ) {
+    const speed = options.moveSpeedUnitsPerSecond;
+    if (!Number.isFinite(speed) || speed <= 0) {
+      throw new Error("moveSpeedUnitsPerSecond must be positive and finite.");
+    }
+    this.moveSpeedUnitsPerSecond = speed;
+    this.location = PlayerLocationState.fromSnapshot(options.initialLocation);
+    // 在构造阶段拒绝未知区域，避免运行期才发现初始位置无效。
+    registry.get(this.location.getRegionId());
+  }
+
+  public getSession(): GameSession {
+    return this.session;
+  }
+
+  public getCurrentRegion(): RegionDefinition {
+    return this.registry.get(this.location.getRegionId());
+  }
+
+  public getLocationSnapshot(): PlayerLocationSnapshot {
+    return this.location.toSnapshot();
+  }
+
+  public getMoveSpeed(): number {
+    return this.moveSpeedUnitsPerSecond;
+  }
+
+  public getNearbyInteraction(): InteractionCandidate | null {
+    return findNearestInteractionTarget(this.getCurrentRegion(), this.location.getPosition());
+  }
+
+  public movePlayer(intent: MoveIntent, deltaSeconds: number): MovePlayerResult {
+    if (!Number.isFinite(deltaSeconds) || deltaSeconds < 0) {
+      throw new WorldNavigationError(
+        "INVALID_DELTA_SECONDS",
+        "deltaSeconds must be a non-negative finite number.",
+      );
+    }
+    const position = this.location.getPosition();
+    const facing = this.location.getFacing();
+    const direction = resolveMoveDirection(intent);
+    if (direction === null || deltaSeconds === 0 || this.session.isPaused()) {
+      return { movedDistance: 0, blocked: false, position, facing };
+    }
+
+    const region = this.getCurrentRegion();
+    const distance = this.moveSpeedUnitsPerSecond * deltaSeconds;
+    const sweep = this.sweep(region, position, direction, distance);
+    if (sweep.movedDistance > EPSILON) {
+      this.location.setPosition(sweep.position);
+      this.location.setFacing(direction);
+    }
+    return {
+      movedDistance: sweep.movedDistance,
+      blocked: sweep.blocked,
+      position: copyWorldPosition(sweep.position),
+      facing: sweep.movedDistance > EPSILON ? direction : facing,
+    };
+  }
+
+  public planTransition(exitId: string): SceneTransitionPlan {
+    const region = this.getCurrentRegion();
+    const exit = region.exits.find((candidate) => candidate.id === exitId);
+    if (exit === undefined) {
+      throw new WorldNavigationError("UNKNOWN_EXIT", `Unknown exit ${exitId} in ${region.id}.`);
+    }
+    const targetRegion = this.registry.get(exit.targetRegionId);
+    const targetSpawn = targetRegion.spawns.find((candidate) => candidate.id === exit.targetSpawnId);
+    if (targetSpawn === undefined) {
+      throw new WorldNavigationError(
+        "INVALID_TRANSITION_TARGET",
+        `Exit ${exit.id} references unknown spawn ${exit.targetRegionId}.${exit.targetSpawnId}.`,
+      );
+    }
+    return {
+      exitId: exit.id,
+      targetRegionId: targetRegion.id,
+      targetSceneName: targetRegion.sceneName,
+      targetSpawnId: targetSpawn.id,
+      targetPosition: copyWorldPosition(targetSpawn.position),
+    };
+  }
+
+  /**
+   * 先校验出口，再获取场景切换暂停令牌并应用目标位置。加载失败回滚位置，
+   * finally 只释放本流程自己的令牌，其他有效暂停令牌保持不动。
+   */
+  public async transitionToExit(exitId: string, loader: SceneLoader): Promise<SceneTransitionPlan> {
+    const plan = this.planTransition(exitId);
+    const previous = this.location.toSnapshot();
+    const token = this.session.acquirePause("scene-transition");
+    try {
+      this.location.enterRegion(plan.targetRegionId, plan.targetPosition);
+      await loader.loadScene(plan.targetSceneName);
+      return plan;
+    } catch (error: unknown) {
+      this.location.restore(previous);
+      const detail = error instanceof Error ? error.message : String(error);
+      throw new WorldNavigationError(
+        "SCENE_LOAD_FAILED",
+        `Failed to load scene ${plan.targetSceneName}: ${detail}`,
+      );
+    } finally {
+      this.session.releasePause(token);
+    }
+  }
+
+  private sweep(
+    region: RegionDefinition,
+    position: WorldPosition,
+    direction: Direction,
+    distance: number,
+  ): { position: WorldPosition; movedDistance: number; blocked: boolean } {
+    const { halfWidth, halfHeight } = region.collision;
+    const width = region.gridWidth * region.tileSize;
+    const height = region.gridHeight * region.tileSize;
+    let x = position.x;
+    let y = position.y;
+
+    if (direction === "right") {
+      let limit = width - halfWidth;
+      for (const obstacle of region.obstacles) {
+        if (
+          verticallyOverlaps(y, halfHeight, obstacle.y, obstacle.height) &&
+          obstacle.x >= x + halfWidth - EPSILON
+        ) {
+          limit = Math.min(limit, obstacle.x - halfWidth);
+        }
+      }
+      const target = Math.max(x, Math.min(x + distance, limit));
+      return { position: { x: target, y }, movedDistance: target - x, blocked: target < x + distance - EPSILON };
+    }
+    if (direction === "left") {
+      let limit = halfWidth;
+      for (const obstacle of region.obstacles) {
+        if (
+          verticallyOverlaps(y, halfHeight, obstacle.y, obstacle.height) &&
+          obstacle.x + obstacle.width <= x - halfWidth + EPSILON
+        ) {
+          limit = Math.max(limit, obstacle.x + obstacle.width + halfWidth);
+        }
+      }
+      const target = Math.min(x, Math.max(x - distance, limit));
+      return { position: { x: target, y }, movedDistance: x - target, blocked: target > x - distance + EPSILON };
+    }
+    if (direction === "up") {
+      let limit = height - halfHeight;
+      for (const obstacle of region.obstacles) {
+        if (
+          horizontallyOverlaps(x, halfWidth, obstacle.x, obstacle.width) &&
+          obstacle.y >= y + halfHeight - EPSILON
+        ) {
+          limit = Math.min(limit, obstacle.y - halfHeight);
+        }
+      }
+      const target = Math.max(y, Math.min(y + distance, limit));
+      return { position: { x, y: target }, movedDistance: target - y, blocked: target < y + distance - EPSILON };
+    }
+
+    let limit = halfHeight;
+    for (const obstacle of region.obstacles) {
+      if (
+        horizontallyOverlaps(x, halfWidth, obstacle.x, obstacle.width) &&
+        obstacle.y + obstacle.height <= y - halfHeight + EPSILON
+      ) {
+        limit = Math.max(limit, obstacle.y + obstacle.height + halfHeight);
+      }
+    }
+    const target = Math.min(y, Math.max(y - distance, limit));
+    return { position: { x, y: target }, movedDistance: y - target, blocked: target > y - distance + EPSILON };
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "shops": [
+    {
+      "id": "shop_main",
+      "name": "小城杂货店",
+      "regionId": "scene_shop",
+      "level": 1,
+      "initialEquipmentIds": ["equipment_basic_checkout"],
+      "warehouseContainerId": "warehouse_main",
+      "shelfContainerIds": [
+        "shop_shelf_snacks",
+        "shop_shelf_daily",
+        "shop_shelf_stationery"
+      ],
+      "warehouseCapacity": 200,
+      "shelfCapacity": 40,
+      "retailPriceMinCents": 1,
+      "retailPriceMaxCents": 1000000
+    }
+  ]
+}

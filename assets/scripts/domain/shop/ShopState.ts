@@ -1,0 +1,178 @@
+import type { MoneyCents } from "../economy/Money";
+import type { LedgerEntry } from "../economy/Ledger";
+import type { InventoryContainerKind, InventoryRecord } from "../inventory/InventoryRecord";
+import type { SaleOrder } from "./SaleOrder";
+
+export const ECONOMY_SNAPSHOT_SCHEMA_VERSION = 1 as const;
+
+export interface RetailPriceState {
+  readonly itemId: string;
+  readonly priceCents: MoneyCents;
+}
+
+export interface InventoryContainerState {
+  readonly containerId: string;
+  readonly kind: InventoryContainerKind;
+  readonly records: readonly InventoryRecord[];
+}
+
+export interface PurchaseTransactionRecord {
+  readonly transactionId: string;
+  readonly type: "purchase";
+  readonly fingerprint: string;
+  readonly totalCostCents: MoneyCents;
+}
+
+export interface SaleTransactionRecord {
+  readonly transactionId: string;
+  readonly type: "sale";
+  readonly fingerprint: string;
+  readonly orderId: string;
+  readonly revenueCents: MoneyCents;
+  readonly costOfGoodsSoldCents: MoneyCents;
+}
+
+export interface TransferTransactionRecord {
+  readonly transactionId: string;
+  readonly type: "transfer";
+  readonly fingerprint: string;
+  readonly itemId: string;
+  readonly fromContainerId: string;
+  readonly toContainerId: string;
+  readonly quantity: number;
+  readonly costCents: MoneyCents;
+}
+
+export type EconomyTransactionRecord =
+  | PurchaseTransactionRecord
+  | SaleTransactionRecord
+  | TransferTransactionRecord;
+
+/** 独立经营快照 v1；完整存档/跨系统整合留给 TASK-012。 */
+export interface EconomySnapshot {
+  readonly schemaVersion: 1;
+  readonly shopId: string;
+  readonly shopLevel: number;
+  readonly equipmentIds: readonly string[];
+  readonly walletBalanceCents: MoneyCents;
+  readonly retailPrices: readonly RetailPriceState[];
+  readonly containers: readonly InventoryContainerState[];
+  readonly orders: readonly SaleOrder[];
+  readonly ledger: readonly LedgerEntry[];
+  readonly transactions: readonly EconomyTransactionRecord[];
+}
+
+export interface DailyOperatingSummary {
+  readonly shopId: string;
+  readonly dayIndex: number;
+  readonly purchaseSpendingCents: MoneyCents;
+  readonly salesRevenueCents: MoneyCents;
+  readonly costOfGoodsSoldCents: MoneyCents;
+  /** 销售额 − 销售商品成本；本任务不包含工资/租金/水电，不称为净利润。 */
+  readonly grossProfitCents: MoneyCents;
+  /** 当日钱包现金净变化 = 销售收款 − 采购支出；销售成本不是第二笔现金流出。 */
+  readonly netCashChangeCents: MoneyCents;
+  /** 查询时点当前剩余库存价值（非历史估值）。 */
+  readonly remainingInventoryValueCents: MoneyCents;
+}
+
+export interface PurchaseStockLineCommand {
+  readonly itemId: string;
+  readonly quantity: number;
+}
+
+export interface PurchaseStockCommand {
+  readonly purchaseId: string;
+  readonly shopId: string;
+  readonly supplierId: string;
+  readonly lines: readonly PurchaseStockLineCommand[];
+}
+
+export interface PurchaseStockResult {
+  readonly transactionId: string;
+  readonly totalCostCents: MoneyCents;
+  readonly idempotent: boolean;
+}
+
+export interface TransferStockCommand {
+  readonly transferId: string;
+  readonly shopId: string;
+  readonly itemId: string;
+  readonly fromContainerId: string;
+  readonly toContainerId: string;
+  readonly quantity: number;
+}
+
+export interface TransferStockResult {
+  readonly transactionId: string;
+  readonly itemId: string;
+  readonly fromContainerId: string;
+  readonly toContainerId: string;
+  readonly quantity: number;
+  readonly costCents: MoneyCents;
+  readonly idempotent: boolean;
+}
+
+export interface SetRetailPriceCommand {
+  readonly shopId: string;
+  readonly itemId: string;
+  readonly priceCents: number;
+}
+
+export interface SetRetailPriceResult {
+  readonly shopId: string;
+  readonly itemId: string;
+  readonly previousPriceCents: MoneyCents;
+  readonly priceCents: MoneyCents;
+}
+
+export interface ReserveSaleOrderLineCommand {
+  readonly itemId: string;
+  readonly containerId: string;
+  readonly quantity: number;
+}
+
+export interface ReserveSaleOrderCommand {
+  readonly orderId: string;
+  readonly shopId: string;
+  readonly customerId: string;
+  readonly lines: readonly ReserveSaleOrderLineCommand[];
+}
+
+export interface ReserveSaleOrderResult {
+  readonly orderId: string;
+  readonly status: "reserved";
+  readonly totalCents: MoneyCents;
+}
+
+export interface BeginServingOrderCommand {
+  readonly orderId: string;
+}
+
+export interface BeginServingOrderResult {
+  readonly orderId: string;
+  readonly status: "serving";
+  readonly idempotent: boolean;
+}
+
+export interface CancelSaleOrderCommand {
+  readonly orderId: string;
+}
+
+export interface CancelSaleOrderResult {
+  readonly orderId: string;
+  readonly status: "cancelled";
+  readonly idempotent: boolean;
+}
+
+export interface CheckoutOrderCommand {
+  readonly orderId: string;
+}
+
+export interface CheckoutOrderResult {
+  readonly transactionId: string;
+  readonly orderId: string;
+  readonly revenueCents: MoneyCents;
+  readonly costOfGoodsSoldCents: MoneyCents;
+  readonly idempotent: boolean;
+}

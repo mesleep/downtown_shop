@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "equipment": [
+    {
+      "id": "equipment_basic_checkout",
+      "name": "基础收银台",
+      "description": "提供基础现金收银的灰盒占位设备，具体收银行为留待后续任务。"
+    },
+    {
+      "id": "equipment_qr_payment",
+      "name": "扫码支付设备",
+      "description": "扫码支付设备的静态定义，本任务不实现支付或设备升级。"
+    }
+  ]
+}

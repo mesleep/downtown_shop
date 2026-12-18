@@ -20,6 +20,10 @@ type InitializationManifest = {
 };
 
 type PackageManifest = {
+  uuid?: string;
+  creator?: {
+    version?: string;
+  };
   private?: boolean;
   scripts?: Record<string, string>;
   devDependencies?: Record<string, string>;
@@ -69,7 +73,7 @@ const manifest = readJson<InitializationManifest>("tests/fixtures/initialization
 const packageManifest = readJson<PackageManifest>("package.json");
 const coreTsConfig = readJson<CoreTsConfig>("tsconfig.core.json");
 
-describe("TASK-001A 工程基线", () => {
+describe("town-shop 工程基线（TASK-001A 初始化，TASK-001B 接入后）", () => {
   it("将 AGENTS.md 放在根目录，并按清单保存其余基础文档", () => {
     expect(existsSync(resolve(repositoryRoot, "docs/AGENTS.md"))).toBe(false);
 
@@ -78,11 +82,14 @@ describe("TASK-001A 工程基线", () => {
     }
   });
 
-  it("文档摘要与初始化记录一致，ROADMAP 只保留允许的状态更新", () => {
+  it("文档摘要与初始化记录一致，批准的架构/路线/契约/设计基线可随任务演进", () => {
+    // TASK-006A 架构师正式授权 V0.1 试玩复盘后同步 AGENTS/GDD/MVP 长期设计基线；
+    // 源稿哈希不覆盖，manifest.repositorySha256 记录真实演进，逐份校验当前文件。
+    const evolvingDocuments = new Set(["ARCHITECTURE.md", "ROADMAP.md", "DATA_SCHEMA.md", "AGENTS.md", "GDD.md", "MVP.md"]);
     for (const document of manifest.documents) {
       expect(sha256(document.destination), document.destination).toBe(document.repositorySha256);
 
-      if (document.source === "ROADMAP.md") {
+      if (evolvingDocuments.has(document.source)) {
         expect(document.repositorySha256).not.toBe(document.sourceSha256);
       } else {
         expect(document.repositorySha256, document.destination).toBe(document.sourceSha256);
@@ -108,19 +115,66 @@ describe("TASK-001A 工程基线", () => {
     }
   });
 
-  it("不把猜测的 Cocos 工程或序列化文件伪装成引擎产物", () => {
-    for (const reservedEnginePath of ["assets", "settings", "tsconfig.json"]) {
-      expect(existsSync(resolve(repositoryRoot, reservedEnginePath)), reservedEnginePath).toBe(false);
-    }
+  it("接入真实 Cocos Creator 3.8.8 配置，并保持资源与 .meta 成对", () => {
+    expect(packageManifest.uuid).toBe("47a57cca-5f15-45e1-9806-e58969e75617");
+    expect(packageManifest.creator?.version).toBe("3.8.8");
+    expect(readText("tsconfig.json")).toMatch(/"extends"\s*:\s*"\.\/temp\/tsconfig\.cocos\.json"/);
+    expect(readJson<{ __version__?: string }>("settings/v2/packages/engine.json").__version__).toBe(
+      "1.0.12",
+    );
 
     const repositoryFiles = walkFiles(repositoryRoot).map((file) =>
       relative(repositoryRoot, file).replaceAll("\\", "/"),
     );
-    const engineSerializationFiles = repositoryFiles.filter((file) =>
-      /\.(?:meta|scene|prefab|fire)$/i.test(file),
-    );
+    for (const metaFile of repositoryFiles.filter((file) => file.endsWith(".meta"))) {
+      expect(existsSync(resolve(repositoryRoot, metaFile.slice(0, -5))), `${metaFile} 的资源存在`).toBe(
+        true,
+      );
+    }
 
-    expect(engineSerializationFiles).toEqual([]);
+    for (const assetFile of repositoryFiles.filter((file) => /\.(?:scene|prefab)$/i.test(file))) {
+      expect(repositoryFiles, `${assetFile} 有相邻 .meta`).toContain(`${assetFile}.meta`);
+    }
+  });
+
+  it("真实 Editor 场景将标题放在 Canvas 子节点，并挂载唯一启动组件", () => {
+    type SceneReference = { __id__?: number };
+    type SceneEntry = {
+      __type__?: string;
+      __id__?: number;
+      _name?: string;
+      _string?: string;
+      node?: SceneReference;
+      _parent?: SceneReference;
+      _children?: SceneReference[];
+      _components?: SceneReference[];
+    };
+    const scene = readJson<SceneEntry[]>("assets/scene.scene");
+    const canvasIndex = scene.findIndex((entry) => entry.__type__ === "cc.Node" && entry._name === "Canvas");
+    expect(canvasIndex).toBeGreaterThanOrEqual(0);
+    const canvas = scene[canvasIndex];
+    expect(canvas).toBeDefined();
+
+    const componentIds = new Set((canvas?._components ?? []).map((reference) => reference.__id__));
+    const canvasComponents = scene.filter((entry, index) => componentIds.has(entry.__id__ ?? index));
+    expect(canvasComponents.some((entry) => entry.__type__ === "cc.Label")).toBe(false);
+    expect(
+      canvasComponents.some(
+        (entry) => typeof entry.__type__ === "string" && !entry.__type__.startsWith("cc."),
+      ),
+    ).toBe(true);
+
+    const labels = scene.filter((entry) => entry.__type__ === "cc.Label");
+    expect(labels).toHaveLength(1);
+    const label = labels[0];
+    expect(label?._string).toBe("小城有间店 — Development Build");
+    const titleIndex = label?.node?.__id__;
+    expect(titleIndex).not.toBe(canvasIndex);
+    expect(titleIndex).toBeDefined();
+    const titleNode = titleIndex === undefined ? undefined : scene[titleIndex];
+    expect(titleNode?._name).toBe("TitleLabel");
+    expect(titleNode?._parent?.__id__).toBe(canvasIndex);
+    expect((canvas?._children ?? []).some((reference) => reference.__id__ === titleIndex)).toBe(true);
   });
 
   it("独立工具链只锁定验证过的精确版本，锁文件与清单一致", () => {
@@ -130,6 +184,7 @@ describe("TASK-001A 工程基线", () => {
       "test:core": "vitest run --config vitest.config.ts",
       "test:core:watch": "vitest --config vitest.config.ts",
       "typecheck:core": "tsc -p tsconfig.core.json --noEmit",
+      "validate:content": "vitest run --config vitest.config.ts tests/unit/config/contentFiles.test.ts",
     });
 
     const lockfile = readJson<Lockfile>("package-lock.json");

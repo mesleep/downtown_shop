@@ -1,0 +1,1012 @@
+import { BeginServingOrder } from "../../application/economy/BeginServingOrder";
+import { CancelSaleOrder } from "../../application/economy/CancelSaleOrder";
+import { CheckoutOrder } from "../../application/economy/CheckoutOrder";
+import { PurchaseStock } from "../../application/economy/PurchaseStock";
+import { ReserveSaleOrder } from "../../application/economy/ReserveSaleOrder";
+import { SetRetailPrice } from "../../application/economy/SetRetailPrice";
+import { TransferStock } from "../../application/economy/TransferStock";
+import type { GameSession } from "../../application/session/GameSession";
+import type { GameConfigRegistry } from "../../domain/config/ConfigRegistry";
+import type { ShopDefinition } from "../../domain/config/ConfigTypes";
+import { multiplyCents, subtractCents, sumCents, type MoneyCents } from "../../domain/economy/Money";
+import type { ShopEconomy } from "../../domain/shop/ShopEconomy";
+import type { PurchaseStockResult, ReserveSaleOrderCommand } from "../../domain/shop/ShopState";
+import { describeEconomyError } from "../ui/EconomyFeedback";
+import { formatYuan } from "../ui/MoneyFormat";
+import { buildOperatingSummaryRows, type OperatingSummaryRow } from "./OperatingSummaryView";
+import {
+  classifyStockStatus,
+  priceSliderBounds,
+  sliderFractionToQuantity,
+  type StockStatus,
+} from "./StockStatus";
+
+export type ShopModalKind = "purchase" | "inventory" | "shelf" | "checkout";
+
+/** 视图只显示简短单位（如“瓶”），不把容量备注拼进数量统计。 */
+function shortUnit(unit: string): string {
+  const match = /^([^（(]+)/.exec(unit);
+  return match?.[1]?.trim() || unit;
+}
+
+export interface UiFeedback {
+  readonly kind: "info" | "success" | "error";
+  readonly message: string;
+}
+
+export interface NumericEditorView {
+  readonly kind: "purchase_quantity" | "restock_quantity" | "price";
+  readonly title: string;
+  readonly hint: string;
+  readonly text: string;
+  readonly error: string | null;
+}
+
+export interface PurchaseLineView {
+  readonly itemId: string;
+  readonly name: string;
+  readonly unit: string;
+  readonly purchasePriceCents: MoneyCents;
+  readonly referenceRetailPriceCents: MoneyCents;
+  readonly ownedQuantity: number;
+  readonly selectedQuantity: number;
+  readonly lineTotalCents: MoneyCents;
+  readonly maxPurchasableQuantity: number;
+}
+
+export interface PurchaseViewModel {
+  readonly supplierId: string;
+  readonly supplierName: string;
+  readonly walletBalanceCents: MoneyCents;
+  readonly warehouseRemainingCapacity: number;
+  readonly draftQuantity: number;
+  readonly draftTotalCents: MoneyCents;
+  readonly projectedBalanceCents: MoneyCents;
+  readonly lines: readonly PurchaseLineView[];
+}
+
+export interface InventoryLineView {
+  readonly itemId: string;
+  readonly name: string;
+  readonly unit: string;
+  readonly warehouseQuantity: number;
+  readonly shelfQuantity: number;
+  readonly reservedQuantity: number;
+  readonly totalCostCents: MoneyCents;
+}
+
+export interface InventoryViewModel {
+  readonly warehouseUsed: number;
+  readonly warehouseCapacity: number;
+  readonly warehouseValueCents: MoneyCents;
+  readonly lines: readonly InventoryLineView[];
+}
+
+export interface ShelfItemView {
+  readonly itemId: string;
+  readonly name: string;
+  readonly unit: string;
+  readonly warehouseQuantity: number;
+  readonly shelfQuantity: number;
+  readonly reservedQuantity: number;
+  readonly availableQuantity: number;
+  readonly stockStatus: StockStatus;
+  readonly availableStatus: StockStatus;
+  readonly selected: boolean;
+}
+
+export interface ShelfDetailView {
+  readonly itemId: string;
+  readonly name: string;
+  readonly unit: string;
+  readonly warehouseQuantity: number;
+  readonly shelfQuantity: number;
+  readonly reservedQuantity: number;
+  readonly availableQuantity: number;
+  readonly stockStatus: StockStatus;
+  readonly basePurchasePriceCents: MoneyCents;
+  readonly referenceRetailPriceCents: MoneyCents;
+  readonly actualPriceCents: MoneyCents;
+  readonly actualUnitGrossProfitCents: MoneyCents;
+  readonly referenceUnitGrossProfitCents: MoneyCents;
+  readonly restockDraftQuantity: number;
+  readonly maxRestockQuantity: number;
+  readonly warehouseAfterRestock: number;
+  readonly proposedPriceCents: MoneyCents;
+  readonly proposedUnitGrossProfitCents: MoneyCents;
+  readonly proposedGrossMarginPercentTenths: number;
+  readonly priceSliderMinCents: MoneyCents;
+  readonly priceSliderMaxCents: MoneyCents;
+  readonly priceDirty: boolean;
+  readonly priceBelowCost: boolean;
+}
+
+export interface ShelfViewModel {
+  readonly shelfId: string;
+  readonly shelfName: string;
+  readonly capacity: number;
+  readonly usedQuantity: number;
+  readonly remainingCapacity: number;
+  readonly isFull: boolean;
+  readonly items: readonly ShelfItemView[];
+  readonly detail: ShelfDetailView | null;
+}
+
+export interface TrialOrderLineView {
+  readonly itemId: string;
+  readonly name: string;
+  readonly unit: string;
+  readonly quantity: number;
+  readonly unitPriceCents: MoneyCents;
+  readonly lineTotalCents: MoneyCents;
+}
+
+export interface TrialOrderView {
+  readonly orderId: string;
+  readonly customerId: string;
+  readonly status: "reserved" | "serving";
+  readonly lines: readonly TrialOrderLineView[];
+  readonly totalCents: MoneyCents;
+}
+
+export interface CheckoutReceiptView {
+  readonly orderId: string;
+  readonly lines: readonly TrialOrderLineView[];
+  readonly revenueCents: MoneyCents;
+  readonly costOfGoodsSoldCents: MoneyCents;
+  readonly grossProfitCents: MoneyCents;
+}
+
+export interface CheckoutViewModel {
+  readonly order: TrialOrderView | null;
+  readonly receipt: CheckoutReceiptView | null;
+  readonly summaryRows: readonly OperatingSummaryRow[];
+  readonly firstSaleCelebration: boolean;
+  readonly walletBalanceCents: MoneyCents;
+  readonly remainingInventoryQuantity: number;
+}
+
+/**
+ * TASK-006 经营界面的纯逻辑控制器：不依赖 Cocos，所有写入只调用 TASK-005 应用用例。
+ * 统一持有弹窗暂停令牌、草稿、试营业订单编号与反馈；Cocos ShopView 只渲染并转发操作。
+ */
+export class ShopUiController {
+  private modal: ShopModalKind | null = null;
+  private pauseToken: string | null = null;
+  private feedback: UiFeedback | null = null;
+  private purchaseSupplierId: string | null = null;
+  private readonly purchaseDraft = new Map<string, number>();
+  private purchaseRequestSequence = 0;
+  private purchaseRequestId: string | null = null;
+  private purchaseLastCompleted = false;
+  private lastPurchaseResult: PurchaseStockResult | null = null;
+  private shelfId: string | null = null;
+  private selectedShelfItemId: string | null = null;
+  private restockDraftQuantity = 0;
+  private priceDraftCents: MoneyCents | null = null;
+  private numericEditor: { kind: NumericEditorView["kind"]; itemId: string; text: string; error: string | null } | null = null;
+  private transferSequence = 0;
+  private trialOrderSequence = 0;
+  private pendingOrderId: string | null = null;
+  private lastReceipt: CheckoutReceiptView | null = null;
+  private lastSaleWasFirst = false;
+
+  public constructor(
+    private readonly session: GameSession,
+    private readonly economy: ShopEconomy,
+    private readonly config: GameConfigRegistry,
+  ) {}
+
+  public getActiveModal(): ShopModalKind | null {
+    return this.modal;
+  }
+
+  public isOpen(): boolean {
+    return this.modal !== null;
+  }
+
+  public getFeedback(): UiFeedback | null {
+    return this.feedback;
+  }
+
+  public getLastPurchaseResult(): PurchaseStockResult | null {
+    return this.lastPurchaseResult;
+  }
+
+  public getPurchaseRequestId(): string | null {
+    return this.purchaseRequestId;
+  }
+
+  public getPendingOrderId(): string | null {
+    return this.pendingOrderId;
+  }
+
+  public getNumericEditor(): NumericEditorView | null {
+    const editor = this.numericEditor;
+    if (editor === null) return null;
+    const item = this.config.getItem(editor.itemId);
+    if (editor.kind === "price") return { kind: editor.kind, title: `输入${item.name}零售价（元）`, hint: "最多两位小数，换算为整数分；确认只改草稿，不改变已锁价订单。", text: editor.text, error: editor.error };
+    return {
+      kind: editor.kind,
+      title: editor.kind === "purchase_quantity" ? `输入${item.name}采购数量` : `输入${item.name}补货数量`,
+      hint: editor.kind === "purchase_quantity" ? "非负整数；确认只改草稿，提交采购才交易。" : "非负整数；确认只改草稿，补货上架才转移库存。",
+      text: editor.text, error: editor.error,
+    };
+  }
+
+  public openPurchaseQuantityEditor(itemId: string): boolean {
+    if (this.modal !== "purchase") return false;
+    const line = this.getPurchaseView()?.lines.find((candidate) => candidate.itemId === itemId);
+    if (line === undefined) return false;
+    this.numericEditor = { kind: "purchase_quantity", itemId, text: String(line.selectedQuantity), error: null };
+    return true;
+  }
+
+  public openRestockQuantityEditor(): boolean {
+    const detail = this.getShelfView()?.detail;
+    if (this.modal !== "shelf" || detail === null || detail === undefined) return false;
+    this.numericEditor = { kind: "restock_quantity", itemId: detail.itemId, text: String(detail.restockDraftQuantity), error: null };
+    return true;
+  }
+
+  public openPriceEditor(): boolean {
+    const detail = this.getShelfView()?.detail;
+    if (this.modal !== "shelf" || detail === null || detail === undefined) return false;
+    this.numericEditor = { kind: "price", itemId: detail.itemId, text: (detail.proposedPriceCents / 100).toFixed(2), error: null };
+    return true;
+  }
+
+  public inputNumericKey(key: string): boolean {
+    const editor = this.numericEditor;
+    if (editor === null) return false;
+    if (key === "backspace") { editor.text = editor.text.slice(0, -1); editor.error = null; return true; }
+    if (key === "clear") { editor.text = ""; editor.error = null; return true; }
+    if (key.length !== 1 || !"0123456789.".includes(key) || (key === "." && editor.kind !== "price")) {
+      editor.error = "只允许数字输入。"; return false;
+    }
+    if (editor.kind === "price") {
+      if (key === "." && editor.text.includes(".")) { editor.error = "小数点只能有一个。"; return false; }
+      const dot = editor.text.indexOf(".");
+      if (dot >= 0 && editor.text.length - dot > 2) { editor.error = "最多输入两位小数（分）。"; return false; }
+      if (editor.text.replace(".", "").length >= 9) return false;
+    } else if (editor.text.length >= 6) { editor.error = "数量最多六位整数。"; return false; }
+    if (editor.text === "0" && key !== ".") editor.text = "";
+    editor.text += key;
+    editor.error = null;
+    return true;
+  }
+
+  public cancelNumericEditor(): void { this.numericEditor = null; }
+
+  public confirmNumericEditor(): boolean {
+    const editor = this.numericEditor;
+    if (editor === null) return false;
+    const reject = (message: string): false => { editor.error = message; return false; };
+    if (editor.kind === "price") {
+      const match = /^(\d+)(?:\.(\d{0,2}))?$/.exec(editor.text);
+      if (match === null) return reject("请输入合法金额，最多两位小数。");
+      const priceCents = Number(match[1]) * 100 + Number((match[2] ?? "").padEnd(2, "0"));
+      if (!Number.isSafeInteger(priceCents) || priceCents <= 0) return reject("零售价必须大于0分。");
+      if (!this.previewShelfPrice(priceCents)) return reject(this.feedback?.message ?? "价格超出合法范围。");
+      this.numericEditor = null; return true;
+    }
+    if (!/^\d+$/.test(editor.text)) return reject("只允许非负整数。");
+    const value = Number(editor.text);
+    if (!Number.isSafeInteger(value)) return reject("数值超出安全范围。");
+    if (editor.kind === "purchase_quantity") {
+      const line = this.getPurchaseView()?.lines.find((candidate) => candidate.itemId === editor.itemId);
+      if (line === undefined) return reject("采购商品不存在。");
+      if (value > line.maxPurchasableQuantity) return reject(`超出当前最大可采购量 ${line.maxPurchasableQuantity}。`);
+      if (!this.setPurchaseQuantity(editor.itemId, value)) return reject("采购数量无效。");
+    } else {
+      const detail = this.getShelfView()?.detail;
+      if (detail === null || detail === undefined) return reject("货架商品不存在。");
+      if (value > detail.maxRestockQuantity) return reject(`超出当前最多可补货量 ${detail.maxRestockQuantity}。`);
+      if (!this.setShelfQuantity(value)) return reject("补货数量无效。");
+    }
+    this.numericEditor = null; return true;
+  }
+  private get shop(): ShopDefinition {
+    return this.config.getShop(this.economy.shopId);
+  }
+
+  private beginModal(kind: ShopModalKind): void {
+    if (this.modal !== null) {
+      this.closeModal();
+    }
+    this.modal = kind;
+    this.pauseToken = this.session.acquirePause("shop-ui-modal");
+    this.feedback = null;
+    this.numericEditor = null;
+  }
+
+  public openPurchase(supplierId: string): boolean {
+    try {
+      this.config.getSupplier(supplierId);
+    } catch (error: unknown) {
+      this.feedback = { kind: "error", message: describeEconomyError(error) };
+      return false;
+    }
+    this.beginModal("purchase");
+    this.purchaseSupplierId = supplierId;
+    this.purchaseDraft.clear();
+    this.purchaseRequestId = null;
+    this.purchaseLastCompleted = false;
+    this.lastPurchaseResult = null;
+    return true;
+  }
+
+  public openInventory(): boolean {
+    this.beginModal("inventory");
+    return true;
+  }
+
+  public openShelf(shelfId: string): boolean {
+    if (!this.shop.shelfContainerIds.includes(shelfId)) {
+      this.feedback = { kind: "error", message: "该交互点不是本门店的货架。" };
+      return false;
+    }
+    this.beginModal("shelf");
+    this.shelfId = shelfId;
+    this.restockDraftQuantity = 0;
+    this.priceDraftCents = null;
+    this.numericEditor = null;
+    this.selectedShelfItemId = this.findDefaultShelfItem();
+    return true;
+  }
+
+  public openCheckout(): boolean {
+    this.beginModal("checkout");
+    return true;
+  }
+
+  /** 只释放本控制器取得的令牌；取消未完成试营业订单并释放其预留库存。 */
+  public closeModal(): void {
+    if (this.modal === null) {
+      return;
+    }
+    if (this.modal === "checkout" && this.pendingOrderId !== null) {
+      try {
+        new CancelSaleOrder(this.economy).execute({ orderId: this.pendingOrderId });
+        this.pendingOrderId = null;
+      } catch (error: unknown) {
+        this.feedback = { kind: "error", message: `取消未完成订单失败：${describeEconomyError(error)}` };
+      }
+    }
+    this.modal = null;
+    this.feedback = null;
+    this.purchaseSupplierId = null;
+    this.shelfId = null;
+    this.selectedShelfItemId = null;
+    this.restockDraftQuantity = 0;
+    this.numericEditor = null;
+    const token = this.pauseToken;
+    this.pauseToken = null;
+    if (token !== null) {
+      this.session.releasePause(token);
+    }
+  }
+
+  /** 由当前经营状态推导的临时引导，不建立正式任务系统。 */
+  public getGuidance(): string {
+    const hasSale = this.economy.getLedgerEntries().some((entry) => entry.type === "sale");
+    if (hasSale) {
+      return "已完成销售：打开收银台查看经营报告，核对资金、库存、销售额与毛利润。";
+    }
+    const warehouse = this.economy.getWarehouseTotalQuantity();
+    const shelf = this.economy.getTotalShelfQuantity();
+    if (shelf > 0) {
+      return warehouse > 0
+        ? "已上架但尚未销售：可前往收银台接待试营业顾客，也可继续整理货架。"
+        : "已上架但尚未销售：前往收银台接待试营业顾客。";
+    }
+    if (warehouse > 0) {
+      return "已采购但尚未上架：返回杂货店，在仓库/货架交互点整理货架。";
+    }
+    return "尚未采购商品：沿老街前往农贸市场采购点，按 E 或点交互按钮打开采购。";
+  }
+
+  private itemQuantityInAllContainers(itemId: string): number {
+    let total = this.economy.getInventoryRecord(this.shop.warehouseContainerId, itemId)?.quantity ?? 0;
+    for (const shelfId of this.shop.shelfContainerIds) {
+      total += this.economy.getInventoryRecord(shelfId, itemId)?.quantity ?? 0;
+    }
+    return total;
+  }
+
+  public getPurchaseView(): PurchaseViewModel | null {
+    if (this.modal !== "purchase" || this.purchaseSupplierId === null) return null;
+    let supplierName: string;
+    try {
+      supplierName = this.config.getSupplier(this.purchaseSupplierId).name;
+    } catch {
+      return null;
+    }
+    const lines: PurchaseLineView[] = this.config.getItems().map((item) => {
+      const selectedQuantity = this.purchaseDraft.get(item.id) ?? 0;
+      return {
+        itemId: item.id,
+        name: item.name,
+        unit: shortUnit(item.unit),
+        purchasePriceCents: item.basePurchasePriceCents,
+        referenceRetailPriceCents: item.referenceRetailPriceCents,
+        ownedQuantity: this.itemQuantityInAllContainers(item.id),
+        selectedQuantity,
+        lineTotalCents: multiplyCents(item.basePurchasePriceCents, selectedQuantity),
+        maxPurchasableQuantity: 0,
+      };
+    });
+    const draftTotalCents = sumCents(lines.map((line) => line.lineTotalCents));
+    const wallet = this.economy.getWalletBalanceCents();
+    const capacityRemaining = Math.max(0, this.shop.warehouseCapacity - this.economy.getWarehouseTotalQuantity());
+    const draftQuantity = lines.reduce((sum, line) => sum + line.selectedQuantity, 0);
+    const boundedLines: PurchaseLineView[] = lines.map((line) => {
+      const otherCost = draftTotalCents - line.lineTotalCents;
+      const otherQuantity = draftQuantity - line.selectedQuantity;
+      const fundsLeft = wallet - otherCost;
+      const maxByFunds = fundsLeft < 0 || line.purchasePriceCents <= 0
+        ? 0 : Math.floor(fundsLeft / line.purchasePriceCents);
+      const maxByCapacity = capacityRemaining - otherQuantity;
+      return {
+        ...line,
+        maxPurchasableQuantity: Math.max(0, Math.min(999, maxByFunds, maxByCapacity)),
+      };
+    });
+    return {
+      supplierId: this.purchaseSupplierId,
+      supplierName,
+      walletBalanceCents: wallet,
+      warehouseRemainingCapacity: this.shop.warehouseCapacity - this.economy.getWarehouseTotalQuantity(),
+      draftQuantity,
+      draftTotalCents,
+      projectedBalanceCents: subtractCents(this.economy.getWalletBalanceCents(), draftTotalCents),
+      lines: boundedLines,
+    };
+  }
+
+  public adjustPurchaseQuantity(itemId: string, delta: number): boolean {
+    if (this.modal !== "purchase") return false;
+    if (!Number.isSafeInteger(delta)) return false;
+    try {
+      this.config.getItem(itemId);
+    } catch (error: unknown) {
+      this.feedback = { kind: "error", message: describeEconomyError(error) };
+      return false;
+    }
+    const current = this.purchaseDraft.get(itemId) ?? 0;
+    const next = Math.max(0, Math.min(999, current + delta));
+    if (next === 0) this.purchaseDraft.delete(itemId);
+    else this.purchaseDraft.set(itemId, next);
+    this.purchaseRequestId = null;
+    this.purchaseLastCompleted = false;
+    this.lastPurchaseResult = null;
+    this.feedback = null;
+    return true;
+  }
+
+  public setPurchaseQuantity(itemId: string, quantity: number): boolean {
+    if (this.modal !== "purchase") return false;
+    if (!Number.isSafeInteger(quantity) || quantity < 0 || quantity > 999) return false;
+    try {
+      this.config.getItem(itemId);
+    } catch (error: unknown) {
+      this.feedback = { kind: "error", message: describeEconomyError(error) };
+      return false;
+    }
+    const current = this.purchaseDraft.get(itemId) ?? 0;
+    return this.adjustPurchaseQuantity(itemId, quantity - current);
+  }
+
+  /** TASK-006A：滑条拖动仅编辑草稿，范围由余额/容量动态约束；不调用经济用例。 */
+  public setPurchaseQuantityFromSlider(itemId: string, fraction: number): boolean {
+    if (this.modal !== "purchase") return false;
+    const line = this.getPurchaseView()?.lines.find((candidate) => candidate.itemId === itemId);
+    if (line === undefined) return false;
+    return this.setPurchaseQuantity(itemId, sliderFractionToQuantity(fraction, line.maxPurchasableQuantity));
+  }
+
+  /** 单步调整在动态可用上限内操作；原始 setter 仍保留给经济校验失败测试。 */
+  public stepPurchaseQuantity(itemId: string, delta: number): boolean {
+    if (this.modal !== "purchase" || !Number.isSafeInteger(delta)) return false;
+    const line = this.getPurchaseView()?.lines.find((candidate) => candidate.itemId === itemId);
+    if (line === undefined) return false;
+    const target = Math.max(0, Math.min(line.maxPurchasableQuantity, line.selectedQuantity + delta));
+    return this.setPurchaseQuantity(itemId, target);
+  }
+
+  public clearPurchaseDraft(): void {
+    this.purchaseDraft.clear();
+    this.purchaseRequestId = null;
+    this.purchaseLastCompleted = false;
+    this.lastPurchaseResult = null;
+    this.feedback = null;
+  }
+
+  /** 一次明确提交生成稳定采购请求 ID；成功后清空草稿，第二次点击不会再次扣款。 */
+  public submitPurchase(): boolean {
+    if (this.modal !== "purchase" || this.purchaseSupplierId === null) return false;
+    const lines = this.config.getItems()
+      .map((item) => ({ itemId: item.id, quantity: this.purchaseDraft.get(item.id) ?? 0 }))
+      .filter((line) => line.quantity > 0);
+    if (lines.length === 0) {
+      if (this.purchaseLastCompleted) return true;
+      this.feedback = { kind: "error", message: "请先选择要采购的商品数量。" };
+      return false;
+    }
+    if (this.purchaseRequestId === null) {
+      this.purchaseRequestSequence += 1;
+      this.purchaseRequestId = `ui_purchase_${this.purchaseRequestSequence}`;
+    }
+    try {
+      const result = new PurchaseStock(this.economy).execute({
+        purchaseId: this.purchaseRequestId,
+        shopId: this.economy.shopId,
+        supplierId: this.purchaseSupplierId,
+        lines,
+      }, this.session.getTime());
+      this.lastPurchaseResult = result;
+      this.purchaseDraft.clear();
+      this.purchaseRequestId = null;
+      this.purchaseLastCompleted = true;
+      this.feedback = { kind: "success", message: `采购成功：支出 ${formatYuan(result.totalCostCents)}，商品已入仓库。` };
+      return true;
+    } catch (error: unknown) {
+      this.feedback = { kind: "error", message: `采购失败：${describeEconomyError(error)}` };
+      return false;
+    }
+  }
+
+  public getInventoryView(): InventoryViewModel | null {
+    if (this.modal !== "inventory") return null;
+    const warehouseId = this.shop.warehouseContainerId;
+    const warehouseValueCents = sumCents(
+      this.economy.getContainerRecords(warehouseId).map((record) => record.totalCostCents),
+    );
+    const lines: InventoryLineView[] = this.config.getItems().map((item) => {
+      const warehouse = this.economy.getInventoryRecord(warehouseId, item.id);
+      let shelfQuantity = 0;
+      let reservedQuantity = 0;
+      const costParts: MoneyCents[] = [warehouse?.totalCostCents ?? 0];
+      for (const shelfId of this.shop.shelfContainerIds) {
+        const record = this.economy.getInventoryRecord(shelfId, item.id);
+        shelfQuantity += record?.quantity ?? 0;
+        reservedQuantity += record?.reservedQuantity ?? 0;
+        costParts.push(record?.totalCostCents ?? 0);
+      }
+      return {
+        itemId: item.id,
+        name: item.name,
+        unit: shortUnit(item.unit),
+        warehouseQuantity: warehouse?.quantity ?? 0,
+        shelfQuantity,
+        reservedQuantity,
+        totalCostCents: sumCents(costParts),
+      };
+    });
+    return {
+      warehouseUsed: this.economy.getWarehouseTotalQuantity(),
+      warehouseCapacity: this.shop.warehouseCapacity,
+      warehouseValueCents,
+      lines,
+    };
+  }
+
+  private findDefaultShelfItem(): string | null {
+    if (this.shelfId === null) return null;
+    for (const item of this.config.getItems()) {
+      const shelf = this.economy.getInventoryRecord(this.shelfId, item.id)?.quantity ?? 0;
+      const warehouse = this.economy.getInventoryRecord(this.shop.warehouseContainerId, item.id)?.quantity ?? 0;
+      if (shelf > 0 || warehouse > 0) return item.id;
+    }
+    return this.config.getItems()[0]?.id ?? null;
+  }
+
+  private shelfDisplayName(shelfId: string): string {
+    const region = this.config.getRegion(this.shop.regionId);
+    return region.interactions.find((interaction) => interaction.id === shelfId)?.displayName ?? shelfId;
+  }
+
+  public selectShelfItem(itemId: string): boolean {
+    if (this.modal !== "shelf" || this.shelfId === null) return false;
+    try {
+      this.config.getItem(itemId);
+    } catch (error: unknown) {
+      this.feedback = { kind: "error", message: describeEconomyError(error) };
+      return false;
+    }
+    this.selectedShelfItemId = itemId;
+    this.restockDraftQuantity = 0;
+    this.priceDraftCents = null;
+    this.feedback = null;
+    return true;
+  }
+
+  public adjustShelfQuantity(delta: number): boolean {
+    if (this.modal !== "shelf" || !Number.isSafeInteger(delta)) return false;
+    this.restockDraftQuantity = Math.max(0, Math.min(999, this.restockDraftQuantity + delta));
+    this.feedback = null;
+    return true;
+  }
+
+  public setShelfQuantity(quantity: number): boolean {
+    if (this.modal !== "shelf" || !Number.isSafeInteger(quantity) || quantity < 0 || quantity > 999) return false;
+    this.restockDraftQuantity = quantity;
+    this.feedback = null;
+    return true;
+  }
+
+  public setShelfQuantityFromSlider(fraction: number): boolean {
+    const max = this.getShelfView()?.detail?.maxRestockQuantity;
+    if (max === undefined) return false;
+    return this.setShelfQuantity(sliderFractionToQuantity(fraction, max));
+  }
+
+  /** 一键填满：一次 TransferStock，受仓库可用量与货架剩余容量共同限制。 */
+  public fillShelfToCapacity(): boolean {
+    if (this.modal !== "shelf") return false;
+    const max = this.getShelfView()?.detail?.maxRestockQuantity ?? 0;
+    if (max <= 0) {
+      this.feedback = { kind: "error", message: "仓库无可补货库存，或货架已满。" };
+      return false;
+    }
+    this.restockDraftQuantity = max;
+    return this.restockSelected();
+  }
+
+  public getShelfView(): ShelfViewModel | null {
+    if (this.modal !== "shelf" || this.shelfId === null) return null;
+    const shelfId = this.shelfId;
+    const warehouseId = this.shop.warehouseContainerId;
+    const items: ShelfItemView[] = this.config.getItems().map((item) => {
+      const warehouseQuantity = this.economy.getInventoryRecord(warehouseId, item.id)?.quantity ?? 0;
+      const shelf = this.economy.getInventoryRecord(shelfId, item.id);
+      const shelfQuantity = shelf?.quantity ?? 0;
+      const reservedQuantity = shelf?.reservedQuantity ?? 0;
+      return {
+        itemId: item.id,
+        name: item.name,
+        unit: shortUnit(item.unit),
+        warehouseQuantity,
+        shelfQuantity,
+        reservedQuantity,
+        availableQuantity: shelfQuantity - reservedQuantity,
+        stockStatus: classifyStockStatus(shelfQuantity, this.shop.shelfCapacity),
+        availableStatus: classifyStockStatus(Math.max(0, shelfQuantity - reservedQuantity), this.shop.shelfCapacity),
+        selected: item.id === this.selectedShelfItemId,
+      };
+    });
+    const usedQuantity = items.reduce((sum, item) => sum + item.shelfQuantity, 0);
+    let detail: ShelfDetailView | null = null;
+    if (this.selectedShelfItemId !== null) {
+      try {
+        const item = this.config.getItem(this.selectedShelfItemId);
+        const view = items.find((candidate) => candidate.itemId === item.id);
+        if (view !== undefined) {
+        const actualPriceCents = this.economy.getRetailPrice(item.id);
+        const warehouseCapacity = Math.max(0, view.warehouseQuantity);
+        const maxRestockQuantity = Math.max(0, Math.min(warehouseCapacity, this.shop.shelfCapacity - usedQuantity));
+        const proposedPriceCents = this.priceDraftCents ?? actualPriceCents;
+        const bounds = priceSliderBounds(item.referenceRetailPriceCents);
+        const proposedUnitGross = subtractCents(proposedPriceCents, item.basePurchasePriceCents);
+          detail = {
+            itemId: item.id,
+            name: item.name,
+            unit: shortUnit(item.unit),
+            warehouseQuantity: view.warehouseQuantity,
+            shelfQuantity: view.shelfQuantity,
+            reservedQuantity: view.reservedQuantity,
+            availableQuantity: view.availableQuantity,
+            stockStatus: view.stockStatus,
+            basePurchasePriceCents: item.basePurchasePriceCents,
+            referenceRetailPriceCents: item.referenceRetailPriceCents,
+            actualPriceCents,
+            actualUnitGrossProfitCents: subtractCents(actualPriceCents, item.basePurchasePriceCents),
+            referenceUnitGrossProfitCents: subtractCents(item.referenceRetailPriceCents, item.basePurchasePriceCents),
+            restockDraftQuantity: this.restockDraftQuantity,
+            maxRestockQuantity,
+            warehouseAfterRestock: view.warehouseQuantity - this.restockDraftQuantity,
+            proposedPriceCents,
+            proposedUnitGrossProfitCents: proposedUnitGross,
+            proposedGrossMarginPercentTenths: proposedPriceCents > 0
+              ? Math.round((proposedUnitGross * 1000) / proposedPriceCents) : 0,
+            priceSliderMinCents: bounds.minCents,
+            priceSliderMaxCents: bounds.maxCents,
+            priceDirty: proposedPriceCents !== actualPriceCents,
+            priceBelowCost: proposedPriceCents < item.basePurchasePriceCents,
+          };
+        }
+      } catch {
+        detail = null;
+      }
+    }
+    return {
+      shelfId,
+      shelfName: this.shelfDisplayName(shelfId),
+      capacity: this.shop.shelfCapacity,
+      usedQuantity,
+      remainingCapacity: this.shop.shelfCapacity - usedQuantity,
+      isFull: usedQuantity >= this.shop.shelfCapacity,
+      items,
+      detail,
+    };
+  }
+
+  public restockSelected(): boolean {
+    if (this.modal !== "shelf" || this.shelfId === null || this.selectedShelfItemId === null) return false;
+    if (this.restockDraftQuantity <= 0) {
+      this.feedback = { kind: "error", message: "请先选择补货数量。" };
+      return false;
+    }
+    const itemId = this.selectedShelfItemId;
+    const quantity = this.restockDraftQuantity;
+    this.transferSequence += 1;
+    try {
+      new TransferStock(this.economy).execute({
+        transferId: `ui_transfer_${this.transferSequence}`,
+        shopId: this.economy.shopId,
+        itemId,
+        fromContainerId: this.shop.warehouseContainerId,
+        toContainerId: this.shelfId,
+        quantity,
+      });
+      this.restockDraftQuantity = 0;
+      const unit = this.config.getItem(itemId).unit;
+      this.feedback = { kind: "success", message: `已补货 ${quantity} ${unit} 到${this.shelfDisplayName(this.shelfId)}。` };
+      return true;
+    } catch (error: unknown) {
+      this.feedback = { kind: "error", message: `补货失败：${describeEconomyError(error)}` };
+      return false;
+    }
+  }
+
+  public removeAllAvailableSelected(): boolean {
+    if (this.modal !== "shelf" || this.shelfId === null || this.selectedShelfItemId === null) return false;
+    const itemId = this.selectedShelfItemId;
+    const record = this.economy.getInventoryRecord(this.shelfId, itemId);
+    const available = record === null ? 0 : record.quantity - record.reservedQuantity;
+    if (available <= 0) {
+      this.feedback = { kind: "error", message: "没有可下架的未预留库存；已被订单预留的商品不可移动。" };
+      return false;
+    }
+    this.transferSequence += 1;
+    try {
+      new TransferStock(this.economy).execute({
+        transferId: `ui_transfer_${this.transferSequence}`,
+        shopId: this.economy.shopId,
+        itemId,
+        fromContainerId: this.shelfId,
+        toContainerId: this.shop.warehouseContainerId,
+        quantity: available,
+      });
+      this.restockDraftQuantity = 0;
+      this.feedback = { kind: "success", message: `已下架 ${available} 件未预留商品回仓库。` };
+      return true;
+    } catch (error: unknown) {
+      this.feedback = { kind: "error", message: `下架失败：${describeEconomyError(error)}` };
+      return false;
+    }
+  }
+
+  public adjustShelfPrice(deltaCents: number): boolean {
+    if (this.modal !== "shelf" || this.shelfId === null || this.selectedShelfItemId === null) return false;
+    if (!Number.isSafeInteger(deltaCents)) return false;
+    let current: number;
+    try {
+      current = this.economy.getRetailPrice(this.selectedShelfItemId);
+    } catch (error: unknown) {
+      this.feedback = { kind: "error", message: describeEconomyError(error) };
+      return false;
+    }
+    const next = current + deltaCents;
+    if (!Number.isSafeInteger(next)) {
+      this.feedback = { kind: "error", message: "价格调整超出安全范围。" };
+      return false;
+    }
+    return this.setShelfPrice(next);
+  }
+
+  public setShelfPrice(priceCents: number): boolean {
+    if (this.modal !== "shelf" || this.shelfId === null || this.selectedShelfItemId === null) return false;
+    try {
+      const result = new SetRetailPrice(this.economy).execute({
+        shopId: this.economy.shopId,
+        itemId: this.selectedShelfItemId,
+        priceCents,
+      });
+      this.priceDraftCents = null;
+      this.feedback = { kind: "success", message: `实际零售价已更新为 ${formatYuan(result.priceCents)}。` };
+      return true;
+    } catch (error: unknown) {
+      this.feedback = { kind: "error", message: `改价失败：${describeEconomyError(error)}` };
+      return false;
+    }
+  }
+
+  public restoreReferencePrice(): boolean {
+    if (this.modal !== "shelf" || this.selectedShelfItemId === null) return false;
+    try {
+      return this.setShelfPrice(this.config.getItem(this.selectedShelfItemId).referenceRetailPriceCents);
+    } catch (error: unknown) {
+      this.feedback = { kind: "error", message: `恢复参考售价失败：${describeEconomyError(error)}` };
+      return false;
+    }
+  }
+
+  /** 拖动/快捷价只改定价草稿并实时预估毛利；确认才调用 SetRetailPrice。 */
+  public previewShelfPrice(priceCents: number): boolean {
+    if (this.modal !== "shelf" || this.shelfId === null || this.selectedShelfItemId === null) return false;
+    if (!Number.isSafeInteger(priceCents) || priceCents <= 0) {
+      this.feedback = { kind: "error", message: "零售价必须是大于 0 的整数分。" };
+      return false;
+    }
+    const item = this.config.getItem(this.selectedShelfItemId);
+    this.priceDraftCents = priceCents;
+    if (priceCents < item.basePurchasePriceCents) {
+      this.feedback = { kind: "info", message: `促销提醒：低于进货价 ${formatYuan(item.basePurchasePriceCents)}，确认后才会生效。` };
+    } else {
+      this.feedback = { kind: "info", message: `价格草稿 ${formatYuan(priceCents)}，点击“确认定价”后生效。` };
+    }
+    return true;
+  }
+
+  public setShelfPriceFromSlider(fraction: number): boolean {
+    const detail = this.getShelfView()?.detail;
+    if (detail === undefined || detail === null) return false;
+    const bounds = priceSliderBounds(detail.referenceRetailPriceCents);
+    if (!Number.isFinite(fraction)) return false;
+    const clamped = Math.max(0, Math.min(1, fraction));
+    return this.previewShelfPrice(Math.round(bounds.minCents + clamped * (bounds.maxCents - bounds.minCents)));
+  }
+
+  public nudgeShelfPrice(deltaCents: number): boolean {
+    if (!Number.isSafeInteger(deltaCents)) return false;
+    const detail = this.getShelfView()?.detail;
+    if (detail === undefined || detail === null) return false;
+    const next = detail.proposedPriceCents + deltaCents;
+    if (!Number.isSafeInteger(next) || next <= 0) {
+      this.feedback = { kind: "error", message: "价格调整超出合法范围。" };
+      return false;
+    }
+    return this.previewShelfPrice(next);
+  }
+
+  public confirmShelfPrice(): boolean {
+    const detail = this.getShelfView()?.detail;
+    if (detail === undefined || detail === null) return false;
+    if (!detail.priceDirty) {
+      this.feedback = { kind: "info", message: `当前实际零售价已是 ${formatYuan(detail.actualPriceCents)}，无需重复确认。` };
+      return false;
+    }
+    return this.setShelfPrice(detail.proposedPriceCents);
+  }
+
+  /** 独立试营业场景规则：按配置顺序选第一个有可用货架库存的商品，最多4件且绝不超过可用量。 */
+  public createTrialCustomerOrder(): boolean {
+    if (this.modal !== "checkout") return false;
+    if (this.pendingOrderId !== null) {
+      this.feedback = { kind: "error", message: "当前已有未完成试营业订单，请先完成收银或取消。" };
+      return false;
+    }
+    let lines: ReserveSaleOrderCommand["lines"] = [];
+    for (const item of this.config.getItems()) {
+      for (const shelfId of this.shop.shelfContainerIds) {
+        const record = this.economy.getInventoryRecord(shelfId, item.id);
+        const available = record === null ? 0 : record.quantity - record.reservedQuantity;
+        if (available > 0) {
+          lines = [{ itemId: item.id, containerId: shelfId, quantity: Math.min(4, available) }];
+          break;
+        }
+      }
+      if (lines.length > 0) break;
+    }
+    if (lines.length === 0) {
+      this.feedback = { kind: "error", message: "试营业顾客：当前货架没有可售商品，请先补货并定价。" };
+      return false;
+    }
+    this.trialOrderSequence += 1;
+    const orderId = `trial_order_${this.trialOrderSequence}`;
+    const customerId = `trial_customer_${this.trialOrderSequence}`;
+    try {
+      const result = new ReserveSaleOrder(this.economy).execute({
+        orderId, shopId: this.economy.shopId, customerId, lines,
+      });
+      this.pendingOrderId = orderId;
+      this.lastReceipt = null;
+      this.lastSaleWasFirst = false;
+      this.feedback = { kind: "success", message: `试营业顾客已预留商品，应收 ${formatYuan(result.totalCents)}；请开始收银。` };
+      return true;
+    } catch (error: unknown) {
+      this.feedback = { kind: "error", message: `创建试营业订单失败：${describeEconomyError(error)}` };
+      return false;
+    }
+  }
+
+  public beginServingPendingOrder(): boolean {
+    if (this.modal !== "checkout" || this.pendingOrderId === null) return false;
+    try {
+      new BeginServingOrder(this.economy).execute({ orderId: this.pendingOrderId });
+      this.feedback = { kind: "info", message: "订单已进入收银中；确认收款后才会完成销售。" };
+      return true;
+    } catch (error: unknown) {
+      this.feedback = { kind: "error", message: `开始收银失败：${describeEconomyError(error)}` };
+      return false;
+    }
+  }
+
+  public completePendingCheckout(): boolean {
+    if (this.modal !== "checkout") return false;
+    if (this.pendingOrderId === null) {
+      return this.lastReceipt !== null;
+    }
+    const orderId = this.pendingOrderId;
+    const order = this.economy.getOrder(orderId);
+    if (order === null) {
+      this.feedback = { kind: "error", message: "试营业订单不存在或已结束。" };
+      return false;
+    }
+    const lines: TrialOrderLineView[] = order.lines.map((line) => ({
+      itemId: line.itemId,
+      name: this.config.getItem(line.itemId).name,
+      unit: shortUnit(this.config.getItem(line.itemId).unit),
+      quantity: line.quantity,
+      unitPriceCents: line.unitPriceCents,
+      lineTotalCents: multiplyCents(line.unitPriceCents, line.quantity),
+    }));
+    try {
+      const hadSaleBefore = this.economy.getLedgerEntries().some((entry) => entry.type === "sale");
+      const result = new CheckoutOrder(this.economy).execute({ orderId }, this.session.getTime());
+      this.lastSaleWasFirst = !hadSaleBefore && !result.idempotent;
+      this.lastReceipt = {
+        orderId,
+        lines,
+        revenueCents: result.revenueCents,
+        costOfGoodsSoldCents: result.costOfGoodsSoldCents,
+        grossProfitCents: subtractCents(result.revenueCents, result.costOfGoodsSoldCents),
+      };
+      this.pendingOrderId = null;
+      this.feedback = {
+        kind: "success",
+        message: this.lastSaleWasFirst
+          ? `小店的第一笔生意！收入 ${formatYuan(result.revenueCents)}，本笔毛利润 ${formatYuan(subtractCents(result.revenueCents, result.costOfGoodsSoldCents))}。`
+          : `交易完成：收入 ${formatYuan(result.revenueCents)}，已按锁定售价收款并写入经营账本。`,
+      };
+      return true;
+    } catch (error: unknown) {
+      this.feedback = { kind: "error", message: `收款失败：${describeEconomyError(error)}` };
+      return false;
+    }
+  }
+
+  public getCheckoutView(): CheckoutViewModel | null {
+    if (this.modal !== "checkout") return null;
+    let order: TrialOrderView | null = null;
+    if (this.pendingOrderId !== null) {
+      const current = this.economy.getOrder(this.pendingOrderId);
+      if (current !== null && (current.status === "reserved" || current.status === "serving")) {
+        const lines: TrialOrderLineView[] = current.lines.map((line) => ({
+          itemId: line.itemId,
+          name: this.config.getItem(line.itemId).name,
+          unit: shortUnit(this.config.getItem(line.itemId).unit),
+          quantity: line.quantity,
+          unitPriceCents: line.unitPriceCents,
+          lineTotalCents: multiplyCents(line.unitPriceCents, line.quantity),
+        }));
+        order = {
+          orderId: current.orderId,
+          customerId: current.customerId,
+          status: current.status,
+          lines,
+          totalCents: sumCents(lines.map((line) => line.lineTotalCents)),
+        };
+      }
+    }
+    return {
+      order,
+      receipt: this.lastReceipt,
+      summaryRows: buildOperatingSummaryRows(this.economy, this.session.getTime().dayIndex),
+      firstSaleCelebration: this.lastSaleWasFirst,
+      walletBalanceCents: this.economy.getWalletBalanceCents(),
+      remainingInventoryQuantity: this.economy.getTotalInventoryQuantity(),
+    };
+  }
+}

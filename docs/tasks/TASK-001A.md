@@ -12,6 +12,8 @@
 
 2026-12-17，用户明确回复“TASK-001A 初始化报告已接受。”策划/用户接受本次初始化交付，授权将 TASK-001A 更新为 `DONE` 并创建首次基线提交；同时授权执行 TASK-001B，以及在 B 验收通过且微信开发者工具可用时执行 TASK-001C。审查接受范围仅为本记录覆盖的初始化基线，不代表游戏业务、Cocos 工程、H5 或微信验证已经完成。
 
+本记录是 TASK-001A 验收与首次提交时的历史快照；TASK-001B/C 的后续接入、实测与当前状态见 [TASK-001B.md](TASK-001B.md)、[TASK-001C.md](TASK-001C.md) 与 ROADMAP。
+
 ## 1. 背景、目标与依据
 
 依据输入文件 `DS_INIT_PROMPT.md` 执行 TASK-001A：在不实现游戏业务、不伪造 Cocos 工程的前提下，建立唯一项目根、保留设计输入、初始化 Git、记录环境、建立可实际运行的独立 TypeScript 测试与检查，并如实记录阻塞与下一步。
@@ -123,11 +125,11 @@
 
 ### 5.4 测试覆盖范围（当前）
 
-`tests/unit/initialization.test.ts` 的 8 项断言验证：
+A 阶段 `tests/unit/initialization.test.ts` 的 8 项断言验证（B 接入后新增场景标题断言，当前共 9 项）：
 
 1. `AGENTS.md` 位于根而非 `docs/`，清单内文档都在预期路径；
 2. 文档摘要与清单一致，ROADMAP 的仓库摘要与输入摘要不同；
-3. ROADMAP 的 TASK-001A 为 `DONE`，TASK-001B 以 `IN_PROGRESS` 开头，TASK-001C 以 `BLOCKED` 开头；
+3. A 验收提交时 ROADMAP 的 TASK-001A 为 `DONE`，TASK-001B 以 `IN_PROGRESS` 开头，TASK-001C 以 `BLOCKED` 开头（后续状态以 ROADMAP 当前记录为准）；
 4. README、ADR、任务记录、锁文件、配置与测试文件存在；
 5. 不存在 `assets/`、`settings/`、根 `tsconfig.json` 或任何 `.meta` / `.scene` / `.prefab` / `.fire` 文件；
 6. 开发依赖为精确的 3 个版本，脚本内容固定，lockfile v3 与清单一致；

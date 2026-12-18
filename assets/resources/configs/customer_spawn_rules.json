@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "shopId": "shop_main",
+  "checkIntervalMinutes": 15,
+  "spawnProbabilityBps": 7000,
+  "maxActiveCustomers": 6,
+  "visitStartMinuteOfDay": 480,
+  "visitEndMinuteOfDay": 1200,
+  "maxSpawnPerCheck": 1
+}

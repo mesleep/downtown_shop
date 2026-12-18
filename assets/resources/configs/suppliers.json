@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "suppliers": [
+    {
+      "id": "supplier_market",
+      "name": "农贸市场批发商",
+      "regionId": "scene_market",
+      "interactionPointId": "supplier_market",
+      "itemIds": [
+        "item_bottled_water",
+        "item_spicy_snack",
+        "item_instant_noodle",
+        "item_potato_chips",
+        "item_biscuit",
+        "item_gel_pen",
+        "item_exercise_book",
+        "item_boxed_milk",
+        "item_eraser",
+        "item_chewing_gum"
+      ]
+    }
+  ]
+}

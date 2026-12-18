@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "shop_levels": [
+    {"level": 1, "name": "街边小卖部"},
+    {"level": 2, "name": "社区杂货店"}
+  ]
+}

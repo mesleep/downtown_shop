@@ -1,0 +1,113 @@
+import type { CalendarConfig } from "../time/GameCalendar";
+import type { GameTime } from "../time/GameTime";
+import type { CustomerArchetype } from "../customer/CustomerSimulation";
+
+export const CONFIG_SCHEMA_VERSION = 1;
+
+export const CONFIG_COLLECTION_NAMES = [
+  "balance",
+  "categories",
+  "items",
+  "suppliers",
+  "equipment",
+  "shop_levels",
+  "shops",
+  "locations",
+  "customer_archetypes",
+  "customer_spawn_rules",
+] as const;
+
+export type ConfigCollectionName = (typeof CONFIG_COLLECTION_NAMES)[number];
+
+export interface ConfigManifest {
+  readonly schemaVersion: 1;
+  readonly contentVersion: string;
+  readonly collections: readonly ConfigCollectionName[];
+}
+
+export interface CustomerArchetypesConfig {
+  readonly schemaVersion: 1;
+  readonly archetypes: readonly CustomerArchetype[];
+}
+
+export interface CustomerSpawnRulesConfig {
+  readonly schemaVersion: 1;
+  readonly shopId: string;
+  readonly checkIntervalMinutes: number;
+  readonly spawnProbabilityBps: number;
+  readonly maxActiveCustomers: number;
+  readonly visitStartMinuteOfDay: number;
+  readonly visitEndMinuteOfDay: number;
+  readonly maxSpawnPerCheck: number;
+}
+
+export interface BalanceDefinition {
+  readonly initialTime: GameTime;
+  readonly calendar: CalendarConfig;
+  readonly realMillisecondsPerGameMinute: number;
+  readonly initialFundsCents: number;
+  readonly moveSpeedUnitsPerSecond: number;
+  readonly tileSize: number;
+  readonly collisionHalfWidth: number;
+  readonly collisionHalfHeight: number;
+  readonly initialRegionId: string;
+  readonly initialSpawnId: string;
+  readonly initialRandomSeed: number;
+}
+
+export interface CategoryDefinition {
+  readonly id: string;
+  readonly name: string;
+}
+
+export interface ItemDefinition {
+  readonly id: string;
+  readonly name: string;
+  readonly categoryId: string;
+  readonly tags: readonly string[];
+  readonly unit: string;
+  readonly basePurchasePriceCents: number;
+  readonly referenceRetailPriceCents: number;
+  readonly unlockShopLevel: number;
+  readonly requiredEquipmentIds: readonly string[];
+  readonly supplierIds: readonly string[];
+  readonly shelfType: string;
+  readonly shelfLifeDays: number | null;
+  readonly seasonTags: readonly string[];
+  readonly festivalIds: readonly string[];
+  readonly assetKey?: string;
+}
+
+export interface SupplierDefinition {
+  readonly id: string;
+  readonly name: string;
+  readonly regionId: string;
+  readonly interactionPointId: string;
+  readonly itemIds: readonly string[];
+}
+
+export interface EquipmentDefinition {
+  readonly id: string;
+  readonly name: string;
+  readonly description: string;
+}
+
+export interface ShopLevelDefinition {
+  readonly level: number;
+  readonly name: string;
+}
+
+/** 具体门店的静态定义；资金/库存/售价/订单等实际经营状态只在 ShopEconomy。 */
+export interface ShopDefinition {
+  readonly id: string;
+  readonly name: string;
+  readonly regionId: string;
+  readonly level: number;
+  readonly initialEquipmentIds: readonly string[];
+  readonly warehouseContainerId: string;
+  readonly shelfContainerIds: readonly string[];
+  readonly warehouseCapacity: number;
+  readonly shelfCapacity: number;
+  readonly retailPriceMinCents: number;
+  readonly retailPriceMaxCents: number;
+}

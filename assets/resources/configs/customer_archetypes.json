@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "archetypes": [
+    { "id": "customer_student", "displayName": "学生", "spawnWeight": 35, "budgetMinCents": 300, "budgetMaxCents": 2000, "preferredCategoryWeights": { "category_snacks": 50, "category_drinks": 30, "category_stationery": 40 }, "purchaseQuantityMin": 1, "purchaseQuantityMax": 3, "priceToleranceMinBps": 9500, "priceToleranceMaxBps": 12000, "browsingMinutesMin": 4, "browsingMinutesMax": 8, "patienceMinutesMin": 20, "patienceMinutesMax": 35 },
+    { "id": "customer_resident", "displayName": "普通居民", "spawnWeight": 30, "budgetMinCents": 1000, "budgetMaxCents": 5000, "preferredCategoryWeights": { "category_food": 55, "category_drinks": 35, "category_snacks": 25, "category_stationery": 15 }, "purchaseQuantityMin": 1, "purchaseQuantityMax": 4, "priceToleranceMinBps": 9000, "priceToleranceMaxBps": 11200, "browsingMinutesMin": 5, "browsingMinutesMax": 10, "patienceMinutesMin": 22, "patienceMinutesMax": 40 },
+    { "id": "customer_office_worker", "displayName": "上班族", "spawnWeight": 20, "budgetMinCents": 1000, "budgetMaxCents": 4000, "preferredCategoryWeights": { "category_drinks": 60, "category_snacks": 25, "category_food": 45 }, "purchaseQuantityMin": 1, "purchaseQuantityMax": 3, "priceToleranceMinBps": 10500, "priceToleranceMaxBps": 12500, "browsingMinutesMin": 3, "browsingMinutesMax": 7, "patienceMinutesMin": 18, "patienceMinutesMax": 30 },
+    { "id": "customer_frugal_resident", "displayName": "节俭型居民", "spawnWeight": 15, "budgetMinCents": 500, "budgetMaxCents": 3000, "preferredCategoryWeights": { "category_food": 50, "category_snacks": 30, "category_drinks": 20, "category_stationery": 20 }, "purchaseQuantityMin": 1, "purchaseQuantityMax": 3, "priceToleranceMinBps": 7500, "priceToleranceMaxBps": 9500, "browsingMinutesMin": 6, "browsingMinutesMax": 12, "patienceMinutesMin": 25, "patienceMinutesMax": 45 }
+  ]
+}

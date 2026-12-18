@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": "0.1.0",
+  "collections": [
+    "balance",
+    "categories",
+    "items",
+    "suppliers",
+    "equipment",
+    "shop_levels",
+    "shops",
+    "locations",
+    "customer_archetypes",
+    "customer_spawn_rules"
+  ]
+}

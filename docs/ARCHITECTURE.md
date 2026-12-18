@@ -104,3 +104,52 @@ Cocos 侧手动验收：浏览器预览、输入、碰撞、场景、UI、资源
 ## 8. 性能和平台边界
 
 目标低成本2D：按需加载场景资源，限制同屏NPC/粒子，离屏采用逻辑位置；不把所有模拟放进每帧 update。首版不得承诺未经真机测量的FPS。输入用抽象 action（移动向量/Interact）、键盘/触摸分别映射；UI适配横屏及安全区。将渠道专属登录、广告、分享、真实支付等排除在首版。任何依赖模块必须说明用途、体积/许可证和平台适用性。
+
+## 9. TASK-003 已落地的世界、输入与场景边界
+
+本节记录当前灰盒原型的实际实现，后续任务应复用而不是另造一套移动/输入/会话状态。
+
+- **世界数据（纯 domain）**：`domain/world/WorldPosition.ts` 定义世界坐标/朝向；`RegionDefinition.ts` 定义区域、矩形障碍、出生点、出口、交互点及 `RegionRegistry` 校验（唯一 region id/sceneName、引用、边界/出生点合法性）；`DefaultRegions.ts` 是三个原创灰盒区域的唯一数据源。碰撞半宽 14、半高 10 世界单位，tile=32；坐标原点在地图左下，+x 向右、+y 向上。区域数据不是 Cocos 节点。
+- **玩家逻辑（纯 application）**：`PlayerLocationState` 持有 `{regionId, position, facing}` 可序列化快照，不持有 Node；`WorldNavigation` 负责默认 128 世界单位/现实秒的四方向移动、扫掠矩形碰撞、地图边界、最近交互、镜头中心纯函数与出口切换。移动使用现实秒 delta，不读游戏时间倍率；暂停由 `GameSession` 令牌决定。当前仅轴对齐静态矩形，不含斜坡/圆形/动态障碍/NPC 寻路。
+- **输入（application 契约 + presentation 适配）**：`PlayerInput {getMoveIntent(), consumeInteract(), clear()}` 是唯一移动/交互入口。`KeyboardInputState` 与 `JoystickInputState` 都映射为向量，由 `CompositePlayerInput` 合成；同轴反向抵消，幅度相等时水平优先（`|x| >= |y|`），交互只在按下边沿入队一次。`presentation/input/KeyboardInput.ts` 只转发 Cocos 键事件；`VirtualJoystick.ts`/`VirtualInteractButton.ts` 只把触摸向量/按钮转发到统一状态。失去焦点、隐藏、场景切换、暂停恢复时清空输入，不保留按住状态。
+- **镜头与表现（presentation）**：`WorldView` 由区域数据用 `Graphics`/`Label` 在运行时构建地面、障碍、出口/交互标记与玩家，不拥有业务状态；`CameraController` 只移动独立 `WorldView` 根节点；HUD 节点不随世界根节点移动。`computeCameraCenter` 对小于视口的轴居中，否则把镜头中心夹在 `[viewport/2, map - viewport/2]`；切换地图后新场景以目标出生点立即重算镜头，不插值旧地图。
+- **运行时所有者与切换**：`GameRuntime` 是明确的单会话所有者，持有同一 `GameSession` 与 `WorldNavigation` 跨场景存续；手动调试暂停令牌也由它持有。`GameBootstrap` 每个场景只装配一次（静态活动实例保护），负责当前场景 WorldView、输入、HUD、生命周期和单帧时钟推进；`onDestroy` 只移除本场景监听与后台令牌，不销毁会话。`SceneTransitionController` 把 `director.loadScene` 适配为 `SceneLoader`；`WorldNavigation.transitionToExit` 先校验，再取得自己的 `scene-transition` 令牌，更新目标区域/出生点，加载失败回滚位置并在 finally 只释放自己的令牌。其他有效暂停令牌不受影响。
+- **通用交互**：`InteractionTarget` 从 `RegionDefinition.exits`（type `scene_exit`）和 `interactions` 统一投影；靠近提示与占位反馈按 `type` 分发，`id` 只作稳定标识/同距字典序 tie-break，不按商品或角色显示名硬编码。当前类型：`scene_exit`、`shelf`、`checkout`、`storage`、`supplier`、`notice_board`；实际库存/采购界面留给后续任务。
+- **响应式 Canvas/HUD**：工程设计分辨率为 1280×720、固定宽度策略，长屏手机横屏的可见高度小于 720。`GameBootstrap` 用 `view.getVisibleSize()` 设置当前 Canvas 内容尺寸，并把真实可见尺寸同时传给镜头与 HUD；HUD 以上/下/左右边缘锚定，左上状态面板在可见高度较矮时按比例缩小，标题/提示底板与摇杆、交互按钮保持在可见区域内。Canvas 序列化 UITransform 的 597.97×50.4 历史值仍由 Inspector 锁定（不手改 `.scene`）；运行时真实可见尺寸为布局权威，详见 ADR-014。
+- **数据边界**：玩家位置是可独立 JSON 往返的 `PlayerLocationSnapshot`，当前不写入 `SessionSnapshot` v1，也不改变 TASK-002 已验收快照结构；完整存档整合/跨区校验留到 TASK-012。见 `docs/DATA_SCHEMA.md` 8.2。
+
+## 10. TASK-004 配置加载、校验与只读注册表
+
+- **真实资源**：`assets/resources/configs/manifest.json` + `balance.json`/`categories.json`/`items.json`/`suppliers.json`/`equipment.json`/`shop_levels.json`/`locations.json`；所有 JSON 由 Cocos 资源库导入并生成相邻 `.meta`。manifest 只列已注册集合，生产地图以 `locations.json` 为唯一数据源（TASK-003 的 `DefaultRegions.ts` 已删除，不再存在生产 TS 地图副本）。
+- **分层**：纯 domain 的 `ConfigTypes.ts` 是类型契约，`ConfigValidator.ts` 负责 manifest/集合/跨引用校验与 `ConfigValidationError`（结构化 issues），`ConfigRegistry.ts` 的 `GameConfigRegistry` 只提供经过验证、深冻结的只读查询；纯 application 的 `ConfigSource` 端口只读取 `unknown`，`LoadGameConfig.execute()` 协调加载并原子构建；`infrastructure/config/CocosConfigSource.ts` 用 `resources.load('configs/<name>', JsonAsset)` 适配平台，生产代码不直接读 fs/网络。测试/`validate:content` 可用 Node fs 读取实际 JSON。
+- **地图迁移**：locations JSON 保存区域 ID/名称/场景名/宽高/障碍/出生点/出口/交互/灰盒数据；`tileSize` 与碰撞半宽高来自 balance 并注入 `RegionDefinition`，`RegionRegistry` 的边界、障碍、出生点、出口目标/出生点、交互唯一性校验继续复用。修改货架/交互位置只改配置，通用移动/镜头/交互算法不按地图名或商品名写分支。
+- **启动装配**：`GameRuntime.getOrLoad(ConfigSource)` 是唯一配置/会话所有者，只加载一次并合并并发调用；`GameBootstrap` 在配置成功前不创建世界/不推进时钟，`ConfigStatusView` 显示加载或可读错误并可安全重试；成功后才装配场景/HUD，`ClockDebugView` 显示内容版本/商品数量。场景切换复用注册表/会话/导航，不重新加载配置；不支持运行中热重载。`GameSession.createNew` 与 `WorldNavigation` 的新游戏参数必须由校验后的 balance/位置显式提供，不再保留独立默认参数；旧会话快照 v1 仍按快照自描述配置恢复，运行中会话速度不被新配置静默改变。
+- **扩展方式**：新增商品/类别/供应商/设备/等级/地图先扩展相应 JSON；新增集合类型需在 `ConfigTypes`/校验器/注册表中注册其校验器与必要性，而不是重写加载器。`GameConfigRegistry` 是业务模块查询配置的统一入口，不保存运行库存/现金/实际售价等 State；TASK-005 起才实现真实经营状态。
+
+## 11. TASK-005 纯 TS 经营核心与 GameRuntime 接入
+
+- **分层边界**：`domain/economy` 管整数分 Money/非负 Wallet/只追加 Ledger；`domain/inventory` 管 warehouse/shelf 的 `InventoryContainer` 与 `InventoryRecord`；`domain/shop` 管 SaleOrder、命令/结果/快照类型及 `ShopEconomy` 聚合。`application/economy` 七个用例（PurchaseStock、TransferStock、SetRetailPrice、ReserveSaleOrder、BeginServingOrder、CancelSaleOrder、CheckoutOrder）是业务入口并委托聚合；所有核心纯 TS，无 Cocos/平台/现实时间/持久化依赖。配置 `shops.json` 是静态定义，运行资金/库存/实际售价/订单/账本/幂等记录只存 `ShopEconomy`。
+- **状态与提交**：聚合私有持有 wallet/ledger/containers(Map)/orders(Map)/retailPrices(Map)/transactions(Map)；查询返回冻结副本。修改型用例在克隆草稿上执行完整校验与修改，mutator 成功才一次性提交六个成员；任何 `EconomyError` 不留下部分变化。库存/钱包成本使用整数分和 BigInt 中间值防溢出；移动加权平均实际总成本按确定整分分摊（取尽结转全部剩余成本，余分留剩余库存）。仓库/货架转移成本随货、不产生账本/现金；采购支出与销售成本分别列示，不重复扣现金。
+- **订单/幂等**：订单只允许 reserved→serving→completed 或 reserved/serving→cancelled；预留只锁定货架可用量与当时实际售价，checkout 才原子扣库存/释放预留/计成本/入钱包/写账本/置完成。稳定交易ID `purchase:<purchaseId>`/`sale:<orderId>`/`transfer:<transferId>` 在 transactions 保存规范参数指纹与稳定结果：同ID同参数幂等返回，不同参数 `IDEMPOTENCY_CONFLICT`；重复采购/转移/结算不重复修改状态。售价只写门店 Map，不修改冻结 ItemDefinition；默认参考售价、新订单用新价、已预留订单锁价。
+- **快照**：`EconomySnapshot v1` 独立序列化门店等级/设备/钱包/实际价/仓库货架记录含成本预留/订单/账本/幂等记录；`ShopEconomy.restore(raw,config)` 严格校验引用、容量、预留订单一致、钱包账本一致、交易幂等/账本/完成订单一致等；与旧 `SessionSnapshot v1` 独立，未接文件/平台存储，TASK-012统一。
+- **运行时与表现**：`GameRuntime.getOrLoad` 成功配置后 `ShopEconomy.createNew(config)` 并持有 `public readonly economy`，与 config/session/navigation 同实例跨场景复用，返回门店不重置。`GameBootstrap` 把 economy 绑定到 `ClockDebugView` 只读显示资金/总库存（`formatYuan` 仅在表现层）；本任务无采购/货架/收银 UI。微信最终构建编译通过，但平台交互/真机验证缺口不当作通过。
+- **扩展约束**：新增商品/供应商供货/门店/容量/价格边界只改已验证 JSON；新增经营命令需在聚合内使用草稿提交、稳定交易ID（若涉及幂等）、账本与快照字段关系同步、补失败原子性/守恒/恢复测试。工资/租金/水电/损耗/历史日结/多店并发/员工自动经营属于后续任务。
+
+## 12. TASK-006 经营交互表现层与跨平台适配
+
+- **分层**：`presentation/shop/ShopUiController.ts` 是纯 TS 界面状态/视图控制器（不依赖 cc），持有弹窗种类、草稿、UI请求序列、试营业订单/小票/反馈；所有写操作只调用 TASK-005 应用用例，视图数值由唯一 `ShopEconomy` 与配置实时派生。`ShopView.ts` 是 Cocos 灰盒渲染/触摸转发，`ModalController.ts` 统一遮罩/面板/按钮/标题/常驻关闭，`OperatingSummaryView.ts`/`EconomyFeedback.ts`/`MoneyFormat.ts` 为纯展示工具。`GameBootstrap` 把地图交互 type 路由到采购/库存/货架/收银面板，统一 Escape/触摸关闭并清输入/帧累积；`ClockDebugView` 显示只读经营摘要/引导。
+- **暂停与输入**：打开面板取得唯一 `shop-ui-modal` 令牌；关闭仅释放自身令牌，不破坏手动/后台暂停；session 暂停期间 update 不推进时钟/不移动并清输入。关闭收银台存在 reserved/serving 试营业订单时取消并释放预留，不确认收入；已完成小票保留。
+- **试营业顾客边界**：临时需求规则仅在控制器（按配置顺序取首个可用货架商品，最多4件且不超可用），不写经济核心、不按商品名分支；订单ID/顾客ID独立；TASK-007 可替换顾客生成/排队/意愿，仍复用订单/预留/结算接口。
+- **微信运行时注意**：经营核心禁止用 Map/Set 展开语法（微信 Babel 可能误转），用显式 forEach/Array.from；全屏触摸遮罩必须为按钮的非祖先兄弟节点；常驻关闭按钮避开右上系统胶囊。最终微信构建真实完整流程已验证 BigInt/采购/转移/结算/关闭；真机与紧凑 HUD 可读性留待制作者试玩反馈。未新增持久化格式，完整存档仍 TASK-012。
+## 13. 2026-12-18 长期架构边界与 TASK-006A 展示层扩展
+
+- **长期模块边界（PROPOSED，未实施）**：事件使用配置驱动的调度/条件/效果白名单解释器，不 eval；顾客意愿预留市场/天气/节日/人物偏好入口。未来领域各自显式可序列化状态与恢复契约，不把 Cocos 节点当业务状态。完整存档仍 TASK-012；长周期试玩前可先做最小统一存档检查点。真实顾客与收银计时界面未来不得沿用当前全局暂停导致时间/进度静止，需区分暂停策略。详见 docs/design/。
+- **TASK-006A 已实现层**：`presentation/shop/StockStatus.ts` 集中库存视觉阈值（低库存比例25%）与通用整数滑条映射；`ShopUiController` 增加动态采购上限（余额/容量/其他草稿）、滑条数量编辑、补货最大值/一键补满、价格草稿/快捷价/±1分精调/确认、预估毛利毛利率、首笔销售标记；`ModalController.addSlider` 统一触摸滑条，MOVE仅改草稿并更新轨道，END/CANCEL后刷新；ShopView只渲染转发。经济核心金额/成本分摊/订单/幂等/日历/导航算法未改，仅正式 balance 配置改1000元/192。
+- **兼容性**：滑条是 UI 预判，最终提交仍由原应用用例权威校验；价格草稿不改零售价/锁价订单；触摸阻止冒泡不触发摇杆，关闭释放唯一暂停令牌。历史3000/128由显式回归 fixture 保留，正式校验用新值。无新增持久化格式；长期示例不是当前 Schema。
+## 14. TASK-007A 顾客模拟运行边界（进行中）
+
+- `domain/customer/CustomerSimulation.ts` 纯 TS：仅依赖确定性随机接口和只读 `CustomerShopQuery`，不依赖 cc/Node/平台；持有配置校验、原型/权重抽样、逐绝对游戏分钟生成/状态迁移、意图与计划分离、整数分/基点 BigInt 价格阈值、独立 v1 快照。它不接入订单、钱包、库存写接口，不产生收入。
+- `GameRuntime` 唯一持有 `CustomerSimulation`；只读适配器从 `ShopEconomy` 当前各货架的 `quantity/reservedQuantity` 和实际零售价生成报价，available=max(0,quantity-reservedQuantity)。随机委托 `GameSession` 现有 xorshift 状态，不复制随机状态；初始绝对分钟来自统一游戏时钟。
+- `GameBootstrap` 在会话真实时钟推进后推进顾客到相同绝对游戏分钟；游戏暂停（手动/后台/经营弹窗/切场景）不调用推进，玩家在其他地图仍推进，未来真实收银计时另定暂停策略。
+- 需求/价格接受倍率经 `CustomerDemandPolicy` 注入，默认中性10000Bps；TASK-007B起可替换地图表现和预约订单适配，007C再接收银/支付/耗时。禁止在007A把这些写进模拟或伪造收入。
+- `CustomerDebugView` 默认折叠，C/触摸展开只读状态。新资源 `.meta` 由 Creator 3.8.8 导入生成。

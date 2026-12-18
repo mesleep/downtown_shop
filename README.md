@@ -1,79 +1,133 @@
 # 《小城有间店》 town-shop
 
-> **当前状态：TASK-001A 已由策划验收（DONE）；TASK-001B 已授权，真实引擎接入尚未完成。**
-> 这是文档与独立开发工具链仓库，**在真实 Cocos 工程接入并验证前仍不是可运行的游戏项目**。当前没有游戏业务代码、场景、资源配置、H5 构建或微信小游戏构建。
+> **当前状态（2026-12-19 TASK-007A 正式验收 DONE；TASK-007B 暂缓；第二轮试玩复盘后执行 TASK-006B 基础体验重构，IN_PROGRESS）**
+> - **TASK-001A：DONE**，基线提交 `926a2e1`。
+> - **TASK-001B/C：DONE**，项目架构师已正式验收真实 Cocos 工程接入、H5 预览、微信构建/开发者工具编译与模拟器显示；真机测试留作后续待办。
+> - **TASK-002：DONE**。架构师于 2026-12-17 审查通过统一时钟、日历、多令牌暂停、确定性随机、GameSession/基础快照、Cocos 接入与调试 HUD；TASK-002 的 48 个测试继续保留。
+> - **TASK-003：DONE**。架构师于 2026-12-17 审查通过并接受（基于交付报告，尚未直接查看本地源码）；三张真实 Cocos 灰盒场景、统一输入、扫掠矩形碰撞、镜头/HUD 响应式适配、通用交互与保持会话的三场景切换；65 个测试、H5 与微信模拟器完整路线/触摸/暂停通过。两项回归（最终构建后台/失焦/输入清理、切换未完成位置不得存档）转入 TASK-004/后续存档约束。
+> - **TASK-004：DONE**。架构师于 2026-12-18 审查通过并接受（基于交付报告，尚未直接查看本地源码）：真实 `assets/resources/configs` 的 manifest + 7 个集合、纯 TS 类型/结构化校验/只读注册表、Cocos `resources.load(JsonAsset)` 适配、地图迁移 `locations.json`、启动前加载/失败可读提示/安全重试、HUD 内容版本与商品数量。83/83 自动化测试与 `validate:content` 通过；H5 真实 JSON 三场景全路线、后台恢复不补算、真实失焦清输入通过；微信最终构建启动/版本/商品数/时间推进通过。微信最终构建触摸全路线/后台/失焦平台回归缺口不作为阻塞，转入 TASK-006 完整经营交互验收统一补测。真机仍未验证。
+> - **TASK-005：DONE**。架构师于 2026-12-18 审查通过并接受（基于交付报告，尚未直接查看本地源码），确认完整案例结算前/后会计口径正确、无需返工；纯 TS 货币/钱包/账本/库存/门店经营聚合与采购、转移、改价、预留、取消、serving、结算用例，shops.json 配置扩展、独立经营快照 v1、GameRuntime 跨场景同实例、只读经营 HUD。E01–E30，18 文件 **123/123** 测试、typecheck、validate:content 通过；H5 实际编译/启动/进入老街仍保持经营摘要；微信最终构建 2026-12-18 00:50:15 success（仅编译/产物）。架构师特别要求 BigInt 中间值运算需在微信小游戏实际执行完整交易，不能仅凭构建成功判断兼容；该微信实际交易/平台交互/真机验证转 TASK-006 完整经营交互验收统一补测，不将本任务构建通过夸大为微信运行已验证。未进入 TASK-006 实施前仅完成验收记录。
+> - **TASK-006：DONE（技术验收通过并完成首轮人工试玩）**。四类真实经营弹窗、统一弹窗/暂停/输入/关闭、试营业闭环、138项测试及 H5/微信 BigInt 实测均已验收；试玩发现的问题转入 TASK-006A，历史实施见 [TASK-006.md](docs/tasks/TASK-006.md)。
+> - **TASK-006A：DONE**。架构师正式验收长期归档、滑条实时Label、统一数字键盘、库存整架/商品/可售语义、经济核心回归、159/159自动化与H5；接受项目制作者人工复测“基本上没问题”，不再重复短时试玩。微信逐项自动触摸注入仍为技术债，不记为全部微信通过。详见 [TASK-006A.md](docs/tasks/TASK-006A.md)。
+> - **2026-12-18 设计基线修订已落档**：统一资金账户、体验减负原则、长期路线与未来系统完整归档于 [PLAYTEST-001](docs/playtests/PLAYTEST-001-V0.1-ALPHA.md) 与 [docs/design/](docs/design/V0.2-DESIGN-PLAN.md)；长期系统均为规划、本阶段不提前实现。正式契约与未来示例区分见 DATA_SCHEMA。
+> - **TASK-007A：DONE**（架构师正式验收；171/171、H5实际运行；微信动态展开缺口保留）。详见 [TASK-007A.md](docs/tasks/TASK-007A.md)。
+> - **TASK-007B：暂缓**（已完成授权但未实施，不进入）。当前 **TASK-006B**：第二轮试玩后的八方向移动、地图缩短、两级分类、库存视觉、双栏采购、补货/定价简化、一键补货与紧凑HUD。
+> - 当前仍是灰盒经营原型；真实顾客表现/排队/员工/费用/动态市场/天气/损耗/生活/关系/正式美术/完整存档未实现。Git 尚无新提交授权，继续暂存不提交/不推送。
 
-## 1. 路径与输入资料
+- **唯一 Git 根 / 项目根**：`D:\aiworkplace\gamedev\town-shop`
+- 临时引擎来源（保留，不再作为第二工程根）：`D:\aiworkplace\gamedev\town-shop-engine-temp`
+- 源资料（只读）：`D:\aiworkplace\gamedev\townshop\TownShopDesign`；原始 ZIP 保持原位，未修改。
+- 根规范：[AGENTS.md](AGENTS.md)；文档：[GDD](docs/GDD.md)、[MVP](docs/MVP.md)、[ARCHITECTURE](docs/ARCHITECTURE.md)、[DATA_SCHEMA](docs/DATA_SCHEMA.md)、[ROADMAP](docs/ROADMAP.md)、[DECISIONS](docs/DECISIONS.md)、[TASK-002](docs/tasks/TASK-002.md)、[TASK-003](docs/tasks/TASK-003.md)。
+- 说明：`AGENTS.md` 的“当前开发边界”是初始化阶段文字；用户已要求工程代理与项目架构师协作，架构师在“游戏开发入门建议”对话中依次验收 B/C、TASK-002/003/004 并下发/授权后续任务。当前 TASK-005 已实施待审查，不自动进入 TASK-006。
 
-- **项目根 / 唯一 Git 根**：`D:\aiworkplace\gamedev\town-shop`
-- **源资料目录（只读）**：`D:\aiworkplace\gamedev\townshop\TownShopDesign`
-- 工作区实际把输入包放在 `townshop\` 容器目录中；该目录另有原始 `TownShop_DevKit_v0.1.zip`。本次没有改写任何源文件或压缩包。
-- 七份输入均已完整阅读。`DS_INIT_PROMPT.md` 是本次执行说明，保留在源资料目录，不属于六份长期基线文档。详细任务记录见 [docs/tasks/TASK-001A.md](docs/tasks/TASK-001A.md)。
+## 2. 环境（2026-12-17 实测）
 
-### 基线文档映射
-
-| 输入文件 | 仓库位置 | 复制/变更情况 |
-|---|---|---|
-| `AGENTS.md` | [AGENTS.md](AGENTS.md) | 与输入逐字节一致，作为根规范 |
-| `GDD.md` | [docs/GDD.md](docs/GDD.md) | 与输入逐字节一致 |
-| `MVP.md` | [docs/MVP.md](docs/MVP.md) | 与输入逐字节一致 |
-| `ARCHITECTURE.md` | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 与输入逐字节一致 |
-| `DATA_SCHEMA.md` | [docs/DATA_SCHEMA.md](docs/DATA_SCHEMA.md) | 与输入逐字节一致 |
-| `ROADMAP.md` | [docs/ROADMAP.md](docs/ROADMAP.md) | 仅更新文件头状态、TASK-001A/B/C 状态行及“实测记录”说明；设计内容与任务顺序不变 |
-
-## 2. 环境检测结果（2026-12-17）
-
-| 工具 | 实际检测结果 |
+| 工具 | 结果 |
 |---|---|
-| Node.js | **v24.22.1**，`D:\code\node\node.exe` |
-| npm | **11.19.1**，经 `D:\code\node\npm.cmd` 或 `cmd.exe` 调用成功；npm registry 可访问，项目依赖已安装 |
-| Git | **2.56.0.windows.3**，`D:\code\Git\cmd\git.exe` |
-| Cocos Creator | **已检测到 3.8.8**：`D:\app\cocos\editors\Creator\3.8.8\CocosCreator.exe`，`FileVersion`/`ProductVersion` 均为 `3.8.8`；自带 `empty-2d` 模板。**本次未启动 Creator、未创建或打开工程、未验证预览** |
-| Cocos Dashboard | 已检测到 **2.2.2.1515**，检测时进程正在运行，安装位置 `D:\app\CocosDashboard`；`CocosCreator.exe` 不在 `PATH` 中 |
-| 微信开发者工具 | **未发现**（不在 `PATH`，常见安装目录未找到，卸载注册表无对应条目，开始菜单/可用应用发现也未找到）；本机有普通微信客户端，但它不是开发者工具 |
-| Cocos CLI | 不在 `PATH`；未调用，本任务不依赖它 |
+| Node.js / npm | v24.22.1 / 11.19.1；本机 PowerShell 禁用 `npm.ps1`，使用 `npm.cmd` |
+| Git | 2.56.0.windows.3；提交身份仅本仓库本地配置，全局未改 |
+| Cocos Creator | **3.8.8**，`D:\app\cocos\editors\Creator\3.8.8\CocosCreator.exe`；实际 Editor 保存场景、H5 预览与微信构建 |
+| Cocos Dashboard | 2.2.2.1515 |
+| 微信开发者工具 | Stable **2.02.2612010**，`D:\app\微信web开发者工具\微信开发者工具.exe`；实际导入、编译、模拟器运行 |
+| 微信测试身份 | Creator 默认测试 AppID `wx6ac3f5090a6b99c5`；工具官方“使用测试号”分配 `wx7cd3c41341aab1e9`。无真实 AppID、无上传/审核/发布 |
 
-补充：
+当前代理环境继承 `ELECTRON_RUN_AS_NODE=1`，启动微信开发者工具时仅为子进程移除该变量；未修改系统环境。微信开发者工具登录态由工具自身维护，本仓库不记录凭据。
 
-- 本机 PowerShell 的执行策略阻止运行 `npm.ps1`，因此当前 PowerShell 应使用 `npm.cmd`；本次**没有**修改全局执行策略或任何机器级配置。
-- 全局 `user.name` / `user.email` 仍未设置；首次提交身份由用户提供，并仅写入本仓库的本地 Git 配置，未修改全局配置。
-- “已检测到 Cocos Creator”只表示找到真实可执行文件及版本信息，不等于编辑器能正常打开、可登录/有合法许可或能创建工程；这些属于 TASK-001B 验证范围。
-
-## 3. 当前实际目录
+## 3. 当前结构
 
 ```text
 town-shop/
-├── .git/                              # 新建的本地仓库；未提交
-├── .gitattributes                     # 文本行尾与二进制规则
-├── .gitignore                         # 缓存、构建、node_modules、日志、私密配置
-├── AGENTS.md                          # 根规范（原样）
-├── README.md
-├── package.json                       # 独立开发期清单，不是引擎生成的工程清单
-├── package-lock.json                  # npm lockfileVersion 3
-├── tsconfig.core.json                 # 不 extends 根/引擎 tsconfig 的严格 TS 检查
-├── vitest.config.ts                   # Node 环境，仅 tests/unit/**/*.test.ts
-├── docs/
-│   ├── GDD.md
-│   ├── MVP.md
-│   ├── ARCHITECTURE.md
-│   ├── DATA_SCHEMA.md
-│   ├── ROADMAP.md
-│   ├── DECISIONS.md                   # ADR-001～003
-│   └── tasks/
-│       └── TASK-001A.md               # 本次执行、验收证据与待办
+├── AGENTS.md / README.md / package.json / package-lock.json
+├── tsconfig.json / tsconfig.core.json / vitest.config.ts
+├── .creator/default-meta.json
+├── assets/
+│   ├── scene.scene / OldStreet.scene / Market.scene（及 Editor 生成的 .meta）
+│   └── scripts/
+│       ├── domain/time/{GameTime,GameCalendar,PauseTokens,WorldClock}.ts
+│       ├── domain/random/DeterministicRandom.ts
+│       ├── domain/world/{WorldPosition,RegionDefinition,DefaultRegions}.ts
+│       ├── application/session/{SessionSnapshot,GameSession}.ts
+│       ├── application/world/{PlayerInput,PlayerLocationState,InteractionTarget,WorldNavigation}.ts
+│       ├── presentation/debug/ClockDebugView.ts
+│       ├── presentation/input/{KeyboardInput,VirtualJoystick,VirtualInteractButton}.ts
+│       ├── presentation/world/{WorldView,CameraController,PlayerController,SceneTransitionController}.ts
+│       └── bootstrap/{GameRuntime,GameBootstrap}.ts
+│   # 每个脚本/目录有 Editor 生成的 .meta（未手写）
+├── docs/（GDD、MVP、ARCHITECTURE、DATA_SCHEMA、ROADMAP、DECISIONS、tasks/）
 ├── tests/
-│   ├── fixtures/
-│   │   └── initialization-manifest.json
-│   └── unit/
-│       └── initialization.test.ts     # 初始化基线/配置测试
-└── node_modules/                      # 本地安装，已忽略，不提交
+│   ├── unit/initialization.test.ts
+│   ├── unit/time/{GameCalendar,WorldClock}.test.ts
+│   ├── unit/random/DeterministicRandom.test.ts
+│   ├── unit/session/GameSession.test.ts
+│   ├── unit/world/{PlayerInput,RegionRegistry,WorldNavigation}.test.ts
+│   ├── unit/architecture/coreIndependence.test.ts
+│   └── fixtures/initialization-manifest.json
+├── settings/v2/packages/（7 个真实 Editor 设置）
+├── library/、temp/、profiles/、build/、node_modules/（忽略）
+└── tools/package-private-keys/*.key（构建生成私钥，忽略，未暂存）
 ```
 
-刻意**不存在**：`assets/`、`settings/`、根 `tsconfig.json`、任何 `.meta` / `.scene` / `.prefab`、Cocos 缓存或构建输出。根 `tsconfig.json` 的名称预留给未来实际 Cocos Editor 生成的文件。
+- `domain` 与 `application` 是纯 TypeScript，不 import `cc`/`wx`/DOM/Node API，不读取系统日期或 `Math.random()`；`presentation`/`bootstrap` 才依赖 Cocos。
+- `GameRuntime` 是跨场景的唯一会话所有者（GameSession + WorldNavigation + 手动暂停令牌）；每个场景的 `GameBootstrap` 挂在 Canvas 上，装配本场景世界/输入/HUD 并唯一驱动时钟。`ClockDebugView` 在运行时创建 `DebugHud` 子节点，只读刷新并转发暂停/交互按钮；虚拟摇杆/交互按钮也由运行时创建，不写回 Editor 场景。
+- 三个场景均由 Cocos Creator 3.8.8 Editor 复制/重命名并保存，具有真实 `.meta`；`assets/scene.scene` 复用为杂货店（registry sceneName `scene`），`OldStreet.scene`/`Market.scene` 为 Editor 生成的真实场景。所有游戏内容由运行时 `WorldView` 根据 `RegionDefinition` 绘制为灰盒占位，不把运行时节点序列化进场景。
+- Editor 中 `TitleLabel` 是独立子节点；Canvas 不再有 `cc.Label`。Editor 序列化的 Canvas UITransform 仍保留历史缩小的 597.97×50.4（Inspector 锁定），TASK-003 已改为运行时读取 `view.getVisibleSize()` 对齐真实可见尺寸，并据此布局镜头、标题、HUD、摇杆与交互按钮（含长屏手机可见高度较小的缩放策略）；详见 DECISIONS ADR-014。
 
-## 4. 当前可运行的检查
+## 4. TASK-002 功能与已验证结果
 
-在项目根执行（本机 PowerShell 用 `npm.cmd`；其他常规终端可用 `npm run`）：
+### 4.1 实际功能
+
+- `WorldClock`：默认新档第 1 天 08:00；默认 625 现实毫秒 = 1 游戏分钟；整数毫秒余量累积；`advanceRealTime` / `advanceGameMinutes` 返回 from/to、推进分钟、跨日/跨季计数；非法输入抛带错误码异常且不改状态。
+- `GameCalendar`：默认 1440 分/日、28 日/季、4 季/年、春夏秋冬；年/季/日/时分从统一时间推导；支持经校验的自定义速度/日历。
+- 暂停：多令牌；暂停时现实时间不推进/不累积，保留游戏分钟余量；暂停时显式 `advanceGameMinutes` 拒绝；释放已释放/未知令牌不影响其他暂停。
+- 生命周期：使用 Cocos 3.8.8 `Game.EVENT_HIDE/EVENT_SHOW`，后台挂起令牌并在恢复时丢弃首帧 delta；6 秒最小化 H5 实测不补算。
+- `xorshift32-v1`：可播种、导出/恢复状态、固定输出向量；拒绝零种子/零状态/未知算法；查询与 HUD 不消耗随机序列。
+- `GameSession`：创建/恢复、时间/日期/配置查询、RNG、暂停与快照；快照 v1 JSON 往返一致，配置自描述，外部修改快照/查询结果不影响内部；不是完整游戏存档。
+- 调试 HUD：标题 `小城有间店 — Development Build`；`第 1 年 · 春季第 1 天`；时间；`Running/Paused`；`RNG: xorshift32-v1`；`1 min = 625 ms`；空格/按钮暂停恢复。
+
+### 4.2 实际检查结果
+
+| 检查 | 实际结果 |
+|---|---|
+| `npm.cmd run typecheck:core` | 退出码 **0** |
+| `npm.cmd run test:core` | 退出码 **0**，**6 个测试文件、48/48 用例通过** |
+| Cocos Creator 3.8.8 打开/保存 | 通过；Canvas→Camera、TitleLabel；Canvas 上挂 GameBootstrap；Editor 无 `*` |
+| H5 预览 | 通过；`http://localhost:7456` 显示 HUD，时间持续推进；点击暂停后 09:31 保持 Paused 2.5s，恢复后 09:36 Running；HUD 60 FPS |
+| H5 后台 | 通过；实际 7621ms 窗口最小化期间 HUD 12:57→12:59，只增加约2游戏分钟（正常约12分钟），不补算 |
+| 微信构建 | Creator Build **20:15:08 success**；`build/wechatgame/game.json` `deviceOrientation=landscapeRight`；约 3.08 MB、31 文件 |
+| 微信开发者工具模拟器 | 通过；清理旧项目编译缓存后横屏 HUD 正常：08:32→09:03 推进；点击后 10:05 Paused 冻结≥2.5s；恢复后 10:08 Running；0 个红色 error，1 条非阻塞 warning（已知 `gamecaches/checklist.json` 提示） |
+| 真机 / 微信真机性能 | **未验证**；未上传/审核/发布；H5 60 FPS 不代表微信/真机 |
+
+## 5. TASK-003 灰盒移动、地图、镜头与交互（DONE）
+
+### 5.1 已实现
+
+- **三张原创灰盒地图**：`scene_shop` 杂货店 30×22（960×704 世界单位，货架/收银台/库存区/底部门口）；`scene_old_street` 老城街道 64×32（2048×1024，南北两排建筑、中间可行走街道、西/东连接出口与公告栏）；`scene_market` 农贸市场 42×26（1344×832，上下两排共 8 个摊位、中央采购点、左侧入口/出口与通行过道）。完整布局/出生点/出口/交互半径见 `assets/scripts/domain/world/DefaultRegions.ts` 与 `docs/tasks/TASK-003.md`。
+- **输入与移动**：键盘 W/A/S/D 与方向键、E 交互、空格调试暂停；手机左下虚拟摇杆、右下交互按钮。两者经 `PlayerInput`/`MoveIntent` 统一状态进入同一 `WorldNavigation.movePlayer`；同轴反向抵消，跨轴 `|x|>=|y|` 水平优先，摇杆归一化；松开/取消停止；失焦/隐藏/暂停/切图清理输入。默认 128 世界单位/现实秒，可配置；移动使用现实秒，不随游戏时间倍率改变；暂停时不动。
+- **碰撞与镜头**：轴对齐矩形扫掠（x/y 顺序、最近障碍/边界），大帧时间不穿透、可贴墙滑动；地图边界/出生点/障碍由注册表校验。镜头跟随玩家、接近地图边缘夹边、小地图居中；切换后立即按目标出生点重算。HUD 独立于 WorldView，Canvas 使用真实可见尺寸响应式适配长屏横屏手机。
+- **通用交互与切换**：最近目标（距离优先，同距按稳定 ID 字典序）；按 `type` 显示提示/占位反馈（`scene_exit`/`shelf`/`checkout`/`storage`/`supplier`/`notice_board`），不按具体商品名硬编码；E 或触摸按钮仅在边沿消费一次。`WorldNavigation.transitionToExit` 校验出口→暂停自身令牌→更新逻辑位置→加载场景；失败回滚位置并释放自身令牌，不破坏其他暂停令牌。`GameRuntime` 跨场景保持同一 `GameSession`/`WorldNavigation`，HUD 时钟连续、RNG 状态未重置、无重复驱动器。
+
+### 5.2 实际检查结果（2026-12-17）
+
+| 检查 | 实际结果 |
+|---|---|
+| `npm.cmd run typecheck:core` | 退出码 **0** |
+| `npm.cmd run test:core` | 退出码 **0**，**9 个测试文件、65/65 用例通过**（TASK-002 的 48 项全部保留，新增输入 4、区域 2、移动/交互/切换 11，其中 M04–M06/M09–M15 与镜头动态视口覆盖） |
+| Cocos Creator 3.8.8 | 通过；Editor 实际复制/重命名/保存 `OldStreet.scene`、`Market.scene`（各带真实 `.meta`），与 `scene.scene` 共三个场景；脚本 0 error |
+| H5（Chrome `http://localhost:7456`） | **最终代码通过**；16:9 全屏重载后从第3天07:37杂货店开始，键盘 S 到门口→E 进 OldStreet（09:24）→D 到东口→E 进 Market（10:57）→S/D 到采购点显示 `[E] 查看采购点`→E 显示「市场采购点」占位（12:21）→A/W/A 到西口→E 回 OldStreet（13:48）→A 到杂货店西口→E 回 Shop（15:20）；区域名/时钟连续无重置，标题/HUD/摇杆/交互按钮/地图完整可见。初版另实测键盘碰撞收银台左缘、边界、收银台占位、鼠标拖摇杆、触摸交互按钮、空格/HUD 暂停冻结/恢复；最终构建未再单独重测后台恢复。 |
+| 微信构建 | Creator Build 最终 **2026-12-17 22:26:09 success**（28 s）；`build/wechatgame/assets/main/config.json` 含 3 个场景（`scene.scene`、`OldStreet.scene`、`Market.scene`）；`game.json` `deviceOrientation=landscapeRight`；`project.config.json` 本地仅重设 `libVersion=3.15.3`、官方测试号 `wx7cd3c41341aab1e9` |
+| 微信 DevTools 2.02.2612010 模拟器（iPhone 12/13 横屏） | **最终构建通过**：清理项目专属编译缓存并重启后，0 个红色 error（1 条已知非阻塞 warning）；触摸摇杆从杂货店出生点向下到门口→触摸交互进老城街道→摇杆向东到出口→进农贸市场→摇杆下/右到采购点→触摸交互显示「市场采购点」占位→原路返回老城街道→向西回杂货店；HUD 区域名/时间连续（08:31→…→18:27→20:33），LoadScene 日志 `scene→OldStreet→Market→OldStreet→scene`，无重置/重复驱动。触摸暂停按钮后时间冻结在 20:33、摇杆输入被清空；恢复后 20:36 且无残留移动；新摇杆触摸可继续移动。HUD 标题/区域/时间/暂停按钮、摇杆、交互按钮和 OldStreet 出生点均完整可见。 |
+| 真机 / 微信真机 | **未验证**；安全区刘海/底部手势、性能/FPS/内存与横竖屏切换仍留后续；未上传/审核/发布 |
+
+### 5.3 复现 TASK-003 人工验收
+
+1. Cocos Creator 3.8.8 打开工程，确认 Assets 有 `scene`、`OldStreet`、`Market` 三个真实场景（各带 `.meta`），打开 `scene.scene` 点 Browser 预览。
+2. 按住 D 撞收银台、S 到下边界；按住/松开键确认立即停。走到收银台下方/右侧显示 `[E] 查看收银台`，按 E 查看占位提示。走到门口按 E 进老城街道；沿街按住 D 到右侧出口，按 E 进农贸市场；走到中央采购点按 E 看占位；原路返回确认区域名切换而时间不回退。
+3. H5 拖左下摇杆、点右下交互按钮；空格/HUD 暂停时移动与时钟停止，恢复后继续。后台最小化恢复不应补算。
+4. 微信构建：Build 配置的 Scenes 列表必须勾选全部三个场景，不能只勾起始 `scene.scene`；Rebuild 后按第 6.3 节重设本地基础库/测试号，清项目缓存并重启 DevTools，再做第 2–3 步触摸路线（本机模拟器需用按住约 0.18s 的触摸点击触发交互按钮）。
+
+## 6. 运行、测试与构建复现
+
+### 6.1 独立检查
 
 ```powershell
 Set-Location 'D:\aiworkplace\gamedev\town-shop'
@@ -82,41 +136,68 @@ npm.cmd run typecheck:core
 npm.cmd run test:core
 ```
 
-- `typecheck:core`：`tsc -p tsconfig.core.json --noEmit`，只检查 `tests/**/*.ts` 和 `vitest.config.ts`，使用严格选项，不依赖 Cocos、DOM 或引擎类型。
-- `test:core`：`vitest run --config vitest.config.ts`，在 Node 中运行初始化结构测试。
-- `test:core:watch`：同一测试集的监听模式，仅开发时使用。
-- 最新实测摘要（2026-12-17）：`npm ci` 退出码 0（added 44 packages in 7s）；`typecheck:core` 退出码 0、无诊断；`test:core` 1 个测试文件、8/8 个用例通过，退出码 0。
+### 6.2 Cocos H5 调试
 
-这些检查只证明独立工具链与初始化基线有效，**不是**游戏逻辑、内容配置、Cocos 编译、H5 预览或微信运行测试。当前没有资源内容，所以没有创建 `validate:content`。测试范围见 [docs/tasks/TASK-001A.md](docs/tasks/TASK-001A.md)。
+1. 用 Cocos Creator 3.8.8 打开 `town-shop`，打开 `assets/scene.scene`，确认 Canvas 下有 TitleLabel 且 Canvas 上挂 GameBootstrap。
+2. 点击工具栏 Browser 预览，在 Chrome `http://localhost:7456` 查看调试 HUD。
+3. 等待时间递增；点击“暂停（空格）”或按空格，应显示 `Paused` 且时间冻结；再点击/按空格显示 `Running` 并继续。
+4. 切换到后台/最小化再恢复，不应补算后台时间。
 
-## 5. 启动和构建步骤
+### 6.3 微信小游戏
 
-**当前没有可用的游戏启动、H5 预览或构建命令。** 不要运行或依赖不存在的 `npm run dev`、`npm run build`、`npm run preview`。`typecheck:core` 只是独立 TypeScript 静态检查，不等于游戏编译。
+1. Creator Build 面板选择 **WeChat Mini Game**，起始场景 `db://assets/scene.scene`，Orientation **Landscape**；在 Configuration 的 Scenes 列表勾选 `scene.scene`、`OldStreet.scene`、`Market.scene` 三个场景（只勾起始场景会导致运行时找不到 OldStreet/Market），Rebuild，等待 `build/wechatgame` success。检查 `build/wechatgame/assets/main/config.json` 的 `scenes` 含三项。
+2. Creator 会重置已忽略的 `build/wechatgame/project.config.json` 为默认 `wx6ac3f5090a6b99c5` / `widelyUsed`。本机 DevTools 2.02.2612010 需在“本地设置/调试基础库”选择 **3.15.3**，并使用工具分配的官方测试号（本次 `wx7cd3c41341aab1e9`）；也可只对忽略的构建副本设置 `appid` 与 `libVersion`。本机兼容配置未写入跟踪源码。
+3. 用微信开发者工具导入/打开 `build/wechatgame`，编译并信任运行。预期横屏黑底显示完整 HUD，按钮/空格可暂停恢复；仍不上传/发布。
+4. **编译缓存注意**：TASK-002 第一次重编译曾出现 `Error 3817 ... Canvas, 3`（旧编译缓存导致脚本组件被移除，HUD 不显示）。清除该项目专属的 `WeappCache/WeappCompileCache/<项目哈希>` 缓存目录并重启 DevTools 后，同一构建无需修改代码即正常显示。若再次出现 3817，先确认构建场景/脚本类型 ID 一致，再清理项目编译缓存；不要手改 `.scene`。
+5. 真机运行、FPS/内存、安全区、横竖屏切换未验证。
 
-TASK-001B/C 完成并记录真实验证前，本项目不能宣称可运行、可在浏览器游玩、可导入微信开发者工具或已在真机通过。
+## 7. 已知问题、技术债与边界
 
-## 6. 后续接入步骤（TASK-001B/C，本次未执行）
+- **Canvas 序列化尺寸历史值**：Editor 中 Canvas UITransform 仍为 597.96875×50.4（锁定的历史值，不手改场景）；TASK-003 运行时用 `view.getVisibleSize()` 对齐真实可见尺寸并响应式布局镜头/HUD，H5 16:9 与微信长屏模拟器均完整显示。后续若重设 Canvas 模板应复核；不要通过 Label 直接挂 Canvas 再改其尺寸。详见 ADR-014。
+- **DevTools 编译缓存**：属于工具生成的忽略缓存；本次只清项目专属目录，不提交、不把它当游戏代码。
+- **微信构建配置**：Landscape 任务配置在忽略的 `profiles/`；测试 AppID/基础库在忽略的 `build/.../project.config.json`；新环境需按第 5.3 节重设。`*.key` 私钥绝不提交。
+- **快照范围**：会话级基础快照 v1（时钟/余量/RNG/配置），不是完整游戏存档；TASK-012 再做完整存档与迁移。
+- **性能/真机**：未验证微信真机、微信模拟器帧率/内存、安全区/横竖屏；H5 60 FPS 仅本次桌面浏览器 HUD 读数。
+- **未提交**：TASK-001A 是唯一提交 `926a2e1ba2c4a50e16f309fc2561a0bca95b47c1`；B/C 已验收，TASK-002 已验收 DONE，TASK-003 当前待审查；均无 commit 授权。无自动 commit/push。
+- **交互/移动边界**：仅轴对齐静态矩形灰盒，不含斜坡/圆形/动态障碍/NPC 寻路；占位反馈尚未接入库存/采购真实界面；真机安全区/性能/横竖屏切换未验证。窗口失焦/后台恢复在 TASK-002 验证过，TASK-003 最终构建未再单独复验。
 
-用户已授权执行 TASK-001B，并授权在 B 验收通过且微信开发者工具可用时执行 TASK-001C。Cocos Creator 3.8.8 已在本机发现，因此不需要先重复安装；但尚未由编辑器完成验证。
+## 8. 记录与验收
 
-1. **确认编辑器可用（用户操作）**：从 Cocos Dashboard 打开已安装的 Creator 3.8.8，确认可启动、许可/登录状态正常，并记录实际小版本。不要直接覆盖或导入当前非空项目根。
-2. **通过 Editor 新建真实 2D 工程（用户操作，供 TASK-001B 使用）**：在 Dashboard 选择新建项目与 `Empty(2D)` 模板，先放在项目仓库之外的独立临时目录，例如 `D:\aiworkplace\gamedev\cocos-bootstrap`（本次未创建）。创建后把临时工程绝对路径、Editor 显示的版本和必要截图/日志反馈给开发者，然后停止，不要自行把文件复制进本仓库。
-3. **安全合并（TASK-001B，待授权）**：先列出 Editor 实际生成文件与现有文件的冲突；保留真实 UUID、`.meta`、场景、`settings`、生成的 `package.json` / `tsconfig.json`，同时保留唯一 `.git` 历史、`AGENTS.md`、`docs/`、独立检查配置和锁文件。必要时以真实工程为根迁移文档/记录，绝不产生两个长期游戏根；引擎 `package.json` 与现有开发脚本需谨慎合并并重新验证。随后用 Editor 建立真实灰盒/空场景并验证打开、预览；补充/更新测试，不能用 A 阶段“不得存在引擎工件”的测试当成 B 的验收。
-4. **H5 预览（TASK-001B）**：用实际安装的 Creator 3.8.8 打开合并后工程，在 Editor 中预览 H5 并记录真实结果；本任务没有执行这一步。
-5. **微信小游戏（TASK-001C，待授权）**：
-   - 安装微信开发者工具；这是 TASK-001C 所缺的工具。
-   - 在 Creator 的构建面板按安装版官方文档构建微信小游戏目标，记录实际构建目录和版本；不得伪造 AppID、构建日志或上传结果。
-   - 在微信开发者工具中导入该真实构建目录、编译；需要合法测试 AppID 或真实 AppID 的步骤由用户提供合法身份。H5 成功、微信编译成功、真机运行成功必须分别记录，不能互相替代。不要上传、提交审核或发布。
+- TASK-001A 记录：[docs/tasks/TASK-001A.md](docs/tasks/TASK-001A.md)
+- TASK-001B/C 实测与架构师验收：[TASK-001B.md](docs/tasks/TASK-001B.md)、[TASK-001C.md](docs/tasks/TASK-001C.md)
+- TASK-002 实施与验收报告：[TASK-002.md](docs/tasks/TASK-002.md)
+- TASK-003 实施报告（模块树、三图布局、M01–M15、H5/微信证据、技术债与 Git）：[TASK-003.md](docs/tasks/TASK-003.md)
+- 决策：[DECISIONS.md](docs/DECISIONS.md) ADR-008～015；数据契约：[DATA_SCHEMA.md](docs/DATA_SCHEMA.md) 8.1–8.2；架构实现说明：[ARCHITECTURE.md](docs/ARCHITECTURE.md) 第9节。
+- 下一步：执行架构师已授权的 TASK-006（商店经营交互与首个可玩原型）；不自动进入 TASK-007。
+- TASK-004 完整记录：[TASK-004.md](docs/tasks/TASK-004.md)；TASK-005 完整记录：[TASK-005.md](docs/tasks/TASK-005.md)。
 
-官方入口（来自 ARCHITECTURE.md）：
+## 9. TASK-004 配置注册、内容加载与数据校验（DONE）
 
-- Cocos Creator 3.8 手册：https://docs.cocos.com/creator/3.8/manual/zh/
-- 发布到微信小游戏：https://docs.cocos.com/creator/3.8/manual/zh/editor/publish/publish-wechatgame.html
+- **真实配置**：`assets/resources/configs/manifest.json`（schemaVersion 1、contentVersion 0.1.0、7 集合）；`balance.json`（初始时间/日历/625ms/初始资金300000分/移动速度128/网格32/碰撞14×10/初始区域与出生点/初始随机种子）；`categories.json` 4 类；`items.json` 10 商品（ID/名称/类别/进价/参考售价与 DATA_SCHEMA 表一致）；`suppliers.json` 1 个农贸市场批发商（区域 scene_market、采购交互点 supplier_market、供应10商品）；`equipment.json` 2 个（基础收银台/扫码支付设备）；`shop_levels.json` 2 个（LV1 街边小卖部、LV2 社区杂货店）；`locations.json` 3 张地图（完整迁移障碍/出生点/出口/交互/尺寸，tile 与碰撞来自 balance，无生产 TS 硬编码地图）。
+- **模块**：纯 domain `domain/config/{ConfigTypes,ConfigValidator,ConfigRegistry}.ts`；纯 application `application/config/{ConfigSource,LoadGameConfig}.ts`；Cocos 适配 `infrastructure/config/CocosConfigSource.ts`；启动状态界面 `presentation/config/ConfigStatusView.ts`。`GameRuntime.getOrLoad(ConfigSource)` 只加载一次并跨场景持有配置注册表/会话/导航；`GameBootstrap` 在配置成功前不推进时钟，失败显示结构化错误且可安全重试；`GameSession.createNew`/`WorldNavigation` 不再保留独立默认参数，新游戏由校验后的 balance 显式初始化。
+- **校验**：结构化 `ConfigValidationError.issues`（collection/recordId/fieldPath/code/message）；拒绝不支持 schemaVersion、非法 contentVersion、未知/重复/缺失集合、重复 ID、非法金额/数量、坏类别/供应商/设备/等级引用、地图坏出口/出生点、供应商采购交互点/商品引用不一致等；查询结果深冻结。
+- **自动化**：`npm.cmd run typecheck:core` →0；`npm.cmd run test:core` → **12 文件、83/83 通过**；`npm.cmd run validate:content` → **退出0、3/3 通过（读取实际 resources/configs JSON）**。C01–C18 覆盖见 `docs/tasks/TASK-004.md`。
+- **H5 回归**：真实 JSON 启动，HUD 显示 `内容 v0.1.0 · 商品 10`；第1天08:51→12:23 完成 杂货店→老城街道→农贸市场→采购点占位→老城街道→杂货店，区域/时间连续，无配置重载/会话重建；10s 最小化前后 14:19→14:27（+8游戏分钟，正常10s应约+16分钟以上）不补算；真实失焦（Creator 获焦）清空按住 D，恢复后角色位置不再变化。
+- **微信回归**：最终 Build **2026-12-17 23:56:58 success**；3 场景；resources bundle 含真实配置 JSON；模拟器启动成功，HUD 显示内容 v0.1.0/商品10，08:42→推进、0红error/1已知warning。TASK-004 最终构建的触摸全路线未完成：本次会话 CUA 的窗口级鼠标注入对重启后的微信 DevTools 模拟器不再送达（键盘 Ctrl+R 可触发重编译，但触摸摇杆/按钮与 Space 均未进入游戏；TASK-003 最终构建同法触摸全路线已通过），故只报告启动/内容读取/时间推进通过，不声称 TASK-004 微信全路线/暂停/后台已复验。真机仍未验证。
+- **遗留**：微信 TASK-004 最终构建全路线待人工/可用的系统输入复验；H5 当前证据仅桌面 Chrome；`GameSession` 新参数契约变更仅影响测试/运行时装配，旧会话快照 v1 恢复测试仍通过且运行中会话不会因加载新配置改速；完整存档/热重载不在范围。
 
-## 7. Git 状态与下一步
+## 10. TASK-005 货币、库存、账本、采购及销售结算系统（DONE）
 
-- 已执行 `git init -b main`，创建新仓库；首次基线提交为 `chore: initialize town-shop baseline (TASK-001A)`，无远程、未推送。
-- 首次提交前已审阅 17 个初始化文件，`git diff --cached --check` 退出码 0；`node_modules/` 已被忽略，`assets/example.meta` 与 `settings/example.json` 不被忽略。提交身份由用户提供，仅写入仓库本地配置。
-- 决策依据见 [docs/DECISIONS.md](docs/DECISIONS.md)，完整实测命令与结果见 [docs/tasks/TASK-001A.md](docs/tasks/TASK-001A.md)。
+- **实际新增**：`domain/economy/{EconomyError,Money,Wallet,Ledger}.ts`、`domain/inventory/{InventoryRecord,InventoryContainer}.ts`、`domain/shop/{SaleOrder,ShopState,ShopEconomy}.ts`；`application/economy/{PurchaseStock,TransferStock,SetRetailPrice,ReserveSaleOrder,BeginServingOrder,CancelSaleOrder,CheckoutOrder}.ts`；真实 `assets/resources/configs/shops.json`（shop_main，scene_shop，等级1，基础收银台，仓库 warehouse_main 容量200，货架 shop_shelf_snacks/daily/stationery 各40，价格边界1..1000000分）；manifest 现声明8集合；ConfigTypes/Validator/Registry 扩展 shops 引用校验/只读查询。
+- **经营规则**：全部金额整数分，BigInt 中间值防溢出；钱包非负；仓库/货架分离；移动加权平均实际总成本，`floor(totalCost×take/qty)` 整分分摊、余分留剩余、取尽结清；采购只按配置进价、即时到账、整单原子；转移/下架只动未预留量、成本随货、不写账本；实际售价独立于冻结配置、默认参考售价、可低于成本；订单 reserved→serving→completed 或取消，预留锁价不扣库存/不入账；checkout 原子扣库存/释放预留/计成本/入钱包/写账本/置完成；工资/租金/水电/损耗未实现，只报告毛利润。
+- **原子与幂等**：每个修改命令在克隆草稿上完成，成功才一次性替换钱包/账本/容器/订单/价格/幂等记录；失败原状态完全不变。稳定ID `purchase:<id>`/`sale:<orderId>`/`transfer:<id>`；同ID同参数返回原稳定结果 `idempotent:true`，不同参数 `IDEMPOTENCY_CONFLICT` 不覆盖；重复采购/转移/销售均不会二次扣款/入库/移动/入账/写账本。订单重复行拒绝；已完成订单不重结；取消 reserved/serving 释放全部预留。
+- **快照 v1**：导出纯 JSON（shopId/level/equipment/wallet/实际零售价/各容器记录含成本与预留/订单/账本/幂等记录），`ShopEconomy.restore(raw, config)` 严格校验类型、配置引用、容量、预留与在途订单、钱包与账本、幂等记录与账本/已完成订单一致等；旧 SessionSnapshot v1 未改，未接平台存储。
+- **运行时**：`GameRuntime.economy` 与 config/session/navigation 同实例，场景切换不重置；HUD 只读显示 `经营：资金 ¥3000.00 · 库存 0 件`（金额格式化只在表现层）。无经营 UI，不实现 TASK-006。
+- **自动化**：`typecheck:core` 退出0；`test:core` **18文件123/123通过**（原83全部保留+新增40：Money4/Inventory6/ShopEconomy19/Snapshot6/ShopConfig4/RuntimeEconomy1）；`validate:content` 退出0、3/3。E01–E30映射与完整采购/销售案例数值见 [TASK-005.md](docs/tasks/TASK-005.md)。
+- **实际运行**：H5/Creator 3.8.8 最终代码实际启动显示经营摘要，实际从杂货店进入老街摘要保持、时间继续；四段往返/业务状态保持由 RuntimeEconomy 集成测试验证。微信最终构建 2026-12-18 00:50:15 success，三场景、resources 含 shops、landscapeRight；仅生产编译/产物验证，不声称微信模拟器经营交互或真机通过（已知 CUA 输入注入缺口仍如实保留）。
+- **验收/遗留**：架构师确认完整案例表是结算前/后两组状态：钱包2989/2995、销售额0/6、库存价值11/6.60、毛利0/1.60，实现正确、无需返工；认可123项测试、守恒、原子/幂等/预留机制。日汇总剩余库存价值是查询时点非历史回溯；幂等记录增长、后续多端并发/存档迁移留技术债；BigInt 实际微信小游戏交易验证与平台回归转 TASK-006。Git 无新 commit/push。
 
-**下一步**：TASK-001A 已验收并形成基线。按用户授权进入 TASK-001B：先确认真实 Cocos 临时工程，再安全接入并验证；不实现任何经营系统。
+## 11. TASK-006 商店经营交互与首个可玩原型（NEEDS_REVIEW）
+
+- **界面/模块**：`presentation/shop/ShopUiController.ts` 纯逻辑视图控制器（不依赖 Cocos），`ShopView.ts` 灰盒渲染并只转发触摸；`presentation/ui/ModalController.ts` 统一遮罩/面板/按钮/常驻关闭；`OperatingSummaryView.ts`、`EconomyFeedback.ts`、`MoneyFormat.ts` 纯展示；`GameBootstrap` 将 supplier→采购、storage→库存、shelf→货架、checkout→试营业收银，Escape/触摸关闭、输入清理；`ClockDebugView` 增加经营摘要与临时引导。所有写操作只调用 TASK-005 应用用例。
+- **实际操作**：采购显示10商品配置进价/参考价/持有库存/选购数量/合计/预计资金/仓库容量，−/+与提交；库存显示仓库占用/价值与各商品仓/架/预留/成本；货架选择商品、补货数量、补货上架、下架未预留库存、整数分价格步进/恢复参考价、参考/实际单件毛利；收银显示试营业顾客独立订单、锁定售价、应收、reserved→serving→现金模拟→真实小票、8项经营报告；缺货/资金不足/容量/预留/价格边界等中文反馈，失败不变。关闭收银取消未完成订单释放预留不增收入。
+- **试营业规则**：仅控制器内独立测试场景规则按配置顺序选首个可用货架商品，最多4件且不超过可用量；不写经济核心、不按名称分支；订单/顾客ID独立；TASK-007 可替换顾客来源/排队。
+- **暂停/输入**：打开取得唯一 `shop-ui-modal` 令牌并清输入/帧累积；关闭只释放自身令牌，不破坏手动/后台暂停；Escape/右上常驻关闭均可；微信胶囊避让后关闭按钮仍可触摸。
+- **自动化**：`typecheck:core` 0；`test:core` **19文件138/138通过**（原123+ShopUiController15项 U01–U14/引导）；`validate:content` 0、3/3。详见 [TASK-006.md](docs/tasks/TASK-006.md)。
+- **真实完整流程**：H5（Chrome/Creator3.8.8）实际采购10水→资金¥2989→回店仓库10→上架6→价格±0.10回¥1.50→试营业预留4→serving→结算，报告最终资金¥2995.00、仓库4、货架2、采购支出¥11.00、营业额¥6.00、销售成本¥4.40、毛利润¥1.60、库存价值¥6.60。微信最终构建 **2026-12-18 15:44:13 success** 在清缓存重启后的 DevTools 模拟器用真实触摸完整重复同一流程并通过，BigInt 采购/转移/结算实际运行成功；同时修复 Babel Map spread clone 崩溃、遮罩祖先吞按钮、系统胶囊盖关闭按钮。真机/全机型安全区未验证；微信紧凑 HUD 信息较密，待制作者试玩反馈。
+- **Git/下一步**：TASK-006起始staged tree `428bfefae87c9c8420d9dd8be1cfed3b2df2ff5f`；交付最终staged tree见报告。无新commit/push。等待架构师审查及项目制作者试玩；不自动进入 TASK-007。

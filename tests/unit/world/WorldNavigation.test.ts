@@ -1,0 +1,271 @@
+import { describe, expect, it } from "vitest";
+import type { GameSession } from "../../../assets/scripts/application/session/GameSession";
+import {
+  findNearestInteractionTarget,
+  getInteractionPlaceholderMessage,
+  getInteractionPrompt,
+} from "../../../assets/scripts/application/world/InteractionTarget";
+import { PlayerLocationState } from "../../../assets/scripts/application/world/PlayerLocationState";
+import {
+  computeCameraCenter,
+  WorldNavigation,
+  WorldNavigationError,
+  type SceneLoader,
+} from "../../../assets/scripts/application/world/WorldNavigation";
+import type { RegionDefinition } from "../../../assets/scripts/domain/world/RegionDefinition";
+import type { WorldPosition } from "../../../assets/scripts/domain/world/WorldPosition";
+import {
+  createTestNavigation,
+  createTestSession,
+  defaultTestLocation,
+  TEST_GAME_CONFIG,
+} from "../../fixtures/config/ProductionConfigFixture";
+
+const TEST_REGIONS = TEST_GAME_CONFIG.getRegions();
+const TEST_REGION_REGISTRY = TEST_GAME_CONFIG.getRegionRegistry();
+
+function createNavigation(options?: {
+  timeSpeed?: { realMillisecondsPerGameMinute: number };
+  initialLocation?: { regionId: string; position: WorldPosition; facing: "up" | "down" | "left" | "right" };
+}): { session: GameSession; navigation: WorldNavigation } {
+  const session = createTestSession({
+    randomSeed: 0x12345678,
+    ...(options?.timeSpeed === undefined ? {} : { timeSpeed: options.timeSpeed }),
+  });
+  const navigation = createTestNavigation(session, {
+    initialLocation: options?.initialLocation ?? defaultTestLocation(),
+  });
+  return { session, navigation };
+}
+
+const recordingLoader: SceneLoader & { scenes: string[] } = {
+  scenes: [],
+  async loadScene(sceneName: string): Promise<void> {
+    this.scenes.push(sceneName);
+  },
+};
+
+describe("TASK-003 移动、碰撞、镜头、交互与场景切换", () => {
+  it("M04 不同帧时间推进相同总时长得到相同位移，且速度不依赖游戏时间倍率", () => {
+    const oneFrame = createNavigation();
+    const twoFrames = createNavigation();
+    const slowerGameClock = createNavigation({ timeSpeed: { realMillisecondsPerGameMinute: 1250 } });
+
+    const a = oneFrame.navigation.movePlayer({ x: 1, y: 0 }, 0.1);
+    twoFrames.navigation.movePlayer({ x: 1, y: 0 }, 0.05);
+    const b = twoFrames.navigation.movePlayer({ x: 1, y: 0 }, 0.05);
+    const c = slowerGameClock.navigation.movePlayer({ x: 1, y: 0 }, 0.1);
+
+    expect(a.movedDistance).toBeCloseTo(12.8, 8);
+    expect(a.position).toEqual({ x: 492.8, y: 150 });
+    const twoFramePosition = twoFrames.navigation.getLocationSnapshot().position;
+    expect(twoFramePosition.x).toBeCloseTo(a.position.x, 9);
+    expect(twoFramePosition.y).toBe(a.position.y);
+    expect(b.movedDistance).toBeCloseTo(6.4, 8);
+    expect(c.position).toEqual(a.position);
+    expect(a.facing).toBe("right");
+    expect(oneFrame.navigation.getMoveSpeed()).toBe(128);
+  });
+
+  it("M05 正面撞墙/障碍、地图边界与墙角移动均受约束", () => {
+    const storage = createNavigation();
+    const hit = storage.navigation.movePlayer({ x: -1, y: 0 }, 10);
+    expect(hit.position).toEqual({ x: 314, y: 150 });
+    expect(hit.movedDistance).toBeCloseTo(166, 8);
+    expect(hit.blocked).toBe(true);
+    expect(hit.facing).toBe("left");
+
+    const boundary = createNavigation();
+    const atBottom = boundary.navigation.movePlayer({ x: 0, y: -1 }, 10);
+    expect(atBottom.position).toEqual({ x: 480, y: 10 });
+    expect(atBottom.blocked).toBe(true);
+
+    const corner = createNavigation({
+      initialLocation: { regionId: "scene_shop", position: { x: 460, y: 410 }, facing: "down" },
+    });
+    const slideAlongShelfFront = corner.navigation.movePlayer({ x: 1, y: 0 }, 0.5);
+    expect(slideAlongShelfFront.position).toEqual({ x: 524, y: 410 });
+    expect(slideAlongShelfFront.blocked).toBe(false);
+    expect(slideAlongShelfFront.facing).toBe("right");
+    const blockedUp = corner.navigation.movePlayer({ x: 0, y: 1 }, 1);
+    expect(blockedUp.position).toEqual({ x: 524, y: 410 });
+    expect(blockedUp.movedDistance).toBe(0);
+    expect(blockedUp.blocked).toBe(true);
+    expect(blockedUp.facing).toBe("right");
+    const leaveCorner = corner.navigation.movePlayer({ x: 0, y: -1 }, 0.25);
+    expect(leaveCorner.position).toEqual({ x: 524, y: 378 });
+    expect(leaveCorner.facing).toBe("down");
+  });
+
+  it("M06 较大帧时间不会穿越货架、收银台或地图边界", () => {
+    const upward = createNavigation();
+    const hitShelf = upward.navigation.movePlayer({ x: 0, y: 1 }, 20);
+    expect(hitShelf.position).toEqual({ x: 480, y: 410 });
+    expect(hitShelf.blocked).toBe(true);
+
+    const rightward = createNavigation();
+    const hitCounter = rightward.navigation.movePlayer({ x: 1, y: 0 }, 100);
+    expect(hitCounter.position).toEqual({ x: 626, y: 150 });
+    expect(hitCounter.blocked).toBe(true);
+    expect(hitCounter.position.x).toBeLessThan(640);
+  });
+
+  it("M09 交互距离以半径闭区间判断，离开范围后不显示目标", () => {
+    const shop = TEST_REGION_REGISTRY.get("scene_shop");
+    const checkout = shop.interactions.find((target) => target.id === "shop_checkout");
+    expect(checkout).toBeDefined();
+    const position = checkout?.position ?? { x: 0, y: 0 };
+    const radius = checkout?.interactionRadius ?? 0;
+
+    const atEdge = findNearestInteractionTarget(shop, { x: position.x, y: position.y + radius });
+    expect(atEdge?.target.id).toBe("shop_checkout");
+    expect(atEdge?.distance).toBeCloseTo(radius, 8);
+    expect(findNearestInteractionTarget(shop, { x: position.x, y: position.y + radius + 0.01 })).toBeNull();
+    expect(findNearestInteractionTarget(shop, position)?.target.id).toBe("shop_checkout");
+  });
+
+  it("M10 多目标在范围内时选最近；距离相同按稳定 ID 字典序", () => {
+    const base = TEST_REGIONS[0]!;
+    const region: RegionDefinition = {
+      ...base,
+      id: "scene_test",
+      sceneName: "Test",
+      exits: [],
+      obstacles: [],
+      interactions: [
+        { id: "target_z", type: "shelf", displayName: "Z", position: { x: 103, y: 100 }, interactionRadius: 20 },
+        { id: "target_a", type: "shelf", displayName: "A", position: { x: 97, y: 100 }, interactionRadius: 20 },
+        { id: "target_closer", type: "storage", displayName: "Closer", position: { x: 100, y: 101 }, interactionRadius: 20 },
+      ],
+    };
+    expect(findNearestInteractionTarget(region, { x: 100, y: 100 })?.target.id).toBe("target_closer");
+    const tieRegion: RegionDefinition = { ...region, interactions: region.interactions.slice(0, 2) };
+    expect(findNearestInteractionTarget(tieRegion, { x: 100, y: 100 })?.target.id).toBe("target_a");
+    expect(findNearestInteractionTarget(tieRegion, { x: 0, y: 0 })).toBeNull();
+
+    const target = { id: "shelf_x", regionId: "scene_shop", type: "shelf", displayName: "日用品货架", interactionRadius: 70, position: { x: 1, y: 1 } };
+    expect(getInteractionPrompt(target)).toBe("查看货架");
+    expect(getInteractionPlaceholderMessage(target)).toContain("日用品货架");
+    expect(getInteractionPrompt({ ...target, type: "scene_exit", displayName: "老城街道" })).toBe("前往：老城街道");
+    expect(getInteractionPrompt({ ...target, type: "supplier", displayName: "采购点" })).toBe("查看采购点");
+  });
+
+  it("M11 未知出口被拒绝，位置/暂停令牌/会话均不改变", async () => {
+    const { session, navigation } = createNavigation();
+    const before = navigation.getLocationSnapshot();
+    const pauseCount = session.getPauseCount();
+    expect(() => navigation.planTransition("missing_exit")).toThrowError(WorldNavigationError);
+    try {
+      navigation.planTransition("missing_exit");
+    } catch (error: unknown) {
+      expect((error as WorldNavigationError).code).toBe("UNKNOWN_EXIT");
+    }
+    await expect(navigation.transitionToExit("missing_exit", recordingLoader)).rejects.toMatchObject({
+      code: "UNKNOWN_EXIT",
+    });
+    expect(navigation.getLocationSnapshot()).toEqual(before);
+    expect(session.getPauseCount()).toBe(pauseCount);
+    expect(session.isPaused()).toBe(false);
+  });
+
+  it("M12 完整路线保持同一个 GameSession、时钟余量与 RNG 状态，切换场景不重置", async () => {
+    const { session, navigation } = createNavigation();
+    session.advanceRealTime(1000);
+    session.nextRandomUint32();
+    const before = session.getSnapshot();
+    const loader = { scenes: [] as string[], async loadScene(name: string) { this.scenes.push(name); } };
+
+    expect(navigation.getCurrentRegion().id).toBe("scene_shop");
+    await navigation.transitionToExit("shop_to_street", loader);
+    expect(navigation.getLocationSnapshot()).toMatchObject({ regionId: "scene_old_street", position: { x: 170, y: 520 } });
+    await navigation.transitionToExit("street_to_market", loader);
+    expect(navigation.getLocationSnapshot()).toMatchObject({ regionId: "scene_market", position: { x: 145, y: 416 } });
+    await navigation.transitionToExit("market_to_street", loader);
+    await navigation.transitionToExit("street_to_shop", loader);
+
+    expect(loader.scenes).toEqual(["OldStreet", "Market", "OldStreet", "scene"]);
+    expect(navigation.getLocationSnapshot()).toMatchObject({ regionId: "scene_shop", position: { x: 480, y: 90 } });
+    expect(navigation.getSession()).toBe(session);
+    expect(session.getSnapshot()).toEqual(before);
+    expect(session.getPauseCount()).toBe(0);
+    expect(session.getTime()).toEqual({ dayIndex: 0, minuteOfDay: 481 });
+    expect(session.getSnapshot().clock.accumulatedMilliseconds).toBe(375);
+  });
+
+  it("M13 场景加载失败回滚位置并释放切换令牌，其他暂停令牌保留", async () => {
+    const { session, navigation } = createNavigation();
+    const before = navigation.getLocationSnapshot();
+    const otherPause = session.acquirePause("dialogue");
+    const failingLoader: SceneLoader = { async loadScene() { throw new Error("network/asset failure"); } };
+
+    await expect(navigation.transitionToExit("shop_to_street", failingLoader)).rejects.toMatchObject({
+      code: "SCENE_LOAD_FAILED",
+    });
+    expect(navigation.getLocationSnapshot()).toEqual(before);
+    expect(session.getPauseCount()).toBe(1);
+    expect(session.isPaused()).toBe(true);
+    session.releasePause(otherPause);
+    expect(session.getPauseCount()).toBe(0);
+    expect(session.isPaused()).toBe(false);
+
+    await expect(navigation.transitionToExit("shop_to_street", failingLoader)).rejects.toBeInstanceOf(WorldNavigationError);
+    expect(session.isPaused()).toBe(false);
+    expect(session.getPauseCount()).toBe(0);
+    expect(navigation.getLocationSnapshot()).toEqual(before);
+  });
+
+  it("M14 暂停期间停止角色移动，恢复后可以继续移动", () => {
+    const { session, navigation } = createNavigation();
+    const token = session.acquirePause("manual");
+    const pausedMove = navigation.movePlayer({ x: 1, y: 0 }, 1);
+    expect(pausedMove.movedDistance).toBe(0);
+    expect(pausedMove.position).toEqual({ x: 480, y: 150 });
+    expect(pausedMove.facing).toBe("down");
+    session.releasePause(token);
+    const resumed = navigation.movePlayer({ x: 1, y: 0 }, 0.5);
+    expect(resumed.position).toEqual({ x: 544, y: 150 });
+    expect(resumed.facing).toBe("right");
+  });
+
+  it("M15 玩家位置是可序列化逻辑状态，JSON 往返不丢区域/位置/朝向", () => {
+    const { navigation } = createNavigation();
+    navigation.movePlayer({ x: 0, y: -1 }, 0.5);
+    const snapshot = navigation.getLocationSnapshot();
+    const json = JSON.stringify(snapshot);
+    const restored = PlayerLocationState.fromSnapshot(JSON.parse(json) as unknown);
+    expect(restored.toSnapshot()).toEqual(snapshot);
+    expect(snapshot).toEqual({ regionId: "scene_shop", position: { x: 480, y: 86 }, facing: "down" });
+    (snapshot.position as { x: number }).x = 0;
+    expect(restored.getPosition()).toEqual({ x: 480, y: 86 });
+  });
+
+  it("镜头：大地图跟随并夹边，小地图居中，切图后镜头直接按新出生点计算", async () => {
+    const shop = TEST_REGION_REGISTRY.get("scene_shop");
+    const street = TEST_REGION_REGISTRY.get("scene_old_street");
+    const market = TEST_REGION_REGISTRY.get("scene_market");
+    expect(computeCameraCenter(shop, { x: 10, y: 10 })).toEqual({ x: 480, y: 352 });
+    expect(computeCameraCenter(street, { x: 170, y: 520 })).toEqual({ x: 640, y: 520 });
+    expect(computeCameraCenter(street, { x: 1000, y: 500 })).toEqual({ x: 1000, y: 500 });
+    expect(computeCameraCenter(street, { x: 1880, y: 1000 })).toEqual({ x: 1408, y: 664 });
+    expect(computeCameraCenter(market, { x: 145, y: 416 })).toEqual({ x: 640, y: 416 });
+    expect(computeCameraCenter(market, { x: 1200, y: 800 })).toEqual({ x: 704, y: 472 });
+    // FIXED_WIDTH 长屏横屏手机可见高度更矮：镜头纵向夹边必须按真实视口计算。
+    expect(computeCameraCenter(shop, { x: 480, y: 150 }, { width: 1280, height: 592 })).toEqual({
+      x: 480,
+      y: 296,
+    });
+    expect(computeCameraCenter(shop, { x: 480, y: 600 }, { width: 1280, height: 592 })).toEqual({
+      x: 480,
+      y: 408,
+    });
+
+    const { session, navigation } = createNavigation();
+    const loader = { async loadScene() {} };
+    await navigation.transitionToExit("shop_to_street", loader);
+    expect(computeCameraCenter(navigation.getCurrentRegion(), navigation.getLocationSnapshot().position)).toEqual({
+      x: 640,
+      y: 520,
+    });
+    expect(session.getPauseCount()).toBe(0);
+  });
+});

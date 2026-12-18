@@ -202,7 +202,10 @@ WeatherDefinition：id（clear/rain，未来hot/snow等）、出现权重/季节
   "contentVersion": "0.1.0",
   "gameVersion": "0.1.0-dev",
   "state": {
-    "clock": {"dayIndex": 0, "minuteOfDay": 480},
+    "clock": {
+      "time": {"dayIndex": 0, "minuteOfDay": 480},
+      "accumulatedMilliseconds": 0
+    },
     "player": {"id": "player", "name": "", "regionId": "scene_shop"},
     "world": {"seasonId": "spring", "weatherId": "clear"},
     "flags": {},
@@ -212,12 +215,144 @@ WeatherDefinition：id（clear/rain，未来hot/snow等）、出现权重/季节
     "quests": {},
     "events": {}
   },
-  "rngState": {"algorithm": "to_be_selected_in_task", "state": null}
+  "rngState": {"algorithm": "xorshift32-v1", "state": 2654435769}
 }
 ```
 
 这是结构说明，不是可加载存档；shop/rng等空对象必须在对应实现任务定义必填字段。完整存档还需订单/在途任务、账本、价格、库存、历史交易ID、关系记忆、事件去重、任务奖励、玩家位置、外观等。同一 schemaVersion 的存档应经过完整结构校验；迁移有显式函数和回归测试。加载内容版本不匹配时，按照已验证兼容策略迁移/回退/提示，不静默丢失。让系统从业务快照重建画面，不序列化引擎场景节点。
 
+### 8.1 TASK-002 已实现的会话级基础快照（sessionFormatVersion 1）
+
+`GameSession.getSnapshot()` 返回的 `SessionSnapshot` 是纯 JSON 数据，**不是完整游戏存档**；当前只包含时钟、毫秒余量、确定性随机状态和自描述配置。`gameVersion`、`contentVersion`、经营/人物等状态与完整存档迁移留到 TASK-012。
+
+```json
+{
+  "sessionFormatVersion": 1,
+  "config": {
+    "calendar": {
+      "minutesPerDay": 1440,
+      "daysPerSeason": 28,
+      "seasonsPerYear": 4,
+      "seasonOrder": ["spring", "summer", "autumn", "winter"]
+    },
+    "timeSpeed": {"realMillisecondsPerGameMinute": 625}
+  },
+  "clock": {
+    "time": {"dayIndex": 0, "minuteOfDay": 480},
+    "accumulatedMilliseconds": 0
+  },
+  "random": {"algorithm": "xorshift32-v1", "state": 2654435769}
+}
+```
+
+约定：
+
+- `sessionFormatVersion` 目前只接受 `1`；未知版本明确拒绝（`UNSUPPORTED_SESSION_FORMAT_VERSION`），不猜测迁移。
+- `dayIndex` 从 0 开始且为非负安全整数；`minuteOfDay` 为 `0..calendar.minutesPerDay-1` 的整数；默认日历为 1440 分/日、28 日/季、4 季/年（春、夏、秋、冬）。
+- `accumulatedMilliseconds` 是小于 `timeSpeed.realMillisecondsPerGameMinute` 的非负安全整数；默认 625ms = 1 游戏分钟，不足一分钟的余量使用整数毫秒保存。
+- `config` 随快照保存，恢复时按快照配置重建并校验，不依赖当前默认值；外部修改快照或查询结果不得影响会话内部状态。
+- `random.algorithm` 固定为 `xorshift32-v1`，`state` 为 `1..4294967295` 的 32 位无符号整数；零状态、非法种子或未知算法明确拒绝。恢复不重新播种；查询/调试渲染不消耗随机序列。
+- 暂停令牌、Cocos `Node`/`Component` 和平台对象**不进入快照**；恢复会话默认未暂停。后台挂起只存在于运行期，不产生离线经营收益。
+- 当前恢复入口只做 v1 结构/范围校验并返回新 `GameSession`，不读写文件、平台存储或网络。
+
+### 8.2 TASK-003 玩家逻辑位置快照（独立于 SessionSnapshot v1）
+
+`PlayerLocationState.toSnapshot()` / `fromSnapshot()` 使用下面的纯 JSON 结构。它属于运行时玩家逻辑状态，**没有**并入 `SessionSnapshot` v1，因此旧 v1 会话快照结构、版本号与恢复入口均保持兼容不变；完整存档如何把会话与玩家位置组合、迁移留到 TASK-012。
+
+```json
+{
+  "regionId": "scene_shop",
+  "position": {"x": 480, "y": 90},
+  "facing": "left"
+}
+```
+
+约定：
+
+- `regionId` 为非空稳定区域 ID；当前有效值来自 `DefaultRegions.ts` 的 `RegionRegistry`（`scene_shop`、`scene_old_street`、`scene_market`），场景资源名只通过注册表映射，不把 Cocos 节点名当业务 ID。
+- `position` 为有限数值的 `{x, y}` 世界坐标（世界单位，原点地图左下）；不保存 Cocos `Node`/`Component`/Vec 对象。
+- `facing` 仅允许 `up`、`down`、`left`、`right`；只有最近一次有效移动才更新朝向，被阻挡且无位移时不改朝向。
+- `PlayerLocationState.fromSnapshot` 当前只校验对象形状、非空区域字符串、有限坐标和朝向枚举；它不单独证明区域存在或位置不落在障碍/边界外。运行时 `WorldNavigation` 通过已校验的 `RegionDefinition`、出生点和碰撞规则保持有效位置；完整存档恢复时的跨注册表语义校验应在 TASK-012 加入。
+- 切换区域时 `WorldNavigation` 将位置更新为目标出生点并保留既有朝向；加载失败回滚到原区域与位置。逻辑位置快照可独立往返序列化，但当前不是自动存档/备份格式。
+
 ## 9. 内容扩充流程
 
 作者/AI新增内容 → 配置及资源映射 → 校验唯一ID和引用 → 运行配置/剧情冒烟测试 → 编辑器验证 → 试玩并新增回归用例 → 更新contentVersion。优先复用现有条件和效果；只有真正出现新的通用行为才改核心系统、补类型/验证/测试、记录ADR。将来可据此做内容编辑器，V0.1 不实施。
+
+## 10. TASK-004 已实现的配置文件契约
+
+实际文件位于 `assets/resources/configs/`，全部 UTF-8 JSON 并由 Cocos 导入（相邻 `.meta` 由 Editor 生成）。`manifest.json` 是唯一入口：
+
+```json
+{"schemaVersion": 1, "contentVersion": "0.1.0", "collections": ["balance", "categories", "items", "suppliers", "equipment", "shop_levels", "shops", "locations"]}
+```
+
+- 只支持 `schemaVersion:1`；`contentVersion` 为语义版本；collections 不得重复/未知/缺失必要项。除 manifest 外每个集合文件是 `{ "schemaVersion": 1, "<collectionName>": ... }` 包装，集合名与实际键一致：balance→`balance` 对象；categories/items/suppliers/equipment/shops/locations→数组；shop_levels→`shop_levels` 数组。TASK-005 正式新增 `shops` 集合（见第11节），必要集合由 TASK-004 的7项扩为8项。
+- **balance.balance**：`initialTime{dayIndex,minuteOfDay}`、`calendar{minutesPerDay,daysPerSeason,seasonsPerYear,seasonOrder}`、`realMillisecondsPerGameMinute`、`initialFundsCents`、`moveSpeedUnitsPerSecond`、`tileSize`、`collisionHalfWidth`、`collisionHalfHeight`、`initialRegionId`、`initialSpawnId`、`initialRandomSeed`。正式值：第1天08:00、625ms/分钟、300000分、128单位/秒、32、14、10、`scene_shop`/`shop_start`、`2654435769`。所有新会话参数由这里显式提供，不在 GameSession/WorldNavigation 保留独立默认值。
+- **categories**：`{id,name}`；正式 `category_drinks`饮料、`category_snacks`零食、`category_food`食品、`category_stationery`文具。
+- **items**：`ItemDefinition` 字段：id/name/categoryId/tags/unit/basePurchasePriceCents/referenceRetailPriceCents/unlockShopLevel/requiredEquipmentIds/supplierIds/shelfType/shelfLifeDays/seasonTags/festivalIds/可选 assetKey。ID/金额/数量/枚举校验；金额为非负安全整数分；`shelfLifeDays` 为 null 或正整数；seasonTags 只允许 spring/summer/autumn/winter；引用必须存在。正式 10 商品 ID 与 DATA_SCHEMA 第3节表一致（瓶装矿泉水110/150、辣条65/100、袋装方便面185/250、薯片300/400、饼干210/300、中性笔90/150、作业本60/100、盒装常温奶210/300、橡皮60/100、口香糖100/150）；定义是静态配置，不是库存/实际零售价。
+- **suppliers**：`{id,name,regionId,interactionPointId,itemIds}`。正式 `supplier_market` 农贸市场批发商，regionId=`scene_market`、interactionPointId=`supplier_market`（该区域 type 必须 supplier）、itemIds 十种且与商品 supplierIds 双向一致。供应商与地图交互对象是不同类型，可有同名稳定 ID，但引用语义分开。
+- **equipment**：`{id,name,description}`；正式 `equipment_basic_checkout` 基础收银台、`equipment_qr_payment` 扫码支付设备（仅静态定义，无购买/升级/支付逻辑）。
+- **shop_levels**：`{level,name}`；正式 level1 街边小卖部、level2 社区杂货店；校验允许 1..8 的扩展数据能力。
+- **locations**：完整迁移 TASK-003 三张地图；每项含 id/displayName/sceneName/gridWidth/gridHeight/obstacles/spawns/exits/interactions。障碍 `{id,x,y,width,height,kind,可选 displayName}`；出生点 `{id,position}`；出口 `{id,position,interactionRadius,displayName,targetRegionId,targetSpawnId}`；交互 `{id,type,position,interactionRadius,displayName}`。tileSize 与 collision 由 balance 注入，避免重复配置漂移；原有 RegionRegistry 继续校验唯一 ID/场景名、边界、出生点不在障碍/界外、出口目标/出生点引用。地图坐标原点左下，tile=32、碰撞半宽14/半高10；三图布局与 TASK-003 第3节一致。
+- **校验与错误**：`ConfigIssue {collection, recordId?, fieldPath, code, message}`；错误聚合为 `ConfigValidationError.issues`，覆盖 schemaVersion/contentVersion、集合重复/未知/缺失、重复 ID、非法金额/数量、坏类别/供应商/设备/等级/区域/交互点引用、地图出口/出生点与供应商引用不一致。任何错误阻止构建注册表，不静默修正或跳过记录。注册表查询结果深冻结；查询不修改内部状态。
+- **扩展实验（仅测试 fixture 深拷贝）**：新增 `item_pencil`（类别文具、供应商农贸市场、进价50/参考售价100）后验证通过、查询成功、商品数10→11；修改 `shelf_snacks` x 140→160 与交互点 `shop_shelf_snacks` 到(250,300)后，碰撞/交互检测使用新位置而通用算法不改。正式数据保持十种与已验收地图布局。
+- **内容校验命令**：`npm.cmd run validate:content` 通过 Vitest 入口读取真实 `assets/resources/configs/*.json` 并校验，成功退出0、错误退出非0；`npm.cmd run typecheck:core` 与 `npm.cmd run test:core` 为独立检查。
+
+## 11. TASK-005 门店配置与经营快照契约
+
+### 11.1 shops.json（静态配置，schemaVersion 1）
+
+`{ "schemaVersion": 1, "shops": [ShopDefinition...] }`；每店字段：
+
+| 字段 | 含义/约束 |
+|---|---|
+| id/name | 稳定门店ID/非空显示名；ID 唯一 |
+| regionId | 必须存在于 locations 注册区域 |
+| level | 1..8 且必须在 shop_levels 注册 |
+| initialEquipmentIds | 唯一设备ID数组，全部在 equipment 注册 |
+| warehouseContainerId | 独立仓库容器稳定ID，不与货架ID重合 |
+| shelfContainerIds | 非空唯一货架ID数组；每个必须是该门店 regionId 中 type=shelf 的稳定交互点ID，不按显示名 |
+| warehouseCapacity/shelfCapacity | 仓库/单个货架按件数容量，正安全整数 |
+| retailPriceMinCents/retailPriceMaxCents | 实际零售价允许边界，正安全整数分，min≤max；所有商品参考售价须在范围内 |
+
+正式 `shop_main`：名称小城杂货店、scene_shop、level1、equipment_basic_checkout、warehouse_main、shop_shelf_snacks/daily/stationery、容量200/40、价格1..1000000分。初始资金不在 shops 重复，唯一来自 `balance.initialFundsCents`（300000分）；门店等级/初始设备为经营状态起点（可独立快照），实际库存/售价/现金等运行状态不进静态配置。配置引用错误分别报 UNKNOWN_SHOP_LEVEL_REFERENCE/UNKNOWN_EQUIPMENT_REFERENCE/UNKNOWN_REGION_REFERENCE/UNKNOWN_INTERACTION_REFERENCE/INVALID_INTERACTION_TYPE/DUPLICATE_CONTAINER_ID/INVALID_CAPACITY/INVALID_RETAIL_PRICE_BOUNDS 等。
+
+### 11.2 经营状态模型（纯 TS，独立于静态配置）
+
+- `MoneyCents=number`：所有金额整数分；钱包/售价/成本非负；NaN/Infinity/小数/超安全整数拒绝，乘加用 BigInt 中间值检查溢出。负数只允许账本 cashDelta。展示层才格式化为 ¥ 字符串。
+- `InventoryRecord { itemId, containerId, quantity, reservedQuantity, totalCostCents }`；`InventoryContainer { containerId, kind:'warehouse'|'shelf', capacity, records }`。可用量=quantity−reservedQuantity；quantity/reserved/totalCost 非负安全整数，reserved≤quantity，容器总件数≤容量。仓库与货架分离；采购只入仓库；转移只仓库↔货架且不动预留；销售只从货架扣减。
+- **实际库存成本**：每个容器每商品保存总进货成本；采购按配置进价×数量累加；多次不同进价移动加权平均；转移/销售按 `floor(totalCostCents × takeQuantity / quantity)` 分摊整分，取尽结转全部剩余成本，余分保留在剩余库存，最后一件后成本0。不使用配置进价替代实际库存成本，不实现批次/FIFO/保质期。
+- **SaleOrder**：`{orderId,shopId,customerId,lines:[{itemId,containerId,quantity,unitPriceCents}],status}`；状态 reserved/serving/completed/cancelled。行数量正安全整数、unitPrice 为正安全整数分（预留时锁定的门店实际售价）、containerId 必须本店货架；同订单同 itemId+containerId 重复行拒绝。reserved 只增预留/锁价，不增收入/不扣实际库存；serving 才可 checkout；completed/cancelled 不再结算；取消 reserved/serving 释放全部预留。
+- **Wallet**：仅 `balanceCents` 非负安全整数；credit/debit 检查溢出/余额。**LedgerEntry**：`entryId,transactionId,shopId,gameTime{dayIndex,minuteOfDay},type:'purchase'|'sale',cashDeltaCents,revenueCents,costOfGoodsSoldCents,operatingExpenseCents`。采购 cashDelta=−totalCost，revenue/cogs/opex=0；销售 cashDelta=revenue=Σ锁定unitPrice×qty，cogs=Σ实际售出成本，opex=0。销售成本是费用/毛利抵减，不是第二笔钱包现金流出；转移/改价/预留/取消无账本。`operatingExpenseCents` 目前恒0，工资租金水电等后续接入。
+- **幂等记录**（快照 transactions）：purchase `{transactionId:"purchase:<purchaseId>",type,fingerprint,totalCostCents}`；sale `{transactionId:"sale:<orderId>",type,fingerprint,orderId,revenueCents,costOfGoodsSoldCents}`；transfer `{transactionId:"transfer:<transferId>",type,fingerprint,itemId,fromContainerId,toContainerId,quantity,costCents}`。fingerprint 是规范参数 JSON 字符串（采购行按 itemId 排序归一）；相同ID同指纹返回原稳定结果，不同参数抛 IDEMPOTENCY_CONFLICT。命令结果含 `idempotent:boolean`。
+- **经营命令结果**：PurchaseStockResult `{transactionId,totalCostCents,idempotent}`；TransferStockResult `{transactionId,itemId,fromContainerId,toContainerId,quantity,costCents,idempotent}`；SetRetailPriceResult `{shopId,itemId,previousPriceCents,priceCents}`；ReserveSaleOrderResult `{orderId,status:"reserved",totalCents}`；BeginServingOrderResult `{orderId,status:"serving",idempotent}`；CancelSaleOrderResult `{orderId,status:"cancelled",idempotent}`；CheckoutOrderResult `{transactionId,orderId,revenueCents,costOfGoodsSoldCents,idempotent}`。业务失败 `EconomyError.code` 例如 INVALID_MONEY/MONEY_OVERFLOW/INSUFFICIENT_FUNDS/CAPACITY_EXCEEDED/UNKNOWN_ITEM/UNKNOWN_SUPPLIER/ITEM_NOT_SUPPLIED/ITEM_LOCKED_BY_SHOP_LEVEL/EQUIPMENT_REQUIRED/INSUFFICIENT_AVAILABLE_STOCK/INVALID_RETAIL_PRICE/DUPLICATE_ORDER_LINE/ORDER_NOT_SERVING/ORDER_CANCELLED/IDEMPOTENCY_CONFLICT 等，失败不改任何状态。
+- **日经营汇总**：`DailyOperatingSummary {shopId,dayIndex,purchaseSpendingCents,salesRevenueCents,costOfGoodsSoldCents,grossProfitCents,netCashChangeCents,remainingInventoryValueCents}`。按账本 gameTime.dayIndex 查当日采购支出（采购cashDelta绝对值）、销售额、销售成本、毛利润=销售额−销售成本、现金净变化=Σ账本cashDelta=销售收款−采购支出；剩余库存价值为查询时点仓库+货架全部总成本（非历史回溯）。毛利润不称最终净利润。
+
+### 11.3 EconomySnapshot v1（独立经营状态，不含 Cocos/平台）
+
+```text
+{
+  schemaVersion: 1,
+  shopId, shopLevel, equipmentIds: string[],
+  walletBalanceCents,
+  retailPrices: [{ itemId, priceCents }],
+  containers: [{ containerId, kind: "warehouse"|"shelf", records: [InventoryRecord...] }],
+  orders: [SaleOrder...],
+  ledger: [LedgerEntry...],
+  transactions: [Purchase/Sale/TransferTransactionRecord...]
+}
+```
+
+- 导出纯 JSON 副本，包含全部实际零售价（按配置商品顺序）、仓库与每个货架的记录/实际成本/预留、所有订单含已完成/取消、账本、幂等交易记录、门店等级/设备。零数量记录不导出；恢复时实际零售价必须完整覆盖当前配置全部商品且无重复/未知商品，缺失或越界均拒绝，不静默补默认值。
+- 恢复 `ShopEconomy.restore(raw, config)` 全量校验，错误统一 `INVALID_ECONOMY_SNAPSHOT`（message 指明原因）：对象/schemaVersion=1/合法门店、等级/设备/商品引用；钱包非负安全整数；实际价唯一、商品存在、正安全整数且在门店边界；容器集合完整且无重复、kind正确、记录containerId正确、数量/成本/预留合法、零库存无预留/成本、容器总件数≤容量；订单唯一、shopId匹配、状态合法、行非空/不重复/引用合法、数量与锁价合法；所有 reserved/serving 订单行按货架+商品合计的预留量必须逐项等于库存 reservedQuantity（包括0）；账本entryId/transactionId唯一、shopId/time合法、type合法、字段关系（采购cashDelta≤0且收入/成本/费用0；销售cashDelta=revenue、opex0）；钱包余额必须等于 balance.initialFundsCents + Σ账本cashDelta；交易幂等记录唯一/类型字段合法/商品容器存在；每笔采购/销售账本必须有匹配幂等记录且金额一致，每条采购/销售记录必须有账本；每个 completed 订单必须有对应 sale交易，sales交易必须有completed订单。
+- 恢复后 completed 交易重放仍幂等不再次结算，serving/reserved可继续；独立 v1 与 `SessionSnapshot v1` 互不嵌套/不破坏旧格式，未写本地/微信文件；TASK-012 统一完整存档。
+## 当前正式契约与长期规划契约的边界（2026-12-18）
+
+- **当前生效（IMPLEMENTED）**：正式 `balance.json` 的 `initialFundsCents=100000`（1000元 TUNING）、`moveSpeedUnitsPerSecond=192`（TUNING）；其余时钟/地图/碰撞/随机种子保持。经营快照独立 v1 结构不变，仍按实际 balance 校验钱包；不升版本、不增字段。库存视觉状态、采购/补货/定价草稿、滑条比例、预计毛利与首次销售标记均为运行时 UI 派生/会话状态，不持久化，不属存档契约。
+- **长期规划（PROPOSED/TUNING，本阶段 DEFERRED）**：未来统一资金用途分类账本、动态市场需求/事件/时间轴、天气四季、保质期与损耗、经营费用、生活属性/服饰、NPC/关系/剧情等示例 JSON/类型仅在 docs/design/ 讨论中，不能作为当前已支持配置/存档/校验依据。未来实施需先补正式 Schema/校验/迁移测试。完整存档仍 TASK-012。
+## TASK-007A 顾客配置与独立快照 v1（进行中）
+
+- 正式配置新增 manifest 集合 `customer_archetypes` 与 `customer_spawn_rules`。`customer_archetypes.json`：schemaVersion=1、archetypes[]，每项 id/displayName/spawnWeight、budgetMin/MaxCents、preferredCategoryWeights(category ID→正整数权重，不要求合计100)、purchaseQuantityMin/Max、priceToleranceMin/MaxBps、browsingMinutesMin/Max、patienceMinutesMin/Max；校验唯一ID、正值/范围/下限≤上限、类别引用存在、至少一原型。`customer_spawn_rules.json`：schemaVersion=1、shopId、checkIntervalMinutes、spawnProbabilityBps(0..10000)、maxActiveCustomers、visitStart/EndMinuteOfDay(0..1439/1440)、maxSpawnPerCheck；校验门店引用。初始四原型/间隔15/70%/6人/08:00–20:00/每次1为 TUNING。未新增商品、经济或存档字段；用户原商品/经济快照契约不变。
+- `CustomerSnapshot` 为独立纯JSON、schemaVersion=1：shopId、lastProcessedMinute（绝对游戏分钟=dayIndex*1440+minuteOfDay）、nextCustomerSequence、active 顾客记录数组（id/archetypeId/shopId/arrivedAtMinute/status/statusSinceMinute/browseUntilMinute/patienceDeadlineMinute/budgetCents/priceToleranceBps/leavingUntilMinute/intent/plan/leaveReason）、lastLeaveReason。状态仅 entering/browsing/ready_to_order/leaving；离开原因结构化枚举。活跃仅保留未移除记录；随机状态不属于顾客快照，仍由 SessionSnapshot.random 负责；无本地存储/正式存档UI。恢复校验当前为阶段实现，待补强计划商品/容器引用与完整枚举检查。
+- 购买计划不是 SaleOrder：lines[{itemId,containerId,quantity,quotedUnitPriceCents}]、estimatedTotalCents；不预留、不锁价、不写经济快照。

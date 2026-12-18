@@ -4,6 +4,8 @@
 
 ## 必须遵守
 
+0. **2026-12-18 设计基线扩展**：开发前还必须阅读 `docs/playtests/PLAYTEST-001-V0.1-ALPHA.md` 与 `docs/design/` 下计划（V0.2-DESIGN-PLAN、ECONOMY-AND-PROGRESSION、DYNAMIC-WORLD-AND-EVENTS、PLAYER-LIFE-SYSTEM、CONTENT-EXTENSIBILITY）。这些是后续长期依据，区分 CONFIRMED/PROPOSED/TUNING/IMPLEMENTED/DEFERRED；长期规划不等于当前任务已授权实现。当前任务以 `docs/tasks/TASK-006A.md` 为准：只做 UI/体验优化，不提前实现真实顾客、员工、费用、天气、损耗、生活、服饰、关系或完整存档。任何新需求先同步设计/任务文档再改代码；未来规划示例不得写成当前正式 Schema。
+
 1. 每次任务先读本文件、docs/GDD.md、MVP.md、ARCHITECTURE.md、DATA_SCHEMA.md、ROADMAP.md、DECISIONS.md（若存在）以及当前任务；检查 pwd、目标仓库、git status、已有代码。文档保留语义，不得为了方便实现擅自删减或重写已确认目标。当前范围以 MVP/用户当前任务为准；若与 GDD 长期愿景/当前指令冲突，记录问题、请求用户确认或采用最小可逆的解释。
 2. 一次实施一个可验收任务。先复用已有系统，避免重复造轮子；尽量小的改动、明确职责、无空壳框架。禁止未经批准重构全项目、添加在线服务器/数据库、改引擎或跨版本升级。
 3. 核心 domain 与 application 保持纯 TypeScript，不 import cc、wx、DOM、Node API，不读现实时间、不可控随机或持久化平台。通过明确用例修改游戏状态；Cocos 展示/输入与平台适配在外层。

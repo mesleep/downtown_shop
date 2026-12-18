@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "balance": {
+    "initialTime": {
+      "dayIndex": 0,
+      "minuteOfDay": 480
+    },
+    "calendar": {
+      "minutesPerDay": 1440,
+      "daysPerSeason": 28,
+      "seasonsPerYear": 4,
+      "seasonOrder": ["spring", "summer", "autumn", "winter"]
+    },
+    "realMillisecondsPerGameMinute": 625,
+    "initialFundsCents": 100000,
+    "moveSpeedUnitsPerSecond": 192,
+    "tileSize": 32,
+    "collisionHalfWidth": 14,
+    "collisionHalfHeight": 10,
+    "initialRegionId": "scene_shop",
+    "initialSpawnId": "shop_start",
+    "initialRandomSeed": 2654435769
+  }
+}

@@ -1,9 +1,13 @@
 {
   "name": "town-shop",
+  "uuid": "47a57cca-5f15-45e1-9806-e58969e75617",
   "version": "0.1.0-dev",
   "private": true,
-  "description": "《小城有间店》工程仓库：TASK-001A 独立初始化，尚未接入 Cocos Creator。",
+  "description": "《小城有间店》工程仓库：Cocos Creator 3.8.8 与独立 TypeScript 开发基线。",
   "license": "UNLICENSED",
+  "creator": {
+    "version": "3.8.8"
+  },
   "engines": {
     "node": ">=24.0.0"
   },
@@ -11,7 +15,8 @@
   "scripts": {
     "test:core": "vitest run --config vitest.config.ts",
     "test:core:watch": "vitest --config vitest.config.ts",
-    "typecheck:core": "tsc -p tsconfig.core.json --noEmit"
+    "typecheck:core": "tsc -p tsconfig.core.json --noEmit",
+    "validate:content": "vitest run --config vitest.config.ts tests/unit/config/contentFiles.test.ts"
   },
   "devDependencies": {
     "@types/node": "24.19.5",

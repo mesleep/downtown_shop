@@ -1,0 +1,203 @@
+import type { RegionDefinition, RegionRegistry } from "../world/RegionDefinition";
+import type { CustomerArchetype } from "../customer/CustomerSimulation";
+import type {
+  BalanceDefinition,
+  CategoryDefinition,
+  ConfigManifest,
+  EquipmentDefinition,
+  ItemDefinition,
+  ShopDefinition,
+  ShopLevelDefinition,
+  SupplierDefinition,
+  CustomerArchetypesConfig,
+  CustomerSpawnRulesConfig,
+} from "./ConfigTypes";
+
+function deepFreeze<T>(value: T): T {
+  if (typeof value !== "object" || value === null) {
+    return value;
+  }
+  Object.freeze(value);
+  for (const child of Object.values(value as Record<string, unknown>)) {
+    deepFreeze(child);
+  }
+  return value;
+}
+
+function indexById<T extends { readonly id: string }>(records: readonly T[]): ReadonlyMap<string, T> {
+  return new Map(records.map((record) => [record.id, record]));
+}
+
+/**
+ * 经过完整验证的只读内容注册表。查询返回的对象/数组均被冻结，调用方不能修改其内部状态。
+ * 本类不依赖 Cocos、文件系统或网络；加载由 application/config 的用例协调。
+ */
+export class GameConfigRegistry {
+  private readonly manifest: ConfigManifest;
+  private readonly balance: BalanceDefinition;
+  private readonly categories: readonly CategoryDefinition[];
+  private readonly items: readonly ItemDefinition[];
+  private readonly suppliers: readonly SupplierDefinition[];
+  private readonly equipment: readonly EquipmentDefinition[];
+  private readonly shopLevels: readonly ShopLevelDefinition[];
+  private readonly shops: readonly ShopDefinition[];
+  private readonly regions: readonly RegionDefinition[];
+  private readonly categoryById: ReadonlyMap<string, CategoryDefinition>;
+  private readonly itemById: ReadonlyMap<string, ItemDefinition>;
+  private readonly supplierById: ReadonlyMap<string, SupplierDefinition>;
+  private readonly equipmentById: ReadonlyMap<string, EquipmentDefinition>;
+  private readonly shopLevelByLevel: ReadonlyMap<number, ShopLevelDefinition>;
+  private readonly shopById: ReadonlyMap<string, ShopDefinition>;
+  private readonly customerArchetypes: CustomerArchetypesConfig;
+  private readonly customerSpawnRules: CustomerSpawnRulesConfig;
+
+  public constructor(
+    manifest: ConfigManifest,
+    balance: BalanceDefinition,
+    categories: readonly CategoryDefinition[],
+    items: readonly ItemDefinition[],
+    suppliers: readonly SupplierDefinition[],
+    equipment: readonly EquipmentDefinition[],
+    shopLevels: readonly ShopLevelDefinition[],
+    shops: readonly ShopDefinition[],
+    private readonly regionRegistry: RegionRegistry,
+    customerArchetypes: CustomerArchetypesConfig = { schemaVersion: 1, archetypes: [] },
+    customerSpawnRules: CustomerSpawnRulesConfig = { schemaVersion: 1, shopId: "shop_main", checkIntervalMinutes: 15, spawnProbabilityBps: 7000, maxActiveCustomers: 6, visitStartMinuteOfDay: 480, visitEndMinuteOfDay: 1200, maxSpawnPerCheck: 1 },
+  ) {
+    this.manifest = deepFreeze({
+      schemaVersion: manifest.schemaVersion,
+      contentVersion: manifest.contentVersion,
+      collections: [...manifest.collections],
+    });
+    this.balance = deepFreeze({ ...balance });
+    this.categories = deepFreeze(categories.map((record) => ({ ...record })));
+    this.items = deepFreeze(
+      items.map((record) => ({
+        ...record,
+        tags: [...record.tags],
+        requiredEquipmentIds: [...record.requiredEquipmentIds],
+        supplierIds: [...record.supplierIds],
+        seasonTags: [...record.seasonTags],
+        festivalIds: [...record.festivalIds],
+      })),
+    );
+    this.suppliers = deepFreeze(
+      suppliers.map((record) => ({ ...record, itemIds: [...record.itemIds] })),
+    );
+    this.equipment = deepFreeze(equipment.map((record) => ({ ...record })));
+    this.shopLevels = deepFreeze(shopLevels.map((record) => ({ ...record })));
+    this.shops = deepFreeze(
+      shops.map((record) => ({
+        ...record,
+        initialEquipmentIds: [...record.initialEquipmentIds],
+        shelfContainerIds: [...record.shelfContainerIds],
+      })),
+    );
+    this.regions = deepFreeze([...regionRegistry.getAll()]);
+    this.categoryById = indexById(this.categories);
+    this.itemById = indexById(this.items);
+    this.supplierById = indexById(this.suppliers);
+    this.equipmentById = indexById(this.equipment);
+    this.shopLevelByLevel = new Map(this.shopLevels.map((record) => [record.level, record]));
+    this.shopById = indexById(this.shops);
+    this.customerArchetypes = deepFreeze({ schemaVersion: customerArchetypes.schemaVersion, archetypes: customerArchetypes.archetypes.map((a) => ({ ...a, preferredCategoryWeights: { ...a.preferredCategoryWeights } })) });
+    this.customerSpawnRules = deepFreeze({ ...customerSpawnRules });
+  }
+
+  public getManifest(): ConfigManifest {
+    return this.manifest;
+  }
+
+  public getContentVersion(): string {
+    return this.manifest.contentVersion;
+  }
+
+  public getBalance(): BalanceDefinition {
+    return this.balance;
+  }
+
+  public getCategories(): readonly CategoryDefinition[] {
+    return this.categories;
+  }
+
+  public getCategory(id: string): CategoryDefinition {
+    return this.requireValue(this.categoryById.get(id), `Unknown category: ${id}`);
+  }
+
+  public getItems(): readonly ItemDefinition[] {
+    return this.items;
+  }
+
+  public getItem(id: string): ItemDefinition {
+    return this.requireValue(this.itemById.get(id), `Unknown item: ${id}`);
+  }
+
+  public getItemCount(): number {
+    return this.items.length;
+  }
+
+  public getSuppliers(): readonly SupplierDefinition[] {
+    return this.suppliers;
+  }
+
+  public getSupplier(id: string): SupplierDefinition {
+    return this.requireValue(this.supplierById.get(id), `Unknown supplier: ${id}`);
+  }
+
+  public getEquipment(): readonly EquipmentDefinition[] {
+    return this.equipment;
+  }
+
+  public getEquipmentById(id: string): EquipmentDefinition {
+    return this.requireValue(this.equipmentById.get(id), `Unknown equipment: ${id}`);
+  }
+
+  public getShopLevels(): readonly ShopLevelDefinition[] {
+    return this.shopLevels;
+  }
+
+  public getShopLevel(level: number): ShopLevelDefinition {
+    return this.requireValue(this.shopLevelByLevel.get(level), `Unknown shop level: ${level}`);
+  }
+
+  public getShops(): readonly ShopDefinition[] {
+    return this.shops;
+  }
+
+  public getShop(id: string): ShopDefinition {
+    return this.requireValue(this.shopById.get(id), `Unknown shop: ${id}`);
+  }
+
+  /** 当前原型唯一主门店的显式入口；所有经营状态仍携带 shopId，不假定永远只有一家。 */
+  public getPrimaryShop(): ShopDefinition {
+    const first = this.shops[0];
+    if (first === undefined) {
+      throw new Error("No shop is configured.");
+    }
+    return first;
+  }
+
+  public getRegions(): readonly RegionDefinition[] {
+    return this.regions;
+  }
+
+  public getRegion(id: string): RegionDefinition {
+    return this.regionRegistry.get(id);
+  }
+
+  public getRegionRegistry(): RegionRegistry {
+    return this.regionRegistry;
+  }
+
+  public getCustomerArchetypes(): readonly CustomerArchetype[] { return this.customerArchetypes.archetypes; }
+  public getCustomerArchetype(id: string): CustomerArchetype {
+    return this.requireValue(this.customerArchetypes.archetypes.find((a) => a.id === id), `Unknown customer archetype: ${id}`);
+  }
+  public getCustomerSpawnRules(): CustomerSpawnRulesConfig { return this.customerSpawnRules; }
+  private requireValue<T>(value: T | undefined, message: string): T {
+    if (value === undefined) {
+      throw new Error(message);
+    }
+    return value;
+  }
+}

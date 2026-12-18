@@ -20,7 +20,7 @@ pnpm-debug.log*
 /local/
 /build/
 /profiles/
-/native/engine/android/**/*/assets
+/native/
 
 # Engine-managed source and metadata must stay versioned:
 # assets/ (including .meta files), settings/, extensions/, package.json,

@@ -110,3 +110,13 @@
 ## 9. 原型评估
 
 玩家是否能看懂下一步、完成第一笔生意、安排员工后自由探索、知道钱与库存为何变化、经历可感知的选择后果、愿意进入下一天。先做可玩的灰盒再美术，试玩后调参。避免以新增功能数量代替游戏质量。
+# 《小城有间店》游戏设计文档（含 2026-12-18 试玩修订）
+
+## V0.1 Alpha 修订补充（CONFIRMED 长期方向，本阶段不全部实现）
+
+完整试玩与逐字讨论：[PLAYTEST-001](<D:/aiworkplace/gamedev/town-shop/docs/playtests/PLAYTEST-001-V0.1-ALPHA.md>)；长期分项：[V0.2 计划](<D:/aiworkplace/gamedev/town-shop/docs/design/V0.2-DESIGN-PLAN.md>)、[经济成长](<D:/aiworkplace/gamedev/town-shop/docs/design/ECONOMY-AND-PROGRESSION.md>)、[动态世界](<D:/aiworkplace/gamedev/town-shop/docs/design/DYNAMIC-WORLD-AND-EVENTS.md>)、[玩家生活](<D:/aiworkplace/gamedev/town-shop/docs/design/PLAYER-LIFE-SYSTEM.md>)、[扩展性](<D:/aiworkplace/gamedev/town-shop/docs/design/CONTENT-EXTENSIBILITY.md>)。
+
+- **统一资金账户（CONFIRMED）**：不拆商业/个人/储蓄账户；经营与生活共享同一笔钱，后台账本仍区分用途。前期有适度经济压力（正式初始资金1000元，TUNING）；不改成本/守恒制造压力。
+- **设计原则（CONFIRMED）**：减少无决策价值的重复劳动，增加有决策价值的经营行为，让经营所得改善玩家与小镇生活；可成为成功商人，也可维持小店投入生活与关系，无唯一强制结局。经营与人物关系同等重要。
+- **长期系统（PROPOSED/TUNING）**：动态市场需求、数据驱动事件、天气四季、商品保质期/储存/损耗、经营费用/工资租金、个人饮食/睡眠/精力/服饰魅力、消费场所、NPC日程/关系/剧情/随机遭遇。本阶段 **DEFERRED**，不得提前实现；示例数据不是正式 Schema。
+- **TASK-006A 已实施（IMPLEMENTED/待验收）**：移速192、采购/补货/定价滑条与快捷操作、库存文字+颜色状态、一键补满/批量下架、定价草稿确认/精确分调整/低价警告/毛利预估、首次销售反馈、正式初始资金1000元并保留原3000元金额回归 fixture。
