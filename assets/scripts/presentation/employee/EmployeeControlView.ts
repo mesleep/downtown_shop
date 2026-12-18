@@ -1,7 +1,7 @@
 import { Color, Graphics, Label, Node, UITransform } from "cc";
 import type { EmployeeTask } from "../../domain/employee/Employee";
 
-const NEXT_TASKS: readonly EmployeeTask[] = ["cashier", "restock", "idle"];
+const NEXT_TASKS: readonly EmployeeTask[] = ["cashier", "restock", "consultation", "idle"];
 const TASK_TEXT: Readonly<Record<EmployeeTask, string>> = { cashier: "收银", restock: "补货", idle: "待命", consultation: "咨询" };
 /**
  * TASK-008 极简员工任务选择入口：只转发玩家选择并显示在岗/任务，不直接执行收银或补货。

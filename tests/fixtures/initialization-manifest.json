@@ -221,7 +221,9 @@
                           "assets/resources/configs/growth_rules.json",
                           "assets/scripts/domain/shop/GrowthRules.ts",
                           "assets/scripts/application/shop/UpgradeShop.ts",
-                          "tests/unit/shop/ShopGrowth.test.ts"
+                          "tests/unit/shop/ShopGrowth.test.ts",
+                          "assets/scripts/application/customer/CustomerConsultationService.ts",
+                          "assets/scripts/presentation/customer/ConsultationControlView.ts"
                       ],
     "expectedPinnedDevDependencies":  {
                                           "@types/node":  "24.19.5",

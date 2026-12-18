@@ -5,6 +5,7 @@ import { SetRetailPrice } from "../../../assets/scripts/application/economy/SetR
 import { ShopEconomyCustomerGateway } from "../../../assets/scripts/application/customer/ShopEconomyCustomerGateway";
 import { CheckoutService } from "../../../assets/scripts/application/shop/CheckoutService";
 import { EmployeeAutomation } from "../../../assets/scripts/application/employee/EmployeeAutomation";
+import { CustomerConsultationService } from "../../../assets/scripts/application/customer/CustomerConsultationService";
 import { CustomerStoreSimulation } from "../../../assets/scripts/domain/customer/CustomerStoreSimulation";
 import { parseCustomerRoutesConfig } from "../../../assets/scripts/domain/customer/CustomerRoutes";
 import { XorShift32Random } from "../../../assets/scripts/domain/random/DeterministicRandom";
@@ -177,5 +178,42 @@ describe("TASK-007C 正式收银与真实销售", () => {
     automation.advanceTo(1201);
     expect(automation.isOnDuty()).toBe(false);
     expect(checkout.getOperatorId()).toBeNull();
+  });
+  it("TASK-007D/008 顾客一次咨询按真实库存/售价生成回答；玩家与员工同接口且同一请求只答一次", () => {
+    const first = setup();
+    const service = new CustomerConsultationService(first.economy, PRODUCTION_GAME_CONFIG, first.sim, "shop_main", 480);
+    for (let m = 481; m <= 500 && service.getPending().length === 0; m += 1) { first.sim.advanceTo(m); service.advanceTo(m); }
+    expect(service.getPending()).toHaveLength(1);
+    expect(service.getPending()[0]).toMatchObject({ requestId: "consult_0001", customerId: "customer_000001", kind: "availability", status: "pending" });
+    const answerMinute = service.getPending()[0]!.askedAtMinute + 1;
+    const playerAnswer = service.answer("consult_0001", "player", answerMinute);
+    expect(playerAnswer?.answerText).toContain("还有瓶装矿泉水");
+    expect(playerAnswer?.answerText).toContain("可售6件");
+    expect(playerAnswer?.answerText).toContain("¥1.50");
+    expect(service.answer("consult_0001", "player", answerMinute)).toBeNull();
+    expect(service.answer("consult_0001", "employee_young_clerk", answerMinute + 1)).toBeNull();
+    expect(service.getPending()).toHaveLength(0);
+    // 独立快照往返与篡改拒绝。
+    const snap = JSON.parse(JSON.stringify(service.exportSnapshot()));
+    const restored = new CustomerConsultationService(first.economy, PRODUCTION_GAME_CONFIG, first.sim, "shop_main", 0);
+    restored.restoreSnapshot(snap);
+    expect(restored.exportSnapshot()).toEqual(service.exportSnapshot());
+    const dup = JSON.parse(JSON.stringify(snap)); dup.requests.push({ ...dup.requests[0], requestId: "consult_0002" }); expect(() => restored.restoreSnapshot(dup)).toThrow();
+    const bad = JSON.parse(JSON.stringify(snap)); bad.requests[0].answerText = null; expect(() => restored.restoreSnapshot(bad)).toThrow();
+    // 员工选择咨询任务后自动接管尚未回答的请求；之后玩家再点不会重复回应。
+    const second = setup();
+    const service2 = new CustomerConsultationService(second.economy, PRODUCTION_GAME_CONFIG, second.sim, "shop_main", 480);
+    const employee = PRODUCTION_GAME_CONFIG.getEmployee("employee_young_clerk");
+    const automation = new EmployeeAutomation(second.economy, PRODUCTION_GAME_CONFIG, second.sim, second.checkout, employee, 480, service2);
+    automation.advanceTo(480); automation.assignTask("consultation");
+    expect(second.checkout.getOperatorId()).toBeNull();
+    for (let m = 481; m <= 500 && service2.getRequests().length === 0; m += 1) {
+      second.sim.advanceTo(m); service2.advanceTo(m); automation.advanceTo(m);
+    }
+    expect(service2.getRequests()).toHaveLength(1);
+    const askedAt = service2.getRequests()[0]!.askedAtMinute;
+    expect(service2.getPending()).toHaveLength(0);
+    expect(service2.getRequests()[0]).toMatchObject({ status: "answered", answeredBy: employee.id, answeredAtMinute: askedAt });
+    expect(service2.answerOldest("player", 484)).toBeNull();
   });
 });

@@ -35,6 +35,7 @@ import { SceneTransitionController } from "../presentation/world/SceneTransition
 import { WorldView } from "../presentation/world/WorldView";
 import { CustomerWorldView } from "../presentation/customer/CustomerWorldView";
 import { EmployeeControlView } from "../presentation/employee/EmployeeControlView";
+import { ConsultationControlView } from "../presentation/customer/ConsultationControlView";
 import { ShopUiController } from "../presentation/shop/ShopUiController";
 import { ShopView } from "../presentation/shop/ShopView";
 import { GameRuntime } from "./GameRuntime";
@@ -54,6 +55,7 @@ export class GameBootstrap extends Component {
   private customerDebugView: CustomerDebugView | null = null;
   private customerWorldView: CustomerWorldView | null = null;
   private employeeControlView: EmployeeControlView | null = null;
+  private consultationControlView: ConsultationControlView | null = null;
   private keyboardInput: KeyboardInput | null = null;
   private playerInput: CompositePlayerInput | null = null;
   private playerController: PlayerController | null = null;
@@ -154,6 +156,7 @@ export class GameBootstrap extends Component {
       const gameTime = session.getTime();
       const absMinute = gameTime.dayIndex * 1440 + gameTime.minuteOfDay;
       runtime.customerSimulation.advanceTo(absMinute);
+      runtime.consultationService.advanceTo(absMinute);
       runtime.employeeAutomation.advanceTo(absMinute);
       runtime.checkoutService.advanceTo(absMinute);
       runtime.operatingFinance.advanceTo(absMinute);
@@ -205,6 +208,8 @@ export class GameBootstrap extends Component {
     this.customerWorldView = null;
     this.employeeControlView?.destroy();
     this.employeeControlView = null;
+    this.consultationControlView?.destroy();
+    this.consultationControlView = null;
     this.debugView = null;
     this.keyboardInput = null;
     this.playerInput = null;
@@ -287,6 +292,13 @@ export class GameBootstrap extends Component {
       automation.assignTask(EmployeeControlView.nextTask(automation.getTask()));
       return automation.getTask();
     });
+    this.consultationControlView?.destroy();
+    this.consultationControlView = new ConsultationControlView(this.node, viewport.width, viewport.height, () => {
+      const rt = this.runtime;
+      if (rt === null) return null;
+      const time = rt.session.getTime();
+      return rt.consultationService.answerOldest("player", time.dayIndex * 1440 + time.minuteOfDay)?.answerText ?? null;
+    });
     debugView.bindWorld(region.displayName, joystickState);
     this.shopUi = new ShopUiController(runtime.session, runtime.economy, runtime.config, runtime.checkoutService, runtime.operatingFinance);
     this.shopView = new ShopView(this.node, viewport, this.shopUi, () => {
@@ -349,6 +361,7 @@ export class GameBootstrap extends Component {
     debugView.setGuidance(this.shopUi?.getGuidance() ?? "");
     this.customerDebugView?.refresh(runtime.customerSimulation);
     this.employeeControlView?.refresh(runtime.employeeAutomation.getPresentationState());
+    this.consultationControlView?.refresh(runtime.consultationService.getPending().length);
     debugView.refresh();
   }
 

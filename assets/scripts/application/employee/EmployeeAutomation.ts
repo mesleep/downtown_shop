@@ -5,6 +5,7 @@ import type { CustomerStoreSimulation } from "../../domain/customer/CustomerStor
 import { planAutomaticRestock } from "../shop/AutomaticRestockPlanner";
 import { ExecuteAutomaticRestock, type AutomaticRestockResult } from "../shop/ExecuteAutomaticRestock";
 import type { CheckoutService } from "../shop/CheckoutService";
+import type { CustomerConsultationService } from "../customer/CustomerConsultationService";
 
 export interface EmployeeSnapshot {
   readonly schemaVersion: 1; readonly employeeId: string; readonly task: EmployeeTask;
@@ -26,7 +27,8 @@ export class EmployeeAutomation {
   private sequence = 0;
   public constructor(private readonly economy: ShopEconomy, private readonly config: GameConfigRegistry,
     _simulation: CustomerStoreSimulation, private readonly checkout: CheckoutService,
-    public readonly definition: EmployeeDefinition, startMinute: number) {
+    public readonly definition: EmployeeDefinition, startMinute: number,
+    private readonly consultations: CustomerConsultationService | null = null) {
     if (!Number.isSafeInteger(startMinute) || startMinute < 0) throw new Error("EMPLOYEE_INVALID_START_MINUTE");
     this.task = definition.defaultTask; this.lastMinute = startMinute; this.onDuty = this.isWorkMinute(startMinute);
   }
@@ -62,6 +64,7 @@ export class EmployeeAutomation {
       if (this.onDuty && this.task === "restock" && this.lastMinute % this.definition.restockIntervalMinutes === 0) {
         this.runRestock(this.lastMinute);
       }
+      if (this.onDuty && this.task === "consultation") this.consultations?.answerOldest(this.definition.id, this.lastMinute);
     }
     this.applyCurrentTask();
     return this.lastRestock;

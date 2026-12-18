@@ -11,6 +11,7 @@ import { CheckoutService } from "../application/shop/CheckoutService";
 import { EmployeeAutomation } from "../application/employee/EmployeeAutomation";
 import { OperatingFinance } from "../application/finance/OperatingFinance";
 import { readCustomerShelfOffers } from "../application/customer/CustomerShopOffers";
+import { CustomerConsultationService } from "../application/customer/CustomerConsultationService";
 
 /**
  * 明确的单游戏会话/配置所有者。只在运行期模块存在，不写存档、不依赖场景节点；
@@ -30,6 +31,7 @@ export class GameRuntime {
     public readonly checkoutService: CheckoutService,
     public readonly employeeAutomation: EmployeeAutomation,
     public readonly operatingFinance: OperatingFinance,
+    public readonly consultationService: CustomerConsultationService,
   ) {}
 
   /** 同一运行只加载一次配置；并发调用共享同一次加载，失败后不缓存残缺世界。 */
@@ -75,10 +77,11 @@ export class GameRuntime {
       const employee = config.getEmployees()[0];
       if (employee === undefined) throw new Error("EMPLOYEE_CONFIG_MISSING");
       const startAbs = initialTime.dayIndex * 1440 + initialTime.minuteOfDay;
-      const employeeAutomation = new EmployeeAutomation(economy, config, customerSimulation, checkoutService, employee, startAbs);
+      const consultationService = new CustomerConsultationService(economy, config, customerSimulation, economy.shopId, startAbs);
+      const employeeAutomation = new EmployeeAutomation(economy, config, customerSimulation, checkoutService, employee, startAbs, consultationService);
       employeeAutomation.advanceTo(startAbs);
       const operatingFinance = new OperatingFinance(economy, config.getFinanceRules(), startAbs);
-      const runtime = new GameRuntime(config, session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance);
+      const runtime = new GameRuntime(config, session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService);
       GameRuntime.current = runtime;
       return runtime;
     })();
