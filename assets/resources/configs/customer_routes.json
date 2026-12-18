@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "routes": [
+    {
+      "shopId": "shop_main",
+      "regionId": "scene_shop",
+      "entrancePointId": "customer_entrance",
+      "exitPointId": "customer_exit",
+      "queuePointIds": ["customer_queue_01", "customer_queue_02", "customer_queue_03"],
+      "waitingPointIds": ["customer_west", "customer_east"],
+      "shelfAccessPoints": [
+        {"containerId": "shop_shelf_snacks", "pointId": "shelf_access_snacks", "browsePointId": "customer_west"},
+        {"containerId": "shop_shelf_daily", "pointId": "shelf_access_daily", "browsePointId": "customer_east"},
+        {"containerId": "shop_shelf_stationery", "pointId": "shelf_access_stationery", "browsePointId": "customer_east"}
+      ],
+      "points": [
+        {"id": "customer_entrance", "position": {"x": 480, "y": 64}},
+        {"id": "customer_exit", "position": {"x": 480, "y": 64}},
+        {"id": "customer_center", "position": {"x": 480, "y": 330}},
+        {"id": "customer_west", "position": {"x": 330, "y": 330}},
+        {"id": "customer_east", "position": {"x": 620, "y": 330}},
+        {"id": "shelf_access_snacks", "position": {"x": 250, "y": 390}},
+        {"id": "shelf_access_daily", "position": {"x": 590, "y": 390}},
+        {"id": "shelf_access_stationery", "position": {"x": 835, "y": 390}},
+        {"id": "customer_queue_01", "position": {"x": 700, "y": 72}},
+        {"id": "customer_queue_02", "position": {"x": 755, "y": 72}},
+        {"id": "customer_queue_03", "position": {"x": 810, "y": 72}}
+      ],
+      "edges": [
+        {"fromId": "customer_entrance", "toId": "customer_center"},
+        {"fromId": "customer_exit", "toId": "customer_center"},
+        {"fromId": "customer_center", "toId": "customer_west"},
+        {"fromId": "customer_center", "toId": "customer_east"},
+        {"fromId": "customer_west", "toId": "shelf_access_snacks"},
+        {"fromId": "customer_east", "toId": "shelf_access_daily"},
+        {"fromId": "customer_east", "toId": "shelf_access_stationery"},
+        {"fromId": "customer_entrance", "toId": "customer_queue_01"},
+        {"fromId": "customer_queue_01", "toId": "customer_queue_02"},
+        {"fromId": "customer_queue_02", "toId": "customer_queue_03"}
+      ]
+    }
+  ]
+}

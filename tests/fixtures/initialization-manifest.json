@@ -36,7 +36,7 @@
                           "source":  "ROADMAP.md",
                           "destination":  "docs/ROADMAP.md",
                           "sourceSha256":  "44c7642de1b1d4595ff9fc3f96551312ea007eec8a66538e72cdb3aab68b9bad",
-                          "repositorySha256":  "0f0ff1e289441b932579546253df95c88aac0918d09e8a98c0ff250afe62ab0d"
+                          "repositorySha256":  "22c8d991d565d79e0b96d4cb4bf69ca68a52f200b72c6e2fa8aabd52288fa896"
                       }
                   ],
     "requiredFiles":  [
@@ -185,7 +185,11 @@
                           "tests/unit/shop/UnifiedStockVisual.test.ts",
                           "tests/unit/world/RouteDistance.test.ts",
                           "assets/scripts/application/shop/AutomaticRestockPlanner.ts",
-                          "assets/scripts/application/shop/ExecuteAutomaticRestock.ts"
+                          "assets/scripts/application/shop/ExecuteAutomaticRestock.ts",
+                          "docs/tasks/TASK-007B.md",
+                          "assets/resources/configs/customer_routes.json",
+                          "assets/scripts/domain/customer/CustomerRoutes.ts",
+                          "tests/unit/customer/CustomerRoutes.test.ts"
                       ],
     "expectedPinnedDevDependencies":  {
                                           "@types/node":  "24.19.5",
@@ -203,7 +207,7 @@
                             "TASK-006":  "DONE",
                             "TASK-006A":  "DONE",
                             "TASK-007A":  "DONE",
-                            "TASK-007B":  "DEFERRED",
-                            "TASK-006B":  "NEEDS_REVIEW"
+                            "TASK-006B":  "IMPLEMENTED_PENDING_REVIEW",
+                            "TASK-007B":  "IN_PROGRESS"
                         }
 }
