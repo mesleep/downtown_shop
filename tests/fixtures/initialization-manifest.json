@@ -178,7 +178,14 @@
                           "docs/design/SHOP-UX-DESIGN.md",
                           "docs/tasks/TASK-006B.md",
                           "tests/unit/world/EightDirectionMovement.test.ts",
-                          "tests/unit/config/CategoryHierarchy.test.ts"
+                          "tests/unit/config/CategoryHierarchy.test.ts",
+                          "tests/unit/shop/PurchaseCartView.test.ts",
+                          "tests/unit/shop/ShelfUiFilter.test.ts",
+                          "tests/unit/shop/AutomaticRestock.test.ts",
+                          "tests/unit/shop/UnifiedStockVisual.test.ts",
+                          "tests/unit/world/RouteDistance.test.ts",
+                          "assets/scripts/application/shop/AutomaticRestockPlanner.ts",
+                          "assets/scripts/application/shop/ExecuteAutomaticRestock.ts"
                       ],
     "expectedPinnedDevDependencies":  {
                                           "@types/node":  "24.19.5",

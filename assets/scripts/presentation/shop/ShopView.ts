@@ -370,8 +370,8 @@ export class ShopView {
       });
     });
     if (view.visibleItems.length === 0) {
-      modal.addLabel("ShelfFilterEmpty", "当前分类/筛选下没有可补货商品；可切换“已上架 / 全部”查看。", 17,
-        leftX, (listTop + listBottom) / 2, leftWidth - 10, 50, MUTED, Label.HorizontalAlign.CENTER);
+      modal.addLabel("ShelfFilterEmpty", "当前筛选下没有可补货商品\n可切换“已上架 / 全部”查看", 17,
+        leftX, (listTop + listBottom) / 2, leftWidth - 20, 56, MUTED, Label.HorizontalAlign.CENTER);
     }
     for (let index = 0; index < view.visibleItems.length; index += 1) {
       const item = view.visibleItems[index];
