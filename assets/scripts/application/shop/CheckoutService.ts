@@ -1,7 +1,7 @@
 import type { GameConfigRegistry } from "../../domain/config/ConfigRegistry";
 import type { ShopEconomy } from "../../domain/shop/ShopEconomy";
 import { DEFAULT_CHECKOUT_RULES, type CheckoutRulesConfig } from "../../domain/shop/CheckoutRules";
-import type { StoreCustomerRecord, CustomerStoreSimulation } from "../../domain/customer/CustomerStoreSimulation";
+import type { CustomerOperatingStatistics, StoreCustomerRecord, CustomerStoreSimulation } from "../../domain/customer/CustomerStoreSimulation";
 import { BeginServingOrder } from "../economy/BeginServingOrder";
 import { CancelSaleOrder } from "../economy/CancelSaleOrder";
 import { CheckoutOrder } from "../economy/CheckoutOrder";
@@ -29,6 +29,7 @@ export interface CheckoutServiceView {
   readonly busy: boolean;
   readonly currentMinute: number;
   readonly progressBps: number;
+  readonly statistics: CustomerOperatingStatistics;
 }
 
 /**
@@ -70,7 +71,8 @@ export class CheckoutService {
     const total = active === null ? 0 : active.completesAtMinute - active.startedAtMinute;
     const progressBps = active === null || total <= 0 ? 0 : Math.max(0, Math.min(10000, Math.floor((this.currentMinute - active.startedAtMinute) * 10000 / total)));
     return { stationOccupied: this.occupied, active: this.getActive(), waitingCount: this.simulation.getQueueEntries().length,
-      completedCount: this.completedCount, busy: this.active !== null, currentMinute: this.currentMinute, progressBps };
+      completedCount: this.completedCount, busy: this.active !== null, currentMinute: this.currentMinute, progressBps,
+      statistics: this.simulation.getOperatingStatistics() };
   }
   private preferenceFor(customer: StoreCustomerRecord): CustomerPaymentMethod {
     const bps = this.simulation.getRegistry().getArchetype(customer.archetypeId)?.scanPaymentPreferenceBps ?? 0;

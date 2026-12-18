@@ -202,7 +202,9 @@
                           "assets/resources/configs/checkout_rules.json",
                           "assets/scripts/domain/shop/CheckoutRules.ts",
                           "assets/scripts/application/shop/CheckoutService.ts",
-                          "tests/integration/customer/CheckoutService.test.ts"
+                          "tests/integration/customer/CheckoutService.test.ts",
+                          "docs/tasks/TASK-007D.md",
+                          "tests/unit/customer/DynamicDemand.test.ts"
                       ],
     "expectedPinnedDevDependencies":  {
                                           "@types/node":  "24.19.5",

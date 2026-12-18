@@ -689,9 +689,13 @@ export class ShopView {
     }
     const last = this.controller.getLastOfficialCheckoutResult();
     if (last !== null) {
-      modal.addLabel("OfficialCheckoutLastReceipt", `最近结算：+${formatYuan(last.revenueCents)} · ${last.paymentMethod === "cash" ? "现金" : "扫码"} · 完成于游戏分钟 ${last.completedAtMinute}`, 19,
+    modal.addLabel("OfficialCheckoutLastReceipt", `最近结算：+${formatYuan(last.revenueCents)} · ${last.paymentMethod === "cash" ? "现金" : "扫码"} · 完成于游戏分钟 ${last.completedAtMinute}`, 19,
         0, top - 438, w - 100, 30, GREEN, Label.HorizontalAlign.CENTER);
     }
+    const stats = view.statistics;
+    modal.addLabel("OfficialCheckoutReport",
+      `经营统计 · 到访 ${stats.arrivals} · 成交 ${stats.served} · 缺货离店 ${stats.leftByReason.out_of_stock} · 价格过高 ${stats.leftByReason.price_too_high} · 等待过久 ${stats.leftByReason.queue_timeout + stats.leftByReason.patience_exhausted}`,
+      17, 0, top - 492, w - 80, 28, MUTED, Label.HorizontalAlign.CENTER);
     modal.addButton({ x: 0, y: -modal.height / 2 + 108, width: 320, height: 52, text: "离开收银岗位", fontSize: 22,
       fill: WARN_FILL, stroke: WARN_STROKE,
       onClick: () => { this.controller.leaveCheckoutStation(); this.afterAction(); } });

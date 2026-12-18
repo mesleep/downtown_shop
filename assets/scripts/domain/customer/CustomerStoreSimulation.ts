@@ -33,6 +33,11 @@ export interface StoreCustomerSnapshot {
   readonly schemaVersion: 2; readonly shopId: string; readonly lastProcessedMinute: number; readonly nextCustomerSequence: number;
   readonly active: readonly StoreCustomerRecord[]; readonly queue: ReturnType<CustomerCheckoutQueue["exportSnapshot"]>;
   readonly lastLeaveReason: StoreLeaveReason | null;
+  readonly statistics: { readonly arrivals: number; readonly served: number; readonly leftByReason: Readonly<Record<StoreLeaveReason, number>> };
+}
+export interface CustomerOperatingStatistics {
+  readonly arrivals: number; readonly active: number; readonly served: number; readonly waiting: number;
+  readonly leftByReason: Readonly<Record<StoreLeaveReason, number>>;
 }
 export interface CustomerStoreSimulationConfig extends CustomerSimulationConfig { readonly route: CustomerRouteDefinition; readonly checkoutCapacity?: number; readonly routeLookup?: (regionId: string) => CustomerRouteDefinition; }
 
@@ -61,6 +66,11 @@ export class CustomerStoreSimulation {
   private readonly route: CustomerRouteDefinition;
   private atMinute: number; private sequence = 0; private active: StoreCustomerRecord[] = [];
   private lastLeaveReason: StoreLeaveReason | null = null;
+  private servedCount = 0;
+  private leftCounts: Record<StoreLeaveReason, number> = {
+    out_of_stock: 0, price_too_high: 0, budget_insufficient: 0, no_matching_items: 0,
+    patience_exhausted: 0, queue_timeout: 0, service_interrupted: 0,
+  };
   public constructor(config: CustomerStoreSimulationConfig, private readonly random: DeterministicRandom,
     private readonly query: CustomerShopQuery, private readonly gateway: CustomerReservationGateway,
     startMinute: number, private readonly policy: CustomerDemandPolicy = NEUTRAL_CUSTOMER_DEMAND_POLICY) {
@@ -76,6 +86,9 @@ export class CustomerStoreSimulation {
   public getQueueEntries(): readonly CustomerQueueEntry[] { return this.queue.getEntries(); }
   public getCheckoutQueue(): CustomerCheckoutQueue { return this.queue; }
   public getLastLeaveReason(): StoreLeaveReason | null { return this.lastLeaveReason; }
+  public getOperatingStatistics(): CustomerOperatingStatistics {
+    return { arrivals: this.sequence, active: this.active.length, served: this.servedCount, waiting: this.queue.length, leftByReason: { ...this.leftCounts } };
+  }
   public getRegistry(): CustomerSimulationRegistry { return this.registry; }
 
   public advanceTo(targetMinute: number): void {
@@ -141,6 +154,7 @@ export class CustomerStoreSimulation {
   }
   private startLeaving(c: StoreCustomerRecord, t: number, reason: StoreLeaveReason): StoreCustomerRecord {
     this.lastLeaveReason = reason;
+    this.leftCounts[reason] += 1;
     const from = c.journey.path[Math.min(c.journey.targetIndex, c.journey.path.length - 1)]!;
     const journey = createCustomerJourney(this.route, from, this.route.exitPointId);
     const remaining = remainingJourneyDistance(this.route, journey);
@@ -149,7 +163,7 @@ export class CustomerStoreSimulation {
   }
   private decide(c: StoreCustomerRecord, t: number): StoreCustomerRecord {
     const a = this.registry.getArchetype(c.archetypeId)!; const offers = this.query.getShelfOffers(c.shopId);
-    const categoryChoice = pickWeighted(this.random, Object.entries(a.preferredCategoryWeights).map(([categoryId, weight]) => ({ key: categoryId, weight, value: categoryId })));
+    const categoryChoice = pickWeighted(this.random, Object.entries(a.preferredCategoryWeights).map(([categoryId, weight]) => ({ key: categoryId, weight: weight * Math.max(0, this.policy.categoryDemandMultiplierBps?.(c.shopId, categoryId) ?? 10000), value: categoryId })));
     if (categoryChoice === null) return this.leaveWithoutOrder(c, t, "no_matching_items");
     const desired = integerInRange(this.random, a.purchaseQuantityMin, a.purchaseQuantityMax);
     const intent: CustomerIntent = { categoryId: categoryChoice, desiredQuantity: desired };
@@ -220,6 +234,7 @@ export class CustomerStoreSimulation {
     const c = this.active.find((x) => x.id === customerId);
     if (c === undefined || c.status !== "queued" || c.orderId === null) return false;
     if (this.queue.getServiceableHead()?.customerId !== customerId) return false;
+    this.servedCount += 1;
     this.queue.leave(customerId);
     const from = c.journey.path[c.journey.path.length - 1]!;
     const journey = createCustomerJourney(this.route, from, this.route.exitPointId);
@@ -238,6 +253,7 @@ export class CustomerStoreSimulation {
     const journey = createCustomerJourney(this.route, from, this.route.exitPointId);
     const index = this.active.findIndex((x) => x.id === customerId);
     this.lastLeaveReason = "service_interrupted";
+    this.leftCounts.service_interrupted += 1;
     this.active[index] = { ...c, orderId: null, status: "leaving", statusSinceMinute: this.atMinute, leaveReason: "service_interrupted", journey,
       leavingUntilMinute: this.atMinute + Math.max(1, Math.ceil(remainingJourneyDistance(this.route, journey) / 64)) };
     this.reconcileQueue(); return true;
@@ -268,7 +284,8 @@ export class CustomerStoreSimulation {
   }
   public exportSnapshot(): StoreCustomerSnapshot {
     return { schemaVersion: 2, shopId: this.registry.config.shopId, lastProcessedMinute: this.atMinute, nextCustomerSequence: this.sequence + 1,
-      active: this.active.map(copy), queue: this.queue.exportSnapshot(), lastLeaveReason: this.lastLeaveReason };
+      active: this.active.map(copy), queue: this.queue.exportSnapshot(), lastLeaveReason: this.lastLeaveReason,
+      statistics: { arrivals: this.sequence, served: this.servedCount, leftByReason: { ...this.leftCounts } } };
   }
   public restoreSnapshot(raw: unknown): void {
     const fail = (d: string): never => { throw new Error(`INVALID_STORE_CUSTOMER_SNAPSHOT:${d}`); };
@@ -280,6 +297,18 @@ export class CustomerStoreSimulation {
     if ((s.active as unknown[]).length > rules.maxActiveCustomers) fail("activeLimit");
     const reasons: readonly StoreLeaveReason[] = ["out_of_stock", "price_too_high", "budget_insufficient", "no_matching_items", "patience_exhausted", "queue_timeout", "service_interrupted"];
     if (s.lastLeaveReason !== null && !reasons.includes(s.lastLeaveReason as StoreLeaveReason)) fail("lastLeaveReason");
+    if (!plain(s.statistics)) fail("statistics");
+    const rawStats = s.statistics as Record<string, unknown>;
+    if (!Number.isSafeInteger(rawStats.arrivals) || (rawStats.arrivals as number) < 0
+      || !Number.isSafeInteger(rawStats.served) || (rawStats.served as number) < 0 || !plain(rawStats.leftByReason)) fail("statistics");
+    const rawLeft = rawStats.leftByReason as Record<string, unknown>;
+    const savedLeft: Record<StoreLeaveReason, number> = { out_of_stock: 0, price_too_high: 0, budget_insufficient: 0, no_matching_items: 0, patience_exhausted: 0, queue_timeout: 0, service_interrupted: 0 };
+    let leftTotal = 0;
+    for (const reason of reasons) {
+      const count = rawLeft[reason];
+      if (!Number.isSafeInteger(count) || (count as number) < 0) fail("leftStats");
+      savedLeft[reason] = count as number; leftTotal += count as number;
+    }
     const tempQueue = new CustomerCheckoutQueue(this.queue.capacity, this.route.queuePointIds);
     try { tempQueue.restoreSnapshot(s.queue); } catch { fail("queue"); }
     const active: StoreCustomerRecord[] = []; const ids = new Set<string>(); const orderIds = new Set<string>(); let maxSeq = 0;
@@ -332,6 +361,9 @@ export class CustomerStoreSimulation {
       const verifiedCustomer = customer as StoreCustomerRecord;
       if (verifiedCustomer.orderId === null || verifiedCustomer.status === "leaving") fail("queueCustomerState");
     }
+    const arrivals = rawStats.arrivals as number; const served = rawStats.served as number;
+    if (served > arrivals || served + leftTotal > arrivals || arrivals - served - leftTotal > active.length) fail("statisticsBalance");
     this.active = active; this.queue.restoreSnapshot(s.queue); this.atMinute = last; this.sequence = nextSeq - 1; this.lastLeaveReason = s.lastLeaveReason as StoreLeaveReason | null;
+    this.servedCount = served; this.leftCounts = savedLeft;
   }
 }

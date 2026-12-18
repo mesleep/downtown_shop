@@ -51,6 +51,8 @@ export interface CustomerDemandAssessment {
 /** 未来市场事件接入点；TASK-007A 默认所有商品为中性 10000 Bps。 */
 export interface CustomerDemandPolicy {
   assess(shopId: string, offer: ShelfOffer): CustomerDemandAssessment;
+  /** TASK-007D：类别总体需求倍率，直接作用于顾客类别选择权重；缺省中性10000。 */
+  categoryDemandMultiplierBps?(shopId: string, categoryId: string): number;
 }
 
 export const NEUTRAL_CUSTOMER_DEMAND_POLICY: CustomerDemandPolicy = {
@@ -235,7 +237,7 @@ export class CustomerSimulation {
   private decide(c: CustomerRecord, t: number): CustomerRecord {
     const a = this.registry.getArchetype(c.archetypeId)!;
     const offers = this.query.getShelfOffers(c.shopId);
-    const categoryChoice = pickWeighted(this.random, Object.entries(a.preferredCategoryWeights).map(([categoryId, weight]) => ({ key: categoryId, weight, value: categoryId })));
+    const categoryChoice = pickWeighted(this.random, Object.entries(a.preferredCategoryWeights).map(([categoryId, weight]) => ({ key: categoryId, weight: weight * Math.max(0, this.policy.categoryDemandMultiplierBps?.(c.shopId, categoryId) ?? 10000), value: categoryId })));
     if (categoryChoice === null) return this.leave(c, t, "no_matching_items");
     const desiredQuantity = integerInRange(this.random, a.purchaseQuantityMin, a.purchaseQuantityMax);
     const intent: CustomerIntent = { categoryId: categoryChoice, desiredQuantity };
