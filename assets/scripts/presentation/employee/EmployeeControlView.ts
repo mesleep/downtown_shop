@@ -14,7 +14,8 @@ export class EmployeeControlView {
   public constructor(parent: Node, width: number, height: number, private readonly onCycle: () => EmployeeTask) {
     this.root = new Node("EmployeeControl"); this.root.layer = parent.layer; this.root.parent = parent;
     this.root.addComponent(UITransform).setContentSize(210, 44);
-    this.root.setPosition(width / 2 - 125, height / 2 - 164, 0);
+    // 在微信小屏也避开右侧系统胶囊；与顾客调试按钮错开而不遮挡地图中心。
+    this.root.setPosition(width / 2 - 250, height / 2 - 164, 0);
     const g = this.root.addComponent(Graphics);
     g.fillColor = new Color(30, 54, 70, 242); g.strokeColor = new Color(140, 205, 225, 255); g.lineWidth = 2;
     g.roundRect(-105, -22, 210, 44, 12); g.fill(); g.stroke();
