@@ -940,3 +940,12 @@ TASK-008B
 暂不进入 TASK-007B 或其他后续任务。
 本轮的成功标准不是单纯通过测试，而是让玩家在进入游戏之后能够更自然地移动、更快速地采购、更直观地理解库存，并且不需要进行大量重复操作就可以维持一家小型杂货店。
 DeepSeek，请开始执行。
+'
+
+## 实施进度（持续更新）
+- Git基线：`1da9931` 经验收基线、`6d8d0bb` 状态一致性修正；确认未实施007B、无混合未完成功能。授权合理本地阶段提交，不推送。
+- TASK-006B-01 八方向移动：Direction 扩为8向、旧4向存档仍合法；resolveMoveDirection 对键盘/摇杆统一保留双轴，反向输入先抵消；WorldNavigation 斜向分轴扫掠各轴速度192/√2、总位移归一、滑墙及阻挡，既有直线扫掠不变；WorldView朝向指示支持斜向。原输入测试更新，新增EightDirectionMovement.test；提交 `cf9d319`。
+- TASK-006B-03 两级分类：categories.json 增一级 `category_food_and_drinks`(食品饮料)与`category_education_and_office`(文教办公)，保留原4二级ID并新增displayName/parentId/sortOrder；ConfigTypes/Validator校验唯一/父存在/自环/循环/仅两级/非负排序/非叶不能挂商品；Registry增一级、子级、一级后代全部商品、二级直接商品、商品完整分类路径稳定查询，保留顾客偏好原ID。contentFiles与新增CategoryHierarchy.test覆盖B09–B13/B17。提交 `6f38baa`、测试顺序修正 `0697807`。
+- 当前自动化：**24文件、178/178通过**，typecheck通过。原171业务覆盖保留（新增7项：八方向3+分类4）。
+- 尚未完成：地图缩短/路线实测、统一库存视觉、采购双栏购物车、补货筛选、门店范围一键补货/参考价、定价简化、紧凑HUD、相应文档ADR/manifest/平台验证。任务保持IN_PROGRESS；不得把部分提交当最终交付。
+'

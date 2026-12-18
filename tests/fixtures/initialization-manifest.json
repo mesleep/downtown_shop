@@ -173,7 +173,12 @@
                           "assets/scripts/domain/customer/CustomerSimulation.ts.meta",
                           "assets/scripts/presentation/debug/CustomerDebugView.ts.meta",
                           "assets/resources/configs/customer_archetypes.json.meta",
-                          "assets/resources/configs/customer_spawn_rules.json.meta"
+                          "assets/resources/configs/customer_spawn_rules.json.meta",
+                          "docs/playtests/PLAYTEST-002-V0.1-ALPHA.md",
+                          "docs/design/SHOP-UX-DESIGN.md",
+                          "docs/tasks/TASK-006B.md",
+                          "tests/unit/world/EightDirectionMovement.test.ts",
+                          "tests/unit/config/CategoryHierarchy.test.ts"
                       ],
     "expectedPinnedDevDependencies":  {
                                           "@types/node":  "24.19.5",
