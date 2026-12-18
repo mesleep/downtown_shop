@@ -22,10 +22,10 @@ describe("TASK-004 正式内容文件校验", () => {
     ]);
     expect(registry.getCategories().map((record) => record.id)).toEqual([
       "category_food_and_drinks",
-      "category_education_and_office",
       "category_drinks",
       "category_snacks",
       "category_food",
+      "category_education_and_office",
       "category_stationery",
     ]);
     expect(registry.getItemCount()).toBe(10);
