@@ -3,7 +3,7 @@ import type { CameraViewport } from "../../application/world/WorldNavigation";
 import { ModalController } from "../ui/ModalController";
 import { formatYuan } from "../ui/MoneyFormat";
 import type { ShopUiController } from "./ShopUiController";
-import { priceCentsToSliderFraction, stockStatusLabel, type StockStatus } from "./StockStatus";
+import { availabilityLabel, priceCentsToSliderFraction, stockStatusLabel, type StockAvailability, type StockStatus } from "./StockStatus";
 
 const TEXT = new Color(240, 244, 248, 255);
 const MUTED = new Color(168, 190, 205, 255);
@@ -29,6 +29,12 @@ function stockColor(status: StockStatus): Color {
     case "sufficient": return GREEN;
     case "full": return STATUS_BLUE;
   }
+}
+
+function availabilityFill(status: StockAvailability): Color {
+  if (status === "out") return new Color(70, 32, 38, 255);
+  if (status === "low") return new Color(76, 51, 28, 255);
+  return new Color(29, 67, 52, 255);
 }
 
 /**
@@ -160,110 +166,131 @@ export class ShopView {
     const view = this.controller.getPurchaseView();
     if (modal === null || view === null) return;
     const w = modal.width;
-    const top = modal.height / 2 - 78;
-    modal.addLabel(
-      "PurchaseFunds", `可用资金 ${formatYuan(view.walletBalanceCents)}`, 22,
-      -w / 2 + 190, top, 320, 38, GREEN,
-    );
-    modal.addLabel(
-      "PurchaseCapacity", `仓库剩余容量 ${view.warehouseRemainingCapacity} 件`, 20,
-      0, top, 330, 38, ACCENT, Label.HorizontalAlign.CENTER,
-    );
+    const h = modal.height;
+    const top = h / 2 - 42;
+    modal.addLabel("PurchaseFunds", `农贸市场 · 可用资金 ${formatYuan(view.walletBalanceCents)}`, 21, -w / 2 + 185, top, 360, 34, GREEN);
+    modal.addLabel("PurchaseCapacity", `仓库余量 ${view.warehouseRemainingCapacity} 件`, 18, 0, top, 230, 34, ACCENT, Label.HorizontalAlign.CENTER);
     const purchaseTotalLabel = modal.addLabel(
-      "PurchaseTotal", `本次合计 ${formatYuan(view.draftTotalCents)} · 预计剩余 ${formatYuan(view.projectedBalanceCents)}`, 20,
-      w / 2 - 360, top, 640, 38, view.projectedBalanceCents < 0 ? RED : GOLD, Label.HorizontalAlign.RIGHT,
+      "PurchaseTotal", `合计 ${formatYuan(view.draftTotalCents)} · 预计剩余 ${formatYuan(view.projectedBalanceCents)}`, 19,
+      w / 2 - 265, top, 510, 34, view.projectedBalanceCents < 0 ? RED : GOLD, Label.HorizontalAlign.RIGHT,
     );
-    const footerY = -modal.height / 2 + 48;
+    const footerY = -h / 2 + 45;
     const feedbackY = this.feedbackY("purchase");
-    const rowTop = top - 52;
-    const contentBottom = feedbackY + 34;
-    const colW = (w - 80) / 2;
-    const rowStep = (rowTop - contentBottom) / 5;
-    const rowH = Math.min(74, rowStep - 8);
-    for (let index = 0; index < view.lines.length; index += 1) {
-      const line = view.lines[index];
-      if (line === undefined) continue;
-      const column = Math.floor(index / 5);
-      const row = index % 5;
-      const cx = column === 0 ? -w / 2 + 40 + colW / 2 : w / 2 - 40 - colW / 2;
-      const cy = rowTop - rowStep * row - rowStep / 2;
-      const selected = line.selectedQuantity > 0;
-      modal.addRect(
-        `PurchaseRow_${line.itemId}`, cx, cy, colW, rowH,
-        selected ? SELECTED_FILL : ROW_FILL, selected ? SELECTED_STROKE : ROW_STROKE,
-      );
-      const left = cx - colW / 2;
-      const right = cx + colW / 2;
-      modal.addLabel(
-        `PurchaseName_${line.itemId}`, line.name, 18, left + 76, cy + 18, 150, 24, TEXT,
-      );
-      const stock = line.ownedQuantity > 0 ? "有库存" : "缺货";
-      modal.addLabel(
-        `PurchasePrices_${line.itemId}`,
-        `进${formatYuan(line.purchasePriceCents)} 参${formatYuan(line.referenceRetailPriceCents)} · 持有${line.ownedQuantity}${line.unit}(${stock})`,
-        14, left + 155 + 215, cy + 18, 430, 24, line.ownedQuantity > 0 ? GREEN : RED,
-      );
+    const leftEdge = -w / 2 + 24;
+    const leftWidth = Math.floor((w - 70) * 0.59);
+    const gap = 14;
+    const rightEdge = leftEdge + leftWidth + gap;
+    const rightWidth = w / 2 - 24 - rightEdge;
+    const navY = top - 32;
+    let navX = leftEdge + 52;
+    modal.addButton({ x: navX, y: navY, width: 86, height: 36, text: "全部", fontSize: 17,
+      fill: view.selectedCategoryId === null ? SELECTED_FILL : ROW_FILL, stroke: view.selectedCategoryId === null ? SELECTED_STROKE : ROW_STROKE,
+      onClick: () => this.act(() => this.controller.setPurchaseCategoryFilter(null)) });
+    navX += 94;
+    for (const category of view.categories) {
+      const active = view.selectedCategoryId === category.id;
+      modal.addButton({ x: navX + 62, y: navY, width: 124, height: 36, text: category.displayName, fontSize: 17,
+        fill: active ? SELECTED_FILL : ROW_FILL, stroke: active ? SELECTED_STROKE : ROW_STROKE,
+        onClick: () => this.act(() => this.controller.setPurchaseCategoryFilter(category.id)) });
+      navX += 132;
+      for (const child of category.children) {
+        const chosen = view.selectedCategoryId === child.id;
+        modal.addButton({ x: navX + 42, y: navY, width: 84, height: 32, text: child.displayName, fontSize: 15,
+          fill: chosen ? PRIMARY_FILL : new Color(29, 54, 68, 255), stroke: chosen ? PRIMARY_STROKE : ROW_STROKE,
+          onClick: () => this.act(() => this.controller.setPurchaseCategoryFilter(child.id)) });
+        navX += 90;
+      }
+      navX += 8;
+    }
+    const bodyTop = navY - 32;
+    const bodyBottom = feedbackY + 28;
+    const listHeight = bodyTop - bodyBottom;
+    const selectedLine = view.visibleLines.find((line) => line.itemId === view.selectedItemId) ?? null;
+    const editorHeight = selectedLine === null ? 0 : 88;
+    const rowsTop = bodyTop - editorHeight;
+    const rowStep = Math.max(32, Math.min(48, (rowsTop - bodyBottom) / Math.max(1, view.visibleLines.length)));
+    view.visibleLines.forEach((line, index) => {
+      const cy = rowsTop - rowStep * index - rowStep / 2;
+      const active = line.itemId === view.selectedItemId;
+      const statusText = availabilityLabel(line.stockStatus, "procurement_total");
       modal.addButton({
-        x: left + 24, y: cy - 16, width: 44, height: 38, text: "-", fontSize: 24,
-        onClick: () => this.act(() => this.controller.stepPurchaseQuantity(line.itemId, -1)),
+        x: leftEdge + leftWidth / 2, y: cy, width: leftWidth, height: Math.max(32, rowStep - 4),
+        text: `${line.name}  ${formatYuan(line.purchasePriceCents)} · ${statusText} ${line.ownedQuantity}${line.unit} · 已选 ${line.selectedQuantity}`,
+        fontSize: 17, fill: active ? SELECTED_FILL : availabilityFill(line.stockStatus),
+        stroke: active ? SELECTED_STROKE : ROW_STROKE, textColor: line.stockStatus === "out" ? RED : line.stockStatus === "low" ? ORANGE : GREEN,
+        onClick: () => this.act(() => this.controller.selectPurchaseItem(line.itemId)),
       });
-      const max = Math.max(1, line.maxPurchasableQuantity);
-      modal.addSlider(`PurchaseSlider_${line.itemId}`, {
-        x: left + 145, y: cy - 16, width: 180, height: 56,
-        value: line.selectedQuantity / max,
-        fill: selected ? new Color(255, 196, 90, 255) : new Color(90, 205, 190, 255),
+    });
+    if (selectedLine !== null) {
+      const cy = bodyTop - editorHeight / 2;
+      modal.addRect("PurchaseEditorBox", leftEdge + leftWidth / 2, cy, leftWidth, editorHeight - 6, ROW_FILL, SELECTED_STROKE);
+      const titleLabel = modal.addLabel("PurchaseEditorTitle", `${selectedLine.name} · 已选 ${selectedLine.selectedQuantity} / 最多 ${selectedLine.maxPurchasableQuantity}`, 17,
+        leftEdge + leftWidth / 2, cy + 25, leftWidth - 20, 26, GOLD, Label.HorizontalAlign.CENTER);
+      modal.addButton({ x: leftEdge + 30, y: cy - 9, width: 44, height: 38, text: "−", fontSize: 24,
+        onClick: () => this.act(() => this.controller.stepPurchaseQuantity(selectedLine.itemId, -1)) });
+      const max = Math.max(1, selectedLine.maxPurchasableQuantity);
+      modal.addSlider(`PurchaseSlider_${selectedLine.itemId}`, {
+        x: leftEdge + 130, y: cy - 9, width: 180, height: 52, value: selectedLine.selectedQuantity / max,
+        fill: new Color(255, 196, 90, 255),
         onInput: (fraction) => {
-          this.controller.setPurchaseQuantityFromSlider(line.itemId, fraction);
+          this.controller.setPurchaseQuantityFromSlider(selectedLine.itemId, fraction);
           const live = this.controller.getPurchaseView();
-          const active = live?.lines.find((candidate) => candidate.itemId === line.itemId);
-          if (live === null || live === undefined || active === undefined) return;
-          qtyLabel.string = `${active.selectedQuantity}/${active.maxPurchasableQuantity} ▾`;
-          qtyLabel.color = active.selectedQuantity > 0 ? GOLD : MUTED;
-          purchaseTotalLabel.string = `本次合计 ${formatYuan(live.draftTotalCents)} · 预计剩余 ${formatYuan(live.projectedBalanceCents)}`;
+          if (live === null) return;
+          const active = live.lines.find((line) => line.itemId === selectedLine.itemId);
+          if (active === undefined) return;
+          titleLabel.string = `${active.name} · 已选 ${active.selectedQuantity} / 最多 ${active.maxPurchasableQuantity}`;
+          purchaseTotalLabel.string = `合计 ${formatYuan(live.draftTotalCents)} · 预计剩余 ${formatYuan(live.projectedBalanceCents)}`;
           purchaseTotalLabel.color = live.projectedBalanceCents < 0 ? RED : GOLD;
         },
         onCommit: () => this.afterAction(),
       });
-      modal.addButton({
-        x: left + 251, y: cy - 16, width: 44, height: 38, text: "+", fontSize: 24,
-        onClick: () => this.act(() => this.controller.stepPurchaseQuantity(line.itemId, 1)),
-      });
-      const qtyNode = modal.addButton({
-        x: left + 312, y: cy - 16, width: 82, height: 36,
-        text: `${line.selectedQuantity}/${line.maxPurchasableQuantity} ▾`, fontSize: 15,
-        fill: ROW_FILL, stroke: ROW_STROKE, textColor: selected ? GOLD : MUTED,
-        onClick: () => this.act(() => this.controller.openPurchaseQuantityEditor(line.itemId)),
-      });
-      const qtyLabel = qtyNode.getChildByName("ButtonLabel")!.getComponent(Label)!;
-      const quick: readonly [string, number][] = [["10", 10], ["50", 50], ["满", 9999], ["清", -9999]];
-      quick.forEach(([text, value], quickIndex) => {
-        const x = left + 368 + quickIndex * 56;
-        modal.addButton({
-          x, y: cy - 16, width: 52, height: 36, text, fontSize: 16,
-          fill: text === "清" ? WARN_FILL : new Color(28, 66, 82, 255),
-          stroke: text === "清" ? WARN_STROKE : ROW_STROKE,
+      modal.addButton({ x: leftEdge + 235, y: cy - 9, width: 44, height: 38, text: "+", fontSize: 24,
+        onClick: () => this.act(() => this.controller.stepPurchaseQuantity(selectedLine.itemId, 1)) });
+      modal.addButton({ x: leftEdge + 300, y: cy - 9, width: 86, height: 38, text: "数字输入", fontSize: 16,
+        fill: PRIMARY_FILL, stroke: PRIMARY_STROKE,
+        onClick: () => this.act(() => this.controller.openPurchaseQuantityEditor(selectedLine.itemId)) });
+      ([["10", 10], ["50", 50], ["满", 9999], ["清", -9999]] as const).forEach(([text, value], i) => {
+        modal.addButton({ x: leftEdge + 360 + i * 50, y: cy - 9, width: 46, height: 34, text, fontSize: 15,
+          fill: text === "清" ? WARN_FILL : new Color(28, 66, 82, 255), stroke: text === "清" ? WARN_STROKE : ROW_STROKE,
           onClick: () => this.act(() => text === "清"
-            ? this.controller.setPurchaseQuantity(line.itemId, 0)
-            : this.controller.stepPurchaseQuantity(line.itemId, value)),
-        });
+            ? this.controller.setPurchaseQuantity(selectedLine.itemId, 0)
+            : this.controller.stepPurchaseQuantity(selectedLine.itemId, value)) });
       });
-      // 保留 right 以约束二维码卡片边界；每个按钮的触摸宽度/高度均 >= 36 设计像素。
-      void right;
     }
+    modal.addRect("PurchaseCartBox", rightEdge + rightWidth / 2, (bodyTop + bodyBottom) / 2, rightWidth, listHeight, new Color(18, 34, 48, 245), ROW_STROKE);
+    modal.addLabel("PurchaseCartTitle", `已选商品 · ${view.cartLines.length} 种 · ${view.draftQuantity} 件`, 19,
+      rightEdge + rightWidth / 2, bodyTop - 22, rightWidth - 20, 30, GOLD, Label.HorizontalAlign.CENTER);
+    if (view.cartLines.length === 0) {
+      modal.addLabel("PurchaseCartEmpty", "尚未选购商品\n点击左侧商品展开数量编辑", 18,
+        rightEdge + rightWidth / 2, bodyTop - 100, rightWidth - 30, 60, MUTED, Label.HorizontalAlign.CENTER);
+    }
+    const cartRowStep = Math.min(66, (listHeight - 62) / Math.max(1, view.cartLines.length));
+    view.cartLines.forEach((line, index) => {
+      const cy = bodyTop - 56 - cartRowStep * index - cartRowStep / 2;
+      modal.addLabel(`CartName_${line.itemId}`, `${line.name}  ×${line.selectedQuantity}`, 17,
+        rightEdge + 12, cy + 10, rightWidth - 150, 24, TEXT);
+      modal.addLabel(`CartSubtotal_${line.itemId}`, formatYuan(line.lineTotalCents), 17,
+        rightEdge + rightWidth - 80, cy - 15, 70, 24, GOLD, Label.HorizontalAlign.RIGHT);
+      modal.addButton({ x: rightEdge + rightWidth - 130, y: cy - 15, width: 38, height: 34, text: "−", fontSize: 20,
+        onClick: () => this.act(() => this.controller.stepPurchaseQuantity(line.itemId, -1)) });
+      modal.addButton({ x: rightEdge + rightWidth - 90, y: cy - 15, width: 38, height: 34, text: "+", fontSize: 20,
+        onClick: () => this.act(() => this.controller.stepPurchaseQuantity(line.itemId, 1)) });
+      modal.addButton({ x: rightEdge + rightWidth - 38, y: cy - 15, width: 44, height: 34, text: "移除", fontSize: 14,
+        fill: WARN_FILL, stroke: WARN_STROKE,
+        onClick: () => this.act(() => this.controller.removePurchaseLine(line.itemId)) });
+    });
     modal.addButton({
-      x: -w / 2 + 155, y: footerY, width: 190, height: 52, text: "清空清单", fontSize: 22,
+      x: -w / 2 + 125, y: footerY, width: 170, height: 48, text: "清空清单", fontSize: 20,
       fill: WARN_FILL, stroke: WARN_STROKE,
       onClick: () => this.act(() => this.controller.clearPurchaseDraft()),
     });
+    modal.addLabel("PurchaseFooterSummary", `采购 ${view.draftQuantity} 件 · 合计 ${formatYuan(view.draftTotalCents)} · 预计剩余 ${formatYuan(view.projectedBalanceCents)} · 仓库占用 ${view.warehouseUsed}/${view.warehouseCapacity}`, 18,
+      -70, footerY, 560, 32, view.projectedBalanceCents < 0 ? RED : GOLD, Label.HorizontalAlign.CENTER);
     modal.addButton({
-      x: 0, y: footerY, width: 300, height: 56, text: "提交采购", fontSize: 25,
+      x: w / 2 - 165, y: footerY, width: 300, height: 52, text: `确认采购 · ${formatYuan(view.draftTotalCents)}`, fontSize: 23,
       fill: PRIMARY_FILL, stroke: PRIMARY_STROKE, textColor: GREEN,
       onClick: () => this.act(() => this.controller.submitPurchase()),
     });
-    modal.addLabel(
-      "PurchaseHint", "拖动滑条仅改草稿；右侧快捷 10 / 50 / 满 / 清。", 17,
-      w / 2 - 250, footerY, 420, 34, MUTED, Label.HorizontalAlign.RIGHT,
-    );
   }
 
   private renderInventory(): void {

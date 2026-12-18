@@ -9,10 +9,11 @@ function setup() {
 }
 describe("TASK-006B B18–B25 双栏购物车采购控制器", () => {
   it("B18/B20 唯一草稿跨分类保留；B19 左右数量修改同源一致", () => {
-    const { economy, ui } = setup();
+    const { ui } = setup();
     expect(ui.openPurchase("supplier_market")).toBe(true);
     expect(ui.getPurchaseView()?.categories.map((c) => c.id)).toEqual(["category_food_and_drinks", "category_education_and_office"]);
-    expect(ui.getPurchaseView()?.visibleLines).toHaveLength(10);
+    expect(ui.getPurchaseView()?.selectedCategoryId).toBe("category_food_and_drinks");
+    expect(ui.getPurchaseView()?.visibleLines).toHaveLength(7);
     expect(ui.setPurchaseCategoryFilter("category_food_and_drinks")).toBe(true);
     expect(ui.getPurchaseView()?.visibleLines.map((l) => l.itemId)).toEqual([
       "item_bottled_water", "item_spicy_snack", "item_instant_noodle", "item_potato_chips", "item_biscuit", "item_boxed_milk", "item_chewing_gum",

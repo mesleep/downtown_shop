@@ -75,6 +75,8 @@ export interface PurchaseViewModel {
   readonly draftTotalCents: MoneyCents;
   readonly projectedBalanceCents: MoneyCents;
   readonly lines: readonly PurchaseLineView[];
+  readonly warehouseCapacity: number;
+  readonly warehouseUsed: number;
   readonly categories: readonly PurchaseCategoryView[];
   readonly selectedCategoryId: string | null;
   readonly visibleLines: readonly PurchaseLineView[];
@@ -350,7 +352,7 @@ export class ShopUiController {
     this.beginModal("purchase");
     this.purchaseSupplierId = supplierId;
     this.purchaseDraft.clear();
-    this.purchaseCategoryFilter = null;
+    this.purchaseCategoryFilter = this.config.getPrimaryCategories()[0]?.id ?? null;
     this.purchaseSelectedItemId = null;
     this.purchaseRequestId = null;
     this.purchaseLastCompleted = false;
@@ -502,6 +504,8 @@ export class ShopUiController {
       draftTotalCents,
       projectedBalanceCents: subtractCents(this.economy.getWalletBalanceCents(), draftTotalCents),
       lines: boundedLines,
+      warehouseCapacity: this.shop.warehouseCapacity,
+      warehouseUsed: this.economy.getWarehouseTotalQuantity(),
       categories,
       selectedCategoryId,
       visibleLines,
