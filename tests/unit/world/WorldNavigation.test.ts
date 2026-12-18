@@ -177,7 +177,7 @@ describe("TASK-003 移动、碰撞、镜头、交互与场景切换", () => {
 
     expect(navigation.getCurrentRegion().id).toBe("scene_shop");
     await navigation.transitionToExit("shop_to_street", loader);
-    expect(navigation.getLocationSnapshot()).toMatchObject({ regionId: "scene_old_street", position: { x: 170, y: 520 } });
+    expect(navigation.getLocationSnapshot()).toMatchObject({ regionId: "scene_old_street", position: { x: 370, y: 520 } });
     await navigation.transitionToExit("street_to_market", loader);
     expect(navigation.getLocationSnapshot()).toMatchObject({ regionId: "scene_market", position: { x: 145, y: 416 } });
     await navigation.transitionToExit("market_to_street", loader);

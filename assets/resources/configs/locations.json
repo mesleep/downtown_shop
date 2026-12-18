@@ -58,13 +58,13 @@
         {"id": "building_s4", "x": 1460, "y": 0, "width": 300, "height": 240, "kind": "building", "displayName": "老照相馆"}
       ],
       "spawns": [
-        {"id": "street_from_shop", "position": {"x": 170, "y": 520}},
-        {"id": "street_from_market", "position": {"x": 1880, "y": 520}}
+        {"id": "street_from_shop", "position": {"x": 370, "y": 520}},
+        {"id": "street_from_market", "position": {"x": 1374, "y": 520}}
       ],
       "exits": [
         {
           "id": "street_to_shop",
-          "position": {"x": 80, "y": 520},
+          "position": {"x": 330, "y": 520},
           "interactionRadius": 65,
           "displayName": "杂货店",
           "targetRegionId": "scene_shop",
@@ -72,7 +72,7 @@
         },
         {
           "id": "street_to_market",
-          "position": {"x": 1968, "y": 520},
+          "position": {"x": 1414, "y": 520},
           "interactionRadius": 65,
           "displayName": "农贸市场",
           "targetRegionId": "scene_market",
