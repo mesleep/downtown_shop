@@ -191,7 +191,9 @@
                           "assets/scripts/domain/customer/CustomerRoutes.ts",
                           "tests/unit/customer/CustomerRoutes.test.ts",
                           "assets/scripts/domain/customer/CustomerCheckoutQueue.ts",
-                          "tests/unit/customer/CustomerCheckoutQueue.test.ts"
+                          "tests/unit/customer/CustomerCheckoutQueue.test.ts",
+                          "assets/scripts/domain/customer/CustomerMovement.ts",
+                          "tests/unit/customer/CustomerMovement.test.ts"
                       ],
     "expectedPinnedDevDependencies":  {
                                           "@types/node":  "24.19.5",
