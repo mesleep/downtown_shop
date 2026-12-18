@@ -4,6 +4,7 @@ import { CheckoutOrder } from "../../application/economy/CheckoutOrder";
 import { PurchaseStock } from "../../application/economy/PurchaseStock";
 import { planAutomaticRestock } from "../../application/shop/AutomaticRestockPlanner";
 import { ExecuteAutomaticRestock } from "../../application/shop/ExecuteAutomaticRestock";
+import { CheckoutService, type CheckoutServiceView } from "../../application/shop/CheckoutService";
 import { ReserveSaleOrder } from "../../application/economy/ReserveSaleOrder";
 import { SetRetailPrice } from "../../application/economy/SetRetailPrice";
 import { TransferStock } from "../../application/economy/TransferStock";
@@ -229,6 +230,7 @@ export class ShopUiController {
     private readonly session: GameSession,
     private readonly economy: ShopEconomy,
     private readonly config: GameConfigRegistry,
+    private readonly checkoutService: CheckoutService | null = null,
   ) {}
 
   public getActiveModal(): ShopModalKind | null {
@@ -345,12 +347,12 @@ export class ShopUiController {
     return this.config.getShop(this.economy.shopId);
   }
 
-  private beginModal(kind: ShopModalKind): void {
+  private beginModal(kind: ShopModalKind, freezeWorld = true): void {
     if (this.modal !== null) {
       this.closeModal();
     }
     this.modal = kind;
-    this.pauseToken = this.session.acquirePause("shop-ui-modal");
+    this.pauseToken = freezeWorld ? this.session.acquirePause("shop-ui-modal") : null;
     this.feedback = null;
     this.numericEditor = null;
   }
@@ -396,16 +398,36 @@ export class ShopUiController {
   }
 
   public openCheckout(): boolean {
-    this.beginModal("checkout");
+    if (this.checkoutService === null) {
+      this.beginModal("checkout");
+      return true;
+    }
+    this.beginModal("checkout", false);
+    const t = this.session.getTime();
+    this.checkoutService.enterStation(t.dayIndex * 1440 + t.minuteOfDay);
     return true;
   }
+
+  public isOfficialCheckout(): boolean { return this.modal === "checkout" && this.checkoutService !== null; }
+  public getOfficialCheckoutView(): CheckoutServiceView | null {
+    return this.isOfficialCheckout() && this.checkoutService !== null ? this.checkoutService.getView() : null;
+  }
+  public getLastOfficialCheckoutResult(): ReturnType<CheckoutService["getLastResult"]> {
+    return this.checkoutService?.getLastResult() ?? null;
+  }
+  public getItemDisplayName(itemId: string): string {
+    try { return this.config.getItem(itemId).name; } catch { return itemId; }
+  }
+  public leaveCheckoutStation(): void { if (this.isOfficialCheckout()) this.closeModal(); }
 
   /** 只释放本控制器取得的令牌；取消未完成试营业订单并释放其预留库存。 */
   public closeModal(): void {
     if (this.modal === null) {
       return;
     }
-    if (this.modal === "checkout" && this.pendingOrderId !== null) {
+    if (this.modal === "checkout" && this.checkoutService !== null) {
+      this.checkoutService.leaveStation();
+    } else if (this.modal === "checkout" && this.pendingOrderId !== null) {
       try {
         new CancelSaleOrder(this.economy).execute({ orderId: this.pendingOrderId });
         this.pendingOrderId = null;
@@ -433,6 +455,13 @@ export class ShopUiController {
 
   /** 由当前经营状态推导的临时引导，不建立正式任务系统。 */
   public getGuidance(): string {
+    if (this.checkoutService !== null) {
+      const realSale = this.economy.getLedgerEntries().some((entry) => entry.type === "sale");
+      if (realSale) return "已完成真实销售：可在收银台查看交易状态，继续接待队列中的顾客。";
+      const shelf = this.economy.getTotalShelfQuantity();
+      if (shelf > 0) return "已备好商品：待在店内收银台接待到店顾客（按 E 或点交互按钮）。";
+      return "尚未备货：采购商品并上架后，真实顾客才会选购、预留并排队；到收银台可为已到达队首的顾客收银。";
+    }
     const hasSale = this.economy.getLedgerEntries().some((entry) => entry.type === "sale");
     if (hasSale) {
       return "已完成销售：打开收银台查看经营报告，核对资金、库存、销售额与毛利润。";

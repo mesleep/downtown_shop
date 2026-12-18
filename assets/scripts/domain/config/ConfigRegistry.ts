@@ -1,6 +1,7 @@
 import type { RegionDefinition, RegionRegistry } from "../world/RegionDefinition";
 import type { CustomerArchetype } from "../customer/CustomerSimulation";
 import type { CustomerRouteDefinition, CustomerRoutesConfig } from "../customer/CustomerRoutes";
+import { DEFAULT_CHECKOUT_RULES, type CheckoutRulesConfig } from "../shop/CheckoutRules";
 import type {
   BalanceDefinition,
   CategoryDefinition,
@@ -52,6 +53,7 @@ export class GameConfigRegistry {
   private readonly customerArchetypes: CustomerArchetypesConfig;
   private readonly customerSpawnRules: CustomerSpawnRulesConfig;
   private readonly customerRoutes: CustomerRoutesConfig;
+  private readonly checkoutRules: CheckoutRulesConfig;
 
   public constructor(
     manifest: ConfigManifest,
@@ -66,6 +68,7 @@ export class GameConfigRegistry {
     customerArchetypes: CustomerArchetypesConfig = { schemaVersion: 1, archetypes: [] },
     customerSpawnRules: CustomerSpawnRulesConfig = { schemaVersion: 1, shopId: "shop_main", checkIntervalMinutes: 15, spawnProbabilityBps: 7000, maxActiveCustomers: 6, visitStartMinuteOfDay: 480, visitEndMinuteOfDay: 1200, maxSpawnPerCheck: 1 },
     customerRoutes: CustomerRoutesConfig = { schemaVersion: 1, routes: [] },
+    checkoutRules: CheckoutRulesConfig = DEFAULT_CHECKOUT_RULES,
   ) {
     this.manifest = deepFreeze({
       schemaVersion: manifest.schemaVersion,
@@ -106,6 +109,7 @@ export class GameConfigRegistry {
     this.customerArchetypes = deepFreeze({ schemaVersion: customerArchetypes.schemaVersion, archetypes: customerArchetypes.archetypes.map((a) => ({ ...a, preferredCategoryWeights: { ...a.preferredCategoryWeights } })) });
     this.customerSpawnRules = deepFreeze({ ...customerSpawnRules });
     this.customerRoutes = deepFreeze({ schemaVersion: customerRoutes.schemaVersion, routes: customerRoutes.routes.map((r) => ({ ...r, queuePointIds: [...r.queuePointIds], waitingPointIds: [...r.waitingPointIds], shelfAccessPoints: r.shelfAccessPoints.map((x) => ({ ...x })), points: r.points.map((p) => ({ id: p.id, position: { ...p.position } })), edges: r.edges.map((e) => ({ ...e })) })) });
+    this.checkoutRules = deepFreeze({ ...checkoutRules });
   }
 
   public getManifest(): ConfigManifest {
@@ -223,6 +227,7 @@ export class GameConfigRegistry {
   public getCustomerRoute(shopId: string): CustomerRouteDefinition {
     return this.requireValue(this.customerRoutes.routes.find((route) => route.shopId === shopId), `Unknown customer route: ${shopId}`);
   }
+  public getCheckoutRules(): CheckoutRulesConfig { return this.checkoutRules; }
   private requireValue<T>(value: T | undefined, message: string): T {
     if (value === undefined) {
       throw new Error(message);

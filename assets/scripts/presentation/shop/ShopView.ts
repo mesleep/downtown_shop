@@ -66,7 +66,7 @@ export class ShopView {
         ? "库存管理 · 仓库存货"
         : kind === "shelf"
           ? "货架管理 · 陈列与定价"
-          : "收银台 · 试营业顾客";
+          : this.controller.isOfficialCheckout() ? "收银台 · 正式营业" : "收银台 · 试营业顾客";
     if (this.modal === null) {
       this.modal = new ModalController(this.parent, this.viewport, title, () => {
         this.controller.closeModal();
@@ -535,6 +535,7 @@ export class ShopView {
   }
 
   private renderCheckout(kind: string): void {
+    if (this.controller.isOfficialCheckout()) { this.renderOfficialCheckout(); return; }
     const modal = this.modal;
     const view = this.controller.getCheckoutView();
     if (modal === null || view === null) return;
@@ -647,6 +648,55 @@ export class ShopView {
       "SummaryNote", "工资/租金未接入；毛利润 = 营业额 − 销售成本，不是净利润。", 17,
       rightCenter, top - 52 - view.summaryRows.length * 46 + 4, colW - 20, 32, MUTED, Label.HorizontalAlign.CENTER,
     );
+  }
+
+  private renderOfficialCheckout(): void {
+    const modal = this.modal;
+    const view = this.controller.getOfficialCheckoutView();
+    if (modal === null || view === null) return;
+    const w = modal.width;
+    const top = modal.height / 2 - 78;
+    modal.addLabel("OfficialCheckoutHeader", view.stationOccupied ? "收银员在岗 · 自动按游戏时间计时，无需重复点击确认" : "收银台", 20,
+      0, top, w - 80, 32, ACCENT, Label.HorizontalAlign.CENTER);
+    modal.addLabel("OfficialCheckoutWaiting", `等待顾客 ${view.waitingCount} 人 · 已完成 ${view.completedCount} 笔`, 19,
+      -w / 4, top - 42, w / 2 - 40, 30, GOLD, Label.HorizontalAlign.CENTER);
+    const active = view.active;
+    if (active === null) {
+      modal.addLabel("OfficialCheckoutIdle", view.waitingCount > 0 ? "队首顾客尚未走到收银位置，请稍候。" : "当前没有到达收银位置的顾客。\n玩家可在店内等候、接待下一位，或暂离收银岗位。", 25,
+        0, top - 145, w - 120, 80, MUTED, Label.HorizontalAlign.CENTER);
+    } else {
+      const panelW = Math.min(760, w - 140);
+      modal.addRect("OfficialCheckoutPanel", 0, top - 185, panelW, 230, ROW_FILL, ROW_STROKE);
+      modal.addLabel("OfficialCheckoutCustomer", `当前顾客 ${active.customerId.replace("customer_", "")} · ${active.paymentMethod === "cash" ? "现金" : "扫码"}支付（游戏内模拟）`, 22,
+        0, top - 96, panelW - 30, 34, TEXT, Label.HorizontalAlign.CENTER);
+      let y = top - 137;
+      for (const line of active.lines) {
+        const item = this.controller.getItemDisplayName(line.itemId);
+        modal.addLabel("OfficialCheckoutLine", `${item} × ${line.quantity}    ${formatYuan(line.unitPriceCents * line.quantity)}`, 22,
+          0, y, panelW - 60, 32, TEXT, Label.HorizontalAlign.CENTER);
+        y -= 36;
+      }
+      modal.addLabel("OfficialCheckoutTotal", `应收金额 ${formatYuan(active.totalCents)}`, 31,
+        0, top - 235, panelW - 40, 42, GREEN, Label.HorizontalAlign.CENTER);
+      const percent = Math.floor(view.progressBps / 100);
+      const pay = active.paymentMethod === "cash" ? "现金收银中" : "扫码收银中";
+      modal.addLabel("OfficialCheckoutProgress", `${pay} ${percent}%（${active.startedAtMinute} → ${active.completesAtMinute} 游戏分钟）`, 21,
+        0, top - 304, panelW - 40, 34, GOLD, Label.HorizontalAlign.CENTER);
+      modal.addSlider("OfficialCheckoutProgressBar", { x: 0, y: top - 342, width: panelW - 120, height: 28, value: view.progressBps / 10000,
+        fill: new Color(255, 196, 90, 255), onInput: () => undefined, onCommit: () => undefined });
+      modal.addLabel("OfficialCheckoutRule", "倒计时结束自动完成一次合法交易并连续接待下一位；关闭/离开岗位会取消当前服务订单并释放预留，不收钱。", 15,
+        0, top - 385, w - 110, 42, MUTED, Label.HorizontalAlign.CENTER);
+    }
+    const last = this.controller.getLastOfficialCheckoutResult();
+    if (last !== null) {
+      modal.addLabel("OfficialCheckoutLastReceipt", `最近结算：+${formatYuan(last.revenueCents)} · ${last.paymentMethod === "cash" ? "现金" : "扫码"} · 完成于游戏分钟 ${last.completedAtMinute}`, 19,
+        0, top - 438, w - 100, 30, GREEN, Label.HorizontalAlign.CENTER);
+    }
+    modal.addButton({ x: 0, y: -modal.height / 2 + 108, width: 320, height: 52, text: "离开收银岗位", fontSize: 22,
+      fill: WARN_FILL, stroke: WARN_STROKE,
+      onClick: () => { this.controller.leaveCheckoutStation(); this.afterAction(); } });
+    modal.addLabel("OfficialCheckoutAutoNote", "本界面不冻结世界时钟；服务计时只在手动暂停、后台或场景切换等统一暂停时停止。", 16,
+      0, -modal.height / 2 + 64, w - 100, 28, MUTED, Label.HorizontalAlign.CENTER);
   }
 
   public destroy(): void {

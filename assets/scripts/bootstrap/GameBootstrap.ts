@@ -61,6 +61,7 @@ export class GameBootstrap extends Component {
   private shopView: ShopView | null = null;
   private backgroundPauseToken: string | null = null;
   private fractionalMilliseconds = 0;
+  private lastCheckoutRenderMinute = -1;
   private discardNextFrame = false;
   private loadingConfig = false;
   private destroyed = false;
@@ -149,7 +150,13 @@ export class GameBootstrap extends Component {
     if (wholeMilliseconds > 0) {
       session.advanceRealTime(wholeMilliseconds);
       const gameTime = session.getTime();
-      runtime.customerSimulation.advanceTo(gameTime.dayIndex * 1440 + gameTime.minuteOfDay);
+      const absMinute = gameTime.dayIndex * 1440 + gameTime.minuteOfDay;
+      runtime.customerSimulation.advanceTo(absMinute);
+      runtime.checkoutService.advanceTo(absMinute);
+      if (this.shopUi?.isOfficialCheckout() === true && absMinute !== this.lastCheckoutRenderMinute) {
+        this.lastCheckoutRenderMinute = absMinute;
+        this.shopView?.render();
+      }
     }
     this.customerWorldView?.sync();
 
@@ -268,7 +275,7 @@ export class GameBootstrap extends Component {
     debugView.bindEconomy(runtime.economy);
     this.customerDebugView = new CustomerDebugView(this.node, viewport.width, viewport.height);
     debugView.bindWorld(region.displayName, joystickState);
-    this.shopUi = new ShopUiController(runtime.session, runtime.economy, runtime.config);
+    this.shopUi = new ShopUiController(runtime.session, runtime.economy, runtime.config, runtime.checkoutService);
     this.shopView = new ShopView(this.node, viewport, this.shopUi, () => {
       this.fractionalMilliseconds = 0;
       this.clearInput();

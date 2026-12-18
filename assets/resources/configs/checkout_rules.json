@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "cashServiceMinutes": 12,
+  "scanServiceMinutes": 6,
+  "scanEquipmentId": "equipment_qr_payment",
+  "allowScanFallbackToCash": true
+}

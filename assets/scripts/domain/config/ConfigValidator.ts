@@ -26,6 +26,7 @@ import {
   type CustomerArchetypesConfig,
   type CustomerSpawnRulesConfig,
   type CustomerRoutesConfig,
+  type CheckoutRulesConfig,
 } from "./ConfigTypes";
 import type { CustomerArchetype } from "../customer/CustomerSimulation";
 import { parseCustomerRoutesConfig } from "../customer/CustomerRoutes";
@@ -842,7 +843,12 @@ function parseCustomerArchetypes(raw: unknown): CustomerArchetypesConfig {
     if (!isRecord(item.preferredCategoryWeights) || Object.entries(item.preferredCategoryWeights).length === 0) { bad(p + ".preferredCategoryWeights", "至少配置一个正类别权重。"); }
     const weights: Record<string, number> = {};
     if (isRecord(item.preferredCategoryWeights)) for (const [k, v] of Object.entries(item.preferredCategoryWeights)) { if (!(idWeightOk(k) && typeof v === "number" && Number.isSafeInteger(v) && v > 0)) bad(p + ".preferredCategoryWeights." + k, "类别ID/权重非法。"); else weights[k] = v; }
-    records.push({ id, displayName: String(name), spawnWeight, budgetMinCents, budgetMaxCents, preferredCategoryWeights: weights, purchaseQuantityMin, purchaseQuantityMax, priceToleranceMinBps, priceToleranceMaxBps, browsingMinutesMin, browsingMinutesMax, patienceMinutesMin, patienceMinutesMax });
+    let scanPaymentPreferenceBps: number | undefined;
+    if (item.scanPaymentPreferenceBps !== undefined) {
+      if (typeof item.scanPaymentPreferenceBps !== "number" || !Number.isSafeInteger(item.scanPaymentPreferenceBps) || item.scanPaymentPreferenceBps < 0 || item.scanPaymentPreferenceBps > 10000) bad(p + ".scanPaymentPreferenceBps", "扫码偏好基点必须为0..10000整数。");
+      else scanPaymentPreferenceBps = item.scanPaymentPreferenceBps;
+    }
+    records.push({ id, displayName: String(name), spawnWeight, budgetMinCents, budgetMaxCents, preferredCategoryWeights: weights, purchaseQuantityMin, purchaseQuantityMax, priceToleranceMinBps: priceToleranceMinBps, priceToleranceMaxBps, browsingMinutesMin, browsingMinutesMax, patienceMinutesMin, patienceMinutesMax, ...(scanPaymentPreferenceBps === undefined ? {} : { scanPaymentPreferenceBps }) });
   });
   if (records.length === 0) bad("archetypes", "至少一个可生成原型。");
   if (issues.length > 0) throw new ConfigValidationError(issues);
@@ -859,6 +865,21 @@ function parseCustomerSpawnRules(raw: unknown): CustomerSpawnRulesConfig {
   if (visitStartMinuteOfDay >= visitEndMinuteOfDay) bad("visitStartMinuteOfDay", "生成时段起必须早于止。");
   if (issues.length > 0) throw new ConfigValidationError(issues);
   return { schemaVersion: 1, shopId: String(raw.shopId), checkIntervalMinutes, spawnProbabilityBps, maxActiveCustomers, visitStartMinuteOfDay, visitEndMinuteOfDay, maxSpawnPerCheck };
+}
+function parseCheckoutRules(raw: unknown): CheckoutRulesConfig {
+  const issues: ConfigIssue[] = [];
+  const bad = (path: string, message: string): void => { issues.push({ collection: "checkout_rules", fieldPath: path, code: "INVALID_CHECKOUT_RULES", message }); };
+  if (!isRecord(raw) || raw.schemaVersion !== 1) { bad("$", "schemaVersion 必须为1。"); throw new ConfigValidationError(issues); }
+  const minutes = (key: string): number => {
+    const value = raw[key];
+    if (typeof value !== "number" || !Number.isSafeInteger(value) || value <= 0 || value > 1440) { bad(key, "必须为1..1440的安全整数游戏分钟。"); return 12; }
+    return value;
+  };
+  const cashServiceMinutes = minutes("cashServiceMinutes"); const scanServiceMinutes = minutes("scanServiceMinutes");
+  if (!isId(raw.scanEquipmentId)) bad("scanEquipmentId", "非法设备ID。");
+  if (typeof raw.allowScanFallbackToCash !== "boolean") bad("allowScanFallbackToCash", "必须为布尔值。");
+  if (issues.length > 0) throw new ConfigValidationError(issues);
+  return { schemaVersion: 1, cashServiceMinutes, scanServiceMinutes, scanEquipmentId: String(raw.scanEquipmentId), allowScanFallbackToCash: raw.allowScanFallbackToCash as boolean };
 }
 export function buildGameConfigRegistry(
   manifestRaw: unknown,
@@ -882,6 +903,7 @@ export function buildGameConfigRegistry(
   const regionRegistry = parseLocations(rawCollections.get("locations"), balance);
   const customerArchetypes = parseCustomerArchetypes(rawCollections.get("customer_archetypes"));
   const customerSpawnRules = parseCustomerSpawnRules(rawCollections.get("customer_spawn_rules"));
+  const checkoutRules = parseCheckoutRules(rawCollections.get("checkout_rules"));
 
   const issues: ConfigIssue[] = [];
   const add = (collection: string, recordId: string | undefined, fieldPath: string, code: string, message: string): void => {
@@ -904,6 +926,7 @@ export function buildGameConfigRegistry(
   const supplierIds = new Set(suppliers.map((record) => record.id));
   const shopLevelsSet = new Set(shopLevels.map((record) => record.level));
   const itemById = new Map(items.map((record) => [record.id, record]));
+  if (!equipmentIds.has(checkoutRules.scanEquipmentId)) add("checkout_rules", undefined, "scanEquipmentId", "UNKNOWN_EQUIPMENT_REFERENCE", `引用了不存在的设备 ${checkoutRules.scanEquipmentId}。`);
   for (const a of customerArchetypes.archetypes) for (const categoryId of Object.keys(a.preferredCategoryWeights)) if (!categoryIds.has(categoryId)) add("customer_archetypes", a.id, "preferredCategoryWeights", "UNKNOWN_CATEGORY_REFERENCE", `引用了不存在的类别 ${categoryId}。`);
   if (!shops.some((s) => s.id === customerSpawnRules.shopId)) add("customer_spawn_rules", undefined, "shopId", "UNKNOWN_SHOP_REFERENCE", `引用了不存在的门店 ${customerSpawnRules.shopId}。`);
   for (const item of items) {
@@ -1012,5 +1035,6 @@ export function buildGameConfigRegistry(
     customerArchetypes,
     customerSpawnRules,
     customerRoutes,
+    checkoutRules,
   );
 }

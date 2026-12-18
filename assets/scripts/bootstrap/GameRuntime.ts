@@ -7,6 +7,7 @@ import { ShopEconomy } from "../domain/shop/ShopEconomy";
 import type { CustomerShopQuery, ShelfOffer } from "../domain/customer/CustomerSimulation";
 import { CustomerStoreSimulation } from "../domain/customer/CustomerStoreSimulation";
 import { ShopEconomyCustomerGateway } from "../application/customer/ShopEconomyCustomerGateway";
+import { CheckoutService } from "../application/shop/CheckoutService";
 import { readCustomerShelfOffers } from "../application/customer/CustomerShopOffers";
 
 /**
@@ -24,6 +25,7 @@ export class GameRuntime {
     public readonly navigation: WorldNavigation,
     public readonly economy: ShopEconomy,
     public readonly customerSimulation: CustomerStoreSimulation,
+    public readonly checkoutService: CheckoutService,
   ) {}
 
   /** 同一运行只加载一次配置；并发调用共享同一次加载，失败后不缓存残缺世界。 */
@@ -65,7 +67,8 @@ export class GameRuntime {
       const customerSimulation = new CustomerStoreSimulation({ shopId: economy.shopId, archetypes: config.getCustomerArchetypes(), spawnRules: config.getCustomerSpawnRules(), route: config.getCustomerRoute(economy.shopId), knownCategoryIds: config.getCategories().map((x) => x.id), knownItemIds: config.getItems().map((x) => x.id), knownContainerIds: config.getShop(economy.shopId).shelfContainerIds }, {
         nextUint32: () => session.nextRandomUint32(), nextFloat: () => session.nextRandomFloat(), snapshot: () => session.getSnapshot().random,
       }, customerQuery, new ShopEconomyCustomerGateway(economy), initialTime.dayIndex * 1440 + initialTime.minuteOfDay);
-      const runtime = new GameRuntime(config, session, navigation, economy, customerSimulation);
+      const checkoutService = new CheckoutService(economy, customerSimulation, config, config.getCheckoutRules());
+      const runtime = new GameRuntime(config, session, navigation, economy, customerSimulation, checkoutService);
       GameRuntime.current = runtime;
       return runtime;
     })();

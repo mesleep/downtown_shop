@@ -197,7 +197,12 @@
                           "assets/scripts/domain/customer/CustomerStoreSimulation.ts",
                           "assets/scripts/application/customer/ShopEconomyCustomerGateway.ts",
                           "tests/integration/customer/CustomerStoreFlow.test.ts",
-                          "assets/scripts/presentation/customer/CustomerWorldView.ts"
+                          "assets/scripts/presentation/customer/CustomerWorldView.ts",
+                          "docs/tasks/TASK-007C.md",
+                          "assets/resources/configs/checkout_rules.json",
+                          "assets/scripts/domain/shop/CheckoutRules.ts",
+                          "assets/scripts/application/shop/CheckoutService.ts",
+                          "tests/integration/customer/CheckoutService.test.ts"
                       ],
     "expectedPinnedDevDependencies":  {
                                           "@types/node":  "24.19.5",

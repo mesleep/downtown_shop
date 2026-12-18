@@ -16,6 +16,8 @@ export interface CustomerArchetype {
   readonly browsingMinutesMax: number;
   readonly patienceMinutesMin: number;
   readonly patienceMinutesMax: number;
+  /** TUNING：顾客倾向扫码支付的基点；0/缺省为只用现金，是否可扫码还取决于设备解锁。 */
+  readonly scanPaymentPreferenceBps?: number;
 }
 
 export interface CustomerSpawnRules {
@@ -151,6 +153,7 @@ function validateArchetype(a: CustomerArchetype): void {
     || !validIntRange(a.priceToleranceMinBps, a.priceToleranceMaxBps, false) || a.priceToleranceMinBps <= 0
     || !validIntRange(a.browsingMinutesMin, a.browsingMinutesMax, false) || !validIntRange(a.patienceMinutesMin, a.patienceMinutesMax, false)
     || a.patienceMinutesMin < a.browsingMinutesMin) throw new Error(`CUSTOMER_INVALID_ARCHETYPE:${a.id}`);
+  if (a.scanPaymentPreferenceBps !== undefined && (!Number.isSafeInteger(a.scanPaymentPreferenceBps) || a.scanPaymentPreferenceBps < 0 || a.scanPaymentPreferenceBps > 10000)) throw new Error(`CUSTOMER_INVALID_ARCHETYPE:${a.id}`);
   const categories = Object.entries(a.preferredCategoryWeights);
   if (categories.length === 0 || categories.some(([id, w]) => id.trim() === "" || !Number.isSafeInteger(w) || w <= 0)) throw new Error(`CUSTOMER_INVALID_ARCHETYPE:${a.id}`);
 }

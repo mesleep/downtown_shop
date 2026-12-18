@@ -11,7 +11,7 @@ import {
 } from "./CustomerSimulation";
 
 export type StoreCustomerStatus = "walking_to_browse" | "browsing" | "walking_to_shelf" | "selecting" | "waiting_for_queue" | "walking_to_queue" | "queued" | "leaving";
-export type StoreLeaveReason = CustomerLeaveReason | "queue_timeout";
+export type StoreLeaveReason = CustomerLeaveReason | "queue_timeout" | "service_interrupted";
 export interface CustomerOrderLink { readonly orderId: string; readonly shopId: string; readonly customerId: string; readonly status: string; readonly lines: readonly { itemId: string; containerId: string; quantity: number; unitPriceCents: number }[]; }
 /** 由应用层用现有 ReserveSaleOrder / CancelSaleOrder / ShopEconomy 实现；domain 不直接依赖经济写入。 */
 export interface CustomerReservationGateway {
@@ -228,6 +228,20 @@ export class CustomerStoreSimulation {
       leavingUntilMinute: this.atMinute + Math.max(1, Math.ceil(remainingJourneyDistance(this.route, journey) / 64)) };
     this.reconcileQueue(); return true;
   }
+  /** TASK-007C 服务中断策略：取消订单后顾客进入离店；先清队列再沿出口路线走，不产生收入。 */
+  public interruptQueuedCustomer(customerId: string): boolean {
+    const c = this.active.find((x) => x.id === customerId);
+    if (c === undefined || c.orderId === null || this.queue.indexOf(customerId) < 0) return false;
+    try { this.gateway.cancel(c.orderId); } catch { return false; }
+    this.queue.leave(customerId);
+    const from = c.journey.path[Math.min(c.journey.targetIndex, c.journey.path.length - 1)]!;
+    const journey = createCustomerJourney(this.route, from, this.route.exitPointId);
+    const index = this.active.findIndex((x) => x.id === customerId);
+    this.lastLeaveReason = "service_interrupted";
+    this.active[index] = { ...c, orderId: null, status: "leaving", statusSinceMinute: this.atMinute, leaveReason: "service_interrupted", journey,
+      leavingUntilMinute: this.atMinute + Math.max(1, Math.ceil(remainingJourneyDistance(this.route, journey) / 64)) };
+    this.reconcileQueue(); return true;
+  }
   private maybeSpawn(): void {
     const r = this.registry.config.spawnRules;
     if (this.atMinute % r.checkIntervalMinutes !== 0) return;
@@ -264,7 +278,7 @@ export class CustomerStoreSimulation {
       || !Number.isSafeInteger(s.nextCustomerSequence) || (s.nextCustomerSequence as number) < 1 || !Array.isArray(s.active)) fail("header");
     const last = s.lastProcessedMinute as number; const nextSeq = s.nextCustomerSequence as number; const rules = this.registry.config.spawnRules;
     if ((s.active as unknown[]).length > rules.maxActiveCustomers) fail("activeLimit");
-    const reasons: readonly StoreLeaveReason[] = ["out_of_stock", "price_too_high", "budget_insufficient", "no_matching_items", "patience_exhausted", "queue_timeout"];
+    const reasons: readonly StoreLeaveReason[] = ["out_of_stock", "price_too_high", "budget_insufficient", "no_matching_items", "patience_exhausted", "queue_timeout", "service_interrupted"];
     if (s.lastLeaveReason !== null && !reasons.includes(s.lastLeaveReason as StoreLeaveReason)) fail("lastLeaveReason");
     const tempQueue = new CustomerCheckoutQueue(this.queue.capacity, this.route.queuePointIds);
     try { tempQueue.restoreSnapshot(s.queue); } catch { fail("queue"); }
