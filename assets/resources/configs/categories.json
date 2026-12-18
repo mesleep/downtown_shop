@@ -1,9 +1,11 @@
 {
   "schemaVersion": 1,
   "categories": [
-    {"id": "category_drinks", "name": "饮料"},
-    {"id": "category_snacks", "name": "零食"},
-    {"id": "category_food", "name": "食品"},
-    {"id": "category_stationery", "name": "文具"}
+    {"id": "category_food_and_drinks", "name": "食品饮料", "displayName": "食品饮料", "parentId": null, "sortOrder": 10},
+    {"id": "category_education_and_office", "name": "文教办公", "displayName": "文教办公", "parentId": null, "sortOrder": 20},
+    {"id": "category_drinks", "name": "饮料", "displayName": "饮料", "parentId": "category_food_and_drinks", "sortOrder": 10},
+    {"id": "category_snacks", "name": "零食", "displayName": "零食", "parentId": "category_food_and_drinks", "sortOrder": 20},
+    {"id": "category_food", "name": "食品", "displayName": "食品", "parentId": "category_food_and_drinks", "sortOrder": 30},
+    {"id": "category_stationery", "name": "文具", "displayName": "文具", "parentId": "category_education_and_office", "sortOrder": 10}
   ]
 }

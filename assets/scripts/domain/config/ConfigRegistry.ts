@@ -124,6 +124,27 @@ export class GameConfigRegistry {
     return this.requireValue(this.categoryById.get(id), `Unknown category: ${id}`);
   }
 
+  /** 两级分类稳定查询（配置顺序）；一级分类 parentId=null。 */
+  public getPrimaryCategories(): readonly CategoryDefinition[] {
+    return this.categories.filter((record) => record.parentId === null);
+  }
+  public getChildCategories(parentId: string): readonly CategoryDefinition[] {
+    this.getCategory(parentId);
+    return this.categories.filter((record) => record.parentId === parentId);
+  }
+  public getItemsByCategory(categoryId: string): readonly ItemDefinition[] {
+    const category = this.getCategory(categoryId);
+    if (category.parentId === null) {
+      const children = new Set(this.getChildCategories(categoryId).map((record) => record.id));
+      return this.items.filter((item) => children.has(item.categoryId));
+    }
+    return this.items.filter((item) => item.categoryId === categoryId);
+  }
+  public getItemCategoryPath(itemId: string): readonly CategoryDefinition[] {
+    const leaf = this.getCategory(this.getItem(itemId).categoryId);
+    return leaf.parentId === null ? [leaf] : [this.getCategory(leaf.parentId), leaf];
+  }
+
   public getItems(): readonly ItemDefinition[] {
     return this.items;
   }

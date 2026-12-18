@@ -408,25 +408,40 @@ function parseCategories(raw: unknown): CategoryDefinition[] {
   const data = unwrapCollection(context, raw, "categories");
   const records: CategoryDefinition[] = [];
   const seen = new Set<string>();
-  if (!Array.isArray(data)) {
-    addIssue(context, "categories", "INVALID_COLLECTION", "categories 必须是数组。");
-  } else {
-    for (let index = 0; index < data.length; index += 1) {
-      const record = requireRecord(context, data[index], `[${index}]`);
-      if (record === undefined) continue;
-      const id = requireId(context, record, "id", `[${index}]`);
-      if (id !== undefined && seen.has(id)) {
-        addIssue(context, "id", "DUPLICATE_ID", `商品类别 ID 重复：${id}。`, id);
-      }
-      if (id !== undefined) seen.add(id);
-      const name = requireString(context, record, "name", id);
-      if (id !== undefined && name !== undefined) records.push({ id, name });
+  if (!Array.isArray(data)) addIssue(context, "categories", "INVALID_COLLECTION", "categories 必须是数组。");
+  else for (let index = 0; index < data.length; index += 1) {
+    const record = requireRecord(context, data[index], `[${index}]`);
+    if (record === undefined) continue;
+    const id = requireId(context, record, "id", `[${index}]`);
+    if (id !== undefined && seen.has(id)) addIssue(context, "id", "DUPLICATE_ID", `商品类别 ID 重复：${id}。`, id);
+    if (id !== undefined) seen.add(id);
+    const name = requireString(context, record, "name", id);
+    const displayName = requireString(context, record, "displayName", id);
+    const rawParent = record.parentId;
+    let parentId: string | null = null;
+    if (rawParent !== null) {
+      if (!isId(rawParent)) addIssue(context, "parentId", "INVALID_CATEGORY_PARENT", "parentId 必须为 null 或合法分类 ID。", id);
+      else parentId = rawParent;
     }
+    if (parentId !== null && parentId === id) addIssue(context, "parentId", "CATEGORY_SELF_CYCLE", "分类不能以自身为父分类。", id);
+    const sortOrder = requireInteger(context, record, "sortOrder", isNonNegativeSafeInteger, "INVALID_SORT_ORDER", "sortOrder 必须为非负安全整数。", id);
+    if (id !== undefined && name !== undefined && displayName !== undefined && sortOrder !== undefined) records.push({ id, name, displayName, parentId, sortOrder });
+  }
+  const byId = new Map(records.map((r) => [r.id, r]));
+  for (const r of records) {
+    if (r.parentId === null) continue;
+    if (!byId.has(r.parentId)) { addIssue(context, "parentId", "UNKNOWN_CATEGORY_PARENT", `父分类不存在：${r.parentId}。`, r.id); continue; }
+    const parent = byId.get(r.parentId)!;
+    if (parent.parentId !== null) addIssue(context, "parentId", "CATEGORY_TOO_DEEP", "当前仅支持两级分类，父分类必须为一级。", r.id);
+    const walk = new Set<string>([r.id]); let cursor: CategoryDefinition | undefined = parent;
+    while (cursor !== undefined) { if (walk.has(cursor.id)) { addIssue(context, "parentId", "CATEGORY_CYCLE", "分类父子关系存在循环。", r.id); break; } walk.add(cursor.id); cursor = cursor.parentId === null ? undefined : byId.get(cursor.parentId); }
   }
   if (context.issues.length > 0) throw new ConfigValidationError(context.issues);
-  return records;
+  const rank = (r: CategoryDefinition): number => r.parentId === null
+    ? r.sortOrder * 100000
+    : (byId.get(r.parentId)?.sortOrder ?? 0) * 100000 + 1000 + r.sortOrder;
+  return records.sort((a, b) => rank(a) - rank(b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
-
 function parseItems(raw: unknown): ItemDefinition[] {
   const context: CollectionContext = { collection: "items", issues: [] };
   const data = unwrapCollection(context, raw, "items");
@@ -871,6 +886,7 @@ export function buildGameConfigRegistry(
     issues.push(recordId === undefined ? { collection, fieldPath, code, message } : { collection, recordId, fieldPath, code, message });
   };
   const categoryIds = new Set(categories.map((record) => record.id));
+  const leafCategoryIds = new Set(categories.filter((r) => r.parentId !== null).map((record) => record.id));
   const equipmentIds = new Set(equipment.map((record) => record.id));
   const supplierIds = new Set(suppliers.map((record) => record.id));
   const shopLevelsSet = new Set(shopLevels.map((record) => record.level));
@@ -878,7 +894,7 @@ export function buildGameConfigRegistry(
   for (const a of customerArchetypes.archetypes) for (const categoryId of Object.keys(a.preferredCategoryWeights)) if (!categoryIds.has(categoryId)) add("customer_archetypes", a.id, "preferredCategoryWeights", "UNKNOWN_CATEGORY_REFERENCE", `引用了不存在的类别 ${categoryId}。`);
   if (!shops.some((s) => s.id === customerSpawnRules.shopId)) add("customer_spawn_rules", undefined, "shopId", "UNKNOWN_SHOP_REFERENCE", `引用了不存在的门店 ${customerSpawnRules.shopId}。`);
   for (const item of items) {
-    if (!categoryIds.has(item.categoryId)) {
+    if (!categoryIds.has(item.categoryId) || !leafCategoryIds.has(item.categoryId)) {
       add("items", item.id, "categoryId", "UNKNOWN_CATEGORY_REFERENCE", `引用了不存在的商品类别 ${item.categoryId}。`);
     }
     for (const supplierId of item.supplierIds) {
