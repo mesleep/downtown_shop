@@ -51,17 +51,17 @@ export class CustomerWorldView {
       const marker = node.getChildByName("Marker")?.getComponent(Label) ?? null;
       if (marker !== null) { marker.string = STATUS_LABEL[customer.status]; marker.color = STATUS_COLOR[customer.status]; }
     }
-    for (const [id, node] of [...this.nodes]) {
-      if (seen.has(id)) continue;
+    this.nodes.forEach((node, id) => {
+      if (seen.has(id)) return;
       if (node.isValid) node.destroy();
       this.nodes.delete(id);
-    }
+    });
   }
 
   public destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;
-    for (const node of this.nodes.values()) if (node.isValid) node.destroy();
+    this.nodes.forEach((node) => { if (node.isValid) node.destroy(); });
     this.nodes.clear();
   }
 }

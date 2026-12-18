@@ -16,4 +16,12 @@
 - 逻辑移动：CustomerMovement（64单位/游戏分钟、分段可复现、不瞬移/不穿障、行程严格恢复）；提交5202686。
 - 真实门店顾客模拟：CustomerStoreSimulation（路线移动→浏览→到架→复验售价预算可售→ReserveSaleOrder真实预留→FIFO前往排队→超时CancelSaleOrder释放→出口离店）；ShopEconomyCustomerGateway仅适配既有经济用例，不改收入/资金；v2快照含位置/路径/订单/队列/等待，可经gateway核对订单归属和商品数量。集成测试2项：真实预留2瓶锁价、预留不变资金/无销售、无人收银超时取消、单次/分段一致、空货架无订单离开。
 - 尚未完成：Runtime替换/真实Cocos顾客节点/跨场景表现、多顾客竞争与队列满重试/离队前移综合测试、007B完整实时流程/构建验证。后续007C/007D/008等未开始，不标通过。
+''
+
+## Runtime 接入与首个H5实测（02:25）
+- customer_routes 已进入正式 manifest 配置集合，经 ConfigValidator/Registry 加载并暴露 `getCustomerRoute`；配置测试与validate通过。
+- GameRuntime 切至 CustomerStoreSimulation + ShopEconomyCustomerGateway；GameBootstrap统一推进、CustomerWorldView挂到WorldView根节点按逻辑位置/状态更新灰盒圆形与“逛/选购/候账/排队/离店”标记；CustomerDebugView显示新阶段并明确“排队测试阶段，正式收银将在TASK-007C接入”。切出场景销毁当前表现节点，回店由持久模拟重建。
+- 首次H5构建发现 `[...Map]` 经Cocos ES5转译错误导致CustomerWorldView.sync读取undefined.isValid；已改Map.forEach，重建H5 02:25:21 success，无运行异常。
+- 真实最终H5加载32秒观察到空货架下2名不同颜色顾客节点进入/浏览、随后“离店”离店状态，玩家/库存/资金保持；验证路线节点位置更新与移除。已知灰盒外观问题：顾客进入路径x=480与玩家出生点/静止位置重叠，多个顾客及标签会在门口/出口短暂叠绘；无实体碰撞按任务允许但信息可读性后续应处理。
+- 微信包及真实采购/上架后的到架预留→排队H5全流程尚未最终实测；多顾客竞争/满队候补/离队前移综合自动化待补。不标最终完成。
 '
