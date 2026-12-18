@@ -1,0 +1,323 @@
+import type { DeterministicRandom } from "../random/DeterministicRandom";
+import type { WorldPosition } from "../world/WorldPosition";
+import { CustomerCheckoutQueue, type CustomerQueueEntry } from "./CustomerCheckoutQueue";
+import { advanceCustomerJourney, createCustomerJourney, isJourneyArrived, remainingJourneyDistance, sampleJourneyPosition, validateCustomerJourney, type CustomerJourneyState } from "./CustomerMovement";
+import type { CustomerRouteDefinition } from "./CustomerRoutes";
+import {
+  CustomerSimulationRegistry,
+  NEUTRAL_CUSTOMER_DEMAND_POLICY,
+  type CustomerDemandPolicy, type CustomerIntent, type CustomerLeaveReason, type CustomerShopQuery,
+  type CustomerShoppingPlan, type CustomerSimulationConfig, type ShelfOffer,
+} from "./CustomerSimulation";
+
+export type StoreCustomerStatus = "walking_to_browse" | "browsing" | "walking_to_shelf" | "selecting" | "waiting_for_queue" | "walking_to_queue" | "queued" | "leaving";
+export type StoreLeaveReason = CustomerLeaveReason | "queue_timeout";
+export interface CustomerOrderLink { readonly orderId: string; readonly shopId: string; readonly customerId: string; readonly status: string; readonly lines: readonly { itemId: string; containerId: string; quantity: number; unitPriceCents: number }[]; }
+/** 由应用层用现有 ReserveSaleOrder / CancelSaleOrder / ShopEconomy 实现；domain 不直接依赖经济写入。 */
+export interface CustomerReservationGateway {
+  reserve(command: { readonly orderId: string; readonly shopId: string; readonly customerId: string; readonly lines: readonly { itemId: string; containerId: string; quantity: number }[] }): { readonly orderId: string; readonly totalCents: number };
+  cancel(orderId: string): void;
+  inspect(orderId: string): CustomerOrderLink | null;
+}
+export interface StoreCustomerRecord {
+  readonly id: string; readonly archetypeId: string; readonly shopId: string; readonly arrivedAtMinute: number;
+  readonly status: StoreCustomerStatus; readonly statusSinceMinute: number;
+  readonly journey: CustomerJourneyState;
+  readonly browsingMinutes: number; readonly browseUntilMinute: number; readonly patienceMinutes: number;
+  readonly patienceDeadlineMinute: number; readonly budgetCents: number; readonly priceToleranceBps: number;
+  readonly nextOrderAttempt: number; readonly orderId: string | null;
+  readonly intent: CustomerIntent | null; readonly plan: CustomerShoppingPlan | null;
+  readonly leaveReason: StoreLeaveReason | null; readonly leavingUntilMinute: number | null;
+}
+export interface StoreCustomerSnapshot {
+  readonly schemaVersion: 2; readonly shopId: string; readonly lastProcessedMinute: number; readonly nextCustomerSequence: number;
+  readonly active: readonly StoreCustomerRecord[]; readonly queue: ReturnType<CustomerCheckoutQueue["exportSnapshot"]>;
+  readonly lastLeaveReason: StoreLeaveReason | null;
+}
+export interface CustomerStoreSimulationConfig extends CustomerSimulationConfig { readonly route: CustomerRouteDefinition; readonly checkoutCapacity?: number; readonly routeLookup?: (regionId: string) => CustomerRouteDefinition; }
+
+function integerInRange(random: DeterministicRandom, min: number, max: number): number { return min === max ? min : min + (random.nextUint32() % (max - min + 1)); }
+function pickWeighted<T>(random: DeterministicRandom, entries: readonly { key: string; weight: number; value: T }[]): T | null {
+  const sorted = [...entries].sort((x, y) => x.key < y.key ? -1 : x.key > y.key ? 1 : 0); const total = sorted.reduce((s, e) => s + e.weight, 0);
+  if (total <= 0) return null; let roll = random.nextUint32() % total;
+  for (const e of sorted) { if (roll < e.weight) return e.value; roll -= e.weight; }
+  return sorted[sorted.length - 1]!.value;
+}
+function plain(value: unknown): value is Record<string, unknown> { return typeof value === "object" && value !== null && !Array.isArray(value); }
+function freeze<T>(value: T): T { return Object.freeze(value); }
+function copy(c: StoreCustomerRecord): StoreCustomerRecord {
+  return freeze({ ...c, journey: freeze({ ...c.journey, path: freeze([...c.journey.path]) }),
+    intent: c.intent ? freeze({ ...c.intent }) : null,
+    plan: c.plan ? freeze({ ...c.plan, lines: freeze(c.plan.lines.map((l) => freeze({ ...l }))) }) : null });
+}
+
+/**
+ * TASK-007B 顾客店内完整活动：路线移动→浏览决策→到架复验→真实预留→FIFO排队→超时取消离店。
+ * 预留/取消只经注入的现有经济网关；本类不记收入、不改资金，不自动 Checkout。
+ */
+export class CustomerStoreSimulation {
+  private readonly registry: CustomerSimulationRegistry;
+  private readonly queue: CustomerCheckoutQueue;
+  private readonly route: CustomerRouteDefinition;
+  private atMinute: number; private sequence = 0; private active: StoreCustomerRecord[] = [];
+  private lastLeaveReason: StoreLeaveReason | null = null;
+  public constructor(config: CustomerStoreSimulationConfig, private readonly random: DeterministicRandom,
+    private readonly query: CustomerShopQuery, private readonly gateway: CustomerReservationGateway,
+    startMinute: number, private readonly policy: CustomerDemandPolicy = NEUTRAL_CUSTOMER_DEMAND_POLICY) {
+    this.registry = new CustomerSimulationRegistry(config);
+    if (!Number.isSafeInteger(startMinute) || startMinute < 0) throw new Error("CUSTOMER_INVALID_START_TIME");
+    this.route = config.route;
+    if (config.route.shopId !== config.shopId) throw new Error("CUSTOMER_ROUTE_SHOP_MISMATCH");
+    this.queue = new CustomerCheckoutQueue(config.checkoutCapacity ?? 3, config.route.queuePointIds);
+    this.atMinute = startMinute;
+  }
+  public getCurrentMinute(): number { return this.atMinute; }
+  public getActiveCustomers(): readonly StoreCustomerRecord[] { return this.active.map(copy); }
+  public getQueueEntries(): readonly CustomerQueueEntry[] { return this.queue.getEntries(); }
+  public getCheckoutQueue(): CustomerCheckoutQueue { return this.queue; }
+  public getLastLeaveReason(): StoreLeaveReason | null { return this.lastLeaveReason; }
+  public getRegistry(): CustomerSimulationRegistry { return this.registry; }
+
+  public advanceTo(targetMinute: number): void {
+    if (!Number.isSafeInteger(targetMinute) || targetMinute < this.atMinute) throw new Error("CUSTOMER_INVALID_TIME_ADVANCE");
+    while (this.atMinute < targetMinute) { this.atMinute += 1; this.advanceExisting(); this.maybeSpawn(); }
+  }
+  private advanceExisting(): void {
+    const t = this.atMinute; const kept: StoreCustomerRecord[] = [];
+    for (const current of this.active) {
+      let c: StoreCustomerRecord = current;
+      if (c.status === "leaving") {
+        c = { ...c, journey: advanceCustomerJourney(this.route, c.journey, 1) };
+        if (c.leavingUntilMinute !== null && t >= c.leavingUntilMinute && isJourneyArrived(c.journey)) continue;
+        kept.push(c); continue;
+      }
+      if (c.status === "walking_to_browse") {
+        c = { ...c, journey: advanceCustomerJourney(this.route, c.journey, 1) };
+        if (isJourneyArrived(c.journey)) c = { ...c, status: "browsing", statusSinceMinute: t, browseUntilMinute: t + c.browsingMinutes };
+        kept.push(c); continue;
+      }
+      if (c.status === "browsing") {
+        if (t >= c.browseUntilMinute) { const decided = this.decide(c, t); kept.push(decided); }
+        else kept.push(c);
+        continue;
+      }
+      if (c.status === "walking_to_shelf" || c.status === "walking_to_queue") {
+        c = { ...c, journey: advanceCustomerJourney(this.route, c.journey, 1) };
+        if (isJourneyArrived(c.journey)) {
+          if (c.status === "walking_to_shelf") c = { ...c, status: "selecting", statusSinceMinute: t };
+          else { c = { ...c, status: "queued", statusSinceMinute: t }; this.queue.markArrived(c.id); }
+        }
+        if (c.status === "walking_to_shelf" || c.status === "walking_to_queue" || c.status === "queued") {
+          if (t >= c.patienceDeadlineMinute) { kept.push(this.timeout(c, t)); continue; }
+        }
+        kept.push(c); continue;
+      }
+      if (c.status === "selecting") {
+        if (t >= c.patienceDeadlineMinute) { kept.push(this.leaveWithoutOrder(c, t, "patience_exhausted")); continue; }
+        kept.push(this.tryPurchase(c, t)); continue;
+      }
+      if (c.status === "waiting_for_queue") {
+        if (t >= c.patienceDeadlineMinute) { kept.push(this.leaveWithoutOrder(c, t, "patience_exhausted")); continue; }
+        kept.push(this.tryPurchase(c, t)); continue;
+      }
+      if (c.status === "queued") {
+        if (t >= c.patienceDeadlineMinute) { kept.push(this.timeout(c, t)); continue; }
+        kept.push(c); continue;
+      }
+      kept.push(c);
+    }
+    this.active = kept;
+    this.reconcileQueue();
+  }
+  private timeout(c: StoreCustomerRecord, t: number): StoreCustomerRecord {
+    if (c.orderId !== null) {
+      try { this.gateway.cancel(c.orderId); } catch { /* 保留订单ID，不静默释放；快照/后续核对会拒绝孤立预留 */ }
+    }
+    this.queue.leave(c.id);
+    return this.startLeaving({ ...c, orderId: null }, t, "queue_timeout");
+  }
+  private leaveWithoutOrder(c: StoreCustomerRecord, t: number, reason: CustomerLeaveReason): StoreCustomerRecord {
+    return this.startLeaving({ ...c, orderId: null }, t, reason);
+  }
+  private startLeaving(c: StoreCustomerRecord, t: number, reason: StoreLeaveReason): StoreCustomerRecord {
+    this.lastLeaveReason = reason;
+    const from = c.journey.path[Math.min(c.journey.targetIndex, c.journey.path.length - 1)]!;
+    const journey = createCustomerJourney(this.route, from, this.route.exitPointId);
+    const remaining = remainingJourneyDistance(this.route, journey);
+    return { ...c, status: "leaving", statusSinceMinute: t, leaveReason: reason, journey,
+      leavingUntilMinute: t + Math.max(1, Math.ceil(remaining / 64)), patienceDeadlineMinute: c.patienceDeadlineMinute };
+  }
+  private decide(c: StoreCustomerRecord, t: number): StoreCustomerRecord {
+    const a = this.registry.getArchetype(c.archetypeId)!; const offers = this.query.getShelfOffers(c.shopId);
+    const categoryChoice = pickWeighted(this.random, Object.entries(a.preferredCategoryWeights).map(([categoryId, weight]) => ({ key: categoryId, weight, value: categoryId })));
+    if (categoryChoice === null) return this.leaveWithoutOrder(c, t, "no_matching_items");
+    const desired = integerInRange(this.random, a.purchaseQuantityMin, a.purchaseQuantityMax);
+    const intent: CustomerIntent = { categoryId: categoryChoice, desiredQuantity: desired };
+    const patienceDeadlineMinute = t + c.patienceMinutes;
+    const inCategory = offers.filter((o) => o.categoryId === categoryChoice).sort((x, y) => x.itemId < y.itemId ? -1 : x.itemId > y.itemId ? 1 : 0);
+    if (!inCategory.some((o) => o.availableQuantity > 0)) return this.leaveWithoutOrder({ ...c, intent, patienceDeadlineMinute }, t, "out_of_stock");
+    const acceptable = inCategory.filter((o) => this.accepts(c, o) && o.availableQuantity > 0);
+    if (acceptable.length === 0) return this.leaveWithoutOrder({ ...c, intent, patienceDeadlineMinute }, t, "price_too_high");
+    const chosen = pickWeighted(this.random, acceptable.map((o) => ({ key: o.itemId, weight: (a.preferredCategoryWeights[categoryChoice] ?? 0) * Math.max(1, this.policy.assess(c.shopId, o).demandMultiplierBps), value: o })));
+    if (chosen === null) return this.leaveWithoutOrder({ ...c, intent, patienceDeadlineMinute }, t, "price_too_high");
+    const affordable = chosen.actualPriceCents > 0 ? Math.floor(c.budgetCents / chosen.actualPriceCents) : 0;
+    const quantity = Math.min(desired, chosen.availableQuantity, affordable);
+    if (quantity <= 0) return this.leaveWithoutOrder({ ...c, intent, patienceDeadlineMinute }, t, "budget_insufficient");
+    const plan: CustomerShoppingPlan = { customerId: c.id, lines: [{ itemId: chosen.itemId, containerId: chosen.containerId, quantity, quotedUnitPriceCents: chosen.actualPriceCents }], estimatedTotalCents: quantity * chosen.actualPriceCents };
+    const access = this.route.shelfAccessPoints.find((x) => x.containerId === chosen.containerId);
+    if (access === undefined) return this.leaveWithoutOrder({ ...c, intent, patienceDeadlineMinute }, t, "out_of_stock");
+    const from = c.journey.path[Math.min(c.journey.targetIndex, c.journey.path.length - 1)]!;
+    return { ...c, status: "walking_to_shelf", statusSinceMinute: t, intent, plan, patienceDeadlineMinute,
+      journey: createCustomerJourney(this.route, from, access.pointId) };
+  }
+  private accepts(c: StoreCustomerRecord, o: ShelfOffer): boolean {
+    const assessment = this.policy.assess(c.shopId, o);
+    const limit = Number(BigInt(o.referencePriceCents) * BigInt(c.priceToleranceBps) * BigInt(assessment.priceAcceptanceMultiplierBps) / BigInt(100000000));
+    return assessment.demandMultiplierBps > 0 && o.actualPriceCents <= limit;
+  }
+  private tryPurchase(c: StoreCustomerRecord, t: number): StoreCustomerRecord {
+    if (this.queue.isFull()) {
+      if (c.status === "walking_to_shelf") return { ...c, status: "waiting_for_queue", statusSinceMinute: t };
+      return c;
+    }
+    const plan = c.plan; const line = plan?.lines[0];
+    if (plan === null || line === undefined) return this.leaveWithoutOrder(c, t, "out_of_stock");
+    const offers = this.query.getShelfOffers(c.shopId);
+    const offer = offers.find((o) => o.itemId === line.itemId);
+    if (offer === undefined || offer.availableQuantity < line.quantity || offer.containerId !== line.containerId) return this.leaveWithoutOrder(c, t, "out_of_stock");
+    if (!this.accepts(c, offer)) return this.leaveWithoutOrder(c, t, "price_too_high");
+    if (offer.actualPriceCents * line.quantity > c.budgetCents) return this.leaveWithoutOrder(c, t, "budget_insufficient");
+    const attempt = c.nextOrderAttempt; const orderId = `store_order_${c.shopId}_${c.id}_${attempt}`;
+    try {
+      this.gateway.reserve({ orderId, shopId: c.shopId, customerId: c.id, lines: [{ itemId: line.itemId, containerId: line.containerId, quantity: line.quantity }] });
+    } catch { return this.leaveWithoutOrder(c, t, "out_of_stock"); }
+    if (this.queue.isFull()) { try { this.gateway.cancel(orderId); } catch { /* 不吞掉孤立预留 */ } return { ...c, status: "waiting_for_queue", statusSinceMinute: t, nextOrderAttempt: attempt + 1 }; }
+    const seat = this.queue.join(c.id, t);
+    if (seat < 0) { try { this.gateway.cancel(orderId); } catch { /* 不吞掉孤立预留 */ } return { ...c, status: "waiting_for_queue", statusSinceMinute: t, nextOrderAttempt: attempt + 1 }; }
+    const queuePointId = this.queue.getQueuePointId(c.id)!;
+    const from = c.journey.path[Math.min(c.journey.targetIndex, c.journey.path.length - 1)]!;
+    return { ...c, status: "walking_to_queue", statusSinceMinute: t, orderId, nextOrderAttempt: attempt + 1, journey: createCustomerJourney(this.route, from, queuePointId) };
+  }
+  private reconcileQueue(): void {
+    // 队首离开后仅让后续顾客在到达当前点时逐段前移；绝不瞬移、不改变FIFO顺序。
+    for (let i = 0; i < this.active.length; i += 1) {
+      const c = this.active[i]!; if (c.status !== "queued" && c.status !== "walking_to_queue") continue;
+      const target = this.queue.getQueuePointId(c.id); if (target === null) continue;
+      if (c.journey.path[c.journey.path.length - 1] === target) continue;
+      const from = c.journey.path[Math.min(c.journey.targetIndex, c.journey.path.length - 1)]!;
+      this.queue.getEntry(c.id);
+      const journey = createCustomerJourney(this.route, from, target);
+      if (isJourneyArrived(journey)) {
+        this.queue.markArrived(c.id);
+        this.active[i] = { ...c, status: "queued", statusSinceMinute: this.atMinute, journey };
+        continue;
+      }
+      this.active[i] = { ...c, status: "walking_to_queue", statusSinceMinute: this.atMinute, journey };
+    }
+  }
+  /** 后续 TASK-007C 完成合法收银后调用：订单已结算，不 Cancel，仅移除队列并走出口。 */
+  public releaseServedCustomer(customerId: string): boolean {
+    const c = this.active.find((x) => x.id === customerId);
+    if (c === undefined || c.status !== "queued" || c.orderId === null) return false;
+    if (this.queue.getServiceableHead()?.customerId !== customerId) return false;
+    this.queue.leave(customerId);
+    const from = c.journey.path[c.journey.path.length - 1]!;
+    const journey = createCustomerJourney(this.route, from, this.route.exitPointId);
+    const index = this.active.findIndex((x) => x.id === customerId);
+    this.active[index] = { ...c, orderId: null, status: "leaving", statusSinceMinute: this.atMinute, journey,
+      leavingUntilMinute: this.atMinute + Math.max(1, Math.ceil(remainingJourneyDistance(this.route, journey) / 64)) };
+    this.reconcileQueue(); return true;
+  }
+  private maybeSpawn(): void {
+    const r = this.registry.config.spawnRules;
+    if (this.atMinute % r.checkIntervalMinutes !== 0) return;
+    const minuteOfDay = this.atMinute % 1440;
+    if (minuteOfDay < r.visitStartMinuteOfDay || minuteOfDay >= r.visitEndMinuteOfDay || this.active.length >= r.maxActiveCustomers) return;
+    for (let i = 0; i < r.maxSpawnPerCheck && this.active.length < r.maxActiveCustomers; i += 1) {
+      if ((this.random.nextUint32() % 10000) >= r.spawnProbabilityBps) continue;
+      const a = pickWeighted(this.random, this.registry.getArchetypes().map((x) => ({ key: x.id, weight: x.spawnWeight, value: x }))); if (a === null) return;
+      this.sequence += 1; const id = `customer_${String(this.sequence).padStart(6, "0")}`;
+      const budgetCents = integerInRange(this.random, a.budgetMinCents, a.budgetMaxCents);
+      const tolerance = integerInRange(this.random, a.priceToleranceMinBps, a.priceToleranceMaxBps);
+      const browsingMinutes = integerInRange(this.random, a.browsingMinutesMin, a.browsingMinutesMax);
+      const patienceMinutes = integerInRange(this.random, a.patienceMinutesMin, a.patienceMinutesMax);
+      const browsePoint = this.route.waitingPointIds[(this.sequence - 1) % this.route.waitingPointIds.length]!;
+      const journey = createCustomerJourney(this.route, this.route.entrancePointId, browsePoint);
+      this.active.push(copy({ id, archetypeId: a.id, shopId: this.registry.config.shopId, arrivedAtMinute: this.atMinute,
+        status: "walking_to_browse", statusSinceMinute: this.atMinute, journey, browsingMinutes, browseUntilMinute: 0,
+        patienceMinutes, patienceDeadlineMinute: 0, budgetCents, priceToleranceBps: tolerance, nextOrderAttempt: 1,
+        orderId: null, intent: null, plan: null, leaveReason: null, leavingUntilMinute: null }));
+    }
+  }
+  public getCustomerLocation(customerId: string): WorldPosition | null {
+    const c = this.active.find((x) => x.id === customerId); return c ? sampleJourneyPosition(this.route, c.journey) : null;
+  }
+  public exportSnapshot(): StoreCustomerSnapshot {
+    return { schemaVersion: 2, shopId: this.registry.config.shopId, lastProcessedMinute: this.atMinute, nextCustomerSequence: this.sequence + 1,
+      active: this.active.map(copy), queue: this.queue.exportSnapshot(), lastLeaveReason: this.lastLeaveReason };
+  }
+  public restoreSnapshot(raw: unknown): void {
+    const fail = (d: string): never => { throw new Error(`INVALID_STORE_CUSTOMER_SNAPSHOT:${d}`); };
+    if (!plain(raw)) fail("root");
+    const s = raw as Record<string, unknown>;
+    if (s.schemaVersion !== 2 || s.shopId !== this.registry.config.shopId || !Number.isSafeInteger(s.lastProcessedMinute) || (s.lastProcessedMinute as number) < 0
+      || !Number.isSafeInteger(s.nextCustomerSequence) || (s.nextCustomerSequence as number) < 1 || !Array.isArray(s.active)) fail("header");
+    const last = s.lastProcessedMinute as number; const nextSeq = s.nextCustomerSequence as number; const rules = this.registry.config.spawnRules;
+    if ((s.active as unknown[]).length > rules.maxActiveCustomers) fail("activeLimit");
+    const reasons: readonly StoreLeaveReason[] = ["out_of_stock", "price_too_high", "budget_insufficient", "no_matching_items", "patience_exhausted", "queue_timeout"];
+    if (s.lastLeaveReason !== null && !reasons.includes(s.lastLeaveReason as StoreLeaveReason)) fail("lastLeaveReason");
+    const tempQueue = new CustomerCheckoutQueue(this.queue.capacity, this.route.queuePointIds);
+    try { tempQueue.restoreSnapshot(s.queue); } catch { fail("queue"); }
+    const active: StoreCustomerRecord[] = []; const ids = new Set<string>(); const orderIds = new Set<string>(); let maxSeq = 0;
+    for (const value of s.active as unknown[]) {
+      if (!plain(value)) fail("record"); const c = value as unknown as StoreCustomerRecord;
+      if (typeof c.id !== "string" || !/^customer_\d{6}$/.test(c.id) || ids.has(c.id)) fail("customerId");
+      const suffix = Number(c.id.slice(9)); if (!Number.isSafeInteger(suffix) || suffix <= 0 || suffix >= nextSeq) fail("sequence"); maxSeq = Math.max(maxSeq, suffix);
+      const a = typeof c.archetypeId === "string" ? this.registry.getArchetype(c.archetypeId) : null; if (a === null) fail("archetype");
+      if (c.shopId !== this.registry.config.shopId) fail("shop");
+      const statuses: readonly StoreCustomerStatus[] = ["walking_to_browse", "browsing", "walking_to_shelf", "selecting", "waiting_for_queue", "walking_to_queue", "queued", "leaving"];
+      if (!statuses.includes(c.status)) fail("status");
+      if (!Number.isSafeInteger(c.arrivedAtMinute) || c.arrivedAtMinute < 0 || c.arrivedAtMinute > last || !Number.isSafeInteger(c.statusSinceMinute) || c.statusSinceMinute < c.arrivedAtMinute || c.statusSinceMinute > last) fail("time");
+      if (!Number.isSafeInteger(c.budgetCents) || c.budgetCents < a!.budgetMinCents || c.budgetCents > a!.budgetMaxCents || !Number.isSafeInteger(c.priceToleranceBps) || c.priceToleranceBps < a!.priceToleranceMinBps || c.priceToleranceBps > a!.priceToleranceMaxBps) fail("budgetTolerance");
+      if (!Number.isSafeInteger(c.browsingMinutes) || c.browsingMinutes < a!.browsingMinutesMin || c.browsingMinutes > a!.browsingMinutesMax
+        || !Number.isSafeInteger(c.patienceMinutes) || c.patienceMinutes < a!.patienceMinutesMin || c.patienceMinutes > a!.patienceMinutesMax
+        || !Number.isSafeInteger(c.browseUntilMinute) || c.browseUntilMinute < 0 || c.browseUntilMinute > last + a!.browsingMinutesMax
+        || !Number.isSafeInteger(c.patienceDeadlineMinute) || c.patienceDeadlineMinute < 0 || c.patienceDeadlineMinute > last + a!.patienceMinutesMax) fail("durations");
+      let journey: CustomerJourneyState; try { journey = validateCustomerJourney(this.route, c.journey); } catch { return fail("journey"); }
+      if (c.status === "walking_to_browse" && journey.path[0] !== this.route.entrancePointId) fail("walkStart");
+      if (!Number.isSafeInteger(c.nextOrderAttempt) || c.nextOrderAttempt < 1) fail("attempt");
+      if (c.orderId !== null) {
+        if (typeof c.orderId !== "string" || orderIds.has(c.orderId)) fail("orderId"); orderIds.add(c.orderId);
+        let link: CustomerOrderLink | null; try { link = this.gateway.inspect(c.orderId); } catch { link = null; }
+        if (link === null || link.shopId !== c.shopId || link.customerId !== c.id || link.status !== "reserved") fail("orderLink");
+        const verifiedLink = link as CustomerOrderLink;
+        if (c.status !== "walking_to_queue" && c.status !== "queued") fail("orderStatus");
+        const plan = c.plan; if (plan === null || plan.lines.length !== verifiedLink.lines.length) fail("orderPlan");
+        const orderPlan = plan as CustomerShoppingPlan;
+        for (let i = 0; i < verifiedLink.lines.length; i += 1) { const p = orderPlan.lines[i]!; const l = verifiedLink.lines[i]!; if (p.itemId !== l.itemId || p.containerId !== l.containerId || p.quantity !== l.quantity || l.unitPriceCents <= 0) fail("orderLine"); }
+        if (this.queue.getEntry(c.id) === null) fail("orderNotQueued");
+      } else if (this.queue.getEntry(c.id) !== null) fail("queuedWithoutOrder");
+      if (c.status === "leaving") {
+        if (c.orderId !== null || c.leaveReason === null || !reasons.includes(c.leaveReason) || !Number.isSafeInteger(c.leavingUntilMinute) || (c.leavingUntilMinute as number) < c.statusSinceMinute + 1) fail("leaving");
+      } else if (c.leavingUntilMinute !== null || c.leaveReason !== null) fail("nonLeavingExit");
+      if (c.status !== "leaving" && (c.intent !== null || c.plan !== null)) {
+        if (!plain(c.intent) || typeof c.intent.categoryId !== "string" || !((a!.preferredCategoryWeights[c.intent.categoryId] ?? 0) > 0)
+          || !Number.isSafeInteger(c.intent.desiredQuantity) || c.intent.desiredQuantity < a!.purchaseQuantityMin || c.intent.desiredQuantity > a!.purchaseQuantityMax || !plain(c.plan)) fail("intentPlan");
+        const p = c.plan as CustomerShoppingPlan;
+        if (p.customerId !== c.id || p.lines.length !== 1) fail("plan");
+        const line = p.lines[0]!;
+        if (typeof line.itemId !== "string" || typeof line.containerId !== "string" || !Number.isSafeInteger(line.quantity) || line.quantity <= 0 || line.quantity > a!.purchaseQuantityMax
+          || !Number.isSafeInteger(line.quotedUnitPriceCents) || line.quotedUnitPriceCents <= 0 || p.estimatedTotalCents !== line.quantity * line.quotedUnitPriceCents || p.estimatedTotalCents > c.budgetCents) fail("planValues");
+      }
+      if (["walking_to_shelf", "selecting", "waiting_for_queue", "walking_to_queue", "queued"].includes(c.status) && (c.intent === null || c.plan === null || c.patienceDeadlineMinute < c.statusSinceMinute)) fail("plannedState");
+      active.push(copy(c)); ids.add(c.id);
+    }
+    if (maxSeq >= nextSeq) fail("nextSequence");
+    for (const q of tempQueue.getEntries()) {
+      const customer = active.find((x) => x.id === q.customerId); if (customer === undefined) fail("queueOrphan");
+      const verifiedCustomer = customer as StoreCustomerRecord;
+      if (verifiedCustomer.orderId === null || verifiedCustomer.status === "leaving") fail("queueCustomerState");
+    }
+    this.active = active; this.queue.restoreSnapshot(s.queue); this.atMinute = last; this.sequence = nextSeq - 1; this.lastLeaveReason = s.lastLeaveReason as StoreLeaveReason | null;
+  }
+}

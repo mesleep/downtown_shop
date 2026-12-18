@@ -193,7 +193,10 @@
                           "assets/scripts/domain/customer/CustomerCheckoutQueue.ts",
                           "tests/unit/customer/CustomerCheckoutQueue.test.ts",
                           "assets/scripts/domain/customer/CustomerMovement.ts",
-                          "tests/unit/customer/CustomerMovement.test.ts"
+                          "tests/unit/customer/CustomerMovement.test.ts",
+                          "assets/scripts/domain/customer/CustomerStoreSimulation.ts",
+                          "assets/scripts/application/customer/ShopEconomyCustomerGateway.ts",
+                          "tests/integration/customer/CustomerStoreFlow.test.ts"
                       ],
     "expectedPinnedDevDependencies":  {
                                           "@types/node":  "24.19.5",
