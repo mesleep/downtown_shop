@@ -157,8 +157,20 @@ export class WorldNavigation {
     }
 
     const region = this.getCurrentRegion();
-    const distance = this.moveSpeedUnitsPerSecond * deltaSeconds;
-    const sweep = this.sweep(region, position, direction, distance);
+    const diagonal = direction.includes("_");
+    const distance = this.moveSpeedUnitsPerSecond * deltaSeconds / (diagonal ? Math.SQRT2 : 1);
+    let sweep: { position: WorldPosition; movedDistance: number; blocked: boolean };
+    if (diagonal) {
+      const horizontal = direction.includes("right") ? "right" : "left";
+      const vertical = direction.includes("up") ? "up" : "down";
+      const first = this.sweep(region, position, horizontal, distance);
+      const second = this.sweep(region, first.position, vertical, distance);
+      const dx = second.position.x - position.x;
+      const dy = second.position.y - position.y;
+      sweep = { position: second.position, movedDistance: Math.hypot(dx, dy), blocked: first.blocked || second.blocked };
+    } else {
+      sweep = this.sweep(region, position, direction as "up" | "down" | "left" | "right", distance);
+    }
     if (sweep.movedDistance > EPSILON) {
       this.location.setPosition(sweep.position);
       this.location.setFacing(direction);

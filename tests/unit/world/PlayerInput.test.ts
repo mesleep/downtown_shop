@@ -40,7 +40,7 @@ describe("TASK-003 输入抽象与四方向规则", () => {
     expect(keyboard.getMoveIntent()).toEqual({ x: 1, y: 0 });
   });
 
-  it("M02 同轴反向输入抵消；双轴同时输入水平优先且结果确定", () => {
+  it("M02 同轴反向输入抵消；双轴同时输入形成斜向且结果确定", () => {
     const keyboard = new KeyboardInputState();
     bindKey(keyboard, 65, true);
     bindKey(keyboard, 68, true);
@@ -53,9 +53,9 @@ describe("TASK-003 输入抽象与四方向规则", () => {
     bindKey(crossAxis, 87, true);
     bindKey(crossAxis, 68, true);
     expect(crossAxis.getMoveIntent()).toEqual({ x: 1, y: 1 });
-    expect(resolveMoveDirection(crossAxis.getMoveIntent())).toBe("right");
-    expect(resolveMoveDirection({ x: -0.5, y: 0.5 })).toBe("left");
-    expect(resolveMoveDirection({ x: 0.2, y: -0.8 })).toBe("down");
+    expect(resolveMoveDirection(crossAxis.getMoveIntent())).toBe("up_right");
+    expect(resolveMoveDirection({ x: -0.5, y: 0.5 })).toBe("up_left");
+    expect(resolveMoveDirection({ x: 0.2, y: -0.8 })).toBe("down_right");
     expect(resolveMoveDirection({ x: Number.NaN, y: 1 })).toBeNull();
 
     const multiBinding = new KeyboardInputState();
@@ -92,9 +92,9 @@ describe("TASK-003 输入抽象与四方向规则", () => {
     expect(joystick.getMoveIntent()).toEqual({ x: 1, y: 0 });
     expect(resolveMoveDirection(joystick.getMoveIntent())).toBe("right");
     joystick.setVector(0.2, 0.8);
-    expect(resolveMoveDirection(joystick.getMoveIntent())).toBe("up");
+    expect(resolveMoveDirection(joystick.getMoveIntent())).toBe("up_right");
     joystick.setVector(0.5, 0.5);
-    expect(resolveMoveDirection(joystick.getMoveIntent())).toBe("right");
+    expect(resolveMoveDirection(joystick.getMoveIntent())).toBe("up_right");
     joystick.setVector(0, 0);
     expect(resolveMoveDirection(joystick.getMoveIntent())).toBeNull();
     joystick.queueInteract();
@@ -111,7 +111,7 @@ describe("TASK-003 输入抽象与四方向规则", () => {
     joystick.queueInteract();
     const composite = new CompositePlayerInput(keyboard, joystick);
     expect(composite.getMoveIntent()).toEqual({ x: 1, y: 1 });
-    expect(resolveMoveDirection(composite.getMoveIntent())).toBe("right");
+    expect(resolveMoveDirection(composite.getMoveIntent())).toBe("up_right");
     expect(composite.consumeInteract()).toBe(true);
     expect(composite.consumeInteract()).toBe(false);
     composite.clear();

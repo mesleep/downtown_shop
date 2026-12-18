@@ -3,7 +3,7 @@ export interface WorldPosition {
   readonly y: number;
 }
 
-export type Direction = "up" | "down" | "left" | "right";
+export type Direction = "up" | "down" | "left" | "right" | "up_left" | "up_right" | "down_left" | "down_right";
 
 export function copyWorldPosition(position: WorldPosition): WorldPosition {
   return { x: position.x, y: position.y };

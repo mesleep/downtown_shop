@@ -95,8 +95,8 @@ export class WorldView {
     this.indicator.clear();
     this.indicator.lineWidth = 5;
     this.indicator.strokeColor = PLAYER_COLOR;
-    const dx = facing === "right" ? 1 : facing === "left" ? -1 : 0;
-    const dy = facing === "up" ? 1 : facing === "down" ? -1 : 0;
+    const dx = facing.includes("right") ? 1 : facing.includes("left") ? -1 : 0;
+    const dy = facing.includes("up") ? 1 : facing.includes("down") ? -1 : 0;
     this.indicator.moveTo(dx * 17, dy * 17);
     this.indicator.lineTo(dx * 32, dy * 32);
     this.indicator.stroke();

@@ -10,7 +10,9 @@ export interface PlayerLocationSnapshot {
   readonly facing: Direction;
 }
 
-const DIRECTIONS: readonly Direction[] = ["up", "down", "left", "right"];
+const DIRECTIONS: readonly Direction[] = [
+  "up", "down", "left", "right", "up_left", "up_right", "down_left", "down_right",
+];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

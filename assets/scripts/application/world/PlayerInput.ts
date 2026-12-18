@@ -43,23 +43,16 @@ export function getKeyboardBinding(keyCode: number): KeyboardBinding | null {
   }
 }
 
-/**
- * 四方向规则：X 轴与 Y 轴幅度相等时固定优先 X 轴；反向输入先抵消。
- * 输入层可以来自键盘或虚拟摇杆，角色移动只消费这一个方向结果。
- */
+/** 八方向规则：键盘两轴组合与摇杆向量共享；相反轴先抵消，斜向保留双轴分量。 */
 export function resolveMoveDirection(intent: MoveIntent): Direction | null {
   if (!Number.isFinite(intent.x) || !Number.isFinite(intent.y)) {
     return null;
   }
-  const absX = Math.abs(intent.x);
-  const absY = Math.abs(intent.y);
-  if (absX === 0 && absY === 0) {
-    return null;
-  }
-  if (absX >= absY) {
-    return intent.x > 0 ? "right" : "left";
-  }
-  return intent.y > 0 ? "up" : "down";
+  if (intent.x === 0 && intent.y === 0) return null;
+  const vertical = intent.y > 0 ? "up" : intent.y < 0 ? "down" : "";
+  const horizontal = intent.x > 0 ? "right" : intent.x < 0 ? "left" : "";
+  if (vertical !== "" && horizontal !== "") return `${vertical}_${horizontal}` as Direction;
+  return (vertical || horizontal) as Direction;
 }
 
 export class KeyboardInputState {
