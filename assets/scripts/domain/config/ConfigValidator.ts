@@ -30,6 +30,7 @@ import {
 } from "./ConfigTypes";
 import type { CustomerArchetype } from "../customer/CustomerSimulation";
 import { parseCustomerRoutesConfig } from "../customer/CustomerRoutes";
+import { parseEmployeesConfig } from "../employee/Employee";
 
 export interface ConfigIssue {
   readonly collection: string;
@@ -904,6 +905,11 @@ export function buildGameConfigRegistry(
   const customerArchetypes = parseCustomerArchetypes(rawCollections.get("customer_archetypes"));
   const customerSpawnRules = parseCustomerSpawnRules(rawCollections.get("customer_spawn_rules"));
   const checkoutRules = parseCheckoutRules(rawCollections.get("checkout_rules"));
+  let employeeConfig: ReturnType<typeof parseEmployeesConfig>;
+  try { employeeConfig = parseEmployeesConfig(rawCollections.get("employees")); }
+  catch (error: unknown) {
+    throw new ConfigValidationError([{ collection: "employees", fieldPath: "$", code: "INVALID_EMPLOYEES_CONFIG", message: error instanceof Error ? error.message : String(error) }]);
+  }
 
   const issues: ConfigIssue[] = [];
   const add = (collection: string, recordId: string | undefined, fieldPath: string, code: string, message: string): void => {
@@ -1036,5 +1042,6 @@ export function buildGameConfigRegistry(
     customerSpawnRules,
     customerRoutes,
     checkoutRules,
+    employeeConfig.employees,
   );
 }

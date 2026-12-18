@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { readCustomerShelfOffers } from "../../../assets/scripts/application/customer/CustomerShopOffers";
+import { SetRetailPrice } from "../../../assets/scripts/application/economy/SetRetailPrice";
 import { ShopEconomyCustomerGateway } from "../../../assets/scripts/application/customer/ShopEconomyCustomerGateway";
 import { CheckoutService } from "../../../assets/scripts/application/shop/CheckoutService";
+import { EmployeeAutomation } from "../../../assets/scripts/application/employee/EmployeeAutomation";
 import { CustomerStoreSimulation } from "../../../assets/scripts/domain/customer/CustomerStoreSimulation";
 import { parseCustomerRoutesConfig } from "../../../assets/scripts/domain/customer/CustomerRoutes";
 import { XorShift32Random } from "../../../assets/scripts/domain/random/DeterministicRandom";
@@ -121,5 +123,59 @@ describe("TASK-007C 正式收银与真实销售", () => {
     const { sim, checkout } = setup({ scanPreferenceBps: 10000, scanUnlocked: false });
     sim.advanceTo(505); checkout.enterStation(505);
     expect(checkout.getActive()).toMatchObject({ paymentMethod: "cash", completesAtMinute: 517 });
+  });
+  it("TASK-008 初始员工默认收银在岗并与玩家共用同一服务；玩家不能并行服务同单，换岗立即离岗取消", () => {
+    const { economy, sim, checkout } = setup();
+    const employee = PRODUCTION_GAME_CONFIG.getEmployee("employee_young_clerk");
+    const automation = new EmployeeAutomation(economy, PRODUCTION_GAME_CONFIG, sim, checkout, employee, 480);
+    automation.advanceTo(480);
+    expect(automation.getPresentationState()).toEqual({ task: "cashier", onDuty: true, stationedAtCheckout: true });
+    expect(checkout.getOperatorId()).toBe(employee.id);
+    expect(checkout.enterStation(481, "player")).toBe(false);
+    for (let minute = 481; minute <= 520; minute += 1) {
+      sim.advanceTo(minute); automation.advanceTo(minute); checkout.advanceTo(minute);
+    }
+    expect(economy.getWalletBalanceCents()).toBe(98900 + 300);
+    expect(economy.getOrders().filter((o) => o.status === "completed")).toHaveLength(1);
+    // 下一名顾客正在被员工服务时换岗：同一取消策略，不留孤立预留或半完成订单。
+    const second = setup({ maxActive: 1, visitEndMinute: 482 });
+    const automation2 = new EmployeeAutomation(second.economy, PRODUCTION_GAME_CONFIG, second.sim, second.checkout, employee, 480);
+    automation2.advanceTo(480);
+    for (let minute = 481; minute <= 508; minute += 1) { second.sim.advanceTo(minute); automation2.advanceTo(minute); second.checkout.advanceTo(minute); }
+    expect(second.checkout.getOperatorId()).toBe(employee.id);
+    expect(automation2.assignTask("restock")).toBe(true);
+    expect(second.checkout.getOperatorId()).toBeNull();
+    expect(second.economy.getOrders().every((o) => o.status === "cancelled")).toBe(true);
+    expect(second.economy.getInventoryRecord(SNACK_SHELF, WATER)?.reservedQuantity ?? 0).toBe(0);
+    // 独立快照严格恢复。
+    const snap = JSON.parse(JSON.stringify(automation2.exportSnapshot()));
+    const restored = new EmployeeAutomation(second.economy, PRODUCTION_GAME_CONFIG, second.sim, second.checkout, employee, 0);
+    restored.restoreSnapshot(snap);
+    expect(restored.getTask()).toBe("restock");
+    const bad = { ...snap, task: "unknown_task" }; expect(() => restored.restoreSnapshot(bad)).toThrow();
+    const badDuty = { ...snap, onDuty: false }; expect(() => restored.restoreSnapshot(badDuty)).toThrow();
+  });
+  it("TASK-008 员工自动补货复用门店规划器，默认保持玩家售价；下班后不再工作", () => {
+    const { economy, sim, checkout } = setup();
+    const employee = PRODUCTION_GAME_CONFIG.getEmployee("employee_young_clerk");
+    const automation = new EmployeeAutomation(economy, PRODUCTION_GAME_CONFIG, sim, checkout, employee, 480);
+    automation.advanceTo(480);
+    expect(automation.getTask()).toBe("cashier");
+    automation.assignTask("restock");
+    expect(checkout.getOperatorId()).toBeNull();
+    // 玩家手动价与玩家自有库存都不应被员工补货逻辑改写/扣款。
+    new SetRetailPrice(economy).execute({ shopId: "shop_main", itemId: WATER, priceCents: 190 });
+    const wallet = economy.getWalletBalanceCents();
+    automation.advanceTo(495);
+    expect(automation.getLastRestockResult()).toMatchObject({ restockedQuantity: 4, restockedItemCount: 1, fullySuccessful: true });
+    const shelfTotal = PRODUCTION_GAME_CONFIG.getShop("shop_main").shelfContainerIds.reduce((sum, id) => sum + (economy.getInventoryRecord(id, WATER)?.quantity ?? 0), 0);
+    expect(shelfTotal).toBe(10);
+    expect(economy.getInventoryRecord(SNACK_SHELF, WATER)).toMatchObject({ quantity: 6, reservedQuantity: 0 });
+    expect(economy.getInventoryRecord(WAREHOUSE_ID, WATER)?.quantity ?? 0).toBe(0);
+    expect(economy.getRetailPrice(WATER)).toBe(190);
+    expect(economy.getWalletBalanceCents()).toBe(wallet);
+    automation.advanceTo(1201);
+    expect(automation.isOnDuty()).toBe(false);
+    expect(checkout.getOperatorId()).toBeNull();
   });
 });

@@ -2,6 +2,7 @@ import type { RegionDefinition, RegionRegistry } from "../world/RegionDefinition
 import type { CustomerArchetype } from "../customer/CustomerSimulation";
 import type { CustomerRouteDefinition, CustomerRoutesConfig } from "../customer/CustomerRoutes";
 import { DEFAULT_CHECKOUT_RULES, type CheckoutRulesConfig } from "../shop/CheckoutRules";
+import type { EmployeeDefinition } from "../employee/Employee";
 import type {
   BalanceDefinition,
   CategoryDefinition,
@@ -54,6 +55,7 @@ export class GameConfigRegistry {
   private readonly customerSpawnRules: CustomerSpawnRulesConfig;
   private readonly customerRoutes: CustomerRoutesConfig;
   private readonly checkoutRules: CheckoutRulesConfig;
+  private readonly employees: readonly EmployeeDefinition[];
 
   public constructor(
     manifest: ConfigManifest,
@@ -69,6 +71,7 @@ export class GameConfigRegistry {
     customerSpawnRules: CustomerSpawnRulesConfig = { schemaVersion: 1, shopId: "shop_main", checkIntervalMinutes: 15, spawnProbabilityBps: 7000, maxActiveCustomers: 6, visitStartMinuteOfDay: 480, visitEndMinuteOfDay: 1200, maxSpawnPerCheck: 1 },
     customerRoutes: CustomerRoutesConfig = { schemaVersion: 1, routes: [] },
     checkoutRules: CheckoutRulesConfig = DEFAULT_CHECKOUT_RULES,
+    employees: readonly EmployeeDefinition[] = [],
   ) {
     this.manifest = deepFreeze({
       schemaVersion: manifest.schemaVersion,
@@ -110,6 +113,7 @@ export class GameConfigRegistry {
     this.customerSpawnRules = deepFreeze({ ...customerSpawnRules });
     this.customerRoutes = deepFreeze({ schemaVersion: customerRoutes.schemaVersion, routes: customerRoutes.routes.map((r) => ({ ...r, queuePointIds: [...r.queuePointIds], waitingPointIds: [...r.waitingPointIds], shelfAccessPoints: r.shelfAccessPoints.map((x) => ({ ...x })), points: r.points.map((p) => ({ id: p.id, position: { ...p.position } })), edges: r.edges.map((e) => ({ ...e })) })) });
     this.checkoutRules = deepFreeze({ ...checkoutRules });
+    this.employees = deepFreeze(employees.map((employee) => ({ ...employee })));
   }
 
   public getManifest(): ConfigManifest {
@@ -228,6 +232,10 @@ export class GameConfigRegistry {
     return this.requireValue(this.customerRoutes.routes.find((route) => route.shopId === shopId), `Unknown customer route: ${shopId}`);
   }
   public getCheckoutRules(): CheckoutRulesConfig { return this.checkoutRules; }
+  public getEmployees(): readonly EmployeeDefinition[] { return this.employees; }
+  public getEmployee(id: string): EmployeeDefinition {
+    return this.requireValue(this.employees.find((employee) => employee.id === id), `Unknown employee: ${id}`);
+  }
   private requireValue<T>(value: T | undefined, message: string): T {
     if (value === undefined) {
       throw new Error(message);

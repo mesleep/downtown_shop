@@ -204,7 +204,12 @@
                           "assets/scripts/application/shop/CheckoutService.ts",
                           "tests/integration/customer/CheckoutService.test.ts",
                           "docs/tasks/TASK-007D.md",
-                          "tests/unit/customer/DynamicDemand.test.ts"
+                          "tests/unit/customer/DynamicDemand.test.ts",
+                          "docs/tasks/TASK-008.md",
+                          "assets/resources/configs/employees.json",
+                          "assets/scripts/domain/employee/Employee.ts",
+                          "assets/scripts/application/employee/EmployeeAutomation.ts",
+                          "assets/scripts/presentation/employee/EmployeeControlView.ts"
                       ],
     "expectedPinnedDevDependencies":  {
                                           "@types/node":  "24.19.5",

@@ -13,6 +13,7 @@
     "customer_archetypes",
     "customer_spawn_rules",
     "customer_routes",
-    "checkout_rules"
+    "checkout_rules",
+    "employees"
   ]
 }

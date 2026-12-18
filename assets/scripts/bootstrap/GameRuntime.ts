@@ -8,6 +8,7 @@ import type { CustomerShopQuery, ShelfOffer } from "../domain/customer/CustomerS
 import { CustomerStoreSimulation } from "../domain/customer/CustomerStoreSimulation";
 import { ShopEconomyCustomerGateway } from "../application/customer/ShopEconomyCustomerGateway";
 import { CheckoutService } from "../application/shop/CheckoutService";
+import { EmployeeAutomation } from "../application/employee/EmployeeAutomation";
 import { readCustomerShelfOffers } from "../application/customer/CustomerShopOffers";
 
 /**
@@ -26,6 +27,7 @@ export class GameRuntime {
     public readonly economy: ShopEconomy,
     public readonly customerSimulation: CustomerStoreSimulation,
     public readonly checkoutService: CheckoutService,
+    public readonly employeeAutomation: EmployeeAutomation,
   ) {}
 
   /** 同一运行只加载一次配置；并发调用共享同一次加载，失败后不缓存残缺世界。 */
@@ -68,7 +70,12 @@ export class GameRuntime {
         nextUint32: () => session.nextRandomUint32(), nextFloat: () => session.nextRandomFloat(), snapshot: () => session.getSnapshot().random,
       }, customerQuery, new ShopEconomyCustomerGateway(economy), initialTime.dayIndex * 1440 + initialTime.minuteOfDay);
       const checkoutService = new CheckoutService(economy, customerSimulation, config, config.getCheckoutRules());
-      const runtime = new GameRuntime(config, session, navigation, economy, customerSimulation, checkoutService);
+      const employee = config.getEmployees()[0];
+      if (employee === undefined) throw new Error("EMPLOYEE_CONFIG_MISSING");
+      const startAbs = initialTime.dayIndex * 1440 + initialTime.minuteOfDay;
+      const employeeAutomation = new EmployeeAutomation(economy, config, customerSimulation, checkoutService, employee, startAbs);
+      employeeAutomation.advanceTo(startAbs);
+      const runtime = new GameRuntime(config, session, navigation, economy, customerSimulation, checkoutService, employeeAutomation);
       GameRuntime.current = runtime;
       return runtime;
     })();

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "employees": [
+    {
+      "id": "employee_young_clerk",
+      "displayName": "年轻店员",
+      "profileNote": "曾在旧店承受压榨，因家庭经济压力继续工作的年轻男性；本轮为通用占位角色。",
+      "appearanceKey": "placeholder_employee_young",
+      "workStartMinuteOfDay": 480,
+      "workEndMinuteOfDay": 1200,
+      "defaultTask": "cashier",
+      "restockIntervalMinutes": 15,
+      "restockPricingMode": "keep"
+    }
+  ]
+}

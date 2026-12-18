@@ -3,6 +3,7 @@ import type { GameTime } from "../time/GameTime";
 import type { CustomerArchetype } from "../customer/CustomerSimulation";
 import type { CustomerRoutesConfig } from "../customer/CustomerRoutes";
 import type { CheckoutRulesConfig } from "../shop/CheckoutRules";
+import type { EmployeesConfig, EmployeeDefinition } from "../employee/Employee";
 
 export const CONFIG_SCHEMA_VERSION = 1;
 
@@ -19,9 +20,10 @@ export const CONFIG_COLLECTION_NAMES = [
   "customer_spawn_rules",
   "customer_routes",
   "checkout_rules",
+  "employees",
 ] as const;
 
-export type { CustomerRoutesConfig, CheckoutRulesConfig };
+export type { CustomerRoutesConfig, CheckoutRulesConfig, EmployeesConfig, EmployeeDefinition };
 
 export type ConfigCollectionName = (typeof CONFIG_COLLECTION_NAMES)[number];
 

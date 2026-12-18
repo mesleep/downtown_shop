@@ -23,6 +23,7 @@ export interface CheckoutServiceResult {
 }
 export interface CheckoutServiceView {
   readonly stationOccupied: boolean;
+  readonly occupiedBy: string | null;
   readonly active: ActiveCheckoutService | null;
   readonly waitingCount: number;
   readonly completedCount: number;
@@ -38,6 +39,7 @@ export interface CheckoutServiceView {
  */
 export class CheckoutService {
   private occupied = false;
+  private occupiedBy: string | null = null;
   private active: ActiveCheckoutService | null = null;
   private completedCount = 0;
   private lastResult: CheckoutServiceResult | null = null;
@@ -64,13 +66,14 @@ export class CheckoutService {
   private get scanAvailable(): boolean { return this.isScanUnlocked(); }
 
   public isOccupied(): boolean { return this.occupied; }
+  public getOperatorId(): string | null { return this.occupiedBy; }
   public getActive(): ActiveCheckoutService | null { return this.active === null ? null : { ...this.active, lines: this.active.lines.map((l) => ({ ...l })) }; }
   public getLastResult(): CheckoutServiceResult | null { return this.lastResult; }
   public getView(): CheckoutServiceView {
     const active = this.getActive();
     const total = active === null ? 0 : active.completesAtMinute - active.startedAtMinute;
     const progressBps = active === null || total <= 0 ? 0 : Math.max(0, Math.min(10000, Math.floor((this.currentMinute - active.startedAtMinute) * 10000 / total)));
-    return { stationOccupied: this.occupied, active: this.getActive(), waitingCount: this.simulation.getQueueEntries().length,
+    return { stationOccupied: this.occupied, occupiedBy: this.occupiedBy, active: this.getActive(), waitingCount: this.simulation.getQueueEntries().length,
       completedCount: this.completedCount, busy: this.active !== null, currentMinute: this.currentMinute, progressBps,
       statistics: this.simulation.getOperatingStatistics() };
   }
@@ -86,11 +89,12 @@ export class CheckoutService {
     return this.rules.allowScanFallbackToCash ? "cash" : null;
   }
   /** 玩家到达收银岗位；可反复调用保持原服务。 */
-  public enterStation(atMinute: number): boolean {
+  public enterStation(atMinute: number, operatorId = "player"): boolean {
     if (!Number.isSafeInteger(atMinute) || atMinute < 0) return false;
     this.currentMinute = atMinute;
-    if (this.occupied) return true;
+    if (this.occupied) return this.occupiedBy === operatorId;
     this.occupied = true;
+    this.occupiedBy = operatorId;
     this.tryStartNext(atMinute);
     return true;
   }
@@ -142,9 +146,10 @@ export class CheckoutService {
    * 玩家离开岗位：若正在服务则明确取消当前订单并释放预留、顾客离店；不产生收入。
    * 排队中其余顾客保持原队列/订单，待下一次到岗从新队首开始。
    */
-  public leaveStation(): boolean {
-    if (!this.occupied) return false;
+  public leaveStation(operatorId = "player"): boolean {
+    if (!this.occupied || this.occupiedBy !== operatorId) return false;
     this.occupied = false;
+    this.occupiedBy = null;
     const active = this.active;
     if (active !== null) {
       new CancelSaleOrder(this.economy).execute({ orderId: active.orderId });
