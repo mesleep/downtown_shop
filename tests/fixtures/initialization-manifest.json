@@ -24,19 +24,19 @@
                           "source":  "ARCHITECTURE.md",
                           "destination":  "docs/ARCHITECTURE.md",
                           "sourceSha256":  "f301f905b081a9e81508309d566dc036007bbca253c59089b58e2aba0b54f1eb",
-                          "repositorySha256":  "54561716ad1044001c259b382477493b527cd6a91723de50ed84fa20fc8dc79a"
+                          "repositorySha256":  "354597a7a50a1857a262f7344f50291194ce131320e43f3d8a9043cf802e6167"
                       },
                       {
                           "source":  "DATA_SCHEMA.md",
                           "destination":  "docs/DATA_SCHEMA.md",
                           "sourceSha256":  "8b675178f010488875689f4dce01e57c40dbc9b737e74452aa2baa42dd6ef904",
-                          "repositorySha256":  "05b690c075074af03988e403ca3ef51832f48027cf368a64588511151dc9b668"
+                          "repositorySha256":  "6ea1b543f39ff9aae4e17f65e3e82e1808b3e071009a5809a1180d2aa0270622"
                       },
                       {
                           "source":  "ROADMAP.md",
                           "destination":  "docs/ROADMAP.md",
                           "sourceSha256":  "44c7642de1b1d4595ff9fc3f96551312ea007eec8a66538e72cdb3aab68b9bad",
-                          "repositorySha256":  "1f31e5a5a96482ed833713666106b95d98345b620fe4df86f9b699a709f34f7d"
+                          "repositorySha256":  "0f0ff1e289441b932579546253df95c88aac0918d09e8a98c0ff250afe62ab0d"
                       }
                   ],
     "requiredFiles":  [
@@ -204,6 +204,6 @@
                             "TASK-006A":  "DONE",
                             "TASK-007A":  "DONE",
                             "TASK-007B":  "DEFERRED",
-                            "TASK-006B":  "IN_PROGRESS"
+                            "TASK-006B":  "NEEDS_REVIEW"
                         }
 }

@@ -1,3 +1,10 @@
+## TASK-006B 配置/视图扩展（2026-12-19）
+
+- `categories.json`：6条正式记录，一级 `category_food_and_drinks`、`category_education_and_office`；二级原四ID保留，字段 id/name/displayName/parentId/sortOrder。商品只引用二级；最多两级；父存在、无自环/循环、非负排序校验。
+- 采购视图：lines(全部trims)/visibleLines(分类过滤)/cartLines(跨分类已选)/selectedCategoryId/selectedItemId/categories；控制器 purchaseDraft 为唯一数量源。
+- 货架视图：items(全部)/visibleItems(可补货/已上架/库存不足/全部 + 两级分类组合)；stockStatus 使用货架可售量(quantity-reserved)统一可用性；容量已满独立。
+- 自动补货计划/结果仅在 application 内存；不扩业务快照。配置/经济快照版本未变。
+
 # 数据规范与内容扩展契约
 
 版本：0.1.0-planning（2026-12-16）

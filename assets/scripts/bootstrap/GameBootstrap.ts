@@ -296,12 +296,8 @@ export class GameBootstrap extends Component {
   private layoutTitle(visibleHeight: number): void {
     const titleNode = this.node.getChildByName("TitleLabel");
     if (titleNode !== null) {
-      titleNode.setPosition(0, visibleHeight / 2 - 34, 0);
-      const title = titleNode.getComponent(Label);
-      if (title !== null) {
-        title.fontSize = 30;
-        title.lineHeight = 38;
-      }
+      // 正式紧凑 HUD 已在左上状态栏呈现经营信息；场景旧品牌标题隐藏以免与状态/暂停区重叠。
+      titleNode.active = false;
     }
   }
 

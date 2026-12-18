@@ -298,8 +298,9 @@ export class ClockDebugView extends Component {
     place(this.timeLabel, left + 205, barCenter, true);
     place(this.economyLabel, left + 405, barCenter, true);
     place(this.statusLabel, left + 620, barCenter, true);
-    place(this.pauseButtonLabel, halfWidth - 228, barCenter, true);
-    place(this.debugButtonLabel, halfWidth - 76, barCenter, true);
+    // 右侧为微信系统胶囊保留安全区；暂停/调试均左移，不放在胶囊下方。
+    place(this.pauseButtonLabel, halfWidth - 240, barCenter, true);
+    place(this.debugButtonLabel, halfWidth - 370, barCenter, true);
     // 调试面板关闭时不渲染技术信息、区域内部ID、RNG/倍率/版本等；可触摸“调试”展开。
     place(this.regionLabel, left + 130, barTop - barHeight - 28, this.debugExpanded);
     place(this.rngLabel, left + 130, barTop - barHeight - 64, this.debugExpanded);
@@ -312,6 +313,8 @@ export class ClockDebugView extends Component {
     if (this.economyLabel !== null) this.economyLabel.fontSize = 19;
     if (this.statusLabel !== null) this.statusLabel.fontSize = 17;
     if (this.pauseButtonLabel !== null) this.pauseButtonLabel.fontSize = 19;
+    this.pauseButtonLabel?.node.getComponent(UITransform)?.setContentSize(170, 42);
+    this.debugButtonLabel?.node.getComponent(UITransform)?.setContentSize(74, 34);
     this.interactionPromptLabel?.node.setPosition(0, -(halfHeight - 110), 0);
     this.messageLabel?.node.setPosition(0, -(halfHeight - 180), 0);
     this.guidanceLabel?.node.setPosition(0, -halfHeight + 34, 0);

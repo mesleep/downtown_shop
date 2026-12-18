@@ -1,3 +1,12 @@
+## 15. TASK-006B 基础体验重构（2026-12-19，NEEDS_REVIEW）
+
+- 八方向统一输入：Keyboard/Joystick/Composite → Direction；斜向分轴扫掠，各轴速度 192/√2；旧四向快照仍合法。
+- 两级分类：CategoryDefinition 增 displayName/parentId/sortOrder；Registry 提供 primary/children/itemsByCategory/categoryPath 稳定查询；配置最多两级且引用校验。
+- 自动补货分层：`AutomaticRestockPlanner` 只读生成确定性分轮计划；`ExecuteAutomaticRestock` 逐项调用 TransferStock/SetRetailPrice，返回逐项失败与真实成功量；UI 只消费结果。
+- ShopUiController 单一采购草稿，跨分类 cartLines/visibleLines；补货 visibleItems 与组合筛选；统一 StockStatus availability/container 区分。
+- 紧凑横向 HUD 位于 ClockDebugView；旧调试数据默认关闭，触摸“调试”展开；旧场景品牌标题隐藏避免与状态栏重叠；顾客调试仍独立只读。
+- 未完全完成：详细毛利率“按需展开”、商品占位图体系、真正列表滚动容器、最终全流程与微信触摸细节验证。
+
 # 技术架构与项目结构规范
 
 版本：0.1.0-planning（2026-12-16）
