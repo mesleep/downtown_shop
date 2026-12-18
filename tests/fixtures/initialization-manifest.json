@@ -189,7 +189,9 @@
                           "docs/tasks/TASK-007B.md",
                           "assets/resources/configs/customer_routes.json",
                           "assets/scripts/domain/customer/CustomerRoutes.ts",
-                          "tests/unit/customer/CustomerRoutes.test.ts"
+                          "tests/unit/customer/CustomerRoutes.test.ts",
+                          "assets/scripts/domain/customer/CustomerCheckoutQueue.ts",
+                          "tests/unit/customer/CustomerCheckoutQueue.test.ts"
                       ],
     "expectedPinnedDevDependencies":  {
                                           "@types/node":  "24.19.5",
