@@ -31,3 +31,5 @@
 - 配置再扩展 `checkout_rules.json`、`scanPaymentPreferenceBps`（四原型学生6000/居民3000/上班族7000/节俭1500 TUNING）；manifest/Validator/Registry正式校验并通过。
 - 正式收银已接入并替换正常入口试营业流程；核心仍为IN_PROGRESS，待补多顾客连续队列与最终微信/端到端验证。
 '
+## 03:40 长链路缺陷回归
+- 多营业日模拟暴露并修复：多货架同SKU购买报价须按 `itemId+containerId` 匹配计划锁定货架；进入 `serving` 的订单不再被候队耐心超时取消（否则CheckoutOrder被取消导致收银台卡死）。详见 TASK-007D 与 BUSINESS-BALANCE-SIM-2026-12-19.md；新增长时600分钟服务与多日模拟回归。

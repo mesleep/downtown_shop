@@ -121,7 +121,7 @@ export class CustomerStoreSimulation {
           else { c = { ...c, status: "queued", statusSinceMinute: t }; this.queue.markArrived(c.id); }
         }
         if (c.status === "walking_to_shelf" || c.status === "walking_to_queue" || c.status === "queued") {
-          if (t >= c.patienceDeadlineMinute) { kept.push(this.timeout(c, t)); continue; }
+          if (this.patienceExpired(c, t)) { kept.push(this.timeout(c, t)); continue; }
         }
         kept.push(c); continue;
       }
@@ -134,7 +134,7 @@ export class CustomerStoreSimulation {
         kept.push(this.tryPurchase(c, t)); continue;
       }
       if (c.status === "queued") {
-        if (t >= c.patienceDeadlineMinute) { kept.push(this.timeout(c, t)); continue; }
+        if (this.patienceExpired(c, t)) { kept.push(this.timeout(c, t)); continue; }
         kept.push(c); continue;
       }
       kept.push(c);
@@ -148,6 +148,18 @@ export class CustomerStoreSimulation {
     }
     this.queue.leave(c.id);
     return this.startLeaving({ ...c, orderId: null }, t, "queue_timeout");
+  }
+  /**
+   * 收银台已实际进入 serving 的订单由收银服务计时，不再按候队耐心倒计时取消；
+   * 否则顾客会在自动收银中途被模拟超时取消，导致收银服务无法结算并卡住整条队列。
+   * 尚未开始服务的 walking_to_queue/queued 仍按截止分钟超时。
+   */
+  private patienceExpired(c: StoreCustomerRecord, t: number): boolean {
+    if (t < c.patienceDeadlineMinute) return false;
+    if (c.orderId !== null) {
+      try { if (this.gateway.inspect(c.orderId)?.status === "serving") return false; } catch { /* 无法确认时仍按超时处理，不吞掉异常订单 */ }
+    }
+    return true;
   }
   private leaveWithoutOrder(c: StoreCustomerRecord, t: number, reason: CustomerLeaveReason): StoreCustomerRecord {
     return this.startLeaving({ ...c, orderId: null }, t, reason);
@@ -197,8 +209,9 @@ export class CustomerStoreSimulation {
     const plan = c.plan; const line = plan?.lines[0];
     if (plan === null || line === undefined) return this.leaveWithoutOrder(c, t, "out_of_stock");
     const offers = this.query.getShelfOffers(c.shopId);
-    const offer = offers.find((o) => o.itemId === line.itemId);
-    if (offer === undefined || offer.availableQuantity < line.quantity || offer.containerId !== line.containerId) return this.leaveWithoutOrder(c, t, "out_of_stock");
+    // 同一商品可因自动补货分布在多个货架；必须按计划锁定的货架找到对应报价，不能只按商品ID取首个报价。
+    const offer = offers.find((o) => o.itemId === line.itemId && o.containerId === line.containerId);
+    if (offer === undefined || offer.availableQuantity < line.quantity) return this.leaveWithoutOrder(c, t, "out_of_stock");
     if (!this.accepts(c, offer)) return this.leaveWithoutOrder(c, t, "price_too_high");
     if (offer.actualPriceCents * line.quantity > c.budgetCents) return this.leaveWithoutOrder(c, t, "budget_insufficient");
     const attempt = c.nextOrderAttempt; const orderId = `store_order_${c.shopId}_${c.id}_${attempt}`;

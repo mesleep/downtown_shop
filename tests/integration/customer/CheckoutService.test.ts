@@ -216,4 +216,22 @@ describe("TASK-007C 正式收银与真实销售", () => {
     expect(service2.getRequests()[0]).toMatchObject({ status: "answered", answeredBy: employee.id, answeredAtMinute: askedAt });
     expect(service2.answerOldest("player", 484)).toBeNull();
   });
+  it("回归：已进入 serving 的订单不受候队耐心超时取消，长时服务仍能结算并让队列继续", () => {
+    const rules = { ...PRODUCTION_GAME_CONFIG.getCheckoutRules(), cashServiceMinutes: 600 };
+    const { economy, sim, checkout } = setup({ rules });
+    sim.advanceTo(505); sim.getCheckoutQueue().markArrived("customer_000001");
+    checkout.enterStation(505);
+    expect(checkout.getActive()).toMatchObject({ customerId: "customer_000001", completesAtMinute: 1105 });
+    // 原逻辑会在顾客候队耐心截止时取消 serving 订单，CheckoutOrder 随后抛错被吞，收银台永久卡住。
+    sim.advanceTo(650);
+    expect(economy.getOrder("store_order_shop_main_customer_000001_1")?.status).toBe("serving");
+    expect(sim.getActiveCustomers()[0]).toMatchObject({ status: "queued", leaveReason: null });
+    expect(sim.getOperatingStatistics().leftByReason.queue_timeout).toBe(0);
+    const wallet = economy.getWalletBalanceCents();
+    expect(checkout.advanceTo(1105)).toMatchObject({ revenueCents: 300, completedAtMinute: 1105 });
+    expect(economy.getWalletBalanceCents()).toBe(wallet + 300);
+    expect(economy.getOrder("store_order_shop_main_customer_000001_1")?.status).toBe("completed");
+    expect(checkout.getActive()).toBeNull();
+    expect(sim.getOperatingStatistics()).toMatchObject({ served: 1 });
+  });
 });

@@ -225,7 +225,9 @@
                           "assets/scripts/application/customer/CustomerConsultationService.ts",
                           "assets/scripts/presentation/customer/ConsultationControlView.ts",
                           "docs/PLAYTEST-GUIDE.md",
-                          "assets/scripts/presentation/employee/EmployeeWorldView.ts"
+                          "assets/scripts/presentation/employee/EmployeeWorldView.ts",
+                          "docs/design/BUSINESS-BALANCE-SIM-2026-12-19.md",
+                          "tests/integration/simulation/MultiDayBusinessSimulation.test.ts"
                       ],
     "expectedPinnedDevDependencies":  {
                                           "@types/node":  "24.19.5",
