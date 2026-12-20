@@ -198,6 +198,60 @@ export interface CheckoutViewModel {
   readonly remainingInventoryQuantity: number;
 }
 
+export type CheckoutReportTab = "checkout" | "bills";
+export type FinanceBillViewStatus = "paid" | "upcoming" | "pending" | "overdue";
+
+export interface FinanceBillView {
+  readonly billId: string;
+  readonly kind: "wage" | "rent";
+  readonly kindLabel: string;
+  readonly amountCents: MoneyCents;
+  readonly dueAtMinute: number;
+  readonly dueLabel: string;
+  readonly status: FinanceBillViewStatus;
+  readonly statusLabel: string;
+  readonly graceUntilMinute: number;
+  readonly graceUntilLabel: string;
+  readonly paidAtMinute: number | null;
+  readonly paidAtLabel: string | null;
+  readonly canPay: boolean;
+}
+
+export interface FinanceScheduleView {
+  readonly kind: "wage" | "rent";
+  readonly kindLabel: string;
+  readonly amountCents: MoneyCents;
+  readonly dueAtMinute: number;
+  readonly dueLabel: string;
+  readonly status: Exclude<FinanceBillViewStatus, "paid">;
+  readonly statusLabel: string;
+}
+
+export interface OperatingFinancePanelView {
+  readonly currentAbsMinute: number;
+  readonly walletBalanceCents: MoneyCents;
+  readonly nextWage: FinanceScheduleView;
+  readonly nextRent: FinanceScheduleView;
+  readonly bills: readonly FinanceBillView[];
+  readonly totals: OperatingFinanceTotals;
+}
+
+function padClock(value: number): string {
+  return value < 10 ? `0${value}` : String(value);
+}
+
+/** 账单日期使用 1440 分钟/日的统一游戏时钟；界面日序号从 1 开始。 */
+function formatFinanceMoment(absMinute: number): string {
+  const day = Math.floor(absMinute / 1440) + 1;
+  const minuteOfDay = absMinute % 1440;
+  return `第 ${day} 日 ${padClock(Math.floor(minuteOfDay / 60))}:${padClock(minuteOfDay % 60)}`;
+}
+
+const FINANCE_KIND_LABEL: Readonly<Record<"wage" | "rent", string>> = { wage: "员工工资", rent: "商铺租金" };
+const FINANCE_STATUS_LABEL: Readonly<Record<FinanceBillViewStatus, string>> = {
+  paid: "已支付", upcoming: "即将到期", pending: "待支付", overdue: "已逾期",
+};
+
 /**
  * TASK-006 经营界面的纯逻辑控制器：不依赖 Cocos，所有写入只调用 TASK-005 应用用例。
  * 统一持有弹窗暂停令牌、草稿、试营业订单编号与反馈；Cocos ShopView 只渲染并转发操作。
@@ -228,6 +282,7 @@ export class ShopUiController {
   private pendingOrderId: string | null = null;
   private lastReceipt: CheckoutReceiptView | null = null;
   private lastSaleWasFirst = false;
+  private checkoutReportTab: CheckoutReportTab = "checkout";
 
   public constructor(
     private readonly session: GameSession,
@@ -407,6 +462,7 @@ export class ShopUiController {
       return true;
     }
     this.beginModal("checkout", false);
+    this.checkoutReportTab = "checkout";
     const t = this.session.getTime();
     this.checkoutService.enterStation(t.dayIndex * 1440 + t.minuteOfDay);
     return true;
@@ -420,6 +476,87 @@ export class ShopUiController {
     return this.checkoutService?.getLastResult() ?? null;
   }
   public getFinanceTotals(): OperatingFinanceTotals | null { return this.operatingFinance?.getTotals() ?? null; }
+  public getCheckoutReportTab(): CheckoutReportTab { return this.checkoutReportTab; }
+  public setCheckoutReportTab(tab: CheckoutReportTab): boolean {
+    if (!this.isOfficialCheckout()) return false;
+    this.checkoutReportTab = tab;
+    this.feedback = null;
+    return true;
+  }
+  /** FIX-02：经营报告第二页的只读账单模型，下一次到期从规则推导，不伪造已生成账单。 */
+  public getOperatingFinanceView(): OperatingFinancePanelView | null {
+    const finance = this.operatingFinance;
+    if (finance === null || !this.isOfficialCheckout() || this.checkoutReportTab !== "bills") return null;
+    const time = this.session.getTime();
+    const currentAbsMinute = time.dayIndex * 1440 + time.minuteOfDay;
+    const billView = (bill: ReturnType<OperatingFinance["getBills"]>[number]): FinanceBillView => {
+      const status: FinanceBillViewStatus = bill.status === "paid" ? "paid"
+        : bill.status === "overdue" || currentAbsMinute > bill.graceUntilMinute ? "overdue"
+          : currentAbsMinute < bill.dueAtMinute ? "upcoming" : "pending";
+      return {
+        billId: bill.billId, kind: bill.kind, kindLabel: FINANCE_KIND_LABEL[bill.kind], amountCents: bill.amountCents,
+        dueAtMinute: bill.dueAtMinute, dueLabel: formatFinanceMoment(bill.dueAtMinute),
+        status, statusLabel: FINANCE_STATUS_LABEL[status], graceUntilMinute: bill.graceUntilMinute,
+        graceUntilLabel: formatFinanceMoment(bill.graceUntilMinute),
+        paidAtMinute: bill.paidAtMinute, paidAtLabel: bill.paidAtMinute === null ? null : formatFinanceMoment(bill.paidAtMinute),
+        canPay: status !== "paid",
+      };
+    };
+    const rawBills = finance.getBills();
+    const unpaid = rawBills.filter((bill) => bill.status !== "paid").map(billView)
+      .sort((left, right) => left.dueAtMinute - right.dueAtMinute);
+    const paid = rawBills.filter((bill) => bill.status === "paid").map(billView)
+      .sort((left, right) => right.dueAtMinute - left.dueAtMinute);
+    const schedule = (kind: "wage" | "rent"): FinanceScheduleView => {
+      const pending = rawBills.filter((bill) => bill.kind === kind && bill.status !== "paid")
+        .sort((left, right) => left.dueAtMinute - right.dueAtMinute)[0];
+      if (pending !== undefined) {
+        const view = billView(pending);
+        return {
+          kind, kindLabel: FINANCE_KIND_LABEL[kind], amountCents: view.amountCents, dueAtMinute: view.dueAtMinute,
+          dueLabel: view.dueLabel, status: view.status === "paid" ? "upcoming" : view.status, statusLabel: view.statusLabel,
+        };
+      }
+      const rules = this.config.getFinanceRules();
+      let dueAtMinute = Math.max(rules.firstBillDayIndex, Math.floor(currentAbsMinute / 1440)) * 1440
+        + (kind === "wage" ? rules.wageDueMinuteOfDay : rules.rentDueMinuteOfDay);
+      if (dueAtMinute <= currentAbsMinute) dueAtMinute += 1440;
+      // 已经手工提前付清当天/后续账单时，跳到下一个没有已生成账单的日期。
+      while (rawBills.some((bill) => bill.kind === kind && bill.dueAtMinute === dueAtMinute)) dueAtMinute += 1440;
+      return {
+        kind, kindLabel: FINANCE_KIND_LABEL[kind],
+        amountCents: kind === "wage" ? rules.employeeDailyWageCents : rules.dailyRentCents,
+        dueAtMinute, dueLabel: formatFinanceMoment(dueAtMinute), status: "upcoming", statusLabel: FINANCE_STATUS_LABEL.upcoming,
+      };
+    };
+    return {
+      currentAbsMinute, walletBalanceCents: this.economy.getWalletBalanceCents(),
+      nextWage: schedule("wage"), nextRent: schedule("rent"),
+      bills: [...unpaid, ...paid], totals: finance.getTotals(),
+    };
+  }
+  /** FIX-02：手动补缴复用 OperatingFinance.payBill → PayOperatingExpense；失败不改余额，重复支付不扣第二次。 */
+  public payOperatingBill(billId: string): boolean {
+    const finance = this.operatingFinance;
+    if (finance === null) return false;
+    const bill = finance.getBills().find((candidate) => candidate.billId === billId);
+    if (bill === undefined) {
+      this.feedback = { kind: "error", message: "补缴失败：未找到对应经营账单。" };
+      return false;
+    }
+    if (bill.status === "paid") {
+      this.feedback = { kind: "info", message: `${FINANCE_KIND_LABEL[bill.kind]}已支付，无需重复补缴。` };
+      return true;
+    }
+    const time = this.session.getTime();
+    const absMinute = time.dayIndex * 1440 + time.minuteOfDay;
+    if (finance.payBill(billId, absMinute)) {
+      this.feedback = { kind: "success", message: `补缴成功：${FINANCE_KIND_LABEL[bill.kind]} ${formatYuan(bill.amountCents)}，当前资金 ${formatYuan(this.economy.getWalletBalanceCents())}。` };
+      return true;
+    }
+    this.feedback = { kind: "error", message: `补缴失败：${finance.getLastError() ?? "账单当前不可支付。"}` };
+    return false;
+  }
   public getUpgradeQuote(): UpgradeQuote { return this.economy.getUpgradeQuote(); }
   public upgradeShop(): boolean {
     const quote = this.economy.getUpgradeQuote();
@@ -468,6 +605,7 @@ export class ShopUiController {
     this.shelfFilter = "restockable";
     this.shelfCategoryFilter = null;
     this.numericEditor = null;
+    this.checkoutReportTab = "checkout";
     const token = this.pauseToken;
     this.pauseToken = null;
     if (token !== null) {

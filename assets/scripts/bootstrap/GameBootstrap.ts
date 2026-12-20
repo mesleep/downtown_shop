@@ -308,7 +308,7 @@ export class GameBootstrap extends Component {
       if (rt === null) return null;
       const time = rt.session.getTime();
       return rt.consultationService.answerOldest("player", time.dayIndex * 1440 + time.minuteOfDay)?.answerText ?? null;
-    });
+    }, () => this.runtime?.consultationService.getPending() ?? []);
     debugView.bindWorld(region.displayName, joystickState);
     this.shopUi = new ShopUiController(runtime.session, runtime.economy, runtime.config, runtime.checkoutService, runtime.operatingFinance);
     this.shopView = new ShopView(this.node, viewport, this.shopUi, () => {

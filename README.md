@@ -1,6 +1,13 @@
 # 《小城有间店》 town-shop
 
-> **2026-12-20 macOS 接管（TASK-MAC-001，IMPLEMENTED_PENDING_REVIEW）**
+> **2026-12-20 TASK-008C — V0.2 Alpha 界面收尾、经营账单与完整经营验证（IMPLEMENTED_PENDING_REVIEW）**
+> - **FIX-01**：采购信息行独立、多商品购物车改单行分页（1280×720 1/2页、1400×600 1/3页）；顾客咨询变右上 `咨询 N` 可展开小面板（0条隐藏）；正式收银活动态/升级反馈/1400×600 矮屏重叠已修。**FIX-02**：正式收银页新增“经营账单”页签，展示下一次工资/房租、已付/待付/逾期、宽限、手动补缴（只调现有 `OperatingFinance.payBill`）。见 [TASK-008C](docs/tasks/TASK-008C.md) 与 [PLAYTEST-003](docs/playtests/PLAYTEST-003-V0.2-ALPHA-GUIDE.md)。
+> - **真实 H5 新局闭环**：采购10种146件¥165.50 → 回店一键补货10种120件 → 玩家亲自收银并连续成交（11:48 completed4、销售1350/成本920/毛利430，与账本日汇总一致）→ 9笔后升级扣¥200、解锁扫码、扩容 → 扫码单861→867（6分；现金815→827为12分）；员工离店到老城街道仍自动收银18→19，暂停冻结，20:00下班；经营账单第2日自动付房租¥10；证据图见 `docs/evidence/TASK-008C/`。
+> - **TEST-03/05**：新 14营业日×12种子生产类集成测试通过；旧TUNING 12/12 D6逾期 → 小范围 TUNING（工资/房租各¥10/日，学生/普通居民/节俭型价格容忍度下限修正）后成交27.5/日、毛利32.16、净+13.60/日、期末钱包¥1044.1、逾期0、12/12结清。这是Alpha暂定值，不是最终平衡。详见 [ECONOMY-BALANCE-V0.2-2026-12-20](docs/design/ECONOMY-BALANCE-V0.2-2026-12-20.md)。
+> - **检查**：`typecheck:core` 0；`test:core` **41 文件 223/223**；`validate:content` 3/3（提交前最终实测）。**H5预览**：`http://localhost:7456`，在 Cocos Dashboard 打开 `downtown_shop` → Cocos Creator 3.8.8 → `assets/scene.scene` → Browser Preview。源码更新后预览若未跟上，重开 Creator 再点预览。**006B–008C 仍为 IMPLEMENTED_PENDING_REVIEW**，未做微信/真机；未 push。
+> - 下一个待办/试玩：按 [PLAYTEST-003](docs/playtests/PLAYTEST-003-V0.2-ALPHA-GUIDE.md) 从新局走采购→补货定价→排队→玩家收银→升级扫码→经营账单→员工离店；把剩余问题回传架构师。
+
+> **2026-12-20 macOS 接管（TASK-MAC-001，已由架构师接受 DONE）**
 > - 制作者迁至 MacBook Pro（Apple M5 / arm64），正式仓库已克隆到 `/Users/a1-6/aiworkplace/downtown_shop`；完整接管证据和报告见 [TASK-MAC-001](docs/tasks/TASK-MAC-001.md)。
 > - 本机用官方 Node.js v24.22.3 / npm 11.19.1（放在工作区外层 `.tools/`，未改全局 PATH）完成 `npm ci`。`typecheck:core` 退出 0，`test:core` **39 文件 220/220**，`validate:content` **3/3**。真实 Cocos Creator 3.8.8 已打开既有 `assets/scene.scene`，H5 预览 `http://localhost:7456` 正常；实际用键盘跨三场景，完成一次采购、一次上架、虚拟摇杆输入并打开正式收银台。
 > - 干净克隆的迁移修复：补提交 `assets/scenes/.gitkeep` 以保留被 `assets/scenes.meta` 引用的空目录（Git 原不保留空目录，首次测试 219/220）；未改业务逻辑或资源 UUID。macOS 命令见本文第 12 节。

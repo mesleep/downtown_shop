@@ -2,7 +2,7 @@
 
 | 字段 | 内容 |
 |---|---|
-| 状态 | **IN_PROGRESS**（2026-12-19 连续开发授权；前置 TASK-006B 已实施，待统一审查） |
+| 状态 | **IMPLEMENTED_PENDING_REVIEW**（2026-12-19 连续开发授权；前置 TASK-006B 已实施，待统一审查） |
 | 授权 | 制作者连续开发 TASK-006B→008B；架构师详细任务书见 docs/design/CUSTOMER-SIMULATION.md 与本文 |
 | 边界 | 真实顾客进店/移动/浏览/选购/真实预留/FIFO队列/离店；不实现正式收银、收入、员工或咨询 |
 
@@ -33,3 +33,10 @@
 '
 ## 03:40 长链路缺陷回归
 - 多营业日模拟暴露并修复：多货架同SKU购买报价须按 `itemId+containerId` 匹配计划锁定货架；进入 `serving` 的订单不再被候队耐心超时取消（否则CheckoutOrder被取消导致收银台卡死）。详见 TASK-007D 与 BUSINESS-BALANCE-SIM-2026-12-19.md；新增长时600分钟服务与多日模拟回归。
+
+
+## TASK-008C 实测补记（2026-12-20）
+
+- 新局采购并一键补货后，在员工待命、玩家在店时实际观察到真实顾客到店→浏览/预留→`排队`（H5 地图截图可见 2 名 `排队` 节点，倒计时/队首由统一 CheckoutService 接管）；收银界面显示“等待顾客1人·已完成0笔”。
+- 14日×12种子自动模拟逐分钟走生产 CustomerStoreSimulation：到访/转化/缺货/价格过高/排队超时均有统计，无非法状态。仍待人工确认全部边界和微信触摸；状态统一记 **IMPLEMENTED_PENDING_REVIEW**，未升 DONE。
+- 证据：[12-customer-queue-1280x720.png](../evidence/TASK-008C/12-customer-queue-1280x720.png)、[15-checkout-queue-awaiting-1280x720.png](../evidence/TASK-008C/15-checkout-queue-awaiting-1280x720.png)、[TASK-008C](TASK-008C.md)。
