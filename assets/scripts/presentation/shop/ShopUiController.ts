@@ -344,6 +344,8 @@ export class ShopUiController {
   public openRestockQuantityEditor(): boolean {
     const detail = this.getShelfView()?.detail;
     if (this.modal !== "shelf" || detail === null || detail === undefined) return false;
+    // D07/FINAL：满货架（maxRestockQuantity=0）时“输入数量”等控件由 ShopView 禁用，控制器也拒绝开启数字键盘。
+    if (detail.maxRestockQuantity <= 0) return false;
     this.numericEditor = { kind: "restock_quantity", itemId: detail.itemId, text: String(detail.restockDraftQuantity), error: null };
     return true;
   }

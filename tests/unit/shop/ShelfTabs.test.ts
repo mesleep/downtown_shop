@@ -46,6 +46,14 @@ describe("TASK-008D D06/D07 补货与定价分页、满货架表达", () => {
     expect(view).toMatchObject({ usedQuantity: 40, capacity: 40, isFull: true, remainingCapacity: 0, filter: "restockable" });
     expect(view?.visibleItems).toEqual([]);
     expect(view?.items.find((item) => item.itemId === "item_bottled_water")?.warehouseQuantity).toBe(20);
+    expect(view?.detail).toMatchObject({ itemId: "item_bottled_water", maxRestockQuantity: 0 });
+    // 这些偏 REST 的入口也应拒绝；视图层同样传入 disabled:!canRestock 且不绑定触摸。
+    expect(ui.fillShelfToCapacity()).toBe(false);
+    expect(ui.restockSelected()).toBe(false);
+    expect(ui.openRestockQuantityEditor()).toBe(false);
+    expect(ui.getShelfView()?.detail?.restockDraftQuantity).toBe(0);
+    expect(economy.getTotalShelfQuantity()).toBe(40);
+    expect(economy.getWarehouseTotalQuantity()).toBe(20);
     // 满货架时仍能切换全部并选择该商品定价/下架；可补货的筛选结果仅为空。
     expect(ui.setShelfFilter("all")).toBe(true);
     expect(ui.getShelfView()?.visibleItems).toHaveLength(10);

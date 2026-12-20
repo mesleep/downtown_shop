@@ -27,6 +27,7 @@ export interface ModalButtonSpec {
   readonly fill?: Color;
   readonly stroke?: Color;
   readonly textColor?: Color;
+  readonly disabled?: boolean;
 }
 
 export interface ModalSliderSpec {
@@ -39,6 +40,7 @@ export interface ModalSliderSpec {
   readonly onCommit?: () => void;
   readonly fill?: Color;
   readonly stroke?: Color;
+  readonly disabled?: boolean;
 }
 
 /**
@@ -183,21 +185,25 @@ export class ModalController {
     node.setPosition(spec.x, spec.y, 0);
     const graphics = node.addComponent(Graphics);
     graphics.lineWidth = 2;
-    graphics.fillColor = spec.fill ?? DEFAULT_BUTTON_FILL;
-    graphics.strokeColor = spec.stroke ?? DEFAULT_BUTTON_STROKE;
+    const disabled = spec.disabled === true;
+    graphics.fillColor = disabled ? new Color(22, 35, 47, 180) : (spec.fill ?? DEFAULT_BUTTON_FILL);
+    graphics.strokeColor = disabled ? new Color(55, 76, 92, 220) : (spec.stroke ?? DEFAULT_BUTTON_STROKE);
     graphics.roundRect(-spec.width / 2, -spec.height / 2, spec.width, spec.height, Math.min(12, spec.height / 4));
     graphics.fill();
     graphics.stroke();
     const fontSize = spec.fontSize ?? 22;
     const label = this.createLabel(
-      node, "ButtonLabel", spec.text, fontSize, 0, 0, spec.textColor ?? DEFAULT_TEXT,
+      node, "ButtonLabel", spec.text, fontSize, 0, 0,
+      disabled ? new Color(118, 138, 152, 255) : (spec.textColor ?? DEFAULT_TEXT),
       spec.width - 8, spec.height - 4, Label.HorizontalAlign.CENTER,
     );
     label.verticalAlign = Label.VerticalAlign.CENTER;
-    node.on(Node.EventType.TOUCH_END, (event: EventTouch) => {
-      event.propagationStopped = true;
-      if (!this.destroyed) spec.onClick();
-    });
+    if (!disabled) {
+      node.on(Node.EventType.TOUCH_END, (event: EventTouch) => {
+        event.propagationStopped = true;
+        if (!this.destroyed) spec.onClick();
+      });
+    }
     return node;
   }
 
@@ -254,6 +260,7 @@ export class ModalController {
       graphics.fill();
     };
     draw(spec.value);
+    if (spec.disabled === true) return node;
     const applyTouch = (event: EventTouch): void => {
       event.propagationStopped = true;
       const location = event.getUILocation();

@@ -48,6 +48,8 @@ import { GameRuntime } from "./GameRuntime";
 const { ccclass } = _decorator;
 
 const SEASON_LABEL: Readonly<Record<string, string>> = { spring: "春季", summer: "夏季", autumn: "秋季", winter: "冬季" };
+const AUTO_SAVE_PERIOD_MINUTES = 60;
+const AUTO_SAVE_COALESCE_MS = 1800;
 const SAVE_ERROR_LABEL: Readonly<Record<string, string>> = {
   SAVE_JSON_INVALID: "存档不是合法 JSON",
   SAVE_VALIDATION_FAILED: "存档校验失败",
@@ -104,6 +106,8 @@ export class GameBootstrap extends Component {
   private startMenuError: string | null = null;
   private pendingSceneNotice: string | null = null;
   private lastAutoSaveMinute = -1;
+  private autoSaveRequested = false;
+  private autoSaveLastWallMs = 0;
   private lastSaveError: string | null = null;
   private sceneTransitionPending = false;
 
@@ -172,6 +176,8 @@ export class GameBootstrap extends Component {
       return;
     }
     const session = runtime.session;
+    // FINAL-03：上一帧/操作队列请求的自动保存在此合并、冷却后统一落盘（暂停态也可写，不推进游戏时间）。
+    this.flushAutoSave();
 
     if (this.discardNextFrame) {
       this.discardNextFrame = false;
@@ -378,7 +384,7 @@ export class GameBootstrap extends Component {
       this.fractionalMilliseconds = 0;
       this.clearInput();
       this.debugView?.refresh();
-      // 弹窗关闭/经营操作完成后的同步安全点自动保存；弹窗仍打开时自动保存会自己跳过。
+      // FINAL-03：重大经营操作（采购/上架/改价/升级等）成功后请求自动保存；短时间请求合并。
       this.autoSaveIfSafe(true);
     });
     debugView.setContentInfo(runtime.config.getContentVersion(), runtime.config.getItemCount());
@@ -419,6 +425,8 @@ export class GameBootstrap extends Component {
       this.pendingSceneNotice = null;
     }
     this.refreshHud();
+    // FINAL-03/04：初始化/场景切换完成后（或新游戏/继续完成后）保存一次，并作为 60 分钟周期起点。
+    this.autoSaveIfSafe(true);
   }
 
   private layoutTitle(visibleHeight: number): void {
@@ -775,9 +783,8 @@ export class GameBootstrap extends Component {
         }
         return;
       }
+      // 新游戏的第一份存档由 initializeScene 末尾的安全自动保存落盘；已有存档前已明确确认覆盖并保留备份。
       this.initializeScene(fresh);
-      // 新游戏的第一份存档在初始化完成后立即落盘；若已有存档，前面已明确确认覆盖并保留备份。
-      this.saveNow();
     } catch (error: unknown) {
       this.startMenuError = `开始新游戏失败：${error instanceof Error ? error.message : String(error)}`;
       this.saveMenuKind = "start";
@@ -885,19 +892,47 @@ export class GameBootstrap extends Component {
   }
 
   /**
-   * 自动保存在“已统一推进完所有服务/无弹窗/无在途玩家收银/无场景切换”窗内执行。
-   * 每 5 个游戏分钟一次；弹窗关闭、离开场景、切后台/卸载前也尝试一次同步保存。
+   * FINAL-03 自动保存策略（轻量）：
+   * - 定期：每 60 游戏分钟（旧 5 分钟）一次；
+   * - 操作：采购/上架/改价/收银完成/升级成功后请求保存（ShopView onChanged → force）；
+   * - 场景切换完成后、进入后台/卸载前、离开收银岗位关弹窗后请求保存；
+   * - 请求合并：设置 pending 标志，flushAutoSave 在 update 每帧检查，冷却 1.8s 后只写一次。
+   * 只写统一分钟已推进且非存档菜单/非场景切换/非玩家在途收银/非试营业挂起订单的完整状态；
+   * 允许员工在途收银与玩家在台空闲（升级成功）以及暂停/经营弹窗内已提交的安全状态。
    */
   private autoSaveIfSafe(force: boolean): void {
     const runtime = this.runtime;
     if (runtime === null || this.saveSlotStore === null) return;
     if (this.saveMenuView?.isOpen() === true || this.sceneTransitionPending) return;
-    if (runtime.session.isPaused() || this.shopUi?.isOpen() === true) return;
-    if (this.manualSaveBlockReason() !== null) return;
-    const time = runtime.session.getTime();
-    const absMinute = time.dayIndex * 1440 + time.minuteOfDay;
-    if (!force && this.lastAutoSaveMinute >= 0 && absMinute - this.lastAutoSaveMinute < 5) return;
-    if (this.saveNow()) this.lastAutoSaveMinute = absMinute;
+    if (!force) {
+      const time = runtime.session.getTime();
+      const absMinute = time.dayIndex * 1440 + time.minuteOfDay;
+      if (this.lastAutoSaveMinute >= 0 && absMinute - this.lastAutoSaveMinute < AUTO_SAVE_PERIOD_MINUTES) return;
+      if (runtime.session.isPaused() || this.shopUi?.isOpen() === true) return;
+      if (this.manualSaveBlockReason() !== null) return;
+    }
+    // 强制/操作触发可发生在经营弹窗内/暂停中（例如店铺升级成功后）；
+    // 允许“员工在途收银”和玩家在台空闲（只点升级/查看账单、active=null）的状态自动保存。
+    // 只拒绝玩家正在进行的服务、试营业挂起订单与场景切换；手动保存仍按原策略在台即阻止。
+    if (runtime.checkoutService.getActive() !== null && runtime.checkoutService.getOperatorId() === "player") return;
+    if (this.shopUi?.getPendingOrderId() != null) return;
+    this.autoSaveRequested = true;
+    this.flushAutoSave();
+  }
+
+  /** 合并短时间内的多个保存请求；需由 update（含暂停分支）或 request 之后调用。 */
+  private flushAutoSave(): void {
+    if (!this.autoSaveRequested) return;
+    const runtime = this.runtime;
+    if (runtime === null || this.saveSlotStore === null) return;
+    if (this.saveMenuView?.isOpen() === true || this.sceneTransitionPending) return;
+    if (runtime.checkoutService.getActive() !== null && runtime.checkoutService.getOperatorId() === "player") return;
+    if (this.shopUi?.getPendingOrderId() != null) return;
+    const now = Date.now();
+    if (now - this.autoSaveLastWallMs < AUTO_SAVE_COALESCE_MS) return;
+    this.autoSaveRequested = false;
+    // 失败时只报一次并放弃本轮排队，避免每帧重试刷错误；下一安全触发会再次尝试。
+    this.saveNow();
   }
 
   private saveNow(): boolean {
@@ -919,6 +954,8 @@ export class GameBootstrap extends Component {
       store.save(snapshot);
       const time = runtime.session.getTime();
       this.lastAutoSaveMinute = time.dayIndex * 1440 + time.minuteOfDay;
+      this.autoSaveLastWallMs = Date.now();
+      this.autoSaveRequested = false;
       return true;
     } catch (error: unknown) {
       this.lastSaveError = error instanceof Error ? error.message : String(error);

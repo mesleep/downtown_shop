@@ -167,5 +167,14 @@ Cocos 侧手动验收：浏览器预览、输入、碰撞、场景、UI、资源
 
 - **咨询**：`CustomerConsultationService` 只管理绑定真实顾客的请求生命周期（pending/answered/expired，12 分钟耐心与 6 分钟回答加成由配置）；`CustomerStoreSimulation.applyConsultationHelp` 是唯一行为效果入口（延长 browseUntil/patienceDeadline），不改价格/需求/预算/订单。GameBootstrap 只在杂乱货店区域把 pending 暴露给玩家 `ConsultationControlView`；`EmployeeAutomation` 只在岗且 `consultation` 任务回答有效 live pending；二者共用 `answer/answerOldest`，不会重复回答。调试入口收进 `ClockDebugView` 的调试面板（`CustomerDebugView` 独立按钮隐藏），面板只读、可关闭。H5 已验证 pending 不再累积（0–1 对活跃 2–3）。
 - **存档分层**：`application/save` 纯 TS：`GameSaveSnapshot v1` 组装各领域自身 export；`GameSaveSnapshotValidator` 做结构/跨域/时间对齐校验；`GameSaveService` 负责统一捕获、构建新 runtime 与恢复期顾客适配；`GameRuntime` 在全部通过后才替换 `current`；`CheckoutService/EmployeeAutomation` 扩展在途收银/员工状态与序号，恢复 `syncStation=false` 不取消员工收银。`SaveSlotStore` + `SaveStoragePort` 是唯一槽位/备份策略实现，`CocosSaveStorage` 是唯一 `sys.localStorage` 依赖；`application/save` 不 import cc/DOM。
-- **UI 装配**：`GameBootstrap` 在配置加载后先显示 `SaveMenuView`（`SaveMenuView` 只是 `ModalController` 表现包装，不持有业务状态）再决定新游戏/恢复；`ShopUiController` 通过 `getUiSequences/restoreUiSequences` 参加统一快照（4 个 UI 发号器），弹窗/草稿/反馈仍不持久化；手动保存经二次确认，自动保存只在统一分钟推进完成且无弹窗/无玩家在台/无场景切换的安全窗。恢复后按存档 region 加载场景并重建表现，不保留旧节点、输入或暂停令牌，不补算离线时间。
+- **UI 装配**：`GameBootstrap` 在配置加载后先显示 `SaveMenuView`（`SaveMenuView` 只是 `ModalController` 表现包装，不持有业务状态）再决定新游戏/恢复；`ShopUiController` 通过 `getUiSequences/restoreUiSequences` 参加统一快照（4 个 UI 发号器），弹窗/草稿/反馈仍不持久化；手动保存经二次确认；自动保存周期为 60 游戏分钟（FINAL-03），经营操作/升级成功/初始化或场景切换完成后/离台关弹窗/后台或卸载前请求，1.8s 冷却合并；拒绝存档菜单、场景切换、玩家在途收银与试营业挂起订单，允许员工在途和玩家在台空闲（如升级成功后，快照带 `occupiedBy=player, active=null`）。恢复后按存档 region 加载场景并重建表现，不保留旧节点、输入或暂停令牌，不补算离线时间。
 - **文档权威**：完整字段/错误码/校验契约见 [DATA_SCHEMA](DATA_SCHEMA.md) 的 TASK-008D、TASK-012A 两节；设计理由见 [DECISIONS ADR-026/027](DECISIONS.md)；任务结果与 H5 证据见 [TASK-008D](tasks/TASK-008D.md)、[TASK-012A](tasks/TASK-012A.md)。
+
+
+## 16. FINAL-01~07 收尾：60 分钟周期、合并、升级/离岗/员工在途与合法 fixture（2026-12-20）
+
+- **保存策略（FINAL-03）**：`GameBootstrap` 增加 `autoSaveRequested` + `autoSaveLastWallMs` 与 `AUTO_SAVE_PERIOD_MINUTES=60`、`AUTO_SAVE_COALESCE_MS=1800`。任何 `autoSaveIfSafe(true)` 只置队列并尝试 flush，`update` 每帧（含暂停分支首部）合并刷新；`lastAutoSaveMinute` 以最近一次成功保存为周期起点。`initializeScene` 末尾调用一次（新游戏/继续/场景切换完成后）；`ShopView.onChanged` 在成功操作后调用；`handleAppHide`、`handleBeforeUnload`、`closeShopModal` 也请求。玩家在台空闲（active=null）或员工在途可保存；玩家在途收银与试营业挂起订单拒绝；手动保存的“在台即阻止”不变。
+- **升级与离岗**：升级操作在收银台弹窗内成功即触发 force 保存并捕获新等级/设备/钱包/时间（`occupiedBy=player, active=null`），恢复后 `openCheckout` 可重新打开；Escape/关闭离开岗位后 `closeShopModal` 触发保存并清除 occupiedBy。60 分钟周期、1.8s 合并与升级/离岗均以 H5 计时和快照时间戳实测。
+- **D07 禁用**：`ModalButtonSpec/ModalSliderSpec` 新增可选 `disabled=true`，`ModalController` 以禁用配色渲染且不绑定触摸；`ShopView` 在 `maxRestockQuantity=0` 时禁用数量/滑条/一键补满/输入数量/补货上架；`ShopUiController.openRestockQuantityEditor` 同步拒绝；只做禁用不重构。
+- **FINAL-06 fixture**：`tests/fixtures/save/v02-alpha-save.json` 是生产 runtime 导出的合法 V0.2 快照（时点579、员工在途、销售1、咨询3过期、UI序号1/10），`V02AlphaSaveFixture.test.ts` 验证 validate + `GameRuntime.restoreFromSave` 往返。未来迁移以它为基线；本轮仍不实现迁移。
+- **证据**：[TASK-FINAL-008D-012A](tasks/TASK-FINAL-008D-012A.md)、`docs/evidence/TASK-FINAL/`（11张，含升级前后/咨询点击/满货架禁用/最终干净入口）；最终 49 文件 250/250。

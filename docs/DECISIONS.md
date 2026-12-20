@@ -270,7 +270,7 @@
 
 ## ADR-026 TASK-008D 咨询绑定顾客生命周期，调试收纳与补货/定价分页
 
-- **日期**：2026-12-20。**状态**：IMPLEMENTED_PENDING_REVIEW（48文件249/249、H5实图；待人工验收）。
+- **日期**：2026-12-20。**状态**：IMPLEMENTED_PENDING_REVIEW（49文件250/250、H5实图；待人工验收）。
 - **问题**：008C 实机中咨询 pending 累积到 33/35/38，而活跃顾客上限 6；旧请求未绑定顾客生命周期，且可能对离店顾客回应。同时顾客调试占据地图、引导常驻底部、货架补货与定价混在一页，“可补货”在货架已满时仍列商品，缺少高价/参考/低价的对照。
 - **选择**：① 请求字段增加 `expiresAtMinute/closedAtMinute/status pending|answered|expired`，快照升 v2；每名顾客一生最多一条、每时刻最多一条 pending、在店且 `browsing/walking_to_shelf/selecting` 才可生成；到 12 分钟耐心或顾客 `leaving`/消失即过期，历史有界 200，answered/expired 不计 pending；玩家只在杂货店当前区域可回应，员工仅在岗且 `consultation` 任务可 `answerOldest`。② 回答成功统一调用 `CustomerStoreSimulation.applyConsultationHelp`，浏览中延长 `browseUntilMinute`，已选购/候队延 `patienceDeadlineMinute`，加成 6 分钟并受当前状态上限+60 封顶；不改价格/需求/预算/订单。③ 原地图 `顾客调试(C)` 移入 `调试 ▾ → 顾客调试面板`；修复 `CustomerDebugView` 的 `toggle` 字段遮蔽方法，面板下移并加关闭；新引导仅阶段短句，首次真实成交后为空。④ 货架拆 `restock|price` 页签；`restockable` 还要求 `remainingCapacity>0`，满货架显式提示仓库待上架数且保留下架入口/详情。⑤ 价格对照固定 12 种子×14 日、120%/100%/80% 参考价，仅 SetRetailPrice，复用生产模拟。
 - **备选（拒绝）**：简单每帧清空 pending 或按上限截断（丢失历史/无法解释过期）；回答只返回文字不改真实顾客（无行为后果）；把顾客调试永久删除（失去灰盒调试）或继续常驻；满货架时仍把仓库有货列可补货（误导）；为了对比结果改需求/价格核心（污染基线）。
@@ -279,9 +279,19 @@
 
 ## ADR-027 TASK-012A 最小统一存档：单槽 + 上一份有效备份，全量校验后替换 runtime
 
-- **日期**：2026-12-20。**状态**：IMPLEMENTED_PENDING_REVIEW（48文件249/249、H5实测；待人工验收）。
+- **日期**：2026-12-20。**状态**：IMPLEMENTED_PENDING_REVIEW（49文件250/250、H5实测；待人工验收）。
 - **问题**：现有 Session/Economy/Customer/Consultation 等各自有独立快照，但没有统一完整存档、开始/继续、备份和失败恢复。存档不能读现实时间、不能序列化 Cocos 节点/暂停令牌/UI 草稿，不能在事务半完成时捕获，更不能恢复一半污染当前世界。
 - **选择**：① `application/save` 定义 `GameSaveSnapshot v1 {schemaVersion,saveId,contentVersion,configFingerprint,savedAt,session,navigation,economy,customerSimulation,checkout,employee,finance,consultation,uiSequences?}`；`savedAt` 仅展示。`configFingerprint` 为纯 TS FNV-1a 64，覆盖全部注册配置（含 consultation 字段）。② `SaveSlotStore` 用 `SaveStoragePort`（Cocos 侧仅 `CocosSaveStorage` 使用 `sys.localStorage`），默认两个 key `main.v1`/`backup.v1`；先校验新快照 → 旧 main 有效才写 backup → 写新 main；写失败回滚且保留旧备份；`inspect/tryLoad` 单槽报错不抛/可回退；`load` 无有效档明确抛 `SaveSlotError`。③ `GameRuntime.restoreFromSave` 先构建全新 runtime（含适配器补齐基础顾客恢复的两处缺口）再逐 section 对回原快照并断言无暂停，全部通过才替换 current；`CheckoutService/EmployeeAutomation` 扩展在途状态/序列；恢复传入 `syncStation=false` 保留员工收银，仅结束结算一次。④ UI：`GameBootstrap` 开始菜单 + `SaveMenuView`；手动保存二次确认覆盖；玩家在收银台/试营业订单未结时阻止；5 游戏分钟、关闭弹窗、切后台/卸载前在安全条件自动保存；恢复按区域切场景，清空旧草稿/输入/暂停令牌，应用 `uiSequences` 防 ID 冲突。⑤ UI 草稿、反馈、最近回执、滑条比例、弹窗阶段不存；`saveId` 默认 `save-<savedAt UTC>`。
 - **备选（拒绝）**：把多个旧快照散落 localStorage 各自加载（无法同一时点/易部分恢复）；保存 Cocos 节点或暂停令牌；缓存原对象引用不重新校验；覆盖前不做备份或永不回滚；创建第二份等级/设备权威（重复 ShopEconomy）；云存档/账号/多档/自动迁移。
 - **影响**：新存档 schema 1 无迁移，内容版本/configFingerprint/schema 不匹配明确拒绝；本地单档+一备份，无云/跨设备；后续字段变化需新版本和显式迁移。新增保存 16 项测试；H5 已验证继续、覆盖、坏档回退、不兼容提示、新游戏不继承。详见 [TASK-012A](tasks/TASK-012A.md)。
 - **是否需要用户确认**：否；按架构师授权实施，等待验收。
+
+
+## ADR-028 FINAL-03/04/05/06 自动保存60分钟合并、离岗/升级/员工在途与V0.2 fixture
+
+- **日期**：2026-12-20。**状态**：IMPLEMENTED_PENDING_REVIEW（FINAL-01~07；49文件250/250、H5计时与截图）。
+- **问题**：5游戏分钟=约3.1秒写一次完整快照，未来数百商品/剧情会放大序列化与校验成本；短时间连续操作/切后台会重复请求；升级成功发生在收银台弹窗暂停内，员工在途又必须可存，需要明确安全条件；未来迁移需要合法旧档 baseline。
+- **选择**：① 周期 `AUTO_SAVE_PERIOD_MINUTES=60`；以 `autoSaveRequested` 队列 + `AUTO_SAVE_COALESCE_MS=1800` 墙钟冷却，在 `update`（包括暂停分支首部）调用 `flushAutoSave`；`ShopView.onChanged`、`initializeScene` 末尾、`closeShopModal`、`handleAppHide`、`handleBeforeUnload` 请求 force 保存。② 拒绝：存档菜单打开、场景切换中、玩家在途收银（operator=player&&active!=null）、试营业 pending；允许员工在途与玩家在台空闲（active=null，升级成功场景）自动保存，快照保留 `occupiedBy=player`，手动保存的“在台即阻止”保持。③ 满货架 `ModalController` 按钮/滑条加 `disabled` 真禁用，ShopView 全部补货控件用 `canRestock=detail.maxRestockQuantity>0`，controller 打开数字编辑器也同步拒绝。④ 合法 V0.2 fixture：`tests/fixtures/save/v02-alpha-save.json` + `V02AlphaSaveFixture.test.ts`；未来迁移以此旧档回归，当前仍明确拒绝不兼容，不新增迁移器。
+- **备选（拒绝）**：继续5分钟/每次操作都无条件同步写；用防抖隐藏但间隔仍5分钟；用setTimeout而不用统一 update 导致页面卸载/暂停时丢失；在台一律不存导致升级成功要等离岗；重构存储系统或加入迁移引擎（超范围）；把 fixture 写入 H5 localStorage 作为“默认存档”（不属于代码交付且可能覆盖玩家进度）。
+- **影响**：保存更稀疏但重大操作/升级/离岗即时；`DATA_SCHEMA` 保存时机与 `TASK-012A` 说明已更新，旧初版5分钟为历史；fixture 随配置 fingerprint 变化会测试失败提醒更新，无自动迁移。H5 仅在127隔离 origin 做破坏性测试，不覆盖试玩存档；最终 localhost 干净开始菜单。
+- **是否需要用户确认**：否；在架构师 FINAL-01~07 授权内。

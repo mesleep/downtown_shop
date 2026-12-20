@@ -1,5 +1,7 @@
 # TASK-008D — 经营体验收尾：咨询生命周期、HUD 收纳、补货/定价分页与价格对照
 
+> FINAL-01~07 收尾另见 [TASK-FINAL-008D-012A](TASK-FINAL-008D-012A.md)：自动保存改60分钟、满货架控件真正禁用、咨询点击/离店H5验证；本文件初版实现仍有效。
+
 - **状态**：**IMPLEMENTED_PENDING_REVIEW**（核心、自动化、H5 实机截图与对照模拟已完成；等待架构师/制作者人工验收，不提前标 DONE）
 - **日期**：2026-12-20
 - **依据**：架构师对 TASK-008C 的复审意见及 TASK-008D 小范围修复授权（D01–D09）
@@ -18,7 +20,7 @@
 | D06 补货/定价页签 | 货架弹窗分为“补货”“定价”两页，各自只显示相关动作；切页丢弃未确认草稿。 |
 | D07 满货架语义 | “可补货”同时要求仓库有货且货架有剩余容量；满货架时显示“当前货架已满（x/x），仓库仍有 N 件待上架…”并保留商品详情，不再误导列可补货。 |
 | D08 价格对照模拟 | 新增 12 种子 × 14 日的高/参考/低价对照（120%/100%/80%），数据见第 6 节。 |
-| D09 测试/H5 | `typecheck:core` 退出 0；`test:core` **48 文件 249/249**；`validate:content` 3/3；H5 实图见 `docs/evidence/TASK-008D/`。 |
+| D09 测试/H5 | `typecheck:core` 退出 0；`test:core` **49 文件 250/250**；`validate:content` 3/3；H5 实图见 `docs/evidence/TASK-008D/`。 |
 
 ## 2. D01–D03 咨询生命周期与顾客联动
 
@@ -58,7 +60,7 @@
 
 - `npm run typecheck:core` → 退出 0。
 - `npm run validate:content` → 3/3。
-- `npx vitest run` → **48 文件 249/249**。新增/调整覆盖：咨询 8 项、保存 16 项、货架分页/满货架 2 项、价格对照 1 项，并保留 008C 原有 223 项覆盖。
+- `npx vitest run` → **49 文件 250/250**。新增/调整覆盖：咨询 8 项、保存 16 项、货架分页/满货架 2 项、价格对照 1 项，并保留 008C 原有 223 项覆盖。
 - `git diff --check` → 0（提交前）。
 - **H5 实测**（Cocos Creator 3.8.8 Browser Preview，`http://localhost:7456`，1280×720，Chrome）：
   - 新局 08:01 → 用真实 ShopUiController 采购 10 种 186 件、逐件上架、改价、等待真实顾客与员工收银；随后按统一分钟顺序调用各服务 `advanceTo` 做时间加速（未改 `realMillisecondsPerGameMinute=625`）。

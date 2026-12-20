@@ -562,9 +562,11 @@ export class ShopView {
     if (view.isFull && detail.maxRestockQuantity <= 0) {
       modal.addLabel("ShelfFullInline", "货架已满，不能再补入；请到“定价”页下架未预留商品腾出容量。", 15, rightCenter, top - 114, rightWidth - 20, 24, ORANGE, Label.HorizontalAlign.CENTER);
     }
+    const canRestock = detail.maxRestockQuantity > 0;
     modal.addSlider("RestockSlider", {
       x: rightCenter, y: top - 132, width: rightWidth - 120, height: 56,
-      value: detail.maxRestockQuantity > 0 ? restockDraft / detail.maxRestockQuantity : 0,
+      value: canRestock ? restockDraft / detail.maxRestockQuantity : 0,
+      disabled: !canRestock,
       onInput: (fraction) => {
         this.controller.setShelfQuantityFromSlider(fraction);
         const live = this.controller.getShelfView();
@@ -578,31 +580,31 @@ export class ShopView {
     const controlsY = top - 187;
     modal.addLabel("RestockLabel", "数量", 17, rightLeft + 24, controlsY, 44, 30, TEXT);
     modal.addButton({
-      x: rightLeft + 68, y: controlsY, width: 44, height: 40, text: "-", fontSize: 24,
+      x: rightLeft + 68, y: controlsY, width: 44, height: 40, text: "-", fontSize: 24, disabled: !canRestock,
       onClick: () => this.act(() => this.controller.setShelfQuantity(Math.max(0, restockDraft - 1))),
     });
     modal.addButton({
-      x: rightLeft + 122, y: controlsY, width: 44, height: 40, text: "+", fontSize: 24,
+      x: rightLeft + 122, y: controlsY, width: 44, height: 40, text: "+", fontSize: 24, disabled: !canRestock,
       onClick: () => this.act(() => this.controller.setShelfQuantity(Math.min(detail.maxRestockQuantity, restockDraft + 1))),
     });
     const restockQuick: readonly [string, number][] = [["10件", 10], ["20件", 20], ["填满草稿", detail.maxRestockQuantity]];
     restockQuick.forEach(([text, quantity], index) => {
       modal.addButton({
-        x: rightLeft + 186 + index * 78, y: controlsY, width: 74, height: 40, text, fontSize: 16,
+        x: rightLeft + 186 + index * 78, y: controlsY, width: 74, height: 40, text, fontSize: 16, disabled: !canRestock,
         onClick: () => this.act(() => this.controller.setShelfQuantity(Math.min(detail.maxRestockQuantity, quantity))),
       });
     });
     modal.addButton({
-      x: rightLeft + 430, y: controlsY, width: 112, height: 42, text: "一键补满", fontSize: 18,
+      x: rightLeft + 430, y: controlsY, width: 112, height: 42, text: "一键补满", fontSize: 18, disabled: !canRestock,
       onClick: () => this.act(() => this.controller.fillShelfToCapacity()),
     });
     modal.addButton({
-      x: rightLeft + 536, y: controlsY, width: 86, height: 42, text: "输入数量", fontSize: 15,
+      x: rightLeft + 536, y: controlsY, width: 86, height: 42, text: "输入数量", fontSize: 15, disabled: !canRestock,
       onClick: () => this.act(() => this.controller.openRestockQuantityEditor()),
     });
     modal.addButton({
       x: rightLeft + rightWidth - 84, y: controlsY, width: 160, height: 44, text: "补货上架", fontSize: 21,
-      fill: PRIMARY_FILL, stroke: PRIMARY_STROKE, textColor: GREEN,
+      fill: PRIMARY_FILL, stroke: PRIMARY_STROKE, textColor: GREEN, disabled: !canRestock,
       onClick: () => this.act(() => this.controller.restockSelected()),
     });
     modal.addLabel(

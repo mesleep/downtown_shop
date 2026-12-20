@@ -1,0 +1,601 @@
+{
+  "schemaVersion": 1,
+  "saveId": "v02-alpha-save-fixture-001",
+  "contentVersion": "0.1.0",
+  "configFingerprint": "fnv1a64:6a3735a83a643d85",
+  "savedAt": "2026-12-20T12:34:56.789Z",
+  "session": {
+    "sessionFormatVersion": 1,
+    "config": {
+      "calendar": {
+        "minutesPerDay": 1440,
+        "daysPerSeason": 28,
+        "seasonsPerYear": 4,
+        "seasonOrder": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ]
+      },
+      "timeSpeed": {
+        "realMillisecondsPerGameMinute": 625
+      }
+    },
+    "clock": {
+      "time": {
+        "dayIndex": 0,
+        "minuteOfDay": 579
+      },
+      "accumulatedMilliseconds": 0
+    },
+    "random": {
+      "algorithm": "xorshift32-v1",
+      "state": 4218067572
+    }
+  },
+  "navigation": {
+    "regionId": "scene_shop",
+    "position": {
+      "x": 576,
+      "y": 150
+    },
+    "facing": "right"
+  },
+  "economy": {
+    "schemaVersion": 1,
+    "shopId": "shop_main",
+    "shopLevel": 1,
+    "equipmentIds": [
+      "equipment_basic_checkout"
+    ],
+    "walletBalanceCents": 87000,
+    "retailPrices": [
+      {
+        "itemId": "item_bottled_water",
+        "priceCents": 150
+      },
+      {
+        "itemId": "item_spicy_snack",
+        "priceCents": 100
+      },
+      {
+        "itemId": "item_instant_noodle",
+        "priceCents": 250
+      },
+      {
+        "itemId": "item_potato_chips",
+        "priceCents": 400
+      },
+      {
+        "itemId": "item_biscuit",
+        "priceCents": 300
+      },
+      {
+        "itemId": "item_gel_pen",
+        "priceCents": 150
+      },
+      {
+        "itemId": "item_exercise_book",
+        "priceCents": 100
+      },
+      {
+        "itemId": "item_boxed_milk",
+        "priceCents": 300
+      },
+      {
+        "itemId": "item_eraser",
+        "priceCents": 100
+      },
+      {
+        "itemId": "item_chewing_gum",
+        "priceCents": 150
+      }
+    ],
+    "containers": [
+      {
+        "containerId": "warehouse_main",
+        "kind": "warehouse",
+        "records": []
+      },
+      {
+        "containerId": "shop_shelf_snacks",
+        "kind": "shelf",
+        "records": [
+          {
+            "itemId": "item_biscuit",
+            "containerId": "shop_shelf_snacks",
+            "quantity": 7,
+            "reservedQuantity": 0,
+            "totalCostCents": 1470
+          },
+          {
+            "itemId": "item_chewing_gum",
+            "containerId": "shop_shelf_snacks",
+            "quantity": 10,
+            "reservedQuantity": 0,
+            "totalCostCents": 1000
+          },
+          {
+            "itemId": "item_potato_chips",
+            "containerId": "shop_shelf_snacks",
+            "quantity": 10,
+            "reservedQuantity": 0,
+            "totalCostCents": 3000
+          },
+          {
+            "itemId": "item_spicy_snack",
+            "containerId": "shop_shelf_snacks",
+            "quantity": 10,
+            "reservedQuantity": 0,
+            "totalCostCents": 650
+          }
+        ]
+      },
+      {
+        "containerId": "shop_shelf_daily",
+        "kind": "shelf",
+        "records": [
+          {
+            "itemId": "item_bottled_water",
+            "containerId": "shop_shelf_daily",
+            "quantity": 10,
+            "reservedQuantity": 0,
+            "totalCostCents": 1100
+          },
+          {
+            "itemId": "item_boxed_milk",
+            "containerId": "shop_shelf_daily",
+            "quantity": 10,
+            "reservedQuantity": 0,
+            "totalCostCents": 2100
+          },
+          {
+            "itemId": "item_instant_noodle",
+            "containerId": "shop_shelf_daily",
+            "quantity": 10,
+            "reservedQuantity": 0,
+            "totalCostCents": 1850
+          }
+        ]
+      },
+      {
+        "containerId": "shop_shelf_stationery",
+        "kind": "shelf",
+        "records": [
+          {
+            "itemId": "item_eraser",
+            "containerId": "shop_shelf_stationery",
+            "quantity": 10,
+            "reservedQuantity": 0,
+            "totalCostCents": 600
+          },
+          {
+            "itemId": "item_exercise_book",
+            "containerId": "shop_shelf_stationery",
+            "quantity": 10,
+            "reservedQuantity": 0,
+            "totalCostCents": 600
+          },
+          {
+            "itemId": "item_gel_pen",
+            "containerId": "shop_shelf_stationery",
+            "quantity": 10,
+            "reservedQuantity": 3,
+            "totalCostCents": 900
+          }
+        ]
+      }
+    ],
+    "orders": [
+      {
+        "orderId": "store_order_shop_main_customer_000001_1",
+        "shopId": "shop_main",
+        "customerId": "customer_000001",
+        "status": "cancelled",
+        "lines": [
+          {
+            "itemId": "item_exercise_book",
+            "containerId": "shop_shelf_stationery",
+            "quantity": 1,
+            "unitPriceCents": 100
+          }
+        ]
+      },
+      {
+        "orderId": "store_order_shop_main_customer_000002_1",
+        "shopId": "shop_main",
+        "customerId": "customer_000002",
+        "status": "completed",
+        "lines": [
+          {
+            "itemId": "item_biscuit",
+            "containerId": "shop_shelf_snacks",
+            "quantity": 3,
+            "unitPriceCents": 300
+          }
+        ]
+      },
+      {
+        "orderId": "store_order_shop_main_customer_000003_1",
+        "shopId": "shop_main",
+        "customerId": "customer_000003",
+        "status": "serving",
+        "lines": [
+          {
+            "itemId": "item_gel_pen",
+            "containerId": "shop_shelf_stationery",
+            "quantity": 3,
+            "unitPriceCents": 150
+          }
+        ]
+      }
+    ],
+    "ledger": [
+      {
+        "entryId": "entry:purchase:ui_purchase_1",
+        "transactionId": "purchase:ui_purchase_1",
+        "shopId": "shop_main",
+        "gameTime": {
+          "dayIndex": 0,
+          "minuteOfDay": 480
+        },
+        "type": "purchase",
+        "cashDeltaCents": -13900,
+        "revenueCents": 0,
+        "costOfGoodsSoldCents": 0,
+        "operatingExpenseCents": 0
+      },
+      {
+        "entryId": "entry:sale:store_order_shop_main_customer_000002_1",
+        "transactionId": "sale:store_order_shop_main_customer_000002_1",
+        "shopId": "shop_main",
+        "gameTime": {
+          "dayIndex": 0,
+          "minuteOfDay": 571
+        },
+        "type": "sale",
+        "cashDeltaCents": 900,
+        "revenueCents": 900,
+        "costOfGoodsSoldCents": 630,
+        "operatingExpenseCents": 0
+      }
+    ],
+    "transactions": [
+      {
+        "transactionId": "purchase:ui_purchase_1",
+        "type": "purchase",
+        "fingerprint": "[\"shop_main\",\"supplier_market\",[{\"itemId\":\"item_biscuit\",\"quantity\":10},{\"itemId\":\"item_bottled_water\",\"quantity\":10},{\"itemId\":\"item_boxed_milk\",\"quantity\":10},{\"itemId\":\"item_chewing_gum\",\"quantity\":10},{\"itemId\":\"item_eraser\",\"quantity\":10},{\"itemId\":\"item_exercise_book\",\"quantity\":10},{\"itemId\":\"item_gel_pen\",\"quantity\":10},{\"itemId\":\"item_instant_noodle\",\"quantity\":10},{\"itemId\":\"item_potato_chips\",\"quantity\":10},{\"itemId\":\"item_spicy_snack\",\"quantity\":10}]]",
+        "totalCostCents": 13900
+      },
+      {
+        "transactionId": "transfer:ui_transfer_1",
+        "type": "transfer",
+        "fingerprint": "[\"shop_main\",\"item_bottled_water\",\"warehouse_main\",\"shop_shelf_daily\",10]",
+        "itemId": "item_bottled_water",
+        "fromContainerId": "warehouse_main",
+        "toContainerId": "shop_shelf_daily",
+        "quantity": 10,
+        "costCents": 1100
+      },
+      {
+        "transactionId": "transfer:ui_transfer_2",
+        "type": "transfer",
+        "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_snacks\",10]",
+        "itemId": "item_spicy_snack",
+        "fromContainerId": "warehouse_main",
+        "toContainerId": "shop_shelf_snacks",
+        "quantity": 10,
+        "costCents": 650
+      },
+      {
+        "transactionId": "transfer:ui_transfer_3",
+        "type": "transfer",
+        "fingerprint": "[\"shop_main\",\"item_instant_noodle\",\"warehouse_main\",\"shop_shelf_daily\",10]",
+        "itemId": "item_instant_noodle",
+        "fromContainerId": "warehouse_main",
+        "toContainerId": "shop_shelf_daily",
+        "quantity": 10,
+        "costCents": 1850
+      },
+      {
+        "transactionId": "transfer:ui_transfer_4",
+        "type": "transfer",
+        "fingerprint": "[\"shop_main\",\"item_potato_chips\",\"warehouse_main\",\"shop_shelf_snacks\",10]",
+        "itemId": "item_potato_chips",
+        "fromContainerId": "warehouse_main",
+        "toContainerId": "shop_shelf_snacks",
+        "quantity": 10,
+        "costCents": 3000
+      },
+      {
+        "transactionId": "transfer:ui_transfer_5",
+        "type": "transfer",
+        "fingerprint": "[\"shop_main\",\"item_biscuit\",\"warehouse_main\",\"shop_shelf_snacks\",10]",
+        "itemId": "item_biscuit",
+        "fromContainerId": "warehouse_main",
+        "toContainerId": "shop_shelf_snacks",
+        "quantity": 10,
+        "costCents": 2100
+      },
+      {
+        "transactionId": "transfer:ui_transfer_6",
+        "type": "transfer",
+        "fingerprint": "[\"shop_main\",\"item_gel_pen\",\"warehouse_main\",\"shop_shelf_stationery\",10]",
+        "itemId": "item_gel_pen",
+        "fromContainerId": "warehouse_main",
+        "toContainerId": "shop_shelf_stationery",
+        "quantity": 10,
+        "costCents": 900
+      },
+      {
+        "transactionId": "transfer:ui_transfer_7",
+        "type": "transfer",
+        "fingerprint": "[\"shop_main\",\"item_exercise_book\",\"warehouse_main\",\"shop_shelf_stationery\",10]",
+        "itemId": "item_exercise_book",
+        "fromContainerId": "warehouse_main",
+        "toContainerId": "shop_shelf_stationery",
+        "quantity": 10,
+        "costCents": 600
+      },
+      {
+        "transactionId": "transfer:ui_transfer_8",
+        "type": "transfer",
+        "fingerprint": "[\"shop_main\",\"item_boxed_milk\",\"warehouse_main\",\"shop_shelf_daily\",10]",
+        "itemId": "item_boxed_milk",
+        "fromContainerId": "warehouse_main",
+        "toContainerId": "shop_shelf_daily",
+        "quantity": 10,
+        "costCents": 2100
+      },
+      {
+        "transactionId": "transfer:ui_transfer_9",
+        "type": "transfer",
+        "fingerprint": "[\"shop_main\",\"item_eraser\",\"warehouse_main\",\"shop_shelf_stationery\",10]",
+        "itemId": "item_eraser",
+        "fromContainerId": "warehouse_main",
+        "toContainerId": "shop_shelf_stationery",
+        "quantity": 10,
+        "costCents": 600
+      },
+      {
+        "transactionId": "transfer:ui_transfer_10",
+        "type": "transfer",
+        "fingerprint": "[\"shop_main\",\"item_chewing_gum\",\"warehouse_main\",\"shop_shelf_snacks\",10]",
+        "itemId": "item_chewing_gum",
+        "fromContainerId": "warehouse_main",
+        "toContainerId": "shop_shelf_snacks",
+        "quantity": 10,
+        "costCents": 1000
+      },
+      {
+        "transactionId": "sale:store_order_shop_main_customer_000002_1",
+        "type": "sale",
+        "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000002_1\"]",
+        "orderId": "store_order_shop_main_customer_000002_1",
+        "revenueCents": 900,
+        "costOfGoodsSoldCents": 630
+      }
+    ]
+  },
+  "customerSimulation": {
+    "schemaVersion": 2,
+    "shopId": "shop_main",
+    "lastProcessedMinute": 579,
+    "nextCustomerSequence": 4,
+    "active": [
+      {
+        "id": "customer_000002",
+        "archetypeId": "customer_resident",
+        "shopId": "shop_main",
+        "arrivedAtMinute": 525,
+        "status": "leaving",
+        "statusSinceMinute": 571,
+        "journey": {
+          "path": [
+            "customer_queue_01",
+            "customer_entrance",
+            "customer_center",
+            "customer_exit"
+          ],
+          "targetIndex": 2,
+          "segmentProgress": 0.09719771995085635
+        },
+        "browsingMinutes": 7,
+        "browseUntilMinute": 539,
+        "patienceMinutes": 23,
+        "patienceDeadlineMinute": 562,
+        "budgetCents": 2863,
+        "priceToleranceBps": 10517,
+        "nextOrderAttempt": 2,
+        "orderId": null,
+        "intent": {
+          "categoryId": "category_snacks",
+          "desiredQuantity": 3
+        },
+        "plan": {
+          "customerId": "customer_000002",
+          "lines": [
+            {
+              "itemId": "item_biscuit",
+              "containerId": "shop_shelf_snacks",
+              "quantity": 3,
+              "quotedUnitPriceCents": 300
+            }
+          ],
+          "estimatedTotalCents": 900
+        },
+        "leaveReason": null,
+        "leavingUntilMinute": 583
+      },
+      {
+        "id": "customer_000003",
+        "archetypeId": "customer_student",
+        "shopId": "shop_main",
+        "arrivedAtMinute": 540,
+        "status": "queued",
+        "statusSinceMinute": 579,
+        "journey": {
+          "path": [
+            "customer_center",
+            "customer_entrance",
+            "customer_queue_01"
+          ],
+          "targetIndex": 2,
+          "segmentProgress": 0
+        },
+        "browsingMinutes": 5,
+        "browseUntilMinute": 552,
+        "patienceMinutes": 32,
+        "patienceDeadlineMinute": 584,
+        "budgetCents": 719,
+        "priceToleranceBps": 10428,
+        "nextOrderAttempt": 2,
+        "orderId": "store_order_shop_main_customer_000003_1",
+        "intent": {
+          "categoryId": "category_stationery",
+          "desiredQuantity": 3
+        },
+        "plan": {
+          "customerId": "customer_000003",
+          "lines": [
+            {
+              "itemId": "item_gel_pen",
+              "containerId": "shop_shelf_stationery",
+              "quantity": 3,
+              "quotedUnitPriceCents": 150
+            }
+          ],
+          "estimatedTotalCents": 450
+        },
+        "leaveReason": null,
+        "leavingUntilMinute": null
+      }
+    ],
+    "queue": {
+      "schemaVersion": 1,
+      "capacity": 3,
+      "entries": [
+        {
+          "customerId": "customer_000003",
+          "arrival": "arrived",
+          "joinedAtMinute": 562
+        }
+      ]
+    },
+    "lastLeaveReason": "queue_timeout",
+    "statistics": {
+      "arrivals": 3,
+      "served": 1,
+      "leftByReason": {
+        "out_of_stock": 0,
+        "price_too_high": 0,
+        "budget_insufficient": 0,
+        "no_matching_items": 0,
+        "patience_exhausted": 0,
+        "queue_timeout": 1,
+        "service_interrupted": 0
+      }
+    }
+  },
+  "checkout": {
+    "schemaVersion": 1,
+    "occupied": true,
+    "occupiedBy": "employee_young_clerk",
+    "active": {
+      "customerId": "customer_000003",
+      "orderId": "store_order_shop_main_customer_000003_1",
+      "paymentMethod": "cash",
+      "startedAtMinute": 579,
+      "completesAtMinute": 591,
+      "totalCents": 450,
+      "lines": [
+        {
+          "itemId": "item_gel_pen",
+          "quantity": 3,
+          "unitPriceCents": 150
+        }
+      ]
+    },
+    "completedCount": 1,
+    "lastResult": {
+      "orderId": "store_order_shop_main_customer_000002_1",
+      "customerId": "customer_000002",
+      "paymentMethod": "cash",
+      "revenueCents": 900,
+      "completedAtMinute": 571,
+      "firstSale": true
+    },
+    "firstSale": true,
+    "currentMinute": 579
+  },
+  "employee": {
+    "schemaVersion": 1,
+    "employeeId": "employee_young_clerk",
+    "task": "cashier",
+    "onDuty": true,
+    "lastProcessedMinute": 579,
+    "lastRestockMinute": null,
+    "nextRestockSequence": 1
+  },
+  "finance": {
+    "schemaVersion": 1,
+    "lastProcessedMinute": 579,
+    "bills": []
+  },
+  "consultation": {
+    "schemaVersion": 2,
+    "lastProcessedMinute": 579,
+    "nextRequestSequence": 4,
+    "requests": [
+      {
+        "requestId": "consult_0001",
+        "customerId": "customer_000001",
+        "itemId": "item_bottled_water",
+        "kind": "availability",
+        "questionText": "请问还有瓶装矿泉水吗？",
+        "askedAtMinute": 517,
+        "status": "expired",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 529,
+        "closedAtMinute": 529
+      },
+      {
+        "requestId": "consult_0002",
+        "customerId": "customer_000002",
+        "itemId": "item_spicy_snack",
+        "kind": "price",
+        "questionText": "辣条多少钱？",
+        "askedAtMinute": 532,
+        "status": "expired",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 544,
+        "closedAtMinute": 544
+      },
+      {
+        "requestId": "consult_0003",
+        "customerId": "customer_000003",
+        "itemId": "item_instant_noodle",
+        "kind": "location",
+        "questionText": "袋装方便面在哪里？",
+        "askedAtMinute": 547,
+        "status": "expired",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 559,
+        "closedAtMinute": 559
+      }
+    ]
+  },
+  "uiSequences": {
+    "purchaseRequestSequence": 1,
+    "autoRestockSequence": 0,
+    "transferSequence": 10,
+    "trialOrderSequence": 0
+  }
+}
