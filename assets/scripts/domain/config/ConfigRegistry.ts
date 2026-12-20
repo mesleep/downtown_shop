@@ -17,6 +17,10 @@ import type {
   CustomerArchetypesConfig,
   CustomerSpawnRulesConfig,
 } from "./ConfigTypes";
+import {
+  CONSULTATION_ANSWER_BONUS_MINUTES_DEFAULT,
+  CONSULTATION_PATIENCE_MINUTES_DEFAULT,
+} from "./ConfigTypes";
 
 function deepFreeze<T>(value: T): T {
   if (typeof value !== "object" || value === null) {
@@ -72,7 +76,7 @@ export class GameConfigRegistry {
     shops: readonly ShopDefinition[],
     private readonly regionRegistry: RegionRegistry,
     customerArchetypes: CustomerArchetypesConfig = { schemaVersion: 1, archetypes: [] },
-    customerSpawnRules: CustomerSpawnRulesConfig = { schemaVersion: 1, shopId: "shop_main", checkIntervalMinutes: 15, spawnProbabilityBps: 7000, maxActiveCustomers: 6, visitStartMinuteOfDay: 480, visitEndMinuteOfDay: 1200, maxSpawnPerCheck: 1 },
+    customerSpawnRules: CustomerSpawnRulesConfig = { schemaVersion: 1, shopId: "shop_main", checkIntervalMinutes: 15, spawnProbabilityBps: 7000, maxActiveCustomers: 6, visitStartMinuteOfDay: 480, visitEndMinuteOfDay: 1200, maxSpawnPerCheck: 1, consultationPatienceMinutes: CONSULTATION_PATIENCE_MINUTES_DEFAULT, consultationAnswerBonusMinutes: CONSULTATION_ANSWER_BONUS_MINUTES_DEFAULT },
     customerRoutes: CustomerRoutesConfig = { schemaVersion: 1, routes: [] },
     checkoutRules: CheckoutRulesConfig = DEFAULT_CHECKOUT_RULES,
     employees: readonly EmployeeDefinition[] = [],
@@ -116,7 +120,12 @@ export class GameConfigRegistry {
     this.shopLevelByLevel = new Map(this.shopLevels.map((record) => [record.level, record]));
     this.shopById = indexById(this.shops);
     this.customerArchetypes = deepFreeze({ schemaVersion: customerArchetypes.schemaVersion, archetypes: customerArchetypes.archetypes.map((a) => ({ ...a, preferredCategoryWeights: { ...a.preferredCategoryWeights } })) });
-    this.customerSpawnRules = deepFreeze({ ...customerSpawnRules });
+    // 旧调用方/旧测试可能直接构造缺少 TASK-008D 字段的规则；注册表统一补齐默认值，保证 getter 始终可读。
+    this.customerSpawnRules = deepFreeze({
+      ...customerSpawnRules,
+      consultationPatienceMinutes: customerSpawnRules.consultationPatienceMinutes ?? CONSULTATION_PATIENCE_MINUTES_DEFAULT,
+      consultationAnswerBonusMinutes: customerSpawnRules.consultationAnswerBonusMinutes ?? CONSULTATION_ANSWER_BONUS_MINUTES_DEFAULT,
+    });
     this.customerRoutes = deepFreeze({ schemaVersion: customerRoutes.schemaVersion, routes: customerRoutes.routes.map((r) => ({ ...r, queuePointIds: [...r.queuePointIds], waitingPointIds: [...r.waitingPointIds], shelfAccessPoints: r.shelfAccessPoints.map((x) => ({ ...x })), points: r.points.map((p) => ({ id: p.id, position: { ...p.position } })), edges: r.edges.map((e) => ({ ...e })) })) });
     this.checkoutRules = deepFreeze({ ...checkoutRules });
     this.employees = deepFreeze(employees.map((employee) => ({ ...employee })));

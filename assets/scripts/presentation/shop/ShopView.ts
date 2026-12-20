@@ -371,36 +371,59 @@ export class ShopView {
     const view = this.controller.getShelfView();
     if (modal === null || view === null) return;
     const w = modal.width;
-    const top = modal.height / 2 - 78;
+    const tabY = modal.height / 2 - 84;
+    const top = tabY - 40;
+    const isPrice = view.tab === "price";
+    modal.addButton({ x: -85, y: tabY, width: 160, height: 34, text: "补货", fontSize: 18,
+      fill: !isPrice ? PRIMARY_FILL : ROW_FILL, stroke: !isPrice ? PRIMARY_STROKE : ROW_STROKE,
+      onClick: () => this.act(() => this.controller.setShelfTab("restock")) });
+    modal.addButton({ x: 85, y: tabY, width: 160, height: 34, text: "定价", fontSize: 18,
+      fill: isPrice ? PRIMARY_FILL : ROW_FILL, stroke: isPrice ? PRIMARY_STROKE : ROW_STROKE,
+      onClick: () => this.act(() => this.controller.setShelfTab("price")) });
+
     const feedbackY = this.feedbackY("shelf");
-    const listTop = top - 86;
     const listBottom = feedbackY + 34;
-    const rowStep = (listTop - listBottom) / Math.max(1, view.visibleItems.length);
-    const rowH = Math.min(48, rowStep - 3);
     const leftWidth = Math.min(430, w * 0.38);
     const leftX = -w / 2 + 26 + leftWidth / 2;
-    const filters: readonly [typeof view.filter, string][] = [["restockable", "可补货"], ["listed", "已上架"], ["low", "库存不足"], ["all", "全部"]];
-    filters.forEach(([value, label], index) => {
-      const active = view.filter === value;
-      modal.addButton({
-        x: leftX - 159 + index * 106, y: top - 10, width: 100, height: 30, text: label, fontSize: 15,
-        fill: active ? PRIMARY_FILL : ROW_FILL, stroke: active ? PRIMARY_STROKE : ROW_STROKE,
-        onClick: () => this.act(() => this.controller.setShelfFilter(value)),
+    let listTop: number;
+    if (isPrice) {
+      // 定价页只保留选品列表与价格操作；补货筛选/状态不属于定价任务。
+      listTop = top - 46;
+      modal.addLabel("ShelfPriceListHint", "选择商品后调整零售价", 15, leftX, top, leftWidth, 28, MUTED, Label.HorizontalAlign.CENTER);
+    } else {
+      const filters: readonly [typeof view.filter, string][] = [["restockable", "可补货"], ["listed", "已上架"], ["low", "库存不足"], ["all", "全部"]];
+      filters.forEach(([value, label], index) => {
+        const active = view.filter === value;
+        modal.addButton({
+          x: leftX - 159 + index * 106, y: top - 8, width: 100, height: 30, text: label, fontSize: 15,
+          fill: active ? PRIMARY_FILL : ROW_FILL, stroke: active ? PRIMARY_STROKE : ROW_STROKE,
+          onClick: () => this.act(() => this.controller.setShelfFilter(value)),
+        });
       });
-    });
-    const categoryChoices: readonly [string | null, string][] = [[null, "全类"], ["category_food_and_drinks", "食品饮料"], ["category_drinks", "饮料"], ["category_snacks", "零食"], ["category_food", "食品"], ["category_education_and_office", "文教"], ["category_stationery", "文具"]];
-    categoryChoices.forEach(([value, label], index) => {
-      const active = view.categoryFilter === value;
-      modal.addButton({
-        x: leftX - 174 + index * 58, y: top - 44, width: 54, height: 28, text: label, fontSize: 13,
-        fill: active ? SELECTED_FILL : ROW_FILL, stroke: active ? SELECTED_STROKE : ROW_STROKE,
-        onClick: () => this.act(() => this.controller.setShelfCategoryFilter(value)),
+      const categoryChoices: readonly [string | null, string][] = [[null, "全类"], ["category_food_and_drinks", "食品饮料"], ["category_drinks", "饮料"], ["category_snacks", "零食"], ["category_food", "食品"], ["category_education_and_office", "文教"], ["category_stationery", "文具"]];
+      categoryChoices.forEach(([value, label], index) => {
+        const active = view.categoryFilter === value;
+        modal.addButton({
+          x: leftX - 174 + index * 58, y: top - 40, width: 54, height: 28, text: label, fontSize: 13,
+          fill: active ? SELECTED_FILL : ROW_FILL, stroke: active ? SELECTED_STROKE : ROW_STROKE,
+          onClick: () => this.act(() => this.controller.setShelfCategoryFilter(value)),
+        });
       });
-    });
-    if (view.visibleItems.length === 0) {
-      modal.addLabel("ShelfFilterEmpty", "当前筛选下没有可补货商品\n可切换“已上架 / 全部”查看", 17,
-        leftX, (listTop + listBottom) / 2, leftWidth - 20, 56, MUTED, Label.HorizontalAlign.CENTER);
+      listTop = top - 72;
+      if (view.visibleItems.length === 0) {
+        const warehouseTotal = view.items.reduce((sum, item) => sum + item.warehouseQuantity, 0);
+        if (view.isFull && warehouseTotal > 0) {
+          modal.addLabel("ShelfFullNotice",
+            `当前货架已满（${view.usedQuantity}/${view.capacity}），仓库仍有 ${warehouseTotal} 件待上架。\n请切到“定价”页下架未预留商品腾空间。`,
+            17, leftX, (listTop + listBottom) / 2, leftWidth - 20, 72, ORANGE, Label.HorizontalAlign.CENTER, true);
+        } else {
+          modal.addLabel("ShelfFilterEmpty", "当前筛选下没有可补货商品\n可切换“已上架 / 全部”查看", 17,
+            leftX, (listTop + listBottom) / 2, leftWidth - 20, 56, MUTED, Label.HorizontalAlign.CENTER);
+        }
+      }
     }
+    const rowStep = (listTop - listBottom) / Math.max(1, view.visibleItems.length);
+    const rowH = Math.min(48, rowStep - 3);
     for (let index = 0; index < view.visibleItems.length; index += 1) {
       const item = view.visibleItems[index];
       if (item === undefined) continue;
@@ -419,6 +442,87 @@ export class ShopView {
     const rightLeft = -w / 2 + 26 + leftWidth + 26;
     const rightWidth = w / 2 - 24 - rightLeft;
     const rightCenter = rightLeft + rightWidth / 2;
+    const detail = view.detail;
+
+    if (isPrice) {
+      modal.addLabel("ShelfPriceHeader", `${view.shelfName} · 定价`, 20, rightCenter, top, rightWidth, 32, ACCENT, Label.HorizontalAlign.CENTER);
+      if (detail === null) {
+        modal.addLabel("ShelfPriceEmpty", "请选择左侧商品后调整零售价。", 20, rightCenter, top - 92, rightWidth, 40, MUTED, Label.HorizontalAlign.CENTER);
+        return;
+      }
+      modal.addLabel(
+        "ShelfItemName", `${detail.name} [${stockStatusLabel(detail.stockStatus)}] · 参考价 ${formatYuan(detail.referenceRetailPriceCents)}/${detail.unit}`, 20,
+        rightCenter, top - 40, rightWidth - 20, 30, stockColor(detail.stockStatus), Label.HorizontalAlign.CENTER,
+      );
+      modal.addLabel(
+        "ShelfStock",
+        `当前实际 ${formatYuan(detail.actualPriceCents)} · 货架 ${detail.shelfQuantity}/${view.capacity} · 预留 ${detail.reservedQuantity} · 可售 ${detail.availableQuantity} · 仓库 ${detail.warehouseQuantity}`,
+        16, rightCenter, top - 68, rightWidth, 26, GOLD, Label.HorizontalAlign.CENTER,
+      );
+      const priceNode = modal.addButton({
+        x: rightCenter, y: top - 108, width: rightWidth - 20, height: 34,
+        text: `拟设零售价 ${formatYuan(detail.proposedPriceCents)} · 当前实际 ${formatYuan(detail.actualPriceCents)}${detail.priceDirty ? "（草稿未生效）" : ""} · 点击输入`,
+        fontSize: 16, fill: ROW_FILL, stroke: ROW_STROKE, textColor: detail.priceDirty ? GOLD : TEXT,
+        onClick: () => this.act(() => this.controller.openPriceEditor()),
+      });
+      const proposedPriceLabel = priceNode.getChildByName("ButtonLabel")!.getComponent(Label)!;
+      const grossMarginLabel = modal.addLabel(
+        "GrossMargin",
+        `${detail.priceBelowCost ? "低于进货价（促销提醒） · " : ""}按配置进价预计单件毛利 ${formatYuan(detail.proposedUnitGrossProfitCents)} · 毛利率 ${(detail.proposedGrossMarginPercentTenths / 10).toFixed(1)}%`,
+        15, rightCenter, top - 136, rightWidth - 20, 24, detail.priceBelowCost ? RED : GREEN, Label.HorizontalAlign.CENTER,
+      );
+      modal.addSlider("PriceSlider", {
+        x: rightCenter, y: top - 178, width: rightWidth - 120, height: 56,
+        value: priceCentsToSliderFraction(detail.proposedPriceCents, detail.priceSliderMinCents, detail.priceSliderMaxCents),
+        fill: new Color(255, 196, 90, 255),
+        onInput: (fraction) => {
+          this.controller.setShelfPriceFromSlider(fraction);
+          const live = this.controller.getShelfView()?.detail;
+          if (live === null || live === undefined) return;
+          proposedPriceLabel.string = `拟设零售价 ${formatYuan(live.proposedPriceCents)} · 当前实际 ${formatYuan(live.actualPriceCents)}${live.priceDirty ? "（草稿未生效）" : ""}`;
+          proposedPriceLabel.color = live.priceDirty ? GOLD : TEXT;
+          grossMarginLabel.string = `${live.priceBelowCost ? "低于进货价（促销提醒） · " : ""}按配置进价预计单件毛利 ${formatYuan(live.proposedUnitGrossProfitCents)} · 毛利率 ${(live.proposedGrossMarginPercentTenths / 10).toFixed(1)}%`;
+          grossMarginLabel.color = live.priceBelowCost ? RED : GREEN;
+        },
+        onCommit: () => this.afterAction(),
+      });
+      const priceY = top - 224;
+      const quickPrices: readonly [string, number][] = [
+        ["进货价", detail.basePurchasePriceCents],
+        ["参考价", detail.referenceRetailPriceCents],
+        ["参考+20%", Math.round(detail.referenceRetailPriceCents * 1.2)],
+      ];
+      quickPrices.forEach(([text, price], index) => {
+        modal.addButton({
+          x: rightLeft + [46, 124, 206][index]!, y: priceY, width: [72, 76, 88][index]!, height: 40, text, fontSize: 15,
+          onClick: () => this.act(() => this.controller.previewShelfPrice(price)),
+        });
+      });
+      for (const [text, delta, index] of [["−¥0.01", -1, 0], ["+¥0.01", 1, 1]] as const) {
+        modal.addButton({
+          x: rightLeft + 292 + index * 84, y: priceY, width: 80, height: 40, text, fontSize: 15,
+          fill: WARN_FILL, stroke: WARN_STROKE,
+          onClick: () => this.act(() => this.controller.nudgeShelfPrice(delta)),
+        });
+      }
+      modal.addButton({
+        x: rightLeft + 486, y: priceY, width: 120, height: 40, text: "下架未预留", fontSize: 15,
+        fill: WARN_FILL, stroke: WARN_STROKE,
+        onClick: () => this.act(() => this.controller.removeAllAvailableSelected()),
+      });
+      modal.addButton({
+        x: rightLeft + 666, y: priceY, width: 150, height: 40, text: "确认定价", fontSize: 18,
+        fill: PRIMARY_FILL, stroke: PRIMARY_STROKE, textColor: GREEN,
+        onClick: () => this.act(() => this.controller.confirmShelfPrice()),
+      });
+      modal.addLabel(
+        "ShelfNote",
+        `滑动仅改草稿；确认才调用改价。滑条 ${formatYuan(detail.priceSliderMinCents)}–${formatYuan(detail.priceSliderMaxCents)}；±¥0.01 可越界精调；锁价订单不受影响。`,
+        13, rightCenter, top - 272, rightWidth - 6, 22, MUTED, Label.HorizontalAlign.CENTER,
+      );
+      return;
+    }
+
     modal.addLabel(
       "ShelfHeader", `${view.shelfName}${view.isFull ? " · 整体[已满]" : ""}  占用 ${view.usedQuantity}/${view.capacity} · 可上架 ${view.remainingCapacity}`, 18,
       rightCenter - 75, top, rightWidth - 180, 34, ACCENT, Label.HorizontalAlign.CENTER,
@@ -435,7 +539,6 @@ export class ShopView {
       fill: WARN_FILL, stroke: WARN_STROKE,
       onClick: () => this.act(() => { this.controller.toggleAutoRestockPricingMode(); }),
     });
-    const detail = view.detail;
     if (detail === null) {
       modal.addLabel("ShelfEmpty", "当前没有可管理的商品。", 22, rightCenter, top - 90, rightWidth, 40, MUTED, Label.HorizontalAlign.CENTER);
       return;
@@ -456,6 +559,9 @@ export class ShopView {
       16, rightCenter, top - 91, rightWidth - 20, 24,
       detail.warehouseAfterRestock < 0 ? RED : TEXT, Label.HorizontalAlign.CENTER,
     );
+    if (view.isFull && detail.maxRestockQuantity <= 0) {
+      modal.addLabel("ShelfFullInline", "货架已满，不能再补入；请到“定价”页下架未预留商品腾出容量。", 15, rightCenter, top - 114, rightWidth - 20, 24, ORANGE, Label.HorizontalAlign.CENTER);
+    }
     modal.addSlider("RestockSlider", {
       x: rightCenter, y: top - 132, width: rightWidth - 120, height: 56,
       value: detail.maxRestockQuantity > 0 ? restockDraft / detail.maxRestockQuantity : 0,
@@ -499,66 +605,9 @@ export class ShopView {
       fill: PRIMARY_FILL, stroke: PRIMARY_STROKE, textColor: GREEN,
       onClick: () => this.act(() => this.controller.restockSelected()),
     });
-    const priceNode = modal.addButton({
-      x: rightCenter, y: top - 223, width: rightWidth - 20, height: 32,
-      text: `拟设零售价 ${formatYuan(detail.proposedPriceCents)} · 当前实际 ${formatYuan(detail.actualPriceCents)}${detail.priceDirty ? "（草稿未生效）" : ""} · 点击输入`,
-      fontSize: 16, fill: ROW_FILL, stroke: ROW_STROKE, textColor: detail.priceDirty ? GOLD : TEXT,
-      onClick: () => this.act(() => this.controller.openPriceEditor()),
-    });
-    const proposedPriceLabel = priceNode.getChildByName("ButtonLabel")!.getComponent(Label)!;
-    const grossMarginLabel = modal.addLabel(
-      "GrossMargin",
-      `${detail.priceBelowCost ? "低于进货价（促销提醒） · " : ""}按配置进价预计单件毛利 ${formatYuan(detail.proposedUnitGrossProfitCents)} · 毛利率 ${(detail.proposedGrossMarginPercentTenths / 10).toFixed(1)}%`,
-      15, rightCenter, top - 250, rightWidth - 20, 24, detail.priceBelowCost ? RED : GREEN, Label.HorizontalAlign.CENTER,
-    );
-    modal.addSlider("PriceSlider", {
-      x: rightCenter, y: top - 292, width: rightWidth - 120, height: 56,
-      value: priceCentsToSliderFraction(detail.proposedPriceCents, detail.priceSliderMinCents, detail.priceSliderMaxCents),
-      fill: new Color(255, 196, 90, 255),
-      onInput: (fraction) => {
-        this.controller.setShelfPriceFromSlider(fraction);
-        const live = this.controller.getShelfView()?.detail;
-        if (live === null || live === undefined) return;
-        proposedPriceLabel.string = `拟设零售价 ${formatYuan(live.proposedPriceCents)} · 当前实际 ${formatYuan(live.actualPriceCents)}${live.priceDirty ? "（草稿未生效）" : ""}`;
-        proposedPriceLabel.color = live.priceDirty ? GOLD : TEXT;
-        grossMarginLabel.string = `${live.priceBelowCost ? "低于进货价（促销提醒） · " : ""}按配置进价预计单件毛利 ${formatYuan(live.proposedUnitGrossProfitCents)} · 毛利率 ${(live.proposedGrossMarginPercentTenths / 10).toFixed(1)}%`;
-        grossMarginLabel.color = live.priceBelowCost ? RED : GREEN;
-      },
-      onCommit: () => this.afterAction(),
-    });
-    const priceY = top - 340;
-    const quickPrices: readonly [string, number][] = [
-      ["进货价", detail.basePurchasePriceCents],
-      ["参考价", detail.referenceRetailPriceCents],
-      ["参考+20%", Math.round(detail.referenceRetailPriceCents * 1.2)],
-    ];
-    quickPrices.forEach(([text, price], index) => {
-      modal.addButton({
-        x: rightLeft + [46, 124, 206][index]!, y: priceY, width: [72, 76, 88][index]!, height: 40, text, fontSize: 15,
-        onClick: () => this.act(() => this.controller.previewShelfPrice(price)),
-      });
-    });
-    for (const [text, delta, index] of [["−¥0.01", -1, 0], ["+¥0.01", 1, 1]] as const) {
-      modal.addButton({
-        x: rightLeft + 292 + index * 84, y: priceY, width: 80, height: 40, text, fontSize: 15,
-        fill: WARN_FILL, stroke: WARN_STROKE,
-        onClick: () => this.act(() => this.controller.nudgeShelfPrice(delta)),
-      });
-    }
-    modal.addButton({
-      x: rightLeft + 666, y: priceY, width: 150, height: 40, text: "确认定价", fontSize: 18,
-      fill: PRIMARY_FILL, stroke: PRIMARY_STROKE, textColor: GREEN,
-      onClick: () => this.act(() => this.controller.confirmShelfPrice()),
-    });
-    modal.addButton({
-      x: rightLeft + 486, y: priceY, width: 120, height: 40, text: "下架未预留", fontSize: 15,
-      fill: WARN_FILL, stroke: WARN_STROKE,
-      onClick: () => this.act(() => this.controller.removeAllAvailableSelected()),
-    });
     modal.addLabel(
-      "ShelfNote",
-      `滑动仅改草稿；确认调用改价。滑条 ${formatYuan(detail.priceSliderMinCents)}–${formatYuan(detail.priceSliderMaxCents)}；±¥0.01 可越界精调；锁价订单不受影响。`,
-      13, rightCenter, top - 376, rightWidth - 6, 22, MUTED, Label.HorizontalAlign.CENTER,
+      "ShelfRestockNote", "补货只移动库存，不改售价；要修改零售价请切到“定价”页。一键补货按顶部所选策略应用到全店。",
+      15, rightCenter, top - 252, rightWidth - 20, 26, MUTED, Label.HorizontalAlign.CENTER,
     );
   }
 

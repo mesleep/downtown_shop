@@ -1,0 +1,485 @@
+import type { GameConfigRegistry } from "../../domain/config/ConfigRegistry";
+import { canonicalJson, computeConfigFingerprint } from "./ConfigFingerprint";
+import { GameSaveValidationError } from "./GameSaveErrors";
+import {
+  describeValue,
+  GAME_SAVE_SCHEMA_VERSION,
+  isPlainRecord,
+  isValidIsoUtcTimestamp,
+  isValidSaveId,
+  UI_SEQUENCE_FIELDS,
+  validateUiSequences,
+  type GameSaveSections,
+  type GameSaveSnapshot,
+  type UiSequencesSnapshot,
+} from "./GameSaveSnapshot";
+import {
+  captureGameSaveSections,
+  createRestoredSaveComponents,
+  GameSaveRestoreStageError,
+  type RestoredSaveComponents,
+} from "./GameSaveService";
+
+export { GameSaveValidationError } from "./GameSaveErrors";
+export type { GameSaveValidationErrorCode } from "./GameSaveErrors";
+export { validateUiSequences } from "./GameSaveSnapshot";
+export { computeConfigFingerprint } from "./ConfigFingerprint";
+
+const SECTION_KEYS = [
+  "session",
+  "navigation",
+  "economy",
+  "customerSimulation",
+  "checkout",
+  "employee",
+  "finance",
+  "consultation",
+] as const;
+type SectionKey = (typeof SECTION_KEYS)[number];
+const ROOT_REQUIRED_KEYS: readonly string[] = [
+  "schemaVersion", "saveId", "contentVersion", "configFingerprint", "savedAt", ...SECTION_KEYS,
+];
+const ROOT_OPTIONAL_KEYS: readonly string[] = ["uiSequences"];
+const DIRECTIONS = ["up", "down", "left", "right", "up_left", "up_right", "down_left", "down_right"] as const;
+const POSITION_EPSILON = 1e-6;
+
+function fail(code: GameSaveValidationError["code"], path: string, detail: string): never {
+  throw new GameSaveValidationError(code, path, detail);
+}
+
+function absMinute(time: { readonly dayIndex: number; readonly minuteOfDay: number }): number {
+  return time.dayIndex * 1440 + time.minuteOfDay;
+}
+
+function errorDetail(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+/**
+ * Semantic navigation validation beyond shape: the region must exist in the current config,
+ * the player must be inside walkable bounds and outside obstacles, and facing must be known.
+ * Matches the region collision extents used by WorldNavigation (touching an obstacle is legal).
+ */
+function validateNavigationSection(raw: unknown, config: GameConfigRegistry): void {
+  if (!isPlainRecord(raw)) fail("INVALID_SAVE_SECTION", "$.navigation", "navigation must be an object.");
+  if (typeof raw.regionId !== "string" || raw.regionId.trim() === "") {
+    fail("INVALID_SAVE_SECTION", "$.navigation.regionId", "navigation.regionId must be a non-empty string.");
+  }
+  const regionId = raw.regionId;
+  let region;
+  try {
+    region = config.getRegion(regionId);
+  } catch {
+    fail("INVALID_SAVE_SECTION", "$.navigation.regionId", `navigation references region "${regionId}" which is not in the current config.`);
+  }
+  const position = raw.position;
+  if (!isPlainRecord(position) || typeof position.x !== "number" || typeof position.y !== "number" || !Number.isFinite(position.x) || !Number.isFinite(position.y)) {
+    fail("INVALID_SAVE_SECTION", "$.navigation.position", "navigation.position must contain finite x and y numbers.");
+  }
+  if (typeof raw.facing !== "string" || !(DIRECTIONS as readonly string[]).includes(raw.facing)) {
+    fail("INVALID_SAVE_SECTION", "$.navigation.facing", `navigation.facing must be one of ${DIRECTIONS.join(", ")}.`);
+  }
+  const x = position.x;
+  const y = position.y;
+  const width = region.gridWidth * region.tileSize;
+  const height = region.gridHeight * region.tileSize;
+  const { halfWidth, halfHeight } = region.collision;
+  if (x < halfWidth - POSITION_EPSILON || x > width - halfWidth + POSITION_EPSILON
+    || y < halfHeight - POSITION_EPSILON || y > height - halfHeight + POSITION_EPSILON) {
+    fail("INVALID_SAVE_SECTION", "$.navigation.position", `navigation position (${x}, ${y}) is outside the walkable bounds of region ${regionId}.`);
+  }
+  for (const obstacle of region.obstacles) {
+    if (x + halfWidth > obstacle.x + POSITION_EPSILON && x - halfWidth < obstacle.x + obstacle.width - POSITION_EPSILON
+      && y + halfHeight > obstacle.y + POSITION_EPSILON && y - halfHeight < obstacle.y + obstacle.height - POSITION_EPSILON) {
+      fail("INVALID_SAVE_SECTION", "$.navigation.position", `navigation position (${x}, ${y}) overlaps obstacle ${regionId}.${obstacle.id}.`);
+    }
+  }
+}
+
+function firstDifference(expected: unknown, actual: unknown, path: string): string | null {
+  if (Object.is(expected, actual)) return null;
+  if (Array.isArray(expected) && Array.isArray(actual)) {
+    if (expected.length !== actual.length) return `${path}.length: snapshot has ${expected.length}, restored state has ${actual.length}`;
+    for (let index = 0; index < expected.length; index += 1) {
+      const difference = firstDifference(expected[index], actual[index], `${path}[${index}]`);
+      if (difference !== null) return difference;
+    }
+    return null;
+  }
+  if (isPlainRecord(expected) && isPlainRecord(actual)) {
+    const keys = [...new Set([...Object.keys(expected), ...Object.keys(actual)])].sort();
+    for (const key of keys) {
+      if (!Object.prototype.hasOwnProperty.call(expected, key)) {
+        return `${path}.${key}: unexpected field in restored state (${describeValue(actual[key])})`;
+      }
+      if (!Object.prototype.hasOwnProperty.call(actual, key)) {
+        return `${path}.${key}: missing from restored state (snapshot has ${describeValue(expected[key])})`;
+      }
+      const difference = firstDifference(expected[key], actual[key], `${path}.${key}`);
+      if (difference !== null) return difference;
+    }
+    return null;
+  }
+  return `${path}: snapshot has ${describeValue(expected)}, restored state has ${describeValue(actual)}`;
+}
+
+/**
+ * Every section must round-trip exactly through its strict restore/export pair. This catches
+ * unknown nested fields (never silently dropped), normalizations accepted by a subsystem
+ * validator, and fields that would be lost on the next save.
+ */
+function assertSectionRoundTrips(section: SectionKey, rawSection: unknown, restoredSection: unknown): void {
+  if (canonicalJson(rawSection) === canonicalJson(restoredSection)) return;
+  const difference = firstDifference(rawSection, restoredSection, `$.${section}`) ?? `$.${section}`;
+  fail(
+    "INVALID_SAVE_SECTION",
+    `$.${section}`,
+    `${section} snapshot does not round-trip through strict restore: ${difference}. Unknown, missing or normalized data is rejected rather than silently dropped.`,
+  );
+}
+
+/** Builds restored components from an ALREADY shape-checked snapshot and maps failures to readable paths. */
+function restoreComponentsOrFail(snapshot: GameSaveSnapshot, config: GameConfigRegistry): RestoredSaveComponents {
+  try {
+    return createRestoredSaveComponents(snapshot, config);
+  } catch (error: unknown) {
+    if (error instanceof GameSaveRestoreStageError) {
+      fail("INVALID_SAVE_SECTION", `$.${error.section}`, `${error.section} snapshot failed strict restore: ${errorDetail(error.originalError)}`);
+    }
+    fail("INVALID_SAVE_SECTION", "$", `Restored state could not be constructed: ${errorDetail(error)}`);
+  }
+}
+
+function validateCrossDomain(snapshot: GameSaveSnapshot, components: RestoredSaveComponents, config: GameConfigRegistry): void {
+  const cross = (path: string, detail: string): never => fail("SAVE_CROSS_DOMAIN_INCONSISTENT", path, detail);
+
+  // ---- Session/config/time alignment ------------------------------------------------------
+  const balance = config.getBalance();
+  const now = absMinute(snapshot.session.clock.time);
+  const initialAbs = absMinute(balance.initialTime);
+  if (now < initialAbs) cross("$.session.clock.time", `Session current minute ${now} is before the configured initial minute ${initialAbs}.`);
+  if (canonicalJson(snapshot.session.config.calendar) !== canonicalJson(balance.calendar)) {
+    cross("$.session.config.calendar", "Session calendar config does not match the current config's balance.calendar.");
+  }
+  if (snapshot.session.config.timeSpeed.realMillisecondsPerGameMinute !== balance.realMillisecondsPerGameMinute) {
+    cross("$.session.config.timeSpeed.realMillisecondsPerGameMinute", `Session time speed ${snapshot.session.config.timeSpeed.realMillisecondsPerGameMinute} does not match current config ${balance.realMillisecondsPerGameMinute}.`);
+  }
+  const processedMinutes: readonly (readonly [string, number])[] = [
+    ["$.customerSimulation.lastProcessedMinute", snapshot.customerSimulation.lastProcessedMinute],
+    ["$.consultation.lastProcessedMinute", snapshot.consultation.lastProcessedMinute],
+    ["$.employee.lastProcessedMinute", snapshot.employee.lastProcessedMinute],
+    ["$.checkout.currentMinute", snapshot.checkout.currentMinute],
+    ["$.finance.lastProcessedMinute", snapshot.finance.lastProcessedMinute],
+  ];
+  for (const [path, value] of processedMinutes) {
+    if (value !== now) {
+      cross(path, `${path.slice(2)} is ${value} but the session clock minute is ${now}. A unified save must be captured after all time-based services advanced to the same minute; refusing a partially advanced snapshot.`);
+    }
+  }
+  for (let index = 0; index < snapshot.economy.ledger.length; index += 1) {
+    const entry = snapshot.economy.ledger[index]!;
+    const entryMinute = absMinute(entry.gameTime);
+    if (entryMinute < initialAbs || entryMinute > now) {
+      cross(`$.economy.ledger[${index}].gameTime`, `Ledger entry time ${entryMinute} is outside the valid range ${initialAbs}..${now}.`);
+    }
+  }
+
+  // ---- Customer simulation statistics / reservation links --------------------------------
+  const stats = snapshot.customerSimulation.statistics;
+  const activeCustomers = snapshot.customerSimulation.active;
+  const leftTotal = Object.values(stats.leftByReason).reduce((sum, count) => sum + count, 0);
+  if (stats.arrivals !== snapshot.customerSimulation.nextCustomerSequence - 1) {
+    cross("$.customerSimulation.statistics.arrivals", `statistics.arrivals ${stats.arrivals} must equal nextCustomerSequence - 1 (${snapshot.customerSimulation.nextCustomerSequence - 1}).`);
+  }
+  // A served customer stays in `active` as `status: "leaving"` for a while after `served`
+  // was already incremented; likewise a left customer's exit walk is still active. Only
+  // customers that have not yet reached a terminal outcome are uncounted.
+  const activeInProgress = activeCustomers.filter((customer) => customer.status !== "leaving").length;
+  if (stats.arrivals !== stats.served + leftTotal + activeInProgress) {
+    cross("$.customerSimulation.statistics", `arrivals ${stats.arrivals} must equal served ${stats.served} + left ${leftTotal} + active customers still in progress ${activeInProgress}.`);
+  }
+  if (stats.served !== snapshot.checkout.completedCount) {
+    cross("$.checkout.completedCount", `checkout.completedCount ${snapshot.checkout.completedCount} must equal customerSimulation.statistics.served ${stats.served}.`);
+  }
+  const orders = snapshot.economy.orders;
+  const activeById = new Map(activeCustomers.map((customer) => [customer.id, customer]));
+  const completedStoreOrders = orders.filter((order) => order.status === "completed" && order.customerId.startsWith("customer_"));
+  if (completedStoreOrders.length !== snapshot.checkout.completedCount) {
+    cross("$.checkout.completedCount", `checkout.completedCount ${snapshot.checkout.completedCount} must equal the number of completed store-customer orders (${completedStoreOrders.length}).`);
+  }
+  const servingOrders = orders.filter((order) => order.status === "serving");
+  const activeCheckout = snapshot.checkout.active;
+  if (activeCheckout === null) {
+    if (servingOrders.length > 0) {
+      cross("$.checkout.active", `Economy has serving order(s) ${servingOrders.map((order) => order.orderId).join(", ")} but checkout.active is null.`);
+    }
+  } else if (servingOrders.length !== 1 || servingOrders[0]!.orderId !== activeCheckout.orderId) {
+    cross("$.checkout.active", `checkout.active must be the only serving order in the economy; serving orders are [${servingOrders.map((order) => order.orderId).join(", ")}].`);
+  }
+  for (let index = 0; index < orders.length; index += 1) {
+    const order = orders[index]!;
+    if (!order.customerId.startsWith("customer_")) continue;
+    if (order.status === "reserved") {
+      const customer = activeById.get(order.customerId);
+      if (customer === undefined || customer.orderId !== order.orderId || (customer.status !== "walking_to_queue" && customer.status !== "queued")) {
+        cross(`$.economy.orders[${index}]`, `Reserved store-customer order ${order.orderId} has no matching active customer link (walking_to_queue/queued).`);
+      }
+    } else if (order.status === "serving") {
+      const customer = activeById.get(order.customerId);
+      if (customer === undefined || customer.orderId !== order.orderId || customer.status !== "queued") {
+        cross(`$.economy.orders[${index}]`, `Serving order ${order.orderId} must belong to the queued active checkout customer ${order.customerId}.`);
+      }
+    }
+  }
+
+  // ---- Checkout result/first-sale consistency with the sale ledger -----------------------
+  const saleEntries = snapshot.economy.ledger.filter((entry) => entry.type === "sale");
+  const saleDetails: { readonly orderId: string; readonly isStoreCustomer: boolean }[] = [];
+  for (const entry of saleEntries) {
+    if (!entry.transactionId.startsWith("sale:")) {
+      cross("$.economy.ledger", `Sale ledger entry ${entry.entryId} has unexpected transaction id ${entry.transactionId}.`);
+    }
+    const orderId = entry.transactionId.slice("sale:".length);
+    const order = components.economy.getOrder(orderId);
+    saleDetails.push({ orderId, isStoreCustomer: order !== null && order.status === "completed" && order.customerId.startsWith("customer_") });
+  }
+  const storeSaleDetails = saleDetails.filter((detail) => detail.isStoreCustomer);
+  if (storeSaleDetails.length !== snapshot.checkout.completedCount) {
+    cross("$.checkout.completedCount", `checkout.completedCount ${snapshot.checkout.completedCount} must equal completed store-customer sales in the ledger (${storeSaleDetails.length}).`);
+  }
+  const lastResult = snapshot.checkout.lastResult;
+  if (snapshot.checkout.completedCount > 0) {
+    const lastStoreSale = storeSaleDetails[storeSaleDetails.length - 1];
+    if (lastResult === null || lastStoreSale === undefined || lastResult.orderId !== lastStoreSale.orderId) {
+      cross("$.checkout.lastResult", `lastResult.orderId must be the most recent completed store-customer sale (${lastStoreSale?.orderId ?? "none"}).`);
+    }
+    const lastSaleEntry = saleEntries.find((entry) => entry.transactionId === `sale:${lastStoreSale!.orderId}`);
+    if (lastSaleEntry === undefined || lastResult === null || absMinute(lastSaleEntry.gameTime) !== lastResult.completedAtMinute) {
+      cross("$.checkout.lastResult.completedAtMinute", "lastResult.completedAtMinute must match the sale ledger game time of its order.");
+    }
+  } else if (lastResult !== null) {
+    cross("$.checkout.lastResult", "lastResult must be null when completedCount is 0.");
+  }
+  const expectedFirstSale = storeSaleDetails.length > 0 && saleDetails[0] !== undefined && saleDetails[0].isStoreCustomer;
+  if (snapshot.checkout.firstSale !== expectedFirstSale) {
+    cross("$.checkout.firstSale", `firstSale ${String(snapshot.checkout.firstSale)} is inconsistent with the sale ledger (expected ${String(expectedFirstSale)}: the very first sale must be a store-customer checkout sale for firstSale to be true).`);
+  }
+
+  // ---- Employee operator / restock sequence consistency ----------------------------------
+  const employeeId = snapshot.employee.employeeId;
+  const operatorId = snapshot.checkout.occupiedBy;
+  if (operatorId !== null && operatorId !== "player" && operatorId !== employeeId) {
+    cross("$.checkout.occupiedBy", `Checkout operator "${operatorId}" is neither "player" nor the configured employee "${employeeId}".`);
+  }
+  if (operatorId === employeeId && (snapshot.employee.task !== "cashier" || !snapshot.employee.onDuty)) {
+    cross("$.checkout.occupiedBy", `Employee ${employeeId} occupies the checkout station but the employee snapshot is not an on-duty cashier.`);
+  }
+  const employeeRestockPrefix = `transfer:employee_${employeeId}_`;
+  let maxUsedRestockSequence = 0;
+  for (const transaction of snapshot.economy.transactions) {
+    if (transaction.type !== "transfer" || !transaction.transactionId.startsWith(employeeRestockPrefix)) continue;
+    const suffix = transaction.transactionId.slice(employeeRestockPrefix.length);
+    const match = /^(\d+):transfer:\d+$/.exec(suffix);
+    if (match === null) {
+      cross("$.employee.nextRestockSequence", `Unexpected employee restock transaction id ${transaction.transactionId}; expected ${employeeRestockPrefix}<sequence>:transfer:<index>.`);
+    }
+    maxUsedRestockSequence = Math.max(maxUsedRestockSequence, Number(match![1]));
+  }
+  if (snapshot.employee.nextRestockSequence <= maxUsedRestockSequence) {
+    cross("$.employee.nextRestockSequence", `nextRestockSequence ${snapshot.employee.nextRestockSequence} must be greater than the highest already-used employee restock sequence ${maxUsedRestockSequence}; otherwise the next restock reuses an existing idempotency ID.`);
+  }
+
+  // ---- Finance bills vs expense transactions / ledger ------------------------------------
+  const finance = snapshot.finance;
+  const financeRules = config.getFinanceRules();
+  const initialDay = Math.floor(initialAbs / 1440);
+  const lastBillDay = Math.floor(finance.lastProcessedMinute / 1440);
+  const expectedBillKeys = new Set<string>();
+  for (let day = financeRules.firstBillDayIndex; day <= lastBillDay; day += 1) {
+    // OperatingFinance's constructor does not create bills; the very first advanceTo does.
+    // A snapshot taken at the untouched initial minute may therefore have none for the initial day.
+    if (finance.lastProcessedMinute === initialAbs && day === initialDay) continue;
+    expectedBillKeys.add(`wage:${day}`);
+    expectedBillKeys.add(`rent:${day}`);
+  }
+  const expenseTxByBillId = new Map<string, { readonly category: string; readonly amountCents: number }>();
+  for (const transaction of snapshot.economy.transactions) {
+    if (transaction.type === "expense") expenseTxByBillId.set(transaction.expenseId, { category: transaction.category, amountCents: transaction.amountCents });
+  }
+  const expenseLedgerByBillId = new Map<string, { readonly paidMinute: number; readonly operatingExpenseCents: number }>();
+  for (const entry of snapshot.economy.ledger) {
+    if (entry.type !== "expense" || !entry.transactionId.startsWith("expense:")) continue;
+    expenseLedgerByBillId.set(entry.transactionId.slice("expense:".length), {
+      paidMinute: absMinute(entry.gameTime), operatingExpenseCents: entry.operatingExpenseCents,
+    });
+  }
+  const seenBillKeys = new Set<string>();
+  for (let index = 0; index < finance.bills.length; index += 1) {
+    const bill = finance.bills[index]!;
+    const day = Math.floor(bill.dueAtMinute / 1440);
+    const expectedDueMinute = day * 1440 + (bill.kind === "wage" ? financeRules.wageDueMinuteOfDay : financeRules.rentDueMinuteOfDay);
+    const expectedAmount = bill.kind === "wage" ? financeRules.employeeDailyWageCents : financeRules.dailyRentCents;
+    if (bill.dueAtMinute !== expectedDueMinute) {
+      cross(`$.finance.bills[${index}].dueAtMinute`, `Bill ${bill.billId} due minute ${bill.dueAtMinute} does not match configured ${bill.kind} due minute ${expectedDueMinute}.`);
+    }
+    if (bill.amountCents !== expectedAmount) {
+      cross(`$.finance.bills[${index}].amountCents`, `Bill ${bill.billId} amount ${bill.amountCents} does not match configured ${bill.kind} amount ${expectedAmount}.`);
+    }
+    if (bill.graceUntilMinute !== bill.dueAtMinute + financeRules.graceMinutes) {
+      cross(`$.finance.bills[${index}].graceUntilMinute`, `Bill ${bill.billId} grace end does not match dueAtMinute + graceMinutes.`);
+    }
+    const key = `${bill.kind}:${day}`;
+    if (seenBillKeys.has(key)) cross(`$.finance.bills[${index}]`, `Duplicate ${bill.kind} bill for day ${day}.`);
+    seenBillKeys.add(key);
+    if (!expectedBillKeys.has(key)) {
+      cross(`$.finance.bills[${index}]`, `Bill ${bill.billId} covers day ${day}, outside the expected billing range.`);
+    }
+    const transaction = expenseTxByBillId.get(bill.billId);
+    const ledgerEntry = expenseLedgerByBillId.get(bill.billId);
+    if (bill.status === "paid") {
+      const paidAtMinute = bill.paidAtMinute;
+      if (transaction === undefined || ledgerEntry === undefined || paidAtMinute === null) {
+        cross(`$.finance.bills[${index}]`, `Paid bill ${bill.billId} is missing its expense transaction or ledger entry.`);
+        continue;
+      }
+      if (transaction.category !== bill.kind || transaction.amountCents !== bill.amountCents) {
+        cross(`$.finance.bills[${index}]`, `Paid bill ${bill.billId} does not match its expense transaction category/amount.`);
+      }
+      if (ledgerEntry.operatingExpenseCents !== bill.amountCents) {
+        cross(`$.finance.bills[${index}]`, `Paid bill ${bill.billId} does not match its ledger operating expense amount.`);
+      }
+      if (ledgerEntry.paidMinute !== paidAtMinute) {
+        cross(`$.finance.bills[${index}].paidAtMinute`, `Paid bill ${bill.billId} paidAtMinute must equal its expense ledger game time (${ledgerEntry.paidMinute}).`);
+      }
+      if (paidAtMinute > now) cross(`$.finance.bills[${index}].paidAtMinute`, `Bill ${bill.billId} is paid at a future minute ${paidAtMinute} > ${now}.`);
+    } else {
+      if (transaction !== undefined || ledgerEntry !== undefined) {
+        cross(`$.finance.bills[${index}]`, `Unpaid ${bill.status} bill ${bill.billId} already has an expense transaction/ledger entry.`);
+      }
+      if (bill.status === "pending" && finance.lastProcessedMinute > bill.graceUntilMinute) {
+        cross(`$.finance.bills[${index}].status`, `Bill ${bill.billId} is still pending after its grace end ${bill.graceUntilMinute} (processed minute ${finance.lastProcessedMinute}); it should be overdue.`);
+      }
+      if (bill.status === "overdue" && finance.lastProcessedMinute <= bill.graceUntilMinute) {
+        cross(`$.finance.bills[${index}].status`, `Bill ${bill.billId} is overdue before its grace end ${bill.graceUntilMinute}.`);
+      }
+    }
+  }
+  for (const key of expectedBillKeys) {
+    if (!seenBillKeys.has(key)) cross("$.finance.bills", `Missing expected ${key} bill for the configured billing range.`);
+  }
+  for (const [expenseId] of expenseTxByBillId) {
+    const bill = finance.bills.find((candidate) => candidate.billId === expenseId);
+    if (bill === undefined || bill.status !== "paid") cross("$.finance.bills", `Expense transaction "${expenseId}" has no matching paid bill.`);
+  }
+
+  // ---- Consultation sequence/content sanity ----------------------------------------------
+  if (snapshot.consultation.nextRequestSequence - 1 !== snapshot.consultation.requests.length) {
+    cross("$.consultation.nextRequestSequence", `nextRequestSequence ${snapshot.consultation.nextRequestSequence} must equal requests.length + 1 (${snapshot.consultation.requests.length + 1}); request sequence gaps are not valid.`);
+  }
+}
+
+function deriveUsedUiSequences(snapshot: GameSaveSnapshot): UiSequencesSnapshot {
+  const used = { purchaseRequestSequence: 0, autoRestockSequence: 0, transferSequence: 0, trialOrderSequence: 0 };
+  for (const transaction of snapshot.economy.transactions) {
+    if (transaction.type === "purchase") {
+      const match = /^purchase:ui_purchase_(\d+)$/.exec(transaction.transactionId);
+      if (match !== null) used.purchaseRequestSequence = Math.max(used.purchaseRequestSequence, Number(match[1]));
+    } else if (transaction.type === "transfer") {
+      const autoRestock = /^transfer:ui_auto_restock_(\d+):transfer:\d+$/.exec(transaction.transactionId);
+      if (autoRestock !== null) used.autoRestockSequence = Math.max(used.autoRestockSequence, Number(autoRestock[1]));
+      const transfer = /^transfer:ui_transfer_(\d+)$/.exec(transaction.transactionId);
+      if (transfer !== null) used.transferSequence = Math.max(used.transferSequence, Number(transfer[1]));
+    }
+  }
+  for (const order of snapshot.economy.orders) {
+    const match = /^trial_order_(\d+)$/.exec(order.orderId);
+    if (match !== null) used.trialOrderSequence = Math.max(used.trialOrderSequence, Number(match[1]));
+  }
+  return used;
+}
+
+function validateUiSequenceCrossCheck(snapshot: GameSaveSnapshot, uiSequences: UiSequencesSnapshot | undefined): void {
+  const used = deriveUsedUiSequences(snapshot);
+  if (uiSequences === undefined) {
+    const required = UI_SEQUENCE_FIELDS.filter((field) => used[field] > 0);
+    if (required.length > 0) {
+      fail(
+        "INVALID_UI_SEQUENCES",
+        "$.uiSequences",
+        `uiSequences is required because the economy already contains UI-issued IDs (${required.map((field) => `${field}=${used[field]}`).join(", ")}). Omitting it would reset ShopUiController counters to 0 and reuse existing transaction/order IDs.`,
+      );
+    }
+    return;
+  }
+  for (const field of UI_SEQUENCE_FIELDS) {
+    if (uiSequences[field] < used[field]) {
+      fail(
+        "INVALID_UI_SEQUENCES",
+        `$.uiSequences.${field}`,
+        `${field} is ${uiSequences[field]} but the economy already uses UI-issued ID ordinal ${used[field]}; restoring it would reuse an existing ID.`,
+      );
+    }
+  }
+}
+
+/**
+ * Full unified-save validation. Returns a detached pure-data copy of the snapshot.
+ *
+ * It (1) validates outer metadata/schema/content/fingerprint, (2) restores every section
+ * through its own strict validator on throwaway services, (3) requires each section to
+ * round-trip canonically, (4) checks cross-domain invariants (time alignment, customer/
+ * reservation/serving/queue, checkout operator, employee restock sequence, finance vs
+ * expense ledger, UI counters) and (5) refuses incompatible Alpha or unknown fields.
+ */
+export function validateGameSaveSnapshot(raw: unknown, config: GameConfigRegistry): GameSaveSnapshot {
+  if (!isPlainRecord(raw)) fail("INVALID_SAVE_ROOT", "$", "Unified save snapshot must be a JSON object.");
+  if (raw.schemaVersion !== GAME_SAVE_SCHEMA_VERSION) {
+    if (raw.schemaVersion === undefined && ("state" in raw || "rngState" in raw || "gameVersion" in raw)) {
+      fail(
+        "UNSUPPORTED_SAVE_SCHEMA_VERSION",
+        "$.schemaVersion",
+        "This looks like the legacy Alpha save layout (state / rngState / gameVersion). It has no unified schemaVersion 1 and no migration is defined; refusing to guess or drop data.",
+      );
+    }
+    fail(
+      "UNSUPPORTED_SAVE_SCHEMA_VERSION",
+      "$.schemaVersion",
+      `Unsupported save schemaVersion ${describeValue(raw.schemaVersion)}; expected ${GAME_SAVE_SCHEMA_VERSION}. No migration is defined for other versions.`,
+    );
+  }
+  const allowedRootKeys = new Set([...ROOT_REQUIRED_KEYS, ...ROOT_OPTIONAL_KEYS]);
+  for (const key of ROOT_REQUIRED_KEYS) {
+    if (!Object.prototype.hasOwnProperty.call(raw, key)) fail("INVALID_SAVE_ROOT", `$.${key}`, `Required root field "${key}" is missing.`);
+  }
+  for (const key of Object.keys(raw)) {
+    if (!allowedRootKeys.has(key)) fail("INVALID_SAVE_ROOT", `$.${key}`, `Unknown root field "${key}"; refusing to silently drop data.`);
+  }
+  if (!isValidSaveId(raw.saveId)) fail("INVALID_SAVE_ROOT", "$.saveId", "saveId must be a non-empty string of at most 200 characters.");
+  if (!isValidIsoUtcTimestamp(raw.savedAt)) fail("INVALID_SAVE_TIMESTAMP", "$.savedAt", `savedAt must be a UTC ISO-8601 string such as 2026-12-20T12:00:00.000Z; got ${describeValue(raw.savedAt)}.`);
+  const expectedContentVersion = config.getContentVersion();
+  if (raw.contentVersion !== expectedContentVersion) {
+    fail("SAVE_CONTENT_VERSION_MISMATCH", "$.contentVersion", `Save contentVersion ${describeValue(raw.contentVersion)} does not match current config contentVersion "${expectedContentVersion}". No content migration is defined; refusing to load incompatible content.`);
+  }
+  const expectedFingerprint = computeConfigFingerprint(config);
+  if (raw.configFingerprint !== expectedFingerprint) {
+    fail("SAVE_CONFIG_FINGERPRINT_MISMATCH", "$.configFingerprint", `Save configFingerprint ${describeValue(raw.configFingerprint)} does not match the current config (${expectedFingerprint}). Balance, items, shops, growth, employees, finance, checkout, customer spawn/routes/archetypes or consultation settings may differ; refusing to restore against incompatible config.`);
+  }
+  for (const key of SECTION_KEYS) {
+    if (!isPlainRecord(raw[key])) fail("INVALID_SAVE_SECTION", `$.${key}`, `Section "${key}" must be an object.`);
+  }
+  const uiSequences = Object.prototype.hasOwnProperty.call(raw, "uiSequences") ? validateUiSequences(raw.uiSequences) : undefined;
+  validateNavigationSection(raw.navigation, config);
+
+  const snapshot = raw as unknown as GameSaveSnapshot;
+  const components = restoreComponentsOrFail(snapshot, config);
+  const restoredSections: GameSaveSections = captureGameSaveSections({ config, ...components });
+  for (const key of SECTION_KEYS) assertSectionRoundTrips(key, snapshot[key], restoredSections[key]);
+  validateCrossDomain(snapshot, components, config);
+  validateUiSequenceCrossCheck(snapshot, uiSequences);
+
+  try {
+    return JSON.parse(JSON.stringify(raw)) as GameSaveSnapshot;
+  } catch (error: unknown) {
+    fail("INVALID_SAVE_ROOT", "$", `Snapshot is not JSON-serializable: ${errorDetail(error)}`);
+  }
+}

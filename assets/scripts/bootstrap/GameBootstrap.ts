@@ -39,9 +39,30 @@ import { ConsultationControlView } from "../presentation/customer/ConsultationCo
 import { EmployeeWorldView } from "../presentation/employee/EmployeeWorldView";
 import { ShopUiController } from "../presentation/shop/ShopUiController";
 import { ShopView } from "../presentation/shop/ShopView";
+import { formatYuan } from "../presentation/ui/MoneyFormat";
+import { SaveMenuView, type SaveMenuButton, type SaveMenuParagraph, type SaveMenuState } from "../presentation/save/SaveMenuView";
+import { CocosSaveStorage } from "../infrastructure/storage/CocosSaveStorage";
+import { SaveSlotStore, type SaveSlotInspection, type SaveSlotMetadata } from "../infrastructure/storage/SaveSlotStore";
 import { GameRuntime } from "./GameRuntime";
 
 const { ccclass } = _decorator;
+
+const SEASON_LABEL: Readonly<Record<string, string>> = { spring: "春季", summer: "夏季", autumn: "秋季", winter: "冬季" };
+const SAVE_ERROR_LABEL: Readonly<Record<string, string>> = {
+  SAVE_JSON_INVALID: "存档不是合法 JSON",
+  SAVE_VALIDATION_FAILED: "存档校验失败",
+  SAVE_CONTENT_VERSION_MISMATCH: "内容版本不兼容",
+  SAVE_CONFIG_FINGERPRINT_MISMATCH: "配置指纹不兼容（配置已变化）",
+  UNSUPPORTED_SAVE_SCHEMA_VERSION: "存档版本不兼容",
+  SAVE_CROSS_DOMAIN_INCONSISTENT: "跨领域状态不一致",
+  SAVE_RESTORE_INVARIANT_FAILED: "恢复后状态校验未通过",
+  SAVE_STORAGE_READ_FAILED: "本地存储读取失败",
+  SAVE_WRITE_FAILED: "本地存储写入失败",
+  SAVE_SLOT_EMPTY: "无存档",
+  SAVE_SLOT_UNREADABLE: "没有可用存档",
+};
+
+function pad2(value: number): string { return value < 10 ? `0${value}` : String(value); }
 
 /**
  * 场景唯一装配点/时钟驱动器。GameSession 由 GameRuntime 跨场景持有；
@@ -50,6 +71,8 @@ const { ccclass } = _decorator;
 @ccclass("GameBootstrap")
 export class GameBootstrap extends Component {
   private static activeInstance: GameBootstrap | null = null;
+  /** 场景切换/读取存档换场景时不重复弹开始菜单；成功载入新场景后由新实例消耗并复位。 */
+  private static skipStartMenuOnNextScene = false;
 
   private runtime: GameRuntime | null = null;
   private debugView: ClockDebugView | null = null;
@@ -71,6 +94,18 @@ export class GameBootstrap extends Component {
   private discardNextFrame = false;
   private loadingConfig = false;
   private destroyed = false;
+  private saveSlotStore: SaveSlotStore | null = null;
+  private saveMenuView: SaveMenuView | null = null;
+  private saveMenuKind: "start" | "in-game" = "start";
+  private saveMenuPauseToken: string | null = null;
+  private saveMenuConfirmNew = false;
+  private saveMenuConfirmSave = false;
+  private saveMenuStatus: string | null = null;
+  private startMenuError: string | null = null;
+  private pendingSceneNotice: string | null = null;
+  private lastAutoSaveMinute = -1;
+  private lastSaveError: string | null = null;
+  private sceneTransitionPending = false;
 
   protected onLoad(): void {
     if (GameBootstrap.activeInstance !== null) {
@@ -102,7 +137,17 @@ export class GameBootstrap extends Component {
       }
       this.statusView?.destroy();
       this.statusView = null;
-      this.initializeScene(runtime);
+      this.saveSlotStore = new SaveSlotStore(new CocosSaveStorage(), runtime.config);
+      if (GameBootstrap.skipStartMenuOnNextScene) {
+        GameBootstrap.skipStartMenuOnNextScene = false;
+        this.initializeScene(runtime);
+      } else {
+        // 开始菜单：读取槽的校验/备份摘要，玩家自己选择继续还是新游戏；不把未选定状态写入运行时。
+        this.saveMenuKind = "start";
+        this.saveMenuConfirmNew = false;
+        this.startMenuError = null;
+        this.showSaveMenuState(this.buildStartMenuState());
+      }
     } catch (error: unknown) {
       if (this.destroyed || !this.node.isValid) {
         return;
@@ -166,6 +211,7 @@ export class GameBootstrap extends Component {
         this.lastCheckoutRenderMinute = absMinute;
         this.shopView?.render();
       }
+      this.autoSaveIfSafe(false);
     }
     this.customerWorldView?.sync();
     const employeeRuntime = GameRuntime.peek();
@@ -190,6 +236,13 @@ export class GameBootstrap extends Component {
     input.off(Input.EventType.KEY_DOWN, this.handleKeyDown, this);
     if (typeof window !== "undefined" && typeof window.removeEventListener === "function") {
       window.removeEventListener("blur", this.handleWindowBlur);
+      window.removeEventListener("beforeunload", this.handleBeforeUnload);
+    }
+    this.saveMenuView?.hide();
+    this.saveMenuView = null;
+    if (this.saveMenuPauseToken !== null && this.runtime !== null) {
+      this.runtime.session.releasePause(this.saveMenuPauseToken);
+      this.saveMenuPauseToken = null;
     }
     this.keyboardInput?.detach();
     this.destroyed = true;
@@ -294,7 +347,8 @@ export class GameBootstrap extends Component {
       this.toggleManualPause();
     }, viewport);
     debugView.bindEconomy(runtime.economy);
-    this.customerDebugView = new CustomerDebugView(this.node, viewport.width, viewport.height);
+    this.customerDebugView = new CustomerDebugView(this.node, viewport.width, viewport.height, false);
+    debugView.bindCustomerDebug(() => { this.customerDebugView?.toggle(); this.customerDebugView?.refresh(this.runtime?.customerSimulation ?? (null as never)); });
     this.employeeControlView?.destroy();
     this.employeeControlView = new EmployeeControlView(this.node, viewport.width, viewport.height, () => {
       const automation = this.runtime?.employeeAutomation;
@@ -306,17 +360,29 @@ export class GameBootstrap extends Component {
     this.consultationControlView = new ConsultationControlView(this.node, viewport.width, viewport.height, () => {
       const rt = this.runtime;
       if (rt === null) return null;
+      const shopRegionId = rt.config.getCustomerRoute(rt.economy.shopId).regionId;
+      if (rt.navigation.getCurrentRegion().id !== shopRegionId) return null;
       const time = rt.session.getTime();
       return rt.consultationService.answerOldest("player", time.dayIndex * 1440 + time.minuteOfDay)?.answerText ?? null;
-    }, () => this.runtime?.consultationService.getPending() ?? []);
+    }, () => {
+      const rt = this.runtime;
+      if (rt === null) return [];
+      const shopRegionId = rt.config.getCustomerRoute(rt.economy.shopId).regionId;
+      return rt.navigation.getCurrentRegion().id === shopRegionId ? rt.consultationService.getPending() : [];
+    });
     debugView.bindWorld(region.displayName, joystickState);
     this.shopUi = new ShopUiController(runtime.session, runtime.economy, runtime.config, runtime.checkoutService, runtime.operatingFinance);
+    const restoredUiSequences = runtime.getRestoredUiSequences();
+    if (restoredUiSequences !== null) this.shopUi.restoreUiSequences(restoredUiSequences);
     this.shopView = new ShopView(this.node, viewport, this.shopUi, () => {
       this.fractionalMilliseconds = 0;
       this.clearInput();
       this.debugView?.refresh();
+      // 弹窗关闭/经营操作完成后的同步安全点自动保存；弹窗仍打开时自动保存会自己跳过。
+      this.autoSaveIfSafe(true);
     });
     debugView.setContentInfo(runtime.config.getContentVersion(), runtime.config.getItemCount());
+    debugView.bindSaveMenu(() => { this.openInGameSaveMenu(); });
 
     const playerController = new PlayerController(
       runtime.navigation,
@@ -331,8 +397,12 @@ export class GameBootstrap extends Component {
       runtime.navigation,
       () => {
         this.clearInput();
+        this.sceneTransitionPending = true;
+        GameBootstrap.skipStartMenuOnNextScene = true;
       },
       (error) => {
+        this.sceneTransitionPending = false;
+        GameBootstrap.skipStartMenuOnNextScene = false;
         this.debugView?.showMessage(`场景切换失败：${error.message}`);
       },
     );
@@ -342,6 +412,11 @@ export class GameBootstrap extends Component {
     input.on(Input.EventType.KEY_DOWN, this.handleKeyDown, this);
     if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
       window.addEventListener("blur", this.handleWindowBlur);
+      window.addEventListener("beforeunload", this.handleBeforeUnload);
+    }
+    if (this.pendingSceneNotice !== null) {
+      debugView.showMessage(this.pendingSceneNotice);
+      this.pendingSceneNotice = null;
     }
     this.refreshHud();
   }
@@ -371,7 +446,9 @@ export class GameBootstrap extends Component {
     debugView.setGuidance(this.shopUi?.getGuidance() ?? "");
     this.customerDebugView?.refresh(runtime.customerSimulation);
     this.employeeControlView?.refresh(runtime.employeeAutomation.getPresentationState());
-    this.consultationControlView?.refresh(runtime.consultationService.getPending().length);
+    const shopRegionId = runtime.config.getCustomerRoute(runtime.economy.shopId).regionId;
+    const inConsultShop = runtime.navigation.getCurrentRegion().id === shopRegionId;
+    this.consultationControlView?.refresh(inConsultShop ? runtime.consultationService.getPendingCount() : 0);
     debugView.refresh();
   }
 
@@ -388,7 +465,15 @@ export class GameBootstrap extends Component {
     const target = candidate.target;
     if (target.type === "scene_exit") {
       this.debugView?.showMessage(`正在前往${target.displayName}…`);
-      void this.sceneTransitionController?.transitionToExit(target.id);
+      this.autoSaveIfSafe(true);
+      const transition = this.sceneTransitionController?.transitionToExit(target.id);
+      if (transition !== undefined) {
+        this.fractionalMilliseconds = 0;
+        this.clearInput();
+        void transition.then((ok) => {
+          if (!ok) { this.sceneTransitionPending = false; GameBootstrap.skipStartMenuOnNextScene = false; }
+        });
+      }
     } else {
       this.openShopInteraction(target);
     }
@@ -420,22 +505,426 @@ export class GameBootstrap extends Component {
     this.clearInput();
     this.shopView?.render();
     this.refreshHud();
+    this.autoSaveIfSafe(true);
   }
 
   private handleKeyDown(event: EventKeyboard): void {
+    if (this.saveMenuView?.isOpen() === true) {
+      if (event.keyCode === KeyCode.ESCAPE) this.closeSaveMenu();
+      return;
+    }
     if (this.shopUi?.isOpen() === true) {
       if (event.keyCode === KeyCode.ESCAPE) {
         this.closeShopModal();
       }
       return;
     }
-    if (event.keyCode === KeyCode.KEY_C) {
-      this.customerDebugView?.toggle();
-      this.customerDebugView?.refresh(this.runtime?.customerSimulation ?? (null as never));
-      return;
-    }
     if (event.keyCode === KeyCode.SPACE) {
       this.toggleManualPause();
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // TASK-012A：开始菜单、游戏内存档菜单、安全自动保存
+  // ---------------------------------------------------------------------------
+
+  private getViewportSize(): { width: number; height: number } {
+    const size = view.getVisibleSize();
+    return size.width > 0 && size.height > 0 ? { width: size.width, height: size.height } : { width: 1280, height: 720 };
+  }
+
+  private showSaveMenuState(state: SaveMenuState): void {
+    if (this.saveMenuView === null) this.saveMenuView = new SaveMenuView(this.node, this.getViewportSize());
+    this.saveMenuView.show(state, (action) => this.handleSaveMenuAction(action), () => this.closeSaveMenu());
+  }
+
+  private hideSaveMenuModal(): void {
+    this.saveMenuView?.hide();
+    this.saveMenuView = null;
+  }
+
+  private describeSaveError(code: string | null): string {
+    if (code === null) return "未知错误";
+    const label = SAVE_ERROR_LABEL[code] ?? "存档校验失败";
+    return label === code ? code : `${label}（${code}）`;
+  }
+
+  private formatSavedAt(savedAt: string): string {
+    const date = new Date(savedAt);
+    if (Number.isNaN(date.getTime())) return savedAt;
+    return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())} ${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+  }
+
+  private formatSaveMetadata(meta: SaveSlotMetadata): string {
+    const runtime = GameRuntime.peek();
+    const config = runtime?.config;
+    let dateText = `游戏第 ${meta.gameDayIndex + 1} 日 ${pad2(Math.floor(meta.gameMinuteOfDay / 60))}:${pad2(meta.gameMinuteOfDay % 60)}`;
+    let levelText = `等级 ${meta.shopLevel}`;
+    if (config !== undefined && config !== null) {
+      const calendar = config.getBalance().calendar;
+      const seasonIndex = Math.floor(meta.gameDayIndex / calendar.daysPerSeason) % calendar.seasonOrder.length;
+      const seasonId = calendar.seasonOrder[seasonIndex] ?? "spring";
+      const dayOfSeason = (meta.gameDayIndex % calendar.daysPerSeason) + 1;
+      dateText = `${SEASON_LABEL[seasonId] ?? seasonId} ${dayOfSeason}日 ${pad2(Math.floor(meta.gameMinuteOfDay / 60))}:${pad2(meta.gameMinuteOfDay % 60)}`;
+      levelText = config.getShopLevel(meta.shopLevel).name;
+    }
+    return `${dateText} · ${levelText}`;
+  }
+
+  private currentSceneRegionId(): string | null {
+    const config = GameRuntime.peek()?.config;
+    const sceneName = director.getScene()?.name ?? "";
+    if (config === undefined || config === null || sceneName === "") return null;
+    return config.getRegionRegistry().findBySceneName(sceneName)?.id ?? null;
+  }
+
+  private buildStartMenuState(): SaveMenuState {
+    const store = this.saveSlotStore;
+    if (store === null) {
+      return {
+        title: "小城有间店",
+        paragraphs: [{ text: "存档服务尚未就绪，请稍后重试。", tone: "warn" }],
+        buttons: [],
+        showClose: false,
+      };
+    }
+    const inspection: SaveSlotInspection = store.inspect();
+    const paragraphs: SaveMenuParagraph[] = [];
+    const buttons: SaveMenuButton[] = [];
+    if (this.startMenuError !== null) {
+      paragraphs.push({ text: this.startMenuError, size: 18, tone: "warn" });
+    }
+    if (inspection.main.present && !inspection.main.valid) {
+      paragraphs.push({ text: `主存档损坏：${this.describeSaveError(inspection.main.errorCode)}`, size: 18, tone: "warn" });
+    }
+    if (inspection.backup.present && !inspection.backup.valid) {
+      paragraphs.push({ text: `上一份备份也损坏：${this.describeSaveError(inspection.backup.errorCode)}`, size: 18, tone: "warn" });
+    }
+    const meta = inspection.activeMetadata;
+    if (meta !== null) {
+      paragraphs.push({ text: "可继续上次经营", size: 28, tone: "good" });
+      paragraphs.push({ text: this.formatSaveMetadata(meta), size: 24 });
+      paragraphs.push({ text: `现实保存时间：${this.formatSavedAt(meta.savedAt)}`, size: 18, tone: "muted" });
+      if (inspection.loadableSource === "backup") {
+        paragraphs.push({ text: "主存档不可用，继续将读取上一份有效备份。", size: 18, tone: "warn" });
+      }
+      if (this.saveMenuConfirmNew) {
+        paragraphs.push({
+          text: "确认开始新游戏？已有存档不会立即删除；首次保存（含自动保存）会覆盖旧主存档，并保留当前这份有效存档为上一份备份。",
+          size: 19, tone: "warn",
+        });
+        buttons.push({ id: "confirm-new", label: "确认开始新游戏", primary: true }, { id: "cancel-new", label: "取消" });
+      } else {
+        buttons.push(
+          { id: "continue", label: inspection.loadableSource === "backup" ? "读取备份继续" : "继续游戏", primary: true },
+          { id: "new", label: "开始新游戏" },
+        );
+      }
+    } else {
+      paragraphs.push({ text: "从一家小杂货店开始，把日子慢慢经营起来。", size: 22, tone: "muted" });
+      if (inspection.main.present || inspection.backup.present) {
+        paragraphs.push({ text: "目前没有可继续的有效存档。开始新游戏后首次保存会写入新的主存档，不会被旧损坏数据阻塞。", size: 19, tone: "warn" });
+      } else {
+        paragraphs.push({
+          text: "尚无存档。开始新游戏后可在游戏内“存档”处手动保存；安全时机也会自动保存。\n覆盖旧存档前会明确确认，并保留上一份有效备份。",
+          size: 20, tone: "muted",
+        });
+      }
+      buttons.push({ id: "new", label: "开始新游戏", primary: true });
+    }
+    return {
+      title: meta !== null ? "小城有间店 · 继续经营" : "小城有间店 · V0.2 Alpha",
+      paragraphs, buttons, showClose: false,
+    };
+  }
+
+  private buildInGameSaveState(): SaveMenuState {
+    const runtime = this.runtime;
+    const store = this.saveSlotStore;
+    if (runtime === null || store === null) {
+      return { title: "存档与菜单", paragraphs: [{ text: "尚未进入游戏。", tone: "warn" }], buttons: [{ id: "close", label: "返回游戏" }], showClose: true };
+    }
+    const date = runtime.session.getDate();
+    const levelName = runtime.config.getShopLevel(runtime.economy.getShopLevel()).name;
+    const totalStock = runtime.economy.getWarehouseTotalQuantity() + runtime.economy.getTotalShelfQuantity();
+    const paragraphs: SaveMenuParagraph[] = [
+      { text: `当前：${SEASON_LABEL[date.seasonId] ?? date.seasonId} ${date.dayOfSeason}日 ${pad2(date.hour)}:${pad2(date.minute)} · ${levelName}`, size: 24 },
+      { text: `资金 ${formatYuan(runtime.economy.getWalletBalanceCents())} · 货架+仓库 ${totalStock} 件`, size: 18, tone: "muted" },
+    ];
+    const inspection = store.inspect();
+    if (inspection.activeMetadata !== null) {
+      paragraphs.push({ text: `最近存档：${this.formatSaveMetadata(inspection.activeMetadata)} · 保存于 ${this.formatSavedAt(inspection.activeMetadata.savedAt)}`, size: 18 });
+      if (inspection.loadableSource === "backup" || (inspection.main.present && !inspection.main.valid)) {
+        paragraphs.push({ text: "主存档当前损坏；上一份有效备份仍然可用。", size: 18, tone: "warn" });
+      }
+      if (inspection.backup.present && !inspection.backup.valid) {
+        paragraphs.push({ text: "上一份备份损坏，下一次保存将只写入新的主存档。", size: 16, tone: "warn" });
+      }
+    } else {
+      paragraphs.push({ text: "当前还没有有效存档；点“立即保存”建立第一个存档。", size: 18, tone: "muted" });
+    }
+    if (this.saveMenuStatus !== null) {
+      paragraphs.push({ text: this.saveMenuStatus, size: 19, tone: this.saveMenuStatus.startsWith("保存失败") ? "warn" : "good" });
+    }
+    const blockReason = this.manualSaveBlockReason();
+    if (blockReason !== null) paragraphs.push({ text: blockReason, size: 19, tone: "warn" });
+    const buttons: SaveMenuButton[] = [];
+    if (blockReason === null) {
+      if (this.saveMenuConfirmSave) {
+        buttons.push({ id: "confirm-save", label: "确认覆盖旧存档（保留备份）", primary: true });
+      } else {
+        buttons.push({ id: "save", label: "立即保存", primary: true });
+      }
+    }
+    buttons.push({ id: "close", label: "返回游戏" });
+    return {
+      title: this.saveMenuConfirmSave ? "确认覆盖存档" : "存档与菜单",
+      paragraphs, buttons, showClose: true,
+    };
+  }
+
+  private manualSaveBlockReason(): string | null {
+    const runtime = this.runtime;
+    if (runtime === null) return "尚未进入游戏。";
+    if (this.sceneTransitionPending) return "正在切换场景，请稍候再保存。";
+    if (runtime.checkoutService.getOperatorId() === "player") {
+      return "你正在收银台亲自收银。请先完成当前服务并离开收银岗位，再手动保存。";
+    }
+    if (this.shopUi?.getPendingOrderId() !== null && this.shopUi?.getPendingOrderId() !== undefined) {
+      return "还有未结束的试营业/收银订单。请先完成或取消订单并关闭弹窗，再保存。";
+    }
+    return null;
+  }
+
+  private openInGameSaveMenu(): void {
+    const runtime = this.runtime;
+    if (runtime === null || this.saveSlotStore === null || this.saveMenuView?.isOpen() === true) return;
+    if (this.shopUi?.isOpen() === true) {
+      this.debugView?.showMessage("请先关闭当前经营弹窗，再打开存档菜单。");
+      return;
+    }
+    this.saveMenuKind = "in-game";
+    this.saveMenuConfirmSave = false;
+    this.saveMenuStatus = null;
+    this.fractionalMilliseconds = 0;
+    this.clearInput();
+    if (this.saveMenuPauseToken === null) this.saveMenuPauseToken = runtime.session.acquirePause("save-menu");
+    this.showSaveMenuState(this.buildInGameSaveState());
+    this.debugView?.refresh();
+  }
+
+  private handleSaveMenuAction(action: string): void {
+    if (action === "continue" && this.saveMenuKind === "start") {
+      this.continueSavedGame();
+    } else if (action === "new" && this.saveMenuKind === "start") {
+      this.requestNewGame();
+    } else if (action === "confirm-new") {
+      this.startNewGame();
+    } else if (action === "cancel-new") {
+      this.saveMenuConfirmNew = false;
+      this.startMenuError = null;
+      this.showSaveMenuState(this.buildStartMenuState());
+    } else if (action === "save" && this.saveMenuKind === "in-game") {
+      this.requestManualSave();
+    } else if (action === "confirm-save" && this.saveMenuKind === "in-game") {
+      this.commitManualSave();
+    } else if (action === "close") {
+      this.closeSaveMenu();
+    }
+  }
+
+  private requestNewGame(): void {
+    const inspection = this.saveSlotStore?.inspect();
+    if (inspection?.activeMetadata != null && !this.saveMenuConfirmNew) {
+      this.saveMenuConfirmNew = true;
+      this.startMenuError = null;
+      this.showSaveMenuState(this.buildStartMenuState());
+      return;
+    }
+    this.startNewGame();
+  }
+
+  private startNewGame(): void {
+    const base = GameRuntime.peek();
+    if (base === null) return;
+    this.saveMenuConfirmNew = false;
+    this.startMenuError = null;
+    try {
+      const fresh = GameRuntime.createNewFromConfig(base.config);
+      this.hideSaveMenuModal();
+      this.saveMenuKind = "in-game";
+      this.lastAutoSaveMinute = -1;
+      const targetRegion = fresh.navigation.getCurrentRegion();
+      const currentRegionId = this.currentSceneRegionId();
+      if (currentRegionId !== null && currentRegionId !== targetRegion.id) {
+        // 构建的初始场景可能不是杂货店（例如上次打开的是市场）；先切换到目标区域的场景。
+        GameBootstrap.skipStartMenuOnNextScene = true;
+        const started = director.loadScene(targetRegion.sceneName, (error) => {
+          if (error !== null && error !== undefined) {
+            GameBootstrap.skipStartMenuOnNextScene = false;
+            this.startMenuError = `开始新游戏后切换场景失败：${error.message}`;
+            this.saveMenuKind = "start";
+            this.showSaveMenuState(this.buildStartMenuState());
+          }
+        });
+        if (!started) {
+          GameBootstrap.skipStartMenuOnNextScene = false;
+          this.startMenuError = "开始新游戏后切换场景失败，请重试。";
+          this.saveMenuKind = "start";
+          this.showSaveMenuState(this.buildStartMenuState());
+        }
+        return;
+      }
+      this.initializeScene(fresh);
+      // 新游戏的第一份存档在初始化完成后立即落盘；若已有存档，前面已明确确认覆盖并保留备份。
+      this.saveNow();
+    } catch (error: unknown) {
+      this.startMenuError = `开始新游戏失败：${error instanceof Error ? error.message : String(error)}`;
+      this.saveMenuKind = "start";
+      this.showSaveMenuState(this.buildStartMenuState());
+    }
+  }
+
+  private continueSavedGame(): void {
+    const base = GameRuntime.peek();
+    const store = this.saveSlotStore;
+    if (base === null || store === null) return;
+    const loaded = store.tryLoad();
+    if (!loaded.ok) {
+      this.startMenuError = `无法读取存档：${this.describeSaveError(loaded.code)}`;
+      this.showSaveMenuState(this.buildStartMenuState());
+      return;
+    }
+    try {
+      const previousRegionId = this.currentSceneRegionId() ?? base.navigation.getCurrentRegion().id;
+      const restored = GameRuntime.restoreFromSave(loaded.snapshot, base.config);
+      this.startMenuError = null;
+      this.saveMenuConfirmNew = false;
+      this.hideSaveMenuModal();
+      this.pendingSceneNotice = loaded.warning !== null
+        ? "主存档损坏，已读取上一份有效备份并恢复。"
+        : null;
+      const targetRegion = restored.navigation.getCurrentRegion();
+      if (targetRegion.id === previousRegionId) {
+        this.initializeScene(restored);
+        return;
+      }
+      GameBootstrap.skipStartMenuOnNextScene = true;
+      const started = director.loadScene(targetRegion.sceneName, (error) => {
+        if (error !== null && error !== undefined) {
+          GameBootstrap.skipStartMenuOnNextScene = false;
+          this.startMenuError = `读取存档后切换场景失败：${error.message}`;
+          this.saveMenuKind = "start";
+          this.showSaveMenuState(this.buildStartMenuState());
+        }
+      });
+      if (!started) {
+        GameBootstrap.skipStartMenuOnNextScene = false;
+        this.startMenuError = "读取存档后切换场景失败，请重试。";
+        this.saveMenuKind = "start";
+        this.showSaveMenuState(this.buildStartMenuState());
+      }
+    } catch (error: unknown) {
+      this.startMenuError = `无法读取存档：${error instanceof Error ? error.message : String(error)}`;
+      this.saveMenuKind = "start";
+      this.showSaveMenuState(this.buildStartMenuState());
+    }
+  }
+
+  private requestManualSave(): void {
+    if (this.runtime === null || this.saveMenuKind !== "in-game") return;
+    const blockReason = this.manualSaveBlockReason();
+    if (blockReason !== null) {
+      this.saveMenuConfirmSave = false;
+      this.saveMenuStatus = `保存失败：${blockReason}`;
+      this.showSaveMenuState(this.buildInGameSaveState());
+      return;
+    }
+    if (this.saveSlotStore?.inspect().activeMetadata != null) {
+      this.saveMenuConfirmSave = true;
+      this.saveMenuStatus = "即将覆盖主存档；当前有效存档会先保留为上一份备份。请再次确认。";
+      this.showSaveMenuState(this.buildInGameSaveState());
+      return;
+    }
+    this.commitManualSave();
+  }
+
+  private commitManualSave(): void {
+    if (this.runtime === null || this.saveMenuKind !== "in-game") return;
+    const blockReason = this.manualSaveBlockReason();
+    this.saveMenuConfirmSave = false;
+    if (blockReason !== null) {
+      this.saveMenuStatus = `保存失败：${blockReason}`;
+      this.showSaveMenuState(this.buildInGameSaveState());
+      return;
+    }
+    if (this.saveNow()) {
+      const savedAt = this.saveSlotStore?.inspect().activeMetadata?.savedAt ?? new Date().toISOString();
+      this.saveMenuStatus = `已保存：${this.formatSavedAt(savedAt)}。刷新或重新打开游戏后可在开始菜单继续。`;
+    } else {
+      this.saveMenuStatus = `保存失败：${this.lastSaveError ?? "未知错误"}`;
+    }
+    this.showSaveMenuState(this.buildInGameSaveState());
+  }
+
+  private closeSaveMenu(): void {
+    const runtime = this.runtime;
+    if (this.saveMenuPauseToken !== null && runtime !== null) {
+      runtime.session.releasePause(this.saveMenuPauseToken);
+      this.saveMenuPauseToken = null;
+    }
+    this.hideSaveMenuModal();
+    this.saveMenuConfirmSave = false;
+    this.saveMenuStatus = null;
+    this.startMenuError = null;
+    this.saveMenuConfirmNew = false;
+    this.saveMenuKind = "start";
+    this.fractionalMilliseconds = 0;
+    this.clearInput();
+    this.debugView?.refresh();
+  }
+
+  /**
+   * 自动保存在“已统一推进完所有服务/无弹窗/无在途玩家收银/无场景切换”窗内执行。
+   * 每 5 个游戏分钟一次；弹窗关闭、离开场景、切后台/卸载前也尝试一次同步保存。
+   */
+  private autoSaveIfSafe(force: boolean): void {
+    const runtime = this.runtime;
+    if (runtime === null || this.saveSlotStore === null) return;
+    if (this.saveMenuView?.isOpen() === true || this.sceneTransitionPending) return;
+    if (runtime.session.isPaused() || this.shopUi?.isOpen() === true) return;
+    if (this.manualSaveBlockReason() !== null) return;
+    const time = runtime.session.getTime();
+    const absMinute = time.dayIndex * 1440 + time.minuteOfDay;
+    if (!force && this.lastAutoSaveMinute >= 0 && absMinute - this.lastAutoSaveMinute < 5) return;
+    if (this.saveNow()) this.lastAutoSaveMinute = absMinute;
+  }
+
+  private saveNow(): boolean {
+    const runtime = this.runtime;
+    const store = this.saveSlotStore;
+    if (runtime === null || store === null) {
+      this.lastSaveError = "尚未进入游戏";
+      return false;
+    }
+    try {
+      this.lastSaveError = null;
+      const uiSequences = this.shopUi?.getUiSequences() ?? {
+        purchaseRequestSequence: 0, autoRestockSequence: 0, transferSequence: 0, trialOrderSequence: 0,
+      };
+      const snapshot = runtime.exportSaveSnapshot({
+        savedAt: new Date().toISOString(),
+        uiSequences,
+      });
+      store.save(snapshot);
+      const time = runtime.session.getTime();
+      this.lastAutoSaveMinute = time.dayIndex * 1440 + time.minuteOfDay;
+      return true;
+    } catch (error: unknown) {
+      this.lastSaveError = error instanceof Error ? error.message : String(error);
+      this.debugView?.showMessage(`保存失败：${this.lastSaveError}`);
+      console.error("[TASK-012A] Save failed", error);
+      return false;
     }
   }
 
@@ -454,11 +943,16 @@ export class GameBootstrap extends Component {
     this.clearInput();
   };
 
+  private handleBeforeUnload = (): void => {
+    this.autoSaveIfSafe(true);
+  };
+
   private handleAppHide(): void {
     const runtime = this.runtime;
     if (runtime === null) {
       return;
     }
+    this.autoSaveIfSafe(true);
     if (this.backgroundPauseToken === null) {
       this.backgroundPauseToken = runtime.session.acquirePause("app-background");
     }

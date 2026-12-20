@@ -10,6 +10,8 @@ import type { CustomerConsultationService } from "../customer/CustomerConsultati
 export interface EmployeeSnapshot {
   readonly schemaVersion: 1; readonly employeeId: string; readonly task: EmployeeTask;
   readonly onDuty: boolean; readonly lastProcessedMinute: number; readonly lastRestockMinute: number | null;
+  /** 下一条补货交易将使用的序号（= 上次已用序号 + 1）；恢复后不得与既有 employee_<id>_<n> 交易冲突。 */
+  readonly nextRestockSequence: number;
 }
 const TASKS: readonly EmployeeTask[] = ["idle", "cashier", "restock", "consultation"];
 
@@ -79,20 +81,36 @@ export class EmployeeAutomation {
   }
   public exportSnapshot(): EmployeeSnapshot {
     return { schemaVersion: 1, employeeId: this.definition.id, task: this.task, onDuty: this.onDuty,
-      lastProcessedMinute: this.lastMinute, lastRestockMinute: this.lastRestockMinute };
+      lastProcessedMinute: this.lastMinute, lastRestockMinute: this.lastRestockMinute,
+      nextRestockSequence: this.sequence + 1 };
   }
-  public restoreSnapshot(raw: unknown): void {
+  /**
+   * 严格恢复员工状态。`syncStation` 默认 true 保持旧行为（离开/重新进入收银岗位）；
+   * 统一存档恢复必须传 false：在途收银员与 active 服务由收银快照精确恢复，不能在恢复时被
+   * leaveStation 取消订单或重新创建服务。真实员工在岗关系由统一校验器核对。
+   */
+  public restoreSnapshot(raw: unknown, syncStation = true): void {
     const fail = (d: string): never => { throw new Error(`INVALID_EMPLOYEE_SNAPSHOT:${d}`); };
     if (typeof raw !== "object" || raw === null || Array.isArray(raw)) fail("root");
     const s = raw as Record<string, unknown>;
     if (s.schemaVersion !== 1 || s.employeeId !== this.definition.id || !TASKS.includes(s.task as EmployeeTask)
-      || typeof s.onDuty !== "boolean" || !Number.isSafeInteger(s.lastProcessedMinute) || (s.lastProcessedMinute as number) < 0) fail("fields");
+      || typeof s.onDuty !== "boolean" || !Number.isSafeInteger(s.lastProcessedMinute) || (s.lastProcessedMinute as number) < 0
+      || !Number.isSafeInteger(s.nextRestockSequence) || (s.nextRestockSequence as number) < 1) fail("fields");
     const minute = s.lastProcessedMinute as number;
     if (s.onDuty !== this.isWorkMinute(minute)) fail("dutyShift");
     if (s.lastRestockMinute !== null && (!Number.isSafeInteger(s.lastRestockMinute) || (s.lastRestockMinute as number) < 0 || (s.lastRestockMinute as number) > minute)) fail("restockTime");
+    const lastRestockMinute = s.lastRestockMinute as number | null;
+    const nextRestockSequence = s.nextRestockSequence as number;
+    if (lastRestockMinute !== null && (!this.isWorkMinute(lastRestockMinute) || lastRestockMinute % this.definition.restockIntervalMinutes !== 0)) fail("restockSchedule");
+    if ((nextRestockSequence === 1) !== (lastRestockMinute === null)) fail("sequenceRestockMismatch");
     const task = s.task as EmployeeTask; this.task = task; this.onDuty = s.onDuty as boolean; this.lastMinute = minute;
-    this.lastRestockMinute = s.lastRestockMinute as number | null;
-    this.checkout.leaveStation(this.definition.id);
-    this.applyCurrentTask();
+    this.lastRestockMinute = lastRestockMinute;
+    this.sequence = nextRestockSequence - 1;
+    // lastRestock result is presentation-only and not part of the snapshot; never resurrect stale feedback.
+    this.lastRestock = null;
+    if (syncStation) {
+      this.checkout.leaveStation(this.definition.id);
+      this.applyCurrentTask();
+    }
   }
 }

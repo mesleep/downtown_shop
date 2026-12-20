@@ -337,7 +337,7 @@ describe("TASK-006 U09–U14 试营业顾客、结算刷新、暂停与跨场景
       "当前资金": "¥2995.00", "仓库库存": "4 件", "货架库存": "2 件", "当日采购支出": "¥11.00",
       "当日营业额": "¥6.00", "当日销售成本": "¥4.40", "当日毛利润": "¥1.60", "当前库存价值": "¥6.60",
     });
-    expect(ui.getGuidance()).toContain("已完成销售");
+    expect(ui.getGuidance()).toBe("");
     ui.closeModal();
     ui.openInventory();
     expect(ui.getInventoryView()?.lines.find((line) => line.itemId === WATER)).toMatchObject({
@@ -409,7 +409,7 @@ describe("TASK-006 U09–U14 试营业顾客、结算刷新、暂停与跨场景
     expect(economy.getDailySummary(session.getTime().dayIndex).grossProfitCents).toBe(160);
   });
 
-  it("临时引导按 未采购→已采购未上架→已上架未销售→已完成销售 的状态推导", () => {
+  it("临时引导按 未采购→已采购未上架→已上架未销售 推导，首次成交后消失", () => {
     const economy = createEconomy();
     const { ui } = createUi(economy);
     expect(ui.getGuidance()).toContain("尚未采购商品");
@@ -420,6 +420,6 @@ describe("TASK-006 U09–U14 试营业顾客、结算刷新、暂停与跨场景
     reserve(economy, "guide-r", [{ itemId: WATER, containerId: SNACK_SHELF, quantity: 1 }]);
     beginServing(economy, "guide-r");
     checkout(economy, "guide-r");
-    expect(ui.getGuidance()).toContain("已完成销售");
+    expect(ui.getGuidance()).toBe("");
   });
 });

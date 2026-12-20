@@ -16,7 +16,7 @@ const REASON_TEXT: Readonly<Record<string, string>> = {
 /** 只读顾客调试面板：默认折叠为一个按钮，不写顾客/经济/会话状态。 */
 export class CustomerDebugView {
   private readonly root: Node;
-  private readonly toggle: Node;
+  private readonly toggleNode: Node;
   private readonly panel: Node;
   private readonly canvas: Graphics;
   private readonly toggleLabel: Label;
@@ -30,28 +30,33 @@ export class CustomerDebugView {
   private readonly height = 390;
   private readonly panelX: number;
 
-  public constructor(parent: Node, width: number, height: number) {
+  public constructor(parent: Node, width: number, height: number, showToggle = true) {
     this.x = width / 2 - 118;
     this.y = height / 2 - 112;
     this.panelX = -width / 2 + this.width / 2 + 18;
     this.root = this.makeNode(parent, "CustomerDebugOverlay", width, height);
     this.panel = this.makeNode(this.root, "CustomerDebugPanel", this.width, this.height);
-    this.panel.setPosition(this.panelX, this.y - 38, 0);
+    // 面板放在顶部 HUD 之下，避免原先 390 高面板越过 720 设计高度上缘而被裁切。
+    const barHeight = Math.max(44, Math.min(58, Math.round(height * 0.072)));
+    this.panel.setPosition(this.panelX, height / 2 - 8 - barHeight - this.height / 2, 0);
     this.canvas = this.panel.addComponent(Graphics);
-    this.title = this.label(this.panel, "CustomerDebugTitle", "杂货店 · 顾客模拟", 23, 0, this.height / 2 - 30, this.width - 30, 34, new Color(255, 222, 150));
+    this.title = this.label(this.panel, "CustomerDebugTitle", "杂货店 · 顾客模拟", 23, 0, this.height / 2 - 30, this.width - 90, 34, new Color(255, 222, 150));
+    const closeLabel = this.label(this.panel, "CustomerDebugClose", "关闭", 16, this.width / 2 - 38, this.height / 2 - 30, 68, 34, new Color(160, 220, 250));
+    closeLabel.node.on(Node.EventType.TOUCH_END, () => { this.expanded = false; this.panel.active = false; });
     this.body = this.label(this.panel, "CustomerDebugBody", "", 18, 0, -14, this.width - 34, this.height - 80, new Color(232, 242, 248));
     this.body.horizontalAlign = Label.HorizontalAlign.LEFT;
     this.body.verticalAlign = Label.VerticalAlign.TOP;
     this.body.enableWrapText = true;
-    this.toggle = this.makeNode(this.root, "CustomerDebugToggle", 164, 44);
-    this.toggle.setPosition(this.x, this.y, 0);
-    this.drawButton(this.toggle.addComponent(Graphics));
-    this.toggleLabel = this.label(this.toggle, "CustomerDebugToggleLabel", "顾客调试 (C)", 18, 0, 0, 156, 34, new Color(140, 220, 255));
-    this.toggle.on(Node.EventType.TOUCH_END, () => {
+    this.toggleNode = this.makeNode(this.root, "CustomerDebugToggle", 164, 44);
+    this.toggleNode.setPosition(this.x, this.y, 0);
+    this.drawButton(this.toggleNode.addComponent(Graphics));
+    this.toggleLabel = this.label(this.toggleNode, "CustomerDebugToggleLabel", "顾客调试 (C)", 18, 0, 0, 156, 34, new Color(140, 220, 255));
+    this.toggleNode.on(Node.EventType.TOUCH_END, () => {
       this.expanded = !this.expanded;
       this.panel.active = this.expanded;
     });
     this.panel.active = false;
+    if (!showToggle) this.toggleNode.active = false;
   }
 
   public toggle(): void {
@@ -81,7 +86,7 @@ export class CustomerDebugView {
     if (active.length === 0) lines.push("当前没有活跃顾客（空货架也可能进店观察）");
     const reason = simulation.getLastLeaveReason();
     lines.push("", `最近离店原因：${reason === null ? "暂无" : REASON_TEXT[reason] ?? reason}`);
-    lines.push("当前为顾客排队测试阶段，正式收银将在TASK-007C接入；真实预留经经济核心，不产生销售收入。");
+    lines.push("只读顾客调试状态；真实预留/服务/收银均经统一生产核心，本面板不写任何状态。");
     this.body.string = lines.join("\n");
     this.canvas.clear();
     this.canvas.fillColor = new Color(10, 23, 34, 244);

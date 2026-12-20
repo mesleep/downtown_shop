@@ -1,0 +1,216 @@
+import type { GameConfigRegistry } from "../../domain/config/ConfigRegistry";
+import type { CustomerOrderLink, CustomerReservationGateway } from "../../domain/customer/CustomerStoreSimulation";
+import { CustomerStoreSimulation } from "../../domain/customer/CustomerStoreSimulation";
+import type { CustomerShopQuery, ShelfOffer } from "../../domain/customer/CustomerSimulation";
+import { ShopEconomy } from "../../domain/shop/ShopEconomy";
+import { readCustomerShelfOffers } from "../customer/CustomerShopOffers";
+import { CustomerConsultationService } from "../customer/CustomerConsultationService";
+import { ShopEconomyCustomerGateway } from "../customer/ShopEconomyCustomerGateway";
+import { EmployeeAutomation } from "../employee/EmployeeAutomation";
+import { OperatingFinance } from "../finance/OperatingFinance";
+import { GameSession } from "../session/GameSession";
+import { CheckoutService } from "../shop/CheckoutService";
+import { WorldNavigation } from "../world/WorldNavigation";
+import { computeConfigFingerprint } from "./ConfigFingerprint";
+import { GameSaveValidationError } from "./GameSaveErrors";
+import { SaveCompatibleCustomerStoreSimulation } from "./SaveCompatibleCustomerStoreSimulation";
+import {
+  GAME_SAVE_SCHEMA_VERSION,
+  isValidIsoUtcTimestamp,
+  isValidSaveId,
+  validateUiSequences,
+  type CaptureGameSaveOptions,
+  type GameSaveSections,
+  type GameSaveSnapshot,
+} from "./GameSaveSnapshot";
+
+/** The live runtime services the unified capture reads. GameRuntime satisfies this structurally. */
+export interface GameSaveCaptureSource {
+  readonly config: GameConfigRegistry;
+  readonly session: GameSession;
+  readonly navigation: WorldNavigation;
+  readonly economy: ShopEconomy;
+  readonly customerSimulation: CustomerStoreSimulation;
+  readonly checkoutService: CheckoutService;
+  readonly employeeAutomation: EmployeeAutomation;
+  readonly operatingFinance: OperatingFinance;
+  readonly consultationService: CustomerConsultationService;
+}
+
+/** Builds every pure-data section from the live services. No wall-clock or storage access. */
+export function captureGameSaveSections(source: GameSaveCaptureSource): GameSaveSections {
+  return {
+    session: source.session.getSnapshot(),
+    navigation: source.navigation.getLocationSnapshot(),
+    economy: source.economy.exportSnapshot(),
+    customerSimulation: source.customerSimulation.exportSnapshot(),
+    checkout: source.checkoutService.exportSnapshot(),
+    employee: source.employeeAutomation.exportSnapshot(),
+    finance: source.operatingFinance.exportSnapshot(),
+    consultation: source.consultationService.exportSnapshot(),
+  };
+}
+
+/** Deterministic fallback when the caller does not supply a save ID. */
+export function createDefaultSaveId(savedAt: string): string {
+  return `save-${savedAt}`;
+}
+
+/**
+ * Captures the complete unified snapshot (pure JSON data). `savedAt` comes from the caller;
+ * this module never reads the wall clock. `uiSequences` is optional only for callers that do
+ * not use ShopUiController; once UI-issued IDs exist the validator requires it.
+ */
+export function captureGameSaveSnapshot(source: GameSaveCaptureSource, options: CaptureGameSaveOptions): GameSaveSnapshot {
+  if (!isValidIsoUtcTimestamp(options.savedAt)) {
+    throw new GameSaveValidationError("INVALID_SAVE_TIMESTAMP", "$.savedAt", `savedAt must be a UTC ISO-8601 string such as 2026-12-20T12:00:00.000Z; got ${String(options.savedAt)}.`);
+  }
+  const saveId = options.saveId ?? createDefaultSaveId(options.savedAt);
+  if (!isValidSaveId(saveId)) {
+    throw new GameSaveValidationError("INVALID_SAVE_ROOT", "$.saveId", "saveId must be a non-empty string of at most 200 characters.");
+  }
+  const uiSequences = options.uiSequences === undefined ? undefined : validateUiSequences(options.uiSequences);
+  const snapshot: GameSaveSnapshot = {
+    schemaVersion: GAME_SAVE_SCHEMA_VERSION,
+    saveId,
+    contentVersion: source.config.getContentVersion(),
+    configFingerprint: computeConfigFingerprint(source.config),
+    savedAt: options.savedAt,
+    ...captureGameSaveSections(source),
+    ...(uiSequences === undefined ? {} : { uiSequences }),
+  };
+  // Round-trip guarantees JSON-only data and detaches every section from live internal references.
+  return JSON.parse(JSON.stringify(snapshot)) as GameSaveSnapshot;
+}
+
+export type GameSaveComponentName =
+  | "session"
+  | "navigation"
+  | "economy"
+  | "customerSimulation"
+  | "checkout"
+  | "consultation"
+  | "employee"
+  | "finance";
+
+export class GameSaveRestoreStageError extends Error {
+  public constructor(
+    public readonly section: GameSaveComponentName,
+    public readonly originalError: unknown,
+  ) {
+    super(`Failed to restore ${section}: ${originalError instanceof Error ? originalError.message : String(originalError)}`);
+    this.name = "GameSaveRestoreStageError";
+  }
+}
+
+function stage<T>(section: GameSaveComponentName, build: () => T): T {
+  try {
+    return build();
+  } catch (error: unknown) {
+    if (error instanceof GameSaveRestoreStageError) throw error;
+    throw new GameSaveRestoreStageError(section, error);
+  }
+}
+
+/**
+ * During `CustomerStoreSimulation.restoreSnapshot` the store only accepts order links whose
+ * status is `reserved`. A mid-service unified snapshot legitimately also has one `serving`
+ * order owned by the checkout snapshot. Mapping serving -> reserved for the duration of the
+ * store restore lets its own strict validation run; unified validation then requires that the
+ * set of serving orders is exactly the active checkout order. The mapping is switched off
+ * before any gameplay method can use the gateway.
+ */
+class RestoringCustomerReservationGateway implements CustomerReservationGateway {
+  private restoring = false;
+  public constructor(private readonly inner: CustomerReservationGateway) {}
+  public beginRestore(): void { this.restoring = true; }
+  public endRestore(): void { this.restoring = false; }
+  public reserve(command: Parameters<CustomerReservationGateway["reserve"]>[0]): { readonly orderId: string; readonly totalCents: number } {
+    return this.inner.reserve(command);
+  }
+  public cancel(orderId: string): void { this.inner.cancel(orderId); }
+  public inspect(orderId: string): CustomerOrderLink | null {
+    const link = this.inner.inspect(orderId);
+    if (!this.restoring || link === null || link.status !== "serving") return link;
+    return { ...link, status: "reserved" };
+  }
+}
+
+export interface RestoredSaveComponents {
+  readonly session: GameSession;
+  readonly navigation: WorldNavigation;
+  readonly economy: ShopEconomy;
+  readonly customerSimulation: CustomerStoreSimulation;
+  readonly checkoutService: CheckoutService;
+  readonly employeeAutomation: EmployeeAutomation;
+  readonly operatingFinance: OperatingFinance;
+  readonly consultationService: CustomerConsultationService;
+}
+
+/**
+ * Reconstructs a full service graph from a validated unified snapshot without touching
+ * GameRuntime's static current. Order mirrors new-game construction, except that active
+ * checkout state is restored verbatim (employee syncStation=false) so an in-progress
+ * cashier service is neither cancelled nor duplicated.
+ */
+export function createRestoredSaveComponents(snapshot: GameSaveSnapshot, config: GameConfigRegistry): RestoredSaveComponents {
+  const session = stage("session", () => GameSession.restore(snapshot.session));
+  const startTime = session.getTime();
+  const startAbsMinute = startTime.dayIndex * 1440 + startTime.minuteOfDay;
+
+  const navigation = stage("navigation", () => new WorldNavigation(session, config.getRegionRegistry(), {
+    moveSpeedUnitsPerSecond: config.getBalance().moveSpeedUnitsPerSecond,
+    initialLocation: snapshot.navigation,
+  }));
+  const economy = stage("economy", () => ShopEconomy.restore(snapshot.economy, config));
+
+  const customerQuery: CustomerShopQuery = { getShelfOffers: (shopId: string): readonly ShelfOffer[] => readCustomerShelfOffers(economy, config, shopId) };
+  const gateway = new RestoringCustomerReservationGateway(new ShopEconomyCustomerGateway(economy));
+  const customerSimulation = stage("customerSimulation", () => {
+    const simulation = new SaveCompatibleCustomerStoreSimulation({
+      shopId: economy.shopId,
+      archetypes: config.getCustomerArchetypes(),
+      spawnRules: config.getCustomerSpawnRules(),
+      route: config.getCustomerRoute(economy.shopId),
+      knownCategoryIds: config.getCategories().map((category) => category.id),
+      knownItemIds: config.getItems().map((item) => item.id),
+      knownContainerIds: config.getShop(economy.shopId).shelfContainerIds,
+    }, {
+      nextUint32: () => session.nextRandomUint32(),
+      nextFloat: () => session.nextRandomFloat(),
+      snapshot: () => session.getSnapshot().random,
+    }, customerQuery, gateway, startAbsMinute);
+    gateway.beginRestore();
+    try {
+      simulation.restoreSnapshot(snapshot.customerSimulation);
+    } finally {
+      gateway.endRestore();
+    }
+    return simulation;
+  });
+
+  const checkoutService = stage("checkout", () => {
+    const service = new CheckoutService(economy, customerSimulation, config, config.getCheckoutRules());
+    service.restoreSnapshot(snapshot.checkout);
+    return service;
+  });
+  const consultationService = stage("consultation", () => {
+    const service = new CustomerConsultationService(economy, config, customerSimulation, economy.shopId, startAbsMinute);
+    service.restoreSnapshot(snapshot.consultation);
+    return service;
+  });
+  const employeeAutomation = stage("employee", () => {
+    const definition = config.getEmployees()[0];
+    if (definition === undefined) throw new Error("EMPLOYEE_CONFIG_MISSING");
+    const automation = new EmployeeAutomation(economy, config, customerSimulation, checkoutService, definition, startAbsMinute, consultationService);
+    automation.restoreSnapshot(snapshot.employee, false);
+    return automation;
+  });
+  const operatingFinance = stage("finance", () => {
+    const finance = new OperatingFinance(economy, config.getFinanceRules(), startAbsMinute);
+    finance.restoreSnapshot(snapshot.finance);
+    return finance;
+  });
+
+  return { session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService };
+}

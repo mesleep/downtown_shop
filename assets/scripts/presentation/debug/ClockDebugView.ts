@@ -58,6 +58,10 @@ export class ClockDebugView extends Component {
   private guidanceLabel: Label | null = null;
   private pauseButtonLabel: Label | null = null;
   private debugButtonLabel: Label | null = null;
+  private customerDebugButtonLabel: Label | null = null;
+  private saveButtonLabel: Label | null = null;
+  private onToggleCustomerDebug: (() => void) | null = null;
+  private onOpenSaveMenu: (() => void) | null = null;
   private debugExpanded = false;
   private hintLabel: Label | null = null;
   private backgroundGraphics: Graphics | null = null;
@@ -121,6 +125,18 @@ export class ClockDebugView extends Component {
     }
   }
 
+  /** D04：所有顾客调试信息只从“调试”菜单进入，不再在地图上常驻单独按钮。 */
+  public bindCustomerDebug(onToggle: () => void): void {
+    this.onToggleCustomerDebug = onToggle;
+  }
+
+  /** TASK-012A：顶部紧凑“存档”按钮，打开手动保存/开始菜单。 */
+  public bindSaveMenu(onOpen: () => void): void {
+    this.onOpenSaveMenu = onOpen;
+  }
+
+  public isDebugExpanded(): boolean { return this.debugExpanded; }
+
   public setContentInfo(contentVersion: string, itemCount: number): void {
     if (this.contentLabel !== null) {
       this.contentLabel.string = `Development Build · 内容 v${contentVersion} · 商品 ${itemCount}`;
@@ -182,6 +198,12 @@ export class ClockDebugView extends Component {
     }
     const debugNode = this.debugButtonLabel?.node ?? null;
     if (debugNode !== null && debugNode.isValid) debugNode.off(Node.EventType.TOUCH_END, this.handleDebugTouch, this);
+    const customerDebugNode = this.customerDebugButtonLabel?.node ?? null;
+    if (customerDebugNode !== null && customerDebugNode.isValid) customerDebugNode.off(Node.EventType.TOUCH_END, this.handleCustomerDebugTouch, this);
+    const saveNode = this.saveButtonLabel?.node ?? null;
+    if (saveNode !== null && saveNode.isValid) saveNode.off(Node.EventType.TOUCH_END, this.handleSaveTouch, this);
+    this.onToggleCustomerDebug = null;
+    this.onOpenSaveMenu = null;
     this.session = null;
     this.economy = null;
     this.onTogglePause = null;
@@ -231,6 +253,10 @@ export class ClockDebugView extends Component {
     this.pauseButtonLabel.node.on(Node.EventType.TOUCH_END, this.handlePauseTouch, this);
     this.debugButtonLabel = this.createLabel("HudDebugToggle", "调试 ▾", 17, 0, 0, BUTTON_COLOR, 90, 34);
     this.debugButtonLabel.node.on(Node.EventType.TOUCH_END, this.handleDebugTouch, this);
+    this.customerDebugButtonLabel = this.createLabel("HudCustomerDebugToggle", "顾客调试面板", 16, 0, 0, BUTTON_COLOR, 180, 36);
+    this.customerDebugButtonLabel.node.on(Node.EventType.TOUCH_END, this.handleCustomerDebugTouch, this);
+    this.saveButtonLabel = this.createLabel("HudSaveMenuToggle", "存档", 17, 0, 0, BUTTON_COLOR, 74, 34);
+    this.saveButtonLabel.node.on(Node.EventType.TOUCH_END, this.handleSaveTouch, this);
 
     this.hintLabel = this.createLabel(
       "Hint",
@@ -301,6 +327,8 @@ export class ClockDebugView extends Component {
     // 右侧为微信系统胶囊保留安全区；暂停/调试均左移，不放在胶囊下方。
     place(this.pauseButtonLabel, halfWidth - 240, barCenter, true);
     place(this.debugButtonLabel, halfWidth - 370, barCenter, true);
+    place(this.saveButtonLabel, halfWidth - 500, barCenter, true);
+    place(this.customerDebugButtonLabel, -halfWidth + 296, barTop - barHeight - 246, this.debugExpanded);
     // 调试面板关闭时不渲染技术信息、区域内部ID、RNG/倍率/版本等；可触摸“调试”展开。
     place(this.regionLabel, left + 130, barTop - barHeight - 28, this.debugExpanded);
     place(this.rngLabel, left + 130, barTop - barHeight - 64, this.debugExpanded);
@@ -315,6 +343,7 @@ export class ClockDebugView extends Component {
     if (this.pauseButtonLabel !== null) this.pauseButtonLabel.fontSize = 19;
     this.pauseButtonLabel?.node.getComponent(UITransform)?.setContentSize(170, 42);
     this.debugButtonLabel?.node.getComponent(UITransform)?.setContentSize(74, 34);
+    this.saveButtonLabel?.node.getComponent(UITransform)?.setContentSize(74, 34);
     this.interactionPromptLabel?.node.setPosition(0, -(halfHeight - 110), 0);
     this.messageLabel?.node.setPosition(0, -(halfHeight - 180), 0);
     this.guidanceLabel?.node.setPosition(0, -halfHeight + 34, 0);
@@ -365,5 +394,13 @@ export class ClockDebugView extends Component {
     this.debugExpanded = !this.debugExpanded;
     this.applyLayout();
     this.refresh();
+  }
+
+  private handleCustomerDebugTouch(): void {
+    this.onToggleCustomerDebug?.();
+  }
+
+  private handleSaveTouch(): void {
+    this.onOpenSaveMenu?.();
   }
 }

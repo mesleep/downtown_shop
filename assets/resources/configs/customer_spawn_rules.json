@@ -6,5 +6,7 @@
   "maxActiveCustomers": 6,
   "visitStartMinuteOfDay": 480,
   "visitEndMinuteOfDay": 1200,
-  "maxSpawnPerCheck": 1
+  "maxSpawnPerCheck": 1,
+  "consultationPatienceMinutes": 12,
+  "consultationAnswerBonusMinutes": 6
 }

@@ -6,6 +6,7 @@ import { OperatingFinance } from "../../../assets/scripts/application/finance/Op
 import { planAutomaticRestock } from "../../../assets/scripts/application/shop/AutomaticRestockPlanner";
 import { CheckoutService } from "../../../assets/scripts/application/shop/CheckoutService";
 import { ExecuteAutomaticRestock } from "../../../assets/scripts/application/shop/ExecuteAutomaticRestock";
+import { SetRetailPrice } from "../../../assets/scripts/application/economy/SetRetailPrice";
 import { CustomerStoreSimulation } from "../../../assets/scripts/domain/customer/CustomerStoreSimulation";
 import { XorShift32Random } from "../../../assets/scripts/domain/random/DeterministicRandom";
 import { ShopEconomy } from "../../../assets/scripts/domain/shop/ShopEconomy";
@@ -24,10 +25,17 @@ function totalStock(economy: ShopEconomy, itemId: string): number {
   return total;
 }
 
-function simulate(seed: number, days: number) {
+function simulate(seed: number, days: number, priceBps = 10000) {
   const config = PRODUCTION_GAME_CONFIG;
   const economy = ShopEconomy.createNew(config);
   const items = config.getItems();
+  if (priceBps !== 10000) {
+    const shop = config.getShop(SHOP_ID);
+    for (const item of items) {
+      const price = Math.max(shop.retailPriceMinCents, Math.min(shop.retailPriceMaxCents, Math.round(item.referenceRetailPriceCents * priceBps / 10000)));
+      new SetRetailPrice(economy).execute({ shopId: SHOP_ID, itemId: item.id, priceCents: price });
+    }
+  }
   let negativeWallet = false;
   let purchaseFailures = 0;
   let restockFailures = 0;
@@ -122,6 +130,9 @@ function simulate(seed: number, days: number) {
     ledgerRevenue: ledgerSum("sale", "revenueCents"), ledgerExpense: ledgerSum("expense", "operatingExpenseCents"),
     ledgerCogs: ledgerSum("sale", "costOfGoodsSoldCents"),
     sheet: simulation.getOperatingStatistics(),
+    totalRevenueCents: daily.reduce((sum, day) => sum + day.salesRevenueCents, 0),
+    totalGrossProfitCents: daily.reduce((sum, day) => sum + day.grossProfitCents, 0),
+    totalNetProfitCents: daily.reduce((sum, day) => sum + day.netProfitCents, 0),
   };
 }
 
@@ -159,4 +170,36 @@ describe("TASK-008C TEST-03 多营业日及费用一致性", () => {
     expect(avg((run) => run.sheet.served)).toBeGreaterThan(300);
     expect(avg((run) => run.sheet.served / run.sheet.arrivals)).toBeGreaterThan(0.75);
   }, 30_000);
+});
+
+
+describe("TASK-008D D08 高/参考/低价对照模拟", () => {
+  it("12 种子 × 14 日：高价抑制成交与毛利/净收益，低价换量但单位毛利不足以弥补", () => {
+    const seeds = [11, 29, 47, 101, 202, 303, 404, 505, 606, 707, 808, 909];
+    const run = (bps: number) => seeds.map((seed) => simulate(seed, 14, bps));
+    const high = run(12000), reference = run(10000), low = run(8000);
+    const total = (runs: ReturnType<typeof simulate>[], pick: (x: ReturnType<typeof simulate>) => number): number => runs.reduce((sum, x) => sum + pick(x), 0);
+    const served = (runs: ReturnType<typeof simulate>[]) => total(runs, (x) => x.sheet.served) / runs.length / 14;
+    const revenue = (runs: ReturnType<typeof simulate>[]) => total(runs, (x) => x.totalRevenueCents) / runs.length / 14 / 100;
+    const gross = (runs: ReturnType<typeof simulate>[]) => total(runs, (x) => x.totalGrossProfitCents) / runs.length / 14 / 100;
+    const net = (runs: ReturnType<typeof simulate>[]) => total(runs, (x) => x.totalNetProfitCents) / runs.length / 14 / 100;
+    const priceLeft = (runs: ReturnType<typeof simulate>[]) => total(runs, (x) => x.sheet.leftByReason.price_too_high) / total(runs, (x) => x.sheet.arrivals) * 100;
+    expect(reference.every((x) => x.negativeWallet === false && x.totals.overdueCents === 0)).toBe(true);
+    expect(served(high)).toBeLessThan(served(reference) * 0.6);
+    expect(priceLeft(high)).toBeGreaterThan(50);
+    expect(revenue(high)).toBeLessThan(revenue(reference));
+    expect(gross(high)).toBeLessThan(gross(reference));
+    expect(net(high)).toBeLessThan(net(reference));
+    expect(served(low)).toBeGreaterThan(served(reference) * 0.9);
+    expect(revenue(low)).toBeLessThan(revenue(reference));
+    expect(gross(low)).toBeLessThan(gross(reference));
+    expect(net(low)).toBeLessThan(net(reference));
+    // 对照数据（12种子14日均值；价格倍率为参考价百分比）：
+    // 120% -> 1.4单/日、净-15.6元/日; 110% -> 10.3单/日、净-2.6元/日; 100% -> 27.5单/日、净+13.6元/日; 80% -> 27.4单/日、净-8.4元/日。
+    const rounded = (v: number): number => Math.round(v * 10) / 10;
+    expect(rounded(served(high))).toBe(1.4);
+    expect(rounded(served(reference))).toBe(27.5);
+    expect(rounded(served(low))).toBe(27.4);
+    expect(rounded(net(reference))).toBe(13.6);
+  }, 60_000);
 });

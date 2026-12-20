@@ -41,6 +41,9 @@ export interface CustomerOperatingStatistics {
 }
 export interface CustomerStoreSimulationConfig extends CustomerSimulationConfig { readonly route: CustomerRouteDefinition; readonly checkoutCapacity?: number; readonly routeLookup?: (regionId: string) => CustomerRouteDefinition; }
 
+/** 与 ConfigValidator 允许的 consultationAnswerBonusMinutes 上限一致：单次咨询最多把当前截止时间延长 60 分钟。 */
+const CONSULTATION_HELP_MAX_BONUS_MINUTES = 60;
+
 function integerInRange(random: DeterministicRandom, min: number, max: number): number { return min === max ? min : min + (random.nextUint32() % (max - min + 1)); }
 function pickWeighted<T>(random: DeterministicRandom, entries: readonly { key: string; weight: number; value: T }[]): T | null {
   const sorted = [...entries].sort((x, y) => x.key < y.key ? -1 : x.key > y.key ? 1 : 0); const total = sorted.reduce((s, e) => s + e.weight, 0);
@@ -90,6 +93,29 @@ export class CustomerStoreSimulation {
     return { arrivals: this.sequence, active: this.active.length, served: this.servedCount, waiting: this.queue.length, leftByReason: { ...this.leftCounts } };
   }
   public getRegistry(): CustomerSimulationRegistry { return this.registry; }
+  /**
+   * TASK-008D/D03：回答真实顾客的咨询后产生的最小行为效果，不改价格、需求、预算或订单。
+   * 浏览中延长浏览截止分钟（回答“再逛逛”的耐心）；已进入选购/候队流程则延长耐心截止分钟。
+   * 每名顾客只可能获得一次咨询回答（应用层去重），这里仍按“到店/当前状态窗口 + 咨询加成上限”封顶，
+   * 既避免重复调用无限叠加，也保证导出的快照仍满足 restoreSnapshot 的时长上界。
+   */
+  public applyConsultationHelp(customerId: string, atMinute: number, bonusMinutes: number): boolean {
+    if (!Number.isSafeInteger(atMinute) || atMinute < 0 || atMinute > this.atMinute) return false;
+    if (!Number.isSafeInteger(bonusMinutes) || bonusMinutes < 0 || bonusMinutes > CONSULTATION_HELP_MAX_BONUS_MINUTES) return false;
+    const index = this.active.findIndex((x) => x.id === customerId);
+    if (index < 0) return false;
+    const c = this.active[index]!;
+    if (atMinute < c.arrivedAtMinute || c.status === "leaving" || c.status === "walking_to_browse") return false;
+    const a = this.registry.getArchetype(c.archetypeId)!;
+    if (c.status === "browsing") {
+      const browseUntilMinute = Math.min(c.browseUntilMinute + bonusMinutes, c.arrivedAtMinute + a.browsingMinutesMax + CONSULTATION_HELP_MAX_BONUS_MINUTES);
+      if (browseUntilMinute !== c.browseUntilMinute) this.active[index] = copy({ ...c, browseUntilMinute });
+      return true;
+    }
+    const patienceDeadlineMinute = Math.min(c.patienceDeadlineMinute + bonusMinutes, c.statusSinceMinute + a.patienceMinutesMax + CONSULTATION_HELP_MAX_BONUS_MINUTES);
+    if (patienceDeadlineMinute !== c.patienceDeadlineMinute) this.active[index] = copy({ ...c, patienceDeadlineMinute });
+    return true;
+  }
 
   public advanceTo(targetMinute: number): void {
     if (!Number.isSafeInteger(targetMinute) || targetMinute < this.atMinute) throw new Error("CUSTOMER_INVALID_TIME_ADVANCE");
@@ -337,8 +363,11 @@ export class CustomerStoreSimulation {
       if (!Number.isSafeInteger(c.budgetCents) || c.budgetCents < a!.budgetMinCents || c.budgetCents > a!.budgetMaxCents || !Number.isSafeInteger(c.priceToleranceBps) || c.priceToleranceBps < a!.priceToleranceMinBps || c.priceToleranceBps > a!.priceToleranceMaxBps) fail("budgetTolerance");
       if (!Number.isSafeInteger(c.browsingMinutes) || c.browsingMinutes < a!.browsingMinutesMin || c.browsingMinutes > a!.browsingMinutesMax
         || !Number.isSafeInteger(c.patienceMinutes) || c.patienceMinutes < a!.patienceMinutesMin || c.patienceMinutes > a!.patienceMinutesMax
-        || !Number.isSafeInteger(c.browseUntilMinute) || c.browseUntilMinute < 0 || c.browseUntilMinute > last + a!.browsingMinutesMax
-        || !Number.isSafeInteger(c.patienceDeadlineMinute) || c.patienceDeadlineMinute < 0 || c.patienceDeadlineMinute > last + a!.patienceMinutesMax) fail("durations");
+        // TASK-008D：回答咨询可能把当前截止分钟延长 consultationAnswerBonusMinutes（≤60），上界随之放宽但仍封顶。
+        || !Number.isSafeInteger(c.browseUntilMinute) || c.browseUntilMinute < 0
+        || c.browseUntilMinute > c.arrivedAtMinute + a!.browsingMinutesMax + CONSULTATION_HELP_MAX_BONUS_MINUTES
+        || !Number.isSafeInteger(c.patienceDeadlineMinute) || c.patienceDeadlineMinute < 0
+        || c.patienceDeadlineMinute > c.statusSinceMinute + a!.patienceMinutesMax + CONSULTATION_HELP_MAX_BONUS_MINUTES) fail("durations");
       let journey: CustomerJourneyState; try { journey = validateCustomerJourney(this.route, c.journey); } catch { return fail("journey"); }
       if (c.status === "walking_to_browse" && journey.path[0] !== this.route.entrancePointId) fail("walkStart");
       if (!Number.isSafeInteger(c.nextOrderAttempt) || c.nextOrderAttempt < 1) fail("attempt");

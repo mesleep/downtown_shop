@@ -42,6 +42,12 @@ export interface CustomerArchetypesConfig {
   readonly archetypes: readonly CustomerArchetype[];
 }
 
+/** TASK-008D 咨询有效期/回答后行为加成的默认值与合法范围（与 ConfigValidator 保持一致）。 */
+export const CONSULTATION_PATIENCE_MINUTES_DEFAULT = 12;
+export const CONSULTATION_ANSWER_BONUS_MINUTES_DEFAULT = 6;
+export const CONSULTATION_PATIENCE_MINUTES_LIMITS = { min: 1, max: 60 } as const;
+export const CONSULTATION_ANSWER_BONUS_MINUTES_LIMITS = { min: 0, max: 60 } as const;
+
 export interface CustomerSpawnRulesConfig {
   readonly schemaVersion: 1;
   readonly shopId: string;
@@ -51,6 +57,10 @@ export interface CustomerSpawnRulesConfig {
   readonly visitStartMinuteOfDay: number;
   readonly visitEndMinuteOfDay: number;
   readonly maxSpawnPerCheck: number;
+  /** 咨询从提出到自动过期的有效分钟数；缺省按默认值解释，兼容旧内容与旧测试字面量。 */
+  readonly consultationPatienceMinutes?: number;
+  /** 成功回答咨询后，为该顾客当前等待/浏览截止时间增加的游戏分钟数；0 表示不额外延长。 */
+  readonly consultationAnswerBonusMinutes?: number;
 }
 
 export interface BalanceDefinition {

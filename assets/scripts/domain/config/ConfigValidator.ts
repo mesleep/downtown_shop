@@ -14,6 +14,10 @@ import { GameConfigRegistry } from "./ConfigRegistry";
 import {
   CONFIG_COLLECTION_NAMES,
   CONFIG_SCHEMA_VERSION,
+  CONSULTATION_ANSWER_BONUS_MINUTES_DEFAULT,
+  CONSULTATION_ANSWER_BONUS_MINUTES_LIMITS,
+  CONSULTATION_PATIENCE_MINUTES_DEFAULT,
+  CONSULTATION_PATIENCE_MINUTES_LIMITS,
   type BalanceDefinition,
   type CategoryDefinition,
   type ConfigCollectionName,
@@ -862,12 +866,19 @@ function parseCustomerSpawnRules(raw: unknown): CustomerSpawnRulesConfig {
   const issues: ConfigIssue[] = []; const bad = (p: string, m: string): void => { issues.push({ collection: "customer_spawn_rules", fieldPath: p, code: "INVALID_CUSTOMER_SPAWN_RULES", message: m }); };
   if (!isRecord(raw) || raw.schemaVersion !== 1) { bad("$", "schemaVersion 必须为1。"); throw new ConfigValidationError(issues); }
   const int = (k: string, min: number, max: number): number => { const v = raw[k]; if (typeof v !== "number" || !Number.isSafeInteger(v) || v < min || v > max) { bad(k, "整数范围非法。"); return min; } return v; };
+  // TASK-008D 新增字段缺省时按默认值解释：保持 v1 内容向后兼容，显式给出时严格校验范围。
+  const optionalInt = (k: string, min: number, max: number, fallback: number): number => {
+    if (raw[k] === undefined) return fallback;
+    return int(k, min, max);
+  };
   if (!isId(raw.shopId)) bad("shopId", "非法门店ID。");
   const checkIntervalMinutes = int("checkIntervalMinutes", 1, 1440), spawnProbabilityBps = int("spawnProbabilityBps", 0, 10000);
   const maxActiveCustomers = int("maxActiveCustomers", 1, 1000), visitStartMinuteOfDay = int("visitStartMinuteOfDay", 0, 1439), visitEndMinuteOfDay = int("visitEndMinuteOfDay", 1, 1440), maxSpawnPerCheck = int("maxSpawnPerCheck", 1, 1000);
+  const consultationPatienceMinutes = optionalInt("consultationPatienceMinutes", CONSULTATION_PATIENCE_MINUTES_LIMITS.min, CONSULTATION_PATIENCE_MINUTES_LIMITS.max, CONSULTATION_PATIENCE_MINUTES_DEFAULT);
+  const consultationAnswerBonusMinutes = optionalInt("consultationAnswerBonusMinutes", CONSULTATION_ANSWER_BONUS_MINUTES_LIMITS.min, CONSULTATION_ANSWER_BONUS_MINUTES_LIMITS.max, CONSULTATION_ANSWER_BONUS_MINUTES_DEFAULT);
   if (visitStartMinuteOfDay >= visitEndMinuteOfDay) bad("visitStartMinuteOfDay", "生成时段起必须早于止。");
   if (issues.length > 0) throw new ConfigValidationError(issues);
-  return { schemaVersion: 1, shopId: String(raw.shopId), checkIntervalMinutes, spawnProbabilityBps, maxActiveCustomers, visitStartMinuteOfDay, visitEndMinuteOfDay, maxSpawnPerCheck };
+  return { schemaVersion: 1, shopId: String(raw.shopId), checkIntervalMinutes, spawnProbabilityBps, maxActiveCustomers, visitStartMinuteOfDay, visitEndMinuteOfDay, maxSpawnPerCheck, consultationPatienceMinutes, consultationAnswerBonusMinutes };
 }
 function parseCheckoutRules(raw: unknown): CheckoutRulesConfig {
   const issues: ConfigIssue[] = [];

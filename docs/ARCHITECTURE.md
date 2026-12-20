@@ -162,3 +162,10 @@ Cocos 侧手动验收：浏览器预览、输入、碰撞、场景、UI、资源
 - `GameBootstrap` 在会话真实时钟推进后推进顾客到相同绝对游戏分钟；游戏暂停（手动/后台/经营弹窗/切场景）不调用推进，玩家在其他地图仍推进，未来真实收银计时另定暂停策略。
 - 需求/价格接受倍率经 `CustomerDemandPolicy` 注入，默认中性10000Bps；TASK-007B起可替换地图表现和预约订单适配，007C再接收银/支付/耗时。禁止在007A把这些写进模拟或伪造收入。
 - `CustomerDebugView` 默认折叠，C/触摸展开只读状态。新资源 `.meta` 由 Creator 3.8.8 导入生成。
+
+## 15. TASK-008D 咨询生命周期与 TASK-012A 最小统一存档（2026-12-20）
+
+- **咨询**：`CustomerConsultationService` 只管理绑定真实顾客的请求生命周期（pending/answered/expired，12 分钟耐心与 6 分钟回答加成由配置）；`CustomerStoreSimulation.applyConsultationHelp` 是唯一行为效果入口（延长 browseUntil/patienceDeadline），不改价格/需求/预算/订单。GameBootstrap 只在杂乱货店区域把 pending 暴露给玩家 `ConsultationControlView`；`EmployeeAutomation` 只在岗且 `consultation` 任务回答有效 live pending；二者共用 `answer/answerOldest`，不会重复回答。调试入口收进 `ClockDebugView` 的调试面板（`CustomerDebugView` 独立按钮隐藏），面板只读、可关闭。H5 已验证 pending 不再累积（0–1 对活跃 2–3）。
+- **存档分层**：`application/save` 纯 TS：`GameSaveSnapshot v1` 组装各领域自身 export；`GameSaveSnapshotValidator` 做结构/跨域/时间对齐校验；`GameSaveService` 负责统一捕获、构建新 runtime 与恢复期顾客适配；`GameRuntime` 在全部通过后才替换 `current`；`CheckoutService/EmployeeAutomation` 扩展在途收银/员工状态与序号，恢复 `syncStation=false` 不取消员工收银。`SaveSlotStore` + `SaveStoragePort` 是唯一槽位/备份策略实现，`CocosSaveStorage` 是唯一 `sys.localStorage` 依赖；`application/save` 不 import cc/DOM。
+- **UI 装配**：`GameBootstrap` 在配置加载后先显示 `SaveMenuView`（`SaveMenuView` 只是 `ModalController` 表现包装，不持有业务状态）再决定新游戏/恢复；`ShopUiController` 通过 `getUiSequences/restoreUiSequences` 参加统一快照（4 个 UI 发号器），弹窗/草稿/反馈仍不持久化；手动保存经二次确认，自动保存只在统一分钟推进完成且无弹窗/无玩家在台/无场景切换的安全窗。恢复后按存档 region 加载场景并重建表现，不保留旧节点、输入或暂停令牌，不补算离线时间。
+- **文档权威**：完整字段/错误码/校验契约见 [DATA_SCHEMA](DATA_SCHEMA.md) 的 TASK-008D、TASK-012A 两节；设计理由见 [DECISIONS ADR-026/027](DECISIONS.md)；任务结果与 H5 证据见 [TASK-008D](tasks/TASK-008D.md)、[TASK-012A](tasks/TASK-012A.md)。

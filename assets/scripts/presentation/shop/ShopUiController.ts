@@ -123,6 +123,7 @@ export interface ShelfItemView {
 }
 
 export type ShelfFilter = "restockable" | "listed" | "low" | "all";
+export type ShelfTab = "restock" | "price";
 
 export interface ShelfDetailView {
   readonly itemId: string;
@@ -153,6 +154,7 @@ export interface ShelfDetailView {
 export interface ShelfViewModel {
   readonly shelfId: string;
   readonly shelfName: string;
+  readonly tab: ShelfTab;
   readonly capacity: number;
   readonly usedQuantity: number;
   readonly remainingCapacity: number;
@@ -269,6 +271,7 @@ export class ShopUiController {
   private purchaseLastCompleted = false;
   private lastPurchaseResult: PurchaseStockResult | null = null;
   private shelfId: string | null = null;
+  private shelfTab: ShelfTab = "restock";
   private selectedShelfItemId: string | null = null;
   private shelfFilter: ShelfFilter = "restockable";
   private shelfCategoryFilter: string | null = null;
@@ -446,6 +449,7 @@ export class ShopUiController {
     }
     this.beginModal("shelf");
     this.shelfId = shelfId;
+    this.shelfTab = "restock";
     this.restockDraftQuantity = 0;
     this.priceDraftCents = null;
     this.numericEditor = null;
@@ -600,6 +604,7 @@ export class ShopUiController {
     this.purchaseCategoryFilter = null;
     this.purchaseSelectedItemId = null;
     this.shelfId = null;
+    this.shelfTab = "restock";
     this.selectedShelfItemId = null;
     this.restockDraftQuantity = 0;
     this.shelfFilter = "restockable";
@@ -613,30 +618,12 @@ export class ShopUiController {
     }
   }
 
-  /** 由当前经营状态推导的临时引导，不建立正式任务系统。 */
+  /** D05：只保留当前阶段的一句引导；首次真实成交后消失，不再常驻地图底部。 */
   public getGuidance(): string {
-    if (this.checkoutService !== null) {
-      const realSale = this.economy.getLedgerEntries().some((entry) => entry.type === "sale");
-      if (realSale) return "已完成真实销售：可在收银台查看交易状态，继续接待队列中的顾客。";
-      const shelf = this.economy.getTotalShelfQuantity();
-      if (shelf > 0) return "已备好商品：待在店内收银台接待到店顾客（按 E 或点交互按钮）。";
-      return "尚未备货：采购商品并上架后，真实顾客才会选购、预留并排队；到收银台可为已到达队首的顾客收银。";
-    }
-    const hasSale = this.economy.getLedgerEntries().some((entry) => entry.type === "sale");
-    if (hasSale) {
-      return "已完成销售：打开收银台查看经营报告，核对资金、库存、销售额与毛利润。";
-    }
-    const warehouse = this.economy.getWarehouseTotalQuantity();
-    const shelf = this.economy.getTotalShelfQuantity();
-    if (shelf > 0) {
-      return warehouse > 0
-        ? "已上架但尚未销售：可前往收银台接待试营业顾客，也可继续整理货架。"
-        : "已上架但尚未销售：前往收银台接待试营业顾客。";
-    }
-    if (warehouse > 0) {
-      return "已采购但尚未上架：返回杂货店，在仓库/货架交互点整理货架。";
-    }
-    return "尚未采购商品：沿老街前往农贸市场采购点，按 E 或点交互按钮打开采购。";
+    if (this.economy.getLedgerEntries().some((entry) => entry.type === "sale")) return "";
+    if (this.economy.getTotalShelfQuantity() > 0) return "已上架但尚未销售：去收银台（E）接待顾客。";
+    if (this.economy.getWarehouseTotalQuantity() > 0) return "已采购但尚未上架：到货架补货上架。";
+    return "尚未采购商品：去农贸市场采购。";
   }
 
   private itemQuantityInAllContainers(itemId: string): number {
@@ -963,6 +950,7 @@ export class ShopUiController {
       };
     });
     const usedQuantity = items.reduce((sum, item) => sum + item.shelfQuantity, 0);
+    const remainingCapacity = this.shop.shelfCapacity - usedQuantity;
     let detail: ShelfDetailView | null = null;
     if (this.selectedShelfItemId !== null) {
       try {
@@ -1012,7 +1000,7 @@ export class ShopUiController {
         const belongs = category.parentId === null ? item.primaryCategoryId === category.id : item.categoryId === category.id;
         if (!belongs) return false;
       }
-      if (this.shelfFilter === "restockable") return item.warehouseQuantity > 0;
+      if (this.shelfFilter === "restockable") return item.warehouseQuantity > 0 && remainingCapacity > 0;
       if (this.shelfFilter === "listed") return item.shelfQuantity > 0;
       if (this.shelfFilter === "low") return item.stockStatus === "low";
       return true;
@@ -1020,9 +1008,10 @@ export class ShopUiController {
     return {
       shelfId,
       shelfName: this.shelfDisplayName(shelfId),
+      tab: this.shelfTab,
       capacity: this.shop.shelfCapacity,
       usedQuantity,
-      remainingCapacity: this.shop.shelfCapacity - usedQuantity,
+      remainingCapacity,
       isFull: usedQuantity >= this.shop.shelfCapacity,
       items,
       visibleItems,
@@ -1032,12 +1021,47 @@ export class ShopUiController {
     };
   }
 
-  /** 补货页面默认“可补货”（仅仓库有可转移库存），标签与二级分类可组合，不自动退回全部。 */
+  public getShelfTab(): ShelfTab { return this.shelfTab; }
+
+  /** TASK-012A：UI 发出的交易/补货/转移/试营业订单 ID 序号随统一存档保存。 */
+  public getUiSequences(): { readonly purchaseRequestSequence: number; readonly autoRestockSequence: number; readonly transferSequence: number; readonly trialOrderSequence: number } {
+    return { purchaseRequestSequence: this.purchaseRequestSequence, autoRestockSequence: this.autoRestockSequence, transferSequence: this.transferSequence, trialOrderSequence: this.trialOrderSequence };
+  }
+
+  public restoreUiSequences(raw: { readonly purchaseRequestSequence: number; readonly autoRestockSequence: number; readonly transferSequence: number; readonly trialOrderSequence: number }): void {
+    this.purchaseRequestSequence = raw.purchaseRequestSequence;
+    this.autoRestockSequence = raw.autoRestockSequence;
+    this.transferSequence = raw.transferSequence;
+    this.trialOrderSequence = raw.trialOrderSequence;
+  }
+
+  /** D06：补货/定价分页；切页即丢弃未确认的数量/价格草稿，不改真实经营状态。 */
+  public setShelfTab(tab: ShelfTab): boolean {
+    if (this.modal !== "shelf" || (tab !== "restock" && tab !== "price")) return false;
+    this.shelfTab = tab;
+    this.shelfFilter = tab === "restock" ? "restockable" : "all";
+    this.shelfCategoryFilter = null;
+    this.restockDraftQuantity = 0;
+    this.priceDraftCents = null;
+    this.numericEditor = null;
+    this.feedback = null;
+    if (tab === "price" && this.selectedShelfItemId === null) {
+      this.selectedShelfItemId = this.config.getItems()[0]?.id ?? null;
+    }
+    return true;
+  }
+
+  /** 补货页面默认“可补货”（仅仓库有可转移库存且货架仍有可用容量），标签与二级分类可组合，不自动退回全部。 */
   public setShelfFilter(filter: ShelfFilter): boolean {
     if (this.modal !== "shelf" || !(["restockable", "listed", "low", "all"] as string[]).includes(filter)) return false;
     this.shelfFilter = filter;
-    const visible = this.getShelfView()?.visibleItems ?? [];
-    if (!visible.some((item) => item.itemId === this.selectedShelfItemId)) this.selectedShelfItemId = visible[0]?.itemId ?? null;
+    const visibleView = this.getShelfView();
+    const visible = visibleView?.visibleItems ?? [];
+    if (visible.length > 0) {
+      if (!visible.some((item) => item.itemId === this.selectedShelfItemId)) this.selectedShelfItemId = visible[0]?.itemId ?? null;
+    } else if (visibleView?.isFull !== true) {
+      this.selectedShelfItemId = null;
+    }
     this.restockDraftQuantity = 0;
     this.priceDraftCents = null;
     this.feedback = null;
@@ -1048,8 +1072,13 @@ export class ShopUiController {
     if (this.modal !== "shelf") return false;
     if (categoryId !== null) { try { this.config.getCategory(categoryId); } catch { return false; } }
     this.shelfCategoryFilter = categoryId;
-    const visible = this.getShelfView()?.visibleItems ?? [];
-    if (!visible.some((item) => item.itemId === this.selectedShelfItemId)) this.selectedShelfItemId = visible[0]?.itemId ?? null;
+    const visibleView = this.getShelfView();
+    const visible = visibleView?.visibleItems ?? [];
+    if (visible.length > 0) {
+      if (!visible.some((item) => item.itemId === this.selectedShelfItemId)) this.selectedShelfItemId = visible[0]?.itemId ?? null;
+    } else if (visibleView?.isFull !== true) {
+      this.selectedShelfItemId = null;
+    }
     this.restockDraftQuantity = 0;
     this.priceDraftCents = null;
     return true;

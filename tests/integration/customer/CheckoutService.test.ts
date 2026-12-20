@@ -185,16 +185,24 @@ describe("TASK-007C 正式收银与真实销售", () => {
     for (let m = 481; m <= 500 && service.getPending().length === 0; m += 1) { first.sim.advanceTo(m); service.advanceTo(m); }
     expect(service.getPending()).toHaveLength(1);
     expect(service.getPending()[0]).toMatchObject({ requestId: "consult_0001", customerId: "customer_000001", kind: "availability", status: "pending" });
+    // 回答必须发生在统一游戏时钟已推进到的分钟（不能在未来回答）；先推进到提问后的下一分钟再回应。
     const answerMinute = service.getPending()[0]!.askedAtMinute + 1;
+    first.sim.advanceTo(answerMinute); service.advanceTo(answerMinute);
+    expect(service.getPending()[0]).toMatchObject({ askedAtMinute: answerMinute - 1, expiresAtMinute: answerMinute - 1 + PRODUCTION_GAME_CONFIG.getCustomerSpawnRules().consultationPatienceMinutes! });
+    const deadlineBeforeAnswer = first.sim.getActiveCustomers()[0]!.patienceDeadlineMinute;
     const playerAnswer = service.answer("consult_0001", "player", answerMinute);
     expect(playerAnswer?.answerText).toContain("还有瓶装矿泉水");
     expect(playerAnswer?.answerText).toContain("可售6件");
     expect(playerAnswer?.answerText).toContain("¥1.50");
+    // TASK-008D/D03：回答后真实顾客的耐心截止延长 consultationAnswerBonusMinutes，回答记录关闭并保留历史。
+    expect(first.sim.getActiveCustomers()[0]?.patienceDeadlineMinute).toBe(deadlineBeforeAnswer + PRODUCTION_GAME_CONFIG.getCustomerSpawnRules().consultationAnswerBonusMinutes!);
+    expect(service.getRequests()[0]).toMatchObject({ status: "answered", answeredBy: "player", answeredAtMinute: answerMinute, closedAtMinute: answerMinute });
     expect(service.answer("consult_0001", "player", answerMinute)).toBeNull();
     expect(service.answer("consult_0001", "employee_young_clerk", answerMinute + 1)).toBeNull();
     expect(service.getPending()).toHaveLength(0);
     // 独立快照往返与篡改拒绝。
     const snap = JSON.parse(JSON.stringify(service.exportSnapshot()));
+    expect(snap.schemaVersion).toBe(2);
     const restored = new CustomerConsultationService(first.economy, PRODUCTION_GAME_CONFIG, first.sim, "shop_main", 0);
     restored.restoreSnapshot(snap);
     expect(restored.exportSnapshot()).toEqual(service.exportSnapshot());
@@ -214,7 +222,7 @@ describe("TASK-007C 正式收银与真实销售", () => {
     const askedAt = service2.getRequests()[0]!.askedAtMinute;
     expect(service2.getPending()).toHaveLength(0);
     expect(service2.getRequests()[0]).toMatchObject({ status: "answered", answeredBy: employee.id, answeredAtMinute: askedAt });
-    expect(service2.answerOldest("player", 484)).toBeNull();
+    expect(service2.answerOldest("player", askedAt)).toBeNull();
   });
   it("回归：已进入 serving 的订单不受候队耐心超时取消，长时服务仍能结算并让队列继续", () => {
     const rules = { ...PRODUCTION_GAME_CONFIG.getCheckoutRules(), cashServiceMinutes: 600 };

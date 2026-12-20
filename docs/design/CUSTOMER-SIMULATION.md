@@ -592,3 +592,10 @@ TASK-007B、007C、007D：等待后续授权。
 
 - 本文/旧任务记录中的原型容忍度示例（学生9500、普通居民9000、节俭7500–9500）为 2026-12-19 历史值。当前实际配置已改为：学生 min 10000（max12000）、普通居民 min10000（max11200）、上班族10500–12500不变、节俭型10000–11000；预算/权重/浏览/耐心/扫码偏好/客流参数不变。
 - 12种子14日分析显示旧容忍度导致参考价下价格过高离店约35.1%（正常期），修正后价格过高0%、成交27.5/日、净收益+13.6/日；详见 [ECONOMY-BALANCE-V0.2-2026-12-20](ECONOMY-BALANCE-V0.2-2026-12-20.md)。这是Alpha暂定TUNING，不是最终规则。
+
+## 2026-12-20 TASK-008D 咨询生命周期与行为联动（IMPLEMENTED_PENDING_REVIEW）
+
+- `consultationPatienceMinutes=12`、`consultationAnswerBonusMinutes=6` 为 TUNING，由 `customer_spawn_rules.json` 提供。
+- 咨询只绑定在店真实顾客：`browsing | walking_to_shelf | selecting` 才可产生；每名顾客一生最多一条，同一时刻最多一条 pending；耐心到期或顾客 `leaving`/消失即 `expired`，answered/expired 不计 pending，历史有界 200。
+- 玩家只在杂货店区域可回答；员工仅在岗且任务为 `consultation` 可自动 `answerOldest`。`answer` 后 `CustomerStoreSimulation.applyConsultationHelp` 延长 browsing 顾客的 `browseUntilMinute`，或已选购/候队顾客的 `patienceDeadlineMinute`（+6 分钟、受当前状态上限+60封顶）。端到端测试证明原本会 queue_timeout 的顾客可在回答后完成 1 分钟现金单；不回答的对照留 queue_timeout 无销售。
+- `CustomerConsultationSnapshot` v2 严格恢复。实机观测（32 游戏分钟）pending 0–1、活跃 2–3、total 7/expired 7；详见 [TASK-008D](../tasks/TASK-008D.md)。

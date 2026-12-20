@@ -363,3 +363,46 @@ WeatherDefinition：id（clear/rain，未来hot/snow等）、出现权重/季节
 - 正式配置新增 manifest 集合 `customer_archetypes` 与 `customer_spawn_rules`。`customer_archetypes.json`：schemaVersion=1、archetypes[]，每项 id/displayName/spawnWeight、budgetMin/MaxCents、preferredCategoryWeights(category ID→正整数权重，不要求合计100)、purchaseQuantityMin/Max、priceToleranceMin/MaxBps、browsingMinutesMin/Max、patienceMinutesMin/Max；校验唯一ID、正值/范围/下限≤上限、类别引用存在、至少一原型。`customer_spawn_rules.json`：schemaVersion=1、shopId、checkIntervalMinutes、spawnProbabilityBps(0..10000)、maxActiveCustomers、visitStart/EndMinuteOfDay(0..1439/1440)、maxSpawnPerCheck；校验门店引用。初始四原型/间隔15/70%/6人/08:00–20:00/每次1为 TUNING。未新增商品、经济或存档字段；用户原商品/经济快照契约不变。
 - `CustomerSnapshot` 为独立纯JSON、schemaVersion=1：shopId、lastProcessedMinute（绝对游戏分钟=dayIndex*1440+minuteOfDay）、nextCustomerSequence、active 顾客记录数组（id/archetypeId/shopId/arrivedAtMinute/status/statusSinceMinute/browseUntilMinute/patienceDeadlineMinute/budgetCents/priceToleranceBps/leavingUntilMinute/intent/plan/leaveReason）、lastLeaveReason。状态仅 entering/browsing/ready_to_order/leaving；离开原因结构化枚举。活跃仅保留未移除记录；随机状态不属于顾客快照，仍由 SessionSnapshot.random 负责；无本地存储/正式存档UI。恢复校验当前为阶段实现，待补强计划商品/容器引用与完整枚举检查。
 - 购买计划不是 SaleOrder：lines[{itemId,containerId,quantity,quotedUnitPriceCents}]、estimatedTotalCents；不预留、不锁价、不写经济快照。
+
+## TASK-008D 顾客咨询 v2、会话行为联动与 TUNING（2026-12-20）
+
+- `customer_spawn_rules.json` 新增 TUNING 字段 `consultationPatienceMinutes=12`、`consultationAnswerBonusMinutes=6`。旧内容文件缺省时由 ConfigValidator/Registry 回退默认值 12/6；显式值必须为安全整数，耐心 1..60、回答加成 0..60，否则 `ConfigValidationError`。configFingerprint 已覆盖这两个字段。
+- `CustomerConsultationRequest` v2：`requestId, customerId, itemId, kind(availability|price|location), questionText, askedAtMinute, status(pending|answered|expired), answerText, answeredBy, answeredAtMinute, expiresAtMinute, closedAtMinute`。`expiresAtMinute = askedAtMinute + consultationPatienceMinutes`；pending 时 `closedAtMinute=null`，answered 时等于 answeredAtMinute，expired 时等于到期分钟/顾客离店被发现分钟。
+- `CustomerConsultationSnapshot` **schemaVersion=2**：`{lastProcessedMinute,nextRequestSequence,requests[]}`。恢复严格校验：v1 拒绝；requests≤200；ID 为规范 `consult_0001` 连续序号且 `nextRequestSequence=maxSeq+1`；每名顾客最多一条且生成时在店可咨询（`browsing|walking_to_shelf|selecting`）；expires=askedAt+1..+60；pending 不可有回答字段且 expires>lastProcessed；answered 字段齐全且 answeredAt<expires；expired 无回答字段、closedAt≤expires；未知商品/kind 拒绝；失败不污染当前。`getPending/getPendingCount/answerOldest` 只使用当前有效 pending；`getRequests()` 返回有界历史；`getRequestStats()` 返回 total/pending/answered/expired。
+- 行为联动：回答成功必须是 live pending，且 `askedAt <= answerMinute <= service.lastMinute < expiresAt`；随后 `CustomerStoreSimulation.applyConsultationHelp(customerId, atMinute, consultationAnswerBonusMinutes)`：browsing 顾客 `browseUntilMinute += bonus`（上界 arrivedAt+browsingMinutesMax+60）；已选购/候队状态 `patienceDeadlineMinute += bonus`（上界 statusSince+patienceMinutesMax+60）。不改价格/需求/预算/订单。`CustomerStoreSimulation.restoreSnapshot` 的时长上界相应允许 +60；原有 v2 快照版本不升。
+- UI 行为：地图只显示 `咨询 N`（N 为当前有效 pending，0隐藏）；展开最多列 3 条。玩家仅在杂货店所在区域显示并可回应；员工仅在岗且任务为 `consultation` 时 `answerOldest`；两者共用同一服务入口，同一请求不会重复回应。
+- 货架 D07：`restockable` 仅在 `warehouse>0 && remainingCapacity>0` 时成立；满货架且仓库有货时显示“当前货架已满（used/cap），仓库仍有 N 件待上架”，不再列入可补货（data 的 `isFull/usedQuantity/remainingCapacity` 保持不变）。D08 价格对照为独立模拟测试，不新增配置字段、不改规则。
+- 这些字段与快照由 TASK-012A 统一保存；v2 咨询快照是当前唯一可恢复版本。
+
+## TASK-012A 最小统一存档契约（2026-12-20）
+
+`application/save/GameSaveSnapshot.ts` 外层（纯 JSON，无 Cocos 节点/监听/函数）：
+
+```text
+{
+  schemaVersion: 1,
+  saveId: string,
+  contentVersion: string,
+  configFingerprint: "fnv1a64:<16hex>",
+  savedAt: "YYYY-MM-DDTHH:mm:ss(.sss)Z",   // 仅现实时间展示；不参与游戏逻辑
+  session: SessionSnapshot,
+  navigation: PlayerLocationSnapshot,
+  economy: EconomySnapshot,
+  customerSimulation: StoreCustomerSnapshot,
+  checkout: CheckoutServiceSnapshot,
+  employee: EmployeeSnapshot,
+  finance: OperatingFinanceSnapshot,
+  consultation: CustomerConsultationSnapshot,   // v2
+  uiSequences?: { purchaseRequestSequence, autoRestockSequence, transferSequence, trialOrderSequence }
+}
+```
+
+- **各 section 权威来源**：session 为 GameSession 时钟/配置/RNG；navigation 为区域/逻辑坐标/朝向；economy 已含钱包、库存/实际成本/预留、实际售价、订单、账本、幂等交易、等级/设备（不再建第二份等级/设备权威）；customerSimulation 活跃顾客/状态机/计划/队列/关联订单；checkout 为 occupied/occupiedBy/active/completedCount/lastResult/firstSale/currentMinute；employee 为任务/在岗移动/工作进度/在途收银/nextRestockSequence；finance 为账单/已付；consultation 为 v2 请求/序号/已见顾客；uiSequences 为 ShopUiController 发出的 4 个 ID 最后序号（0 表示未发出；缺省或与已有 UI ID 不符会拒绝，避免恢复后重新发出同 ID）。
+- **不保存**：Cocos Node/Component/事件、暂停令牌、弹窗阶段/筛选/标签页、采购/补货/价格草稿、数字编辑器、滑条比例、最近回执、反馈文案、自动补货策略、临时输入等；恢复后均为干净新 UI 状态。`saveId` 默认由 `savedAt` 生成。
+- **统一校验**：`validateGameSaveSnapshot(raw, config)` 返回纯 JSON 副本；根字段不得未知/缺失；校验 schemaVersion=1（旧 Alpha `state/rngState/gameVersion` 等明确拒绝 `UNSUPPORTED_SAVE_SCHEMA_VERSION`）、contentVersion、configFingerprint、savedAt 格式、uiSequences、每个 section 严格往返（不得归一化/丢未知数据）；并检查时间对齐（全部服务分钟=session 当前分钟）、顾客/队列/预留/`serving` 订单↔active checkout、员工在岗/操作员、completedCount/firstSale/lastResult↔销售账本、财务已付/未付↔费用交易/账本、UI 序号↔已有 UI ID、员工补货序号↔现有交易、导航区域存在/边界/障碍。错误码：`INVALID_SAVE_ROOT / UNSUPPORTED_SAVE_SCHEMA_VERSION / SAVE_CONTENT_VERSION_MISMATCH / SAVE_CONFIG_FINGERPRINT_MISMATCH / INVALID_SAVE_TIMESTAMP / INVALID_UI_SEQUENCES / INVALID_SAVE_SECTION / SAVE_CROSS_DOMAIN_INCONSISTENT / SAVE_RESTORE_INVARIANT_FAILED`；`GameSaveValidationError {code,path,detail}`。
+- **configFingerprint**：`fnv1a64:` + 16 位 hex，纯 TS/BigInt/UTF-8 规范化 JSON；覆盖 manifest/balance/categories/items/suppliers/equipment/shop_levels/shops/regions/customer archetypes/spawn rules/routes/checkout/employees/finance/growth 及 registry 其余零参 getter。无迁移：内容/指纹/版本不符直接拒绝，不静默补默认。
+- **存储**：`SaveStoragePort {read,write,remove}`；`CocosSaveStorage` 是唯一 import `sys.localStorage` 的适配器；默认 key `town_shop.save.main.v1`（正式位）与 `town_shop.save.backup.v1`（上一份有效备份）。`SaveSlotStore.save` 顺序：校验新快照 → 读验旧 main → 仅当旧 main 有效才写 backup → 写 main；备份写失败中止且不动 main；main 写失败尝试回滚旧 main 并报 `SAVE_WRITE_FAILED`，回滚也失败时旧备份仍可读。`load/tryLoad` 优先 main，main 无效回退 backup；两者都无效 `load` 抛 `SaveSlotError`（含 main/backup 错误）；`inspect` 不抛异常。无云/账号/跨设备。
+- **恢复**：`GameRuntime.restoreFromSave(raw, config)` 先全部校验并构建**新** runtime（使用 `SaveCompatibleCustomerStoreSimulation` 适配基础顾客恢复的 leaving/排队缺口），再把各 section export 与原快照比对并断言 pauseCount=0；全部成功才替换 current；失败不部分恢复、不影响旧 current。`CheckoutService.restoreSnapshot`/`EmployeeAutomation.restoreSnapshot(raw, false)` 保留在途员工服务，结算只发生一次；`nextRestockSequence` 保留。恢复后按导航 regionId 载入场景并从业务快照重建表现；不补算离线时间；会话恢复默认未暂停，旧输入/草稿/暂停令牌不保留。
+- **保存时机**：只能在统一分钟推进后的安全点捕获（Bootstrap update 已按 session→customerSimulation→consultation→employeeAutomation→checkoutService→operatingFinance 推进）；自动保存每 5 游戏分钟、关闭经营弹窗后、切场景前、切后台/卸载前在无弹窗且无玩家在台时尝试；玩家亲自在收银台/未结束试营业订单时手动保存被阻止并提示。开始新游戏确认后、初始化完成后写初始存档；已有有效存档的新游戏需二次确认覆盖（旧有效档进备份）。新游戏使用新 runtime，不继承旧状态。
+- **错误展示**：开始菜单/存档菜单显示中文错误标签 + 稳定 code（如“主存档损坏：存档不是合法 JSON（SAVE_JSON_INVALID）”“主存档损坏：存档版本不兼容（UNSUPPORTED_SAVE_SCHEMA_VERSION）”）；主档坏但备份有效时按钮变“读取备份继续”，恢复后提示“主存档损坏，已读取上一份有效备份并恢复。”。
+- **未持久化/后续**：无版本迁移函数（后续 schema 变化需显式迁移）；无压缩/加密/云/多档；微信 `sys.localStorage` 未在真机重测；`SaveCompatibleCustomerStoreSimulation` 是保存域适配，后续基础核心 owner 可把两处恢复缺口并入。
