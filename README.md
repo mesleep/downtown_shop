@@ -1,5 +1,11 @@
 # 《小城有间店》 town-shop
 
+> **2026-12-20 macOS 接管（TASK-MAC-001，IMPLEMENTED_PENDING_REVIEW）**
+> - 制作者迁至 MacBook Pro（Apple M5 / arm64），正式仓库已克隆到 `/Users/a1-6/aiworkplace/downtown_shop`；完整接管证据和报告见 [TASK-MAC-001](docs/tasks/TASK-MAC-001.md)。
+> - 本机用官方 Node.js v24.22.3 / npm 11.19.1（放在工作区外层 `.tools/`，未改全局 PATH）完成 `npm ci`。`typecheck:core` 退出 0，`test:core` **39 文件 220/220**，`validate:content` **3/3**。真实 Cocos Creator 3.8.8 已打开既有 `assets/scene.scene`，H5 预览 `http://localhost:7456` 正常；实际用键盘跨三场景，完成一次采购、一次上架、虚拟摇杆输入并打开正式收银台。
+> - 干净克隆的迁移修复：补提交 `assets/scenes/.gitkeep` 以保留被 `assets/scenes.meta` 引用的空目录（Git 原不保留空目录，首次测试 219/220）；未改业务逻辑或资源 UUID。macOS 命令见本文第 12 节。
+> - 当前 006B–008B 仍是“已实现待人工复核”，本次没有声称完成真实成交/连续收银/多日账单/微信真机。以下 Windows 阶段记录保留为历史证据。
+
 > **最新状态（2026-12-19 连续开发授权，尚非最终交付）**
 > - 已按顺序实现并提交：TASK-007B 顾客进店/路线/真实预留/FIFO排队；TASK-007C 真实收银/现金与扫码计时/连续服务；TASK-007D 动态商品与类别需求/价格接受度/经营统计/极简咨询；TASK-008 年轻店员自动收银/补货/咨询/任务切换/留店占位；TASK-008A 费用交易/工资房租/宽限/净收益；TASK-008B 两级门店成长/扩容/扫码设备解锁。
 > - 当前自动化：39 测试文件、220 项通过；H5 与微信小游戏均已最终构建（2026-12-19 22:22/22:23；后续留店视觉需重建），只有 H5/微信入口级实测，不等于完整经营流程实机验收。
@@ -206,3 +212,23 @@ npm.cmd run test:core
 - **自动化**：`typecheck:core` 0；`test:core` **19文件138/138通过**（原123+ShopUiController15项 U01–U14/引导）；`validate:content` 0、3/3。详见 [TASK-006.md](docs/tasks/TASK-006.md)。
 - **真实完整流程**：H5（Chrome/Creator3.8.8）实际采购10水→资金¥2989→回店仓库10→上架6→价格±0.10回¥1.50→试营业预留4→serving→结算，报告最终资金¥2995.00、仓库4、货架2、采购支出¥11.00、营业额¥6.00、销售成本¥4.40、毛利润¥1.60、库存价值¥6.60。微信最终构建 **2026-12-18 15:44:13 success** 在清缓存重启后的 DevTools 模拟器用真实触摸完整重复同一流程并通过，BigInt 采购/转移/结算实际运行成功；同时修复 Babel Map spread clone 崩溃、遮罩祖先吞按钮、系统胶囊盖关闭按钮。真机/全机型安全区未验证；微信紧凑 HUD 信息较密，待制作者试玩反馈。
 - **Git/下一步**：TASK-006起始staged tree `428bfefae87c9c8420d9dd8be1cfed3b2df2ff5f`；交付最终staged tree见报告。无新commit/push。等待架构师审查及项目制作者试玩；不自动进入 TASK-007。
+
+## 12. macOS 运行命令（TASK-MAC-001 实测，2026-12-20）
+
+本次实际使用的项目本地工具链：
+
+```bash
+export PATH="/Users/a1-6/aiworkplace/.tools/node-v24.22.3-darwin-arm64/bin:$PATH"
+cd /Users/a1-6/aiworkplace/downtown_shop
+node --version        # v24.22.3
+npm --version         # 11.19.1
+npm ci --no-fund --no-audit
+npm run typecheck:core
+npm run test:core
+npm run validate:content
+```
+
+- 这台 Mac 初始 PATH 没有 `node`/`npm`；官方 Node 发行包解压在工作区外层 `.tools/`，未改全局 PATH、未提交 `node_modules`。换新机时安装 Node ≥24、npm 11.19.1（或项目锁定的等价版本）后，在仓库根执行同样的 npm 命令即可。
+- Cocos Creator 实际安装：`/Applications/Cocos/Creator/3.8.8/CocosCreator.app`（Dashboard 2.2.2）。本次成功路径：打开 Cocos Dashboard → 导入 `/Users/a1-6/aiworkplace/downtown_shop` → 在项目条目菜单点“打开” → 编辑器内双击 `assets/scene.scene` → 点顶部预览三角 → Chrome 打开 `http://localhost:7456`。
+- 本环境的自动化 shell 继承 `ELECTRON_RUN_AS_NODE=1`，直接启动 Creator 二进制会报 `bad option: --project`；若必须从该 shell 调 CLI，先移除该变量并保证 Creator 登录态有效。实际验证使用已登录的 Dashboard 打开，未手改或重新生成 `.scene`/`.meta`。
+- 打开 Editor 会自动生成被忽略的 `library/`、`temp/`、`profiles/`；它们是本机缓存，不提交。完整验证结果、截图、未验证边界与迁移发现见 [TASK-MAC-001](docs/tasks/TASK-MAC-001.md)。
