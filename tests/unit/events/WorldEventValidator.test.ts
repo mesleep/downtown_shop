@@ -74,4 +74,41 @@ describe("TASK-009B 世界事件内容契约校验", () => {
     expectError(() => validateWorldEventPack(pack, context), "EVENT_ID_DUPLICATE");
     expectError(() => validateWorldEventPack({ ...pack, packVersion: "v1" }, context), "EVENT_FIELD_INVALID", /packVersion/);
   });
+
+  it("TASK-010C weather_override：targetId 仅六种天气，value 为整数优先级 0..1_000_000，无 archetypeId；旧六效果不变", () => {
+    for (const kind of ["sunny", "cloudy", "light_rain", "heavy_rain", "high_heat", "snow"]) {
+      for (const priority of [0, 1, 50, 1_000_000]) {
+        const event = validEvent();
+        event.effects = [{ type: "weather_override", targetId: kind, value: priority }];
+        expect(validateWorldEventDefinition(event, context).effects).toEqual([{ type: "weather_override", targetId: kind, value: priority }]);
+      }
+    }
+    // 与旧六效果共存于同一事件/包
+    const mixed = validEvent();
+    mixed.eventId = "event_weather_mixed_001";
+    mixed.effects = [
+      { type: "weather_override", targetId: "high_heat", value: 500 },
+      { type: "category_demand_multiplier", targetId: "category_drinks", value: 1.3 },
+      { type: "supplier_availability", targetId: "supplier_market", value: 1 },
+    ];
+    expect(validateWorldEventDefinition(mixed, context).effects).toHaveLength(3);
+    expect(validateWorldEventPack({ schemaVersion: 1, packVersion: "1.0.0", events: [mixed] }, context).events[0]!.effects[0]).toEqual({ type: "weather_override", targetId: "high_heat", value: 500 });
+
+    const badKind = validEvent();
+    badKind.effects = [{ type: "weather_override", targetId: "tornado", value: 10 }];
+    expectError(() => validateWorldEventDefinition(badKind, context), "EVENT_EFFECT_TARGET_UNKNOWN", /tornado/);
+    for (const badPriority of [-1, 1_000_001, 1.5, "500", null, true]) {
+      const badValue = validEvent();
+      badValue.effects = [{ type: "weather_override", targetId: "snow", value: badPriority }];
+      expectError(() => validateWorldEventDefinition(badValue, context), "EVENT_FIELD_INVALID", /value/);
+    }
+    const withArchetype = validEvent();
+    withArchetype.effects = [{ type: "weather_override", targetId: "snow", value: 10, archetypeId: "customer_student" }];
+    expectError(() => validateWorldEventDefinition(withArchetype, context), "EVENT_FIELD_INVALID", /archetypeId|Unknown field/);
+    const missingValue = validEvent();
+    missingValue.effects = [{ type: "weather_override", targetId: "snow" }];
+    expectError(() => validateWorldEventDefinition(missingValue, context), "EVENT_FIELD_INVALID", /value/);
+    // 默认三示例包仍只含旧六效果（未改写默认内容）。
+    expect(JSON.stringify(DEFAULT_WORLD_EVENT_PACK)).not.toContain("weather_override");
+  });
 });

@@ -175,20 +175,23 @@ describe("TASK-010A GameRuntime 天气接入：创建、查询、推进、存档
     expect(() => runtime.weather.advanceTo(currentAbsMinute(runtime) - 1)).toThrow(/WEATHER_RUNTIME_TIME_REWIND/);
   });
 
-  it("GameBootstrap 驱动顺序：暂停分支之后、顾客之前按同一绝对分钟推进天气，并加载/传递天气规则", () => {
+  it("GameBootstrap 驱动顺序：暂停分支之后、顾客之前按同一绝对分钟推进天气，再对账事件天气影响，并加载/传递天气规则", () => {
     const source = readFileSync(resolve(__dirname, "../../../assets/scripts/bootstrap/GameBootstrap.ts"), "utf8");
     const pauseIndex = source.indexOf("if (session.isPaused())");
     const eventsIndex = source.indexOf("runtime.worldEvents.advanceTo(absMinute)");
     const weatherIndex = source.indexOf("runtime.weather.advanceTo(absMinute)");
+    const syncIndex = source.indexOf("runtime.syncEventWeatherInfluences()");
     const customerIndex = source.indexOf("runtime.customerSimulation.advanceTo(absMinute)");
     expect(pauseIndex).toBeGreaterThan(0);
     expect(eventsIndex).toBeGreaterThan(pauseIndex);
     expect(weatherIndex).toBeGreaterThan(eventsIndex);
-    expect(customerIndex).toBeGreaterThan(weatherIndex);
+    expect(syncIndex).toBeGreaterThan(weatherIndex);
+    expect(customerIndex).toBeGreaterThan(syncIndex);
     // 场景切换/已有 runtime 时 loader 不重复调用，但新建/读档必须共用同一份天气规则。
     expect(source).toContain("loadCocosWeatherRules");
-    expect(source).toContain("createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw)");
-    expect(source).toContain("restoreFromSave(loaded.snapshot, base.config, this.eventPackRaw, this.weatherRulesRaw)");
+    expect(source).toContain("loadCocosWeatherBusinessRules");
+    expect(source).toContain("createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw)");
+    expect(source).toContain("restoreFromSave(loaded.snapshot, base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw)");
     expect(source).toContain("weatherRulesRaw: this.weatherRulesRaw");
   });
 

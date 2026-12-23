@@ -16,6 +16,10 @@ import { restoreWorldEventRuntime } from "../events/WorldEventBootstrap";
 import type { WorldEventRuntime } from "../events/WorldEventRuntime";
 import { restoreWeatherRuntime } from "../weather/WeatherBootstrap";
 import type { WeatherRuntime } from "../weather/WeatherRuntime";
+import { resolveWeatherBusinessRules } from "../weather/DefaultWeatherBusinessRules";
+import { WeatherSeasonCustomerDemandPolicy } from "../weather/WeatherSeasonCustomerDemandPolicy";
+import type { WeatherBusinessRules } from "../../domain/weather/WeatherBusinessRules";
+import { createWeatherSeasonResolver } from "../../domain/weather/WeatherSeason";
 import { computeConfigFingerprint } from "./ConfigFingerprint";
 import { GameSaveValidationError } from "./GameSaveErrors";
 import { SaveCompatibleCustomerStoreSimulation } from "./SaveCompatibleCustomerStoreSimulation";
@@ -158,6 +162,8 @@ export interface RestoredSaveComponents {
   readonly consultationService: CustomerConsultationService;
   readonly worldEvents: WorldEventRuntime;
   readonly weather: WeatherRuntime;
+  /** TASK-010C resolved weather/season TUNING rules (not persisted; loaded from resource/builtin mirror). */
+  readonly weatherBusinessRules: WeatherBusinessRules;
 }
 
 /**
@@ -171,6 +177,7 @@ export function createRestoredSaveComponents(
   config: GameConfigRegistry,
   eventPackRaw?: unknown,
   weatherRulesRaw?: unknown,
+  weatherBusinessRulesRaw?: unknown,
 ): RestoredSaveComponents {
   const session = stage("session", () => GameSession.restore(snapshot.session));
   const startTime = session.getTime();
@@ -185,7 +192,20 @@ export function createRestoredSaveComponents(
   const worldEvents = stage("worldEvents", () => restoreWorldEventRuntime(config, session, economy, snapshot.worldEvents, eventPackRaw));
   // TASK-010A：天气严格恢复（含独立 RNG/预报/影响），不重抽、不重放；先于顾客/收银构造。
   const weather = stage("weather", () => restoreWeatherRuntime(config, snapshot.weather, weatherRulesRaw));
-  const demandPolicy = new EventAwareCustomerDemandPolicy(worldEvents);
+  // TASK-010C：天气/季节经营 TUNING 与事件倍率只在唯一策略组合里相乘一次；规则不进快照。
+  const weatherBusinessRules = resolveWeatherBusinessRules(weatherBusinessRulesRaw, {
+    categoryIds: config.getCategories().map((category) => category.id),
+  });
+  const demandPolicy = new WeatherSeasonCustomerDemandPolicy({
+    events: new EventAwareCustomerDemandPolicy(worldEvents),
+    weather,
+    seasonAt: createWeatherSeasonResolver(config.getBalance().calendar),
+    getAbsMinute: (): number => {
+      const current = session.getTime();
+      return current.dayIndex * 1440 + current.minuteOfDay;
+    },
+    rules: weatherBusinessRules,
+  });
 
   const customerQuery: CustomerShopQuery = { getShelfOffers: (shopId: string): readonly ShelfOffer[] => readCustomerShelfOffers(economy, config, shopId) };
   const gateway = new RestoringCustomerReservationGateway(new ShopEconomyCustomerGateway(economy));
@@ -235,5 +255,5 @@ export function createRestoredSaveComponents(
     return finance;
   });
 
-  return { session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents, weather };
+  return { session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents, weather, weatherBusinessRules };
 }

@@ -40,7 +40,7 @@ describe("TASK-010A 天气资源与 .meta 健康性", () => {
         expect(existsSync(join(directory, `${name}.meta`)), `${relativeDir}/${name}.meta`).toBe(true);
       }
     }
-    // 明确列出新增 TS 文件清单（12 个），避免漏 meta 或误删。
+    // 明确列出新增 TS 文件清单（15 个 = 010A 12 个 + 010C 3 个），避免漏 meta 或误删。
     const tsFiles = [
       ...readdirSync(join(ROOT, "assets/scripts/domain/weather")).filter((name) => name.endsWith(".ts")),
       ...readdirSync(join(ROOT, "assets/scripts/application/weather")).filter((name) => name.endsWith(".ts")),
@@ -48,14 +48,17 @@ describe("TASK-010A 天气资源与 .meta 健康性", () => {
     ];
     expect(tsFiles.sort()).toEqual([
       "CocosWeatherRulesSource.ts",
+      "DefaultWeatherBusinessRules.ts",
       "DefaultWeatherRules.ts",
       "WeatherBootstrap.ts",
+      "WeatherBusinessRules.ts",
       "WeatherInfluence.ts",
       "WeatherInfluenceAdapter.ts",
       "WeatherRandom.ts",
       "WeatherRulesValidator.ts",
       "WeatherRuntime.ts",
       "WeatherSeason.ts",
+      "WeatherSeasonCustomerDemandPolicy.ts",
       "WeatherSnapshotValidator.ts",
       "WeatherTimeline.ts",
       "WeatherTypes.ts",
@@ -95,7 +98,7 @@ describe("TASK-010A 天气资源与 .meta 健康性", () => {
         });
       }
     }
-    expect(newMetas.length).toBe(17);
+    expect(newMetas.length).toBe(21); // 17 (010A) + 3 TS + 1 JSON (010C)
 
     for (const { path, kind } of newMetas) {
       const meta = readJson(join(ROOT, path));

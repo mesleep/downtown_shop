@@ -1,8 +1,8 @@
-# 《小城有间店》原创像素美术风格指南（ART-STYLE-GUIDE · pixel-v1）
+# 《小城有间店》原创像素美术风格指南（ART-STYLE-GUIDE · pixel-v1 / pixel-v2 / pixel-v3）
 
-> 适用范围：`assets/resources/art/` 下 `pixel-v1` 整套原创像素资产（3 张环境场景、6 套角色精灵表 + 6 头像、7 件 UI、13 个图标、1 张 4×2 商品图集）。
-> 生成源码与中间产物：`art-source/pixel-v1/`；机器可读清单：`art-source/pixel-v1/manifest.json`；总览：`art-source/pixel-v1/preview/contact-sheet.png`。
-> 本文只描述美术规范与资源映射，不改动代码/主文档；接入细节以主代理实现为准。
+> **适用范围（2026-12-24 当前）**：`assets/resources/art/` 下全部像素资产 = **pixel-v1 基础包**（3 场景、6 头像、7 UI、13 图标、1 商品图集）+ **pixel-v2 六套动画角色图集**（`384×360`、8 列×5 行，替换 pixel-v1 的 `384×144` 旧角色表；旧版为 legacy）+ **pixel-v3 季节视觉**（4 patch + 7 粒子，11 PNG）。
+> 生成源码/清单：`art-source/pixel-v1/`、`art-source/pixel-v2/`、`art-source/pixel-v3/`；机器可读清单为各目录 `manifest.json`；pixel-v1 总览 `art-source/pixel-v1/preview/contact-sheet.png`。
+> 本文描述美术规范与资源映射，不改动代码/主文档；接入以实际代码与 [ARCHITECTURE](../ARCHITECTURE.md) §18 为准。**§1–§13 为 pixel-v1 基础规范（角色 2 行规格保留为 legacy）；§14 为 2026-12-24 pixel-v2/pixel-v3 增补与当前线上口径**。资产索引见 [ASSET-CATALOG](ASSET-CATALOG.md)。
 
 ---
 
@@ -25,7 +25,7 @@
 | 世界单位 | 1 世界单位 = 1 设计像素 = 1 PNG 像素（`tileSize=1`，`1280×720` 设计画布） |
 | 环境场景 | 按 `locations.json` 区域尺寸 1:1 输出：`960×704` / `1344×832` / `2048×1024`，完全不透明 RGBA |
 | 图标网格 | `32×32`（2px 深青描边 + 2px 彩边 + 奶油内底；内区 4..27 绘制） |
-| 角色格 | `48×72`，`8 列 × 2 行`，整表 `384×144` |
+| 角色格 | 当前（2026-12-24，pixel-v2 动画图集，见 §14.1）：`48×72`，`8 列 × 5 行`，整表 `384×360`；旧 pixel-v1（legacy）：`8 列 × 2 行`、`384×144` |
 | 头像 | `32×32`（圆角徽章底 + 正面头部） |
 | 商品图集 | 单格 `32×32`，`4 列 × 2 行`，整表 `128×64` |
 | 九宫格 | `panel_bg.png` 128×128，`slice=24`；按钮 96×40，`slice=左/右 18，上/下 16` |
@@ -161,14 +161,16 @@ image_y = regionHeight - (world_y + height)
 
 ## 5. 角色精灵表（`assets/resources/art/characters/<id>/sheet.png`）
 
+> **2026-12-24 更新**：线上 6 张角色表已升级为 **pixel-v2 动画图集**（`384×360`、8 列×5 行、row0 idle + row1..4 四步态、8 FPS/0.5s、脚底 y=69）；素材来源、可复现管线、`up_right` 镜像取舍与运行时接入见 **§14.1**。下方 §5 的设计/配色描述仍适用于 pixel-v1 2 行 legacy 图集（已被覆盖，仅 `TOWN_SHOP_V1_LEGACY_CHARACTERS=1` 可重建；新图集沿用角色身份，但像素细节以新素材为准）。
+
 - **文件**：`player`、`employee`、`customer_student`、`customer_resident`、`customer_office_worker`、`customer_frugal_resident`（与 `customer_archetypes.json` 的 4 个顾客 id 完全同名；`player`/`employee` 对应玩家与店员）。
-- **整表尺寸**：`384×144`；每格 `48×72`；`8 列 × 2 行`。
+- **整表尺寸**：当前 `384×360`（8 列×5 行，pixel-v2，见 §14.1）；legacy pixel-v1 为 `384×144`、8 列×2 行。每格均为 `48×72`。
 - **列 = 方向**（左→右，统一固定顺序）：
   `0 down` → `1 down_left` → `2 left` → `3 up_left` → `4 up` → `5 up_right` → `6 right` → `7 down_right`
   - 语义与输入朝向对应：`down` 面向镜头；`left` 侧面朝左；`up` 背向镜头；`down_left` 左前 3/4；`up_left` 左后 3/4；右半侧由左半侧镜像得到，保证对称一致。
   - 列索引：`col = directionIndex`。
-- **行 = 帧**：`row 0 = idle`（站立），`row 1 = walk`（迈步；左腿抬起/前迈 + 身体 1px 起伏 + 手臂摆动；侧/斜向有明显步幅）。
-- **锚点**：每格脚底中心约 `(24, 68)`；建议 `anchor=(0.5, 0)` 并以**角色脚底世界坐标**作为节点位置。鞋底/投影在格内，底部保留 ≥2px 透明（更精确：底部 3 行无角色实体；阴影结束于 y≈69，72 行格底留白）。
+- **行 = 帧**：当前 pixel-v2 为 `row0 = idle`、`row1 = 左脚接触`、`row2 = 支撑脚过渡`、`row3 = 右脚接触`、`row4 = 反向过渡`（4 帧 walk 循环，8 FPS / 0.5s）；legacy pixel-v1 为 `row0 = idle`、`row1 = 单一 walk 姿势`（运行时兼容但不伪造四帧循环）。
+- **锚点**：当前动画图集脚底基线 y=69、水平锚点 x=24（legacy pixel-v1 约 y=68）；建议 `anchor=(0.5, 0)` 并以**角色脚底世界坐标**作为节点位置。鞋底/投影在格内，底部保留透明边距。
 - **像素密度**：以 48×72 实际像素直接绘制（相对环境，细节更密：1px 五官高光/发丝 + 2px 粗轮廓 + 2–3px 色块），无抗锯齿、无缩放。
 - **比例**：全部角色共用同一骨架：头身比约 2.4（头含发 ≈24px，总高 ≈60px），同肩宽/手脚位置；仅靠发型、帽子、服饰、包袋与配色区分身份与轮廓。
 - **五官**：正面 3×4 豆豆眼（深色 + 左上白高光 + 暖色反光 + 圆底）、柔和 1–2px 眉、1px 鼻影、三像素微笑、腮红；侧面为单眼+小鼻尖；背面不画五官，以耳朵/发旋/帽子/背包识别。
@@ -186,7 +188,7 @@ image_y = regionHeight - (world_y + height)
 - **背面细节**：主角/店员为围裙交叉背带+蝴蝶结；学生为书包大翻盖/前袋/搭扣/提手；居民为发髻+斜挎带+侧包；上班族为西装后中缝/开衩+左手公文包；节俭居民为外套育克/补丁+左手布包。
 - **3/4 方向**：`down_left/down_right` 脸与发/帽整体朝行进方向偏移，鼻尖凸起、近眼完整/远眼略窄，背包/侧包在对应侧露出更多；`up_left/up_right` 露出左/右脸颊、耳垂、睫毛与帽檐尖，包袋与帽/发相应偏移。
 - **建议帧率**：walk 两帧循环约 **7–9 fps**（0.11–0.14s/帧，视移速 192 u/s 可调）；idle 可静态或 2 fps 轻呼吸（本表 idle 为单帧站姿，无呼吸帧）。方向切换直接换列；停下回 `idle`，移动用 `walk`；无需交叉淡入。
-- **接入补充**：精灵表为整张 384×144；可在 Cocos 里用 `SpriteFrame` 矩形切帧（`rect = (col*48, row*72, 48, 72)`，注意 Cocos 纹理坐标 y 向下/框架 rect 原点左上），或由主代理的 `presentation/art` 加载器按 `manifest.json → characters[].columnOrder/rowOrder` 取帧。建议 `Sprite.trim=false`、`Sprite.sizeMode=CUSTOM`、节点缩放保持 1（或整屏等比缩放），滤镜 Nearest、关闭 Mipmap。
+- **接入补充**：当前精灵表为整张 `384×360`（legacy `384×144`）；可在 Cocos 里按 `rect = (col*48, row*72, 48, 72)` 切帧（注意 Cocos 纹理坐标 y 向下 / 框架 rect 原点左上），运行时由 `PixelArtLibrary` 按实际图集尺寸推导行列切帧并缓存，交由 `presentation/animation` 控制器决定 `(列, 行)`（见 §14.1 与 [ARCHITECTURE](../ARCHITECTURE.md) §18.1）。建议 `Sprite.trim=false`、`Sprite.sizeMode=CUSTOM`、节点缩放保持 1（或整屏等比缩放），滤镜 Nearest、关闭 Mipmap。
 
 ### 5.1 头像（`assets/resources/art/characters/portraits/<id>.png`，32×32）
 
@@ -209,8 +211,10 @@ image_y = regionHeight - (world_y + height)
 | `hud_bg.png` | 1280×64 | 顶部条幅（非九宫格，整宽 1280） | 深青漆面木条 + 顶部瓦檐/瓦当 + 金线木边 + 两端小灯笼与木端柱。**中间 x≈76..1204、y≈10..52 为低对比信息区**；两端 x<64 / x>1216 仅装饰。建议奶油/暖白/金/青绿文字直接叠加（需保证 64px 高度内垂直居中；如沿用现有 HUD 布局，可将 bar 置顶并让标签压在 y 12..52）。 |
 | `title_bg.png` | 1280×720 | 标题/开始菜单整幅插画 | 傍晚暖光小城街角：右侧亮灯小杂货店（瓦顶、招牌图形、条纹遮阳篷、暖光橱窗货架、敞开店门、红灯笼、花箱、黑板、长凳、木箱蔬果、门口橘猫）、右侧老槐树、右下路边小摊（条纹棚、暖灯、橘筐、烤红薯、摊主剪影）、左侧暗部（树冠、暗屋、暖窗、复古路灯）；顶星空、云、落日、远山与电线杆。**左侧 x 0..560 为 UI 安全暗区**，适合标题/副标题/菜单按钮；右侧 640..1280 为主体插画，尽量不放大按钮群。无任何文字。全图不透明（已合成不透明底）。 |
 
+**运行时消费现状（2026-12-24）**：`panel_bg` 由 `ModalController` 作 9-slice 底板（运行时把共享帧 inset 设为 28，并着色 `rgb(104,96,84)` 压成深暖木纸面，配奶油/金文字）；`hud_bg` 由 `ClockDebugView` 按视口宽高拉伸；`title_bg` 由 `SaveMenuView` 在标题/开始菜单状态（视口 ≥920×480）作全屏背景 + 右侧品牌字，游戏内存档不显示；4 张 `button_*` 贴图已加载、**当前按钮仍为暖色 Graphics、未消费贴图**。TASK-009F 只读复核 HUD 后未改其字号/布局；按钮贴图替换与 HUD 调整留待后续验收。
+
 **九宫格接入注意事项（Cocos 3.8）**
-- 把 PNG 导入为 `SpriteFrame` 后，在 SpriteFrame 检查器里设置 `Border`：面板 `Left=24, Right=24, Top=24, Bottom=24`；按钮 `Left=18, Right=18, Top=16, Bottom=16`。`Sprite.type = SLICED`，`sizeMode = CUSTOM`，宽高按 8 的倍数取整较稳（建议按钮高 ≥40，面板 ≥96×96）。
+- 把 PNG 导入为 `SpriteFrame` 后，在 SpriteFrame 检查器里设置 `Border`：面板 `Left=24, Right=24, Top=24, Bottom=24`（设计建议；当前运行时把共享帧设为 28，以 H5 实图为准）；按钮 `Left=18, Right=18, Top=16, Bottom=16`。`Sprite.type = SLICED`，`sizeMode = CUSTOM`，宽高按 8 的倍数取整较稳（建议按钮高 ≥40，面板 ≥96×96）。
 - `hud_bg` 可按宽度 1280 直接铺满（`sizeMode=CUSTOM`、高 64 或 64×屏幕宽/1280）；`title_bg` 按 1280×720 或 16:9 等比铺满。
 - 不要开启 `Trim`、`Packable` 压缩或双线性过滤，避免 1px 金线/描边发糊。
 - 现有 `presentation/art` 若用 `Graphics` 圆角/描边绘制底板，切换为 Sprite 底图后可保留 Label 子节点（置顶层），并参考上表调整字色/字号；本指南不修改代码。
@@ -237,6 +241,8 @@ image_y = regionHeight - (world_y + height)
 | `icon_event_rain.png` | 蓝灰雨云（奶油/天空蓝受光）+ 三颗水滴 | 蓝/水色 | 事件：下雨/雨天/雨天客流 |
 | `icon_event_sports.png` | 砖红三角旗（金星）+ 金双耳奖杯 + 底部跑道弧线 | 砖红/金 | 事件：运动会/赛事/集会活动 |
 
+**运行时消费（2026-12-24）**：`icon_clock`/`icon_money`（HUD 时钟/资金）与 `icon_event_heat`/`icon_event_rain`/`icon_event_sports`（活动事件横幅）已上屏；其余 8 个（`icon_stock`/`icon_shelf_restock`/`icon_price_tag`/`icon_cart`/`icon_cashier`/`icon_employee`/`icon_consult`/`icon_bill`）已加载、当前 UI 未消费，保留后续页签/按钮/反馈使用。
+
 **语义映射建议**：HUD 时间→`icon_clock`；资金→`icon_money`；库存→`icon_stock`；补货页签/按钮→`icon_shelf_restock`；定价页签→`icon_price_tag`；采购/购物车→`icon_cart`；收银台交互/结算→`icon_cashier`；员工控制→`icon_employee`；咨询→`icon_consult`；账单/费用→`icon_bill`；动态事件类型 `heat/rain/sports` → `icon_event_heat/rain/sports`（图标内已含 `event_`，配置里事件 id 若不同可自行映射，见 manifest `icons[].suggestedMapping`）。
 
 ---
@@ -262,12 +268,13 @@ image_y = regionHeight - (world_y + height)
 
 - 可选扩展：后续在右侧/新增行补 2 格橡皮与口香糖，整表扩为 5×2 或 4×3；`manifest.json → products.itemAssetMap` 已给出每项映射与 `exact` 标记，接入方可直接按表取格，无需改现有坐标（0–7 格）。
 - 场景货架/摊位上的商品是**独立绘制的像素小物**（不是这张图集的切片），图集用于 UI 卡片/列表/订单/采购条目；两套风格一致。
+- **运行时接入（TASK-009F，2026-12-24）**：`ProductIconRegistry`（8 专属格 + 2 复用 `exact:false`）+ `PixelArtLibrary.getProductIcon` 切 32×32/Nearest；已真实显示在**采购列表行、货架（补货/定价）列表行、库存两列行**；缺图 / 窄按钮（宽<420 或高<32）/ 矮行回退纯文字；`products.png` 与 `.meta` 未修改。
 
 ---
 
 ## 9. 原创性与生成说明
 
-- **100% 代码原创绘制**：全部 PNG 由 `art-source/pixel-v1/` 下的 Python 脚本用 bundled Pillow 12.3.0 + numpy 逐像素/矢量多边形/硬边椭圆/抖动/色阶绘制；未下载、未临摹、未引用任何商业游戏/素材包/图片/字体/音频；未使用 AI 图像生成器；不联网。
+- **原创来源（2026-12-24 更新）**：**pixel-v1 基础包与 pixel-v3 季节包为 100% 代码原创绘制**——由本地 Python 脚本用 bundled Pillow 12.3.0 + numpy 逐像素/矢量多边形/硬边椭圆/抖动/色阶绘制；未下载、未临摹、未引用任何商业游戏/素材包/图片/字体/音频；未使用 AI 图像生成器；不联网。**pixel-v2 动画角色图集**来自**架构师按用户授权生成的候选图**（`art-source/pixel-v2/architect-candidates/` 保留原件不改），由本地可复现管线 `build_animated_sheets.py` 处理输出（非下载/临摹素材）；三套素材均可由仓库内脚本与 manifest 追溯，无外部字体、无文字烧录。
 - **无外部字体**：所有游戏 PNG 内**没有文字**（招牌/价签/菜单/公告栏/黑板/账单/收据均为图形、符号或抽象横线）；`title_bg`、`hud_bg` 亦无文字。contact sheet/预览里的标签使用 Pillow 自带默认字体，仅存在于 `art-source/.../preview/`，不会进入 `assets/`。
 - **参考边界**：只参考本项目 `locations.json` 的世界坐标与设计文档描述（杂货店/农贸市场/老街/角色原型）；造型、配色、构图、图形符号均为原创设计。
 - **可重复生成**（在仓库根或本目录执行，使用 bundled Python）：
@@ -277,17 +284,27 @@ cd /Users/a1-6/aiworkplace/downtown_shop
 /Users/a1-6/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/python/bin/python3 art-source/pixel-v1/generate_art.py
 ```
 
-  执行后：重写 `assets/resources/art/{characters,characters/portraits,icons,shop,ui,environment/scene_shop.png,environment/scene_market.png}`、`art-source/pixel-v1/preview/*`、`manifest.json`；**不会**删除/修改任何 `.meta`、`temp/`、`library/`、`build/`、代码或主文档；**不会覆盖** `environment/scene_old_street.png`（只校验并登记）。
+  执行后：重写 `assets/resources/art/{characters,characters/portraits,icons,shop,ui,environment/scene_shop.png,environment/scene_market.png}`、`art-source/pixel-v1/preview/*`、`manifest.json`；**不会**删除/修改任何 `.meta`、`temp/`、`library/`、`build/`、代码或主文档；**不会覆盖** `environment/scene_old_street.png`（只校验并登记）。**2026-12-24 起**：检测到线上角色表已是 384×360 动画图集时默认**拒绝覆盖角色表**；仅设置环境变量 `TOWN_SHOP_V1_LEGACY_CHARACTERS=1` 才重建 legacy 384×144 旧角色表。
+- **pixel-v2 动画图集（2026-12-24）**：管线 `art-source/pixel-v2/build_animated_sheets.py`；候选原件 `art-source/pixel-v2/architect-candidates/`；输出六张 `characters/<role>/sheet.png`（384×360）、`preview/*_animated_x3.png` 与 `manifest.json`；详见 §14.1。
+- **pixel-v3 季节包（2026-12-24）**：
+
+```bash
+cd /Users/a1-6/aiworkplace/downtown_shop
+PYTHONDONTWRITEBYTECODE=1 /Users/a1-6/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/python/bin/python3 art-source/pixel-v3/generate_seasons.py
+```
+
+  约 0.8s；重写 `assets/resources/art/environment/seasons/*.png` 与手写 `*.meta`、`seasons.meta`（已存在 meta 不覆盖）、`art-source/pixel-v3/{preview,manifest.json}`；417 项校验；不动场景底图/其它 `.meta`/TS/配置；详见 §14.2。
 - **脚本模块**：
   - `palette.py`：统一调色板（基础色 + RGBA 常量 + hex 分组）。
   - `pixelkit.py`：硬边绘制原语（圆角矩形/椭圆/多边形/Bresenham 线、外描边膨胀、抖动/光晕、纹理、Nearest 预览、PNG 保存）。
-  - `characters.py`：6 角色 × 5 个基础视角（down / down_left / left / up_left / up，右半侧镜像）× idle/walk + 32 头像。
+  - `characters.py`：**legacy pixel-v1** 6 角色 × 5 个基础视角（down / down_left / left / up_left / up，右半侧镜像）× idle/walk + 32 头像（2026-12-24 起默认不覆盖线上动画角色表）。
   - `icons.py`：13 个图标 + 4×2 商品图集。
   - `ui.py`：面板/按钮×4/HUD/标题插画。
   - `scene_common.py`：地面/墙/瓦顶/门窗/遮阳篷/灯笼/树/绿植/竹筐/农产品等场景部件（`scene_old_street_lead.py` 亦复用此模块）。
   - `scene_shop.py` / `scene_market.py`：杂货店、农贸市场场景（各自可按 `python3 scene_*.py` 单独渲染预览）。
   - `generate_art.py`：总入口（生成、预览、contact sheet、manifest、258 项自动校验）。
   - `scene_old_street_lead.py`：**主代理补全的老街场景生成脚本**（不在本套自动生成范围；本指南登记其产出）。
+  - `art-source/pixel-v2/build_animated_sheets.py`（架构师候选 → 六张 384×360 动画图集，§14.1）与 `art-source/pixel-v3/{season_art,generate_seasons}.py`（季节 patch/粒子，§14.2）：独立于 pixel-v1 的后续素材包。
 - **校验**：`generate_art.py` 内置 258 项检查（全部尺寸、透明/空白、角色每格留白、idle≠walk、场景不透明、货架/收银台/库存区/摊位/采购点区域颜色多样性、场景输出不透明等），当前 **258 passed / 0 failed**；结果写入 `manifest.json → validation` 与 `preview/qa-report.json`（已生成）。另可运行：
 
 ```bash
@@ -301,23 +318,26 @@ PY
 
 ---
 
-## 10. 资源清单（`assets/resources/art/`，最终产出 36 个 PNG）
+## 10. 资源清单（`assets/resources/art/`，2026-12-24 当前 47 个 PNG）
 
 | 类别 | 路径 | 尺寸 | 数量 |
 |---|---|---|---|
 | 环境 | `environment/scene_shop.png` | 960×704 | 1 |
 | 环境 | `environment/scene_market.png` | 1344×832 | 1 |
 | 环境 | `environment/scene_old_street.png`（lead 补全，脚本只校验/登记） | 2048×1024 | 1 |
-| 角色 | `characters/{player,employee,customer_student,customer_resident,customer_office_worker,customer_frugal_resident}/sheet.png` | 384×144 | 6 |
+| 角色 | `characters/{player,employee,customer_student,customer_resident,customer_office_worker,customer_frugal_resident}/sheet.png` | **384×360**（pixel-v2 动画图集；pixel-v1 legacy 384×144） | 6 |
 | 头像 | `characters/portraits/{同上 6 id}.png` | 32×32 | 6 |
 | UI | `ui/panel_bg.png` · `ui/button_{normal,primary,warn,disabled}.png` · `ui/hud_bg.png` · `ui/title_bg.png` | 128×128 / 96×40×4 / 1280×64 / 1280×720 | 7 |
 | 图标 | `icons/icon_{clock,money,stock,shelf_restock,price_tag,cart,cashier,employee,consult,bill,event_heat,event_rain,event_sports}.png` | 32×32 | 13 |
 | 商品 | `shop/products.png` | 128×64 | 1 |
-| **合计** | | | **36** |
+| 季节 | `environment/seasons/season_{spring,summer,autumn,winter}_patch.png`（4）+ `environment/seasons/particle_{spring_petal,summer_pollen,summer_leaf,autumn_leaf,winter_snow,rain_drop,heat_shimmer}.png`（7） | 128×64 / 12×12、16×16、4×12 | 11 |
+| **合计** | | | **47**（pixel-v1 基础 36 + pixel-v3 季节 11；角色表沿用 pixel-v1 的 6 个路径但内容已是 384×360 pixel-v2） |
 
 **源码与预览（`art-source/pixel-v1/`）**：`generate_art.py`、`palette.py`、`pixelkit.py`、`characters.py`、`icons.py`、`ui.py`、`scene_common.py`、`scene_shop.py`、`scene_market.py`、`scene_old_street_lead.py`（lead）、`manifest.json`、`preview/contact-sheet.png`（2400×5094）、`preview/scene_shop.png`、`preview/scene_market.png`、`preview/scene_old_street.png`、`preview/title_bg.png`、`preview/ui_kit.png`、`preview/icons_x4.png`、`preview/products_x6.png`、`preview/portraits_x4.png`、`preview/characters/<id>_sheet_x3.png`。
 
-> `.meta` 由 Cocos Creator 自动导入生成，本套资产脚本不创建、不修改、不删除任何 `.meta`；请保留 Creator 生成的 `.meta` 与 PNG 一同管理。
+> `.meta`：pixel-v1/角色表 meta 由 Cocos Creator 自动导入生成（pixel-v1 资产脚本不创建/不修改/不删除任何 `.meta`）；pixel-v2 角色表沿用原 `.meta` 路径；**pixel-v3 的 11 个 `.png.meta` + `seasons.meta` 为美术脚本手写（UUID5、Nearest），尚未经 Creator 实际导入验证**。请保留 Creator 生成的 `.meta` 与 PNG 一同管理，pixel-v3 重导入后以磁盘为准。
+>
+> 后续素材包源码：`art-source/pixel-v2/`（候选、管线、预览、manifest、build-report）、`art-source/pixel-v3/`（`season_art.py`、`generate_seasons.py`、README、manifest、preview、qa-report）；素材说明另见 `docs/evidence/TASK-010B/art/README.md`。
 
 ---
 
@@ -342,24 +362,72 @@ PY
 ## 12. 未完成项 / 已知限制 / 备注
 
 - **`scene_old_street.png`**：由主代理在接入阶段生成并落盘（`scene_old_street_lead.py`）；本套脚本只校验其为 2048×1024、不透明（实际 alpha 极值 255）并纳入 manifest/contact sheet；未对其像素内容做进一步打磨或自动重生成。若后续要把它纳入 `generate_art.py` 自动生成，可让 `scene_street.py` 入口接管并保持同一对齐表（§4.3）。
-- **商品图集**：4×2 共 8 格，覆盖 `items.json` 10 个商品中的 8 个；`item_eraser`、`item_chewing_gum` 分别复用作业本格/饼干格（见 §8），未单独绘制。
-- **角色帧数**：按任务要求仅 2 帧（idle/walk）；无 4 帧跑步/呼吸、无攻击/使用道具等额外动画；3/4 方向夹角为简化 chibi 处理（非完整 8 向逐帧手绘）。
-- **无音频、无动态粒子/特效资源、无字体文件**：雨/热/运动等仅为静态 32px 图标；蒸汽/光晕/灯笼光为场景静帧。
+- **商品图集**：4×2 共 8 格，覆盖 `items.json` 10 个商品中的 8 个；`item_eraser`、`item_chewing_gum` 分别复用作业本格/饼干格（见 §8），未单独绘制。**运行时已由 TASK-009F 接入采购/货架/库存**（`ProductIconRegistry` + `getProductIcon`）；仍未消费的贴图类资产为按钮 4 张、8 个非事件图标、6 头像。
+- **角色帧数**：2026-12-24 起线上为 5 行（idle + 4 步态，8 FPS/0.5s，pixel-v2，§14.1）；pixel-v1 旧 2 行（idle + 单 walk）为 legacy。仍无跑步/呼吸/攻击/道具动画；固定 8 FPS 不随移速自适应；合并三套 `up_right` 为镜像重建；3/4 方向为简化 chibi 处理。
+- **无音频、无字体文件**：pixel-v3 有 7 枚单帧粒子 PNG（美术/预览参考，**运行时粒子为 Graphics 近似、未消费这些 PNG**）；雨/热/运动等事件图标为静态 32px；蒸汽/光晕/灯笼光为场景静帧；**无建筑前景遮挡层**（角色走到货架/柜台后不被遮挡，009F 只保证角色 y 排序与标签置顶）。
 - **UI 适配**：`panel_bg`/按钮为 96×40、128×128 基准；极端小尺寸（<40px 高）或超宽拉伸时九宫格中心会变宽/变高，属预期；`hud_bg` 按 1280 宽设计，若上更高分辨率屏按整屏宽等比缩放或横向平铺两端即可。
 - **文字**：所有 PNG 不含文字；`title_bg` 未烧录标题/副标题/菜单文字，需由 Cocos Label/UI 叠加；`contact-sheet.png` 与预览中的英文/中文标签仅用于内部查看（默认字体），不属于交付游戏资产。
 - **预览说明**：`contact-sheet.png` 为 2400×5094 总览；为排版，环境/标题/UI 长图使用 LANCZOS 缩放；角色/图标/头像/商品以整数倍 Nearest 展示。游戏内实际 PNG 均为 1:1 硬边像素。
-- **验证范围**：已执行尺寸、alpha/非空、角色格边距与 idle≠walk、场景不透明、对齐区域颜色多样性等 258 项自动校验（全部通过）；未在 Cocos Creator 编辑器内运行截图（遵循分工：不运行/重启 Creator，由主代理接入后做 H5 实机截图验收）。`.meta` 由 Creator 自动生成；本指南编写时 `assets/resources/art/` 下已出现部分 `.meta`，未删除/修改。
+- **验证范围**：pixel-v1 已执行尺寸、alpha/非空、角色格边距与 idle≠walk、场景不透明、对齐区域颜色多样性等 258 项自动校验（全部通过）；pixel-v2 六套动画图集有自动图集契约测试（40 格/二值 alpha/脚底 y=69/每向 5 帧互异）与候选/产物 SHA 记录；pixel-v3 417 项校验 0 失败（尺寸/透明/覆盖率/手写 meta 结构/场景未改等）。**未在 Cocos Creator 编辑器内运行截图/H5 实机**（桌面锁屏；遵循分工由主代理解锁后验收）；pixel-v3 手写 meta 未实际导入；本指南不声称 H5 通过。
 
 ---
 
 ## 13. 方便引用的速查
 
-- **生成命令**：`/Users/a1-6/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/python/bin/python3 art-source/pixel-v1/generate_art.py`
-- **清单**：`art-source/pixel-v1/manifest.json`（files 36、checks 258、failed 0）
-- **总览**：`art-source/pixel-v1/preview/contact-sheet.png`（2400×5094）
-- **角色列顺序**：`down, down_left, left, up_left, up, up_right, right, down_right`；**行**：`idle, walk`；**格** 48×72；**锚点** 脚底中心 `(24, 68)` / `anchor=(0.5, 0)`。
-- **九宫格**：panel `24/24/24/24`；按钮 `18/18/16/16`。
+- **生成命令**：pixel-v1 `/Users/a1-6/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/python/bin/python3 art-source/pixel-v1/generate_art.py`（角色表默认保护；legacy 384×144 需 `TOWN_SHOP_V1_LEGACY_CHARACTERS=1`）；pixel-v2 管线 `art-source/pixel-v2/build_animated_sheets.py`（§14.1）；pixel-v3 `PYTHONDONTWRITEBYTECODE=1 <bundled python> art-source/pixel-v3/generate_seasons.py`（§14.2）。
+- **清单**：pixel-v1 `manifest.json`（files 36、checks 258、failed 0）；pixel-v2 `manifest.json`（六套动画图集/候选 SHA/修复记录）；pixel-v3 `manifest.json`（11 PNG、checks 417、failed 0）。
+- **总览/预览**：pixel-v1 `preview/contact-sheet.png`（2400×5094）；pixel-v2 `preview/*_animated_x3.png`；pixel-v3 `preview/`（9 张，`docs/evidence/TASK-010B/previews/` 有副本）。
+- **角色（当前 2026-12-24）**：6 张 `384×360`（8 列×5 行，48×72/格，40 帧/角色）；列 `down, down_left, left, up_left, up, up_right, right, down_right`；行 `idle, contact-L, passing, contact-R, passing-opposite`；8 FPS、0.5s；脚底 y=69、x=24；旧 `384×144`（8×2）为 legacy。
+- **季节素材（pixel-v3）**：4 patch 128×64 + 7 粒子（12×12 / 16×16 / 4×12）；4 patch 已加载消费，7 粒子 PNG 未消费（运行时 Graphics 近似）；素材 417 项校验 0 失败。
+- **九宫格**：设计建议 panel `24/24/24/24`（运行时 inset 28 + 着色 `rgb(104,96,84)`）；按钮 `18/18/16/16`（4 张贴图未消费）。
 - **场景坐标**：`image_x = world_x`；`image_y = regionHeight - (world_y + height)`；`regionHeight`：shop 704 / market 832 / old_street 1024。
-- **图标 13**：clock, money, stock, shelf_restock, price_tag, cart, cashier, employee, consult, bill, event_heat, event_rain, event_sports。
-- **商品 4×2**：water, spicy_snack, instant_noodle, potato_chips, biscuit, gel_pen, exercise_book, boxed_milk。
-- **原创声明**：全部为本地脚本 + bundled Pillow/numpy 程序化原创绘制；不下载、不临摹、不使用 AI 生成器、不使用外部字体；无文字烧录。
+- **图标 13**：clock, money, stock, shelf_restock, price_tag, cart, cashier, employee, consult, bill, event_heat, event_rain, event_sports（已消费：clock/money + event_heat/rain/sports；其余 8 个加载未消费）。
+- **商品 4×2**：water, spicy_snack, instant_noodle, potato_chips, biscuit, gel_pen, exercise_book, boxed_milk（已消费：采购/货架/库存；eraser→6、chewing_gum→4 复用）。
+- **原创声明**：pixel-v1/pixel-v3 为本地脚本 + bundled Pillow/numpy 程序化原创绘制（不下载、不临摹、不使用 AI 生成器、不使用外部字体、无文字烧录）；pixel-v2 为架构师按用户授权生成的候选图经本地可复现管线处理（原图保留在 `art-source/pixel-v2/architect-candidates/`，无外部字体/文字烧录）。
+
+## 14. 2026-12-24 增补：动画角色图集（pixel-v2）与季节视觉素材（pixel-v3）
+
+> 本节为当前线上口径；与 §1–§13 冲突处以本节为准（§1–§13 的 pixel-v1 角色 2 行描述保留为 legacy 规范）。本节随 [TASK-009E](../tasks/TASK-009E.md)、[TASK-010B](../tasks/TASK-010B.md) 更新；资产索引见 [ASSET-CATALOG](ASSET-CATALOG.md)。
+
+### 14.1 动画角色图集（TASK-009E，pixel-v2）
+
+- **素材来源**：架构师按用户授权生成的候选图（2026-12-23 深夜）：`art-source/pixel-v2/architect-candidates/` 保留原图不改——`candidate-01.png`（player）、`candidate-02.png`（employee）、`candidate-03.png`（customer_student）各 1295×1214，8 列×5 行独立角色；`combined-01.png`（2172×724，resident/office_worker/frugal_resident 三组合并宽幅，每组实际 7 列×5 行）；`combined-02.png` 带标题/说明仅参考，不切帧。
+- **可复现管线**：`art-source/pixel-v2/build_animated_sheets.py`（本地 Pillow+numpy、离线、确定性）：alpha>128 阈值 → 每格最大连通域（去软 alpha 红晕/杂色）→ 自动检测行列 → 上部 35% 质心水平锚点 + 最底不透明行归一到 y=69 → 最近邻统一缩放（高约 66px）→ 输出 48×72 格、二值 alpha、四边透明裕量；同时产出 3× 预览与 `manifest.json`（候选/产物 SHA-256、`pipeline`/`spec`/`repairs`/`buildReport`）。参考输出：`art-source/pixel-v2/preview/{role}_animated_x3.png`；证据副本见 `docs/evidence/TASK-009E/`。
+- **规格**：6 张 `assets/resources/art/characters/<role>/sheet.png` = **384×360**，8 列×5 行，48×72/格，40 帧/角色；列顺序 `down, down_left, left, up_left, up, up_right, right, down_right`；行 `row0 idle`、`row1 左脚接触`、`row2 支撑脚过渡`、`row3 右脚接触`、`row4 反向过渡`；8 FPS、4 帧循环 0.5s；脚底基线 y=69、水平锚点 x=24；透明底、二值 alpha、Nearest、无文字。walk 四帧互异且与 idle 差异像素≥阈值（自动图集契约测试）；禁止上下浮动/旋转/交替站姿假动画。
+- **已知取舍（公开记录）**：合并宽幅三组候选实际只有 7 列（缺 `up_right` 背向偏右）；为满足 8 方向契约，`up_right`（列 5）由既有 `up_left` 背向列水平镜像重建——四帧步态保留且互不相同，背向时包/箱被身体遮挡，不产生“物品换手/消失”；manifest `repairs.combinedRoles` 记录；未用复制帧凑数。若架构师/制作者不接受，可补发完整 8 列素材替换该列（管线不变）。
+- **运行时**：`presentation/animation/{WalkCycle,CharacterSpriteRegistry,CharacterAnimationController,CustomerVisualGlide}.ts`（详见 [ARCHITECTURE](../ARCHITECTURE.md) §18.1）：玩家/顾客/员工按实际位移驱动 8 方向/4 帧；玩家停步/撞墙/传送→正确方向 idle，转向保留相位只换列；顾客逻辑每分钟跳 64px，由 glide 缓动并驱动步态、独立相位（id 哈希，非游戏随机）；员工复用控制器但无位移只 idle；暂停冻结/不补算；不写存档/随机/订单。`PixelArtLibrary` 按实际图集尺寸推导行列切帧并设 Nearest/缓存。
+- **legacy**：pixel-v1 旧 6 张 384×144（8×2）图集已被覆盖，仅可由 `art-source/pixel-v1/generate_art.py` 在环境变量 `TOWN_SHOP_V1_LEGACY_CHARACTERS=1` 下重建；默认检测到线上 384×360 动画图集时拒绝覆盖。旧 2 行图集运行时仍兼容（`walkRows=[1]`，不伪造四帧）。
+- **限制**：固定 8 FPS 不随移速自适应（玩家步幅表现近似、顾客可见速度由缓动决定）；无脚步声/骨骼/攻击/道具动画；`up_right` 镜像是已知近似；员工无移动；H5 连续帧 GIF/顾客自主行走（AN07/08/14）待补。素材已在锁屏前健康 Preview 被实际加载显示（新游戏实图、玩家真实键盘帧循环），完整回归待解锁。
+
+### 14.2 季节视觉素材（TASK-010B，pixel-v3）
+
+- **来源**：`art-source/pixel-v3/`（`season_art.py` + `generate_seasons.py`、`manifest.json`、`preview/` 9 张 + `qa-report.json`、`README.md`）；100% 代码原创程序化绘制（bundled Pillow/numpy，复用 pixel-v1 `palette.py`/`pixelkit.outlined`；固定种子、确定性、离线、无外链/无 AI/无文字）；约 0.8s 可重复生成；**417 项自动校验 0 失败**；三张场景底图 PNG SHA-256 未变（不重画地图）。
+- **正式资源** `assets/resources/art/environment/seasons/`：11 PNG（无文字）：
+  - 4 张季节地面/植被 patch（128×64，透明底 3px 边框、alpha 烘焙、可 `flipX`/散点）：`season_spring_patch`（新绿草丛/嫩芽/粉花/落瓣）、`season_summer_patch`（浓绿三叶/四叶草/金花/叶影/光斑）、`season_autumn_patch`（金橙红枫叶/银杏/枯枝/橡果/红果）、`season_winter_patch`（雪堆/薄雪/枯草/松枝/红果/雪晶）。
+  - 7 枚粒子（透明底单帧）：`particle_spring_petal`(12×12)、`particle_summer_pollen`(16×16)、`particle_summer_leaf`(16×16)、`particle_autumn_leaf`(16×16)、`particle_winter_snow`(16×16)、`particle_rain_drop`(4×12)、`particle_heat_shimmer`(16×16，半透明热浪)。
+  - 元数据：11 个 `*.png.meta`（手写健康 image/texture/sprite-frame；Nearest、mip none、clamp；UUID5 确定性）+ `seasons.meta`；**未经 Creator 实际导入验证**（锁屏），运行时按 `art/environment/seasons/<name>/spriteFrame` 路径加载、不硬编码 UUID；Creator 重导入后以磁盘 meta 为准。
+- **映射（建议→运行时）**：季节 `spring→spring_patch(+petal)`、`summer→summer_patch(+pollen/leaf)`、`autumn→autumn_patch(+autumn_leaf)`、`winter→winter_patch(+snow)`；天气叠加 `light_rain/heavy_rain→rain_drop`（暴雨加密）、`high_heat→heat_shimmer`、`sunny→pollen`、`snow→winter_snow`、`cloudy→无强制天气粒子`。运行时的季节 tint/昼夜色罩/粒子数量/速度/同 kind 合并由 `WorldEnvironment` 纯解析 + `EnvironmentVisualView` Graphics 绘制（近似像素粒子，与单帧 PNG 同调色板/概念，**不逐像素复用粒子 PNG**）。
+- **当前消费情况**：4 张季节 patch 已由 `EnvironmentVisualView` 加载消费（`resources.load("art/environment/seasons/<name>/spriteFrame")`；按区域预算 shop4/market6/old_street8 放置；缺失/失败回退 Graphics 手绘小簇）；**7 枚粒子 PNG 已生产/校验/入 manifest，但运行时暂未加载消费**（美术/预览参考；后续可选切换为粒子 Sprite 池）。运行时另对 `PixelSceneBackground` 施加温和季节 tint；不改底图 PNG/碰撞/交互。
+- **限制**：每季仅 1 张 patch 变体（靠 flipX/密度/粒子变化）；粒子单帧；`scene_shop` 室内以木地板为主，春/夏 patch 只建议少量靠边（预算 4），H5 观感/密度/透明度/色罩强度/性能待实机调；无前景遮挡层；预览（`docs/evidence/TASK-010B/previews/`、`art-source/pixel-v3/preview/`）中的 overlay 为只读合成，不是 H5 截图；H5/Creator 实图待补。
+
+### 14.3 当前资源总览与消费矩阵（2026-12-24）
+
+`assets/resources/art/` 共 **47 PNG** = pixel-v1 基础 36（3 场景 + 6 角色表[已升级为 384×360 pixel-v2] + 6 头像 + 7 UI + 13 图标 + 1 商品图集）+ pixel-v3 季节 11（4 patch + 7 粒子）。
+
+| 资产 | 加载/接入 | 当前消费 |
+|---|---|---|
+| 3 场景底图 | `PixelArtLibrary.ensureLoaded` → `WorldView` | 已上屏（1:1 底图） |
+| 6 角色动画表 384×360 | `PixelArtLibrary` 切帧 → `WorldView`/`CustomerWorldView`/`EmployeeWorldView` + animation 控制器 | 已上屏；玩家/顾客步态 8 方向 4 帧（H5 连续帧待补）、员工 idle |
+| 6 头像 32×32 | `PixelArtLibrary` 预加载 | **已加载未消费**（无头像 UI） |
+| `panel_bg` | `PixelArtLibrary.getUi` → `ModalController` | 已上屏（9-slice 运行时 inset 28 + `rgb(104,96,84)` 着色） |
+| `button_normal/primary/warn/disabled` 4 张 | 预加载 | **已加载未消费**（Modal 按钮仍暖色 Graphics；009F 未改按钮贴图） |
+| `hud_bg` | 预加载 → `ClockDebugView` | 已上屏（按视口宽高拉伸） |
+| `title_bg` | 预加载 → `SaveMenuView` | 已上屏（标题/开始状态且视口 ≥920×480；游戏内存档不显） |
+| 13 图标 | 预加载 → `getIcon` | `icon_clock`/`icon_money`（HUD）、`icon_event_heat/rain/sports`（事件横幅）已上屏；其余 8 个 **已加载未消费** |
+| `shop/products.png` | `ProductIconRegistry` + `PixelArtLibrary.getProductIcon` → `ModalController`/`ShopView` | **已消费（TASK-009F）**：采购列表行、货架补货/定价行、库存两列行；缺图回退纯文字 |
+| pixel-v3 4 季节 patch | `EnvironmentVisualView` 独立 `resources.load` | 已加载消费（缺图回退 Graphics 小簇；H5 待补） |
+| pixel-v3 7 粒子 PNG | `art-source` 产物（未接入加载） | **未消费**（运行时 Graphics 近似绘制） |
+
+- **回退**：pixel-v1 基础资源经 `PixelArtLibrary` 逐项判空回退旧灰盒/旧布局（详见 [ASSET-CATALOG](ASSET-CATALOG.md) §7 与 [TASK-009D](../tasks/TASK-009D.md)）；pixel-v3 patch 缺失回退 Graphics 季节小簇；粒子/色罩不依赖 PNG。玩法/存档不依赖美术。
+- **TASK-010C（已完成，H5/Creator 待补）不新增/不修改任何美术素材**：天气/季节经营 TUNING 与事件 `weather_override` 只改经营倍率与唯一权威天气 kind；`EnvironmentVisualView` 按既有六天气映射（高温→暖橙热浪带、降雨→雨丝、降雪→雪/冷白、晴/多云等）与四季 tint/预算呈现，素材清单与消费矩阵（§14.3）不变；事件强制天气在 H5 的观感待补。
+- **验收边界**：H5 实机画面、Creator 实际导入（pixel-v3 手写 meta）、新角色表完整回归、连续帧 GIF、微信/真机均待补；本指南不把离线预览/离线示意图当作 H5 证据。

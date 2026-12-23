@@ -14,6 +14,7 @@ import {
   type WorldEventTrigger,
   type WorldEventVisuals,
 } from "./WorldEventTypes";
+import { WEATHER_INFLUENCE_MAX_PRIORITY, WEATHER_KINDS } from "../weather/WeatherTypes";
 
 export type WorldEventValidationCode =
   | "EVENT_ROOT_INVALID"
@@ -181,8 +182,16 @@ function validateEffect(raw: unknown, path: string, context: WorldEventValidatio
     customer_spawn_multiplier: context.shopIds,
     shop_footfall_multiplier: context.shopIds,
     supplier_availability: context.supplierIds,
+    weather_override: WEATHER_KINDS,
   };
   if (!targetSets[type].includes(targetId)) fail("EVENT_EFFECT_TARGET_UNKNOWN", `${path}.targetId`, `Unknown targetId "${targetId}" for effect ${type}.`);
+  if (type === "weather_override") {
+    const priority = raw.value;
+    if (typeof priority !== "number" || !Number.isSafeInteger(priority) || priority < 0 || priority > WEATHER_INFLUENCE_MAX_PRIORITY) {
+      fail("EVENT_FIELD_INVALID", `${path}.value`, `weather_override value must be an integer priority in 0..${WEATHER_INFLUENCE_MAX_PRIORITY}.`);
+    }
+    return { type, targetId, value: priority };
+  }
   if (type === "supplier_availability") {
     if (raw.value !== 0 && raw.value !== 1) fail("EVENT_FIELD_INVALID", `${path}.value`, "supplier_availability value must be 0 (unavailable) or 1 (available).");
     if (Object.prototype.hasOwnProperty.call(raw, "archetypeId")) fail("EVENT_FIELD_INVALID", `${path}.archetypeId`, "archetypeId is only valid for customer_spawn_multiplier.");

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "rulesVersion": "1.0.0",
+  "weather": {
+    "sunny": { "spawnProbabilityMultiplierBps": 10400, "categoryDemandMultiplierBps": { "category_drinks": 10400 } },
+    "cloudy": { "spawnProbabilityMultiplierBps": 9900, "categoryDemandMultiplierBps": {} },
+    "light_rain": { "spawnProbabilityMultiplierBps": 9300, "categoryDemandMultiplierBps": {} },
+    "heavy_rain": { "spawnProbabilityMultiplierBps": 7500, "categoryDemandMultiplierBps": { "category_food": 10300 } },
+    "high_heat": { "spawnProbabilityMultiplierBps": 9700, "categoryDemandMultiplierBps": { "category_drinks": 12500 } },
+    "snow": { "spawnProbabilityMultiplierBps": 8000, "categoryDemandMultiplierBps": { "category_food": 12000, "category_drinks": 9000 } }
+  },
+  "seasons": {
+    "spring": { "categoryDemandMultiplierBps": {} },
+    "summer": { "categoryDemandMultiplierBps": { "category_drinks": 11000 } },
+    "autumn": { "categoryDemandMultiplierBps": { "category_snacks": 10300 } },
+    "winter": { "categoryDemandMultiplierBps": { "category_food": 11200 } }
+  }
+}

@@ -170,7 +170,10 @@ describe("TASK-009C 世界事件调度/效果/恢复", () => {
     expect(runtime.worldEvents.getActiveEventViews().map((view) => view.eventId)).toEqual(["event_opening_test_001"]);
     // GameRuntime 的顾客模拟确实拿的是事件感知策略（不是仅 HUD 显示）。
     const wired = runtime.customerSimulation as unknown as { policy: { categoryDemandMultiplierBps?: (shopId: string, categoryId: string) => number } };
-    expect(wired.policy.categoryDemandMultiplierBps?.("shop_main", "category_drinks")).toBe(13000);
+    // TASK-010C：真实策略 = 事件倍率 × 天气倍率 × 季节倍率（各一次）；事件本身仍只报 13000。
+    expect(runtime.worldEvents.getCategoryDemandMultiplierBps("category_drinks")).toBe(13000);
+    const weatherDrinksBps = runtime.weatherBusinessRules.weather[runtime.getCurrentWeather().kind].categoryDemandMultiplierBps["category_drinks"] ?? 10000;
+    expect(wired.policy.categoryDemandMultiplierBps?.("shop_main", "category_drinks")).toBe(Math.round(13000 * weatherDrinksBps / 10000));
     advanceSaveRuntimeBy(runtime, 3);
     const before = runtime.exportSaveSnapshot({ savedAt: "2026-12-23T12:00:00.000Z", saveId: "event-save-roundtrip-001", uiSequences: SAVE_UI_SEQUENCES });
     expect(before.schemaVersion).toBe(3);

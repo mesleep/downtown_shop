@@ -26,7 +26,7 @@ import {
 import type { RegionDefinition } from "../domain/world/RegionDefinition";
 import { CocosConfigSource } from "../infrastructure/config/CocosConfigSource";
 import { loadCocosWorldEventPack } from "../infrastructure/events/CocosWorldEventPackSource";
-import { loadCocosWeatherRules } from "../infrastructure/weather/CocosWeatherRulesSource";
+import { loadCocosWeatherBusinessRules, loadCocosWeatherRules } from "../infrastructure/weather/CocosWeatherRulesSource";
 import { PixelArtLibrary } from "../presentation/art/PixelArtLibrary";
 import { WorldEventBannerView } from "../presentation/events/WorldEventBannerView";
 import { EnvironmentVisualView } from "../presentation/environment/EnvironmentVisualView";
@@ -110,6 +110,8 @@ export class GameBootstrap extends Component {
   private eventPackRaw: unknown = undefined;
   /** 已从 resources/weather 读取的天气规则原始 JSON；undefined 时使用内置默认规则镜像。 */
   private weatherRulesRaw: unknown = undefined;
+  /** 已从 resources/weather 读取的天气/季节经营 TUNING（TASK-010C）；undefined 时使用内置默认镜像。 */
+  private weatherBusinessRulesRaw: unknown = undefined;
   private employeeControlView: EmployeeControlView | null = null;
   private consultationControlView: ConsultationControlView | null = null;
   private keyboardInput: KeyboardInput | null = null;
@@ -175,6 +177,10 @@ export class GameBootstrap extends Component {
         const rulesRaw = await loadCocosWeatherRules();
         this.weatherRulesRaw = rulesRaw;
         return rulesRaw;
+      }, async () => {
+        const businessRaw = await loadCocosWeatherBusinessRules();
+        this.weatherBusinessRulesRaw = businessRaw;
+        return businessRaw;
       });
       if (this.destroyed || !this.node.isValid) {
         return;
@@ -186,6 +192,10 @@ export class GameBootstrap extends Component {
       if (this.weatherRulesRaw === undefined) {
         // 同上：已有 runtime 时 getOrLoad 不再调用 loader；补读天气规则，让新建/读档/存档校验共用同一份。
         this.weatherRulesRaw = await loadCocosWeatherRules();
+      }
+      if (this.weatherBusinessRulesRaw === undefined) {
+        // 同上：已有 runtime 时补读 010C 经营 TUNING；仅影响经营倍率，不进存档/指纹。
+        this.weatherBusinessRulesRaw = await loadCocosWeatherBusinessRules();
       }
       await PixelArtLibrary.ensureLoaded().catch((error: unknown) => {
         console.warn("[PixelArt] 像素美术加载失败，本次使用灰盒回退", error);
@@ -270,6 +280,8 @@ export class GameBootstrap extends Component {
       runtime.worldEvents.advanceTo(absMinute);
       // TASK-010A：天气与事件/顾客使用同一绝对分钟推进；暂停分支在此之前 return，因此暂停不推进天气。
       runtime.weather.advanceTo(absMinute);
+      // TASK-010C：活动事件 weather_override → 天气影响对账（事件开始覆盖、结束回退自然天气）；先于顾客策略读取。
+      runtime.syncEventWeatherInfluences();
       runtime.customerSimulation.advanceTo(absMinute);
       runtime.consultationService.advanceTo(absMinute);
       runtime.employeeAutomation.advanceTo(absMinute);
@@ -932,7 +944,7 @@ export class GameBootstrap extends Component {
     this.saveMenuConfirmNew = false;
     this.startMenuError = null;
     try {
-      const fresh = GameRuntime.createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw);
+      const fresh = GameRuntime.createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw);
       this.hideSaveMenuModal();
       this.saveMenuKind = "in-game";
       this.lastAutoSaveMinute = -1;
@@ -978,7 +990,7 @@ export class GameBootstrap extends Component {
     }
     try {
       const previousRegionId = this.currentSceneRegionId() ?? base.navigation.getCurrentRegion().id;
-      const restored = GameRuntime.restoreFromSave(loaded.snapshot, base.config, this.eventPackRaw, this.weatherRulesRaw);
+      const restored = GameRuntime.restoreFromSave(loaded.snapshot, base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw);
       this.startMenuError = null;
       this.saveMenuConfirmNew = false;
       this.hideSaveMenuModal();

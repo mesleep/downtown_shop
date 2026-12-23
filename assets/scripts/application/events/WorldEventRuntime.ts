@@ -7,6 +7,7 @@ import type {
   WorldEventHistorySnapshot,
   WorldEventPack,
   WorldEventRuntimeSnapshot,
+  WorldEventWeatherEffectProjection,
 } from "../../domain/events/WorldEventTypes";
 import {
   WORLD_EVENT_MAX_FIRED_OCCURRENCES,
@@ -18,6 +19,7 @@ import {
   type WorldEventValidationContext,
 } from "../../domain/events/WorldEventValidator";
 import { validateWorldEventRuntimeSnapshot } from "../../domain/events/WorldEventSnapshotValidator";
+import { isWeatherKind } from "../../domain/weather/WeatherTypes";
 
 export interface WorldEventRandomSource {
   nextUint32(): number;
@@ -318,6 +320,35 @@ export class WorldEventRuntime {
 
   public getHistory(): WorldEventRuntimeSnapshot["history"] {
     return this.history.map((entry) => ({ ...entry }));
+  }
+
+  /**
+   * TASK-010C：活动事件中 `weather_override` 效果的只读投影（不修改事件/天气状态，不消费随机）。
+   * - eventInstanceId/sourceId 用活动实例 ID；effectIndex 用事件定义 effects 数组下标；
+   * - 有效期取活动实例的 startedAtMinute..endsAtMinute；priority = effect.value（0..1_000_000）；
+   * - 只返回定义仍存在的活动事件（未知 eventId 保留记录但无效果，与 009C 语义一致）。
+   * 由 EventWeatherInfluenceAdapter.sync 转为 WeatherInfluence 写入 WeatherRuntime（唯一天气权威）。
+   */
+  public getActiveWeatherEffects(): readonly WorldEventWeatherEffectProjection[] {
+    const projections: WorldEventWeatherEffectProjection[] = [];
+    for (const active of this.activeEvents) {
+      const definition = this.definitionById.get(active.eventId);
+      if (definition === undefined) continue;
+      for (let effectIndex = 0; effectIndex < definition.effects.length; effectIndex += 1) {
+        const effect = definition.effects[effectIndex]!;
+        if (effect.type !== "weather_override") continue;
+        if (!isWeatherKind(effect.targetId)) continue;
+        projections.push({
+          eventInstanceId: active.instanceId,
+          effectIndex,
+          kind: effect.targetId,
+          startsAtMinute: active.startedAtMinute,
+          endsAtMinute: active.endsAtMinute,
+          priority: effect.value,
+        });
+      }
+    }
+    return projections;
   }
 
   public getCooldowns(): WorldEventRuntimeSnapshot["cooldowns"] {

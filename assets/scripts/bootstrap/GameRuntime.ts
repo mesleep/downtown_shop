@@ -25,8 +25,12 @@ import { validateGameSaveSnapshot } from "../application/save/GameSaveSnapshotVa
 import { EventAwareCustomerDemandPolicy } from "../application/events/EventAwareCustomerDemandPolicy";
 import { createNewWorldEventRuntime } from "../application/events/WorldEventBootstrap";
 import type { WorldEventRuntime } from "../application/events/WorldEventRuntime";
-import { createNewWeatherRuntime } from "../application/weather/WeatherBootstrap";
+import { createNewWeatherRuntime, weatherSeasonResolverFromConfig } from "../application/weather/WeatherBootstrap";
+import { resolveWeatherBusinessRules } from "../application/weather/DefaultWeatherBusinessRules";
+import { EventWeatherInfluenceAdapter, type WeatherInfluenceSyncResult } from "../application/weather/WeatherInfluenceAdapter";
+import { WeatherSeasonCustomerDemandPolicy } from "../application/weather/WeatherSeasonCustomerDemandPolicy";
 import type { WeatherRuntime } from "../application/weather/WeatherRuntime";
+import type { WeatherBusinessRules } from "../domain/weather/WeatherBusinessRules";
 import type {
   CurrentWeatherView,
   WeatherForecastView,
@@ -58,8 +62,15 @@ export class GameRuntime {
     public readonly consultationService: CustomerConsultationService,
     public readonly worldEvents: WorldEventRuntime,
     public readonly weather: WeatherRuntime,
+    /** TASK-010C resolved weather/season TUNING (not persisted; loaded from resource/builtin mirror). */
+    public readonly weatherBusinessRules: WeatherBusinessRules,
     private readonly restoredUiSequences: UiSequencesSnapshot | null = null,
-  ) {}
+  ) {
+    this.eventWeatherInfluenceAdapter = new EventWeatherInfluenceAdapter(this.weather);
+  }
+
+  /** TASK-010C：活动事件天气效果 → WeatherRuntime 的唯一同步适配器（不持有第二份天气状态）。 */
+  private readonly eventWeatherInfluenceAdapter: EventWeatherInfluenceAdapter;
 
   /** Load config without creating a runtime; lets the save menu validate a slot before choosing new-game vs restore. */
   public static async loadConfig(source: ConfigSource): Promise<GameConfigRegistry> {
@@ -71,6 +82,7 @@ export class GameRuntime {
     source: ConfigSource,
     eventPackInput?: unknown | (() => Promise<unknown>),
     weatherRulesInput?: unknown | (() => Promise<unknown>),
+    weatherBusinessRulesInput?: unknown | (() => Promise<unknown>),
   ): Promise<GameRuntime> {
     if (GameRuntime.current !== null) {
       return GameRuntime.current;
@@ -87,7 +99,10 @@ export class GameRuntime {
       const weatherRulesRaw = typeof weatherRulesInput === "function"
         ? await (weatherRulesInput as () => Promise<unknown>)()
         : weatherRulesInput;
-      const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw);
+      const weatherBusinessRulesRaw = typeof weatherBusinessRulesInput === "function"
+        ? await (weatherBusinessRulesInput as () => Promise<unknown>)()
+        : weatherBusinessRulesInput;
+      const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw);
       GameRuntime.current = runtime;
       return runtime;
     })();
@@ -102,8 +117,13 @@ export class GameRuntime {
   }
 
   /** Builds a fresh new-game runtime from an already validated config (no config reload). */
-  public static createNewFromConfig(config: GameConfigRegistry, eventPackRaw?: unknown, weatherRulesRaw?: unknown): GameRuntime {
-    const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw);
+  public static createNewFromConfig(
+    config: GameConfigRegistry,
+    eventPackRaw?: unknown,
+    weatherRulesRaw?: unknown,
+    weatherBusinessRulesRaw?: unknown,
+  ): GameRuntime {
+    const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw);
     GameRuntime.current = runtime;
     return runtime;
   }
@@ -114,11 +134,17 @@ export class GameRuntime {
    * as the static current runtime. On any failure the previous current runtime is untouched.
    * No pause tokens are carried: the new session starts unpaused and manualPauseToken is null.
    */
-  public static restoreFromSave(raw: unknown, config: GameConfigRegistry, eventPackRaw?: unknown, weatherRulesRaw?: unknown): GameRuntime {
+  public static restoreFromSave(
+    raw: unknown,
+    config: GameConfigRegistry,
+    eventPackRaw?: unknown,
+    weatherRulesRaw?: unknown,
+    weatherBusinessRulesRaw?: unknown,
+  ): GameRuntime {
     const snapshot = validateGameSaveSnapshot(raw, config, weatherRulesRaw);
     let components: RestoredSaveComponents;
     try {
-      components = createRestoredSaveComponents(snapshot, config, eventPackRaw, weatherRulesRaw);
+      components = createRestoredSaveComponents(snapshot, config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw);
     } catch (error: unknown) {
       if (error instanceof GameSaveRestoreStageError) {
         const detail = error.originalError instanceof Error ? error.originalError.message : String(error.originalError);
@@ -129,7 +155,7 @@ export class GameRuntime {
     const runtime = new GameRuntime(
       config, components.session, components.navigation, components.economy, components.customerSimulation,
       components.checkoutService, components.employeeAutomation, components.operatingFinance, components.consultationService,
-      components.worldEvents, components.weather,
+      components.worldEvents, components.weather, components.weatherBusinessRules,
       snapshot.uiSequences ?? null,
     );
     // Post-construction invariant check before adopting: the real runtime's exports must equal
@@ -156,6 +182,17 @@ export class GameRuntime {
     }
     if (runtime.session.getPauseCount() !== 0 || runtime.isManualPauseActive()) {
       throw new GameSaveValidationError("SAVE_RESTORE_INVARIANT_FAILED", "$.session", "Restored runtime must not contain pause tokens; refusing to adopt paused restore state.");
+    }
+    // TASK-010C：读档后对账活动事件→天气影响。同一事件包下这是幂等 no-op（不影响上面的快照复验）；
+    // 若事件包已变化（事件被移除/新增天气效果），按 009C“未知事件保留记录、忽略效果”的语义在采用前修复天气投影。
+    try {
+      runtime.syncEventWeatherInfluences();
+    } catch (error: unknown) {
+      throw new GameSaveValidationError(
+        "SAVE_RESTORE_INVARIANT_FAILED",
+        "$.weather",
+        `Event→weather reconciliation failed after restore: ${error instanceof Error ? error.message : String(error)}`,
+      );
     }
     GameRuntime.current = runtime;
     return runtime;
@@ -185,6 +222,15 @@ export class GameRuntime {
     return this.weather.getForecast();
   }
 
+  /**
+   * TASK-010C：把活动事件的 `weather_override` 投影幂等同步进 WeatherRuntime（唯一天气权威）。
+   * 正常驱动顺序：worldEvents.advanceTo → weather.advanceTo → syncEventWeatherInfluences → customerSimulation…
+   * 事件开始 → 加影响；事件结束/被移除 → 移影响并恢复自然天气；不另存第二份天气状态。
+   */
+  public syncEventWeatherInfluences(): WeatherInfluenceSyncResult {
+    return this.eventWeatherInfluenceAdapter.sync(this.worldEvents.getActiveWeatherEffects());
+  }
+
   /** UI counters read from the snapshot used by the most recent restoreFromSave; null for a new game. */
   public getRestoredUiSequences(): UiSequencesSnapshot | null {
     return this.restoredUiSequences === null ? null : { ...this.restoredUiSequences };
@@ -208,7 +254,12 @@ export class GameRuntime {
     return false;
   }
 
-  private static buildNewRuntime(config: GameConfigRegistry, eventPackRaw?: unknown, weatherRulesRaw?: unknown): GameRuntime {
+  private static buildNewRuntime(
+    config: GameConfigRegistry,
+    eventPackRaw?: unknown,
+    weatherRulesRaw?: unknown,
+    weatherBusinessRulesRaw?: unknown,
+  ): GameRuntime {
     const balance = config.getBalance();
     const session = GameSession.createNew({
       calendarConfig: balance.calendar,
@@ -238,7 +289,22 @@ export class GameRuntime {
     const worldEvents = createNewWorldEventRuntime(config, session, economy, initialAbs, eventPackRaw);
     // TASK-010A：独立天气流在初始分钟引导；不消费 Session 随机，也不改变事件/顾客随机。
     const weather = createNewWeatherRuntime(config, initialAbs, weatherRulesRaw);
-    const demandPolicy = new EventAwareCustomerDemandPolicy(worldEvents);
+    // TASK-010C：天气/季节经营 TUNING 只在这里组合一次（事件→天气→季节各乘一次，不重复叠加）。
+    const weatherBusinessRules = resolveWeatherBusinessRules(weatherBusinessRulesRaw, {
+      categoryIds: config.getCategories().map((category) => category.id),
+    });
+    const seasonAt = weatherSeasonResolverFromConfig(config);
+    const getAbsMinute = (): number => {
+      const current = session.getTime();
+      return current.dayIndex * 1440 + current.minuteOfDay;
+    };
+    const demandPolicy = new WeatherSeasonCustomerDemandPolicy({
+      events: new EventAwareCustomerDemandPolicy(worldEvents),
+      weather,
+      seasonAt,
+      getAbsMinute,
+      rules: weatherBusinessRules,
+    });
     const customerQuery: CustomerShopQuery = { getShelfOffers: (shopId: string): readonly ShelfOffer[] => readCustomerShelfOffers(economy, config, shopId) };
     const customerSimulation = new CustomerStoreSimulation({ shopId: economy.shopId, archetypes: config.getCustomerArchetypes(), spawnRules: config.getCustomerSpawnRules(), route: config.getCustomerRoute(economy.shopId), knownCategoryIds: config.getCategories().map((x) => x.id), knownItemIds: config.getItems().map((x) => x.id), knownContainerIds: config.getShop(economy.shopId).shelfContainerIds }, {
       nextUint32: () => session.nextRandomUint32(), nextFloat: () => session.nextRandomFloat(), snapshot: () => session.getSnapshot().random,
@@ -254,6 +320,9 @@ export class GameRuntime {
     // task is not cashier; a fresh runtime is then immediately a valid unified-save capture point.
     checkoutService.advanceTo(startAbs);
     const operatingFinance = new OperatingFinance(economy, config.getFinanceRules(), startAbs);
-    return new GameRuntime(config, session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents, weather);
+    const runtime = new GameRuntime(config, session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents, weather, weatherBusinessRules);
+    // TASK-010C：新局在初始分钟也可能已有活动天气事件（自定义包）；构建完成即对账一次。
+    runtime.syncEventWeatherInfluences();
+    return runtime;
   }
 }

@@ -24,19 +24,19 @@
       "source": "ARCHITECTURE.md",
       "destination": "docs/ARCHITECTURE.md",
       "sourceSha256": "f301f905b081a9e81508309d566dc036007bbca253c59089b58e2aba0b54f1eb",
-      "repositorySha256": "3b2b9267761383235057778299b774ac3e771b271685a9196a3da0594cee1dd8"
+      "repositorySha256": "ff86a34a004565cb2f93d379da3cb25e4ca779a33cda4a66de07ada2c3ddade5"
     },
     {
       "source": "DATA_SCHEMA.md",
       "destination": "docs/DATA_SCHEMA.md",
       "sourceSha256": "8b675178f010488875689f4dce01e57c40dbc9b737e74452aa2baa42dd6ef904",
-      "repositorySha256": "a00fdc2cef9d46172e600a30ceb9477013a7c5c6d0adf85d9cf2768afb0dc9d7"
+      "repositorySha256": "10e025deba14ab65ac2af619ec428b930a99b3a8a2d5ebf797b98b36474cfd6a"
     },
     {
       "source": "ROADMAP.md",
       "destination": "docs/ROADMAP.md",
       "sourceSha256": "44c7642de1b1d4595ff9fc3f96551312ea007eec8a66538e72cdb3aab68b9bad",
-      "repositorySha256": "92acd760d8a52c8530efefad2371e79a073937997e60bae7a3741281a57f3c09"
+      "repositorySha256": "14595d59228d64d567c9cde34c3b07f76008b0118f21aa4b1017691ffba070b4"
     }
   ],
   "requiredFiles": [

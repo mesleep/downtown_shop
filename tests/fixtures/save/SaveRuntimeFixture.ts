@@ -25,13 +25,14 @@ export function currentAbsMinute(runtime: GameRuntime): number {
 
 /**
  * Mirrors GameBootstrap.update's per-minute driver order:
- * session clock -> world events -> weather -> customers -> consultation -> employee -> checkout -> finance.
+ * session clock -> world events -> weather -> event weather influences -> customers -> consultation -> employee -> checkout -> finance.
  */
 export function advanceSaveRuntimeOneMinute(runtime: GameRuntime): void {
   runtime.session.advanceGameMinutes(1);
   const absMinute = currentAbsMinute(runtime);
   runtime.worldEvents.advanceTo(absMinute);
   runtime.weather.advanceTo(absMinute);
+  runtime.syncEventWeatherInfluences();
   runtime.customerSimulation.advanceTo(absMinute);
   runtime.consultationService.advanceTo(absMinute);
   runtime.employeeAutomation.advanceTo(absMinute);
