@@ -19,8 +19,8 @@
 | TASK-009F | 已实现（`art-polish`）：商品图标真实接入采购/货架/库存；暖木/金/墨像素摇杆 + 交互键帽（触摸几何不变）；`WorldDepthOrder`（背景<装饰<角色 y 排序<标签）；HUD 已复核未改；缺图回退；46 新增测试。限制：单张底图无前景遮挡，建筑后遮挡未做。 | 提交 `1196b134`；`docs/tasks/TASK-009F.md`、evidence；3 离线预览标注非 H5；H5 待补 |
 | TASK-010A | 已实现（`weather-core`）：六天气、独立 xorshift 天气流、季节权重/时长、精确 2 日预报、影响 API/事件适配器、规则资源+内置镜像、**schema v3** 与 v1/v2→v3 迁移、GameRuntime/Bootstrap 推进/暂停/保存/恢复；94 新增/更新相关测试。 | 提交 `1196b134`；`docs/tasks/TASK-010A.md`、evidence；H5/Creator 导入待补 |
 | TASK-010B | 已实现：pixel-artist 11 素材（4 patches + 7 particles，417 QA 0 失败）+ 1 套可复用；纯 `WorldEnvironment`（季节/昼夜/天气）+ `EnvironmentVisualView`（色罩/粒子/patch/tint，缺图回退）+ GameBootstrap 读取权威日历/天气；区域 patch 预算；WorldDepthOrder 兼容；8 新测试。 | 提交 `1196b134`、`51ee5d33`；`docs/tasks/TASK-010B.md`、evidence；H5 实图待补 |
-| TASK-010C | 进行中（`weather-core` 按 task-4）：配置化 TUNING + 唯一复合政策（事件×天气/季节一次相乘）+ `weather_override` 合法事件效果 + adapter sync 推进；不另建天气状态。 | 待提交；`docs/tasks/TASK-010C.md` 由执行者/root 回填 |
-| 最终 H5/回传 | **受阻**：2026-12-24 00:00 起 macOS session locked（CUA `sessionLocked:true`）。锁屏导致 Creator Preview 黑屏/无法重启，按规则停止桌面 UI。锁屏前实时 Preview 已验证 009E 玩家动画并产出新游戏实图；009F/010A/010B/010C 与 009E 顾客动画的 H5 需解锁后统一补齐，并发送 Codex 阶段/最终回传。 | 不把未验证项写成通过；未 push。 |
+| TASK-010C | 已实现（`weather-core` 按 task-4）：配置化 TUNING（`weather_business_rules.json`+内置镜像）、唯一复合政策（事件×天气×季节各一次相乘）、`weather_override` 合法事件效果（第 7 效果，value=优先级 0..1_000_000）、`getActiveWeatherEffects` → `EventWeatherInfluenceAdapter.sync`、新局/推进/恢复对账；不改顾客领域公式、存档仍 v3、默认三示例不变。24 新增测试；平衡 14 日覆盖待 H5/后续。 | 提交 `d197df30`（含 010C 文档/证据/代码）；`docs/tasks/TASK-010C.md`；H5/Creator 导入待补 |
+| 最终 H5/回传 | **受阻**：2026-12-24 00:00 起 macOS session locked（CUA `sessionLocked:true`，至 01:40 仍锁）。锁屏导致 Creator Preview 黑屏/无法重启，按规则停止桌面 UI。锁屏前实时 Preview 已验证 009E 玩家动画并产出新游戏实图；009F/010A/010B/010C 与 009E 顾客动画的 H5 需解锁后统一补齐，并发送 Codex 阶段/最终回传。**本批最终提交**：`e4e6ba69`（009E）、`1196b134`（009F/010A/010B）、`51ee5d33`（010B docs）、`83a24e4`（master docs）、`d197df30`（010C+art docs）；全量 `83 文件 506/506`、typecheck 0、validate 3/3；仅 settings 自动改写未暂存；未 push。 | H5 不写成通过；回传待解锁。 |
 
 ## 3. 当前残留风险/待确认
 
