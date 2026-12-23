@@ -78,6 +78,8 @@ export interface SaveSlotSaveResult {
 export interface SaveSlotStoreOptions {
   readonly mainKey?: string;
   readonly backupKey?: string;
+  /** TASK-010A：与 runtime 相同的天气规则 raw（缺省=内置默认镜像）；校验天气 forecast 重算一致性需要。 */
+  readonly weatherRulesRaw?: unknown;
 }
 
 /**
@@ -184,6 +186,7 @@ function metadataOf(snapshot: GameSaveSnapshot): SaveSlotMetadata {
 export class SaveSlotStore {
   public readonly mainKey: string;
   public readonly backupKey: string;
+  private readonly weatherRulesRaw: unknown;
 
   public constructor(
     private readonly storage: SaveStoragePort,
@@ -192,6 +195,7 @@ export class SaveSlotStore {
   ) {
     this.mainKey = options.mainKey ?? DEFAULT_SAVE_MAIN_KEY;
     this.backupKey = options.backupKey ?? DEFAULT_SAVE_BACKUP_KEY;
+    this.weatherRulesRaw = options.weatherRulesRaw;
     if (this.mainKey.trim() === "" || this.backupKey.trim() === "" || this.mainKey === this.backupKey) {
       throw new Error("SAVE_SLOT_KEYS_INVALID");
     }
@@ -210,7 +214,7 @@ export class SaveSlotStore {
     if (raw === null) return { present: false, snapshot: null, metadata: null, errorCode: null, errorMessage: null };
     try {
       const parsed: unknown = JSON.parse(raw);
-      const snapshot = validateGameSaveSnapshot(parsed, this.config);
+      const snapshot = validateGameSaveSnapshot(parsed, this.config, this.weatherRulesRaw);
       return { present: true, snapshot, metadata: metadataOf(snapshot), errorCode: null, errorMessage: null };
     } catch (error: unknown) {
       if (error instanceof GameSaveValidationError) {
@@ -309,7 +313,7 @@ export class SaveSlotStore {
   public save(raw: unknown): SaveSlotSaveResult {
     let validated: GameSaveSnapshot;
     try {
-      validated = validateGameSaveSnapshot(raw, this.config);
+      validated = validateGameSaveSnapshot(raw, this.config, this.weatherRulesRaw);
     } catch (error: unknown) {
       throw snapshotValidationError(error);
     }
@@ -339,7 +343,7 @@ export class SaveSlotStore {
     let previousMainValid = false;
     if (previousMainRaw !== null) {
       try {
-        validateGameSaveSnapshot(JSON.parse(previousMainRaw), this.config);
+        validateGameSaveSnapshot(JSON.parse(previousMainRaw), this.config, this.weatherRulesRaw);
         previousMainValid = true;
       } catch {
         previousMainValid = false;

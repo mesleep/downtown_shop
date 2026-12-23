@@ -26,8 +26,11 @@ import {
 import type { RegionDefinition } from "../domain/world/RegionDefinition";
 import { CocosConfigSource } from "../infrastructure/config/CocosConfigSource";
 import { loadCocosWorldEventPack } from "../infrastructure/events/CocosWorldEventPackSource";
+import { loadCocosWeatherRules } from "../infrastructure/weather/CocosWeatherRulesSource";
 import { PixelArtLibrary } from "../presentation/art/PixelArtLibrary";
 import { WorldEventBannerView } from "../presentation/events/WorldEventBannerView";
+import { EnvironmentVisualView } from "../presentation/environment/EnvironmentVisualView";
+import { resolveWorldEnvironment } from "../presentation/environment/WorldEnvironment";
 import { ClockDebugView } from "../presentation/debug/ClockDebugView";
 import { CustomerDebugView } from "../presentation/debug/CustomerDebugView";
 import { ConfigStatusView } from "../presentation/config/ConfigStatusView";
@@ -101,8 +104,12 @@ export class GameBootstrap extends Component {
   private customerWorldView: CustomerWorldView | null = null;
   private employeeWorldView: EmployeeWorldView | null = null;
   private eventBanner: WorldEventBannerView | null = null;
+  /** TASK-010B presentation-only seasonal/lighting/weather overlay (never saved). */
+  private environmentView: EnvironmentVisualView | null = null;
   /** 已从 resources/events 读取的事件包原始 JSON；undefined 时 GameRuntime 使用内置示例包。 */
   private eventPackRaw: unknown = undefined;
+  /** 已从 resources/weather 读取的天气规则原始 JSON；undefined 时使用内置默认规则镜像。 */
+  private weatherRulesRaw: unknown = undefined;
   private employeeControlView: EmployeeControlView | null = null;
   private consultationControlView: ConsultationControlView | null = null;
   private keyboardInput: KeyboardInput | null = null;
@@ -164,6 +171,10 @@ export class GameBootstrap extends Component {
         const packRaw = await loadCocosWorldEventPack();
         this.eventPackRaw = packRaw;
         return packRaw;
+      }, async () => {
+        const rulesRaw = await loadCocosWeatherRules();
+        this.weatherRulesRaw = rulesRaw;
+        return rulesRaw;
       });
       if (this.destroyed || !this.node.isValid) {
         return;
@@ -171,6 +182,10 @@ export class GameBootstrap extends Component {
       if (this.eventPackRaw === undefined) {
         // 页面已有 runtime（场景切换/热重载）时 getOrLoad 不再调用 loader；此处补读让新建/读档沿用同一内容包。
         this.eventPackRaw = await loadCocosWorldEventPack();
+      }
+      if (this.weatherRulesRaw === undefined) {
+        // 同上：已有 runtime 时 getOrLoad 不再调用 loader；补读天气规则，让新建/读档/存档校验共用同一份。
+        this.weatherRulesRaw = await loadCocosWeatherRules();
       }
       await PixelArtLibrary.ensureLoaded().catch((error: unknown) => {
         console.warn("[PixelArt] 像素美术加载失败，本次使用灰盒回退", error);
@@ -181,7 +196,7 @@ export class GameBootstrap extends Component {
       }
       this.statusView?.destroy();
       this.statusView = null;
-      this.saveSlotStore = new SaveSlotStore(new CocosSaveStorage(), runtime.config);
+      this.saveSlotStore = new SaveSlotStore(new CocosSaveStorage(), runtime.config, { weatherRulesRaw: this.weatherRulesRaw });
       if (GameBootstrap.skipStartMenuOnNextScene) {
         GameBootstrap.skipStartMenuOnNextScene = false;
         this.initializeScene(runtime);
@@ -223,6 +238,7 @@ export class GameBootstrap extends Component {
       this.discardNextFrame = false;
       this.fractionalMilliseconds = 0;
       this.playerController?.updateMovement(0);
+      this.refreshWorldEnvironment(0);
       this.refreshHud();
       return;
     }
@@ -233,6 +249,8 @@ export class GameBootstrap extends Component {
       this.clearInput();
       this.playerInput?.consumeInteract();
       this.playerController?.updateMovement(0);
+      // TASK-010B: frozen state/tint while paused; dt=0 freezes cosmetic particle drift.
+      this.refreshWorldEnvironment(0);
       this.refreshHud();
       return;
     }
@@ -250,6 +268,8 @@ export class GameBootstrap extends Component {
       const absMinute = gameTime.dayIndex * 1440 + gameTime.minuteOfDay;
       // TASK-009C：事件先按同一游戏时间推进/到期/触发，顾客系统随后读取当前活动效果。
       runtime.worldEvents.advanceTo(absMinute);
+      // TASK-010A：天气与事件/顾客使用同一绝对分钟推进；暂停分支在此之前 return，因此暂停不推进天气。
+      runtime.weather.advanceTo(absMinute);
       runtime.customerSimulation.advanceTo(absMinute);
       runtime.consultationService.advanceTo(absMinute);
       runtime.employeeAutomation.advanceTo(absMinute);
@@ -266,6 +286,9 @@ export class GameBootstrap extends Component {
     this.customerWorldView?.sync(deltaTime);
     const employeeRuntime = GameRuntime.peek();
     if (this.employeeWorldView !== null && employeeRuntime !== null) this.employeeWorldView.sync(employeeRuntime.employeeAutomation.getPresentationState(), deltaTime);
+    // TASK-010B: paint seasonal tint/patches, day-night ambient light and weather particles from
+    // authoritative session calendar + weather runtime; dt is real frame time only on active frames.
+    this.refreshWorldEnvironment(deltaTime);
 
     const moveResult = this.playerController?.updateMovement(deltaTime);
     if (moveResult !== undefined && moveResult.movedDistance > 0) {
@@ -292,6 +315,8 @@ export class GameBootstrap extends Component {
     this.saveMenuView = null;
     this.eventBanner?.destroy();
     this.eventBanner = null;
+    this.environmentView?.destroy();
+    this.environmentView = null;
     if (this.saveMenuPauseToken !== null && this.runtime !== null) {
       this.runtime.session.releasePause(this.saveMenuPauseToken);
       this.saveMenuPauseToken = null;
@@ -368,6 +393,8 @@ export class GameBootstrap extends Component {
     this.employeeWorldView = null;
     this.eventBanner?.destroy();
     this.eventBanner = null;
+    this.environmentView?.destroy();
+    this.environmentView = null;
     const pixelArt = PixelArtLibrary.getCurrent();
     if (region.id === runtime.customerSimulation.getRegistry().config.route.regionId) {
       this.employeeWorldView = new EmployeeWorldView(worldView.root, pixelArt);
@@ -376,6 +403,10 @@ export class GameBootstrap extends Component {
       this.customerWorldView.sync();
     }
     const cameraController = new CameraController(worldView.root, viewport);
+    // TASK-010B: Canvas-level ambient/weather layer just above WorldView and below HUD/modals;
+    // seasonal ground patches live inside worldRoot below characters/labels (SeasonDecorationLayer).
+    const environmentView = new EnvironmentVisualView(this.node, viewport, worldView.root);
+    this.environmentView = environmentView;
 
     const hudNode = new Node("DebugHud");
     hudNode.layer = this.node.layer;
@@ -483,6 +514,7 @@ export class GameBootstrap extends Component {
       debugView.showMessage(this.pendingSceneNotice);
       this.pendingSceneNotice = null;
     }
+    this.refreshWorldEnvironment(0);
     this.refreshHud();
     // FINAL-03/04：初始化/场景切换完成后（或新游戏/继续完成后）保存一次，并作为 60 分钟周期起点。
     this.autoSaveIfSafe(true);
@@ -491,6 +523,32 @@ export class GameBootstrap extends Component {
   /** 只读调试/H5 验收辅助：返回当前已运行的纯逻辑运行时（不改状态）。 */
   public getRuntimeForInspection(): GameRuntime | null {
     return this.runtime;
+  }
+
+  /**
+   * TASK-010B — read-only environment presentation refresh.
+   * Season comes from the authoritative GameCalendar date; weather kind from the authoritative
+   * WeatherRuntime query (never a second weather state). Pure resolver output is repainted only;
+   * no gameplay/save/RNG/clock state is changed. Missing art falls back inside EnvironmentVisualView.
+   */
+  private refreshWorldEnvironment(deltaSeconds: number): void {
+    const runtime = this.runtime;
+    const view = this.environmentView;
+    if (runtime === null || view === null) return;
+    const time = runtime.session.getTime();
+    const date = runtime.session.getDate();
+    let weatherKind: string | null = null;
+    try {
+      weatherKind = runtime.getCurrentWeather().kind;
+    } catch {
+      weatherKind = null; // read-only visual resilience; weather validation itself remains strict
+    }
+    const state = resolveWorldEnvironment({
+      seasonId: date.seasonId,
+      minuteOfDay: time.minuteOfDay,
+      weatherKind,
+    });
+    view.refresh(state, deltaSeconds, runtime.navigation.getCurrentRegion().id);
   }
 
   private layoutTitle(visibleHeight: number): void {
@@ -874,7 +932,7 @@ export class GameBootstrap extends Component {
     this.saveMenuConfirmNew = false;
     this.startMenuError = null;
     try {
-      const fresh = GameRuntime.createNewFromConfig(base.config, this.eventPackRaw);
+      const fresh = GameRuntime.createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw);
       this.hideSaveMenuModal();
       this.saveMenuKind = "in-game";
       this.lastAutoSaveMinute = -1;
@@ -920,7 +978,7 @@ export class GameBootstrap extends Component {
     }
     try {
       const previousRegionId = this.currentSceneRegionId() ?? base.navigation.getCurrentRegion().id;
-      const restored = GameRuntime.restoreFromSave(loaded.snapshot, base.config, this.eventPackRaw);
+      const restored = GameRuntime.restoreFromSave(loaded.snapshot, base.config, this.eventPackRaw, this.weatherRulesRaw);
       this.startMenuError = null;
       this.saveMenuConfirmNew = false;
       this.hideSaveMenuModal();

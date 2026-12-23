@@ -25,9 +25,16 @@ import { validateGameSaveSnapshot } from "../application/save/GameSaveSnapshotVa
 import { EventAwareCustomerDemandPolicy } from "../application/events/EventAwareCustomerDemandPolicy";
 import { createNewWorldEventRuntime } from "../application/events/WorldEventBootstrap";
 import type { WorldEventRuntime } from "../application/events/WorldEventRuntime";
+import { createNewWeatherRuntime } from "../application/weather/WeatherBootstrap";
+import type { WeatherRuntime } from "../application/weather/WeatherRuntime";
+import type {
+  CurrentWeatherView,
+  WeatherForecastView,
+  WeatherRuntimeSnapshot,
+} from "../domain/weather/WeatherTypes";
 
 const RUNTIME_SNAPSHOT_SECTION_KEYS = [
-  "session", "navigation", "economy", "customerSimulation", "checkout", "employee", "finance", "consultation", "worldEvents",
+  "session", "navigation", "economy", "customerSimulation", "checkout", "employee", "finance", "consultation", "worldEvents", "weather",
 ] as const;
 
 /**
@@ -50,6 +57,7 @@ export class GameRuntime {
     public readonly operatingFinance: OperatingFinance,
     public readonly consultationService: CustomerConsultationService,
     public readonly worldEvents: WorldEventRuntime,
+    public readonly weather: WeatherRuntime,
     private readonly restoredUiSequences: UiSequencesSnapshot | null = null,
   ) {}
 
@@ -62,6 +70,7 @@ export class GameRuntime {
   public static async getOrLoad(
     source: ConfigSource,
     eventPackInput?: unknown | (() => Promise<unknown>),
+    weatherRulesInput?: unknown | (() => Promise<unknown>),
   ): Promise<GameRuntime> {
     if (GameRuntime.current !== null) {
       return GameRuntime.current;
@@ -75,7 +84,10 @@ export class GameRuntime {
       const eventPackRaw = typeof eventPackInput === "function"
         ? await (eventPackInput as () => Promise<unknown>)()
         : eventPackInput;
-      const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw);
+      const weatherRulesRaw = typeof weatherRulesInput === "function"
+        ? await (weatherRulesInput as () => Promise<unknown>)()
+        : weatherRulesInput;
+      const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw);
       GameRuntime.current = runtime;
       return runtime;
     })();
@@ -90,8 +102,8 @@ export class GameRuntime {
   }
 
   /** Builds a fresh new-game runtime from an already validated config (no config reload). */
-  public static createNewFromConfig(config: GameConfigRegistry, eventPackRaw?: unknown): GameRuntime {
-    const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw);
+  public static createNewFromConfig(config: GameConfigRegistry, eventPackRaw?: unknown, weatherRulesRaw?: unknown): GameRuntime {
+    const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw);
     GameRuntime.current = runtime;
     return runtime;
   }
@@ -102,11 +114,11 @@ export class GameRuntime {
    * as the static current runtime. On any failure the previous current runtime is untouched.
    * No pause tokens are carried: the new session starts unpaused and manualPauseToken is null.
    */
-  public static restoreFromSave(raw: unknown, config: GameConfigRegistry, eventPackRaw?: unknown): GameRuntime {
-    const snapshot = validateGameSaveSnapshot(raw, config);
+  public static restoreFromSave(raw: unknown, config: GameConfigRegistry, eventPackRaw?: unknown, weatherRulesRaw?: unknown): GameRuntime {
+    const snapshot = validateGameSaveSnapshot(raw, config, weatherRulesRaw);
     let components: RestoredSaveComponents;
     try {
-      components = createRestoredSaveComponents(snapshot, config, eventPackRaw);
+      components = createRestoredSaveComponents(snapshot, config, eventPackRaw, weatherRulesRaw);
     } catch (error: unknown) {
       if (error instanceof GameSaveRestoreStageError) {
         const detail = error.originalError instanceof Error ? error.originalError.message : String(error.originalError);
@@ -117,7 +129,7 @@ export class GameRuntime {
     const runtime = new GameRuntime(
       config, components.session, components.navigation, components.economy, components.customerSimulation,
       components.checkoutService, components.employeeAutomation, components.operatingFinance, components.consultationService,
-      components.worldEvents,
+      components.worldEvents, components.weather,
       snapshot.uiSequences ?? null,
     );
     // Post-construction invariant check before adopting: the real runtime's exports must equal
@@ -154,6 +166,25 @@ export class GameRuntime {
     return captureGameSaveSnapshot(this, options);
   }
 
+  /**
+   * TASK-010A read-only weather query API for TASK-010B (visuals) and TASK-010C (economy).
+   * `weather` itself is public for the full runtime query/influence API; these three helpers
+   * are the stable, snapshot-friendly entry points.
+   */
+  public getWeatherSnapshot(): WeatherRuntimeSnapshot {
+    return this.weather.exportSnapshot();
+  }
+
+  /** Current authoritative effective weather (kind, label, window bounds, remaining minutes). */
+  public getCurrentWeather(): CurrentWeatherView {
+    return this.weather.getCurrentWeather();
+  }
+
+  /** Deterministic exact forecast (no RNG consumption) for display/business pre-reads. */
+  public getWeatherForecast(): WeatherForecastView {
+    return this.weather.getForecast();
+  }
+
   /** UI counters read from the snapshot used by the most recent restoreFromSave; null for a new game. */
   public getRestoredUiSequences(): UiSequencesSnapshot | null {
     return this.restoredUiSequences === null ? null : { ...this.restoredUiSequences };
@@ -177,7 +208,7 @@ export class GameRuntime {
     return false;
   }
 
-  private static buildNewRuntime(config: GameConfigRegistry, eventPackRaw?: unknown): GameRuntime {
+  private static buildNewRuntime(config: GameConfigRegistry, eventPackRaw?: unknown, weatherRulesRaw?: unknown): GameRuntime {
     const balance = config.getBalance();
     const session = GameSession.createNew({
       calendarConfig: balance.calendar,
@@ -205,6 +236,8 @@ export class GameRuntime {
     const initialTime = session.getTime();
     const initialAbs = initialTime.dayIndex * 1440 + initialTime.minuteOfDay;
     const worldEvents = createNewWorldEventRuntime(config, session, economy, initialAbs, eventPackRaw);
+    // TASK-010A：独立天气流在初始分钟引导；不消费 Session 随机，也不改变事件/顾客随机。
+    const weather = createNewWeatherRuntime(config, initialAbs, weatherRulesRaw);
     const demandPolicy = new EventAwareCustomerDemandPolicy(worldEvents);
     const customerQuery: CustomerShopQuery = { getShelfOffers: (shopId: string): readonly ShelfOffer[] => readCustomerShelfOffers(economy, config, shopId) };
     const customerSimulation = new CustomerStoreSimulation({ shopId: economy.shopId, archetypes: config.getCustomerArchetypes(), spawnRules: config.getCustomerSpawnRules(), route: config.getCustomerRoute(economy.shopId), knownCategoryIds: config.getCategories().map((x) => x.id), knownItemIds: config.getItems().map((x) => x.id), knownContainerIds: config.getShop(economy.shopId).shelfContainerIds }, {
@@ -221,6 +254,6 @@ export class GameRuntime {
     // task is not cashier; a fresh runtime is then immediately a valid unified-save capture point.
     checkoutService.advanceTo(startAbs);
     const operatingFinance = new OperatingFinance(economy, config.getFinanceRules(), startAbs);
-    return new GameRuntime(config, session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents);
+    return new GameRuntime(config, session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents, weather);
   }
 }

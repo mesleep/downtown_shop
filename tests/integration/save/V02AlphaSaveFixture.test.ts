@@ -14,19 +14,28 @@ import { PRODUCTION_GAME_CONFIG } from "../../fixtures/config/ProductionConfigFi
 describe("FINAL-06 V0.2 Alpha 合法存档 fixture", () => {
   const fixturePath = resolve(__dirname, "../../fixtures/save/v02-alpha-save.json");
 
-  it("验证为 schema v1 合法快照并可由当前生产配置完整恢复（含在途员工收银）", () => {
+  it("验证为 schema v1 合法快照并可由当前生产配置完整恢复（含在途员工收银与确定性天气引导）", () => {
     const raw: unknown = JSON.parse(readFileSync(fixturePath, "utf8"));
     const snapshot = validateGameSaveSnapshot(raw, PRODUCTION_GAME_CONFIG);
     const rawRecord = raw as Record<string, unknown>;
     expect(rawRecord.schemaVersion).toBe(1); // 原始 V0.2 Alpha fixture 保持 v1；加载时只在内存中加法升级
     expect(snapshot).toMatchObject({
-      schemaVersion: 2,
+      schemaVersion: 3,
       saveId: "v02-alpha-save-fixture-001",
       savedAt: "2026-12-20T12:34:56.789Z",
       contentVersion: "0.1.0",
     });
     expect(snapshot.worldEvents).toMatchObject({ schemaVersion: 1, eventSequence: 0, activeEvents: [], history: [] });
     expect(snapshot.worldEvents.lastProcessedMinute).toBe(579);
+    // TASK-010A v1→v2→v3：天气只在存档分钟 579 确定性引导，不追溯生成过去天气。
+    expect(snapshot.weather).toMatchObject({ schemaVersion: 1, lastProcessedMinute: 579, windowSequence: 1 });
+    expect(snapshot.weather.naturalWindow.startsAtMinute).toBe(579);
+    expect(snapshot.weather.current.startsAtMinute).toBe(579);
+    expect(snapshot.weather.current.endsAtMinute).toBe(snapshot.weather.naturalWindow.endsAtMinute);
+    expect(snapshot.weather.forecast.length).toBeGreaterThan(0);
+    expect(snapshot.weather.forecast[0]!.startsAtMinute).toBe(snapshot.weather.current.endsAtMinute);
+    // 旧档的 Session RNG 不被天气引导消费/改写。
+    expect(snapshot.weather.influences).toEqual([]);
     expect(snapshot.session.clock.time).toEqual({ dayIndex: 0, minuteOfDay: 579 });
     expect(snapshot.economy.walletBalanceCents).toBe(87000);
     expect(snapshot.checkout.active).not.toBeNull();
@@ -46,5 +55,7 @@ describe("FINAL-06 V0.2 Alpha 合法存档 fixture", () => {
     expect(restored.customerSimulation.getActiveCustomers()).toEqual(snapshot.customerSimulation.active);
     expect(restored.consultationService.getRequests()).toEqual(snapshot.consultation.requests);
     expect(restored.navigation.getLocationSnapshot()).toEqual(snapshot.navigation);
+    expect(restored.weather.exportSnapshot()).toEqual(snapshot.weather);
+    expect(restored.weather.getCurrentWeather().kind).toBe(snapshot.weather.current.kind);
   });
 });

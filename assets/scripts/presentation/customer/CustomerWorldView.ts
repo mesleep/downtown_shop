@@ -8,6 +8,7 @@ import {
 import { CharacterAnimationController } from "../animation/CharacterAnimationController";
 import { resolveCharacterWalkCycle } from "../animation/CharacterSpriteRegistry";
 import { CustomerVisualGlide } from "../animation/CustomerVisualGlide";
+import { applyWorldDepthOrder } from "../world/WorldDepthOrder";
 
 const NODE_COLOR = new Color(110, 205, 235, 255);
 const BODY_COLORS: Readonly<Record<string, Color>> = {
@@ -31,6 +32,8 @@ const LABEL_OUTLINE = new Color(44, 34, 28, 255);
 /** 像素顾客表现：只读取逻辑模拟的位置/状态，不推进时间、不消费随机、不决定交易。 */
 export class CustomerWorldView {
   private readonly nodes = new Map<string, Node>();
+  /** TASK-009F：顾客状态名牌独立放在 root 标签层（在所有角色之上），随顾客位置同步。 */
+  private readonly markers = new Map<string, Node>();
   private readonly lastPositions = new Map<string, { x: number; y: number; column: number }>();
   private readonly visualGlides = new Map<string, CustomerVisualGlide>();
   private readonly animators = new Map<string, CharacterAnimationController>();
@@ -71,14 +74,15 @@ export class CustomerWorldView {
           body.fillColor = BODY_COLORS[customer.archetypeId] ?? NODE_COLOR;
           body.circle(0, 0, 15); body.fill();
         }
-        const markerNode = new Node("Marker"); markerNode.layer = this.parent.layer; markerNode.parent = node;
-        markerNode.addComponent(UITransform).setContentSize(80, 24); markerNode.setPosition(0, -24, 0);
+        const markerNode = new Node(`CustomerLabel_${customer.id}`); markerNode.layer = this.parent.layer; markerNode.parent = this.parent;
+        markerNode.addComponent(UITransform).setContentSize(80, 24); markerNode.setPosition(position.x, position.y - 24, 0);
         const label = markerNode.addComponent(Label);
         label.fontSize = 16; label.lineHeight = 20; label.useSystemFont = true; label.fontFamily = "Arial";
         label.horizontalAlign = Label.HorizontalAlign.CENTER; label.verticalAlign = Label.VerticalAlign.CENTER;
         label.overflow = Label.Overflow.NONE;
         label.enableOutline = true; label.outlineColor = LABEL_OUTLINE; label.outlineWidth = 2;
         this.nodes.set(customer.id, node);
+        this.markers.set(customer.id, markerNode);
         this.lastPositions.set(customer.id, { x: position.x, y: position.y, column: 0 });
         this.visualGlides.set(customer.id, new CustomerVisualGlide(position.x, position.y));
       }
@@ -105,6 +109,8 @@ export class CustomerWorldView {
           ? directionColumn(visualDx, visualDy)
           : previous.column;
       node.setPosition(step.x, step.y, 0);
+      // 名牌与旧版相对偏移一致（脚底下方 24px），但位于独立标签层，不会被任何角色遮挡。
+      this.markers.get(customer.id)?.setPosition(step.x, step.y - 24, 0);
       this.lastPositions.set(customer.id, { x: position.x, y: position.y, column });
       if (this.art !== null && hasSheet) {
         let animator = this.animators.get(customer.id);
@@ -124,25 +130,32 @@ export class CustomerWorldView {
           this.poseKeys.set(customer.id, poseKey);
         }
       }
-      const marker = node.getChildByName("Marker")?.getComponent(Label) ?? null;
+      const marker = this.markers.get(customer.id)?.getComponent(Label) ?? null;
       if (marker !== null) { marker.string = STATUS_LABEL[customer.status]; marker.color = STATUS_COLOR[customer.status]; }
     }
     this.nodes.forEach((node, id) => {
       if (seen.has(id)) return;
       if (node.isValid) node.destroy();
+      const marker = this.markers.get(id);
+      if (marker !== undefined && marker.isValid) marker.destroy();
       this.nodes.delete(id);
+      this.markers.delete(id);
       this.lastPositions.delete(id);
       this.visualGlides.delete(id);
       this.animators.delete(id);
       this.poseKeys.delete(id);
     });
+    // TASK-009F：场景底图 < 角色（按 y 排序，高 y 在后）< 所有标签（场景/玩家/员工/顾客名牌）。
+    applyWorldDepthOrder(this.parent.children);
   }
 
   public destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;
     this.nodes.forEach((node) => { if (node.isValid) node.destroy(); });
+    this.markers.forEach((marker) => { if (marker.isValid) marker.destroy(); });
     this.nodes.clear();
+    this.markers.clear();
     this.lastPositions.clear();
     this.visualGlides.clear();
     this.animators.clear();

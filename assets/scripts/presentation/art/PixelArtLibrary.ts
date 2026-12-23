@@ -1,4 +1,5 @@
 import { Rect, Size, SpriteFrame, Vec2, resources } from "cc";
+import { PRODUCT_ICON_ATLAS, getProductIconCell } from "./ProductIconRegistry";
 
 /**
  * TASK-009A/D 像素美术资源注册表（只读表现层资源）。
@@ -208,13 +209,7 @@ export class PixelArtLibrary {
       return null;
     }
     try {
-      const cell = new SpriteFrame();
-      cell.texture = base.texture;
-      cell.rect = new Rect(column * cellWidth, rowIndex * cellHeight, cellWidth, cellHeight);
-      cell.originalSize = new Size(cellWidth, cellHeight);
-      cell.offset = new Vec2(0, 0);
-      cell.packable = false;
-      applyNearestFilter(cell);
+      const cell = this.sliceCell(base, column * cellWidth, rowIndex * cellHeight, cellWidth, cellHeight);
       this.cells.set(key, cell);
       return cell;
     } catch (error: unknown) {
@@ -222,5 +217,53 @@ export class PixelArtLibrary {
       this.cells.set(key, null);
       return null;
     }
+  }
+
+  /**
+   * TASK-009F：按商品登记表把 products.png（4×2，32×32/格）切成商品图标。
+   * 与角色帧相同：直接引用整张原图 texture + 精确 32×32 rect（不依赖自动 trim 的 rect），
+   * 强制 Nearest，按格缓存；图集未加载/未知 itemId 时返回 null，由 UI 回退纯文字。
+   */
+  public getProductIcon(itemId: string): SpriteFrame | null {
+    const productCell = getProductIconCell(itemId);
+    if (productCell === null) return null;
+    const base = this.frames.get(PRODUCT_ICON_ATLAS.path);
+    if (base === undefined) return null;
+    const key = `product|${productCell.x}|${productCell.y}|${productCell.width}|${productCell.height}`;
+    if (this.cells.has(key)) return this.cells.get(key) ?? null;
+    const sourceWidth = base.originalSize?.width ?? 0;
+    const sourceHeight = base.originalSize?.height ?? 0;
+    if (
+      sourceWidth > 0 &&
+      sourceHeight > 0 &&
+      (sourceWidth < PRODUCT_ICON_ATLAS.width || sourceHeight < PRODUCT_ICON_ATLAS.height)
+    ) {
+      console.warn(
+        `[PixelArt] 商品图集尺寸不符：期望至少 ${PRODUCT_ICON_ATLAS.width}×${PRODUCT_ICON_ATLAS.height}，实际 ${sourceWidth}×${sourceHeight}`,
+      );
+      this.cells.set(key, null);
+      return null;
+    }
+    try {
+      const cell = this.sliceCell(base, productCell.x, productCell.y, productCell.width, productCell.height);
+      this.cells.set(key, cell);
+      return cell;
+    } catch (error: unknown) {
+      console.warn(`[PixelArt] 切割商品图标失败：${itemId}`, error);
+      this.cells.set(key, null);
+      return null;
+    }
+  }
+
+  /** 从整张图集原图精确切出一个矩形帧；统一最近邻过滤、无自动 trim 偏移。 */
+  private sliceCell(base: SpriteFrame, x: number, y: number, width: number, height: number): SpriteFrame {
+    const cell = new SpriteFrame();
+    cell.texture = base.texture;
+    cell.rect = new Rect(x, y, width, height);
+    cell.originalSize = new Size(width, height);
+    cell.offset = new Vec2(0, 0);
+    cell.packable = false;
+    applyNearestFilter(cell);
+    return cell;
   }
 }

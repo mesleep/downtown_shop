@@ -7,14 +7,19 @@ import type { PlayerLocationSnapshot } from "../world/PlayerLocationState";
 import type { StoreCustomerSnapshot } from "../../domain/customer/CustomerStoreSimulation";
 import type { WorldEventRuntimeSnapshot } from "../../domain/events/WorldEventTypes";
 import type { EconomySnapshot } from "../../domain/shop/ShopState";
+import type { WeatherRuntimeSnapshot } from "../../domain/weather/WeatherTypes";
 import { GameSaveValidationError } from "./GameSaveErrors";
 
 /**
  * Outer unified-save schema.
  * - v1: first complete V0.2 format (no worldEvents) — still accepted and upgraded in memory.
  * - v2: additive TASK-009C worldEvents section; all v1 saves remain readable.
+ * - v3: additive TASK-010A weather section (deterministic independent weather stream, forecast,
+ *   legal influences); v1 and v2 saves remain readable and are upgraded additively in memory.
  */
-export const GAME_SAVE_SCHEMA_VERSION = 2 as const;
+export const GAME_SAVE_SCHEMA_VERSION = 3 as const;
+/** TASK-009C schema (worldEvents, no weather); accepted only for additive v2→v3 upgrade. */
+export const GAME_SAVE_SCHEMA_VERSION_V2 = 2 as const;
 export const LEGACY_GAME_SAVE_SCHEMA_VERSION = 1 as const;
 export const SAVE_ID_MAX_LENGTH = 200;
 
@@ -54,6 +59,8 @@ export interface GameSaveSections {
   readonly consultation: CustomerConsultationSnapshot;
   /** TASK-009C 世界事件调度/活动/冷却/历史；v1 旧档加载时升级为空事件调度状态。 */
   readonly worldEvents: WorldEventRuntimeSnapshot;
+  /** TASK-010A 独立天气随机流/当前窗口/预报/合法影响；v1/v2 旧档加载时按存档分钟确定性引导。 */
+  readonly weather: WeatherRuntimeSnapshot;
 }
 
 export interface GameSaveSnapshot extends GameSaveSections {

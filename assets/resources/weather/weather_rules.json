@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "rulesVersion": "1.0.0",
+  "rng": {
+    "algorithm": "xorshift32-v1",
+    "defaultSeed": 20261224
+  },
+  "forecast": {
+    "horizonMinutes": 2880,
+    "maxEntries": 64
+  },
+  "kinds": {
+    "sunny": { "label": "晴", "minDurationMinutes": 240, "maxDurationMinutes": 540 },
+    "cloudy": { "label": "多云", "minDurationMinutes": 180, "maxDurationMinutes": 480 },
+    "light_rain": { "label": "小雨", "minDurationMinutes": 120, "maxDurationMinutes": 300 },
+    "heavy_rain": { "label": "暴雨", "minDurationMinutes": 60, "maxDurationMinutes": 180 },
+    "high_heat": { "label": "高温", "minDurationMinutes": 300, "maxDurationMinutes": 600 },
+    "snow": { "label": "降雪", "minDurationMinutes": 180, "maxDurationMinutes": 480 }
+  },
+  "seasons": {
+    "spring": { "weights": { "sunny": 40, "cloudy": 28, "light_rain": 22, "heavy_rain": 10, "high_heat": 0, "snow": 0 } },
+    "summer": { "weights": { "sunny": 30, "cloudy": 16, "light_rain": 20, "heavy_rain": 16, "high_heat": 18, "snow": 0 } },
+    "autumn": { "weights": { "sunny": 38, "cloudy": 26, "light_rain": 18, "heavy_rain": 10, "high_heat": 8, "snow": 0 } },
+    "winter": { "weights": { "sunny": 28, "cloudy": 30, "light_rain": 8, "heavy_rain": 4, "high_heat": 0, "snow": 30 } }
+  }
+}

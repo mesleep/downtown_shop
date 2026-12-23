@@ -160,7 +160,7 @@ describe("TASK-009C 世界事件调度/效果/恢复", () => {
     expect(gated.getEventSequence()).toBe(0);
   });
 
-  it("统一存档 v2：活动事件/冷却/历史/剩余时间完整恢复，继续只结束一次且不重置或重复触发", () => {
+  it("统一存档 v3：活动事件/冷却/历史/剩余时间完整恢复，继续只结束一次且不重置或重复触发", () => {
     const openingPack: WorldEventPack = { schemaVersion: 1, packVersion: "1.0.0", events: [
       event({ eventId: "event_opening_test_001", name: "开业活动", durationMinutes: 720, priority: 80,
         effects: [{ type: "category_demand_multiplier", targetId: "category_drinks", value: 1.3 }] }),
@@ -173,7 +173,7 @@ describe("TASK-009C 世界事件调度/效果/恢复", () => {
     expect(wired.policy.categoryDemandMultiplierBps?.("shop_main", "category_drinks")).toBe(13000);
     advanceSaveRuntimeBy(runtime, 3);
     const before = runtime.exportSaveSnapshot({ savedAt: "2026-12-23T12:00:00.000Z", saveId: "event-save-roundtrip-001", uiSequences: SAVE_UI_SEQUENCES });
-    expect(before.schemaVersion).toBe(2);
+    expect(before.schemaVersion).toBe(3);
     expect(before.worldEvents.activeEvents).toHaveLength(1);
     expect(before.worldEvents.lastProcessedMinute).toBe(currentAbsMinute(runtime));
     const validated = validateGameSaveSnapshot(JSON.parse(JSON.stringify(before)), PRODUCTION_GAME_CONFIG);

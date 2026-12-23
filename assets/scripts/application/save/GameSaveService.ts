@@ -14,6 +14,8 @@ import { WorldNavigation } from "../world/WorldNavigation";
 import { EventAwareCustomerDemandPolicy } from "../events/EventAwareCustomerDemandPolicy";
 import { restoreWorldEventRuntime } from "../events/WorldEventBootstrap";
 import type { WorldEventRuntime } from "../events/WorldEventRuntime";
+import { restoreWeatherRuntime } from "../weather/WeatherBootstrap";
+import type { WeatherRuntime } from "../weather/WeatherRuntime";
 import { computeConfigFingerprint } from "./ConfigFingerprint";
 import { GameSaveValidationError } from "./GameSaveErrors";
 import { SaveCompatibleCustomerStoreSimulation } from "./SaveCompatibleCustomerStoreSimulation";
@@ -39,6 +41,7 @@ export interface GameSaveCaptureSource {
   readonly operatingFinance: OperatingFinance;
   readonly consultationService: CustomerConsultationService;
   readonly worldEvents: WorldEventRuntime;
+  readonly weather: WeatherRuntime;
 }
 
 /** Builds every pure-data section from the live services. No wall-clock or storage access. */
@@ -53,6 +56,7 @@ export function captureGameSaveSections(source: GameSaveCaptureSource): GameSave
     finance: source.operatingFinance.exportSnapshot(),
     consultation: source.consultationService.exportSnapshot(),
     worldEvents: source.worldEvents.exportSnapshot(),
+    weather: source.weather.exportSnapshot(),
   };
 }
 
@@ -97,7 +101,8 @@ export type GameSaveComponentName =
   | "consultation"
   | "employee"
   | "finance"
-  | "worldEvents";
+  | "worldEvents"
+  | "weather";
 
 export class GameSaveRestoreStageError extends Error {
   public constructor(
@@ -152,6 +157,7 @@ export interface RestoredSaveComponents {
   readonly operatingFinance: OperatingFinance;
   readonly consultationService: CustomerConsultationService;
   readonly worldEvents: WorldEventRuntime;
+  readonly weather: WeatherRuntime;
 }
 
 /**
@@ -160,7 +166,12 @@ export interface RestoredSaveComponents {
  * checkout state is restored verbatim (employee syncStation=false) so an in-progress
  * cashier service is neither cancelled nor duplicated.
  */
-export function createRestoredSaveComponents(snapshot: GameSaveSnapshot, config: GameConfigRegistry, eventPackRaw?: unknown): RestoredSaveComponents {
+export function createRestoredSaveComponents(
+  snapshot: GameSaveSnapshot,
+  config: GameConfigRegistry,
+  eventPackRaw?: unknown,
+  weatherRulesRaw?: unknown,
+): RestoredSaveComponents {
   const session = stage("session", () => GameSession.restore(snapshot.session));
   const startTime = session.getTime();
   const startAbsMinute = startTime.dayIndex * 1440 + startTime.minuteOfDay;
@@ -172,6 +183,8 @@ export function createRestoredSaveComponents(snapshot: GameSaveSnapshot, config:
   const economy = stage("economy", () => ShopEconomy.restore(snapshot.economy, config));
   // 事件调度状态先恢复（不触发、不抽随机），再构造引用它的顾客策略；未知 eventId 保留记录、忽略效果。
   const worldEvents = stage("worldEvents", () => restoreWorldEventRuntime(config, session, economy, snapshot.worldEvents, eventPackRaw));
+  // TASK-010A：天气严格恢复（含独立 RNG/预报/影响），不重抽、不重放；先于顾客/收银构造。
+  const weather = stage("weather", () => restoreWeatherRuntime(config, snapshot.weather, weatherRulesRaw));
   const demandPolicy = new EventAwareCustomerDemandPolicy(worldEvents);
 
   const customerQuery: CustomerShopQuery = { getShelfOffers: (shopId: string): readonly ShelfOffer[] => readCustomerShelfOffers(economy, config, shopId) };
@@ -222,5 +235,5 @@ export function createRestoredSaveComponents(snapshot: GameSaveSnapshot, config:
     return finance;
   });
 
-  return { session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents };
+  return { session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents, weather };
 }

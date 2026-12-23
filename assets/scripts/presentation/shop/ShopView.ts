@@ -1,5 +1,6 @@
 import { Color, Label, Node } from "cc";
 import type { CameraViewport } from "../../application/world/WorldNavigation";
+import { layoutInventoryProductIcon, PRODUCT_ICON_SIZE } from "../art/ProductIconLayout";
 import { ModalController } from "../ui/ModalController";
 import { formatYuan } from "../ui/MoneyFormat";
 import type { FinanceScheduleView, ShopUiController } from "./ShopUiController";
@@ -231,6 +232,7 @@ export class ShopView {
         text: `${line.name}  ${formatYuan(line.purchasePriceCents)} · ${statusText} ${line.ownedQuantity}${line.unit} · 已选 ${line.selectedQuantity}`,
         fontSize: 17, fill: active ? SELECTED_FILL : availabilityFill(line.stockStatus),
         stroke: active ? SELECTED_STROKE : ROW_STROKE, textColor: line.stockStatus === "out" ? RED : line.stockStatus === "low" ? ORANGE : GREEN,
+        productItemId: line.itemId,
         onClick: () => this.act(() => this.controller.selectPurchaseItem(line.itemId)),
       });
     });
@@ -357,7 +359,16 @@ export class ShopView {
       const cy = rowTop - rowStep * row - rowStep / 2;
       modal.addRect(`InventoryRow_${line.itemId}`, cx, cy, colW, rowH, ROW_FILL, ROW_STROKE);
       const left = cx - colW / 2;
-      modal.addLabel(`InventoryName_${line.itemId}`, line.name, 21, left + 120, cy + 14, 230, 28, TEXT);
+      // TASK-009F：10 个商品（含 2 个复用格）均在此真实显示；缺图集时 addProductIcon 返回 null，名称退回旧位置。
+      const iconLayout = layoutInventoryProductIcon(left, cy);
+      // 极矮窗口（行高 < 32）保持旧纯文字布局，避免 32px 图标溢出矮行。
+      const icon = rowH >= PRODUCT_ICON_SIZE
+        ? modal.addProductIcon(`InventoryIcon_${line.itemId}`, line.itemId, iconLayout.iconX, iconLayout.iconY)
+        : null;
+      modal.addLabel(
+        `InventoryName_${line.itemId}`, line.name, 21,
+        icon === null ? left + 120 : iconLayout.nameX, cy + 14, iconLayout.nameWidth, 28, TEXT,
+      );
       modal.addLabel(
         `InventoryCounts_${line.itemId}`,
         `仓库 ${line.warehouseQuantity}${line.unit} · 货架 ${line.shelfQuantity}${line.unit} · 已预留 ${line.reservedQuantity}${line.unit}`,
@@ -444,6 +455,7 @@ export class ShopView {
         fill: item.selected ? SELECTED_FILL : ROW_FILL,
         stroke: item.selected ? SELECTED_STROKE : ROW_STROKE,
         textColor: item.selected ? GOLD : stockColor(item.stockStatus),
+        productItemId: item.itemId,
         onClick: () => this.act(() => this.controller.selectShelfItem(item.itemId)),
       });
     }

@@ -10,6 +10,7 @@ import {
 } from "cc";
 import type { CameraViewport } from "../../application/world/WorldNavigation";
 import { PixelArtLibrary } from "../art/PixelArtLibrary";
+import { layoutProductIconButton, PRODUCT_ICON_SIZE } from "../art/ProductIconLayout";
 
 const OVERLAY_COLOR = new Color(22, 16, 12, 168);
 const PANEL_FILL = new Color(44, 38, 33, 252);
@@ -30,6 +31,11 @@ export interface ModalButtonSpec {
   readonly stroke?: Color;
   readonly textColor?: Color;
   readonly disabled?: boolean;
+  /**
+   * TASK-009F：传入 itemId 时，若商品图集可用则在按钮左侧渲染 32×32 商品图标，
+   * 文字区自动右移避开图标（layoutProductIconButton）；缺图/窄按钮时保持原纯文字布局。
+   */
+  readonly productItemId?: string;
 }
 
 export interface ModalSliderSpec {
@@ -241,11 +247,28 @@ export class ModalController {
     graphics.roundRect(-spec.width / 2, -spec.height / 2, spec.width, spec.height, Math.min(12, spec.height / 4));
     graphics.fill();
     graphics.stroke();
+    // TASK-009F：商品图标为可选前导元素；缺图集/按钮过窄时不显示，文字布局与旧实现完全一致。
+    const iconFrame = spec.productItemId === undefined
+      ? null
+      : PixelArtLibrary.getCurrent()?.getProductIcon(spec.productItemId) ?? null;
+    const iconLayout = iconFrame === null ? null : layoutProductIconButton(spec.width, spec.height);
+    if (iconFrame !== null && iconLayout !== null && iconLayout.showIcon) {
+      const iconNode = new Node("ButtonProductIcon");
+      iconNode.layer = node.layer;
+      iconNode.parent = node;
+      iconNode.addComponent(UITransform).setContentSize(iconLayout.iconSize, iconLayout.iconSize);
+      iconNode.setPosition(iconLayout.iconX, iconLayout.iconY, 0);
+      const iconSprite = iconNode.addComponent(Sprite);
+      iconSprite.sizeMode = Sprite.SizeMode.CUSTOM;
+      iconSprite.type = Sprite.Type.SIMPLE;
+      iconSprite.spriteFrame = iconFrame;
+    }
+    const hasIcon = iconFrame !== null && iconLayout !== null && iconLayout.showIcon;
     const fontSize = spec.fontSize ?? 22;
     const label = this.createLabel(
-      node, "ButtonLabel", spec.text, fontSize, 0, 0,
+      node, "ButtonLabel", spec.text, fontSize, hasIcon ? iconLayout.labelX : 0, 0,
       disabled ? new Color(118, 138, 152, 255) : (spec.textColor ?? DEFAULT_TEXT),
-      spec.width - 8, spec.height - 4, Label.HorizontalAlign.CENTER,
+      hasIcon ? iconLayout.labelWidth : spec.width - 8, spec.height - 4, Label.HorizontalAlign.CENTER,
     );
     label.verticalAlign = Label.VerticalAlign.CENTER;
     if (!disabled) {
@@ -259,6 +282,25 @@ export class ModalController {
 
   public addButton(spec: ModalButtonSpec): Node {
     return this.createButton(this.body, spec);
+  }
+
+  /**
+   * TASK-009F：在弹窗内容区放一个 32×32 商品图标（如库存行、详情标题）。
+   * 图集/映射缺失时返回 null，调用方保持原文字布局；不改变任何触摸/逻辑。
+   */
+  public addProductIcon(name: string, itemId: string, x: number, y: number, size: number = PRODUCT_ICON_SIZE): Node | null {
+    const frame = PixelArtLibrary.getCurrent()?.getProductIcon(itemId) ?? null;
+    if (frame === null || this.destroyed) return null;
+    const node = new Node(name);
+    node.layer = this.body.layer;
+    node.parent = this.body;
+    node.addComponent(UITransform).setContentSize(size, size);
+    node.setPosition(x, y, 0);
+    const sprite = node.addComponent(Sprite);
+    sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+    sprite.type = Sprite.Type.SIMPLE;
+    sprite.spriteFrame = frame;
+    return node;
   }
 
   public addRect(name: string, x: number, y: number, width: number, height: number, fill: Color, stroke?: Color): Node {

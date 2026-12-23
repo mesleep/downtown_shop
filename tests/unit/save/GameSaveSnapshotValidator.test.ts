@@ -13,6 +13,7 @@ import { buildGameConfigRegistry } from "../../../assets/scripts/domain/config/C
 import type { GameConfigRegistry } from "../../../assets/scripts/domain/config/ConfigRegistry";
 import { readProductionConfigRaw, PRODUCTION_GAME_CONFIG } from "../../fixtures/config/ProductionConfigFixture";
 import {
+  currentAbsMinute,
   EMPTY_UI_SEQUENCES,
   runSaveRuntimeUntil,
   runUntilEmployeeCheckout,
@@ -90,7 +91,7 @@ describe("TASK-012A unified save validator", () => {
     const valid = freshSnapshot();
     expectValidationError(() => validateGameSaveSnapshot(null, PRODUCTION_GAME_CONFIG), "INVALID_SAVE_ROOT");
     expectValidationError(() => validateGameSaveSnapshot([], PRODUCTION_GAME_CONFIG), "INVALID_SAVE_ROOT");
-    expectValidationError(() => validateGameSaveSnapshot({ ...clone(valid), schemaVersion: 3 }, PRODUCTION_GAME_CONFIG), "UNSUPPORTED_SAVE_SCHEMA_VERSION", /schemaVersion 3/);
+    expectValidationError(() => validateGameSaveSnapshot({ ...clone(valid), schemaVersion: 4 }, PRODUCTION_GAME_CONFIG), "UNSUPPORTED_SAVE_SCHEMA_VERSION", /schemaVersion 4/);
     const alpha = clone(valid) as unknown as Record<string, unknown>;
     delete alpha.schemaVersion;
     alpha.state = {};
@@ -100,26 +101,67 @@ describe("TASK-012A unified save validator", () => {
     const missing = clone(valid) as unknown as Record<string, unknown>;
     delete missing.checkout;
     expectValidationError(() => validateGameSaveSnapshot(missing, PRODUCTION_GAME_CONFIG), "INVALID_SAVE_ROOT", /checkout/);
+    const missingWeather = clone(valid) as unknown as Record<string, unknown>;
+    delete missingWeather.weather;
+    expectValidationError(() => validateGameSaveSnapshot(missingWeather, PRODUCTION_GAME_CONFIG), "INVALID_SAVE_ROOT", /weather/);
     expectValidationError(() => validateGameSaveSnapshot({ ...clone(valid), savedAt: "yesterday" }, PRODUCTION_GAME_CONFIG), "INVALID_SAVE_TIMESTAMP");
     expectValidationError(() => validateGameSaveSnapshot({ ...clone(valid), contentVersion: "9.9.9" }, PRODUCTION_GAME_CONFIG), "SAVE_CONTENT_VERSION_MISMATCH");
     expectValidationError(() => validateGameSaveSnapshot({ ...clone(valid), configFingerprint: "fnv1a64:0000000000000000" }, PRODUCTION_GAME_CONFIG), "SAVE_CONFIG_FINGERPRINT_MISMATCH");
   });
 
-  it("accepts a v1 V0.2 snapshot and additively upgrades it to v2 with empty world events (no re-rolling)", () => {
+  it("accepts a v1 V0.2 snapshot and additively upgrades it through v2 to v3 with empty world events and deterministic weather at the saved minute", () => {
     const valid = freshSnapshot();
     const legacy = clone(valid) as unknown as Record<string, unknown>;
     legacy.schemaVersion = 1;
     delete legacy.worldEvents;
+    delete legacy.weather;
+    const t0 = valid.session.clock.time;
+    const savedAtMinute = t0.dayIndex * 1440 + t0.minuteOfDay;
     const upgraded = validateGameSaveSnapshot(legacy, PRODUCTION_GAME_CONFIG);
-    expect(upgraded.schemaVersion).toBe(2);
+    expect(upgraded.schemaVersion).toBe(3);
     expect(upgraded.worldEvents).toMatchObject({ schemaVersion: 1, eventSequence: 0, activeEvents: [], firedOccurrences: [], cooldowns: [], history: [] });
     const t = valid.session.clock.time;
     expect(upgraded.worldEvents.lastProcessedMinute).toBe(t.dayIndex * 1440 + t.minuteOfDay);
-    // All v1 sections are preserved verbatim; nothing is replplanned.
+    // TASK-010A: weather is bootstrapped only at the saved minute; no past weather is replayed/rolled.
+    expect(upgraded.weather).toMatchObject({ schemaVersion: 1, lastProcessedMinute: savedAtMinute, windowSequence: 1, influences: [] });
+    expect(upgraded.weather.naturalWindow.startsAtMinute).toBe(savedAtMinute);
+    expect(upgraded.weather.current.startsAtMinute).toBe(savedAtMinute);
+    expect(upgraded.weather.forecast.length).toBeGreaterThan(0);
+    expect(upgraded.weather.forecast[0]!.startsAtMinute).toBe(upgraded.weather.current.endsAtMinute);
+    // All v1 sections are preserved verbatim; nothing is replanned.
     expect(upgraded.session).toEqual(valid.session);
     expect(upgraded.economy).toEqual(valid.economy);
     expect(upgraded.consultation).toEqual(valid.consultation);
+    // deterministic + repeatable migration for the same v1 input
+    expect(validateGameSaveSnapshot(clone(legacy), PRODUCTION_GAME_CONFIG)).toEqual(upgraded);
     expect(() => validateGameSaveSnapshot({ ...legacy, worldEvents: valid.worldEvents }, PRODUCTION_GAME_CONFIG)).toThrowError(/Unknown root field/);
+    expect(() => validateGameSaveSnapshot({ ...legacy, weather: valid.weather }, PRODUCTION_GAME_CONFIG)).toThrowError(/Unknown root field/);
+  });
+
+  it("accepts a v2 TASK-009C snapshot and additively upgrades it to v3: weather bootstrapped at the saved minute, worldEvents unchanged, no reroll", () => {
+    const { runtime, snapshot } = activeCheckoutSnapshot();
+    const v2 = clone(snapshot) as unknown as Record<string, unknown>;
+    delete v2.weather;
+    v2.schemaVersion = 2;
+    const savedAtMinute = currentAbsMinute(runtime);
+    const upgraded = validateGameSaveSnapshot(clone(v2), PRODUCTION_GAME_CONFIG);
+    expect(upgraded.schemaVersion).toBe(3);
+    // Events, session RNG and every old section are preserved exactly.
+    expect(upgraded.worldEvents).toEqual(snapshot.worldEvents);
+    expect(upgraded.session.random).toEqual(snapshot.session.random);
+    expect(upgraded.economy).toEqual(snapshot.economy);
+    expect(upgraded.weather).toMatchObject({ schemaVersion: 1, lastProcessedMinute: savedAtMinute, windowSequence: 1, influences: [] });
+    expect(upgraded.weather.naturalWindow.startsAtMinute).toBe(savedAtMinute);
+    expect(upgraded.weather.current.startsAtMinute).toBe(savedAtMinute);
+    expect(upgraded.weather.forecast.length).toBeGreaterThan(0);
+    // deterministic + repeatable; restored runtime re-exports exactly the upgraded weather/worldEvents.
+    expect(validateGameSaveSnapshot(clone(v2), PRODUCTION_GAME_CONFIG)).toEqual(upgraded);
+    const restored = GameRuntime.restoreFromSave(clone(upgraded), PRODUCTION_GAME_CONFIG);
+    expect(restored.weather.exportSnapshot()).toEqual(upgraded.weather);
+    expect(restored.worldEvents.exportSnapshot()).toEqual(snapshot.worldEvents);
+    expect(restored.getCurrentWeather().kind).toBe(upgraded.weather.current.kind);
+    // A v2 save must not smuggle a weather section.
+    expect(() => validateGameSaveSnapshot({ ...clone(v2), weather: snapshot.weather }, PRODUCTION_GAME_CONFIG)).toThrowError(/Unknown root field/);
   });
 
   it("rejects corrupt/unknown nested data, invalid checkout snapshots, and never adopts partial state", () => {
@@ -182,6 +224,12 @@ describe("TASK-012A unified save validator", () => {
     const unaligned = clone(fresh);
     (unaligned.customerSimulation as unknown as { lastProcessedMinute: number }).lastProcessedMinute -= 1;
     expectValidationError(() => validateGameSaveSnapshot(unaligned, PRODUCTION_GAME_CONFIG), "SAVE_CROSS_DOMAIN_INCONSISTENT", /lastProcessedMinute/);
+    // Weather section can be internally valid at a different minute than the rest of the save
+    // (e.g. a driver advanced weather but not customers); cross-domain alignment must reject it.
+    const weatherAheadRuntime = GameRuntime.peek()!;
+    weatherAheadRuntime.weather.advanceTo(currentAbsMinute(weatherAheadRuntime) + 1);
+    const weatherAhead = weatherAheadRuntime.exportSaveSnapshot({ savedAt: SAVED_AT, saveId: "weather-ahead", uiSequences: EMPTY_UI_SEQUENCES });
+    expectValidationError(() => validateGameSaveSnapshot(weatherAhead, PRODUCTION_GAME_CONFIG), "SAVE_CROSS_DOMAIN_INCONSISTENT", /weather\.lastProcessedMinute/);
 
     const { snapshot } = activeCheckoutSnapshot();
     const servingWithoutActive = clone(snapshot);

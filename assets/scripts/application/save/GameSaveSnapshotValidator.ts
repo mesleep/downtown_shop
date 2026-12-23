@@ -1,10 +1,11 @@
 import type { GameConfigRegistry } from "../../domain/config/ConfigRegistry";
 import { canonicalJson, computeConfigFingerprint } from "./ConfigFingerprint";
-import { migrateGameSaveV1ToV2 } from "./GameSaveMigrations";
+import { migrateGameSaveV1ToV3, migrateGameSaveV2ToV3 } from "./GameSaveMigrations";
 import { GameSaveValidationError } from "./GameSaveErrors";
 import {
   describeValue,
   GAME_SAVE_SCHEMA_VERSION,
+  GAME_SAVE_SCHEMA_VERSION_V2,
   LEGACY_GAME_SAVE_SCHEMA_VERSION,
   isPlainRecord,
   isValidIsoUtcTimestamp,
@@ -37,6 +38,7 @@ const SECTION_KEYS = [
   "finance",
   "consultation",
   "worldEvents",
+  "weather",
 ] as const;
 type SectionKey = (typeof SECTION_KEYS)[number];
 const ROOT_REQUIRED_KEYS: readonly string[] = [
@@ -142,9 +144,9 @@ function assertSectionRoundTrips(section: SectionKey, rawSection: unknown, resto
 }
 
 /** Builds restored components from an ALREADY shape-checked snapshot and maps failures to readable paths. */
-function restoreComponentsOrFail(snapshot: GameSaveSnapshot, config: GameConfigRegistry): RestoredSaveComponents {
+function restoreComponentsOrFail(snapshot: GameSaveSnapshot, config: GameConfigRegistry, weatherRulesRaw?: unknown): RestoredSaveComponents {
   try {
-    return createRestoredSaveComponents(snapshot, config);
+    return createRestoredSaveComponents(snapshot, config, undefined, weatherRulesRaw);
   } catch (error: unknown) {
     if (error instanceof GameSaveRestoreStageError) {
       fail("INVALID_SAVE_SECTION", `$.${error.section}`, `${error.section} snapshot failed strict restore: ${errorDetail(error.originalError)}`);
@@ -174,6 +176,7 @@ function validateCrossDomain(snapshot: GameSaveSnapshot, components: RestoredSav
     ["$.checkout.currentMinute", snapshot.checkout.currentMinute],
     ["$.finance.lastProcessedMinute", snapshot.finance.lastProcessedMinute],
     ["$.worldEvents.lastProcessedMinute", snapshot.worldEvents.lastProcessedMinute],
+    ["$.weather.lastProcessedMinute", snapshot.weather.lastProcessedMinute],
   ];
   for (const [path, value] of processedMinutes) {
     if (value !== now) {
@@ -427,48 +430,69 @@ function validateUiSequenceCrossCheck(snapshot: GameSaveSnapshot, uiSequences: U
 }
 
 /**
+ * Legacy root checking for v1/v2: the older schema's exact root fields must be present and
+ * nothing else (particularly not the newer sections) may sneak in; migration output is then
+ * validated again against the full v3 root below.
+ */
+function assertLegacyRoot(raw: Record<string, unknown>, required: readonly string[], label: string): void {
+  const allowed = new Set([...required, ...ROOT_OPTIONAL_KEYS]);
+  for (const key of required) {
+    if (!Object.prototype.hasOwnProperty.call(raw, key)) fail("INVALID_SAVE_ROOT", `$.${key}`, `Required root field "${key}" is missing from the ${label} save.`);
+  }
+  for (const key of Object.keys(raw)) {
+    if (!allowed.has(key)) fail("INVALID_SAVE_ROOT", `$.${key}`, `Unknown root field "${key}" in ${label} save; refusing to silently drop data.`);
+  }
+}
+
+/**
  * Full unified-save validation. Returns a detached pure-data copy of the snapshot.
  *
  * It (1) validates outer metadata/schema/content/fingerprint, (2) restores every section
  * through its own strict validator on throwaway services, (3) requires each section to
  * round-trip canonically, (4) checks cross-domain invariants (time alignment, customer/
  * reservation/serving/queue, checkout operator, employee restock sequence, finance vs
- * expense ledger, UI counters) and (5) refuses incompatible Alpha or unknown fields.
+ * expense ledger, weather/clock alignment, UI counters) and (5) refuses incompatible Alpha
+ * or unknown fields.
+ *
+ * `weatherRulesRaw` optionally supplies the weather rules resource (default: builtin mirror,
+ * identical to the resource). It must be the same rule set the runtime was created with,
+ * because the weather forecast is re-derived and compared against it.
  */
-export function validateGameSaveSnapshot(raw: unknown, config: GameConfigRegistry): GameSaveSnapshot {
+export function validateGameSaveSnapshot(raw: unknown, config: GameConfigRegistry, weatherRulesRaw?: unknown): GameSaveSnapshot {
   if (!isPlainRecord(raw)) fail("INVALID_SAVE_ROOT", "$", "Unified save snapshot must be a JSON object.");
 
-  // TASK-009C / schema v2: worldEvents section added. V1 (V0.2 Alpha) remains readable and
-  // is upgraded in memory to v2 with an empty event scheduler pinned at the saved minute.
-  // This migration is intentionally additive: no v1 domain state is rewritten, replayed or
-  // re-rolled. Incompatible legacy Alpha (state/rngState/gameVersion) and future versions
-  // are still rejected rather than guessed.
+  // Schema v3 (TASK-010A) adds weather. V1 (V0.2 Alpha, no worldEvents) and v2 (TASK-009C,
+  // worldEvents but no weather) remain readable and are upgraded additively in memory:
+  //   v1 → v2: empty event scheduler pinned at the saved minute (no replay/re-roll)
+  //   v2 → v3: deterministic weather bootstrap at the saved minute (no past weather replayed,
+  //            no weather RNG roll retroactively; worldEvents is kept verbatim)
+  // Incompatible legacy Alpha (state/rngState/gameVersion) and future versions are still
+  // rejected rather than guessed.
   let source: Record<string, unknown>;
   if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION) {
     source = raw;
+  } else if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_V2) {
+    const v2Required = ROOT_REQUIRED_KEYS.filter((key) => key !== "weather");
+    assertLegacyRoot(raw, v2Required, "schema v2");
+    source = migrateGameSaveV2ToV3(raw, weatherRulesRaw);
   } else if (raw.schemaVersion === LEGACY_GAME_SAVE_SCHEMA_VERSION) {
-    const legacyRequired = ROOT_REQUIRED_KEYS.filter((key) => key !== "worldEvents");
-    const legacyAllowed = new Set([...legacyRequired, ...ROOT_OPTIONAL_KEYS]);
-    for (const key of legacyRequired) {
-      if (!Object.prototype.hasOwnProperty.call(raw, key)) fail("INVALID_SAVE_ROOT", `$.${key}`, `Required root field "${key}" is missing.`);
-    }
-    for (const key of Object.keys(raw)) {
-      if (!legacyAllowed.has(key)) fail("INVALID_SAVE_ROOT", `$.${key}`, `Unknown root field "${key}" in schema v1 save; refusing to silently drop data.`);
-    }
-    // 独立迁移函数：确定性、纯数据、可重复执行；随后仍走 v2 的全部严格校验。
-    source = migrateGameSaveV1ToV2(raw);
+    const v1Required = ROOT_REQUIRED_KEYS.filter((key) => key !== "worldEvents" && key !== "weather");
+    assertLegacyRoot(raw, v1Required, "schema v1");
+    // 独立迁移函数：v1→v2（worldEvents）→v3（weather），确定性、纯数据、可重复执行；
+    // 随后仍走 v3 的全部严格校验。
+    source = migrateGameSaveV1ToV3(raw, weatherRulesRaw);
   } else {
     if (raw.schemaVersion === undefined && ("state" in raw || "rngState" in raw || "gameVersion" in raw)) {
       fail(
         "UNSUPPORTED_SAVE_SCHEMA_VERSION",
         "$.schemaVersion",
-        "This looks like the legacy Alpha save layout (state / rngState / gameVersion). It has no unified schemaVersion 1/2 and no migration is defined; refusing to guess or drop data.",
+        "This looks like the legacy Alpha save layout (state / rngState / gameVersion). It has no unified schemaVersion 1/2/3 and no migration is defined; refusing to guess or drop data.",
       );
     }
     fail(
       "UNSUPPORTED_SAVE_SCHEMA_VERSION",
       "$.schemaVersion",
-      `Unsupported save schemaVersion ${describeValue(raw.schemaVersion)}; expected ${GAME_SAVE_SCHEMA_VERSION} (v1 is accepted for automatic additive upgrade). No migration is defined for other versions.`,
+      `Unsupported save schemaVersion ${describeValue(raw.schemaVersion)}; expected ${GAME_SAVE_SCHEMA_VERSION} (v1/v2 are accepted for automatic additive upgrade). No migration is defined for other versions.`,
     );
   }
 
@@ -496,7 +520,7 @@ export function validateGameSaveSnapshot(raw: unknown, config: GameConfigRegistr
   validateNavigationSection(source.navigation, config);
 
   const snapshot = source as unknown as GameSaveSnapshot;
-  const components = restoreComponentsOrFail(snapshot, config);
+  const components = restoreComponentsOrFail(snapshot, config, weatherRulesRaw);
   const restoredSections: GameSaveSections = captureGameSaveSections({ config, ...components });
   for (const key of SECTION_KEYS) assertSectionRoundTrips(key, snapshot[key], restoredSections[key]);
   validateCrossDomain(snapshot, components, config);

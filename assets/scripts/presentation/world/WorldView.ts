@@ -18,6 +18,7 @@ import {
   type PixelArtDirection,
   type PixelArtLibrary,
 } from "../art/PixelArtLibrary";
+import { applyWorldDepthOrder } from "./WorldDepthOrder";
 
 const FLOOR = new Color(30, 41, 53, 255);
 const BORDER = new Color(150, 170, 190, 255);
@@ -61,6 +62,8 @@ export class WorldView {
   private readonly playerSprite: Sprite | null;
   private readonly playerAnimator: CharacterAnimationController | null;
   private readonly playerRoot: Node;
+  /** TASK-009F：“你”名牌提升到 root 标签层，随玩家位置更新，保证始终画在所有角色之上。 */
+  private readonly playerLabel: Node;
   private lastPlayerX = 0;
   private lastPlayerY = 0;
   private playerCellKey = "";
@@ -126,8 +129,10 @@ export class WorldView {
     indicatorNode.addComponent(UITransform);
     this.indicator = indicatorNode.addComponent(Graphics);
     const labelNode = new Node("PlayerLabel");
+    // TASK-009F：不再作为 Player 子节点（否则会被后画的员工/顾客盖住），改由 updatePlayer 同步位置，
+    // 并归入 WorldDepthOrder 的 label 层（在全部角色之上）。
     labelNode.layer = root.layer;
-    labelNode.parent = playerNode;
+    labelNode.parent = root;
     labelNode.addComponent(UITransform);
     const label = labelNode.addComponent(Label);
     label.string = "你";
@@ -143,13 +148,15 @@ export class WorldView {
       label.enableOutline = true;
       label.outlineColor = LABEL_OUTLINE;
       label.outlineWidth = 2;
-      labelNode.setPosition(0, PIXEL_ART_CELL_HEIGHT + 10, 0);
       this.indicator.node.active = false;
     }
+    this.playerLabel = labelNode;
     this.playerRoot = playerNode;
     this.lastPlayerX = initialLocation.position.x;
     this.lastPlayerY = initialLocation.position.y;
     this.updatePlayer(initialLocation.position, initialLocation.facing, 0);
+    // 初始顺序：底图 → 玩家 → 场景标签（WorldDepthOrder 契约）。
+    applyWorldDepthOrder(this.root.children);
   }
 
   public get usesPixelArt(): boolean {
@@ -162,6 +169,8 @@ export class WorldView {
     const displacement = Math.hypot(dx, dy);
     const moved = displacement > 0.01;
     this.playerRoot.setPosition(position.x, position.y, 0);
+    // 名牌在 root 标签层，位置 = 玩家落点 + 旧版相对偏移（像素：脚底上方 82；灰盒：同落点）。
+    this.playerLabel.setPosition(position.x, position.y + (this.playerSprite !== null ? PIXEL_ART_CELL_HEIGHT + 10 : 0), 0);
     this.lastPlayerX = position.x;
     this.lastPlayerY = position.y;
 

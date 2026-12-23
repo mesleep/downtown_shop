@@ -1,0 +1,2188 @@
+{
+  "task": "TASK-010B",
+  "pack": "pixel-v3-seasonal",
+  "generatedAt": "2026-12-24T00:51:49+0800",
+  "totalChecks": 417,
+  "failed": 0,
+  "issues": [],
+  "checks": [
+    {
+      "check": "asset-exists:season_spring_patch",
+      "ok": true,
+      "detail": "/Users/a1-6/aiworkplace/downtown_shop/assets/resources/art/environment/seasons/season_spring_patch.png"
+    },
+    {
+      "check": "asset-mode-rgba:season_spring_patch",
+      "ok": true,
+      "detail": "RGBA"
+    },
+    {
+      "check": "asset-size:season_spring_patch",
+      "ok": true,
+      "detail": "(128, 64)"
+    },
+    {
+      "check": "asset-alpha-range:season_spring_patch",
+      "ok": true,
+      "detail": "(0, 255)"
+    },
+    {
+      "check": "asset-bbox-nonempty:season_spring_patch",
+      "ok": true,
+      "detail": "(3, 15, 125, 60)"
+    },
+    {
+      "check": "asset-transparent-margin:season_spring_patch",
+      "ok": true,
+      "detail": "transp_ratio=0.533"
+    },
+    {
+      "check": "asset-color-variety:season_spring_patch",
+      "ok": true,
+      "detail": "unique_colors=44"
+    },
+    {
+      "check": "asset-deterministic:season_spring_patch",
+      "ok": true,
+      "detail": "rebuilt in memory"
+    },
+    {
+      "check": "meta-importer-image:season_spring_patch",
+      "ok": true,
+      "detail": "image"
+    },
+    {
+      "check": "meta-no-star-importer:season_spring_patch",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "meta-imported:season_spring_patch",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "check": "meta-ver:season_spring_patch",
+      "ok": true,
+      "detail": "1.0.27"
+    },
+    {
+      "check": "meta-uuid-shape:season_spring_patch",
+      "ok": true,
+      "detail": "0067acf0-c2ec-5815-a31e-37dcdee918fd"
+    },
+    {
+      "check": "meta-files:season_spring_patch",
+      "ok": true,
+      "detail": "['.json', '.png']"
+    },
+    {
+      "check": "meta-texture-importer:season_spring_patch",
+      "ok": true,
+      "detail": "texture"
+    },
+    {
+      "check": "meta-texture-uuid:season_spring_patch",
+      "ok": true,
+      "detail": "0067acf0-c2ec-5815-a31e-37dcdee918fd@6c48a"
+    },
+    {
+      "check": "meta-texture-filter:season_spring_patch",
+      "ok": true,
+      "detail": "nearest/nearest/none"
+    },
+    {
+      "check": "meta-texture-wrap:season_spring_patch",
+      "ok": true,
+      "detail": "clamp-to-edge/clamp-to-edge"
+    },
+    {
+      "check": "meta-texture-image-uri:season_spring_patch",
+      "ok": true,
+      "detail": "0067acf0-c2ec-5815-a31e-37dcdee918fd"
+    },
+    {
+      "check": "meta-texture-imported:season_spring_patch",
+      "ok": true,
+      "detail": "True/1.0.22"
+    },
+    {
+      "check": "meta-sf-importer:season_spring_patch",
+      "ok": true,
+      "detail": "sprite-frame"
+    },
+    {
+      "check": "meta-sf-uuid:season_spring_patch",
+      "ok": true,
+      "detail": "0067acf0-c2ec-5815-a31e-37dcdee918fd@f9941"
+    },
+    {
+      "check": "meta-sf-size:season_spring_patch",
+      "ok": true,
+      "detail": "128x64"
+    },
+    {
+      "check": "meta-sf-borders:season_spring_patch",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "meta-sf-pivot:season_spring_patch",
+      "ok": true,
+      "detail": "0.5,0.5"
+    },
+    {
+      "check": "meta-sf-image-uri:season_spring_patch",
+      "ok": true,
+      "detail": "0067acf0-c2ec-5815-a31e-37dcdee918fd@6c48a"
+    },
+    {
+      "check": "meta-sf-vertices:season_spring_patch",
+      "ok": true,
+      "detail": "rawPos=12 uv=8"
+    },
+    {
+      "check": "meta-sf-uv:season_spring_patch",
+      "ok": true,
+      "detail": "[0, 64, 128, 64]"
+    },
+    {
+      "check": "meta-sf-imported:season_spring_patch",
+      "ok": true,
+      "detail": "True/1.0.12"
+    },
+    {
+      "check": "meta-top-type:season_spring_patch",
+      "ok": true,
+      "detail": "sprite-frame/True"
+    },
+    {
+      "check": "meta-top-redirect:season_spring_patch",
+      "ok": true,
+      "detail": "0067acf0-c2ec-5815-a31e-37dcdee918fd@6c48a"
+    },
+    {
+      "check": "asset-exists:season_summer_patch",
+      "ok": true,
+      "detail": "/Users/a1-6/aiworkplace/downtown_shop/assets/resources/art/environment/seasons/season_summer_patch.png"
+    },
+    {
+      "check": "asset-mode-rgba:season_summer_patch",
+      "ok": true,
+      "detail": "RGBA"
+    },
+    {
+      "check": "asset-size:season_summer_patch",
+      "ok": true,
+      "detail": "(128, 64)"
+    },
+    {
+      "check": "asset-alpha-range:season_summer_patch",
+      "ok": true,
+      "detail": "(0, 255)"
+    },
+    {
+      "check": "asset-bbox-nonempty:season_summer_patch",
+      "ok": true,
+      "detail": "(3, 15, 125, 60)"
+    },
+    {
+      "check": "asset-transparent-margin:season_summer_patch",
+      "ok": true,
+      "detail": "transp_ratio=0.463"
+    },
+    {
+      "check": "asset-color-variety:season_summer_patch",
+      "ok": true,
+      "detail": "unique_colors=43"
+    },
+    {
+      "check": "asset-deterministic:season_summer_patch",
+      "ok": true,
+      "detail": "rebuilt in memory"
+    },
+    {
+      "check": "meta-importer-image:season_summer_patch",
+      "ok": true,
+      "detail": "image"
+    },
+    {
+      "check": "meta-no-star-importer:season_summer_patch",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "meta-imported:season_summer_patch",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "check": "meta-ver:season_summer_patch",
+      "ok": true,
+      "detail": "1.0.27"
+    },
+    {
+      "check": "meta-uuid-shape:season_summer_patch",
+      "ok": true,
+      "detail": "15935edb-d4f3-5896-938b-61026c6e9c33"
+    },
+    {
+      "check": "meta-files:season_summer_patch",
+      "ok": true,
+      "detail": "['.json', '.png']"
+    },
+    {
+      "check": "meta-texture-importer:season_summer_patch",
+      "ok": true,
+      "detail": "texture"
+    },
+    {
+      "check": "meta-texture-uuid:season_summer_patch",
+      "ok": true,
+      "detail": "15935edb-d4f3-5896-938b-61026c6e9c33@6c48a"
+    },
+    {
+      "check": "meta-texture-filter:season_summer_patch",
+      "ok": true,
+      "detail": "nearest/nearest/none"
+    },
+    {
+      "check": "meta-texture-wrap:season_summer_patch",
+      "ok": true,
+      "detail": "clamp-to-edge/clamp-to-edge"
+    },
+    {
+      "check": "meta-texture-image-uri:season_summer_patch",
+      "ok": true,
+      "detail": "15935edb-d4f3-5896-938b-61026c6e9c33"
+    },
+    {
+      "check": "meta-texture-imported:season_summer_patch",
+      "ok": true,
+      "detail": "True/1.0.22"
+    },
+    {
+      "check": "meta-sf-importer:season_summer_patch",
+      "ok": true,
+      "detail": "sprite-frame"
+    },
+    {
+      "check": "meta-sf-uuid:season_summer_patch",
+      "ok": true,
+      "detail": "15935edb-d4f3-5896-938b-61026c6e9c33@f9941"
+    },
+    {
+      "check": "meta-sf-size:season_summer_patch",
+      "ok": true,
+      "detail": "128x64"
+    },
+    {
+      "check": "meta-sf-borders:season_summer_patch",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "meta-sf-pivot:season_summer_patch",
+      "ok": true,
+      "detail": "0.5,0.5"
+    },
+    {
+      "check": "meta-sf-image-uri:season_summer_patch",
+      "ok": true,
+      "detail": "15935edb-d4f3-5896-938b-61026c6e9c33@6c48a"
+    },
+    {
+      "check": "meta-sf-vertices:season_summer_patch",
+      "ok": true,
+      "detail": "rawPos=12 uv=8"
+    },
+    {
+      "check": "meta-sf-uv:season_summer_patch",
+      "ok": true,
+      "detail": "[0, 64, 128, 64]"
+    },
+    {
+      "check": "meta-sf-imported:season_summer_patch",
+      "ok": true,
+      "detail": "True/1.0.12"
+    },
+    {
+      "check": "meta-top-type:season_summer_patch",
+      "ok": true,
+      "detail": "sprite-frame/True"
+    },
+    {
+      "check": "meta-top-redirect:season_summer_patch",
+      "ok": true,
+      "detail": "15935edb-d4f3-5896-938b-61026c6e9c33@6c48a"
+    },
+    {
+      "check": "asset-exists:season_autumn_patch",
+      "ok": true,
+      "detail": "/Users/a1-6/aiworkplace/downtown_shop/assets/resources/art/environment/seasons/season_autumn_patch.png"
+    },
+    {
+      "check": "asset-mode-rgba:season_autumn_patch",
+      "ok": true,
+      "detail": "RGBA"
+    },
+    {
+      "check": "asset-size:season_autumn_patch",
+      "ok": true,
+      "detail": "(128, 64)"
+    },
+    {
+      "check": "asset-alpha-range:season_autumn_patch",
+      "ok": true,
+      "detail": "(0, 255)"
+    },
+    {
+      "check": "asset-bbox-nonempty:season_autumn_patch",
+      "ok": true,
+      "detail": "(3, 13, 125, 60)"
+    },
+    {
+      "check": "asset-transparent-margin:season_autumn_patch",
+      "ok": true,
+      "detail": "transp_ratio=0.519"
+    },
+    {
+      "check": "asset-color-variety:season_autumn_patch",
+      "ok": true,
+      "detail": "unique_colors=55"
+    },
+    {
+      "check": "asset-deterministic:season_autumn_patch",
+      "ok": true,
+      "detail": "rebuilt in memory"
+    },
+    {
+      "check": "meta-importer-image:season_autumn_patch",
+      "ok": true,
+      "detail": "image"
+    },
+    {
+      "check": "meta-no-star-importer:season_autumn_patch",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "meta-imported:season_autumn_patch",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "check": "meta-ver:season_autumn_patch",
+      "ok": true,
+      "detail": "1.0.27"
+    },
+    {
+      "check": "meta-uuid-shape:season_autumn_patch",
+      "ok": true,
+      "detail": "75bc8560-27b5-5fdc-b589-4cece35ca841"
+    },
+    {
+      "check": "meta-files:season_autumn_patch",
+      "ok": true,
+      "detail": "['.json', '.png']"
+    },
+    {
+      "check": "meta-texture-importer:season_autumn_patch",
+      "ok": true,
+      "detail": "texture"
+    },
+    {
+      "check": "meta-texture-uuid:season_autumn_patch",
+      "ok": true,
+      "detail": "75bc8560-27b5-5fdc-b589-4cece35ca841@6c48a"
+    },
+    {
+      "check": "meta-texture-filter:season_autumn_patch",
+      "ok": true,
+      "detail": "nearest/nearest/none"
+    },
+    {
+      "check": "meta-texture-wrap:season_autumn_patch",
+      "ok": true,
+      "detail": "clamp-to-edge/clamp-to-edge"
+    },
+    {
+      "check": "meta-texture-image-uri:season_autumn_patch",
+      "ok": true,
+      "detail": "75bc8560-27b5-5fdc-b589-4cece35ca841"
+    },
+    {
+      "check": "meta-texture-imported:season_autumn_patch",
+      "ok": true,
+      "detail": "True/1.0.22"
+    },
+    {
+      "check": "meta-sf-importer:season_autumn_patch",
+      "ok": true,
+      "detail": "sprite-frame"
+    },
+    {
+      "check": "meta-sf-uuid:season_autumn_patch",
+      "ok": true,
+      "detail": "75bc8560-27b5-5fdc-b589-4cece35ca841@f9941"
+    },
+    {
+      "check": "meta-sf-size:season_autumn_patch",
+      "ok": true,
+      "detail": "128x64"
+    },
+    {
+      "check": "meta-sf-borders:season_autumn_patch",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "meta-sf-pivot:season_autumn_patch",
+      "ok": true,
+      "detail": "0.5,0.5"
+    },
+    {
+      "check": "meta-sf-image-uri:season_autumn_patch",
+      "ok": true,
+      "detail": "75bc8560-27b5-5fdc-b589-4cece35ca841@6c48a"
+    },
+    {
+      "check": "meta-sf-vertices:season_autumn_patch",
+      "ok": true,
+      "detail": "rawPos=12 uv=8"
+    },
+    {
+      "check": "meta-sf-uv:season_autumn_patch",
+      "ok": true,
+      "detail": "[0, 64, 128, 64]"
+    },
+    {
+      "check": "meta-sf-imported:season_autumn_patch",
+      "ok": true,
+      "detail": "True/1.0.12"
+    },
+    {
+      "check": "meta-top-type:season_autumn_patch",
+      "ok": true,
+      "detail": "sprite-frame/True"
+    },
+    {
+      "check": "meta-top-redirect:season_autumn_patch",
+      "ok": true,
+      "detail": "75bc8560-27b5-5fdc-b589-4cece35ca841@6c48a"
+    },
+    {
+      "check": "asset-exists:season_winter_patch",
+      "ok": true,
+      "detail": "/Users/a1-6/aiworkplace/downtown_shop/assets/resources/art/environment/seasons/season_winter_patch.png"
+    },
+    {
+      "check": "asset-mode-rgba:season_winter_patch",
+      "ok": true,
+      "detail": "RGBA"
+    },
+    {
+      "check": "asset-size:season_winter_patch",
+      "ok": true,
+      "detail": "(128, 64)"
+    },
+    {
+      "check": "asset-alpha-range:season_winter_patch",
+      "ok": true,
+      "detail": "(0, 255)"
+    },
+    {
+      "check": "asset-bbox-nonempty:season_winter_patch",
+      "ok": true,
+      "detail": "(3, 17, 125, 60)"
+    },
+    {
+      "check": "asset-transparent-margin:season_winter_patch",
+      "ok": true,
+      "detail": "transp_ratio=0.556"
+    },
+    {
+      "check": "asset-color-variety:season_winter_patch",
+      "ok": true,
+      "detail": "unique_colors=105"
+    },
+    {
+      "check": "asset-deterministic:season_winter_patch",
+      "ok": true,
+      "detail": "rebuilt in memory"
+    },
+    {
+      "check": "meta-importer-image:season_winter_patch",
+      "ok": true,
+      "detail": "image"
+    },
+    {
+      "check": "meta-no-star-importer:season_winter_patch",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "meta-imported:season_winter_patch",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "check": "meta-ver:season_winter_patch",
+      "ok": true,
+      "detail": "1.0.27"
+    },
+    {
+      "check": "meta-uuid-shape:season_winter_patch",
+      "ok": true,
+      "detail": "2a69bad9-f41f-5276-8c76-8927c010126d"
+    },
+    {
+      "check": "meta-files:season_winter_patch",
+      "ok": true,
+      "detail": "['.json', '.png']"
+    },
+    {
+      "check": "meta-texture-importer:season_winter_patch",
+      "ok": true,
+      "detail": "texture"
+    },
+    {
+      "check": "meta-texture-uuid:season_winter_patch",
+      "ok": true,
+      "detail": "2a69bad9-f41f-5276-8c76-8927c010126d@6c48a"
+    },
+    {
+      "check": "meta-texture-filter:season_winter_patch",
+      "ok": true,
+      "detail": "nearest/nearest/none"
+    },
+    {
+      "check": "meta-texture-wrap:season_winter_patch",
+      "ok": true,
+      "detail": "clamp-to-edge/clamp-to-edge"
+    },
+    {
+      "check": "meta-texture-image-uri:season_winter_patch",
+      "ok": true,
+      "detail": "2a69bad9-f41f-5276-8c76-8927c010126d"
+    },
+    {
+      "check": "meta-texture-imported:season_winter_patch",
+      "ok": true,
+      "detail": "True/1.0.22"
+    },
+    {
+      "check": "meta-sf-importer:season_winter_patch",
+      "ok": true,
+      "detail": "sprite-frame"
+    },
+    {
+      "check": "meta-sf-uuid:season_winter_patch",
+      "ok": true,
+      "detail": "2a69bad9-f41f-5276-8c76-8927c010126d@f9941"
+    },
+    {
+      "check": "meta-sf-size:season_winter_patch",
+      "ok": true,
+      "detail": "128x64"
+    },
+    {
+      "check": "meta-sf-borders:season_winter_patch",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "meta-sf-pivot:season_winter_patch",
+      "ok": true,
+      "detail": "0.5,0.5"
+    },
+    {
+      "check": "meta-sf-image-uri:season_winter_patch",
+      "ok": true,
+      "detail": "2a69bad9-f41f-5276-8c76-8927c010126d@6c48a"
+    },
+    {
+      "check": "meta-sf-vertices:season_winter_patch",
+      "ok": true,
+      "detail": "rawPos=12 uv=8"
+    },
+    {
+      "check": "meta-sf-uv:season_winter_patch",
+      "ok": true,
+      "detail": "[0, 64, 128, 64]"
+    },
+    {
+      "check": "meta-sf-imported:season_winter_patch",
+      "ok": true,
+      "detail": "True/1.0.12"
+    },
+    {
+      "check": "meta-top-type:season_winter_patch",
+      "ok": true,
+      "detail": "sprite-frame/True"
+    },
+    {
+      "check": "meta-top-redirect:season_winter_patch",
+      "ok": true,
+      "detail": "2a69bad9-f41f-5276-8c76-8927c010126d@6c48a"
+    },
+    {
+      "check": "asset-exists:particle_spring_petal",
+      "ok": true,
+      "detail": "/Users/a1-6/aiworkplace/downtown_shop/assets/resources/art/environment/seasons/particle_spring_petal.png"
+    },
+    {
+      "check": "asset-mode-rgba:particle_spring_petal",
+      "ok": true,
+      "detail": "RGBA"
+    },
+    {
+      "check": "asset-size:particle_spring_petal",
+      "ok": true,
+      "detail": "(12, 12)"
+    },
+    {
+      "check": "asset-alpha-range:particle_spring_petal",
+      "ok": true,
+      "detail": "(0, 255)"
+    },
+    {
+      "check": "asset-bbox-nonempty:particle_spring_petal",
+      "ok": true,
+      "detail": "(2, 0, 11, 12)"
+    },
+    {
+      "check": "asset-transparent-margin:particle_spring_petal",
+      "ok": true,
+      "detail": "transp_ratio=0.361"
+    },
+    {
+      "check": "asset-color-variety:particle_spring_petal",
+      "ok": true,
+      "detail": "unique_colors=9"
+    },
+    {
+      "check": "asset-deterministic:particle_spring_petal",
+      "ok": true,
+      "detail": "rebuilt in memory"
+    },
+    {
+      "check": "meta-importer-image:particle_spring_petal",
+      "ok": true,
+      "detail": "image"
+    },
+    {
+      "check": "meta-no-star-importer:particle_spring_petal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "meta-imported:particle_spring_petal",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "check": "meta-ver:particle_spring_petal",
+      "ok": true,
+      "detail": "1.0.27"
+    },
+    {
+      "check": "meta-uuid-shape:particle_spring_petal",
+      "ok": true,
+      "detail": "2b7c0cea-5e1a-5d07-96ad-de45edbe29f6"
+    },
+    {
+      "check": "meta-files:particle_spring_petal",
+      "ok": true,
+      "detail": "['.json', '.png']"
+    },
+    {
+      "check": "meta-texture-importer:particle_spring_petal",
+      "ok": true,
+      "detail": "texture"
+    },
+    {
+      "check": "meta-texture-uuid:particle_spring_petal",
+      "ok": true,
+      "detail": "2b7c0cea-5e1a-5d07-96ad-de45edbe29f6@6c48a"
+    },
+    {
+      "check": "meta-texture-filter:particle_spring_petal",
+      "ok": true,
+      "detail": "nearest/nearest/none"
+    },
+    {
+      "check": "meta-texture-wrap:particle_spring_petal",
+      "ok": true,
+      "detail": "clamp-to-edge/clamp-to-edge"
+    },
+    {
+      "check": "meta-texture-image-uri:particle_spring_petal",
+      "ok": true,
+      "detail": "2b7c0cea-5e1a-5d07-96ad-de45edbe29f6"
+    },
+    {
+      "check": "meta-texture-imported:particle_spring_petal",
+      "ok": true,
+      "detail": "True/1.0.22"
+    },
+    {
+      "check": "meta-sf-importer:particle_spring_petal",
+      "ok": true,
+      "detail": "sprite-frame"
+    },
+    {
+      "check": "meta-sf-uuid:particle_spring_petal",
+      "ok": true,
+      "detail": "2b7c0cea-5e1a-5d07-96ad-de45edbe29f6@f9941"
+    },
+    {
+      "check": "meta-sf-size:particle_spring_petal",
+      "ok": true,
+      "detail": "12x12"
+    },
+    {
+      "check": "meta-sf-borders:particle_spring_petal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "meta-sf-pivot:particle_spring_petal",
+      "ok": true,
+      "detail": "0.5,0.5"
+    },
+    {
+      "check": "meta-sf-image-uri:particle_spring_petal",
+      "ok": true,
+      "detail": "2b7c0cea-5e1a-5d07-96ad-de45edbe29f6@6c48a"
+    },
+    {
+      "check": "meta-sf-vertices:particle_spring_petal",
+      "ok": true,
+      "detail": "rawPos=12 uv=8"
+    },
+    {
+      "check": "meta-sf-uv:particle_spring_petal",
+      "ok": true,
+      "detail": "[0, 12, 12, 12]"
+    },
+    {
+      "check": "meta-sf-imported:particle_spring_petal",
+      "ok": true,
+      "detail": "True/1.0.12"
+    },
+    {
+      "check": "meta-top-type:particle_spring_petal",
+      "ok": true,
+      "detail": "sprite-frame/True"
+    },
+    {
+      "check": "meta-top-redirect:particle_spring_petal",
+      "ok": true,
+      "detail": "2b7c0cea-5e1a-5d07-96ad-de45edbe29f6@6c48a"
+    },
+    {
+      "check": "asset-exists:particle_summer_pollen",
+      "ok": true,
+      "detail": "/Users/a1-6/aiworkplace/downtown_shop/assets/resources/art/environment/seasons/particle_summer_pollen.png"
+    },
+    {
+      "check": "asset-mode-rgba:particle_summer_pollen",
+      "ok": true,
+      "detail": "RGBA"
+    },
+    {
+      "check": "asset-size:particle_summer_pollen",
+      "ok": true,
+      "detail": "(16, 16)"
+    },
+    {
+      "check": "asset-alpha-range:particle_summer_pollen",
+      "ok": true,
+      "detail": "(0, 255)"
+    },
+    {
+      "check": "asset-bbox-nonempty:particle_summer_pollen",
+      "ok": true,
+      "detail": "(0, 0, 16, 16)"
+    },
+    {
+      "check": "asset-transparent-margin:particle_summer_pollen",
+      "ok": true,
+      "detail": "transp_ratio=0.375"
+    },
+    {
+      "check": "asset-color-variety:particle_summer_pollen",
+      "ok": true,
+      "detail": "unique_colors=16"
+    },
+    {
+      "check": "asset-deterministic:particle_summer_pollen",
+      "ok": true,
+      "detail": "rebuilt in memory"
+    },
+    {
+      "check": "meta-importer-image:particle_summer_pollen",
+      "ok": true,
+      "detail": "image"
+    },
+    {
+      "check": "meta-no-star-importer:particle_summer_pollen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "meta-imported:particle_summer_pollen",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "check": "meta-ver:particle_summer_pollen",
+      "ok": true,
+      "detail": "1.0.27"
+    },
+    {
+      "check": "meta-uuid-shape:particle_summer_pollen",
+      "ok": true,
+      "detail": "bc6da427-16f3-5afd-b4b1-69c4f705fd32"
+    },
+    {
+      "check": "meta-files:particle_summer_pollen",
+      "ok": true,
+      "detail": "['.json', '.png']"
+    },
+    {
+      "check": "meta-texture-importer:particle_summer_pollen",
+      "ok": true,
+      "detail": "texture"
+    },
+    {
+      "check": "meta-texture-uuid:particle_summer_pollen",
+      "ok": true,
+      "detail": "bc6da427-16f3-5afd-b4b1-69c4f705fd32@6c48a"
+    },
+    {
+      "check": "meta-texture-filter:particle_summer_pollen",
+      "ok": true,
+      "detail": "nearest/nearest/none"
+    },
+    {
+      "check": "meta-texture-wrap:particle_summer_pollen",
+      "ok": true,
+      "detail": "clamp-to-edge/clamp-to-edge"
+    },
+    {
+      "check": "meta-texture-image-uri:particle_summer_pollen",
+      "ok": true,
+      "detail": "bc6da427-16f3-5afd-b4b1-69c4f705fd32"
+    },
+    {
+      "check": "meta-texture-imported:particle_summer_pollen",
+      "ok": true,
+      "detail": "True/1.0.22"
+    },
+    {
+      "check": "meta-sf-importer:particle_summer_pollen",
+      "ok": true,
+      "detail": "sprite-frame"
+    },
+    {
+      "check": "meta-sf-uuid:particle_summer_pollen",
+      "ok": true,
+      "detail": "bc6da427-16f3-5afd-b4b1-69c4f705fd32@f9941"
+    },
+    {
+      "check": "meta-sf-size:particle_summer_pollen",
+      "ok": true,
+      "detail": "16x16"
+    },
+    {
+      "check": "meta-sf-borders:particle_summer_pollen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "meta-sf-pivot:particle_summer_pollen",
+      "ok": true,
+      "detail": "0.5,0.5"
+    },
+    {
+      "check": "meta-sf-image-uri:particle_summer_pollen",
+      "ok": true,
+      "detail": "bc6da427-16f3-5afd-b4b1-69c4f705fd32@6c48a"
+    },
+    {
+      "check": "meta-sf-vertices:particle_summer_pollen",
+      "ok": true,
+      "detail": "rawPos=12 uv=8"
+    },
+    {
+      "check": "meta-sf-uv:particle_summer_pollen",
+      "ok": true,
+      "detail": "[0, 16, 16, 16]"
+    },
+    {
+      "check": "meta-sf-imported:particle_summer_pollen",
+      "ok": true,
+      "detail": "True/1.0.12"
+    },
+    {
+      "check": "meta-top-type:particle_summer_pollen",
+      "ok": true,
+      "detail": "sprite-frame/True"
+    },
+    {
+      "check": "meta-top-redirect:particle_summer_pollen",
+      "ok": true,
+      "detail": "bc6da427-16f3-5afd-b4b1-69c4f705fd32@6c48a"
+    },
+    {
+      "check": "asset-exists:particle_summer_leaf",
+      "ok": true,
+      "detail": "/Users/a1-6/aiworkplace/downtown_shop/assets/resources/art/environment/seasons/particle_summer_leaf.png"
+    },
+    {
+      "check": "asset-mode-rgba:particle_summer_leaf",
+      "ok": true,
+      "detail": "RGBA"
+    },
+    {
+      "check": "asset-size:particle_summer_leaf",
+      "ok": true,
+      "detail": "(16, 16)"
+    },
+    {
+      "check": "asset-alpha-range:particle_summer_leaf",
+      "ok": true,
+      "detail": "(0, 255)"
+    },
+    {
+      "check": "asset-bbox-nonempty:particle_summer_leaf",
+      "ok": true,
+      "detail": "(2, 1, 15, 16)"
+    },
+    {
+      "check": "asset-transparent-margin:particle_summer_leaf",
+      "ok": true,
+      "detail": "transp_ratio=0.527"
+    },
+    {
+      "check": "asset-color-variety:particle_summer_leaf",
+      "ok": true,
+      "detail": "unique_colors=10"
+    },
+    {
+      "check": "asset-deterministic:particle_summer_leaf",
+      "ok": true,
+      "detail": "rebuilt in memory"
+    },
+    {
+      "check": "meta-importer-image:particle_summer_leaf",
+      "ok": true,
+      "detail": "image"
+    },
+    {
+      "check": "meta-no-star-importer:particle_summer_leaf",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "meta-imported:particle_summer_leaf",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "check": "meta-ver:particle_summer_leaf",
+      "ok": true,
+      "detail": "1.0.27"
+    },
+    {
+      "check": "meta-uuid-shape:particle_summer_leaf",
+      "ok": true,
+      "detail": "d299a5ec-7581-5266-a746-defc7e288254"
+    },
+    {
+      "check": "meta-files:particle_summer_leaf",
+      "ok": true,
+      "detail": "['.json', '.png']"
+    },
+    {
+      "check": "meta-texture-importer:particle_summer_leaf",
+      "ok": true,
+      "detail": "texture"
+    },
+    {
+      "check": "meta-texture-uuid:particle_summer_leaf",
+      "ok": true,
+      "detail": "d299a5ec-7581-5266-a746-defc7e288254@6c48a"
+    },
+    {
+      "check": "meta-texture-filter:particle_summer_leaf",
+      "ok": true,
+      "detail": "nearest/nearest/none"
+    },
+    {
+      "check": "meta-texture-wrap:particle_summer_leaf",
+      "ok": true,
+      "detail": "clamp-to-edge/clamp-to-edge"
+    },
+    {
+      "check": "meta-texture-image-uri:particle_summer_leaf",
+      "ok": true,
+      "detail": "d299a5ec-7581-5266-a746-defc7e288254"
+    },
+    {
+      "check": "meta-texture-imported:particle_summer_leaf",
+      "ok": true,
+      "detail": "True/1.0.22"
+    },
+    {
+      "check": "meta-sf-importer:particle_summer_leaf",
+      "ok": true,
+      "detail": "sprite-frame"
+    },
+    {
+      "check": "meta-sf-uuid:particle_summer_leaf",
+      "ok": true,
+      "detail": "d299a5ec-7581-5266-a746-defc7e288254@f9941"
+    },
+    {
+      "check": "meta-sf-size:particle_summer_leaf",
+      "ok": true,
+      "detail": "16x16"
+    },
+    {
+      "check": "meta-sf-borders:particle_summer_leaf",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "meta-sf-pivot:particle_summer_leaf",
+      "ok": true,
+      "detail": "0.5,0.5"
+    },
+    {
+      "check": "meta-sf-image-uri:particle_summer_leaf",
+      "ok": true,
+      "detail": "d299a5ec-7581-5266-a746-defc7e288254@6c48a"
+    },
+    {
+      "check": "meta-sf-vertices:particle_summer_leaf",
+      "ok": true,
+      "detail": "rawPos=12 uv=8"
+    },
+    {
+      "check": "meta-sf-uv:particle_summer_leaf",
+      "ok": true,
+      "detail": "[0, 16, 16, 16]"
+    },
+    {
+      "check": "meta-sf-imported:particle_summer_leaf",
+      "ok": true,
+      "detail": "True/1.0.12"
+    },
+    {
+      "check": "meta-top-type:particle_summer_leaf",
+      "ok": true,
+      "detail": "sprite-frame/True"
+    },
+    {
+      "check": "meta-top-redirect:particle_summer_leaf",
+      "ok": true,
+      "detail": "d299a5ec-7581-5266-a746-defc7e288254@6c48a"
+    },
+    {
+      "check": "asset-exists:particle_autumn_leaf",
+      "ok": true,
+      "detail": "/Users/a1-6/aiworkplace/downtown_shop/assets/resources/art/environment/seasons/particle_autumn_leaf.png"
+    },
+    {
+      "check": "asset-mode-rgba:particle_autumn_leaf",
+      "ok": true,
+      "detail": "RGBA"
+    },
+    {
+      "check": "asset-size:particle_autumn_leaf",
+      "ok": true,
+      "detail": "(16, 16)"
+    },
+    {
+      "check": "asset-alpha-range:particle_autumn_leaf",
+      "ok": true,
+      "detail": "(0, 255)"
+    },
+    {
+      "check": "asset-bbox-nonempty:particle_autumn_leaf",
+      "ok": true,
+      "detail": "(0, 0, 16, 16)"
+    },
+    {
+      "check": "asset-transparent-margin:particle_autumn_leaf",
+      "ok": true,
+      "detail": "transp_ratio=0.449"
+    },
+    {
+      "check": "asset-color-variety:particle_autumn_leaf",
+      "ok": true,
+      "detail": "unique_colors=11"
+    },
+    {
+      "check": "asset-deterministic:particle_autumn_leaf",
+      "ok": true,
+      "detail": "rebuilt in memory"
+    },
+    {
+      "check": "meta-importer-image:particle_autumn_leaf",
+      "ok": true,
+      "detail": "image"
+    },
+    {
+      "check": "meta-no-star-importer:particle_autumn_leaf",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "meta-imported:particle_autumn_leaf",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "check": "meta-ver:particle_autumn_leaf",
+      "ok": true,
+      "detail": "1.0.27"
+    },
+    {
+      "check": "meta-uuid-shape:particle_autumn_leaf",
+      "ok": true,
+      "detail": "f132de9b-ef2c-5d69-aac0-0033029f3ac1"
+    },
+    {
+      "check": "meta-files:particle_autumn_leaf",
+      "ok": true,
+      "detail": "['.json', '.png']"
+    },
+    {
+      "check": "meta-texture-importer:particle_autumn_leaf",
+      "ok": true,
+      "detail": "texture"
+    },
+    {
+      "check": "meta-texture-uuid:particle_autumn_leaf",
+      "ok": true,
+      "detail": "f132de9b-ef2c-5d69-aac0-0033029f3ac1@6c48a"
+    },
+    {
+      "check": "meta-texture-filter:particle_autumn_leaf",
+      "ok": true,
+      "detail": "nearest/nearest/none"
+    },
+    {
+      "check": "meta-texture-wrap:particle_autumn_leaf",
+      "ok": true,
+      "detail": "clamp-to-edge/clamp-to-edge"
+    },
+    {
+      "check": "meta-texture-image-uri:particle_autumn_leaf",
+      "ok": true,
+      "detail": "f132de9b-ef2c-5d69-aac0-0033029f3ac1"
+    },
+    {
+      "check": "meta-texture-imported:particle_autumn_leaf",
+      "ok": true,
+      "detail": "True/1.0.22"
+    },
+    {
+      "check": "meta-sf-importer:particle_autumn_leaf",
+      "ok": true,
+      "detail": "sprite-frame"
+    },
+    {
+      "check": "meta-sf-uuid:particle_autumn_leaf",
+      "ok": true,
+      "detail": "f132de9b-ef2c-5d69-aac0-0033029f3ac1@f9941"
+    },
+    {
+      "check": "meta-sf-size:particle_autumn_leaf",
+      "ok": true,
+      "detail": "16x16"
+    },
+    {
+      "check": "meta-sf-borders:particle_autumn_leaf",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "meta-sf-pivot:particle_autumn_leaf",
+      "ok": true,
+      "detail": "0.5,0.5"
+    },
+    {
+      "check": "meta-sf-image-uri:particle_autumn_leaf",
+      "ok": true,
+      "detail": "f132de9b-ef2c-5d69-aac0-0033029f3ac1@6c48a"
+    },
+    {
+      "check": "meta-sf-vertices:particle_autumn_leaf",
+      "ok": true,
+      "detail": "rawPos=12 uv=8"
+    },
+    {
+      "check": "meta-sf-uv:particle_autumn_leaf",
+      "ok": true,
+      "detail": "[0, 16, 16, 16]"
+    },
+    {
+      "check": "meta-sf-imported:particle_autumn_leaf",
+      "ok": true,
+      "detail": "True/1.0.12"
+    },
+    {
+      "check": "meta-top-type:particle_autumn_leaf",
+      "ok": true,
+      "detail": "sprite-frame/True"
+    },
+    {
+      "check": "meta-top-redirect:particle_autumn_leaf",
+      "ok": true,
+      "detail": "f132de9b-ef2c-5d69-aac0-0033029f3ac1@6c48a"
+    },
+    {
+      "check": "asset-exists:particle_winter_snow",
+      "ok": true,
+      "detail": "/Users/a1-6/aiworkplace/downtown_shop/assets/resources/art/environment/seasons/particle_winter_snow.png"
+    },
+    {
+      "check": "asset-mode-rgba:particle_winter_snow",
+      "ok": true,
+      "detail": "RGBA"
+    },
+    {
+      "check": "asset-size:particle_winter_snow",
+      "ok": true,
+      "detail": "(16, 16)"
+    },
+    {
+      "check": "asset-alpha-range:particle_winter_snow",
+      "ok": true,
+      "detail": "(0, 255)"
+    },
+    {
+      "check": "asset-bbox-nonempty:particle_winter_snow",
+      "ok": true,
+      "detail": "(0, 0, 16, 16)"
+    },
+    {
+      "check": "asset-transparent-margin:particle_winter_snow",
+      "ok": true,
+      "detail": "transp_ratio=0.145"
+    },
+    {
+      "check": "asset-color-variety:particle_winter_snow",
+      "ok": true,
+      "detail": "unique_colors=6"
+    },
+    {
+      "check": "asset-deterministic:particle_winter_snow",
+      "ok": true,
+      "detail": "rebuilt in memory"
+    },
+    {
+      "check": "meta-importer-image:particle_winter_snow",
+      "ok": true,
+      "detail": "image"
+    },
+    {
+      "check": "meta-no-star-importer:particle_winter_snow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "meta-imported:particle_winter_snow",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "check": "meta-ver:particle_winter_snow",
+      "ok": true,
+      "detail": "1.0.27"
+    },
+    {
+      "check": "meta-uuid-shape:particle_winter_snow",
+      "ok": true,
+      "detail": "91c91be5-07f8-52e9-8257-28101fdc7372"
+    },
+    {
+      "check": "meta-files:particle_winter_snow",
+      "ok": true,
+      "detail": "['.json', '.png']"
+    },
+    {
+      "check": "meta-texture-importer:particle_winter_snow",
+      "ok": true,
+      "detail": "texture"
+    },
+    {
+      "check": "meta-texture-uuid:particle_winter_snow",
+      "ok": true,
+      "detail": "91c91be5-07f8-52e9-8257-28101fdc7372@6c48a"
+    },
+    {
+      "check": "meta-texture-filter:particle_winter_snow",
+      "ok": true,
+      "detail": "nearest/nearest/none"
+    },
+    {
+      "check": "meta-texture-wrap:particle_winter_snow",
+      "ok": true,
+      "detail": "clamp-to-edge/clamp-to-edge"
+    },
+    {
+      "check": "meta-texture-image-uri:particle_winter_snow",
+      "ok": true,
+      "detail": "91c91be5-07f8-52e9-8257-28101fdc7372"
+    },
+    {
+      "check": "meta-texture-imported:particle_winter_snow",
+      "ok": true,
+      "detail": "True/1.0.22"
+    },
+    {
+      "check": "meta-sf-importer:particle_winter_snow",
+      "ok": true,
+      "detail": "sprite-frame"
+    },
+    {
+      "check": "meta-sf-uuid:particle_winter_snow",
+      "ok": true,
+      "detail": "91c91be5-07f8-52e9-8257-28101fdc7372@f9941"
+    },
+    {
+      "check": "meta-sf-size:particle_winter_snow",
+      "ok": true,
+      "detail": "16x16"
+    },
+    {
+      "check": "meta-sf-borders:particle_winter_snow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "meta-sf-pivot:particle_winter_snow",
+      "ok": true,
+      "detail": "0.5,0.5"
+    },
+    {
+      "check": "meta-sf-image-uri:particle_winter_snow",
+      "ok": true,
+      "detail": "91c91be5-07f8-52e9-8257-28101fdc7372@6c48a"
+    },
+    {
+      "check": "meta-sf-vertices:particle_winter_snow",
+      "ok": true,
+      "detail": "rawPos=12 uv=8"
+    },
+    {
+      "check": "meta-sf-uv:particle_winter_snow",
+      "ok": true,
+      "detail": "[0, 16, 16, 16]"
+    },
+    {
+      "check": "meta-sf-imported:particle_winter_snow",
+      "ok": true,
+      "detail": "True/1.0.12"
+    },
+    {
+      "check": "meta-top-type:particle_winter_snow",
+      "ok": true,
+      "detail": "sprite-frame/True"
+    },
+    {
+      "check": "meta-top-redirect:particle_winter_snow",
+      "ok": true,
+      "detail": "91c91be5-07f8-52e9-8257-28101fdc7372@6c48a"
+    },
+    {
+      "check": "asset-exists:particle_rain_drop",
+      "ok": true,
+      "detail": "/Users/a1-6/aiworkplace/downtown_shop/assets/resources/art/environment/seasons/particle_rain_drop.png"
+    },
+    {
+      "check": "asset-mode-rgba:particle_rain_drop",
+      "ok": true,
+      "detail": "RGBA"
+    },
+    {
+      "check": "asset-size:particle_rain_drop",
+      "ok": true,
+      "detail": "(4, 12)"
+    },
+    {
+      "check": "asset-alpha-range:particle_rain_drop",
+      "ok": true,
+      "detail": "(0, 255)"
+    },
+    {
+      "check": "asset-bbox-nonempty:particle_rain_drop",
+      "ok": true,
+      "detail": "(0, 0, 4, 12)"
+    },
+    {
+      "check": "asset-transparent-margin:particle_rain_drop",
+      "ok": true,
+      "detail": "transp_ratio=0.250"
+    },
+    {
+      "check": "asset-color-variety:particle_rain_drop",
+      "ok": true,
+      "detail": "unique_colors=6"
+    },
+    {
+      "check": "asset-deterministic:particle_rain_drop",
+      "ok": true,
+      "detail": "rebuilt in memory"
+    },
+    {
+      "check": "meta-importer-image:particle_rain_drop",
+      "ok": true,
+      "detail": "image"
+    },
+    {
+      "check": "meta-no-star-importer:particle_rain_drop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "meta-imported:particle_rain_drop",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "check": "meta-ver:particle_rain_drop",
+      "ok": true,
+      "detail": "1.0.27"
+    },
+    {
+      "check": "meta-uuid-shape:particle_rain_drop",
+      "ok": true,
+      "detail": "a10f7f11-9c15-5fee-a3bb-90658b31688a"
+    },
+    {
+      "check": "meta-files:particle_rain_drop",
+      "ok": true,
+      "detail": "['.json', '.png']"
+    },
+    {
+      "check": "meta-texture-importer:particle_rain_drop",
+      "ok": true,
+      "detail": "texture"
+    },
+    {
+      "check": "meta-texture-uuid:particle_rain_drop",
+      "ok": true,
+      "detail": "a10f7f11-9c15-5fee-a3bb-90658b31688a@6c48a"
+    },
+    {
+      "check": "meta-texture-filter:particle_rain_drop",
+      "ok": true,
+      "detail": "nearest/nearest/none"
+    },
+    {
+      "check": "meta-texture-wrap:particle_rain_drop",
+      "ok": true,
+      "detail": "clamp-to-edge/clamp-to-edge"
+    },
+    {
+      "check": "meta-texture-image-uri:particle_rain_drop",
+      "ok": true,
+      "detail": "a10f7f11-9c15-5fee-a3bb-90658b31688a"
+    },
+    {
+      "check": "meta-texture-imported:particle_rain_drop",
+      "ok": true,
+      "detail": "True/1.0.22"
+    },
+    {
+      "check": "meta-sf-importer:particle_rain_drop",
+      "ok": true,
+      "detail": "sprite-frame"
+    },
+    {
+      "check": "meta-sf-uuid:particle_rain_drop",
+      "ok": true,
+      "detail": "a10f7f11-9c15-5fee-a3bb-90658b31688a@f9941"
+    },
+    {
+      "check": "meta-sf-size:particle_rain_drop",
+      "ok": true,
+      "detail": "4x12"
+    },
+    {
+      "check": "meta-sf-borders:particle_rain_drop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "meta-sf-pivot:particle_rain_drop",
+      "ok": true,
+      "detail": "0.5,0.5"
+    },
+    {
+      "check": "meta-sf-image-uri:particle_rain_drop",
+      "ok": true,
+      "detail": "a10f7f11-9c15-5fee-a3bb-90658b31688a@6c48a"
+    },
+    {
+      "check": "meta-sf-vertices:particle_rain_drop",
+      "ok": true,
+      "detail": "rawPos=12 uv=8"
+    },
+    {
+      "check": "meta-sf-uv:particle_rain_drop",
+      "ok": true,
+      "detail": "[0, 12, 4, 12]"
+    },
+    {
+      "check": "meta-sf-imported:particle_rain_drop",
+      "ok": true,
+      "detail": "True/1.0.12"
+    },
+    {
+      "check": "meta-top-type:particle_rain_drop",
+      "ok": true,
+      "detail": "sprite-frame/True"
+    },
+    {
+      "check": "meta-top-redirect:particle_rain_drop",
+      "ok": true,
+      "detail": "a10f7f11-9c15-5fee-a3bb-90658b31688a@6c48a"
+    },
+    {
+      "check": "asset-exists:particle_heat_shimmer",
+      "ok": true,
+      "detail": "/Users/a1-6/aiworkplace/downtown_shop/assets/resources/art/environment/seasons/particle_heat_shimmer.png"
+    },
+    {
+      "check": "asset-mode-rgba:particle_heat_shimmer",
+      "ok": true,
+      "detail": "RGBA"
+    },
+    {
+      "check": "asset-size:particle_heat_shimmer",
+      "ok": true,
+      "detail": "(16, 16)"
+    },
+    {
+      "check": "asset-alpha-range:particle_heat_shimmer",
+      "ok": true,
+      "detail": "(0, 255)"
+    },
+    {
+      "check": "asset-bbox-nonempty:particle_heat_shimmer",
+      "ok": true,
+      "detail": "(1, 1, 15, 15)"
+    },
+    {
+      "check": "asset-transparent-margin:particle_heat_shimmer",
+      "ok": true,
+      "detail": "transp_ratio=0.441"
+    },
+    {
+      "check": "asset-color-variety:particle_heat_shimmer",
+      "ok": true,
+      "detail": "unique_colors=71"
+    },
+    {
+      "check": "asset-deterministic:particle_heat_shimmer",
+      "ok": true,
+      "detail": "rebuilt in memory"
+    },
+    {
+      "check": "meta-importer-image:particle_heat_shimmer",
+      "ok": true,
+      "detail": "image"
+    },
+    {
+      "check": "meta-no-star-importer:particle_heat_shimmer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "meta-imported:particle_heat_shimmer",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "check": "meta-ver:particle_heat_shimmer",
+      "ok": true,
+      "detail": "1.0.27"
+    },
+    {
+      "check": "meta-uuid-shape:particle_heat_shimmer",
+      "ok": true,
+      "detail": "2beb255c-4ba0-513f-b878-7874d0fcbc66"
+    },
+    {
+      "check": "meta-files:particle_heat_shimmer",
+      "ok": true,
+      "detail": "['.json', '.png']"
+    },
+    {
+      "check": "meta-texture-importer:particle_heat_shimmer",
+      "ok": true,
+      "detail": "texture"
+    },
+    {
+      "check": "meta-texture-uuid:particle_heat_shimmer",
+      "ok": true,
+      "detail": "2beb255c-4ba0-513f-b878-7874d0fcbc66@6c48a"
+    },
+    {
+      "check": "meta-texture-filter:particle_heat_shimmer",
+      "ok": true,
+      "detail": "nearest/nearest/none"
+    },
+    {
+      "check": "meta-texture-wrap:particle_heat_shimmer",
+      "ok": true,
+      "detail": "clamp-to-edge/clamp-to-edge"
+    },
+    {
+      "check": "meta-texture-image-uri:particle_heat_shimmer",
+      "ok": true,
+      "detail": "2beb255c-4ba0-513f-b878-7874d0fcbc66"
+    },
+    {
+      "check": "meta-texture-imported:particle_heat_shimmer",
+      "ok": true,
+      "detail": "True/1.0.22"
+    },
+    {
+      "check": "meta-sf-importer:particle_heat_shimmer",
+      "ok": true,
+      "detail": "sprite-frame"
+    },
+    {
+      "check": "meta-sf-uuid:particle_heat_shimmer",
+      "ok": true,
+      "detail": "2beb255c-4ba0-513f-b878-7874d0fcbc66@f9941"
+    },
+    {
+      "check": "meta-sf-size:particle_heat_shimmer",
+      "ok": true,
+      "detail": "16x16"
+    },
+    {
+      "check": "meta-sf-borders:particle_heat_shimmer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "meta-sf-pivot:particle_heat_shimmer",
+      "ok": true,
+      "detail": "0.5,0.5"
+    },
+    {
+      "check": "meta-sf-image-uri:particle_heat_shimmer",
+      "ok": true,
+      "detail": "2beb255c-4ba0-513f-b878-7874d0fcbc66@6c48a"
+    },
+    {
+      "check": "meta-sf-vertices:particle_heat_shimmer",
+      "ok": true,
+      "detail": "rawPos=12 uv=8"
+    },
+    {
+      "check": "meta-sf-uv:particle_heat_shimmer",
+      "ok": true,
+      "detail": "[0, 16, 16, 16]"
+    },
+    {
+      "check": "meta-sf-imported:particle_heat_shimmer",
+      "ok": true,
+      "detail": "True/1.0.12"
+    },
+    {
+      "check": "meta-top-type:particle_heat_shimmer",
+      "ok": true,
+      "detail": "sprite-frame/True"
+    },
+    {
+      "check": "meta-top-redirect:particle_heat_shimmer",
+      "ok": true,
+      "detail": "2beb255c-4ba0-513f-b878-7874d0fcbc66@6c48a"
+    },
+    {
+      "check": "patch-clear-border3:season_spring_patch",
+      "ok": true,
+      "detail": "3px fully transparent perimeter"
+    },
+    {
+      "check": "patch-bbox-inside-margin:season_spring_patch",
+      "ok": true,
+      "detail": "(3, 15, 125, 60)"
+    },
+    {
+      "check": "patch-coverage:season_spring_patch",
+      "ok": true,
+      "detail": "alpha>0=0.467"
+    },
+    {
+      "check": "patch-solid-ratio:season_spring_patch",
+      "ok": true,
+      "detail": "alpha>=200=0.309"
+    },
+    {
+      "check": "patch-soft-alpha:season_spring_patch",
+      "ok": true,
+      "detail": "low-alpha washes/shadows present"
+    },
+    {
+      "check": "patch-tall-enough:season_spring_patch",
+      "ok": true,
+      "detail": "45"
+    },
+    {
+      "check": "patch-wide-enough:season_spring_patch",
+      "ok": true,
+      "detail": "122"
+    },
+    {
+      "check": "patch-clear-border3:season_summer_patch",
+      "ok": true,
+      "detail": "3px fully transparent perimeter"
+    },
+    {
+      "check": "patch-bbox-inside-margin:season_summer_patch",
+      "ok": true,
+      "detail": "(3, 15, 125, 60)"
+    },
+    {
+      "check": "patch-coverage:season_summer_patch",
+      "ok": true,
+      "detail": "alpha>0=0.537"
+    },
+    {
+      "check": "patch-solid-ratio:season_summer_patch",
+      "ok": true,
+      "detail": "alpha>=200=0.469"
+    },
+    {
+      "check": "patch-soft-alpha:season_summer_patch",
+      "ok": true,
+      "detail": "low-alpha washes/shadows present"
+    },
+    {
+      "check": "patch-tall-enough:season_summer_patch",
+      "ok": true,
+      "detail": "45"
+    },
+    {
+      "check": "patch-wide-enough:season_summer_patch",
+      "ok": true,
+      "detail": "122"
+    },
+    {
+      "check": "patch-clear-border3:season_autumn_patch",
+      "ok": true,
+      "detail": "3px fully transparent perimeter"
+    },
+    {
+      "check": "patch-bbox-inside-margin:season_autumn_patch",
+      "ok": true,
+      "detail": "(3, 13, 125, 60)"
+    },
+    {
+      "check": "patch-coverage:season_autumn_patch",
+      "ok": true,
+      "detail": "alpha>0=0.481"
+    },
+    {
+      "check": "patch-solid-ratio:season_autumn_patch",
+      "ok": true,
+      "detail": "alpha>=200=0.433"
+    },
+    {
+      "check": "patch-soft-alpha:season_autumn_patch",
+      "ok": true,
+      "detail": "low-alpha washes/shadows present"
+    },
+    {
+      "check": "patch-tall-enough:season_autumn_patch",
+      "ok": true,
+      "detail": "47"
+    },
+    {
+      "check": "patch-wide-enough:season_autumn_patch",
+      "ok": true,
+      "detail": "122"
+    },
+    {
+      "check": "patch-clear-border3:season_winter_patch",
+      "ok": true,
+      "detail": "3px fully transparent perimeter"
+    },
+    {
+      "check": "patch-bbox-inside-margin:season_winter_patch",
+      "ok": true,
+      "detail": "(3, 17, 125, 60)"
+    },
+    {
+      "check": "patch-coverage:season_winter_patch",
+      "ok": true,
+      "detail": "alpha>0=0.444"
+    },
+    {
+      "check": "patch-solid-ratio:season_winter_patch",
+      "ok": true,
+      "detail": "alpha>=200=0.404"
+    },
+    {
+      "check": "patch-soft-alpha:season_winter_patch",
+      "ok": true,
+      "detail": "low-alpha washes/shadows present"
+    },
+    {
+      "check": "patch-tall-enough:season_winter_patch",
+      "ok": true,
+      "detail": "43"
+    },
+    {
+      "check": "patch-wide-enough:season_winter_patch",
+      "ok": true,
+      "detail": "122"
+    },
+    {
+      "check": "particle-transparent-bg:particle_spring_petal",
+      "ok": true,
+      "detail": "transparent_ratio=0.361"
+    },
+    {
+      "check": "particle-corners-transparent:particle_spring_petal",
+      "ok": true,
+      "detail": "[0, 0, 0, 0]"
+    },
+    {
+      "check": "particle_tiny_size:particle_spring_petal",
+      "ok": true,
+      "detail": "12x12"
+    },
+    {
+      "check": "particle-transparent-bg:particle_summer_pollen",
+      "ok": true,
+      "detail": "transparent_ratio=0.375"
+    },
+    {
+      "check": "particle-corners-transparent:particle_summer_pollen",
+      "ok": true,
+      "detail": "[0, 0, 0, 0]"
+    },
+    {
+      "check": "particle_tiny_size:particle_summer_pollen",
+      "ok": true,
+      "detail": "16x16"
+    },
+    {
+      "check": "particle-transparent-bg:particle_summer_leaf",
+      "ok": true,
+      "detail": "transparent_ratio=0.527"
+    },
+    {
+      "check": "particle-corners-transparent:particle_summer_leaf",
+      "ok": true,
+      "detail": "[0, 0, 0, 0]"
+    },
+    {
+      "check": "particle_tiny_size:particle_summer_leaf",
+      "ok": true,
+      "detail": "16x16"
+    },
+    {
+      "check": "particle-transparent-bg:particle_autumn_leaf",
+      "ok": true,
+      "detail": "transparent_ratio=0.449"
+    },
+    {
+      "check": "particle-corners-transparent:particle_autumn_leaf",
+      "ok": true,
+      "detail": "[0, 0, 0, 0]"
+    },
+    {
+      "check": "particle_tiny_size:particle_autumn_leaf",
+      "ok": true,
+      "detail": "16x16"
+    },
+    {
+      "check": "particle-transparent-bg:particle_winter_snow",
+      "ok": true,
+      "detail": "transparent_ratio=0.145"
+    },
+    {
+      "check": "particle-corners-transparent:particle_winter_snow",
+      "ok": true,
+      "detail": "[0, 0, 0, 0]"
+    },
+    {
+      "check": "particle_tiny_size:particle_winter_snow",
+      "ok": true,
+      "detail": "16x16"
+    },
+    {
+      "check": "particle-transparent-bg:particle_rain_drop",
+      "ok": true,
+      "detail": "transparent_ratio=0.250"
+    },
+    {
+      "check": "particle-corners-transparent:particle_rain_drop",
+      "ok": true,
+      "detail": "[0, 0, 0, 0]"
+    },
+    {
+      "check": "particle_tiny_size:particle_rain_drop",
+      "ok": true,
+      "detail": "4x12"
+    },
+    {
+      "check": "particle-transparent-bg:particle_heat_shimmer",
+      "ok": true,
+      "detail": "transparent_ratio=0.441"
+    },
+    {
+      "check": "particle-corners-transparent:particle_heat_shimmer",
+      "ok": true,
+      "detail": "[0, 0, 0, 0]"
+    },
+    {
+      "check": "particle_tiny_size:particle_heat_shimmer",
+      "ok": true,
+      "detail": "16x16"
+    },
+    {
+      "check": "meta-folder-exists",
+      "ok": true,
+      "detail": "/Users/a1-6/aiworkplace/downtown_shop/assets/resources/art/environment/seasons.meta"
+    },
+    {
+      "check": "meta-folder-healthy",
+      "ok": true,
+      "detail": "importer=directory uuid=7883eb00-21fc-53bc-b43a-63e0625009aa"
+    },
+    {
+      "check": "assets-png-count",
+      "ok": true,
+      "detail": "['particle_autumn_leaf.png', 'particle_heat_shimmer.png', 'particle_rain_drop.png', 'particle_spring_petal.png', 'particle_summer_leaf.png', 'particle_summer_pollen.png', 'particle_winter_snow.png', 'season_autumn_patch.png', 'season_spring_patch.png', 'season_summer_patch.png', 'season_winter_patch.png']"
+    },
+    {
+      "check": "assets-meta-count",
+      "ok": true,
+      "detail": "['particle_autumn_leaf.png.meta', 'particle_heat_shimmer.png.meta', 'particle_rain_drop.png.meta', 'particle_spring_petal.png.meta', 'particle_summer_leaf.png.meta', 'particle_summer_pollen.png.meta', 'particle_winter_snow.png.meta', 'season_autumn_patch.png.meta', 'season_spring_patch.png.meta', 'season_summer_patch.png.meta', 'season_winter_patch.png.meta']"
+    },
+    {
+      "check": "assets-folder-meta",
+      "ok": true,
+      "detail": "/Users/a1-6/aiworkplace/downtown_shop/assets/resources/art/environment/seasons.meta"
+    },
+    {
+      "check": "scene-untouched:scene_shop",
+      "ok": true,
+      "detail": "42584aebae1e vs 42584aebae1e"
+    },
+    {
+      "check": "scene-untouched:scene_market",
+      "ok": true,
+      "detail": "de1bbdf58ab1 vs de1bbdf58ab1"
+    },
+    {
+      "check": "scene-untouched:scene_old_street",
+      "ok": true,
+      "detail": "385b93acee1c vs 385b93acee1c"
+    },
+    {
+      "check": "preview-exists:season_patches_x4.png",
+      "ok": true,
+      "detail": "1100x770 83449B"
+    },
+    {
+      "check": "preview-size:season_patches_x4.png",
+      "ok": true,
+      "detail": "(1100, 770)"
+    },
+    {
+      "check": "preview-exists:particles_x4.png",
+      "ok": true,
+      "detail": "784x446 45616B"
+    },
+    {
+      "check": "preview-size:particles_x4.png",
+      "ok": true,
+      "detail": "(784, 446)"
+    },
+    {
+      "check": "preview-exists:particles_x6.png",
+      "ok": true,
+      "detail": "556x350 26555B"
+    },
+    {
+      "check": "preview-size:particles_x6.png",
+      "ok": true,
+      "detail": "(556, 350)"
+    },
+    {
+      "check": "preview-exists:season_patches_on_floors.png",
+      "ok": true,
+      "detail": "1328x860 129925B"
+    },
+    {
+      "check": "preview-size:season_patches_on_floors.png",
+      "ok": true,
+      "detail": "(1328, 860)"
+    },
+    {
+      "check": "preview-exists:overlay_shop_spring.png",
+      "ok": true,
+      "detail": "664x392 63593B"
+    },
+    {
+      "check": "preview-size:overlay_shop_spring.png",
+      "ok": true,
+      "detail": "(664, 392)"
+    },
+    {
+      "check": "preview-exists:overlay_market_summer.png",
+      "ok": true,
+      "detail": "804x458 98119B"
+    },
+    {
+      "check": "preview-size:overlay_market_summer.png",
+      "ok": true,
+      "detail": "(804, 458)"
+    },
+    {
+      "check": "preview-exists:overlay_old_street_autumn.png",
+      "ok": true,
+      "detail": "934x478 104282B"
+    },
+    {
+      "check": "preview-size:overlay_old_street_autumn.png",
+      "ok": true,
+      "detail": "(934, 478)"
+    },
+    {
+      "check": "preview-exists:overlay_shop_winter.png",
+      "ok": true,
+      "detail": "664x392 63761B"
+    },
+    {
+      "check": "preview-size:overlay_shop_winter.png",
+      "ok": true,
+      "detail": "(664, 392)"
+    },
+    {
+      "check": "preview-exists:overlay_scenes_seasons.png",
+      "ok": true,
+      "detail": "1404x916 401207B"
+    },
+    {
+      "check": "preview-size:overlay_scenes_seasons.png",
+      "ok": true,
+      "detail": "(1404, 916)"
+    },
+    {
+      "check": "previews-required-set",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "assets": {
+    "season_spring_patch": {
+      "sha256": "1f6a10bb945c35a71e6662084d1e448fe2a1b8f49927126df1ba011a0b3c7791",
+      "size": [
+        128,
+        64
+      ]
+    },
+    "season_summer_patch": {
+      "sha256": "1523ae85b5e092640c812945f6472f99c0ae1dfa47879ff9c2ec0e1e19a7bc8e",
+      "size": [
+        128,
+        64
+      ]
+    },
+    "season_autumn_patch": {
+      "sha256": "3130d580abcd265fc818ec2afe00422e8095be341e686dd78b672eeda45ed049",
+      "size": [
+        128,
+        64
+      ]
+    },
+    "season_winter_patch": {
+      "sha256": "5c70bd06a0b556dc66dceb4874df654479160b5c2f421588b140ae9fc30bdbc2",
+      "size": [
+        128,
+        64
+      ]
+    },
+    "particle_spring_petal": {
+      "sha256": "86d1fbeab380556eff0c1b329ccb1c653d7fa2b44b326473c2decf0d6ebc1e86",
+      "size": [
+        12,
+        12
+      ]
+    },
+    "particle_summer_pollen": {
+      "sha256": "b5decd1ae322e77b4c96d85e0208a2e6037d946775ab5b6adfcd70cb12a9da8b",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "particle_summer_leaf": {
+      "sha256": "9477474fd6687beb352cb8c14e4a6d95a42a8c8c7c5e771be72748f53c751ba1",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "particle_autumn_leaf": {
+      "sha256": "ef515d7d7fd3024ffb9e45a422eed9284cf979cd97c745be35dfd625fe58e45b",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "particle_winter_snow": {
+      "sha256": "da3ae658958f1b966324aaf603739230b2e7874862c3526ed068004c3063e763",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "particle_rain_drop": {
+      "sha256": "6725956ad259fa67a60e04da00508e92c926c3eabba51105b1c42f1bd007ec8f",
+      "size": [
+        4,
+        12
+      ]
+    },
+    "particle_heat_shimmer": {
+      "sha256": "f6992fdd93214db6ebd518e012342e592eec5d050d9007b32fe17a1951cb3e7b",
+      "size": [
+        16,
+        16
+      ]
+    }
+  },
+  "scenesUntouched": {
+    "scene_shop": {
+      "before": "42584aebae1e6b8b5be94a4aa360545e80f53c395d66b7653adca19c6718515f",
+      "after": "42584aebae1e6b8b5be94a4aa360545e80f53c395d66b7653adca19c6718515f"
+    },
+    "scene_market": {
+      "before": "de1bbdf58ab1839cfb86525fac2629a0a30fc519a491835a2a6f6006ae131605",
+      "after": "de1bbdf58ab1839cfb86525fac2629a0a30fc519a491835a2a6f6006ae131605"
+    },
+    "scene_old_street": {
+      "before": "385b93acee1c9bb2d6f7b5ab3c708d1f5f8fa838d80adf0d09f008778dc47563",
+      "after": "385b93acee1c9bb2d6f7b5ab3c708d1f5f8fa838d80adf0d09f008778dc47563"
+    }
+  }
+}
