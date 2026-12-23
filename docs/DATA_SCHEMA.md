@@ -410,7 +410,7 @@ WeatherDefinition：id（clear/rain，未来hot/snow等）、出现权重/季节
 
 ## TASK-008E / TASK-009C 统一存档 schema v2、v1 加法升级与事件内容契约（2026-12-23）
 
-> 本节为**增补**：以上 TASK-012A 的 v1 历史契约、字段语义与既有 section 校验保持不变；自 2026-12-23 起当前统一存档为 **schemaVersion 2**（加法升级），v1（V0.2 Alpha）仍可读并在内存中升级。事件系统契约（共享给 Event Studio 与运行时）首次正式化。完整设计语义/限制见 [EVENT-SYSTEM-DESIGN](events/EVENT-SYSTEM-DESIGN.md)；任务记录见 [TASK-008E](tasks/TASK-008E.md)、[TASK-009C](tasks/TASK-009C.md)。
+> 本节为**增补**：以上 TASK-012A 的 v1 历史契约、字段语义与既有 section 校验保持不变；自 2026-12-23 起统一存档为 **schemaVersion 2**（加法升级），v1（V0.2 Alpha）仍可读并在内存中升级。**2026-12-24 起当前版本为 schemaVersion 3（由本文件末节接替；本节保留为 2026-12-23 历史口径，除存档版本/迁移链外语义仍适用）。**事件系统契约（共享给 Event Studio 与运行时）首次正式化。完整设计语义/限制见 [EVENT-SYSTEM-DESIGN](events/EVENT-SYSTEM-DESIGN.md)；任务记录见 [TASK-008E](tasks/TASK-008E.md)、[TASK-009C](tasks/TASK-009C.md)。
 
 ### A. 统一存档 `GameSaveSnapshot` schemaVersion 2
 
@@ -477,6 +477,8 @@ WeatherDefinition：id（clear/rain，未来hot/snow等）、出现权重/季节
 - **回退兼容性**：v1 存档继续后再次保存会写出 v2；旧版程序（只接受 v1）**不能**读取 v2（`UNSUPPORTED_SAVE_SCHEMA_VERSION`），属单向升级；`SaveSlotStore` 覆盖时旧有效主档进备份（`town_shop.save.backup.v1`），需要回退时应使用升级前备份/副本，不能依赖旧版程序直接读 v2。
 
 ### C. 事件内容包契约（`schemaVersion: 1`，运行时与 Event Studio 共享）
+
+> **2026-12-24 TASK-010C 增补**：效果白名单由 6 项扩为 **7 项**，新增 `weather_override`（`{type:"weather_override", targetId:<六天气之一>, value:<整数优先级 0..1_000_000>}`，详见本节 **H.2**）；下表六项、其它字段/校验/示例与三示例均未变。
 
 - **文件位置**：正式包 `assets/resources/events/world_events.json`（由 Creator 导入为 JsonAsset，相邻 `.meta` 由 Editor 生成）；内置回退 `application/events/DefaultWorldEventPack.ts` 与之逐字段相等（`WorldEventValidator.test.ts` 断言）。
 - **完整示例（与正式文件一致；三示例 `packVersion: "1.0.0"`）**：
@@ -586,7 +588,7 @@ WeatherDefinition：id（clear/rain，未来hot/snow等）、出现权重/季节
 - **叠加/倍率/舍入**：同 `(type,targetId[,archetypeId 匹配])` 倍率相乘；每步四舍五入到整数 bps、范围 `0..100000000`（=×10000）；`supplier_availability` 任一 0 停供；`customer_spawn` 整体与分原型独立；`footfall × 无原型 spawn` 合成整体生成概率。完整语义见 [EVENT-SYSTEM-DESIGN](events/EVENT-SYSTEM-DESIGN.md) §6。
 - **Event Studio 草稿不是契约**：`localStorage["town_shop.event_studio.draft.v1"]` 为工具内部格式 `{kind:"town_shop_event_studio_draft",version:1,savedAt,packVersion,selectedIndex,events:[…]}`；只有导出的单事件 JSON 或整包才保证符合本契约。Event Studio 与运行时校验的边界差异（条件 >8 条、条件值上限、interval 5–1440、visuals 长度、Unicode 计数）见 [TASK-009B](tasks/TASK-009B.md) §8 与 [EVENT-SYSTEM-DESIGN](events/EVENT-SYSTEM-DESIGN.md) §12；**运行时校验为最终关卡**。
 
-### D. 版本规则（2026-12-23 口径）
+### D. 版本规则（2026-12-23 历史口径；2026-12-24 起当前为 schemaVersion 3，见本文件末节）
 
 | 版本标识 | 当前值 | 规则 |
 |---|---|---|
@@ -601,3 +603,216 @@ WeatherDefinition：id（clear/rain，未来hot/snow等）、出现权重/季节
 - **内容/版本不匹配处理**：存档 `contentVersion`/`configFingerprint` 不符 → 拒绝（不变）；事件包版本/内容变化不使存档失效（按 eventId 语义，未知事件保留记录不执行效果）；v1 档升级只发生一次（首次读取/继续时内存升级，下次保存写 v2）。
 - **未做/后置**：`world_events.json` 热重载、事件包迁移器、v2→v1 降级、事件包自动导入 Creator、多存档位/云存档、配置迁移器；`validate:content` 暂未纳入事件包（事件校验由 `tests/unit/events/WorldEventValidator.test.ts` 读取真实资源断言）。
 - **证据/限制**：v2/v1 迁移与事件测试结果见 [TASK-009C](tasks/TASK-009C.md) §9、[TASK-008E](tasks/TASK-008E.md) §7；H5 实测与最终验收待主代理回填（[docs/evidence/TASK-009/README.md](evidence/TASK-009/README.md)）。
+
+## TASK-009E / 009F / 010A / 010B 统一存档 schema v3（`weather` section）、v1/v2→v3 迁移链与天气规则契约（2026-12-24）
+
+> **口径更新**：自 2026-12-24（TASK-010A，提交 `1196b134`）起统一存档当前为 **schemaVersion 3**；上一节（2026-12-23 的 v2 口径、`worldEvents` 契约与 v1→v2 加法升级）保留为历史，除版本与迁移链外其余语义继续适用。**v3 新增 `weather` section**，`session/navigation/economy/customerSimulation/checkout/employee/finance/consultation/worldEvents` 均**不变**。TASK-009E（角色动画/glide/相位）、TASK-009F（商品图标/像素控件/世界层排序）、TASK-010B（季节/昼夜/天气视觉）均为**纯表现层**：不新增/修改任何存档字段、不进入 `configFingerprint`、不消费游戏随机，本节的 v3 契约由 TASK-010A 引入（010B 只读取权威日历/天气）。**TASK-010C（天气/季节经营联动 + 事件合法影响天气 + TUNING）已完成（H5/Creator 待补）**：见本节 **H**（`weather_business_rules.json`、事件 `weather_override` 第 7 效果、唯一复合策略、存档仍 v3）。
+> 完整实现语义/限制/证据见 [TASK-010A](tasks/TASK-010A.md)、[TASK-010B](tasks/TASK-010B.md)、[TASK-010C](tasks/TASK-010C.md)、[ARCHITECTURE](ARCHITECTURE.md) §18.3–18.6、证据 `docs/evidence/TASK-010A|010B|010C/`。
+
+### A. 根结构（schemaVersion 3）
+
+```json
+{
+  "schemaVersion": 3,
+  "saveId": "save-2026-12-24T00:30:00.000Z",
+  "contentVersion": "0.1.0",
+  "configFingerprint": "fnv1a64:<16hex>",
+  "savedAt": "2026-12-24T00:30:00.000Z",
+  "session": { "sessionFormatVersion": 1, "config": {}, "clock": {}, "random": {} },
+  "navigation": { "regionId": "scene_shop", "position": { "x": 480, "y": 90 }, "facing": "down" },
+  "economy": { "schemaVersion": 1 },
+  "customerSimulation": { "schemaVersion": 2 },
+  "checkout": { "schemaVersion": 1 },
+  "employee": { "schemaVersion": 1 },
+  "finance": { "schemaVersion": 1 },
+  "consultation": { "schemaVersion": 2 },
+  "uiSequences": { "purchaseRequestSequence": 0, "autoRestockSequence": 0, "transferSequence": 0, "trialOrderSequence": 0 },
+  "worldEvents": {
+    "schemaVersion": 1,
+    "lastProcessedMinute": 480,
+    "eventSequence": 0,
+    "activeEvents": [],
+    "firedOccurrences": [],
+    "cooldowns": [],
+    "history": []
+  },
+  "weather": {
+    "schemaVersion": 1,
+    "lastProcessedMinute": 480,
+    "windowSequence": 1,
+    "current": { "kind": "sunny", "startsAtMinute": 480, "endsAtMinute": 840 },
+    "naturalWindow": { "kind": "sunny", "startsAtMinute": 480, "endsAtMinute": 840 },
+    "rng": { "algorithm": "xorshift32-v1", "state": 123456789 },
+    "influences": [],
+    "forecast": [
+      { "kind": "cloudy", "startsAtMinute": 840, "endsAtMinute": 1140 }
+    ]
+  }
+}
+```
+
+- 上例只示意根结构与 `weather` 形状；`weather` 实际内容由规则/种子/推进决定（示例数值非固定向量）；其余 section 以既有章节为准。根必填字段新增 `weather`；`uiSequences` 仍可选；根/嵌套未知字段拒绝。
+- `worldEvents` 与 v2 完全一致（见上一节 A）；`weather` 不含 RNG 之外的 Session 状态、不含规则/定义/函数、不含 UI/暂停令牌；季节/年份/季进度**不保存**（只由 `session.clock.time` + `balance.calendar` 推导）。
+
+### B. `weather`（`WeatherRuntimeSnapshot`，schemaVersion 1）
+
+| 字段 | 类型/约束 | 语义与校验 |
+|---|---|---|
+| `schemaVersion` | 固定 `1` | 仅接受 1（否则 `WEATHER_SNAPSHOT_VERSION_UNSUPPORTED`） |
+| `lastProcessedMinute` | 非负安全整数 | 天气已推进到的绝对游戏分钟；统一存档跨域要求等于 `session.clock` 当前绝对分钟（否则 `SAVE_CROSS_DOMAIN_INCONSISTENT at $.weather.lastProcessedMinute`） |
+| `windowSequence` | 安全整数 ≥1（实际正整数） | 自天气流起点已生成的自然窗口数（诊断/测试；不参与随机；无法从 RNG 反推其是否被改写） |
+| `current` | `{kind, startsAtMinute, endsAtMinute}` 精确键 | 当前**生效**窗口：`startsAtMinute <= lastProcessedMinute < endsAtMinute`；必须位于 `naturalWindow` 内（可被影响边界截断；自然窗口/影响都不存在时等于自然窗口）；由 `(naturalWindow,rng,influences,rules,calendar)` 重算比对 |
+| `naturalWindow` | 同上 | 当前**自然基线**窗口（纯天气 RNG 滚出、不受影响改写）：包含 `lastProcessedMinute`；`endsAtMinute > startsAtMinute`；时长在规则该 kind 的 `minDurationMinutes..maxDurationMinutes` 内；`kind` 在 `startsAtMinute` 所在季节权重 >0（`start` 决定季节；跨季不重抽/不截断） |
+| `rng` | `{algorithm:"xorshift32-v1", state}` 精确键 | 独立天气随机流状态；`state` 为 `1..4294967295` 的 32 位无符号整数（当前自然窗口已抽取完毕后的状态）；**与 `session.random` 完全独立** |
+| `influences[]` | `{influenceId,sourceId,kind,startsAtMinute,endsAtMinute,priority}` 精确键；≤64；按 `influenceId` 升序唯一；全部 `endsAtMinute > lastProcessedMinute` | 合法影响（见 §C）；ID/来源正则：`influenceId ^[a-z][a-z0-9_.:-]{2,79}$`、`sourceId ^[a-z][a-z0-9_.-]{2,63}$`；`endsAtMinute - startsAtMinute ≤ 43200`（30 日）；`priority 0..1_000_000`；`kind` 为六种之一（合法影响可强制任何 kind，不受季节权重限制）；过期影响应已移除，残留 → 拒绝 |
+| `forecast[]` | `{kind, startsAtMinute, endsAtMinute}` 精确键；≤ `rules.forecast.maxEntries`（默认 64，硬上限 200） | 精确预报（`accuracy:"exact"` 为查询视图字段，不存快照）：从 `current.endsAtMinute` 起首尾相接的未来生效窗口；`startsAtMinute <= lastProcessedMinute + horizonMinutes`（最后一段可越 horizon）；连续性/边界/条数校验后按 `(naturalWindow,rng,influences,rules,calendar)` 重算逐字段相等，否则 `WEATHER_SNAPSHOT_INCONSISTENT` |
+
+- **错误码**：`WeatherSnapshotValidationError {code,path,detail}`：`WEATHER_SNAPSHOT_ROOT_INVALID`、`WEATHER_SNAPSHOT_VERSION_UNSUPPORTED`、`WEATHER_SNAPSHOT_FIELD_INVALID`、`WEATHER_SNAPSHOT_UNKNOWN_FIELD`、`WEATHER_SNAPSHOT_INCONSISTENT`。统一存档层把 `weather` 恢复/校验失败映射为 `INVALID_SAVE_SECTION at $.weather`（原错误详情保留在 message）。
+- **无天气历史/分钟回放**：快照只保存当前窗口/自然基线/影响/预报/RNG；不保存历史天气窗口；旧档升级/迁移不追溯 `0..savedMinute` 的天气。
+- **不变量**：`current` 可被影响切分/覆盖，但 `naturalWindow` 不受影响；`forecast` 是当前状态+规则的确定性投影，不是独立权威；真实推进只消费 `weather.rng`。
+
+### C. 合法影响 `WeatherInfluence` 与预报语义
+
+- **唯一写入口**：`WeatherRuntime.applyInfluence / removeInfluence / removeInfluencesBySource`（事件/任务适配器不得另存天气或直改 `current`/自然窗口）。`applyInfluence` 先校验（`WeatherInfluenceValidationError`：`WEATHER_INFLUENCE_INVALID` / `WEATHER_INFLUENCE_EXPIRED`），失败不改状态；同 `influenceId` 同字段 → 幂等 `"unchanged"`；同 ID 不同字段 → `WEATHER_INFLUENCE_CONFLICT`；超过 64 条 → `WEATHER_INFLUENCE_LIMIT`。
+- **解析**：分钟 `t` 上 `startsAtMinute <= t < endsAtMinute`（左闭右开）为活动；多活动按 **`priority` 大者胜**，同 priority 按 **`influenceId` 字典序小者胜**；无活动影响用自然窗口 kind（自然窗口不参与 priority 比较）。当前自然窗口按所有落在其内部的影响起止边界切分为生效段，包含 `t` 的段为 `current`；相邻段可同 kind（保留决策边界）；影响到 `endsAtMinute` 时推进自动移除并恢复自然天气。
+- **预报**：`forecast` 从 `current.endsAtMinute` 起逐段列出未来生效窗口（含已登记影响的边界），只纳入 `startsAtMinute <= now + horizonMinutes` 的段，达到 `maxEntries` 截断；无未来段可为空数组。若之后新增/移除影响，旧预报不再保证成立（`applyInfluence/removeInfluence` 立即重算 current/forecast）。消费方要“下一次天气变化”时取预报中首个 `kind !== 当前 kind` 的条目（预报不跨自然窗口合并同 kind）。
+- **查询视图**（不存快照）：`getCurrentWeather(): CurrentWeatherView`（`atMinute, kind, label, startsAtMinute, endsAtMinute, remainingMinutes, naturalKind, source:"natural"|"influence", influenceId`）；`getWeatherForecast(): WeatherForecastView`（`generatedAtMinute, horizonMinutes, horizonEndsAtMinute, accuracy:"exact", entries:[{kind,label,startsAtMinute,endsAtMinute}]`）；两者返回副本、不消费 RNG。
+
+### D. 天气规则包契约（`assets/resources/weather/weather_rules.json`，schemaVersion 1）
+
+- 资源位置：`assets/resources/weather/weather_rules.json`（+ Creator `.meta`）；**不是** `configs/manifest.json` 的集合，**不进 `configFingerprint`**；内置镜像 `DEFAULT_WEATHER_RULES`（`application/weather/DefaultWeatherRules.ts`）与资源逐字段一致（测试断言）。加载：`resources.load("weather/weather_rules", JsonAsset)` → 失败有限重试后 `undefined` → 回退内置镜像；资源成功读到但校验失败 → fail-fast（不静默回退）。规则包本身**不写入统一存档**；存档只保存由其推导/推进的 `weather` 状态与 `forecast`。
+
+```json
+{
+  "schemaVersion": 1,
+  "rulesVersion": "1.0.0",
+  "rng": { "algorithm": "xorshift32-v1", "defaultSeed": 20261224 },
+  "forecast": { "horizonMinutes": 2880, "maxEntries": 64 },
+  "kinds": {
+    "sunny":      { "label": "晴",  "minDurationMinutes": 240, "maxDurationMinutes": 540 },
+    "cloudy":     { "label": "多云", "minDurationMinutes": 180, "maxDurationMinutes": 480 },
+    "light_rain": { "label": "小雨", "minDurationMinutes": 120, "maxDurationMinutes": 300 },
+    "heavy_rain": { "label": "暴雨", "minDurationMinutes": 60,  "maxDurationMinutes": 180 },
+    "high_heat":  { "label": "高温", "minDurationMinutes": 300, "maxDurationMinutes": 600 },
+    "snow":       { "label": "降雪", "minDurationMinutes": 180, "maxDurationMinutes": 480 }
+  },
+  "seasons": {
+    "spring": { "weights": { "sunny": 40, "cloudy": 28, "light_rain": 22, "heavy_rain": 10, "high_heat": 0, "snow": 0 } },
+    "summer": { "weights": { "sunny": 30, "cloudy": 16, "light_rain": 20, "heavy_rain": 16, "high_heat": 18, "snow": 0 } },
+    "autumn": { "weights": { "sunny": 38, "cloudy": 26, "light_rain": 18, "heavy_rain": 10, "high_heat": 8, "snow": 0 } },
+    "winter": { "weights": { "sunny": 28, "cloudy": 30, "light_rain": 8, "heavy_rain": 4, "high_heat": 0, "snow": 30 } }
+  }
+}
+```
+
+- **键集合精确**（根/`rng`/`forecast`/各 kind/各 season/各 weights）：缺失/未知字段拒绝（`WEATHER_RULES_ROOT_INVALID` / `WEATHER_RULES_UNKNOWN_FIELD` / `WEATHER_RULES_FIELD_INVALID` / `WEATHER_RULES_KIND_INVALID` / `WEATHER_RULES_SEASON_INVALID`）。`schemaVersion` 必须 1；`rulesVersion` 匹配 `^\d+\.\d+\.\d+$`；`rng.algorithm` 固定 `xorshift32-v1`；`defaultSeed` 整数 `1..4294967295`。
+- `kinds` 恰好 6 个已知 kind；`label` 非空 ≤8 字符；`minDurationMinutes/maxDurationMinutes` 整数 `1..10080`（7 天）且 `min<=max`。
+- `seasons` 恰好 4 季（`spring/summer/autumn/winter`）；每季 `weights` 恰好 6 个 kind；权重整数 `0..1_000_000`；**每季合计 >0**；**每种 kind 至少在一个季节权重 >0**（不可达 → `WEATHER_RULES_WEIGHTS_INVALID`）。
+- `forecast.horizonMinutes` 60..10080；`maxEntries` 1..200。
+- 返回深拷贝；入参不变。默认表为 **TUNING**（非最终平衡承诺）：春温和多晴、无高温/雪；夏高温+暴雨概率最高；秋有 8 点“秋老虎”；雪仅冬可达；高温夏/秋可达。
+- **规则变更兼容性（重要）**：`forecast` 与自然窗口校验依赖当前规则；修改权重/时长/horizon/种子会使旧 v3 档 `INVALID_SAVE_SECTION`（不静默改写）；仅改 `label` 安全。规则资源需冻结，或未来增加规则版本/天气迁移；自定义规则生成的存档须以同一 `weatherRulesRaw` 校验/恢复（`validateGameSaveSnapshot(..., weatherRulesRaw?)`、`GameRuntime.restoreFromSave(..., weatherRulesRaw?)`、`SaveSlotStoreOptions.weatherRulesRaw`、`GameRuntime.getOrLoad(..., weatherRulesRaw?)`），否则显式拒绝。
+
+### E. 独立随机、播种与恢复（持久化契约，改动须升版本并保留向量）
+
+- 随机源：`XorShift32Random`（`xorshift32-v1`），状态存 `weather.rng`；**不读取/消费/改写 `GameSession.random`**；Session 只读参与种子派生：新游戏 `deriveWeatherSeed(rules.rng.defaultSeed, balance.initialRandomSeed, startMinute)`；v2→v3 迁移 `deriveWeatherSeed(rules.rng.defaultSeed, savedMinute, oldSession.random.state)`。
+- 每个自然窗口固定两次 `nextUint32()`：**先 kind，后 duration**（即使 `min==max` 也消耗）。kind：`roll = u % totalWeight`，按 `sunny, cloudy, light_rain, heavy_rain, high_heat, snow` 固定顺序累减命中；duration：`min + u % (max - min + 1)`（闭区间）。季节取窗口**开始分钟**所在季。
+- 推进：`advanceTo(absMinute)` 仅在到达/越过 `naturalWindow.endsAtMinute` 时生成下一窗口（`windowSequence+1`）并消费 2 次；窗口内不消费；大步 = 逐分钟；禁止回退（`WEATHER_RUNTIME_TIME_REWIND`）；非法起点/种子/目标分别 `WEATHER_RUNTIME_INVALID_START_MINUTE` / `INVALID_SEED` / `INVALID_ADVANCE`。
+- 恢复：`restoreFromSnapshot` 只严格校验并复制 `naturalWindow/rng/influences/current/forecast`，**不调用 roll**；恢复后与未中断 runtime 继续推进相同分钟得到逐字段一致快照（测试覆盖 900 分钟保存→恢复→700 分钟与未中断对照）。
+- `influences` 是唯一权威影响列表；`WeatherInfluenceAdapter.sync(activeEffects)` 按 `weather_event:<instanceId>:<effectIndex>` 幂等投影活动事件天气效果，只管理该前缀自有影响，不触碰手工/其它来源；恢复后无需适配器状态，再次 sync 幂等（010A 已实现并测试，适配事件 pack 由 010C 接线）。
+
+### F. 迁移链 v1/v2 → v3 与保护 fixture
+
+| 输入版本 | 处理 | 结果 | 旧状态处理 |
+|---|---|---|---|
+| v1（V0.2 Alpha；无 `worldEvents`/`weather`） | `migrateGameSaveV1ToV2`（既有）→ `migrateGameSaveV2ToV3`；`migrateGameSaveV1ToV3` 串联 | v3：空 `worldEvents`（`lastProcessedMinute=存档分钟`）+ 存档分钟引导的 `weather` | 不重放旧事件/不抽事件随机；不追溯过去天气；其余 v1 section 原样 |
+| v2（TASK-009C；有 `worldEvents`、无 `weather`） | `migrateGameSaveV2ToV3(raw, weatherRulesRaw?)` | v3：仅加 `weather`；`worldEvents` 与其它 section 逐字段原样保留 | 不重抽事件；天气仅在 `savedMinute` 引导（`windowSequence=1`） |
+| v3（当前） | 无需迁移 | 严格校验 | — |
+| 其它（旧 Alpha `state/rngState/gameVersion` 形态、v4+、缺失/非数字版本） | 显式拒绝：`UNSUPPORTED_SAVE_SCHEMA_VERSION` / `INVALID_SAVE_ROOT` | — | 不猜测、不降级 |
+
+- **迁移函数位置**：`application/save/GameSaveMigrations.ts`：`migrateGameSaveV1ToV2`、`migrateGameSaveV2ToV3`、`migrateGameSaveV1ToV3`（ID 常量 `v1-to-v2-world-events-additive` / `v2-to-v3-weather-additive` / `v1-to-v3-world-events-weather-additive`）。确定性、可重复、幂等（对已是目标版本输入浅拷贝）；不修改入参。
+- **v2→v3 引导细节**：`savedMinute = dayIndex*1440+minuteOfDay`（旧 `session.clock.time`）；日历取旧档 `session.config.calendar`（损坏则回退内置默认，随后 session/跨域校验拒绝）；`seed = deriveWeatherSeed(rules.rng.defaultSeed, savedMinute, oldSession.random.state)`（只读）；`WeatherRuntime.createNew({rules, seasonAt, startMinute: savedMinute, initialSeed})` → 首个自然窗口 `[savedMinute, +duration)`；不循环 `0..savedMinute`；不改写 `session.random`/`worldEvents`。
+- **输入根校验**：v1/v2 分支先按各自精确根字段校验（未知根字段拒绝；v2 不得偷带 `weather`、v1 不得带 `worldEvents`/`weather`），迁移后按 v3 完整根再校验。
+- **v1 fixture**：`tests/fixtures/save/v02-alpha-save.json` 原件保持 v1 不修改；加载时内存升级到 **v3**（`V02AlphaSaveFixture.test.ts` 断言：v1→v2→v3，`weather.lastProcessedMinute=579`、`windowSequence=1`、事件空状态、其余原样，并可完整恢复继续推进）；再保存写出 v3（单向；旧程序不能读 v3，回退依赖升级前备份/副本）。
+- **校验链**：`validateGameSaveSnapshot(raw, config, weatherRulesRaw?)`（v3/v2/v1 分支、weather 严格校验/重算、`$.weather.lastProcessedMinute === session 分钟` 跨域对齐、逐 section canonical round-trip）→ `GameRuntime.restoreFromSave(..., weatherRulesRaw?)` 经 `createRestoredSaveComponents` 恢复 `weather` 后复验全部 section；全部通过才替换 `current`。
+- **证据**：`WeatherSaveMigration.test.ts`（8）、`V02AlphaSaveFixture.test.ts`（更新）、`GameSaveMigrations.test.ts`（3→9）、`GameSaveSnapshotValidator.test.ts`（5→6）等；全量截至 010A 合并 79 文件 477 项、截至 009F/010A/010B 合并 80 文件 480 项（详见 [TASK-010A](tasks/TASK-010A.md) §10）。
+
+### G. 版本规则（2026-12-24 口径）
+
+| 版本标识 | 当前值 | 规则 |
+|---|---|---|
+| 统一存档 `schemaVersion` | **3** | v3 当前；v2（009C）与 v1（V0.2 Alpha）读取时内存加法升级 v3；其它版本/旧 Alpha 形态拒绝；v3 单向（v2 及更早程序不能读） |
+| `weather.schemaVersion` | 1 | 天气运行态快照版本；仅接受 1 |
+| 天气规则 `schemaVersion` / `rulesVersion` | 1 / 1.0.0 | 规则包版本；`rulesVersion` 为 `x.y.z`；规则变更需考虑旧 v3 档 forecast 兼容（§D） |
+| `worldEvents.schemaVersion` / 事件包 `schemaVersion` | 1 / 1 | 同 2026-12-23 口径，未变 |
+| 事件包 `packVersion` / 效果白名单 | 1.0.0 / **7 项**（旧六项 + `weather_override`） | 默认三示例未改（仍只含旧六效果）；含 `weather_override` 的包需手工编辑/后续 Event Studio 升级；不影响旧包 |
+| 经营 TUNING 规则 `schemaVersion` / `rulesVersion` | 1 / 1.0.0（`weather_business_rules.json`） | 新独立规则资源；bps 100..50000；不进 `configFingerprint`/存档；改 TUNING 不使旧 v3 档失效、无需迁移（见 H） |
+| `contentVersion`（manifest） | 0.1.0 | 未变；存档不符仍拒绝；本次未新增 `configs/` 集合（天气规则在 `resources/weather/`，独立于 configs） |
+| `configFingerprint` | `fnv1a64:<16hex>` | 覆盖范围未变（configs 注册表 + manifest）；**不含事件包、天气规则、天气经营 TUNING（`weather_business_rules.json`）等独立内容资源**；配置变化导致不符仍拒绝（无内容迁移） |
+| Event Studio 草稿 `version` | 1 | 未变 |
+
+- **规则资源不进存档/指纹**：`world_events.json`、`weather_rules.json`、`weather_business_rules.json` 为独立内容资源；存档保存其推进/派生的权威状态（`worldEvents`、`weather`；`weather.influences` 已含事件天气覆盖；经营 TUNING 不存快照）；不把规则原文写入统一快照。
+- **未做/后置**：规则迁移器、天气历史、云/多档、配置迁移器、Event Studio 的 `weather_override` 支持、14 日经济在 010C TUNING 下的回归（见 H.5）。
+
+### H. TASK-010C 天气/季节经营联动、事件 `weather_override` 与经营 TUNING（2026-12-24，已完成；H5/Creator 待补）
+
+> 状态：IMPLEMENTED_PENDING_H5_REVIEW（代码/自动化完成；H5/Creator 导入、事件天气可见变化与 14 日平衡复核待解锁；未 DONE、未 push）。**存档仍 schemaVersion 3：无新 section、无新字段、无迁移**；`worldEvents` 快照不变；经营 TUNING 与 `weather_override` 定义/状态不写入快照（`weather.influences` 仍由 010A 的 v3 快照持久化/恢复）。实现/公式/证据见 [ARCHITECTURE](ARCHITECTURE.md) §18.5、[TASK-010C](tasks/TASK-010C.md)、[证据 TASK-010C](evidence/TASK-010C/README.md)。
+
+#### H.1 经营 TUNING 规则包 `assets/resources/weather/weather_business_rules.json`
+
+```json
+{
+  "schemaVersion": 1,
+  "rulesVersion": "1.0.0",
+  "weather": {
+    "sunny":      { "spawnProbabilityMultiplierBps": 10400, "categoryDemandMultiplierBps": { "category_drinks": 10400 } },
+    "cloudy":     { "spawnProbabilityMultiplierBps": 9900,  "categoryDemandMultiplierBps": {} },
+    "light_rain": { "spawnProbabilityMultiplierBps": 9300,  "categoryDemandMultiplierBps": {} },
+    "heavy_rain": { "spawnProbabilityMultiplierBps": 7500,  "categoryDemandMultiplierBps": { "category_food": 10300 } },
+    "high_heat":  { "spawnProbabilityMultiplierBps": 9700,  "categoryDemandMultiplierBps": { "category_drinks": 12500 } },
+    "snow":       { "spawnProbabilityMultiplierBps": 8000,  "categoryDemandMultiplierBps": { "category_food": 12000, "category_drinks": 9000 } }
+  },
+  "seasons": {
+    "spring": { "categoryDemandMultiplierBps": {} },
+    "summer": { "categoryDemandMultiplierBps": { "category_drinks": 11000 } },
+    "autumn": { "categoryDemandMultiplierBps": { "category_snacks": 10300 } },
+    "winter": { "categoryDemandMultiplierBps": { "category_food": 11200 } }
+  }
+}
+```
+
+- **字段/校验**（`WeatherBusinessRulesValidationError`）：根精确键 `schemaVersion`(=1)、`rulesVersion`（`^\d+\.\d+\.\d+$`，当前 `1.0.0`）、`weather`、`seasons`；`weather` 必须含六种 kind（`sunny/cloudy/light_rain/heavy_rain/high_heat/snow`）各精确键 `spawnProbabilityMultiplierBps?`（可省）与 `categoryDemandMultiplierBps?`（对象，可 `{}`）；`seasons` 必须含四季（`spring/summer/autumn/winter`）各精确键 `categoryDemandMultiplierBps?`；类别的键必须是当前配置 `getCategories()` 的 ID（精确匹配，不聚合父分类）。任何倍率必须是 **`100..50000` 的整数 bps**（10000 = ×1.0；未列出的项/类别 = 10000）；未知字段/未知天气/未知季节/未知类别/非法值（0/负数/99/50001/小数/字符串/NaN）全部拒绝。`categoryIds` 缺省取内置正式配置。
+- **加载/回退/边界**：`loadCocosWeatherBusinessRules()`（`resources.load("weather/weather_business_rules", JsonAsset)`）失败有限重试后返回 `undefined` → 内置镜像 `DefaultWeatherBusinessRules`（资源 ≡ 镜像由测试断言）；文件存在但非法 → fail-fast（不静默回退）。规则包独立于 `weather_rules.json`、`configs/manifest.json`、`configFingerprint` 与统一存档快照；**修改 TUNING 不会使旧 v3 存档失效、无需迁移**（`rulesVersion` 仅追溯；改 `weather_rules.json` 的权重/时长/horizon/种子才会使旧 v3 档 forecast 校验失败，见 §D）。若配置移除规则引用的类别 → 规则校验/运行时 fail-fast。若删除某可选字段/空对象，按缺省 10000 处理。
+- **默认值（Alpha TUNING，非最终平衡承诺）**：高温→饮料类需求 12500；小雨→整体生成 9300；暴雨→生成 7500、热食 10300；降雪→生成 8000、热食 12000、冷饮 9000；夏季→冷饮 11000；冬季→热食 11200；秋季→零食 10300；晴天→生成 10400、冷饮 10400；多云→生成 9900；春季与其余未列出项 = 中性 10000。规则只配置天气/季节对**类别需求（类别选择权重）**与**整体生成概率**的影响；商品需求、价格接受度、原型生成权重不接天气/季节（避免重复归因）。
+
+#### H.2 事件效果第 7 项 `weather_override`
+
+| 字段 | 约束 | 语义 |
+|---|---|---|
+| `type` | `"weather_override"`（效果白名单第 7 项；旧六项不变） | 活动事件期间把当前生效天气强制为 `targetId` 的 kind（经合法影响写入唯一天气权威） |
+| `targetId` | 六种天气 kind 之一（`sunny/cloudy/light_rain/heavy_rain/high_heat/snow`）；否则 `EVENT_EFFECT_TARGET_UNKNOWN` | 目标天气；不要求季节权重可达（合法影响可强制任何 kind） |
+| `value` | **整数优先级 `0..1_000_000`**（`WEATHER_INFLUENCE_MAX_PRIORITY`）；小数/负数/越界/字符串 → `EVENT_FIELD_INVALID` | 写入 `WeatherInfluence.priority`；**不是**事件自身 `priority`（后者仍只用于 HUD 排序/随机检查顺序/历史顺序，两者独立） |
+| `archetypeId` | 不允许（仍仅 `customer_spawn_multiplier` 可用） | — |
+
+- 示例：`{ "type": "weather_override", "targetId": "high_heat", "value": 500 }`。每事件仍必须 1..8 条效果，可与旧六效果混用；同事件可含多个 `weather_override`（不同 `targetId`/优先级各自投影）。默认三示例/`assets/resources/events/world_events.json` **未改**（仍只有旧六效果）；Event Studio 仍只支持旧六效果（含 `weather_override` 的包需手工编辑，**运行时校验为最终关卡**）；旧事件包/旧 Studio 草稿不受影响。
+- **投影**：`WorldEventRuntime.getActiveWeatherEffects()` → `{eventInstanceId, effectIndex, kind, startsAtMinute, endsAtMinute, priority}`（`effectIndex` 为该效果在 `effects[]` 中的下标；窗口=活动事件窗口；未知 eventId 跳过；只读、不改状态/不消费随机）。
+- **写入**：`EventWeatherInfluenceAdapter.sync(desired)`（010A 既有）幂等写入 `weather.influences`：`influenceId = "weather_event:<eventInstanceId>:<effectIndex>"`、`sourceId = eventInstanceId`、`kind = targetId`、`startsAtMinute/endsAtMinute = 活动事件窗口`、`priority = value`；只管理 `weather_event:` 前缀，不触碰手工/其它来源；事件结束/到期或效果消失 → 对应影响移除并回退自然天气。多事件/多效果同一分钟：`priority` 大者胜；同 priority 按 `influenceId` 字典序小者胜；自然窗口兜底。`weather_override` 本身不改事件倍率——它改当前天气 kind，经营倍率再由复合策略按天气 TUNING 各乘一次。
+
+#### H.3 组合公式（与 `weather` 快照的关系）
+
+- 唯一策略 `WeatherSeasonCustomerDemandPolicy` 经既有 `CustomerDemandPolicy` 钩子接入真实 `CustomerStoreSimulation`；`domain/customer/**` 公式未改。`E`=事件层（`EventAwareCustomerDemandPolicy`）、`W`=当前天气 kind 经营 TUNING（当前 kind 为 `WeatherRuntime.getCurrentWeather().kind`，含 `weather_override`）、`S`=当前季节 TUNING（由既有 `GameCalendar` 从当前分钟推导，不另存季节）。
+- `categoryDemandMultiplierBps(shopId, categoryId) = combine(E.category, W.category(kind,cat), S.category(season,cat))`（**事件×天气×季节各一次**，固定顺序逐步 `Math.round(v/10000)` 并 clamp `0..100_000_000`；非正/非有限 → 0）。例：事件 1.3 + 高温 12500 + 夏季 11000 → `13000×12500/10000=16250` → `×11000/10000=17875`。
+- `spawnProbabilityMultiplierBps(shopId) = combine(E.spawnProbability, W.spawnProbability(kind))`（**事件×天气**；例 footfall 0.9 = 9000 + 高温 9700 → `8730`）；有效生成概率 `clamp(round(spawnProbabilityBps × 倍率 / 10000), 0..10000)`，≤0 不生成且不消耗随机。
+- `archetypeSpawnWeightMultiplierBps`、`assess().demandMultiplierBps`、`assess().priceAcceptanceMultiplierBps` **仅事件层**（不乘 W/S，避免重复叠加）；`assess` 的类别倍率不重复乘入商品权重。
+- 上述组合结果不写入存档/快照；由 `(worldEvents, weather, session 时间/日历, 事件/天气/经营规则资源)` 确定性推导；读档恢复后同一策略重新构造并读取恢复后的权威状态。
+
+#### H.4 驱动顺序与读档对账（对存档语义的影响）
+
+- 推进顺序（源码断言）：`worldEvents.advanceTo(absMinute)` → `weather.advanceTo(absMinute)` → `runtime.syncEventWeatherInfluences()`（`EventWeatherInfluenceAdapter.sync(worldEvents.getActiveWeatherEffects())`）→ `customerSimulation.advanceTo(absMinute)` → 咨询/员工/收银/财务 → 保存；`refreshWorldEnvironment` 随后读取当前 kind（事件强制天气当帧进入环境层）。新局：runtime 构造后立即 `syncEventWeatherInfluences()`；读档：恢复校验与重建后、采用前对账；暂停分支在推进前 return（不推进/不对账）。
+- **同一事件包读档**：`sync` 幂等 `unchanged`，恢复后 `weather` 与存档逐字段一致（`influences` 随 v3 恢复）；`worldEvents` 快照不变。**事件包已变化**（事件被移除/未知）：记录保留（009C 语义），其自有影响被移除、天气回自然；同 eventId 效果升级：旧影响替换为新影响，采用后的天气投影可与旧 v3 快照记录不同（预期内容升级），下一次保存写出修正后的 v3 快照。投影非法/对账失败 → `SAVE_RESTORE_INVARIANT_FAILED at $.weather`，不采用半恢复状态。
+- **线程化（兼容旧调用）**：`GameRuntime.getOrLoad(source, eventPackInput?, weatherRulesInput?, weatherBusinessRulesInput?)`；`createNewFromConfig(config, eventPackRaw?, weatherRulesRaw?, weatherBusinessRulesRaw?)`；`restoreFromSave(raw, config, eventPackRaw?, weatherRulesRaw?, weatherBusinessRulesRaw?)`；`createRestoredSaveComponents(snapshot, config, eventPackRaw?, weatherRulesRaw?, weatherBusinessRulesRaw?)`；`GameRuntime.weatherBusinessRules` 只读、`syncEventWeatherInfluences(): {applied, removed, unchanged}`；`GameBootstrap` 新增 `loadCocosWeatherBusinessRules()` 线程化与每帧 sync，保留全部 010B 环境接线。`SaveSlotStore` 校验不需要经营规则（不进快照），未改。
+
+#### H.5 版本/审计与测试
+
+- 版本：统一存档 `schemaVersion` 仍 **3**；`weather` 快照仍 schemaVersion 1；`worldEvents` 仍 schemaVersion 1；事件 schemaVersion 仍 1（效果白名单扩为 7 项）；`weather_business_rules.json` 新增 `schemaVersion:1` + `rulesVersion:"1.0.0"`；`weather_rules.json`/`contentVersion`/`configFingerprint` 范围未变（**不含**任何天气/事件/经营规则资源，也不含 TUNING）；Event Studio 草稿 version 仍 1。
+- 回归/测试：010C 新增 `WeatherBusinessRules.test.ts`(9)（资源≡镜像/校验/TUNING 映射/合成/非法/类别白名单）、`WeatherSeasonCustomerDemandPolicy.test.ts`(8)（六天气/四季精确 bps、事件×天气×季节 17875/14550、`assess`/价格/原型不重复、动态天气、真实 `CustomerStoreSimulation` 固定种子 900 分钟晴>小雨>暴雨、GameRuntime 接线）、`WeatherEventLinkage.test.ts`(7)（投影、新局覆盖+持久化+策略、双事件优先级竞争/接管/回自然、中途降雪、进行中存读恢复与继续一致、事件包移除/升级、旧六效果不受影响）；更新 `WeatherLoaderIntegration`(+1)、`WorldEventValidator.test`(+1)、`WeatherAssets`（meta 21）、`WorldEventRuntime.test`、`WeatherRuntimeIntegration`、`SaveRuntimeFixture`。天气专项（010A+010C）**13 文件 119 项**；010C 执行时全量 **83 文件 506 项**（505 通过 + 唯一 initialization 文档哈希待 root 同步清单）、`typecheck:core` 0、`validate:content` 3/3。
+- **未验证/限制**：H5/Creator 未验证（`weather_business_rules.json` + 4 个手写 meta 未实际导入；事件天气覆盖在环境/经营层的可见变化、暂停/读档/刷新无实机）；默认 TUNING 仅按方向/量级设定，未做 H5 长时试玩与 14 日经济/费用覆盖复核（既有 `MultiDayBusinessSimulation` 直接构造顾客模拟，不经新策略；平衡调整只改 `weather_business_rules.json`，不动存档）；类别精确匹配不聚合父分类；同 priority 依赖 `influenceId` 字典序；`weather_override` 与事件 `priority` 是两套字段。

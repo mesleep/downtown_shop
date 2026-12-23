@@ -1,11 +1,20 @@
 # 开发路线、任务顺序与记录
 
-> **2026-12-24 TASK-009E（P0，优先于天气）：八方向角色动画 — IMPLEMENTED_PENDING_REVIEW**
-> - 原因：旧 6 角色图集仅 8方向×2行（idle + 单 walk 姿势），移动时持续固定同一行走姿势，无步态循环；用户反馈“移动动画完全没有”，Codex 正式立 TASK-009E 并生成 3 独立+3 合并候选素材。
-> - 已实现：六张 384×360（8×5、48×72/格）透明动画图集（可复现管线+原候选+manifest）；`CharacterAnimationController`/`WalkCycle`/`CharacterSpriteRegistry`/`CustomerVisualGlide`；玩家/顾客/员工接入；停步/撞墙 idle、转向保留相位、独立顾客相位、暂停冻结、传送吸附 idle；不碰存档/随机。
-> - 证据：[TASK-009E](tasks/TASK-009E.md)、[证据索引](evidence/TASK-009E/README.md)；锁屏前 H5 实测玩家 D/S/斜向/SpriteFrame 行1..4循环、停步 row0、转向列6→7；自动 62 文件 325/325（新增 19）、typecheck 0、validate 3/3。
-> - **未完成**：H5 连续帧 GIF（2–5s 玩家移动/转向/停止+顾客自主行走，AN07/08/14）；桌面锁屏阻断 Creator Preview 重启（已尝试 headless build/待解锁）。不标 DONE。
-> - 后续按架构师顺序执行：TASK-009F（像素美术一致性）→ TASK-010A（天气）→ TASK-010B（四季视觉）→ TASK-010C（天气/季节经营联动）；不 push。
+> **2026-12-24 TASK-009E / 009F / 010A / 010B / 010C 已实现（IMPLEMENTED_PENDING_H5_REVIEW；未 DONE，未 push）**
+>
+> 架构师 2026-12-23 深夜修订/授权：用户反馈“人物移动动画完全没有”，正式新增 **TASK-009E（P0，优先于天气）**；随后按序执行 **TASK-009F**（像素美术一致性与可读性收尾）→ **TASK-010A**（世界天气系统）→ **TASK-010B**（四季与昼夜视觉）→ **TASK-010C**（天气/季节与经营联动 + 事件合法影响天气 + TUNING）。五项均已实现、H5/最终验收待补；不中途要求用户验收、允许本地提交、不 push；2026-12-24 00:00 起 macOS 桌面锁屏，H5/Creator 实机项待解锁后补。
+>
+> | ID | 任务 | 状态（截至 2026-12-24 文档口径） | 记录/证据 |
+> |---|---|---|---|
+> | TASK-009E | 八方向角色动画（P0）：六套 384×360（8×5）动画图集、位移/时间驱动控制器、顾客 glide/独立相位、暂停冻结 | **IMPLEMENTED_PENDING_H5_REVIEW**：素材/代码/单测完成；锁屏前真实键盘 H5 实测玩家行 1..4 循环、转向/停步/撞墙；**待补** H5 连续帧 GIF（AN07/08/14）与顾客 glide 修正后复测 | [TASK-009E](tasks/TASK-009E.md)、[证据](evidence/TASK-009E/README.md)；提交 `e4e6ba69` |
+> | TASK-009F | 像素美术一致性与可读性：商品图标接入采购/货架/库存、暖木金像素摇杆/交互按钮、`WorldDepthOrder`；HUD 只读复核未改 | **IMPLEMENTED_PENDING_H5_REVIEW**：46 新增测试；H5 实机截图/触摸/层序待补（3 张离线示意非 H5） | [TASK-009F](tasks/TASK-009F.md)、[证据](evidence/TASK-009F/README.md)；提交 `1196b134` |
+> | TASK-010A | 世界天气系统：6 天气、独立 xorshift32-v1 天气流、精确 2 日预报、合法影响 API/适配器、规则资源+回退、统一存档 v3 与 v1/v2 迁移 | **IMPLEMENTED_PENDING_H5_REVIEW**：94 项天气测试、typecheck 0、validate 3/3；H5/Creator 导入待补 | [TASK-010A](tasks/TASK-010A.md)、[证据](evidence/TASK-010A/README.md)；提交 `1196b134` |
+> | TASK-010B | 四季与昼夜视觉（纯表现层）：pixel-v3 11 PNG、`WorldEnvironment` 纯解析、`EnvironmentVisualView` 季节 patch/色罩/粒子、缺图回退 | **IMPLEMENTED_PENDING_H5_REVIEW**：8 项新测试、417 项素材校验；H5 实图与 Creator 导入待补 | [TASK-010B](tasks/TASK-010B.md)、[证据](evidence/TASK-010B/README.md)；提交 `1196b134`/`51ee5d33` |
+> | TASK-010C | 天气/季节经营联动 + 事件合法影响天气：`weather_business_rules.json` TUNING、唯一复合策略 `WeatherSeasonCustomerDemandPolicy`、事件 `weather_override`（第 7 效果）+ `EventWeatherInfluenceAdapter` 对账；存档仍 v3 | **IMPLEMENTED_PENDING_H5_REVIEW**：3 文件 24 新测试、天气专项 13 文件 119 项、typecheck 0、validate 3/3；H5/Creator 导入、TUNING 实玩与 14 日平衡复核、事件天气可见变化待补 | [TASK-010C](tasks/TASK-010C.md)、[证据](evidence/TASK-010C/README.md)；ADR-038、[DATA_SCHEMA](DATA_SCHEMA.md) 末节、[ARCHITECTURE](ARCHITECTURE.md) §18.5 |
+>
+> - **检查口径**：截至 TASK-010C 完成：全量 `vitest` **83 文件 506 项**（010C 执行时 505 通过 + 唯一 1 项 `tests/unit/initialization.test.ts` 文档哈希校验——本批文档更新所致、与代码无关；由 root 同步 `tests/fixtures/initialization-manifest.json` 后恢复全绿）、`typecheck:core` exit 0、`validate:content` 3/3。分项：010C 新增 3 文件 24 项（规则 9 + 策略 8 + 事件联动 7），天气专项（010A+010C）13 文件 119 项；009F 46 项；010A 新增/更新 94 项；010B 8 项；009E animation 单测 12 + 图集契约 3。阶段快照：009E 合并 62 文件 325/325；009F/010A/010B 合并 80 文件 480 项；010C 完成后 83 文件 506 项。**010C 之后若再变动，以 root 最终收尾/测试输出为准。**
+> - **未做/待补**：H5 实图与连续帧 GIF（009E AN07/08/14、009F 控件/商品图标/层序、010A 天气/旧档迁移、010B 季节/昼夜/天气观感、010C 事件天气覆盖与 TUNING 观感/14 日平衡）、Creator 对 `weather_rules.json`/`weather_business_rules.json` 与全部手写 meta、pixel-v3 seasons 素材的实际导入；微信小游戏/模拟器/真机；Event Studio 尚未支持 `weather_override`（仅旧六效果，运行时为最终关卡）。**状态统一 IMPLEMENTED_PENDING_H5_REVIEW，不标 DONE**；未 push。
+> - **010C 记录**：ADR-038（天气/季节 TUNING 独立规则资源、唯一复合策略、`weather_override` 第 7 效果、存档仍 v3）；契约见 [DATA_SCHEMA](DATA_SCHEMA.md) 末节；架构/公式/测试见 [ARCHITECTURE](ARCHITECTURE.md) §18.5 与 [TASK-010C](tasks/TASK-010C.md)（H5/Creator 与 Codex 回传待补）。
 
 > **2026-12-23 TASK-008E + TASK-009A–D（IMPLEMENTED_PENDING_REVIEW：代码/自动化/H5 实测/Codex 阶段评审完成；等待用户统一验收，未 push）**
 >
