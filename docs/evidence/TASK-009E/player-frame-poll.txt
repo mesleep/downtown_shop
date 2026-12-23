@@ -1,0 +1,24 @@
+TASK-009E — H5 real-keyboard frame polling log (captured 2026-12-24 00:00 Asia/Shanghai)
+Environment: Cocos Creator 3.8.8 Browser Preview http://127.0.0.1:7456, isolated headless Chrome profile dsh-cdp-preview-final,
+1280x720 canvas, real CDP Input.dispatchKeyEvent; samples read actual cc.Sprite.spriteFrame.rect of PlayerSprite
+(col = rect.x/48, row = rect.y/72) every ~45 ms. New game had been started via real click on 开始新游戏 + 确认开始新游戏.
+Final character sheets (384x360, 8x5) and animation code were loaded in this healthy preview before the macOS session locked.
+
+Command output (verbatim from /tmp/anim-probe.mjs):
+Player D (right) 1.4s samples 30 uniq [ '0:0', '6:1', '6:2', '6:3', '6:4', '6:0' ] sequence 0:0 > 6:1 > 6:2 > 6:3 > 6:4 > 6:1 > 6:2 > 6:3 > 6:0 idle 6:0 pos 626.0 150.0
+Player S (down) 1.1s samples 23 uniq [ '6:0', '0:1', '0:2', '0:3', '0:4', '0:0' ] sequence 6:0 > 0:1 > 0:2 > 0:3 > 0:4 > 0:1 > 0:0 idle 0:0 pos 626.0 34.0
+Turn D -> S+D sequence 0:0 > 6:1 > 6:2 > 6:3 > 6:4 > 6:1 > 7:1 > 7:2 > 7:3 > 7:4 > 7:1 idle 7:0
+Collision y before 34 hit undefined blocked pose 4:0 y 100
+
+Interpretation:
+- D/right: column 6; rows visited 1,2,3,4,1,2,3 during movement, then idle row0 with column6 kept.
+- S/down: column 0; rows 1..4 repeated, then idle 0:0.
+- Direction change during movement (D then S+D): column 6 -> 7, rows 1..4 continue without resetting to an extra idle flash; idle 7:0.
+- Holding W into obstruction: pose returned and stayed col4 row0 while blocked (no walk-in-place); position stopped at y=100. (Probe's "hit" condition was mis-specified; the final blocked pose/idle is the valid evidence; a cleaner collision timing probe is pending after unlock.)
+- Customer animation probe before CustomerVisualGlide: customers showed col changes but row0 while moving because logical positions jump only once per game minute; that led to CustomerVisualGlide (unit-tested). H5 re-validation pending unlock.
+
+Lock event:
+At ~2026-12-24 00:00 the macOS desktop session locked (CUA getCapabilities().sessionLocked === true).
+Creator Browser Preview went to SplashScreen getBinding black screen; subsequent restart while locked failed scene init. No UI interaction is attempted while locked.
+A failed/locked Creator import temporarily rewrote tracked .meta files; all 213 tracked metas were restored from git (importer healthy, Nearest settings preserved);
+new animation metas were manually restored to healthy typescript/directory formats. Orphan ignored library/*.scene|prefab entries without .meta were removed from cache so tests pass.

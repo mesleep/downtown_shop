@@ -9,6 +9,8 @@ import {
 import type { PlayerLocationSnapshot } from "../../application/world/PlayerLocationState";
 import type { RegionDefinition } from "../../domain/world/RegionDefinition";
 import type { Direction, WorldPosition } from "../../domain/world/WorldPosition";
+import { CharacterAnimationController } from "../animation/CharacterAnimationController";
+import { resolveWalkCycle } from "../animation/WalkCycle";
 import {
   PIXEL_ART_CELL_HEIGHT,
   PIXEL_ART_CELL_WIDTH,
@@ -57,6 +59,7 @@ export class WorldView {
   private readonly indicator: Graphics;
   private readonly art: PixelArtLibrary | null;
   private readonly playerSprite: Sprite | null;
+  private readonly playerAnimator: CharacterAnimationController | null;
   private readonly playerRoot: Node;
   private lastPlayerX = 0;
   private lastPlayerY = 0;
@@ -106,8 +109,12 @@ export class WorldView {
       sprite.type = Sprite.Type.SIMPLE;
       sprite.spriteFrame = art.getCharacterCell("player", 0, 0);
       this.playerSprite = sprite;
+      const playerRows = art.getCharacterSheetLayout("player")?.rows ?? 1;
+      // TASK-009E: 5-row sheets → walk rows 1..4 at 8 FPS; player has no phase offset.
+      this.playerAnimator = new CharacterAnimationController(resolveWalkCycle(playerRows));
     } else {
       this.playerSprite = null;
+      this.playerAnimator = null;
       const body = playerNode.addComponent(Graphics);
       body.fillColor = PLAYER_COLOR;
       body.circle(0, 0, 16);
@@ -152,14 +159,16 @@ export class WorldView {
   public updatePlayer(position: WorldPosition, facing: Direction, deltaSeconds = 0): void {
     const dx = position.x - this.lastPlayerX;
     const dy = position.y - this.lastPlayerY;
-    const moved = Math.hypot(dx, dy) > 0.01;
+    const displacement = Math.hypot(dx, dy);
+    const moved = displacement > 0.01;
     this.playerRoot.setPosition(position.x, position.y, 0);
     this.lastPlayerX = position.x;
     this.lastPlayerY = position.y;
 
-    if (this.playerSprite !== null && this.art !== null) {
-      // 2 行帧：idle（停步）/walk（移动）；列由八方向决定。
-      this.applyPlayerCell(facingColumn(facing), moved && deltaSeconds > 0 ? 1 : 0);
+    if (this.playerSprite !== null && this.art !== null && this.playerAnimator !== null) {
+      // TASK-009E：按实际位移/帧时间推进行走循环；撞墙/停步立即 idle；转向保留步态相位。
+      const pose = this.playerAnimator.update(facingColumn(facing), moved, deltaSeconds, displacement);
+      this.applyPlayerCell(pose.column, pose.row);
       return;
     }
 
@@ -173,7 +182,7 @@ export class WorldView {
     this.indicator.stroke();
   }
 
-  private applyPlayerCell(column: number, row: 0 | 1): void {
+  private applyPlayerCell(column: number, row: number): void {
     if (this.playerSprite === null || this.art === null) return;
     const key = `${column}:${row}`;
     if (key === this.playerCellKey) return;

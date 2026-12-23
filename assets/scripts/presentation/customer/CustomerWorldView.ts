@@ -5,6 +5,9 @@ import {
   PIXEL_ART_CELL_WIDTH,
   type PixelArtLibrary,
 } from "../art/PixelArtLibrary";
+import { CharacterAnimationController } from "../animation/CharacterAnimationController";
+import { resolveCharacterWalkCycle } from "../animation/CharacterSpriteRegistry";
+import { CustomerVisualGlide } from "../animation/CustomerVisualGlide";
 
 const NODE_COLOR = new Color(110, 205, 235, 255);
 const BODY_COLORS: Readonly<Record<string, Color>> = {
@@ -28,7 +31,10 @@ const LABEL_OUTLINE = new Color(44, 34, 28, 255);
 /** 像素顾客表现：只读取逻辑模拟的位置/状态，不推进时间、不消费随机、不决定交易。 */
 export class CustomerWorldView {
   private readonly nodes = new Map<string, Node>();
-  private readonly lastPositions = new Map<string, { x: number; y: number; column: number; row: 0 | 1 }>();
+  private readonly lastPositions = new Map<string, { x: number; y: number; column: number }>();
+  private readonly visualGlides = new Map<string, CustomerVisualGlide>();
+  private readonly animators = new Map<string, CharacterAnimationController>();
+  private readonly poseKeys = new Map<string, string>();
   private destroyed = false;
   public constructor(
     private readonly parent: Node,
@@ -36,7 +42,11 @@ export class CustomerWorldView {
     private readonly art: PixelArtLibrary | null = null,
   ) {}
 
-  public sync(): void {
+  /**
+   * @param deltaSeconds real frame delta; omitted for initial/paused frames so animation stays idle/frozen.
+   * TASK-009E: animation is driven by actual displacement, never by input/key state.
+   */
+  public sync(deltaSeconds = 0): void {
     if (this.destroyed) return;
     const seen = new Set<string>();
     for (const customer of this.simulation.getActiveCustomers()) {
@@ -44,7 +54,7 @@ export class CustomerWorldView {
       if (position === null) continue;
       seen.add(customer.id);
       let node = this.nodes.get(customer.id);
-      const hasSheet = this.art?.getCharacterSheet(customer.archetypeId) !== null && this.art !== null;
+      const hasSheet = this.art !== null && this.art.getCharacterSheet(customer.archetypeId) !== null;
       if (node === undefined) {
         node = new Node(`Customer_${customer.id}`); node.layer = this.parent.layer; node.parent = this.parent;
         node.addComponent(UITransform);
@@ -69,21 +79,49 @@ export class CustomerWorldView {
         label.overflow = Label.Overflow.NONE;
         label.enableOutline = true; label.outlineColor = LABEL_OUTLINE; label.outlineWidth = 2;
         this.nodes.set(customer.id, node);
-        this.lastPositions.set(customer.id, { x: position.x, y: position.y, column: 0, row: 0 });
+        this.lastPositions.set(customer.id, { x: position.x, y: position.y, column: 0 });
+        this.visualGlides.set(customer.id, new CustomerVisualGlide(position.x, position.y));
       }
-      const previous = this.lastPositions.get(customer.id) ?? { x: position.x, y: position.y, column: 0, row: 0 };
+      const previous = this.lastPositions.get(customer.id) ?? { x: position.x, y: position.y, column: 0 };
       const dx = position.x - previous.x;
       const dy = position.y - previous.y;
-      const moved = Math.abs(dx) + Math.abs(dy) > 0.08;
-      const column = moved ? directionColumn(dx, dy) : previous.column;
-      const row: 0 | 1 = moved ? 1 : 0;
-      node.setPosition(position.x, position.y, 0);
-      this.lastPositions.set(customer.id, { x: position.x, y: position.y, column, row });
+      const logicalDistance = Math.hypot(dx, dy);
+      const logicalMoved = logicalDistance > 0.05;
+      let glide = this.visualGlides.get(customer.id);
+      if (glide === undefined) {
+        glide = new CustomerVisualGlide(previous.x, previous.y);
+        this.visualGlides.set(customer.id, glide);
+      }
+      // Presentation-only easing toward the latest logical point; visible deltas drive the walk
+      // cycle, and teleports snap + reset instead of playing a fake walk. Logical state untouched.
+      const step = glide.stepTo(position.x, position.y, deltaSeconds);
+      const visualDx = step.dx; const visualDy = step.dy; const visualDistance = step.distance;
+      const moved = visualDistance > 0.02;
+      // Direction from the real logical step (so diagonals/turns are exact); between minute ticks
+      // keep the last facing; if only a visual glide remains, derive from the visible displacement.
+      const column = logicalMoved && !step.snapped
+        ? directionColumn(dx, dy)
+        : visualDistance > 0.05
+          ? directionColumn(visualDx, visualDy)
+          : previous.column;
+      node.setPosition(step.x, step.y, 0);
+      this.lastPositions.set(customer.id, { x: position.x, y: position.y, column });
       if (this.art !== null && hasSheet) {
+        let animator = this.animators.get(customer.id);
+        if (animator === undefined) {
+          const rows = this.art.getCharacterSheetLayout(customer.archetypeId)?.rows ?? 1;
+          // Stable per-customer phase from the id (no gameplay RNG), keeps walkers out of lockstep.
+          const spec = resolveCharacterWalkCycle(customer.archetypeId as "customer_student", rows, customer.id);
+          animator = new CharacterAnimationController(spec);
+          this.animators.set(customer.id, animator);
+        }
+        const pose = animator.update(column, moved, deltaSeconds, step.snapped ? Math.max(visualDistance, 121) : visualDistance);
+        const poseKey = `${pose.column}:${pose.row}`;
         const sprite = node.getChildByName("BodySprite")?.getComponent(Sprite) ?? null;
-        if (sprite !== null && (previous.column !== column || previous.row !== row || moved)) {
-          const frame = this.art.getCharacterCell(customer.archetypeId, column, row);
+        if (sprite !== null && this.poseKeys.get(customer.id) !== poseKey) {
+          const frame = this.art.getCharacterCell(customer.archetypeId, pose.column, pose.row);
           if (frame !== null) sprite.spriteFrame = frame;
+          this.poseKeys.set(customer.id, poseKey);
         }
       }
       const marker = node.getChildByName("Marker")?.getComponent(Label) ?? null;
@@ -94,6 +132,9 @@ export class CustomerWorldView {
       if (node.isValid) node.destroy();
       this.nodes.delete(id);
       this.lastPositions.delete(id);
+      this.visualGlides.delete(id);
+      this.animators.delete(id);
+      this.poseKeys.delete(id);
     });
   }
 
@@ -103,6 +144,9 @@ export class CustomerWorldView {
     this.nodes.forEach((node) => { if (node.isValid) node.destroy(); });
     this.nodes.clear();
     this.lastPositions.clear();
+    this.visualGlides.clear();
+    this.animators.clear();
+    this.poseKeys.clear();
   }
 }
 

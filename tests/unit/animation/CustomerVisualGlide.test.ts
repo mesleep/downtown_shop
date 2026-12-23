@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import {
+  CUSTOMER_VISUAL_MOVE_EPSILON_PX,
+  CUSTOMER_VISUAL_SNAP_DISTANCE_PX,
+  CustomerVisualGlide,
+} from "../../../assets/scripts/presentation/animation/CustomerVisualGlide";
+
+describe("TASK-009E 顾客表现层滑动（与真实逻辑位移一致）", () => {
+  it("逻辑每分钟跳 64px：多次小 dt 平滑跟随，可见位移连续且不瞬移（单帧 <64px）", () => {
+    const glide = new CustomerVisualGlide(480, 256);
+    let maxStep = 0; let total = 0; let last = glide.point;
+    // 目标一次跳到 480,192（向上走 64px）；模拟 625ms 内约 37 帧
+    for (let i = 0; i < 37; i += 1) {
+      const step = glide.stepTo(480, 192, 1 / 60);
+      maxStep = Math.max(maxStep, step.distance);
+      total += step.distance;
+    }
+    last = glide.point;
+    expect(maxStep).toBeGreaterThan(0.5);
+    expect(maxStep).toBeLessThan(20);
+    expect(total).toBeGreaterThan(60);
+    expect(last.x).toBeCloseTo(480, 2);
+    expect(last.y).toBeLessThan(194); // 37 帧后仍有约 1.5px 缓动余量，下一分钟继续，不突跳
+    expect(last.y).toBeGreaterThan(191);
+  });
+  it("暂停/无效 dt 冻结原地；大帧间隔钳制到 0.1s，不补算后台时间", () => {
+    const glide = new CustomerVisualGlide(480, 256);
+    expect(glide.stepTo(480, 192, 0)).toMatchObject({ x: 480, y: 256, distance: 0 });
+    expect(glide.stepTo(480, 192, Number.NaN).distance).toBe(0);
+    expect(glide.stepTo(480, 192, -1).distance).toBe(0);
+    const big = glide.stepTo(480, 192, 5);
+    expect(big.distance).toBeLessThan(64); // 最多一步 0.1s 的缓动，不会一帧走完全程
+    expect(big.distance).toBeGreaterThan(0.5);
+    expect(glide.point.y).toBeGreaterThan(192);
+  });
+  it("生成/场景重载/传送（>140px）直接吸附到逻辑点，不产生假行走位移", () => {
+    const glide = new CustomerVisualGlide(480, 256);
+    const tele = glide.stepTo(480, 64, 1 / 60); // 距离 192 > 140
+    expect(tele.snapped).toBe(true);
+    expect(tele.distance).toBe(192); // 吸附是瞬移，视图层据此复位 idle（不是渐变步态）
+    expect(glide.point).toEqual({ x: 480, y: 64 });
+    expect(CUSTOMER_VISUAL_SNAP_DISTANCE_PX).toBe(140);
+  });
+  it("阈值常量与行为一致：静止目标不产生位移/步态", () => {
+    const glide = new CustomerVisualGlide(500, 300);
+    for (let i = 0; i < 10; i += 1) {
+      const s = glide.stepTo(500, 300, 1 / 60);
+      expect(s.distance).toBe(0);
+      expect(s.distance > CUSTOMER_VISUAL_MOVE_EPSILON_PX).toBe(false);
+    }
+  });
+});

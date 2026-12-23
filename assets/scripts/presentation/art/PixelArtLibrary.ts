@@ -7,7 +7,8 @@ import { Rect, Size, SpriteFrame, Vec2, resources } from "cc";
  *   不进入玩法状态或存档（事件只通过 visuals.icon/background 资源 ID 关联）。
  * - 全部 SpriteFrame 统一设置 Nearest 采样；加载失败时调用方回退到旧 Graphics 灰盒，
  *   游戏逻辑/存档不因美术缺失而失败。
- * - 角色图集：8 方向 × 2 帧，48×72/格；方向列 [down, down_left, left, up_left, up, up_right, right, down_right]。
+ * - 角色图集（TASK-009E 起）：8 方向 × 5 行（idle + 4 行走帧），48×72/格，384×360；
+ *   方向列 [down, down_left, left, up_left, up, up_right, right, down_right]；旧 2 行图集仍可读取兼容。
  */
 export const PIXEL_ART_ENVIRONMENT_PATHS: Readonly<Record<string, string>> = {
   scene_shop: "art/environment/scene_shop",
@@ -49,6 +50,13 @@ export const PIXEL_ART_DIRECTIONS = [
   "down", "down_left", "left", "up_left", "up", "up_right", "right", "down_right",
 ] as const;
 export type PixelArtDirection = (typeof PIXEL_ART_DIRECTIONS)[number];
+
+export interface CharacterSheetLayout {
+  readonly columns: number;
+  readonly rows: number;
+  readonly cellWidth: number;
+  readonly cellHeight: number;
+}
 
 type FilterableTexture = {
   setFilters?: (minFilter: number, magFilter: number) => void;
@@ -158,21 +166,41 @@ export class PixelArtLibrary {
     return path === undefined ? null : this.get(path);
   }
 
+  /** 读取实际导入图集尺寸推导行列（用于 5 行动画图集/旧 2 行兼容，不写死帧数）。 */
+  public getCharacterSheetLayout(characterKey: string): CharacterSheetLayout | null {
+    const path = PIXEL_ART_CHARACTER_PATHS[characterKey];
+    if (path === undefined) return null;
+    const base = this.frames.get(path);
+    if (base === undefined) return null;
+    const width = base.originalSize?.width || base.rect.width;
+    const height = base.originalSize?.height || base.rect.height;
+    if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return null;
+    return {
+      columns: Math.max(1, Math.round(width / PIXEL_ART_CELL_WIDTH)),
+      rows: Math.max(1, Math.round(height / PIXEL_ART_CELL_HEIGHT)),
+      cellWidth: PIXEL_ART_CELL_WIDTH,
+      cellHeight: PIXEL_ART_CELL_HEIGHT,
+    };
+  }
+
   /**
-   * 按 8 方向列/2 行动画行切割角色图集；结果按 (path,col,row,cellW,cellH) 缓存。
+   * 按 8 方向列/行切割角色图集（新图集 row0 idle，row1..4 walk）；结果按 (path,col,row,cellW,cellH) 缓存。
    * rect 原点按 Cocos 纹理标准（左上）；若后续截图发现行序相反，仅此处需要调换 row。
    */
   public getCharacterCell(
     characterKey: string,
     directionColumn: number,
-    row: 0 | 1,
+    row: number,
     cellWidth = PIXEL_ART_CELL_WIDTH,
     cellHeight = PIXEL_ART_CELL_HEIGHT,
   ): SpriteFrame | null {
     const path = PIXEL_ART_CHARACTER_PATHS[characterKey];
     if (path === undefined) return null;
     const column = ((directionColumn % 8) + 8) % 8;
-    const key = `${path}|${column}|${row}|${cellWidth}|${cellHeight}`;
+    const layout = this.getCharacterSheetLayout(characterKey);
+    const rows = layout === null ? 1 : Math.max(1, Math.floor(layout.rows));
+    const rowIndex = Math.min(rows - 1, Math.max(0, Math.floor(Number.isFinite(row) ? row : 0)));
+    const key = `${path}|${column}|${rowIndex}|${cellWidth}|${cellHeight}`;
     if (this.cells.has(key)) return this.cells.get(key) ?? null;
     const base = this.frames.get(path);
     if (base === undefined) {
@@ -182,7 +210,7 @@ export class PixelArtLibrary {
     try {
       const cell = new SpriteFrame();
       cell.texture = base.texture;
-      cell.rect = new Rect(column * cellWidth, row * cellHeight, cellWidth, cellHeight);
+      cell.rect = new Rect(column * cellWidth, rowIndex * cellHeight, cellWidth, cellHeight);
       cell.originalSize = new Size(cellWidth, cellHeight);
       cell.offset = new Vec2(0, 0);
       cell.packable = false;

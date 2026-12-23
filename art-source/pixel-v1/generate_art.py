@@ -157,7 +157,27 @@ def checker_canvas(w, h, c1=(46, 63, 65, 255), c2=(52, 70, 71, 255), cell=14):
 # 1) 生成正式 PNG
 # ---------------------------------------------------------------------------
 
+def _guard_v2_animated_character_sheets():
+    """TASK-009E: 6 character sheets are superseded by pixel-v2 animated 384x360 sheets.
+
+    Keep the original v1 generator reproducible, but never silently overwrite the live animated
+    assets with the old 2-row 384x144 sheets. Set TOWN_SHOP_V1_LEGACY_CHARACTERS=1 only when
+    deliberately rebuilding the legacy v1 character pack.
+    """
+    if os.environ.get("TOWN_SHOP_V1_LEGACY_CHARACTERS") == "1":
+        return
+    for cid in chars.CHARACTER_IDS:
+        p = ART / "characters" / cid / "sheet.png"
+        if p.exists() and Image.open(p).size == (384, 360):
+            raise SystemExit(
+                "pixel-v1 generator: live character sheets are pixel-v2 animated 384x360; "
+                "refusing to overwrite. Use art-source/pixel-v2/build_animated_sheets.py for "
+                "characters, or set TOWN_SHOP_V1_LEGACY_CHARACTERS=1 for a deliberate v1 rebuild."
+            )
+
+
 def generate_assets(verbose=True):
+    _guard_v2_animated_character_sheets()
     summary = {}
     t0 = time.time()
     # --- characters + portraits ---

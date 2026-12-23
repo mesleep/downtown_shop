@@ -1,5 +1,12 @@
 # 开发路线、任务顺序与记录
 
+> **2026-12-24 TASK-009E（P0，优先于天气）：八方向角色动画 — IMPLEMENTED_PENDING_REVIEW**
+> - 原因：旧 6 角色图集仅 8方向×2行（idle + 单 walk 姿势），移动时持续固定同一行走姿势，无步态循环；用户反馈“移动动画完全没有”，Codex 正式立 TASK-009E 并生成 3 独立+3 合并候选素材。
+> - 已实现：六张 384×360（8×5、48×72/格）透明动画图集（可复现管线+原候选+manifest）；`CharacterAnimationController`/`WalkCycle`/`CharacterSpriteRegistry`/`CustomerVisualGlide`；玩家/顾客/员工接入；停步/撞墙 idle、转向保留相位、独立顾客相位、暂停冻结、传送吸附 idle；不碰存档/随机。
+> - 证据：[TASK-009E](tasks/TASK-009E.md)、[证据索引](evidence/TASK-009E/README.md)；锁屏前 H5 实测玩家 D/S/斜向/SpriteFrame 行1..4循环、停步 row0、转向列6→7；自动 62 文件 325/325（新增 19）、typecheck 0、validate 3/3。
+> - **未完成**：H5 连续帧 GIF（2–5s 玩家移动/转向/停止+顾客自主行走，AN07/08/14）；桌面锁屏阻断 Creator Preview 重启（已尝试 headless build/待解锁）。不标 DONE。
+> - 后续按架构师顺序执行：TASK-009F（像素美术一致性）→ TASK-010A（天气）→ TASK-010B（四季视觉）→ TASK-010C（天气/季节经营联动）；不 push。
+
 > **2026-12-23 TASK-008E + TASK-009A–D（IMPLEMENTED_PENDING_REVIEW：代码/自动化/H5 实测/Codex 阶段评审完成；等待用户统一验收，未 push）**
 >
 > 用户 2026-12-23 授权批次：① 修 H5 存档“一直显示保存错误”；② 真实原创像素风美术替换灰盒并实际接入 Cocos；③ 新增独立事件生成器 Event Studio 与游戏内事件系统，先给 Codex 架构师看阶段成果并吸收建议，全部完成后统一验收；不 push；允许本地提交/原创素材/新增事件工具与运行时；禁止微信/模拟器/真机/任意脚本事件；原有 250 测试保留。

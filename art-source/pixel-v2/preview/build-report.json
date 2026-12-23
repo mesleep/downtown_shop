@@ -1,0 +1,131 @@
+{
+  "player": {
+    "source": "candidate-01.png",
+    "sourceDim": [
+      1295,
+      1214
+    ],
+    "out": "assets/resources/art/characters/player/sheet.png",
+    "outDim": [
+      384,
+      360
+    ],
+    "cells": 40,
+    "sourceMax": [
+      122,
+      222
+    ],
+    "scale": 0.2973,
+    "baselineY": 69,
+    "anchorX": 24
+  },
+  "employee": {
+    "source": "candidate-02.png",
+    "sourceDim": [
+      1295,
+      1214
+    ],
+    "out": "assets/resources/art/characters/employee/sheet.png",
+    "outDim": [
+      384,
+      360
+    ],
+    "cells": 40,
+    "sourceMax": [
+      134,
+      228
+    ],
+    "scale": 0.28947,
+    "baselineY": 69,
+    "anchorX": 24
+  },
+  "customer_student": {
+    "source": "candidate-03.png",
+    "sourceDim": [
+      1295,
+      1214
+    ],
+    "out": "assets/resources/art/characters/customer_student/sheet.png",
+    "outDim": [
+      384,
+      360
+    ],
+    "cells": 40,
+    "sourceMax": [
+      124,
+      213
+    ],
+    "scale": 0.30986,
+    "baselineY": 69,
+    "anchorX": 24
+  },
+  "customer_resident": {
+    "source": "combined-01.png",
+    "sourceDim": [
+      2172,
+      724
+    ],
+    "out": "assets/resources/art/characters/customer_resident/sheet.png",
+    "outDim": [
+      384,
+      360
+    ],
+    "cells": 40,
+    "sourceMax": [
+      73,
+      147
+    ],
+    "scale": 0.44898,
+    "baselineY": 69,
+    "anchorX": 24,
+    "candidateGroupIndex": 0,
+    "candidateColumns": 7,
+    "upRightRepair": "mirror(up_left back-view column) — generator supplied 7 columns; 4 distinct walk frames retained; bag hidden in up views"
+  },
+  "customer_office_worker": {
+    "source": "combined-01.png",
+    "sourceDim": [
+      2172,
+      724
+    ],
+    "out": "assets/resources/art/characters/customer_office_worker/sheet.png",
+    "outDim": [
+      384,
+      360
+    ],
+    "cells": 40,
+    "sourceMax": [
+      74,
+      145
+    ],
+    "scale": 0.45517,
+    "baselineY": 69,
+    "anchorX": 24,
+    "candidateGroupIndex": 1,
+    "candidateColumns": 7,
+    "upRightRepair": "mirror(up_left back-view column) — generator supplied 7 columns; 4 distinct walk frames retained; bag hidden in up views"
+  },
+  "customer_frugal_resident": {
+    "source": "combined-01.png",
+    "sourceDim": [
+      2172,
+      724
+    ],
+    "out": "assets/resources/art/characters/customer_frugal_resident/sheet.png",
+    "outDim": [
+      384,
+      360
+    ],
+    "cells": 40,
+    "sourceMax": [
+      78,
+      147
+    ],
+    "scale": 0.44898,
+    "baselineY": 69,
+    "anchorX": 24,
+    "candidateGroupIndex": 2,
+    "candidateColumns": 7,
+    "upRightRepair": "mirror(up_left back-view column) — generator supplied 7 columns; 4 distinct walk frames retained; bag hidden in up views"
+  }
+}

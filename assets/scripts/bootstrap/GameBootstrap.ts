@@ -261,9 +261,11 @@ export class GameBootstrap extends Component {
       }
       this.autoSaveIfSafe(false);
     }
-    this.customerWorldView?.sync();
+    // TASK-009E: only non-paused frames reach here; pass real frame delta so walk phases advance by time,
+    // while position deltas (inside sync) decide whether a character is actually walking.
+    this.customerWorldView?.sync(deltaTime);
     const employeeRuntime = GameRuntime.peek();
-    if (this.employeeWorldView !== null && employeeRuntime !== null) this.employeeWorldView.sync(employeeRuntime.employeeAutomation.getPresentationState());
+    if (this.employeeWorldView !== null && employeeRuntime !== null) this.employeeWorldView.sync(employeeRuntime.employeeAutomation.getPresentationState(), deltaTime);
 
     const moveResult = this.playerController?.updateMovement(deltaTime);
     if (moveResult !== undefined && moveResult.movedDistance > 0) {
