@@ -53,6 +53,10 @@ export interface CustomerDemandPolicy {
   assess(shopId: string, offer: ShelfOffer): CustomerDemandAssessment;
   /** TASK-007D：类别总体需求倍率，直接作用于顾客类别选择权重；缺省中性10000。 */
   categoryDemandMultiplierBps?(shopId: string, categoryId: string): number;
+  /** TASK-009C：活动事件对生成概率的整体倍率（基点）；缺省中性10000。 */
+  spawnProbabilityMultiplierBps?(shopId: string): number;
+  /** TASK-009C：活动事件对某顾客原型生成权重的倍率（基点）；缺省中性10000。 */
+  archetypeSpawnWeightMultiplierBps?(shopId: string, archetypeId: string): number;
 }
 
 export const NEUTRAL_CUSTOMER_DEMAND_POLICY: CustomerDemandPolicy = {
@@ -269,9 +273,16 @@ export class CustomerSimulation {
     const minuteOfDay = this.atMinute % 1440;
     if (minuteOfDay < r.visitStartMinuteOfDay || minuteOfDay >= r.visitEndMinuteOfDay) return;
     if (this.active.length >= r.maxActiveCustomers) return;
+    const spawnMultiplierBps = Math.max(0, this.policy.spawnProbabilityMultiplierBps?.(this.registry.config.shopId) ?? 10000);
+    const effectiveSpawnProbabilityBps = Math.max(0, Math.min(10000, Math.round(r.spawnProbabilityBps * spawnMultiplierBps / 10000)));
     for (let i = 0; i < r.maxSpawnPerCheck && this.active.length < r.maxActiveCustomers; i += 1) {
-      if ((this.random.nextUint32() % 10000) >= r.spawnProbabilityBps) continue;
-      const a = pickWeighted(this.random, this.registry.getArchetypes().map((x) => ({ key: x.id, weight: x.spawnWeight, value: x })));
+      if (spawnMultiplierBps <= 0 || (this.random.nextUint32() % 10000) >= effectiveSpawnProbabilityBps) continue;
+      const archetypeWeights = this.registry.getArchetypes().map((x) => ({
+        key: x.id,
+        weight: x.spawnWeight * Math.max(0, this.policy.archetypeSpawnWeightMultiplierBps?.(this.registry.config.shopId, x.id) ?? 10000) / 10000,
+        value: x,
+      }));
+      const a = pickWeighted(this.random, archetypeWeights);
       if (a === null) return;
       this.sequence += 1;
       const id = `customer_${String(this.sequence).padStart(6, "0")}`;

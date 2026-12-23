@@ -25,6 +25,9 @@ import {
 } from "../application/world/PlayerInput";
 import type { RegionDefinition } from "../domain/world/RegionDefinition";
 import { CocosConfigSource } from "../infrastructure/config/CocosConfigSource";
+import { loadCocosWorldEventPack } from "../infrastructure/events/CocosWorldEventPackSource";
+import { PixelArtLibrary } from "../presentation/art/PixelArtLibrary";
+import { WorldEventBannerView } from "../presentation/events/WorldEventBannerView";
 import { ClockDebugView } from "../presentation/debug/ClockDebugView";
 import { CustomerDebugView } from "../presentation/debug/CustomerDebugView";
 import { ConfigStatusView } from "../presentation/config/ConfigStatusView";
@@ -43,6 +46,22 @@ import { formatYuan } from "../presentation/ui/MoneyFormat";
 import { SaveMenuView, type SaveMenuButton, type SaveMenuParagraph, type SaveMenuState } from "../presentation/save/SaveMenuView";
 import { CocosSaveStorage } from "../infrastructure/storage/CocosSaveStorage";
 import { SaveSlotStore, type SaveSlotInspection, type SaveSlotMetadata } from "../infrastructure/storage/SaveSlotStore";
+import {
+  blockedSaveAttempt,
+  failedSaveAttempt,
+  formatSaveBlocked,
+  formatSaveFailure,
+  saveDiagnosticFromError,
+  savedSaveAttempt,
+  type SaveAttemptRecord,
+  type SaveDiagnostic,
+} from "../application/save/SaveDiagnostics";
+import {
+  evaluateSaveSafety,
+  safetyDiagnostic,
+  type SaveSafetyContext,
+  type SaveSafetyDecision,
+} from "../application/save/SaveSafetyPolicy";
 import { GameRuntime } from "./GameRuntime";
 
 const { ccclass } = _decorator;
@@ -81,6 +100,9 @@ export class GameBootstrap extends Component {
   private customerDebugView: CustomerDebugView | null = null;
   private customerWorldView: CustomerWorldView | null = null;
   private employeeWorldView: EmployeeWorldView | null = null;
+  private eventBanner: WorldEventBannerView | null = null;
+  /** 已从 resources/events 读取的事件包原始 JSON；undefined 时 GameRuntime 使用内置示例包。 */
+  private eventPackRaw: unknown = undefined;
   private employeeControlView: EmployeeControlView | null = null;
   private consultationControlView: ConsultationControlView | null = null;
   private keyboardInput: KeyboardInput | null = null;
@@ -108,7 +130,8 @@ export class GameBootstrap extends Component {
   private lastAutoSaveMinute = -1;
   private autoSaveRequested = false;
   private autoSaveLastWallMs = 0;
-  private lastSaveError: string | null = null;
+  /** TASK-008E：最近一次手动/自动保存尝试（成功/安全阻止/失败与阶段）；供界面与 H5 调试读取。 */
+  private lastSaveDiagnostic: SaveAttemptRecord | null = null;
   private sceneTransitionPending = false;
 
   protected onLoad(): void {
@@ -135,7 +158,24 @@ export class GameBootstrap extends Component {
     this.statusView?.destroy();
     this.statusView = new ConfigStatusView(this.node, viewport, "正在加载配置…", false);
     try {
-      const runtime = await GameRuntime.getOrLoad(new CocosConfigSource());
+      // 先完成配置加载（同时意味着 resources bundle 已就绪），再读取事件包与像素美术；
+      // 避免 preview/H5 冷启动时在 bundle 就绪前并发 load 子资源导致误报缺资源。
+      const runtime = await GameRuntime.getOrLoad(new CocosConfigSource(), async () => {
+        const packRaw = await loadCocosWorldEventPack();
+        this.eventPackRaw = packRaw;
+        return packRaw;
+      });
+      if (this.destroyed || !this.node.isValid) {
+        return;
+      }
+      if (this.eventPackRaw === undefined) {
+        // 页面已有 runtime（场景切换/热重载）时 getOrLoad 不再调用 loader；此处补读让新建/读档沿用同一内容包。
+        this.eventPackRaw = await loadCocosWorldEventPack();
+      }
+      await PixelArtLibrary.ensureLoaded().catch((error: unknown) => {
+        console.warn("[PixelArt] 像素美术加载失败，本次使用灰盒回退", error);
+        return null;
+      });
       if (this.destroyed || !this.node.isValid) {
         return;
       }
@@ -208,6 +248,8 @@ export class GameBootstrap extends Component {
       session.advanceRealTime(wholeMilliseconds);
       const gameTime = session.getTime();
       const absMinute = gameTime.dayIndex * 1440 + gameTime.minuteOfDay;
+      // TASK-009C：事件先按同一游戏时间推进/到期/触发，顾客系统随后读取当前活动效果。
+      runtime.worldEvents.advanceTo(absMinute);
       runtime.customerSimulation.advanceTo(absMinute);
       runtime.consultationService.advanceTo(absMinute);
       runtime.employeeAutomation.advanceTo(absMinute);
@@ -246,6 +288,8 @@ export class GameBootstrap extends Component {
     }
     this.saveMenuView?.hide();
     this.saveMenuView = null;
+    this.eventBanner?.destroy();
+    this.eventBanner = null;
     if (this.saveMenuPauseToken !== null && this.runtime !== null) {
       this.runtime.session.releasePause(this.saveMenuPauseToken);
       this.saveMenuPauseToken = null;
@@ -313,16 +357,20 @@ export class GameBootstrap extends Component {
       this.node,
       region,
       runtime.navigation.getLocationSnapshot(),
+      PixelArtLibrary.getCurrent(),
     );
     worldView.root.setSiblingIndex(0);
     this.customerWorldView?.destroy();
     this.customerWorldView = null;
     this.employeeWorldView?.destroy();
     this.employeeWorldView = null;
+    this.eventBanner?.destroy();
+    this.eventBanner = null;
+    const pixelArt = PixelArtLibrary.getCurrent();
     if (region.id === runtime.customerSimulation.getRegistry().config.route.regionId) {
-      this.employeeWorldView = new EmployeeWorldView(worldView.root);
+      this.employeeWorldView = new EmployeeWorldView(worldView.root, pixelArt);
       this.employeeWorldView.sync(runtime.employeeAutomation.getPresentationState());
-      this.customerWorldView = new CustomerWorldView(worldView.root, runtime.customerSimulation);
+      this.customerWorldView = new CustomerWorldView(worldView.root, runtime.customerSimulation, pixelArt);
       this.customerWorldView.sync();
     }
     const cameraController = new CameraController(worldView.root, viewport);
@@ -353,6 +401,8 @@ export class GameBootstrap extends Component {
       this.toggleManualPause();
     }, viewport);
     debugView.bindEconomy(runtime.economy);
+    debugView.bindPixelArt(PixelArtLibrary.getCurrent());
+    this.eventBanner = new WorldEventBannerView(this.node, viewport, PixelArtLibrary.getCurrent());
     this.customerDebugView = new CustomerDebugView(this.node, viewport.width, viewport.height, false);
     debugView.bindCustomerDebug(() => { this.customerDebugView?.toggle(); this.customerDebugView?.refresh(this.runtime?.customerSimulation ?? (null as never)); });
     this.employeeControlView?.destroy();
@@ -377,16 +427,23 @@ export class GameBootstrap extends Component {
       return rt.navigation.getCurrentRegion().id === shopRegionId ? rt.consultationService.getPending() : [];
     });
     debugView.bindWorld(region.displayName, joystickState);
-    this.shopUi = new ShopUiController(runtime.session, runtime.economy, runtime.config, runtime.checkoutService, runtime.operatingFinance);
+    this.shopUi = new ShopUiController(runtime.session, runtime.economy, runtime.config, runtime.checkoutService, runtime.operatingFinance, (supplierId) => runtime.worldEvents.isSupplierAvailable(supplierId));
     const restoredUiSequences = runtime.getRestoredUiSequences();
     if (restoredUiSequences !== null) this.shopUi.restoreUiSequences(restoredUiSequences);
-    this.shopView = new ShopView(this.node, viewport, this.shopUi, () => {
-      this.fractionalMilliseconds = 0;
-      this.clearInput();
-      this.debugView?.refresh();
-      // FINAL-03：重大经营操作（采购/上架/改价/升级等）成功后请求自动保存；短时间请求合并。
-      this.autoSaveIfSafe(true);
-    });
+    this.shopView = new ShopView(
+      this.node,
+      viewport,
+      this.shopUi,
+      () => {
+        this.fractionalMilliseconds = 0;
+        this.clearInput();
+        this.debugView?.refresh();
+        // FINAL-03：重大经营操作（采购/上架/改价/升级等）成功后请求自动保存；短时间请求合并。
+        this.autoSaveIfSafe(true);
+      },
+      // TASK-008E：弹窗头部“存档”在经营弹窗之上叠加存档菜单；不关闭弹窗、不释放其暂停令牌。
+      () => { this.openInGameSaveMenu(); },
+    );
     debugView.setContentInfo(runtime.config.getContentVersion(), runtime.config.getItemCount());
     debugView.bindSaveMenu(() => { this.openInGameSaveMenu(); });
 
@@ -429,6 +486,11 @@ export class GameBootstrap extends Component {
     this.autoSaveIfSafe(true);
   }
 
+  /** 只读调试/H5 验收辅助：返回当前已运行的纯逻辑运行时（不改状态）。 */
+  public getRuntimeForInspection(): GameRuntime | null {
+    return this.runtime;
+  }
+
   private layoutTitle(visibleHeight: number): void {
     const titleNode = this.node.getChildByName("TitleLabel");
     if (titleNode !== null) {
@@ -453,6 +515,7 @@ export class GameBootstrap extends Component {
     }
     debugView.setGuidance(this.shopUi?.getGuidance() ?? "");
     this.customerDebugView?.refresh(runtime.customerSimulation);
+    this.eventBanner?.refresh(runtime.worldEvents.getActiveEventViews());
     this.employeeControlView?.refresh(runtime.employeeAutomation.getPresentationState());
     const shopRegionId = runtime.config.getCustomerRoute(runtime.economy.shopId).regionId;
     const inConsultShop = runtime.navigation.getCurrentRegion().id === shopRegionId;
@@ -539,6 +602,14 @@ export class GameBootstrap extends Component {
   private getViewportSize(): { width: number; height: number } {
     const size = view.getVisibleSize();
     return size.width > 0 && size.height > 0 ? { width: size.width, height: size.height } : { width: 1280, height: 720 };
+  }
+
+  /**
+   * 最近一次手动/自动保存尝试的完整诊断（成功=SAVE_OK；阻止=safety_guard+原因码；失败=阶段+错误码+原因）。
+   * 供 H5 回归/调试读取，不参与业务状态，也不写入存档。
+   */
+  public getLastSaveDiagnostic(): SaveAttemptRecord | null {
+    return this.lastSaveDiagnostic;
   }
 
   private showSaveMenuState(state: SaveMenuState): void {
@@ -646,6 +717,47 @@ export class GameBootstrap extends Component {
     };
   }
 
+  /** 当前安全门禁输入；手动/自动保存与存档菜单渲染共用同一份事实，避免判断分叉。 */
+  private buildSaveSafetyContext(runtime: GameRuntime): SaveSafetyContext {
+    const checkout = runtime.checkoutService;
+    return {
+      sceneTransitionPending: this.sceneTransitionPending,
+      shopModalOpen: this.shopUi?.isOpen() === true,
+      pendingTrialOrder: this.shopUi?.getPendingOrderId() != null,
+      operatorId: checkout.getOperatorId(),
+      activeCheckout: checkout.getActive() !== null,
+      manualSaveMenuOpen: this.saveMenuView?.isOpen() === true,
+    };
+  }
+
+  /** 安全阻止也进入 lastSaveDiagnostic（stage=safety_guard），连续相同原因不重复刷写。 */
+  private recordBlockedSave(decision: SaveSafetyDecision): void {
+    if (decision.allowed) return;
+    const diagnostic = safetyDiagnostic(decision);
+    if (diagnostic === null) return;
+    const previous = this.lastSaveDiagnostic;
+    if (previous !== null && previous.outcome === "blocked"
+      && previous.errorCode === diagnostic.errorCode && previous.message === diagnostic.message) {
+      return;
+    }
+    this.lastSaveDiagnostic = blockedSaveAttempt(diagnostic.errorCode, diagnostic.message);
+  }
+
+  private handleManualSaveBlocked(decision: SaveSafetyDecision): void {
+    this.saveMenuConfirmSave = false;
+    this.saveMenuStatus = null;
+    this.recordBlockedSave(decision);
+    this.showSaveMenuState(this.buildInGameSaveState());
+  }
+
+  /** 保存失败：记录完整 stage+code+message，HUD 提示与存档菜单状态都保留诊断，不再吞成“保存错误”。 */
+  private recordSaveFailure(diagnostic: SaveDiagnostic): void {
+    this.lastSaveDiagnostic = failedSaveAttempt(diagnostic);
+    const message = formatSaveFailure(diagnostic);
+    this.debugView?.showMessage(message);
+    console.error("[TASK-008E] Save failed", diagnostic.stage, diagnostic.errorCode, diagnostic.message);
+  }
+
   private buildInGameSaveState(): SaveMenuState {
     const runtime = this.runtime;
     const store = this.saveSlotStore;
@@ -655,6 +767,8 @@ export class GameBootstrap extends Component {
     const date = runtime.session.getDate();
     const levelName = runtime.config.getShopLevel(runtime.economy.getShopLevel()).name;
     const totalStock = runtime.economy.getWarehouseTotalQuantity() + runtime.economy.getTotalShelfQuantity();
+    // 只读判断，不写状态：玩家在台空闲/普通经营弹窗打开均允许；仅真正未完成的交易/切换阻止。
+    const saveDecision = evaluateSaveSafety(this.buildSaveSafetyContext(runtime), "manual");
     const paragraphs: SaveMenuParagraph[] = [
       { text: `当前：${SEASON_LABEL[date.seasonId] ?? date.seasonId} ${date.dayOfSeason}日 ${pad2(date.hour)}:${pad2(date.minute)} · ${levelName}`, size: 24 },
       { text: `资金 ${formatYuan(runtime.economy.getWalletBalanceCents())} · 货架+仓库 ${totalStock} 件`, size: 18, tone: "muted" },
@@ -669,15 +783,23 @@ export class GameBootstrap extends Component {
         paragraphs.push({ text: "上一份备份损坏，下一次保存将只写入新的主存档。", size: 16, tone: "warn" });
       }
     } else {
-      paragraphs.push({ text: "当前还没有有效存档；点“立即保存”建立第一个存档。", size: 18, tone: "muted" });
+      paragraphs.push({
+        text: saveDecision.allowed
+          ? "当前还没有有效存档；点“立即保存”建立第一个存档。"
+          : "当前还没有有效存档；先解除上面的阻止原因，再点“立即保存”建立第一个存档。",
+        size: 18,
+        tone: "muted",
+      });
     }
     if (this.saveMenuStatus !== null) {
-      paragraphs.push({ text: this.saveMenuStatus, size: 19, tone: this.saveMenuStatus.startsWith("保存失败") ? "warn" : "good" });
+      const warn = this.saveMenuStatus.startsWith("保存失败") || this.saveMenuStatus.startsWith("未保存");
+      paragraphs.push({ text: this.saveMenuStatus, size: 19, tone: warn ? "warn" : "good" });
     }
-    const blockReason = this.manualSaveBlockReason();
-    if (blockReason !== null) paragraphs.push({ text: blockReason, size: 19, tone: "warn" });
+    if (!saveDecision.allowed) {
+      paragraphs.push({ text: formatSaveBlocked(saveDecision.reasonCode, saveDecision.message), size: 19, tone: "warn" });
+    }
     const buttons: SaveMenuButton[] = [];
-    if (blockReason === null) {
+    if (saveDecision.allowed) {
       if (this.saveMenuConfirmSave) {
         buttons.push({ id: "confirm-save", label: "确认覆盖旧存档（保留备份）", primary: true });
       } else {
@@ -691,33 +813,24 @@ export class GameBootstrap extends Component {
     };
   }
 
-  private manualSaveBlockReason(): string | null {
-    const runtime = this.runtime;
-    if (runtime === null) return "尚未进入游戏。";
-    if (this.sceneTransitionPending) return "正在切换场景，请稍候再保存。";
-    if (runtime.checkoutService.getOperatorId() === "player") {
-      return "你正在收银台亲自收银。请先完成当前服务并离开收银岗位，再手动保存。";
-    }
-    if (this.shopUi?.getPendingOrderId() !== null && this.shopUi?.getPendingOrderId() !== undefined) {
-      return "还有未结束的试营业/收银订单。请先完成或取消订单并关闭弹窗，再保存。";
-    }
-    return null;
-  }
-
+  /**
+   * 打开游戏内存档菜单。允许在普通经营弹窗打开时叠加（菜单 root 在 ModalController 中
+   * 最后创建并再次置顶），不关闭/不改写原弹窗，也不释放原弹窗自己的暂停令牌。
+   * 重复调用幂等：已打开时保留当前确认/状态，不重复获取令牌。
+   */
   private openInGameSaveMenu(): void {
     const runtime = this.runtime;
-    if (runtime === null || this.saveSlotStore === null || this.saveMenuView?.isOpen() === true) return;
-    if (this.shopUi?.isOpen() === true) {
-      this.debugView?.showMessage("请先关闭当前经营弹窗，再打开存档菜单。");
-      return;
-    }
+    if (runtime === null || this.saveSlotStore === null) return;
+    if (this.saveMenuView?.isOpen() === true) return;
     this.saveMenuKind = "in-game";
     this.saveMenuConfirmSave = false;
     this.saveMenuStatus = null;
     this.fractionalMilliseconds = 0;
     this.clearInput();
+    // 独立令牌：与经营弹窗的 "shop-ui-modal" 互不覆盖；关闭存档菜单只释放这一个。
     if (this.saveMenuPauseToken === null) this.saveMenuPauseToken = runtime.session.acquirePause("save-menu");
     this.showSaveMenuState(this.buildInGameSaveState());
+    this.recordBlockedSave(evaluateSaveSafety(this.buildSaveSafetyContext(runtime), "manual"));
     this.debugView?.refresh();
   }
 
@@ -735,7 +848,8 @@ export class GameBootstrap extends Component {
     } else if (action === "save" && this.saveMenuKind === "in-game") {
       this.requestManualSave();
     } else if (action === "confirm-save" && this.saveMenuKind === "in-game") {
-      this.commitManualSave();
+      // 只有仍处于覆盖确认态才提交；过期/重复的确认点击不得直接覆盖存档。
+      if (this.saveMenuConfirmSave) this.commitManualSave();
     } else if (action === "close") {
       this.closeSaveMenu();
     }
@@ -758,7 +872,7 @@ export class GameBootstrap extends Component {
     this.saveMenuConfirmNew = false;
     this.startMenuError = null;
     try {
-      const fresh = GameRuntime.createNewFromConfig(base.config);
+      const fresh = GameRuntime.createNewFromConfig(base.config, this.eventPackRaw);
       this.hideSaveMenuModal();
       this.saveMenuKind = "in-game";
       this.lastAutoSaveMinute = -1;
@@ -804,7 +918,7 @@ export class GameBootstrap extends Component {
     }
     try {
       const previousRegionId = this.currentSceneRegionId() ?? base.navigation.getCurrentRegion().id;
-      const restored = GameRuntime.restoreFromSave(loaded.snapshot, base.config);
+      const restored = GameRuntime.restoreFromSave(loaded.snapshot, base.config, this.eventPackRaw);
       this.startMenuError = null;
       this.saveMenuConfirmNew = false;
       this.hideSaveMenuModal();
@@ -839,12 +953,11 @@ export class GameBootstrap extends Component {
   }
 
   private requestManualSave(): void {
-    if (this.runtime === null || this.saveMenuKind !== "in-game") return;
-    const blockReason = this.manualSaveBlockReason();
-    if (blockReason !== null) {
-      this.saveMenuConfirmSave = false;
-      this.saveMenuStatus = `保存失败：${blockReason}`;
-      this.showSaveMenuState(this.buildInGameSaveState());
+    const runtime = this.runtime;
+    if (runtime === null || this.saveMenuKind !== "in-game") return;
+    const decision = evaluateSaveSafety(this.buildSaveSafetyContext(runtime), "manual");
+    if (!decision.allowed) {
+      this.handleManualSaveBlocked(decision);
       return;
     }
     if (this.saveSlotStore?.inspect().activeMetadata != null) {
@@ -857,19 +970,32 @@ export class GameBootstrap extends Component {
   }
 
   private commitManualSave(): void {
-    if (this.runtime === null || this.saveMenuKind !== "in-game") return;
-    const blockReason = this.manualSaveBlockReason();
+    const runtime = this.runtime;
+    if (runtime === null || this.saveMenuKind !== "in-game") return;
+    // 已有有效主档时必须先进入覆盖确认态；过期/重复的 confirm 调用只重新发起确认，不直接写盘。
+    if (this.saveMenuConfirmSave !== true && this.saveSlotStore?.inspect().activeMetadata != null) {
+      this.requestManualSave();
+      return;
+    }
     this.saveMenuConfirmSave = false;
-    if (blockReason !== null) {
-      this.saveMenuStatus = `保存失败：${blockReason}`;
-      this.showSaveMenuState(this.buildInGameSaveState());
+    const decision = evaluateSaveSafety(this.buildSaveSafetyContext(runtime), "manual");
+    if (!decision.allowed) {
+      this.handleManualSaveBlocked(decision);
       return;
     }
     if (this.saveNow()) {
-      const savedAt = this.saveSlotStore?.inspect().activeMetadata?.savedAt ?? new Date().toISOString();
+      const saved = this.lastSaveDiagnostic;
+      const savedAt = saved !== null && saved.outcome === "saved" && saved.savedAt !== undefined
+        ? saved.savedAt
+        : this.saveSlotStore?.inspect().activeMetadata?.savedAt ?? new Date().toISOString();
       this.saveMenuStatus = `已保存：${this.formatSavedAt(savedAt)}。刷新或重新打开游戏后可在开始菜单继续。`;
     } else {
-      this.saveMenuStatus = `保存失败：${this.lastSaveError ?? "未知错误"}`;
+      const failed = this.lastSaveDiagnostic;
+      const diagnostic: SaveDiagnostic = failed !== null && failed.outcome === "failed"
+        ? failed
+        : { stage: "storage_main", errorCode: "SAVE_FAILED", message: "未知错误" };
+      // 与 HUD 提示一致：保留 stage + errorCode + message，不再只显示笼统“保存失败”。
+      this.saveMenuStatus = formatSaveFailure(diagnostic);
     }
     this.showSaveMenuState(this.buildInGameSaveState());
   }
@@ -892,30 +1018,28 @@ export class GameBootstrap extends Component {
   }
 
   /**
-   * FINAL-03 自动保存策略（轻量）：
-   * - 定期：每 60 游戏分钟（旧 5 分钟）一次；
+   * FINAL-03/TASK-008E 自动保存策略（轻量）：
+   * - 定期：每 60 游戏分钟一次（统一分钟已推进的安全点，含收银台/账单等非冻结弹窗内）；
    * - 操作：采购/上架/改价/收银完成/升级成功后请求保存（ShopView onChanged → force）；
    * - 场景切换完成后、进入后台/卸载前、离开收银岗位关弹窗后请求保存；
    * - 请求合并：设置 pending 标志，flushAutoSave 在 update 每帧检查，冷却 1.8s 后只写一次。
-   * 只写统一分钟已推进且非存档菜单/非场景切换/非玩家在途收银/非试营业挂起订单的完整状态；
-   * 允许员工在途收银与玩家在台空闲（升级成功）以及暂停/经营弹窗内已提交的安全状态。
+   * 安全窗统一由 SaveSafetyPolicy 判断：允许员工在途收银、玩家在台空闲（active=null）与普通经营弹窗/
+   * 暂停内已提交的安全状态；只拒绝存档菜单打开/场景切换中/玩家正在收银（player & active!=null）/
+   * 试营业挂起订单。强制/操作触发可发生在经营弹窗内/暂停中；周期请求只写统一分钟已推进的状态。
    */
   private autoSaveIfSafe(force: boolean): void {
     const runtime = this.runtime;
     if (runtime === null || this.saveSlotStore === null) return;
-    if (this.saveMenuView?.isOpen() === true || this.sceneTransitionPending) return;
     if (!force) {
       const time = runtime.session.getTime();
       const absMinute = time.dayIndex * 1440 + time.minuteOfDay;
       if (this.lastAutoSaveMinute >= 0 && absMinute - this.lastAutoSaveMinute < AUTO_SAVE_PERIOD_MINUTES) return;
-      if (runtime.session.isPaused() || this.shopUi?.isOpen() === true) return;
-      if (this.manualSaveBlockReason() !== null) return;
     }
-    // 强制/操作触发可发生在经营弹窗内/暂停中（例如店铺升级成功后）；
-    // 允许“员工在途收银”和玩家在台空闲（只点升级/查看账单、active=null）的状态自动保存。
-    // 只拒绝玩家正在进行的服务、试营业挂起订单与场景切换；手动保存仍按原策略在台即阻止。
-    if (runtime.checkoutService.getActive() !== null && runtime.checkoutService.getOperatorId() === "player") return;
-    if (this.shopUi?.getPendingOrderId() != null) return;
+    const decision = evaluateSaveSafety(this.buildSaveSafetyContext(runtime), "auto");
+    if (!decision.allowed) {
+      this.recordBlockedSave(decision);
+      return;
+    }
     this.autoSaveRequested = true;
     this.flushAutoSave();
   }
@@ -925,9 +1049,13 @@ export class GameBootstrap extends Component {
     if (!this.autoSaveRequested) return;
     const runtime = this.runtime;
     if (runtime === null || this.saveSlotStore === null) return;
-    if (this.saveMenuView?.isOpen() === true || this.sceneTransitionPending) return;
-    if (runtime.checkoutService.getActive() !== null && runtime.checkoutService.getOperatorId() === "player") return;
-    if (this.shopUi?.getPendingOrderId() != null) return;
+    // 状态可能在排队冷却期间变化（打开了存档菜单/玩家开始收银/场景切换/试营业挂起）：
+    // 此时保留 pending 请求、不写盘，等下一次安全时机再合并落盘（不破坏 1.8s 合并与离岗保存）。
+    const decision = evaluateSaveSafety(this.buildSaveSafetyContext(runtime), "auto");
+    if (!decision.allowed) {
+      this.recordBlockedSave(decision);
+      return;
+    }
     const now = Date.now();
     if (now - this.autoSaveLastWallMs < AUTO_SAVE_COALESCE_MS) return;
     this.autoSaveRequested = false;
@@ -939,28 +1067,35 @@ export class GameBootstrap extends Component {
     const runtime = this.runtime;
     const store = this.saveSlotStore;
     if (runtime === null || store === null) {
-      this.lastSaveError = "尚未进入游戏";
+      this.recordSaveFailure({ stage: "snapshot_capture", errorCode: "SAVE_RUNTIME_NOT_READY", message: "尚未进入游戏，无法抓取运行态快照。" });
       return false;
     }
+    let snapshot: ReturnType<GameRuntime["exportSaveSnapshot"]>;
     try {
-      this.lastSaveError = null;
       const uiSequences = this.shopUi?.getUiSequences() ?? {
         purchaseRequestSequence: 0, autoRestockSequence: 0, transferSequence: 0, trialOrderSequence: 0,
       };
-      const snapshot = runtime.exportSaveSnapshot({
+      snapshot = runtime.exportSaveSnapshot({
         savedAt: new Date().toISOString(),
         uiSequences,
       });
-      store.save(snapshot);
+    } catch (error: unknown) {
+      // 快照抓取/序列化失败（含 UI 序号、时间戳等捕获参数校验）单独归到 snapshot_capture。
+      this.recordSaveFailure(saveDiagnosticFromError(error, { stage: "snapshot_capture", errorCode: "SAVE_CAPTURE_FAILED" }));
+      return false;
+    }
+    try {
+      const result = store.save(snapshot);
       const time = runtime.session.getTime();
       this.lastAutoSaveMinute = time.dayIndex * 1440 + time.minuteOfDay;
       this.autoSaveLastWallMs = Date.now();
       this.autoSaveRequested = false;
+      this.lastSaveDiagnostic = savedSaveAttempt(snapshot.savedAt, snapshot.saveId, result.backupUpdated);
       return true;
     } catch (error: unknown) {
-      this.lastSaveError = error instanceof Error ? error.message : String(error);
-      this.debugView?.showMessage(`保存失败：${this.lastSaveError}`);
-      console.error("[TASK-012A] Save failed", error);
+      // SaveSlotStore 已标注 snapshot_validation/serialization/storage_backup/storage_main/rollback 阶段；
+      // 这里保留它的 stage、稳定错误码与原始错误码，仅对无阶段异常回退到 storage_main。
+      this.recordSaveFailure(saveDiagnosticFromError(error, { stage: "storage_main", errorCode: "SAVE_STORE_FAILED" }));
       return false;
     }
   }

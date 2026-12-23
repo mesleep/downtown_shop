@@ -1,0 +1,3505 @@
+{
+  "schemaVersion": 1,
+  "pack": "pixel-v1",
+  "title": "《小城有间店》原创像素美术包 v1",
+  "generatedAt": "2026-12-23T22:58:58+0800",
+  "generation": {
+    "entry": "art-source/pixel-v1/generate_art.py",
+    "python": "bundled Python 3.12 + Pillow 12.3.0 (no extra packages installed)",
+    "mode": "100% procedural pixel drawing in code (Pillow + numpy); no downloads, no traced/copied game assets, no AI image generators, no external fonts in any game PNG",
+    "previewFonts": "Pillow bundled default font is used ONLY for labels inside art-source previews/contact sheet; never baked into assets/resources/art PNGs"
+  },
+  "style": {
+    "perspective": "俯视轻微 3/4 视角（top-down with light 3/4 front facades），光从左上",
+    "outline": "统一 1–2px 深青灰 #263638 描边；角色/图标 2px，场景小物 1–2px",
+    "shading": "每材质 3–4 阶（受光/基色/暗部/深影），硬边像素块，无抗锯齿、无模糊；预览放大仅用 NEAREST",
+    "grid": {
+      "worldUnitPx": 1,
+      "canvas": [
+        1280,
+        720
+      ],
+      "iconGrid": 32,
+      "characterCell": [
+        48,
+        72
+      ],
+      "note": "图标按 32×32 网格设计；场景/角色按 1 设计像素 = 1 PNG 像素直接绘制"
+    },
+    "paletteHex": {
+      "轮廓与中性": {
+        "ink": "#263638",
+        "ink_soft": "#34494A",
+        "ink_light": "#4C6461",
+        "ink_ghost": "#6B807A",
+        "white": "#FFF9EC",
+        "cream": "#FFF1D6",
+        "cream_mid": "#F6E3BE",
+        "cream_dark": "#E8CFA3",
+        "cream_shadow": "#D3B482",
+        "parchment": "#F9EBCF"
+      },
+      "暖木": {
+        "wood_hi": "#E4B57E",
+        "wood_light": "#CF9A64",
+        "wood": "#B57F4F",
+        "wood_mid": "#96653E",
+        "wood_dark": "#754D31",
+        "wood_deep": "#533727",
+        "wood_shadow": "#3E2B22"
+      },
+      "砖红与灯笼": {
+        "brick_hi": "#E79676",
+        "brick_light": "#D67D61",
+        "brick": "#BE634C",
+        "brick_mid": "#A24E3D",
+        "brick_dark": "#833D33",
+        "brick_deep": "#622E2A",
+        "lantern": "#E96D40",
+        "lantern_hi": "#FFAE63",
+        "lantern_dark": "#B7472E"
+      },
+      "暖金与麦色": {
+        "gold_hi": "#FFEFB5",
+        "gold_light": "#FAD986",
+        "gold": "#EFBF60",
+        "gold_mid": "#D49E44",
+        "gold_dark": "#A97A36",
+        "amber": "#E3913E",
+        "amber_dark": "#B86D2D"
+      },
+      "草木绿": {
+        "leaf_hi": "#D5E6A8",
+        "leaf_light": "#B2CF8C",
+        "leaf": "#8DB070",
+        "leaf_mid": "#6D925D",
+        "leaf_dark": "#50744E",
+        "leaf_deep": "#375541",
+        "sage_hi": "#D3DDC1",
+        "sage": "#A8BBA0",
+        "sage_mid": "#839C82",
+        "sage_dark": "#617C68"
+      },
+      "青绿": {
+        "teal_hi": "#9FD9CE",
+        "teal_light": "#72C4B8",
+        "teal": "#4FA79C",
+        "teal_mid": "#3A8782",
+        "teal_dark": "#2D6B6C",
+        "teal_deep": "#225157",
+        "teal_ink": "#1B4049"
+      },
+      "蓝与玻璃水色": {
+        "sky_hi": "#E6F3F3",
+        "sky_light": "#C9E7E9",
+        "sky": "#A8D7DC",
+        "sky_mid": "#80BEC9",
+        "sky_dark": "#5E9DAC",
+        "blue": "#45869E",
+        "blue_dark": "#32667F",
+        "indigo": "#4E5683",
+        "indigo_light": "#737BA8",
+        "indigo_dark": "#383F63",
+        "water": "#74BBD1",
+        "water_hi": "#B6E5EC",
+        "water_dark": "#4D8FA8"
+      },
+      "石土与铺地": {
+        "stone_hi": "#E5DBC7",
+        "stone_light": "#D0C5AE",
+        "stone": "#B8AD97",
+        "stone_mid": "#9C9280",
+        "stone_dark": "#7E786D",
+        "stone_deep": "#5F615B",
+        "paver_hi": "#DAC8AD",
+        "paver": "#C1AC8B",
+        "paver_mid": "#A69276",
+        "paver_dark": "#887660",
+        "brickstone_hi": "#E0BC9E",
+        "brickstone": "#C59B7C",
+        "brickstone_mid": "#A47C60",
+        "brickstone_dark": "#83634F",
+        "mud_hi": "#DBC196",
+        "mud": "#C2A67B",
+        "mud_mid": "#A68A64",
+        "mud_dark": "#866D51",
+        "moss": "#7F9865"
+      },
+      "青灰瓦与金属": {
+        "slate_hi": "#E0E4D6",
+        "slate_light": "#C4CDC1",
+        "slate": "#A6B2A9",
+        "slate_mid": "#879791",
+        "slate_dark": "#687A76",
+        "slate_deep": "#4B5E5C",
+        "steel": "#9EADAC",
+        "steel_dark": "#728585"
+      },
+      "肤色": {
+        "skin_hi": "#FFE9C6",
+        "skin_light": "#FCD9B0",
+        "skin": "#F2C69A",
+        "skin_mid": "#DFA97C",
+        "skin_shade": "#C58C66",
+        "skin_deep": "#9E6B51",
+        "blush": "#EE9A80",
+        "blush_dark": "#D47D6C",
+        "lip": "#B86256"
+      },
+      "头发": {
+        "hair_dark": "#332C30",
+        "hair_brown": "#483430",
+        "hair_mid": "#664838",
+        "hair_light": "#896246",
+        "hair_hi": "#AD7F58",
+        "hair_grey": "#8B8C85",
+        "hair_grey_hi": "#BAB8AC"
+      },
+      "服饰与商品点缀": {
+        "plum": "#7E5A74",
+        "mauve": "#BA828B",
+        "pink": "#E8ACA3",
+        "pink_hi": "#F8D3C8",
+        "rose": "#D98285",
+        "lilac": "#B8A8CB",
+        "lilac_dark": "#897BA3",
+        "orange": "#EB9350",
+        "orange_hi": "#FABB7A",
+        "orange_dark": "#C8703A",
+        "towel_blue": "#82B9CC",
+        "denim": "#5D7F9E",
+        "denim_dark": "#43617C"
+      }
+    },
+    "flavor": "温暖生活化的中国县城：奶油米黄墙面、蜂蜜色木材、深青灰轮廓、柔和草木绿、砖红/灯笼橙强调、淡蓝玻璃与水；中低饱和，不用霓虹色"
+  },
+  "conventions": {
+    "coordinateMapping": "Cocos 世界 y 向上；PNG 行从上到下：image_x = world_x, image_y = regionHeight - (world_y + height)",
+    "characterDirs": [
+      "down",
+      "down_left",
+      "left",
+      "up_left",
+      "up",
+      "up_right",
+      "right",
+      "down_right"
+    ],
+    "characterFrames": [
+      "idle",
+      "walk"
+    ],
+    "characterSheet": {
+      "columns": 8,
+      "rows": 2,
+      "cell": [
+        48,
+        72
+      ],
+      "size": [
+        384,
+        144
+      ],
+      "anchorBottomCenterPx": [
+        24,
+        68
+      ],
+      "transparentBottomMarginPx": "≥2"
+    },
+    "nineSliceNotes": {
+      "panel_bg": {
+        "left": 24,
+        "right": 24,
+        "top": 24,
+        "bottom": 24
+      },
+      "buttons": {
+        "left": 18,
+        "right": 18,
+        "top": 16,
+        "bottom": 16
+      }
+    }
+  },
+  "paths": {
+    "artRoot": "assets/resources/art/",
+    "environment": "assets/resources/art/environment/",
+    "characters": "assets/resources/art/characters/",
+    "portraits": "assets/resources/art/characters/portraits/",
+    "ui": "assets/resources/art/ui/",
+    "icons": "assets/resources/art/icons/",
+    "shop": "assets/resources/art/shop/",
+    "source": "art-source/pixel-v1/",
+    "previews": "art-source/pixel-v1/preview/",
+    "guide": "docs/art/ART-STYLE-GUIDE.md"
+  },
+  "environments": {
+    "scene_shop": {
+      "path": "assets/resources/art/environment/scene_shop.png",
+      "preview": "art-source/pixel-v1/preview/scene_shop.png",
+      "width": 960,
+      "height": 704,
+      "regionId": "scene_shop",
+      "description": "杂货店内景：木地板、暖米黄墙面/深木框、三组货架、收银台、库存区、底部出口（x400..560）。",
+      "coordinateMapping": "image_x = world_x; image_y = regionHeight - (world_y + height); 1 world unit = 1 PNG pixel",
+      "alignmentRule": "所有障碍/摊位/采购点/建筑以 locations.json 的 x/y/width/height 为基准落入图像矩形；仅屋顶檐角、吊灯、灯光、地垫等光影装饰可轻微出挑。",
+      "landmarks": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 960,
+          "h": 24,
+          "worldX": 0,
+          "worldY": 680,
+          "worldW": 960,
+          "worldH": 24,
+          "id": "wall_top",
+          "kind": "wall",
+          "displayName": "",
+          "imageRect": [
+            0,
+            0,
+            960,
+            24
+          ]
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "w": 24,
+          "h": 704,
+          "worldX": 0,
+          "worldY": 0,
+          "worldW": 24,
+          "worldH": 704,
+          "id": "wall_left",
+          "kind": "wall",
+          "displayName": "",
+          "imageRect": [
+            0,
+            0,
+            24,
+            704
+          ]
+        },
+        {
+          "x": 936,
+          "y": 0,
+          "w": 24,
+          "h": 704,
+          "worldX": 936,
+          "worldY": 0,
+          "worldW": 24,
+          "worldH": 704,
+          "id": "wall_right",
+          "kind": "wall",
+          "displayName": "",
+          "imageRect": [
+            936,
+            0,
+            24,
+            704
+          ]
+        },
+        {
+          "x": 0,
+          "y": 680,
+          "w": 400,
+          "h": 24,
+          "worldX": 0,
+          "worldY": 0,
+          "worldW": 400,
+          "worldH": 24,
+          "id": "wall_bottom_left",
+          "kind": "wall",
+          "displayName": "",
+          "imageRect": [
+            0,
+            680,
+            400,
+            24
+          ]
+        },
+        {
+          "x": 560,
+          "y": 680,
+          "w": 400,
+          "h": 24,
+          "worldX": 560,
+          "worldY": 0,
+          "worldW": 400,
+          "worldH": 24,
+          "id": "wall_bottom_right",
+          "kind": "wall",
+          "displayName": "",
+          "imageRect": [
+            560,
+            680,
+            400,
+            24
+          ]
+        },
+        {
+          "x": 140,
+          "y": 224,
+          "w": 220,
+          "h": 60,
+          "worldX": 140,
+          "worldY": 420,
+          "worldW": 220,
+          "worldH": 60,
+          "id": "shelf_snacks",
+          "kind": "shelf",
+          "displayName": "零食货架",
+          "imageRect": [
+            140,
+            224,
+            220,
+            60
+          ]
+        },
+        {
+          "x": 480,
+          "y": 224,
+          "w": 220,
+          "h": 60,
+          "worldX": 480,
+          "worldY": 420,
+          "worldW": 220,
+          "worldH": 60,
+          "id": "shelf_daily",
+          "kind": "shelf",
+          "displayName": "日用品货架",
+          "imageRect": [
+            480,
+            224,
+            220,
+            60
+          ]
+        },
+        {
+          "x": 760,
+          "y": 224,
+          "w": 150,
+          "h": 60,
+          "worldX": 760,
+          "worldY": 420,
+          "worldW": 150,
+          "worldH": 60,
+          "id": "shelf_stationery",
+          "kind": "shelf",
+          "displayName": "文具货架",
+          "imageRect": [
+            760,
+            224,
+            150,
+            60
+          ]
+        },
+        {
+          "x": 640,
+          "y": 524,
+          "w": 230,
+          "h": 70,
+          "worldX": 640,
+          "worldY": 110,
+          "worldW": 230,
+          "worldH": 70,
+          "id": "checkout_counter",
+          "kind": "counter",
+          "displayName": "收银台",
+          "imageRect": [
+            640,
+            524,
+            230,
+            70
+          ]
+        },
+        {
+          "x": 120,
+          "y": 454,
+          "w": 180,
+          "h": 130,
+          "worldX": 120,
+          "worldY": 120,
+          "worldW": 180,
+          "worldH": 130,
+          "id": "storage_rack",
+          "kind": "storage",
+          "displayName": "库存区",
+          "imageRect": [
+            120,
+            454,
+            180,
+            130
+          ]
+        }
+      ],
+      "provider": "pixel-artist / art-source/pixel-v1 (procedural)",
+      "exits": [
+        {
+          "id": "shop_to_street",
+          "displayName": "老城街道",
+          "world": [
+            480,
+            32
+          ],
+          "image": [
+            480,
+            672
+          ],
+          "imageRadius": 55
+        }
+      ],
+      "interactions": [
+        {
+          "id": "shop_shelf_snacks",
+          "type": "shelf",
+          "world": [
+            250,
+            390
+          ],
+          "image": [
+            250,
+            314
+          ],
+          "imageRadius": 70
+        },
+        {
+          "id": "shop_shelf_daily",
+          "type": "shelf",
+          "world": [
+            590,
+            390
+          ],
+          "image": [
+            590,
+            314
+          ],
+          "imageRadius": 70
+        },
+        {
+          "id": "shop_shelf_stationery",
+          "type": "shelf",
+          "world": [
+            835,
+            390
+          ],
+          "image": [
+            835,
+            314
+          ],
+          "imageRadius": 70
+        },
+        {
+          "id": "shop_checkout",
+          "type": "checkout",
+          "world": [
+            755,
+            85
+          ],
+          "image": [
+            755,
+            619
+          ],
+          "imageRadius": 70
+        },
+        {
+          "id": "shop_storage",
+          "type": "storage",
+          "world": [
+            210,
+            95
+          ],
+          "image": [
+            210,
+            609
+          ],
+          "imageRadius": 70
+        }
+      ],
+      "spawns": [
+        {
+          "id": "shop_start",
+          "world": [
+            480,
+            150
+          ],
+          "image": [
+            480,
+            554
+          ]
+        },
+        {
+          "id": "shop_from_street",
+          "world": [
+            480,
+            90
+          ],
+          "image": [
+            480,
+            614
+          ]
+        }
+      ]
+    },
+    "scene_market": {
+      "path": "assets/resources/art/environment/scene_market.png",
+      "preview": "art-source/pixel-v1/preview/scene_market.png",
+      "width": 1344,
+      "height": 832,
+      "regionId": "scene_market",
+      "description": "农贸市场：青石板主路 + 砂土摊位区 + 砖铺外圈、顶部砖墙与灯笼彩旗、8 摊位、采购点、左侧出口（world y 360..480）。",
+      "coordinateMapping": "image_x = world_x; image_y = regionHeight - (world_y + height); 1 world unit = 1 PNG pixel",
+      "alignmentRule": "所有障碍/摊位/采购点/建筑以 locations.json 的 x/y/width/height 为基准落入图像矩形；仅屋顶檐角、吊灯、灯光、地垫等光影装饰可轻微出挑。",
+      "landmarks": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 1344,
+          "h": 32,
+          "worldX": 0,
+          "worldY": 800,
+          "worldW": 1344,
+          "worldH": 32,
+          "id": "wall_top",
+          "kind": "wall",
+          "displayName": "",
+          "imageRect": [
+            0,
+            0,
+            1344,
+            32
+          ]
+        },
+        {
+          "x": 0,
+          "y": 472,
+          "w": 24,
+          "h": 360,
+          "worldX": 0,
+          "worldY": 0,
+          "worldW": 24,
+          "worldH": 360,
+          "id": "wall_left_lower",
+          "kind": "wall",
+          "displayName": "",
+          "imageRect": [
+            0,
+            472,
+            24,
+            360
+          ]
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "w": 24,
+          "h": 352,
+          "worldX": 0,
+          "worldY": 480,
+          "worldW": 24,
+          "worldH": 352,
+          "id": "wall_left_upper",
+          "kind": "wall",
+          "displayName": "",
+          "imageRect": [
+            0,
+            0,
+            24,
+            352
+          ]
+        },
+        {
+          "x": 1320,
+          "y": 0,
+          "w": 24,
+          "h": 832,
+          "worldX": 1320,
+          "worldY": 0,
+          "worldW": 24,
+          "worldH": 832,
+          "id": "wall_right",
+          "kind": "wall",
+          "displayName": "",
+          "imageRect": [
+            1320,
+            0,
+            24,
+            832
+          ]
+        },
+        {
+          "x": 0,
+          "y": 808,
+          "w": 1344,
+          "h": 24,
+          "worldX": 0,
+          "worldY": 0,
+          "worldW": 1344,
+          "worldH": 24,
+          "id": "wall_bottom",
+          "kind": "wall",
+          "displayName": "",
+          "imageRect": [
+            0,
+            808,
+            1344,
+            24
+          ]
+        },
+        {
+          "x": 220,
+          "y": 542,
+          "w": 160,
+          "h": 70,
+          "worldX": 220,
+          "worldY": 220,
+          "worldW": 160,
+          "worldH": 70,
+          "id": "stall_vegetables",
+          "kind": "stall",
+          "displayName": "蔬菜摊",
+          "imageRect": [
+            220,
+            542,
+            160,
+            70
+          ]
+        },
+        {
+          "x": 500,
+          "y": 542,
+          "w": 160,
+          "h": 70,
+          "worldX": 500,
+          "worldY": 220,
+          "worldW": 160,
+          "worldH": 70,
+          "id": "stall_fruit",
+          "kind": "stall",
+          "displayName": "水果摊",
+          "imageRect": [
+            500,
+            542,
+            160,
+            70
+          ]
+        },
+        {
+          "x": 780,
+          "y": 542,
+          "w": 160,
+          "h": 70,
+          "worldX": 780,
+          "worldY": 220,
+          "worldW": 160,
+          "worldH": 70,
+          "id": "stall_dry_goods",
+          "kind": "stall",
+          "displayName": "干货摊",
+          "imageRect": [
+            780,
+            542,
+            160,
+            70
+          ]
+        },
+        {
+          "x": 1060,
+          "y": 542,
+          "w": 160,
+          "h": 70,
+          "worldX": 1060,
+          "worldY": 220,
+          "worldW": 160,
+          "worldH": 70,
+          "id": "stall_grain",
+          "kind": "stall",
+          "displayName": "粮油摊",
+          "imageRect": [
+            1060,
+            542,
+            160,
+            70
+          ]
+        },
+        {
+          "x": 220,
+          "y": 222,
+          "w": 160,
+          "h": 70,
+          "worldX": 220,
+          "worldY": 540,
+          "worldW": 160,
+          "worldH": 70,
+          "id": "stall_breakfast",
+          "kind": "stall",
+          "displayName": "早点摊",
+          "imageRect": [
+            220,
+            222,
+            160,
+            70
+          ]
+        },
+        {
+          "x": 500,
+          "y": 222,
+          "w": 160,
+          "h": 70,
+          "worldX": 500,
+          "worldY": 540,
+          "worldW": 160,
+          "worldH": 70,
+          "id": "stall_seasoning",
+          "kind": "stall",
+          "displayName": "调料摊",
+          "imageRect": [
+            500,
+            222,
+            160,
+            70
+          ]
+        },
+        {
+          "x": 780,
+          "y": 222,
+          "w": 160,
+          "h": 70,
+          "worldX": 780,
+          "worldY": 540,
+          "worldW": 160,
+          "worldH": 70,
+          "id": "stall_meat",
+          "kind": "stall",
+          "displayName": "肉摊",
+          "imageRect": [
+            780,
+            222,
+            160,
+            70
+          ]
+        },
+        {
+          "x": 1060,
+          "y": 222,
+          "w": 160,
+          "h": 70,
+          "worldX": 1060,
+          "worldY": 540,
+          "worldW": 160,
+          "worldH": 70,
+          "id": "stall_household",
+          "kind": "stall",
+          "displayName": "日杂摊",
+          "imageRect": [
+            1060,
+            222,
+            160,
+            70
+          ]
+        },
+        {
+          "x": 590,
+          "y": 402,
+          "w": 160,
+          "h": 60,
+          "worldX": 590,
+          "worldY": 370,
+          "worldW": 160,
+          "worldH": 60,
+          "id": "procurement_desk",
+          "kind": "supplier",
+          "displayName": "采购点",
+          "imageRect": [
+            590,
+            402,
+            160,
+            60
+          ]
+        }
+      ],
+      "provider": "pixel-artist / art-source/pixel-v1 (procedural)",
+      "exits": [
+        {
+          "id": "market_to_street",
+          "displayName": "老城街道",
+          "world": [
+            55,
+            416
+          ],
+          "image": [
+            55,
+            416
+          ],
+          "imageRadius": 60
+        }
+      ],
+      "interactions": [
+        {
+          "id": "supplier_market",
+          "type": "supplier",
+          "world": [
+            670,
+            345
+          ],
+          "image": [
+            670,
+            487
+          ],
+          "imageRadius": 75
+        }
+      ],
+      "spawns": [
+        {
+          "id": "market_from_street",
+          "world": [
+            145,
+            416
+          ],
+          "image": [
+            145,
+            416
+          ]
+        }
+      ]
+    },
+    "scene_old_street": {
+      "path": "assets/resources/art/environment/scene_old_street.png",
+      "preview": "art-source/pixel-v1/preview/scene_old_street.png",
+      "width": 2048,
+      "height": 1024,
+      "regionId": "scene_old_street",
+      "description": "老城街道：北侧四栋 + 南侧四栋立面、青石板路与老砖人行道、公告栏（图像 1024,724）、两处出口地雕（330,504）/（1414,504）。",
+      "coordinateMapping": "image_x = world_x; image_y = regionHeight - (world_y + height); 1 world unit = 1 PNG pixel",
+      "alignmentRule": "所有障碍/摊位/采购点/建筑以 locations.json 的 x/y/width/height 为基准落入图像矩形；仅屋顶檐角、吊灯、灯光、地垫等光影装饰可轻微出挑。",
+      "landmarks": [
+        {
+          "x": 200,
+          "y": 24,
+          "w": 300,
+          "h": 240,
+          "worldX": 200,
+          "worldY": 760,
+          "worldW": 300,
+          "worldH": 240,
+          "id": "building_n1",
+          "kind": "building",
+          "displayName": "供销社旧址",
+          "imageRect": [
+            200,
+            24,
+            300,
+            240
+          ]
+        },
+        {
+          "x": 620,
+          "y": 24,
+          "w": 280,
+          "h": 240,
+          "worldX": 620,
+          "worldY": 760,
+          "worldW": 280,
+          "worldH": 240,
+          "id": "building_n2",
+          "kind": "building",
+          "displayName": "老街理发店",
+          "imageRect": [
+            620,
+            24,
+            280,
+            240
+          ]
+        },
+        {
+          "x": 1040,
+          "y": 24,
+          "w": 280,
+          "h": 240,
+          "worldX": 1040,
+          "worldY": 760,
+          "worldW": 280,
+          "worldH": 240,
+          "id": "building_n3",
+          "kind": "building",
+          "displayName": "早点铺",
+          "imageRect": [
+            1040,
+            24,
+            280,
+            240
+          ]
+        },
+        {
+          "x": 1460,
+          "y": 24,
+          "w": 320,
+          "h": 240,
+          "worldX": 1460,
+          "worldY": 760,
+          "worldW": 320,
+          "worldH": 240,
+          "id": "building_n4",
+          "kind": "building",
+          "displayName": "五金杂货",
+          "imageRect": [
+            1460,
+            24,
+            320,
+            240
+          ]
+        },
+        {
+          "x": 200,
+          "y": 784,
+          "w": 280,
+          "h": 240,
+          "worldX": 200,
+          "worldY": 0,
+          "worldW": 280,
+          "worldH": 240,
+          "id": "building_s1",
+          "kind": "building",
+          "displayName": "居民楼",
+          "imageRect": [
+            200,
+            784,
+            280,
+            240
+          ]
+        },
+        {
+          "x": 600,
+          "y": 784,
+          "w": 300,
+          "h": 240,
+          "worldX": 600,
+          "worldY": 0,
+          "worldW": 300,
+          "worldH": 240,
+          "id": "building_s2",
+          "kind": "building",
+          "displayName": "邮电所",
+          "imageRect": [
+            600,
+            784,
+            300,
+            240
+          ]
+        },
+        {
+          "x": 1040,
+          "y": 784,
+          "w": 300,
+          "h": 240,
+          "worldX": 1040,
+          "worldY": 0,
+          "worldW": 300,
+          "worldH": 240,
+          "id": "building_s3",
+          "kind": "building",
+          "displayName": "裁缝铺",
+          "imageRect": [
+            1040,
+            784,
+            300,
+            240
+          ]
+        },
+        {
+          "x": 1460,
+          "y": 784,
+          "w": 300,
+          "h": 240,
+          "worldX": 1460,
+          "worldY": 0,
+          "worldW": 300,
+          "worldH": 240,
+          "id": "building_s4",
+          "kind": "building",
+          "displayName": "老照相馆",
+          "imageRect": [
+            1460,
+            784,
+            300,
+            240
+          ]
+        }
+      ],
+      "provider": "lead (integration step) — art-source/pixel-v1/generate_art.py validates and includes it in manifest/contact sheet without overwriting",
+      "providedByLead": true,
+      "exits": [
+        {
+          "id": "street_to_shop",
+          "displayName": "杂货店",
+          "world": [
+            330,
+            520
+          ],
+          "image": [
+            330,
+            504
+          ],
+          "imageRadius": 65
+        },
+        {
+          "id": "street_to_market",
+          "displayName": "农贸市场",
+          "world": [
+            1414,
+            520
+          ],
+          "image": [
+            1414,
+            504
+          ],
+          "imageRadius": 65
+        }
+      ],
+      "interactions": [
+        {
+          "id": "street_notice",
+          "type": "notice_board",
+          "world": [
+            1024,
+            300
+          ],
+          "image": [
+            1024,
+            724
+          ],
+          "imageRadius": 70
+        }
+      ],
+      "spawns": [
+        {
+          "id": "street_from_shop",
+          "world": [
+            370,
+            520
+          ],
+          "image": [
+            370,
+            504
+          ]
+        },
+        {
+          "id": "street_from_market",
+          "world": [
+            1374,
+            520
+          ],
+          "image": [
+            1374,
+            504
+          ]
+        }
+      ]
+    }
+  },
+  "characters": [
+    {
+      "id": "player",
+      "displayName": "主角（年轻店主）",
+      "sheet": "assets/resources/art/characters/player/sheet.png",
+      "portrait": "assets/resources/art/characters/portraits/player.png",
+      "sheetSize": [
+        384,
+        144
+      ],
+      "cell": {
+        "width": 48,
+        "height": 72
+      },
+      "grid": {
+        "columns": 8,
+        "rows": 2
+      },
+      "columnOrder": [
+        "down",
+        "down_left",
+        "left",
+        "up_left",
+        "up",
+        "up_right",
+        "right",
+        "down_right"
+      ],
+      "rowOrder": [
+        "idle",
+        "walk"
+      ],
+      "cellIndex": "col = direction index (0..7), row = frame index (0 idle, 1 walk)",
+      "anchor": {
+        "cellPx": [
+          24,
+          68
+        ],
+        "normalized": [
+          0.5,
+          0.0
+        ],
+        "note": "脚底中心：鞋底描边落在 y≈67–68；底部保留 ≥2px 透明（阴影结束于 y=69）。世界坐标接在脚底。"
+      },
+      "recommendedFrameDurationsSec": {
+        "idle": 0.5,
+        "walk": 0.12
+      },
+      "recommendedWalkFps": 8,
+      "style": {
+        "headsTall": "≈2.4",
+        "outline": "2px ink #263638",
+        "shading": "左上受光、2–3 阶明暗，1px 五官高光"
+      },
+      "designNotes": "深发蓬松短发+呆毛；奶油卷袖衬衫；暖棕围裙（口袋插砖红小笔、店铺爱心纹）；深青裤棕鞋。",
+      "sha256": "805051aefad9ac749c6ea1f5eb9bf5467a1d881d7aefee05b3dabc292a159330",
+      "frameUsage": "idle 用于静止/待机；walk 两帧循环（0.10–0.14s/帧）用于移动，静止时回到 idle。可按 facing 字段选列。"
+    },
+    {
+      "id": "employee",
+      "displayName": "年轻店员",
+      "sheet": "assets/resources/art/characters/employee/sheet.png",
+      "portrait": "assets/resources/art/characters/portraits/employee.png",
+      "sheetSize": [
+        384,
+        144
+      ],
+      "cell": {
+        "width": 48,
+        "height": 72
+      },
+      "grid": {
+        "columns": 8,
+        "rows": 2
+      },
+      "columnOrder": [
+        "down",
+        "down_left",
+        "left",
+        "up_left",
+        "up",
+        "up_right",
+        "right",
+        "down_right"
+      ],
+      "rowOrder": [
+        "idle",
+        "walk"
+      ],
+      "cellIndex": "col = direction index (0..7), row = frame index (0 idle, 1 walk)",
+      "anchor": {
+        "cellPx": [
+          24,
+          68
+        ],
+        "normalized": [
+          0.5,
+          0.0
+        ],
+        "note": "脚底中心：鞋底描边落在 y≈67–68；底部保留 ≥2px 透明（阴影结束于 y=69）。世界坐标接在脚底。"
+      },
+      "recommendedFrameDurationsSec": {
+        "idle": 0.5,
+        "walk": 0.12
+      },
+      "recommendedWalkFps": 8,
+      "style": {
+        "headsTall": "≈2.4",
+        "outline": "2px ink #263638",
+        "shading": "左上受光、2–3 阶明暗，1px 五官高光"
+      },
+      "designNotes": "栗色波波头+低马尾；青绿工作帽（金色帽徽、奶油帽带）；奶油短袖衬衫+青绿围裙（奶油口袋、金胸牌）；背后青绿蝴蝶结。",
+      "sha256": "44b6c2978f4f1403fe0cefab476421dd68f685ccd7c0742a8d1fc1905ded15b4",
+      "frameUsage": "idle 用于静止/待机；walk 两帧循环（0.10–0.14s/帧）用于移动，静止时回到 idle。可按 facing 字段选列。"
+    },
+    {
+      "id": "customer_student",
+      "displayName": "学生顾客",
+      "sheet": "assets/resources/art/characters/customer_student/sheet.png",
+      "portrait": "assets/resources/art/characters/portraits/customer_student.png",
+      "sheetSize": [
+        384,
+        144
+      ],
+      "cell": {
+        "width": 48,
+        "height": 72
+      },
+      "grid": {
+        "columns": 8,
+        "rows": 2
+      },
+      "columnOrder": [
+        "down",
+        "down_left",
+        "left",
+        "up_left",
+        "up",
+        "up_right",
+        "right",
+        "down_right"
+      ],
+      "rowOrder": [
+        "idle",
+        "walk"
+      ],
+      "cellIndex": "col = direction index (0..7), row = frame index (0 idle, 1 walk)",
+      "anchor": {
+        "cellPx": [
+          24,
+          68
+        ],
+        "normalized": [
+          0.5,
+          0.0
+        ],
+        "note": "脚底中心：鞋底描边落在 y≈67–68；底部保留 ≥2px 透明（阴影结束于 y=69）。世界坐标接在脚底。"
+      },
+      "recommendedFrameDurationsSec": {
+        "idle": 0.5,
+        "walk": 0.12
+      },
+      "recommendedWalkFps": 8,
+      "style": {
+        "headsTall": "≈2.4",
+        "outline": "2px ink #263638",
+        "shading": "左上受光、2–3 阶明暗，1px 五官高光"
+      },
+      "designNotes": "黑短发+亮蓝学生帽（金色星徽、奶油帽带）；蓝白运动外套+红领巾；橙棕大书包（奶油前袋、双搭扣）；白球鞋。",
+      "sha256": "b3bc86f0a827039ac7f99cf421c05c75313776a360a3e66eae408d41f6719a27",
+      "frameUsage": "idle 用于静止/待机；walk 两帧循环（0.10–0.14s/帧）用于移动，静止时回到 idle。可按 facing 字段选列。"
+    },
+    {
+      "id": "customer_resident",
+      "displayName": "普通居民",
+      "sheet": "assets/resources/art/characters/customer_resident/sheet.png",
+      "portrait": "assets/resources/art/characters/portraits/customer_resident.png",
+      "sheetSize": [
+        384,
+        144
+      ],
+      "cell": {
+        "width": 48,
+        "height": 72
+      },
+      "grid": {
+        "columns": 8,
+        "rows": 2
+      },
+      "columnOrder": [
+        "down",
+        "down_left",
+        "left",
+        "up_left",
+        "up",
+        "up_right",
+        "right",
+        "down_right"
+      ],
+      "rowOrder": [
+        "idle",
+        "walk"
+      ],
+      "cellIndex": "col = direction index (0..7), row = frame index (0 idle, 1 walk)",
+      "anchor": {
+        "cellPx": [
+          24,
+          68
+        ],
+        "normalized": [
+          0.5,
+          0.0
+        ],
+        "note": "脚底中心：鞋底描边落在 y≈67–68；底部保留 ≥2px 透明（阴影结束于 y=69）。世界坐标接在脚底。"
+      },
+      "recommendedFrameDurationsSec": {
+        "idle": 0.5,
+        "walk": 0.12
+      },
+      "recommendedWalkFps": 8,
+      "style": {
+        "headsTall": "≈2.4",
+        "outline": "2px ink #263638",
+        "shading": "左上受光、2–3 阶明暗，1px 五官高光"
+      },
+      "designNotes": "暖棕低发髻+砖红发绳、金耳钉；暖橙开衫（奶油内搭、金扣）+棕裤；米色斜挎小包（金扣）。",
+      "sha256": "5432ab3cc935832ae23539af5de8d880875475b5064055c53ad0c10269f1fe1f",
+      "frameUsage": "idle 用于静止/待机；walk 两帧循环（0.10–0.14s/帧）用于移动，静止时回到 idle。可按 facing 字段选列。"
+    },
+    {
+      "id": "customer_office_worker",
+      "displayName": "上班族顾客",
+      "sheet": "assets/resources/art/characters/customer_office_worker/sheet.png",
+      "portrait": "assets/resources/art/characters/portraits/customer_office_worker.png",
+      "sheetSize": [
+        384,
+        144
+      ],
+      "cell": {
+        "width": 48,
+        "height": 72
+      },
+      "grid": {
+        "columns": 8,
+        "rows": 2
+      },
+      "columnOrder": [
+        "down",
+        "down_left",
+        "left",
+        "up_left",
+        "up",
+        "up_right",
+        "right",
+        "down_right"
+      ],
+      "rowOrder": [
+        "idle",
+        "walk"
+      ],
+      "cellIndex": "col = direction index (0..7), row = frame index (0 idle, 1 walk)",
+      "anchor": {
+        "cellPx": [
+          24,
+          68
+        ],
+        "normalized": [
+          0.5,
+          0.0
+        ],
+        "note": "脚底中心：鞋底描边落在 y≈67–68；底部保留 ≥2px 透明（阴影结束于 y=69）。世界坐标接在脚底。"
+      },
+      "recommendedFrameDurationsSec": {
+        "idle": 0.5,
+        "walk": 0.12
+      },
+      "recommendedWalkFps": 8,
+      "style": {
+        "headsTall": "≈2.4",
+        "outline": "2px ink #263638",
+        "shading": "左上受光、2–3 阶明暗，1px 五官高光"
+      },
+      "designNotes": "利落侧分短发+方框眼镜；白衬衫+青绿领带+靛蓝西装外套；深灰西裤；棕色公文包（金色锁扣）。",
+      "sha256": "6acdb413e154aa4ecace406ef5f5f31d27fcc11fe0a1613d7c180ba42196c4e5",
+      "frameUsage": "idle 用于静止/待机；walk 两帧循环（0.10–0.14s/帧）用于移动，静止时回到 idle。可按 facing 字段选列。"
+    },
+    {
+      "id": "customer_frugal_resident",
+      "displayName": "节俭型居民",
+      "sheet": "assets/resources/art/characters/customer_frugal_resident/sheet.png",
+      "portrait": "assets/resources/art/characters/portraits/customer_frugal_resident.png",
+      "sheetSize": [
+        384,
+        144
+      ],
+      "cell": {
+        "width": 48,
+        "height": 72
+      },
+      "grid": {
+        "columns": 8,
+        "rows": 2
+      },
+      "columnOrder": [
+        "down",
+        "down_left",
+        "left",
+        "up_left",
+        "up",
+        "up_right",
+        "right",
+        "down_right"
+      ],
+      "rowOrder": [
+        "idle",
+        "walk"
+      ],
+      "cellIndex": "col = direction index (0..7), row = frame index (0 idle, 1 walk)",
+      "anchor": {
+        "cellPx": [
+          24,
+          68
+        ],
+        "normalized": [
+          0.5,
+          0.0
+        ],
+        "note": "脚底中心：鞋底描边落在 y≈67–68；底部保留 ≥2px 透明（阴影结束于 y=69）。世界坐标接在脚底。"
+      },
+      "recommendedFrameDurationsSec": {
+        "idle": 0.5,
+        "walk": 0.12
+      },
+      "recommendedWalkFps": 8,
+      "style": {
+        "headsTall": "≈2.4",
+        "outline": "2px ink #263638",
+        "shading": "左上受光、2–3 阶明暗，1px 五官高光"
+      },
+      "designNotes": "灰白鬓发+橄榄棕鸭舌帽、灰胡须；灰绿拉链外套（胸袋+补丁）；米色布包（砖红条+绿补丁）。",
+      "sha256": "f61de6c5ea00c11e0d574157bf5badc4c83b8ec32d61afabbd127eebaffb42f0",
+      "frameUsage": "idle 用于静止/待机；walk 两帧循环（0.10–0.14s/帧）用于移动，静止时回到 idle。可按 facing 字段选列。"
+    }
+  ],
+  "portraits": {
+    "pattern": "assets/resources/art/characters/portraits/{characterId}.png",
+    "size": [
+      32,
+      32
+    ],
+    "usage": "暖色徽章底 + 正面头部特写，适合 HUD 顾客头像、员工/角色卡片、对话框头像；透明圆角外缘。",
+    "ids": [
+      "player",
+      "employee",
+      "customer_student",
+      "customer_resident",
+      "customer_office_worker",
+      "customer_frugal_resident"
+    ]
+  },
+  "ui": [
+    {
+      "id": "panel_bg",
+      "file": "assets/resources/art/ui/panel_bg.png",
+      "size": [
+        128,
+        128
+      ],
+      "type": "nine-slice",
+      "slice": {
+        "left": 24,
+        "right": 24,
+        "top": 24,
+        "bottom": 24
+      },
+      "usage": "通用弹窗/面板底；暖木框+砖红角饰+奶油亚麻布面。中心可拉伸/平铺；文字建议深墨色 #263638 或暖棕 #5A3A26（奶油底对比充足）。"
+    },
+    {
+      "id": "button_normal",
+      "file": "assets/resources/art/ui/button_normal.png",
+      "size": [
+        96,
+        40
+      ],
+      "type": "nine-slice",
+      "slice": {
+        "left": 18,
+        "right": 18,
+        "top": 16,
+        "bottom": 16
+      },
+      "usage": "次要/普通按钮（深青蓝）。",
+      "recommendedTextColor": "#FFF4DC",
+      "state": "normal"
+    },
+    {
+      "id": "button_primary",
+      "file": "assets/resources/art/ui/button_primary.png",
+      "size": [
+        96,
+        40
+      ],
+      "type": "nine-slice",
+      "slice": {
+        "left": 18,
+        "right": 18,
+        "top": 16,
+        "bottom": 16
+      },
+      "usage": "主操作（砖红）。可用于开始营业/确认/结算/进入游戏。",
+      "recommendedTextColor": "#FFF4DC",
+      "state": "primary"
+    },
+    {
+      "id": "button_warn",
+      "file": "assets/resources/art/ui/button_warn.png",
+      "size": [
+        96,
+        40
+      ],
+      "type": "nine-slice",
+      "slice": {
+        "left": 18,
+        "right": 18,
+        "top": 16,
+        "bottom": 16
+      },
+      "usage": "警示/重要提醒（琥珀金）。可用于结束营业、丢弃、覆盖存档等需谨慎操作。",
+      "recommendedTextColor": "#FFF6E0",
+      "state": "warn",
+      "note": "深琥珀底 #B57525→#945B1D 与奶油字对比约 4.5:1；若用深色字请加粗。"
+    },
+    {
+      "id": "button_disabled",
+      "file": "assets/resources/art/ui/button_disabled.png",
+      "size": [
+        96,
+        40
+      ],
+      "type": "nine-slice",
+      "slice": {
+        "left": 18,
+        "right": 18,
+        "top": 16,
+        "bottom": 16
+      },
+      "usage": "禁用态按钮（灰绿、低对比、无高光）。可叠在交互 Button 的 disabled 状态。",
+      "recommendedTextColor": "#D9DCD0",
+      "state": "disabled"
+    },
+    {
+      "id": "hud_bg",
+      "file": "assets/resources/art/ui/hud_bg.png",
+      "size": [
+        1280,
+        64
+      ],
+      "type": "bar",
+      "usage": "顶部 HUD 条幅：深青漆面木条 + 瓦檐瓦当 + 两端小灯笼 + 金线木边。中间信息区低对比；奶油/暖白/金色/青绿字均可读。左右 60px 内仅装饰，标签请放在 x≈76..1204。",
+      "recommendedTextColor": "#FFF4DC",
+      "safeTextRegion": [
+        76,
+        10,
+        1204,
+        52
+      ]
+    },
+    {
+      "id": "title_bg",
+      "file": "assets/resources/art/ui/title_bg.png",
+      "size": [
+        1280,
+        720
+      ],
+      "type": "illustration",
+      "usage": "标题/开始菜单背景：傍晚暖光小城街角，右侧亮灯小杂货店 + 老树 + 路边小摊；左侧 0..560px 为暗部（树冠/暗屋/街灯），适合叠加标题、副标题、菜单按钮。右侧 640..1280 为视觉主体，避免压按钮；可加轻微底部渐变压暗再放按钮。",
+      "recommendedTextColor": "#FFF3D2",
+      "safeLeftDarkRegion": [
+        0,
+        0,
+        560,
+        720
+      ]
+    }
+  ],
+  "icons": [
+    {
+      "id": "icon_clock",
+      "file": "assets/resources/art/icons/icon_clock.png",
+      "size": [
+        32,
+        32
+      ],
+      "usage": "时间 / 日期 / 营业时间 HUD",
+      "suggestedMapping": "HUD 时间、日历、暂停/日期面板",
+      "display": "32×32 原尺寸；HUD/按钮可 1:1；卡片/弹窗标题可整数放大 2×（64×64），不要非整数缩放。"
+    },
+    {
+      "id": "icon_money",
+      "file": "assets/resources/art/icons/icon_money.png",
+      "size": [
+        32,
+        32
+      ],
+      "usage": "资金 / 现金 / 收入",
+      "suggestedMapping": "HUD 资金、结算、采购预算",
+      "display": "32×32 原尺寸；HUD/按钮可 1:1；卡片/弹窗标题可整数放大 2×（64×64），不要非整数缩放。"
+    },
+    {
+      "id": "icon_stock",
+      "file": "assets/resources/art/icons/icon_stock.png",
+      "size": [
+        32,
+        32
+      ],
+      "usage": "库存 / 仓库 / 备货",
+      "suggestedMapping": "库存概览、库存区标签",
+      "display": "32×32 原尺寸；HUD/按钮可 1:1；卡片/弹窗标题可整数放大 2×（64×64），不要非整数缩放。"
+    },
+    {
+      "id": "icon_shelf_restock",
+      "file": "assets/resources/art/icons/icon_shelf_restock.png",
+      "size": [
+        32,
+        32
+      ],
+      "usage": "补货 / 上架 / 货架管理",
+      "suggestedMapping": "补货页签、一键补满、货架状态",
+      "display": "32×32 原尺寸；HUD/按钮可 1:1；卡片/弹窗标题可整数放大 2×（64×64），不要非整数缩放。"
+    },
+    {
+      "id": "icon_price_tag",
+      "file": "assets/resources/art/icons/icon_price_tag.png",
+      "size": [
+        32,
+        32
+      ],
+      "usage": "定价 / 价签 / 促销",
+      "suggestedMapping": "定价页签、商品价格、调价按钮",
+      "display": "32×32 原尺寸；HUD/按钮可 1:1；卡片/弹窗标题可整数放大 2×（64×64），不要非整数缩放。"
+    },
+    {
+      "id": "icon_cart",
+      "file": "assets/resources/art/icons/icon_cart.png",
+      "size": [
+        32,
+        32
+      ],
+      "usage": "采购车 / 购物车 / 订单",
+      "suggestedMapping": "采购列表、顾客购物车、采购点",
+      "display": "32×32 原尺寸；HUD/按钮可 1:1；卡片/弹窗标题可整数放大 2×（64×64），不要非整数缩放。"
+    },
+    {
+      "id": "icon_cashier",
+      "file": "assets/resources/art/icons/icon_cashier.png",
+      "size": [
+        32,
+        32
+      ],
+      "usage": "收银 / 结算 / 收银台",
+      "suggestedMapping": "收银交互、结算按钮、收银台标签",
+      "display": "32×32 原尺寸；HUD/按钮可 1:1；卡片/弹窗标题可整数放大 2×（64×64），不要非整数缩放。"
+    },
+    {
+      "id": "icon_employee",
+      "file": "assets/resources/art/icons/icon_employee.png",
+      "size": [
+        32,
+        32
+      ],
+      "usage": "员工 / 店员 / 在岗",
+      "suggestedMapping": "员工管理、在岗状态、雇佣入口",
+      "display": "32×32 原尺寸；HUD/按钮可 1:1；卡片/弹窗标题可整数放大 2×（64×64），不要非整数缩放。"
+    },
+    {
+      "id": "icon_consult",
+      "file": "assets/resources/art/icons/icon_consult.png",
+      "size": [
+        32,
+        32
+      ],
+      "usage": "咨询 / 对话 / 顾客咨询",
+      "suggestedMapping": "咨询入口、顾客对话、咨询计时",
+      "display": "32×32 原尺寸；HUD/按钮可 1:1；卡片/弹窗标题可整数放大 2×（64×64），不要非整数缩放。"
+    },
+    {
+      "id": "icon_bill",
+      "file": "assets/resources/art/icons/icon_bill.png",
+      "size": [
+        32,
+        32
+      ],
+      "usage": "账单 / 费用 / 经营报告",
+      "suggestedMapping": "账单页、经营费用、报告入口",
+      "display": "32×32 原尺寸；HUD/按钮可 1:1；卡片/弹窗标题可整数放大 2×（64×64），不要非整数缩放。"
+    },
+    {
+      "id": "icon_event_heat",
+      "file": "assets/resources/art/icons/icon_event_heat.png",
+      "size": [
+        32,
+        32
+      ],
+      "usage": "事件 · 高温 / 炎热",
+      "suggestedMapping": "天气/事件提示：高温、酷暑",
+      "display": "32×32 原尺寸；HUD/按钮可 1:1；卡片/弹窗标题可整数放大 2×（64×64），不要非整数缩放。"
+    },
+    {
+      "id": "icon_event_rain",
+      "file": "assets/resources/art/icons/icon_event_rain.png",
+      "size": [
+        32,
+        32
+      ],
+      "usage": "事件 · 下雨 / 雨天",
+      "suggestedMapping": "天气/事件提示：降雨、雨天客流",
+      "display": "32×32 原尺寸；HUD/按钮可 1:1；卡片/弹窗标题可整数放大 2×（64×64），不要非整数缩放。"
+    },
+    {
+      "id": "icon_event_sports",
+      "file": "assets/resources/art/icons/icon_event_sports.png",
+      "size": [
+        32,
+        32
+      ],
+      "usage": "事件 · 运动会 / 赛事 / 集会",
+      "suggestedMapping": "事件提示：运动会、比赛、节庆活动",
+      "display": "32×32 原尺寸；HUD/按钮可 1:1；卡片/弹窗标题可整数放大 2×（64×64），不要非整数缩放。"
+    }
+  ],
+  "products": {
+    "file": "assets/resources/art/shop/products.png",
+    "size": [
+      128,
+      64
+    ],
+    "cell": [
+      32,
+      32
+    ],
+    "grid": {
+      "columns": 4,
+      "rows": 2
+    },
+    "cellOrder": [
+      "item_bottled_water",
+      "item_spicy_snack",
+      "item_instant_noodle",
+      "item_potato_chips",
+      "item_biscuit",
+      "item_gel_pen",
+      "item_exercise_book",
+      "item_boxed_milk"
+    ],
+    "cells": [
+      {
+        "index": 0,
+        "itemId": "item_bottled_water",
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      {
+        "index": 1,
+        "itemId": "item_spicy_snack",
+        "x": 32,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      {
+        "index": 2,
+        "itemId": "item_instant_noodle",
+        "x": 64,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      {
+        "index": 3,
+        "itemId": "item_potato_chips",
+        "x": 96,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      {
+        "index": 4,
+        "itemId": "item_biscuit",
+        "x": 0,
+        "y": 32,
+        "w": 32,
+        "h": 32
+      },
+      {
+        "index": 5,
+        "itemId": "item_gel_pen",
+        "x": 32,
+        "y": 32,
+        "w": 32,
+        "h": 32
+      },
+      {
+        "index": 6,
+        "itemId": "item_exercise_book",
+        "x": 64,
+        "y": 32,
+        "w": 32,
+        "h": 32
+      },
+      {
+        "index": 7,
+        "itemId": "item_boxed_milk",
+        "x": 96,
+        "y": 32,
+        "w": 32,
+        "h": 32
+      }
+    ],
+    "itemAssetMap": {
+      "item_bottled_water": {
+        "cell": 0,
+        "dir": "shop/products.png",
+        "exact": true
+      },
+      "item_spicy_snack": {
+        "cell": 1,
+        "dir": "shop/products.png",
+        "exact": true
+      },
+      "item_instant_noodle": {
+        "cell": 2,
+        "dir": "shop/products.png",
+        "exact": true
+      },
+      "item_potato_chips": {
+        "cell": 3,
+        "dir": "shop/products.png",
+        "exact": true
+      },
+      "item_biscuit": {
+        "cell": 4,
+        "dir": "shop/products.png",
+        "exact": true
+      },
+      "item_gel_pen": {
+        "cell": 5,
+        "dir": "shop/products.png",
+        "exact": true
+      },
+      "item_exercise_book": {
+        "cell": 6,
+        "dir": "shop/products.png",
+        "exact": true
+      },
+      "item_boxed_milk": {
+        "cell": 7,
+        "dir": "shop/products.png",
+        "exact": true
+      },
+      "item_eraser": {
+        "cell": 6,
+        "dir": "shop/products.png",
+        "exact": false
+      },
+      "item_chewing_gum": {
+        "cell": 4,
+        "dir": "shop/products.png",
+        "exact": false
+      }
+    },
+    "note": "装备/商品图集为透明底小物（无徽章底），可放在商品卡、采购列表、订单条目中。item_eraser / item_chewing_gum 暂复用语义接近的格（6 作业本 / 4 饼干）；后续可扩成 5×2。"
+  },
+  "oldStreet": {
+    "path": "assets/resources/art/environment/scene_old_street.png",
+    "expectedSize": [
+      2048,
+      1024
+    ],
+    "providedBy": "lead (integration step)",
+    "present": true,
+    "size": [
+      2048,
+      1024
+    ],
+    "sha256": "60bc2ee40f03dca44f43e4766895835912865831f23bcd3fd62eed9e5c256d94"
+  },
+  "files": [
+    {
+      "path": "assets/resources/art/characters/customer_frugal_resident/sheet.png",
+      "width": 384,
+      "height": 144,
+      "bytes": 11308,
+      "sha256": "f61de6c5ea00c11e0d574157bf5badc4c83b8ec32d61afabbd127eebaffb42f0",
+      "category": "characters"
+    },
+    {
+      "path": "assets/resources/art/characters/customer_office_worker/sheet.png",
+      "width": 384,
+      "height": 144,
+      "bytes": 11494,
+      "sha256": "6acdb413e154aa4ecace406ef5f5f31d27fcc11fe0a1613d7c180ba42196c4e5",
+      "category": "characters"
+    },
+    {
+      "path": "assets/resources/art/characters/customer_resident/sheet.png",
+      "width": 384,
+      "height": 144,
+      "bytes": 11887,
+      "sha256": "5432ab3cc935832ae23539af5de8d880875475b5064055c53ad0c10269f1fe1f",
+      "category": "characters"
+    },
+    {
+      "path": "assets/resources/art/characters/customer_student/sheet.png",
+      "width": 384,
+      "height": 144,
+      "bytes": 11918,
+      "sha256": "b3bc86f0a827039ac7f99cf421c05c75313776a360a3e66eae408d41f6719a27",
+      "category": "characters"
+    },
+    {
+      "path": "assets/resources/art/characters/employee/sheet.png",
+      "width": 384,
+      "height": 144,
+      "bytes": 12629,
+      "sha256": "44b6c2978f4f1403fe0cefab476421dd68f685ccd7c0742a8d1fc1905ded15b4",
+      "category": "characters"
+    },
+    {
+      "path": "assets/resources/art/characters/player/sheet.png",
+      "width": 384,
+      "height": 144,
+      "bytes": 11291,
+      "sha256": "805051aefad9ac749c6ea1f5eb9bf5467a1d881d7aefee05b3dabc292a159330",
+      "category": "characters"
+    },
+    {
+      "path": "assets/resources/art/characters/portraits/customer_frugal_resident.png",
+      "width": 32,
+      "height": 32,
+      "bytes": 664,
+      "sha256": "8fc8d96ae79db49a260920fea58221ff5e4a2fee378d4bf35c3e429dc53589e4",
+      "category": "characters"
+    },
+    {
+      "path": "assets/resources/art/characters/portraits/customer_office_worker.png",
+      "width": 32,
+      "height": 32,
+      "bytes": 624,
+      "sha256": "6ddb55618372c2f1a00622044b718caa164563ace35499b57164055b52196d6b",
+      "category": "characters"
+    },
+    {
+      "path": "assets/resources/art/characters/portraits/customer_resident.png",
+      "width": 32,
+      "height": 32,
+      "bytes": 577,
+      "sha256": "f066ce0b0476ed47cb51f0a1bef61f568535e784a2a0c906afa3c7ac4b408d28",
+      "category": "characters"
+    },
+    {
+      "path": "assets/resources/art/characters/portraits/customer_student.png",
+      "width": 32,
+      "height": 32,
+      "bytes": 617,
+      "sha256": "964d744be301e948e83c72d0f58bd8922705762eafae1655b94e31ebcf6754f6",
+      "category": "characters"
+    },
+    {
+      "path": "assets/resources/art/characters/portraits/employee.png",
+      "width": 32,
+      "height": 32,
+      "bytes": 673,
+      "sha256": "8a22eaeb3e1549f5e4e9b7f04a02aa8022187a18938d2d003c79e467a7801725",
+      "category": "characters"
+    },
+    {
+      "path": "assets/resources/art/characters/portraits/player.png",
+      "width": 32,
+      "height": 32,
+      "bytes": 550,
+      "sha256": "a5d3cfab1f3d53962b2c063b448d4bc0eec1156ab41bfa64becd3fbf30138c04",
+      "category": "characters"
+    },
+    {
+      "path": "assets/resources/art/environment/scene_market.png",
+      "width": 1344,
+      "height": 832,
+      "bytes": 208273,
+      "sha256": "de1bbdf58ab1839cfb86525fac2629a0a30fc519a491835a2a6f6006ae131605",
+      "category": "environment"
+    },
+    {
+      "path": "assets/resources/art/environment/scene_old_street.png",
+      "width": 2048,
+      "height": 1024,
+      "bytes": 245781,
+      "sha256": "60bc2ee40f03dca44f43e4766895835912865831f23bcd3fd62eed9e5c256d94",
+      "category": "environment",
+      "providedByLead": true
+    },
+    {
+      "path": "assets/resources/art/environment/scene_shop.png",
+      "width": 960,
+      "height": 704,
+      "bytes": 132253,
+      "sha256": "42584aebae1e6b8b5be94a4aa360545e80f53c395d66b7653adca19c6718515f",
+      "category": "environment"
+    },
+    {
+      "path": "assets/resources/art/icons/icon_bill.png",
+      "width": 32,
+      "height": 32,
+      "bytes": 698,
+      "sha256": "fa22c3319cb158be4c958f8f1a66468e8b1ae2b9c90a0b89bc78d29624f53780",
+      "category": "icons"
+    },
+    {
+      "path": "assets/resources/art/icons/icon_cart.png",
+      "width": 32,
+      "height": 32,
+      "bytes": 717,
+      "sha256": "4cfce2aa482b51f95dbfe3fdf43e2c8bcd98209f8360da47d41dfbc894b82d65",
+      "category": "icons"
+    },
+    {
+      "path": "assets/resources/art/icons/icon_cashier.png",
+      "width": 32,
+      "height": 32,
+      "bytes": 682,
+      "sha256": "68c1eb7f32ca1ed5637e51e5c13e86761f89a530c87b8f32f7a2c0ccb61275a2",
+      "category": "icons"
+    },
+    {
+      "path": "assets/resources/art/icons/icon_clock.png",
+      "width": 32,
+      "height": 32,
+      "bytes": 716,
+      "sha256": "13c768a63bcfa006cc5157b4e921c2506f95623b4fe8b730fd8b9290a21a686e",
+      "category": "icons"
+    },
+    {
+      "path": "assets/resources/art/icons/icon_consult.png",
+      "width": 32,
+      "height": 32,
+      "bytes": 731,
+      "sha256": "8d5b1a717205d97bf2eb84834264a096782a73d95e6eb0e92c9ac85e43b64d8d",
+      "category": "icons"
+    },
+    {
+      "path": "assets/resources/art/icons/icon_employee.png",
+      "width": 32,
+      "height": 32,
+      "bytes": 739,
+      "sha256": "92744a3fb14c24e1cc6369817f16de1f412ffd89d236bf3a0cb4525f8d12edc0",
+      "category": "icons"
+    },
+    {
+      "path": "assets/resources/art/icons/icon_event_heat.png",
+      "width": 32,
+      "height": 32,
+      "bytes": 750,
+      "sha256": "522e637ca4c0c5821849d8b67daea914def8c519c0c6ac69b2e230cd68938703",
+      "category": "icons"
+    },
+    {
+      "path": "assets/resources/art/icons/icon_event_rain.png",
+      "width": 32,
+      "height": 32,
+      "bytes": 700,
+      "sha256": "403731620c3839a9ebb15808f28fa720cc08f2b7eec92ce5a7ce5688ef41a670",
+      "category": "icons"
+    },
+    {
+      "path": "assets/resources/art/icons/icon_event_sports.png",
+      "width": 32,
+      "height": 32,
+      "bytes": 733,
+      "sha256": "b8135fd9a62962f16696e31a98f489bf324920b645801a2f2d1c85759be14755",
+      "category": "icons"
+    },
+    {
+      "path": "assets/resources/art/icons/icon_money.png",
+      "width": 32,
+      "height": 32,
+      "bytes": 738,
+      "sha256": "fcefc17f1414ef859cdb725d230364791ed6d635b29d26312d5299412527238f",
+      "category": "icons"
+    },
+    {
+      "path": "assets/resources/art/icons/icon_price_tag.png",
+      "width": 32,
+      "height": 32,
+      "bytes": 874,
+      "sha256": "54c063a7adac88d4cca8f29124d5e1855cf0a4e820bef0e48b73e0faf7614ac3",
+      "category": "icons"
+    },
+    {
+      "path": "assets/resources/art/icons/icon_shelf_restock.png",
+      "width": 32,
+      "height": 32,
+      "bytes": 820,
+      "sha256": "05f01c6ca13f23587a94b71e9364e6d195c0e176b2faec3db11373bf0ee012d5",
+      "category": "icons"
+    },
+    {
+      "path": "assets/resources/art/icons/icon_stock.png",
+      "width": 32,
+      "height": 32,
+      "bytes": 643,
+      "sha256": "ed79fc52c94c2fac3b8e6e8a96c1e4679c668705581944f2e215513eb0ccd02b",
+      "category": "icons"
+    },
+    {
+      "path": "assets/resources/art/shop/products.png",
+      "width": 128,
+      "height": 64,
+      "bytes": 2721,
+      "sha256": "a399dc8ba5f06bb9d168f467b085426d8b06471d4381dd6670f73bae05c4aec4",
+      "category": "shop"
+    },
+    {
+      "path": "assets/resources/art/ui/button_disabled.png",
+      "width": 96,
+      "height": 40,
+      "bytes": 463,
+      "sha256": "e865786a47a63ddd6b93087d9782767b020bde2f9ad4829088fd1a6a933c1623",
+      "category": "ui"
+    },
+    {
+      "path": "assets/resources/art/ui/button_normal.png",
+      "width": 96,
+      "height": 40,
+      "bytes": 589,
+      "sha256": "7178f4ba4759de7e5f0d8f9b377bdb2d7271cb9e2c96b4787a76760c3ad9b971",
+      "category": "ui"
+    },
+    {
+      "path": "assets/resources/art/ui/button_primary.png",
+      "width": 96,
+      "height": 40,
+      "bytes": 617,
+      "sha256": "1c3f072aa257ec26fe05b4460fbaede080fe8740311665b951cf209f1c7c3728",
+      "category": "ui"
+    },
+    {
+      "path": "assets/resources/art/ui/button_warn.png",
+      "width": 96,
+      "height": 40,
+      "bytes": 644,
+      "sha256": "15a2f8adc084d8088c68f734598febbf5fa788d8df1193783310984efd961180",
+      "category": "ui"
+    },
+    {
+      "path": "assets/resources/art/ui/hud_bg.png",
+      "width": 1280,
+      "height": 64,
+      "bytes": 3130,
+      "sha256": "07be6f0e7bc2feb4642e8df99e13567d14388cebc3229a22fe3e4f5b64adb5d2",
+      "category": "ui"
+    },
+    {
+      "path": "assets/resources/art/ui/panel_bg.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 1563,
+      "sha256": "ced9908e9de7fd2508ec820d11477ee0b7e3324643c4e050dd36a56ebea96500",
+      "category": "ui"
+    },
+    {
+      "path": "assets/resources/art/ui/title_bg.png",
+      "width": 1280,
+      "height": 720,
+      "bytes": 118859,
+      "sha256": "66cc8e845e5651440f4130ce652ea1ea8f7c2ed1e563c3c9ea06844700ce9bd4",
+      "category": "ui"
+    }
+  ],
+  "validation": {
+    "totalChecks": 258,
+    "failed": 0,
+    "issues": [],
+    "checks": [
+      {
+        "check": "size:environment/scene_shop.png",
+        "ok": true,
+        "detail": "got (960, 704), expected (960, 704)"
+      },
+      {
+        "check": "size:environment/scene_market.png",
+        "ok": true,
+        "detail": "got (1344, 832), expected (1344, 832)"
+      },
+      {
+        "check": "size:shop/products.png",
+        "ok": true,
+        "detail": "got (128, 64), expected (128, 64)"
+      },
+      {
+        "check": "size:ui/panel_bg.png",
+        "ok": true,
+        "detail": "got (128, 128), expected (128, 128)"
+      },
+      {
+        "check": "size:ui/button_normal.png",
+        "ok": true,
+        "detail": "got (96, 40), expected (96, 40)"
+      },
+      {
+        "check": "size:ui/button_primary.png",
+        "ok": true,
+        "detail": "got (96, 40), expected (96, 40)"
+      },
+      {
+        "check": "size:ui/button_warn.png",
+        "ok": true,
+        "detail": "got (96, 40), expected (96, 40)"
+      },
+      {
+        "check": "size:ui/button_disabled.png",
+        "ok": true,
+        "detail": "got (96, 40), expected (96, 40)"
+      },
+      {
+        "check": "size:ui/hud_bg.png",
+        "ok": true,
+        "detail": "got (1280, 64), expected (1280, 64)"
+      },
+      {
+        "check": "size:ui/title_bg.png",
+        "ok": true,
+        "detail": "got (1280, 720), expected (1280, 720)"
+      },
+      {
+        "check": "size:characters/player/sheet.png",
+        "ok": true,
+        "detail": "got (384, 144), expected (384, 144)"
+      },
+      {
+        "check": "size:characters/portraits/player.png",
+        "ok": true,
+        "detail": "got (32, 32), expected (32, 32)"
+      },
+      {
+        "check": "size:characters/employee/sheet.png",
+        "ok": true,
+        "detail": "got (384, 144), expected (384, 144)"
+      },
+      {
+        "check": "size:characters/portraits/employee.png",
+        "ok": true,
+        "detail": "got (32, 32), expected (32, 32)"
+      },
+      {
+        "check": "size:characters/customer_student/sheet.png",
+        "ok": true,
+        "detail": "got (384, 144), expected (384, 144)"
+      },
+      {
+        "check": "size:characters/portraits/customer_student.png",
+        "ok": true,
+        "detail": "got (32, 32), expected (32, 32)"
+      },
+      {
+        "check": "size:characters/customer_resident/sheet.png",
+        "ok": true,
+        "detail": "got (384, 144), expected (384, 144)"
+      },
+      {
+        "check": "size:characters/portraits/customer_resident.png",
+        "ok": true,
+        "detail": "got (32, 32), expected (32, 32)"
+      },
+      {
+        "check": "size:characters/customer_office_worker/sheet.png",
+        "ok": true,
+        "detail": "got (384, 144), expected (384, 144)"
+      },
+      {
+        "check": "size:characters/portraits/customer_office_worker.png",
+        "ok": true,
+        "detail": "got (32, 32), expected (32, 32)"
+      },
+      {
+        "check": "size:characters/customer_frugal_resident/sheet.png",
+        "ok": true,
+        "detail": "got (384, 144), expected (384, 144)"
+      },
+      {
+        "check": "size:characters/portraits/customer_frugal_resident.png",
+        "ok": true,
+        "detail": "got (32, 32), expected (32, 32)"
+      },
+      {
+        "check": "size:icons/icon_clock.png",
+        "ok": true,
+        "detail": "got (32, 32), expected (32, 32)"
+      },
+      {
+        "check": "size:icons/icon_money.png",
+        "ok": true,
+        "detail": "got (32, 32), expected (32, 32)"
+      },
+      {
+        "check": "size:icons/icon_stock.png",
+        "ok": true,
+        "detail": "got (32, 32), expected (32, 32)"
+      },
+      {
+        "check": "size:icons/icon_shelf_restock.png",
+        "ok": true,
+        "detail": "got (32, 32), expected (32, 32)"
+      },
+      {
+        "check": "size:icons/icon_price_tag.png",
+        "ok": true,
+        "detail": "got (32, 32), expected (32, 32)"
+      },
+      {
+        "check": "size:icons/icon_cart.png",
+        "ok": true,
+        "detail": "got (32, 32), expected (32, 32)"
+      },
+      {
+        "check": "size:icons/icon_cashier.png",
+        "ok": true,
+        "detail": "got (32, 32), expected (32, 32)"
+      },
+      {
+        "check": "size:icons/icon_employee.png",
+        "ok": true,
+        "detail": "got (32, 32), expected (32, 32)"
+      },
+      {
+        "check": "size:icons/icon_consult.png",
+        "ok": true,
+        "detail": "got (32, 32), expected (32, 32)"
+      },
+      {
+        "check": "size:icons/icon_bill.png",
+        "ok": true,
+        "detail": "got (32, 32), expected (32, 32)"
+      },
+      {
+        "check": "size:icons/icon_event_heat.png",
+        "ok": true,
+        "detail": "got (32, 32), expected (32, 32)"
+      },
+      {
+        "check": "size:icons/icon_event_rain.png",
+        "ok": true,
+        "detail": "got (32, 32), expected (32, 32)"
+      },
+      {
+        "check": "size:icons/icon_event_sports.png",
+        "ok": true,
+        "detail": "got (32, 32), expected (32, 32)"
+      },
+      {
+        "check": "alpha-transparent:characters/player/sheet.png",
+        "ok": true,
+        "detail": "alpha extrema (0, 255)"
+      },
+      {
+        "check": "alpha-transparent:characters/portraits/player.png",
+        "ok": true,
+        "detail": "alpha extrema (0, 255)"
+      },
+      {
+        "check": "alpha-transparent:characters/employee/sheet.png",
+        "ok": true,
+        "detail": "alpha extrema (0, 255)"
+      },
+      {
+        "check": "alpha-transparent:characters/portraits/employee.png",
+        "ok": true,
+        "detail": "alpha extrema (0, 255)"
+      },
+      {
+        "check": "alpha-transparent:characters/customer_student/sheet.png",
+        "ok": true,
+        "detail": "alpha extrema (0, 255)"
+      },
+      {
+        "check": "alpha-transparent:characters/portraits/customer_student.png",
+        "ok": true,
+        "detail": "alpha extrema (0, 255)"
+      },
+      {
+        "check": "alpha-transparent:characters/customer_resident/sheet.png",
+        "ok": true,
+        "detail": "alpha extrema (0, 255)"
+      },
+      {
+        "check": "alpha-transparent:characters/portraits/customer_resident.png",
+        "ok": true,
+        "detail": "alpha extrema (0, 255)"
+      },
+      {
+        "check": "alpha-transparent:characters/customer_office_worker/sheet.png",
+        "ok": true,
+        "detail": "alpha extrema (0, 255)"
+      },
+      {
+        "check": "alpha-transparent:characters/portraits/customer_office_worker.png",
+        "ok": true,
+        "detail": "alpha extrema (0, 255)"
+      },
+      {
+        "check": "alpha-transparent:characters/customer_frugal_resident/sheet.png",
+        "ok": true,
+        "detail": "alpha extrema (0, 255)"
+      },
+      {
+        "check": "alpha-transparent:characters/portraits/customer_frugal_resident.png",
+        "ok": true,
+        "detail": "alpha extrema (0, 255)"
+      },
+      {
+        "check": "alpha-transparent:icons/icon_clock.png",
+        "ok": true,
+        "detail": "alpha extrema (0, 255)"
+      },
+      {
+        "check": "alpha-transparent:icons/icon_money.png",
+        "ok": true,
+        "detail": "alpha extrema (0, 255)"
+      },
+      {
+        "check": "alpha-transparent:icons/icon_stock.png",
+        "ok": true,
+        "detail": "alpha extrema (0, 255)"
+      },
+      {
+        "check": "alpha-transparent:icons/icon_shelf_restock.png",
+        "ok": true,
+        "detail": "alpha extrema (0, 255)"
+      },
+      {
+        "check": "alpha-transparent:icons/icon_price_tag.png",
+        "ok": true,
+        "detail": "alpha extrema (0, 255)"
+      },
+      {
+        "check": "alpha-transparent:icons/icon_cart.png",
+        "ok": true,
+        "detail": "alpha extrema (0, 255)"
+      },
+      {
+        "check": "alpha-transparent:icons/icon_cashier.png",
+        "ok": true,
+        "detail": "alpha extrema (0, 255)"
+      },
+      {
+        "check": "alpha-transparent:icons/icon_employee.png",
+        "ok": true,
+        "detail": "alpha extrema (0, 255)"
+      },
+      {
+        "check": "alpha-transparent:icons/icon_consult.png",
+        "ok": true,
+        "detail": "alpha extrema (0, 255)"
+      },
+      {
+        "check": "alpha-transparent:icons/icon_bill.png",
+        "ok": true,
+        "detail": "alpha extrema (0, 255)"
+      },
+      {
+        "check": "alpha-transparent:icons/icon_event_heat.png",
+        "ok": true,
+        "detail": "alpha extrema (0, 255)"
+      },
+      {
+        "check": "alpha-transparent:icons/icon_event_rain.png",
+        "ok": true,
+        "detail": "alpha extrema (0, 255)"
+      },
+      {
+        "check": "alpha-transparent:icons/icon_event_sports.png",
+        "ok": true,
+        "detail": "alpha extrema (0, 255)"
+      },
+      {
+        "check": "alpha-transparent:shop/products.png",
+        "ok": true,
+        "detail": "alpha extrema (0, 255)"
+      },
+      {
+        "check": "nonempty:characters/player/sheet.png",
+        "ok": true,
+        "detail": "bbox (7, 3, 380, 142)"
+      },
+      {
+        "check": "nonempty:characters/portraits/player.png",
+        "ok": true,
+        "detail": "bbox (0, 0, 32, 32)"
+      },
+      {
+        "check": "nonempty:characters/employee/sheet.png",
+        "ok": true,
+        "detail": "bbox (7, 4, 380, 142)"
+      },
+      {
+        "check": "nonempty:characters/portraits/employee.png",
+        "ok": true,
+        "detail": "bbox (0, 0, 32, 32)"
+      },
+      {
+        "check": "nonempty:characters/customer_student/sheet.png",
+        "ok": true,
+        "detail": "bbox (7, 3, 380, 142)"
+      },
+      {
+        "check": "nonempty:characters/portraits/customer_student.png",
+        "ok": true,
+        "detail": "bbox (0, 0, 32, 32)"
+      },
+      {
+        "check": "nonempty:characters/customer_resident/sheet.png",
+        "ok": true,
+        "detail": "bbox (6, 4, 380, 142)"
+      },
+      {
+        "check": "nonempty:characters/portraits/customer_resident.png",
+        "ok": true,
+        "detail": "bbox (0, 0, 32, 32)"
+      },
+      {
+        "check": "nonempty:characters/customer_office_worker/sheet.png",
+        "ok": true,
+        "detail": "bbox (7, 5, 380, 142)"
+      },
+      {
+        "check": "nonempty:characters/portraits/customer_office_worker.png",
+        "ok": true,
+        "detail": "bbox (0, 0, 32, 32)"
+      },
+      {
+        "check": "nonempty:characters/customer_frugal_resident/sheet.png",
+        "ok": true,
+        "detail": "bbox (7, 3, 380, 142)"
+      },
+      {
+        "check": "nonempty:characters/portraits/customer_frugal_resident.png",
+        "ok": true,
+        "detail": "bbox (0, 0, 32, 32)"
+      },
+      {
+        "check": "nonempty:icons/icon_clock.png",
+        "ok": true,
+        "detail": "bbox (0, 0, 32, 32)"
+      },
+      {
+        "check": "nonempty:icons/icon_money.png",
+        "ok": true,
+        "detail": "bbox (0, 0, 32, 32)"
+      },
+      {
+        "check": "nonempty:icons/icon_stock.png",
+        "ok": true,
+        "detail": "bbox (0, 0, 32, 32)"
+      },
+      {
+        "check": "nonempty:icons/icon_shelf_restock.png",
+        "ok": true,
+        "detail": "bbox (0, 0, 32, 32)"
+      },
+      {
+        "check": "nonempty:icons/icon_price_tag.png",
+        "ok": true,
+        "detail": "bbox (0, 0, 32, 32)"
+      },
+      {
+        "check": "nonempty:icons/icon_cart.png",
+        "ok": true,
+        "detail": "bbox (0, 0, 32, 32)"
+      },
+      {
+        "check": "nonempty:icons/icon_cashier.png",
+        "ok": true,
+        "detail": "bbox (0, 0, 32, 32)"
+      },
+      {
+        "check": "nonempty:icons/icon_employee.png",
+        "ok": true,
+        "detail": "bbox (0, 0, 32, 32)"
+      },
+      {
+        "check": "nonempty:icons/icon_consult.png",
+        "ok": true,
+        "detail": "bbox (0, 0, 32, 32)"
+      },
+      {
+        "check": "nonempty:icons/icon_bill.png",
+        "ok": true,
+        "detail": "bbox (0, 0, 32, 32)"
+      },
+      {
+        "check": "nonempty:icons/icon_event_heat.png",
+        "ok": true,
+        "detail": "bbox (0, 0, 32, 32)"
+      },
+      {
+        "check": "nonempty:icons/icon_event_rain.png",
+        "ok": true,
+        "detail": "bbox (0, 0, 32, 32)"
+      },
+      {
+        "check": "nonempty:icons/icon_event_sports.png",
+        "ok": true,
+        "detail": "bbox (0, 0, 32, 32)"
+      },
+      {
+        "check": "nonempty:shop/products.png",
+        "ok": true,
+        "detail": "bbox (7, 2, 122, 61)"
+      },
+      {
+        "check": "nonempty:ui/panel_bg.png",
+        "ok": true,
+        "detail": "bbox (0, 0, 128, 128)"
+      },
+      {
+        "check": "nonempty:ui/button_normal.png",
+        "ok": true,
+        "detail": "bbox (0, 0, 96, 40)"
+      },
+      {
+        "check": "nonempty:ui/button_primary.png",
+        "ok": true,
+        "detail": "bbox (0, 0, 96, 40)"
+      },
+      {
+        "check": "nonempty:ui/button_warn.png",
+        "ok": true,
+        "detail": "bbox (0, 0, 96, 40)"
+      },
+      {
+        "check": "nonempty:ui/button_disabled.png",
+        "ok": true,
+        "detail": "bbox (0, 0, 96, 40)"
+      },
+      {
+        "check": "nonempty:ui/hud_bg.png",
+        "ok": true,
+        "detail": "bbox (0, 0, 1280, 64)"
+      },
+      {
+        "check": "nonempty:ui/title_bg.png",
+        "ok": true,
+        "detail": "bbox (0, 0, 1280, 720)"
+      },
+      {
+        "check": "nonempty:environment/scene_shop.png",
+        "ok": true,
+        "detail": "bbox (0, 0, 960, 704)"
+      },
+      {
+        "check": "nonempty:environment/scene_market.png",
+        "ok": true,
+        "detail": "bbox (0, 0, 1344, 832)"
+      },
+      {
+        "check": "cell-margin:player:d0f0",
+        "ok": true,
+        "detail": "bbox (7, 3, 42, 70)"
+      },
+      {
+        "check": "cell-margin:player:d0f1",
+        "ok": true,
+        "detail": "bbox (7, 2, 42, 70)"
+      },
+      {
+        "check": "cell-margin:player:d1f0",
+        "ok": true,
+        "detail": "bbox (4, 3, 42, 70)"
+      },
+      {
+        "check": "cell-margin:player:d1f1",
+        "ok": true,
+        "detail": "bbox (4, 2, 42, 70)"
+      },
+      {
+        "check": "cell-margin:player:d2f0",
+        "ok": true,
+        "detail": "bbox (7, 3, 42, 70)"
+      },
+      {
+        "check": "cell-margin:player:d2f1",
+        "ok": true,
+        "detail": "bbox (6, 2, 42, 70)"
+      },
+      {
+        "check": "cell-margin:player:d3f0",
+        "ok": true,
+        "detail": "bbox (6, 3, 42, 70)"
+      },
+      {
+        "check": "cell-margin:player:d3f1",
+        "ok": true,
+        "detail": "bbox (6, 2, 42, 70)"
+      },
+      {
+        "check": "cell-margin:player:d4f0",
+        "ok": true,
+        "detail": "bbox (7, 3, 42, 70)"
+      },
+      {
+        "check": "cell-margin:player:d4f1",
+        "ok": true,
+        "detail": "bbox (7, 2, 42, 70)"
+      },
+      {
+        "check": "cell-margin:player:d5f0",
+        "ok": true,
+        "detail": "bbox (6, 3, 42, 70)"
+      },
+      {
+        "check": "cell-margin:player:d5f1",
+        "ok": true,
+        "detail": "bbox (6, 2, 42, 70)"
+      },
+      {
+        "check": "cell-margin:player:d6f0",
+        "ok": true,
+        "detail": "bbox (6, 3, 41, 70)"
+      },
+      {
+        "check": "cell-margin:player:d6f1",
+        "ok": true,
+        "detail": "bbox (6, 2, 42, 70)"
+      },
+      {
+        "check": "cell-margin:player:d7f0",
+        "ok": true,
+        "detail": "bbox (6, 3, 44, 70)"
+      },
+      {
+        "check": "cell-margin:player:d7f1",
+        "ok": true,
+        "detail": "bbox (6, 2, 44, 70)"
+      },
+      {
+        "check": "cell-margin:employee:d0f0",
+        "ok": true,
+        "detail": "bbox (7, 4, 42, 70)"
+      },
+      {
+        "check": "cell-margin:employee:d0f1",
+        "ok": true,
+        "detail": "bbox (7, 3, 42, 70)"
+      },
+      {
+        "check": "cell-margin:employee:d1f0",
+        "ok": true,
+        "detail": "bbox (4, 4, 42, 70)"
+      },
+      {
+        "check": "cell-margin:employee:d1f1",
+        "ok": true,
+        "detail": "bbox (4, 3, 42, 70)"
+      },
+      {
+        "check": "cell-margin:employee:d2f0",
+        "ok": true,
+        "detail": "bbox (3, 4, 40, 70)"
+      },
+      {
+        "check": "cell-margin:employee:d2f1",
+        "ok": true,
+        "detail": "bbox (3, 3, 40, 70)"
+      },
+      {
+        "check": "cell-margin:employee:d3f0",
+        "ok": true,
+        "detail": "bbox (2, 4, 42, 70)"
+      },
+      {
+        "check": "cell-margin:employee:d3f1",
+        "ok": true,
+        "detail": "bbox (2, 3, 42, 70)"
+      },
+      {
+        "check": "cell-margin:employee:d4f0",
+        "ok": true,
+        "detail": "bbox (7, 4, 42, 70)"
+      },
+      {
+        "check": "cell-margin:employee:d4f1",
+        "ok": true,
+        "detail": "bbox (7, 3, 42, 70)"
+      },
+      {
+        "check": "cell-margin:employee:d5f0",
+        "ok": true,
+        "detail": "bbox (6, 4, 46, 70)"
+      },
+      {
+        "check": "cell-margin:employee:d5f1",
+        "ok": true,
+        "detail": "bbox (6, 3, 46, 70)"
+      },
+      {
+        "check": "cell-margin:employee:d6f0",
+        "ok": true,
+        "detail": "bbox (8, 4, 45, 70)"
+      },
+      {
+        "check": "cell-margin:employee:d6f1",
+        "ok": true,
+        "detail": "bbox (8, 3, 45, 70)"
+      },
+      {
+        "check": "cell-margin:employee:d7f0",
+        "ok": true,
+        "detail": "bbox (6, 4, 44, 70)"
+      },
+      {
+        "check": "cell-margin:employee:d7f1",
+        "ok": true,
+        "detail": "bbox (6, 3, 44, 70)"
+      },
+      {
+        "check": "cell-margin:customer_student:d0f0",
+        "ok": true,
+        "detail": "bbox (7, 3, 42, 70)"
+      },
+      {
+        "check": "cell-margin:customer_student:d0f1",
+        "ok": true,
+        "detail": "bbox (7, 2, 42, 70)"
+      },
+      {
+        "check": "cell-margin:customer_student:d1f0",
+        "ok": true,
+        "detail": "bbox (4, 3, 45, 70)"
+      },
+      {
+        "check": "cell-margin:customer_student:d1f1",
+        "ok": true,
+        "detail": "bbox (4, 2, 45, 70)"
+      },
+      {
+        "check": "cell-margin:customer_student:d2f0",
+        "ok": true,
+        "detail": "bbox (3, 3, 46, 70)"
+      },
+      {
+        "check": "cell-margin:customer_student:d2f1",
+        "ok": true,
+        "detail": "bbox (3, 2, 46, 70)"
+      },
+      {
+        "check": "cell-margin:customer_student:d3f0",
+        "ok": true,
+        "detail": "bbox (2, 3, 42, 70)"
+      },
+      {
+        "check": "cell-margin:customer_student:d3f1",
+        "ok": true,
+        "detail": "bbox (2, 2, 42, 70)"
+      },
+      {
+        "check": "cell-margin:customer_student:d4f0",
+        "ok": true,
+        "detail": "bbox (7, 3, 42, 70)"
+      },
+      {
+        "check": "cell-margin:customer_student:d4f1",
+        "ok": true,
+        "detail": "bbox (7, 2, 42, 70)"
+      },
+      {
+        "check": "cell-margin:customer_student:d5f0",
+        "ok": true,
+        "detail": "bbox (6, 3, 46, 70)"
+      },
+      {
+        "check": "cell-margin:customer_student:d5f1",
+        "ok": true,
+        "detail": "bbox (6, 2, 46, 70)"
+      },
+      {
+        "check": "cell-margin:customer_student:d6f0",
+        "ok": true,
+        "detail": "bbox (2, 3, 45, 70)"
+      },
+      {
+        "check": "cell-margin:customer_student:d6f1",
+        "ok": true,
+        "detail": "bbox (2, 2, 45, 70)"
+      },
+      {
+        "check": "cell-margin:customer_student:d7f0",
+        "ok": true,
+        "detail": "bbox (3, 3, 44, 70)"
+      },
+      {
+        "check": "cell-margin:customer_student:d7f1",
+        "ok": true,
+        "detail": "bbox (3, 2, 44, 70)"
+      },
+      {
+        "check": "cell-margin:customer_resident:d0f0",
+        "ok": true,
+        "detail": "bbox (6, 4, 44, 70)"
+      },
+      {
+        "check": "cell-margin:customer_resident:d0f1",
+        "ok": true,
+        "detail": "bbox (6, 3, 44, 70)"
+      },
+      {
+        "check": "cell-margin:customer_resident:d1f0",
+        "ok": true,
+        "detail": "bbox (4, 4, 45, 70)"
+      },
+      {
+        "check": "cell-margin:customer_resident:d1f1",
+        "ok": true,
+        "detail": "bbox (4, 3, 45, 70)"
+      },
+      {
+        "check": "cell-margin:customer_resident:d2f0",
+        "ok": true,
+        "detail": "bbox (7, 5, 44, 70)"
+      },
+      {
+        "check": "cell-margin:customer_resident:d2f1",
+        "ok": true,
+        "detail": "bbox (6, 4, 44, 70)"
+      },
+      {
+        "check": "cell-margin:customer_resident:d3f0",
+        "ok": true,
+        "detail": "bbox (3, 5, 42, 70)"
+      },
+      {
+        "check": "cell-margin:customer_resident:d3f1",
+        "ok": true,
+        "detail": "bbox (3, 4, 42, 70)"
+      },
+      {
+        "check": "cell-margin:customer_resident:d4f0",
+        "ok": true,
+        "detail": "bbox (3, 5, 42, 70)"
+      },
+      {
+        "check": "cell-margin:customer_resident:d4f1",
+        "ok": true,
+        "detail": "bbox (3, 4, 42, 70)"
+      },
+      {
+        "check": "cell-margin:customer_resident:d5f0",
+        "ok": true,
+        "detail": "bbox (6, 5, 45, 70)"
+      },
+      {
+        "check": "cell-margin:customer_resident:d5f1",
+        "ok": true,
+        "detail": "bbox (6, 4, 45, 70)"
+      },
+      {
+        "check": "cell-margin:customer_resident:d6f0",
+        "ok": true,
+        "detail": "bbox (4, 5, 41, 70)"
+      },
+      {
+        "check": "cell-margin:customer_resident:d6f1",
+        "ok": true,
+        "detail": "bbox (4, 4, 42, 70)"
+      },
+      {
+        "check": "cell-margin:customer_resident:d7f0",
+        "ok": true,
+        "detail": "bbox (3, 4, 44, 70)"
+      },
+      {
+        "check": "cell-margin:customer_resident:d7f1",
+        "ok": true,
+        "detail": "bbox (3, 3, 44, 70)"
+      },
+      {
+        "check": "cell-margin:customer_office_worker:d0f0",
+        "ok": true,
+        "detail": "bbox (7, 5, 46, 70)"
+      },
+      {
+        "check": "cell-margin:customer_office_worker:d0f1",
+        "ok": true,
+        "detail": "bbox (7, 4, 46, 70)"
+      },
+      {
+        "check": "cell-margin:customer_office_worker:d1f0",
+        "ok": true,
+        "detail": "bbox (4, 5, 47, 70)"
+      },
+      {
+        "check": "cell-margin:customer_office_worker:d1f1",
+        "ok": true,
+        "detail": "bbox (4, 4, 47, 70)"
+      },
+      {
+        "check": "cell-margin:customer_office_worker:d2f0",
+        "ok": true,
+        "detail": "bbox (7, 5, 40, 70)"
+      },
+      {
+        "check": "cell-margin:customer_office_worker:d2f1",
+        "ok": true,
+        "detail": "bbox (6, 4, 40, 70)"
+      },
+      {
+        "check": "cell-margin:customer_office_worker:d3f0",
+        "ok": true,
+        "detail": "bbox (2, 7, 42, 70)"
+      },
+      {
+        "check": "cell-margin:customer_office_worker:d3f1",
+        "ok": true,
+        "detail": "bbox (2, 6, 42, 70)"
+      },
+      {
+        "check": "cell-margin:customer_office_worker:d4f0",
+        "ok": true,
+        "detail": "bbox (2, 7, 42, 70)"
+      },
+      {
+        "check": "cell-margin:customer_office_worker:d4f1",
+        "ok": true,
+        "detail": "bbox (2, 6, 42, 70)"
+      },
+      {
+        "check": "cell-margin:customer_office_worker:d5f0",
+        "ok": true,
+        "detail": "bbox (6, 7, 46, 70)"
+      },
+      {
+        "check": "cell-margin:customer_office_worker:d5f1",
+        "ok": true,
+        "detail": "bbox (6, 6, 46, 70)"
+      },
+      {
+        "check": "cell-margin:customer_office_worker:d6f0",
+        "ok": true,
+        "detail": "bbox (8, 5, 41, 70)"
+      },
+      {
+        "check": "cell-margin:customer_office_worker:d6f1",
+        "ok": true,
+        "detail": "bbox (8, 4, 42, 70)"
+      },
+      {
+        "check": "cell-margin:customer_office_worker:d7f0",
+        "ok": true,
+        "detail": "bbox (1, 5, 44, 70)"
+      },
+      {
+        "check": "cell-margin:customer_office_worker:d7f1",
+        "ok": true,
+        "detail": "bbox (1, 4, 44, 70)"
+      },
+      {
+        "check": "cell-margin:customer_frugal_resident:d0f0",
+        "ok": true,
+        "detail": "bbox (7, 3, 45, 70)"
+      },
+      {
+        "check": "cell-margin:customer_frugal_resident:d0f1",
+        "ok": true,
+        "detail": "bbox (7, 2, 45, 70)"
+      },
+      {
+        "check": "cell-margin:customer_frugal_resident:d1f0",
+        "ok": true,
+        "detail": "bbox (4, 3, 46, 70)"
+      },
+      {
+        "check": "cell-margin:customer_frugal_resident:d1f1",
+        "ok": true,
+        "detail": "bbox (4, 2, 46, 70)"
+      },
+      {
+        "check": "cell-margin:customer_frugal_resident:d2f0",
+        "ok": true,
+        "detail": "bbox (3, 3, 40, 70)"
+      },
+      {
+        "check": "cell-margin:customer_frugal_resident:d2f1",
+        "ok": true,
+        "detail": "bbox (3, 2, 40, 70)"
+      },
+      {
+        "check": "cell-margin:customer_frugal_resident:d3f0",
+        "ok": true,
+        "detail": "bbox (2, 3, 42, 70)"
+      },
+      {
+        "check": "cell-margin:customer_frugal_resident:d3f1",
+        "ok": true,
+        "detail": "bbox (2, 2, 42, 70)"
+      },
+      {
+        "check": "cell-margin:customer_frugal_resident:d4f0",
+        "ok": true,
+        "detail": "bbox (3, 3, 42, 70)"
+      },
+      {
+        "check": "cell-margin:customer_frugal_resident:d4f1",
+        "ok": true,
+        "detail": "bbox (3, 2, 42, 70)"
+      },
+      {
+        "check": "cell-margin:customer_frugal_resident:d5f0",
+        "ok": true,
+        "detail": "bbox (6, 3, 46, 70)"
+      },
+      {
+        "check": "cell-margin:customer_frugal_resident:d5f1",
+        "ok": true,
+        "detail": "bbox (6, 2, 46, 70)"
+      },
+      {
+        "check": "cell-margin:customer_frugal_resident:d6f0",
+        "ok": true,
+        "detail": "bbox (8, 3, 45, 70)"
+      },
+      {
+        "check": "cell-margin:customer_frugal_resident:d6f1",
+        "ok": true,
+        "detail": "bbox (8, 2, 45, 70)"
+      },
+      {
+        "check": "cell-margin:customer_frugal_resident:d7f0",
+        "ok": true,
+        "detail": "bbox (2, 3, 44, 70)"
+      },
+      {
+        "check": "cell-margin:customer_frugal_resident:d7f1",
+        "ok": true,
+        "detail": "bbox (2, 2, 44, 70)"
+      },
+      {
+        "check": "walk-differs:player:d0",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:player:d1",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:player:d2",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:player:d3",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:player:d4",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:player:d5",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:player:d6",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:player:d7",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:employee:d0",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:employee:d1",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:employee:d2",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:employee:d3",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:employee:d4",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:employee:d5",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:employee:d6",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:employee:d7",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_student:d0",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_student:d1",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_student:d2",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_student:d3",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_student:d4",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_student:d5",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_student:d6",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_student:d7",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_resident:d0",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_resident:d1",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_resident:d2",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_resident:d3",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_resident:d4",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_resident:d5",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_resident:d6",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_resident:d7",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_office_worker:d0",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_office_worker:d1",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_office_worker:d2",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_office_worker:d3",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_office_worker:d4",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_office_worker:d5",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_office_worker:d6",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_office_worker:d7",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_frugal_resident:d0",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_frugal_resident:d1",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_frugal_resident:d2",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_frugal_resident:d3",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_frugal_resident:d4",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_frugal_resident:d5",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_frugal_resident:d6",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "walk-differs:customer_frugal_resident:d7",
+        "ok": true,
+        "detail": "idle and walk frames identical"
+      },
+      {
+        "check": "opaque:environment/scene_shop.png",
+        "ok": true,
+        "detail": "alpha extrema (255, 255)"
+      },
+      {
+        "check": "opaque:environment/scene_market.png",
+        "ok": true,
+        "detail": "alpha extrema (255, 255)"
+      },
+      {
+        "check": "shop-aligned-detail:shelf_snacks",
+        "ok": true,
+        "detail": "63 unique colors in region (140, 224, 220, 60)"
+      },
+      {
+        "check": "shop-aligned-detail:shelf_daily",
+        "ok": true,
+        "detail": "50 unique colors in region (480, 224, 220, 60)"
+      },
+      {
+        "check": "shop-aligned-detail:shelf_stationery",
+        "ok": true,
+        "detail": "83 unique colors in region (760, 224, 150, 60)"
+      },
+      {
+        "check": "shop-aligned-detail:counter",
+        "ok": true,
+        "detail": "49 unique colors in region (640, 524, 230, 70)"
+      },
+      {
+        "check": "shop-aligned-detail:storage",
+        "ok": true,
+        "detail": "113 unique colors in region (120, 454, 180, 130)"
+      },
+      {
+        "check": "market-aligned-detail:stall0",
+        "ok": true,
+        "detail": "126 unique colors in region (220, 542, 160, 70)"
+      },
+      {
+        "check": "market-aligned-detail:stall1",
+        "ok": true,
+        "detail": "147 unique colors in region (500, 542, 160, 70)"
+      },
+      {
+        "check": "market-aligned-detail:stall2",
+        "ok": true,
+        "detail": "132 unique colors in region (780, 542, 160, 70)"
+      },
+      {
+        "check": "market-aligned-detail:stall3",
+        "ok": true,
+        "detail": "127 unique colors in region (1060, 542, 160, 70)"
+      },
+      {
+        "check": "market-aligned-detail:stall4",
+        "ok": true,
+        "detail": "189 unique colors in region (220, 222, 160, 70)"
+      },
+      {
+        "check": "market-aligned-detail:stall5",
+        "ok": true,
+        "detail": "128 unique colors in region (500, 222, 160, 70)"
+      },
+      {
+        "check": "market-aligned-detail:stall6",
+        "ok": true,
+        "detail": "135 unique colors in region (780, 222, 160, 70)"
+      },
+      {
+        "check": "market-aligned-detail:stall7",
+        "ok": true,
+        "detail": "127 unique colors in region (1060, 222, 160, 70)"
+      },
+      {
+        "check": "market-aligned-detail:procurement",
+        "ok": true,
+        "detail": "95 unique colors"
+      },
+      {
+        "check": "size:environment/scene_old_street.png",
+        "ok": true,
+        "detail": "got (2048, 1024)"
+      },
+      {
+        "check": "opaque:environment/scene_old_street.png",
+        "ok": true,
+        "detail": ""
+      }
+    ]
+  },
+  "previews": {
+    "contactSheet": {
+      "path": "art-source/pixel-v1/preview/contact-sheet.png",
+      "size": [
+        2400,
+        5094
+      ]
+    },
+    "scenes": [
+      "art-source/pixel-v1/preview/scene_shop.png",
+      "art-source/pixel-v1/preview/scene_market.png",
+      "art-source/pixel-v1/preview/scene_old_street.png"
+    ],
+    "characterSheetsX3": [
+      "art-source/pixel-v1/preview/characters/player_sheet_x3.png",
+      "art-source/pixel-v1/preview/characters/employee_sheet_x3.png",
+      "art-source/pixel-v1/preview/characters/customer_student_sheet_x3.png",
+      "art-source/pixel-v1/preview/characters/customer_resident_sheet_x3.png",
+      "art-source/pixel-v1/preview/characters/customer_office_worker_sheet_x3.png",
+      "art-source/pixel-v1/preview/characters/customer_frugal_resident_sheet_x3.png"
+    ],
+    "uiKit": "art-source/pixel-v1/preview/ui_kit.png",
+    "iconsX4": "art-source/pixel-v1/preview/icons_x4.png",
+    "productsX6": "art-source/pixel-v1/preview/products_x6.png",
+    "portraitsX4": "art-source/pixel-v1/preview/portraits_x4.png",
+    "title": "art-source/pixel-v1/preview/title_bg.png"
+  }
+}

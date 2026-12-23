@@ -302,9 +302,16 @@ export class CustomerStoreSimulation {
     if (this.atMinute % r.checkIntervalMinutes !== 0) return;
     const minuteOfDay = this.atMinute % 1440;
     if (minuteOfDay < r.visitStartMinuteOfDay || minuteOfDay >= r.visitEndMinuteOfDay || this.active.length >= r.maxActiveCustomers) return;
+    const spawnMultiplierBps = Math.max(0, this.policy.spawnProbabilityMultiplierBps?.(this.registry.config.shopId) ?? 10000);
+    const effectiveSpawnProbabilityBps = Math.max(0, Math.min(10000, Math.round(r.spawnProbabilityBps * spawnMultiplierBps / 10000)));
     for (let i = 0; i < r.maxSpawnPerCheck && this.active.length < r.maxActiveCustomers; i += 1) {
-      if ((this.random.nextUint32() % 10000) >= r.spawnProbabilityBps) continue;
-      const a = pickWeighted(this.random, this.registry.getArchetypes().map((x) => ({ key: x.id, weight: x.spawnWeight, value: x }))); if (a === null) return;
+      if (spawnMultiplierBps <= 0 || (this.random.nextUint32() % 10000) >= effectiveSpawnProbabilityBps) continue;
+      const archetypeWeights = this.registry.getArchetypes().map((x) => ({
+        key: x.id,
+        weight: x.spawnWeight * Math.max(0, this.policy.archetypeSpawnWeightMultiplierBps?.(this.registry.config.shopId, x.id) ?? 10000) / 10000,
+        value: x,
+      }));
+      const a = pickWeighted(this.random, archetypeWeights); if (a === null) return;
       this.sequence += 1; const id = `customer_${String(this.sequence).padStart(6, "0")}`;
       const budgetCents = integerInRange(this.random, a.budgetMinCents, a.budgetMaxCents);
       const tolerance = integerInRange(this.random, a.priceToleranceMinBps, a.priceToleranceMaxBps);

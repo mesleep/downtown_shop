@@ -11,6 +11,9 @@ import { OperatingFinance } from "../finance/OperatingFinance";
 import { GameSession } from "../session/GameSession";
 import { CheckoutService } from "../shop/CheckoutService";
 import { WorldNavigation } from "../world/WorldNavigation";
+import { EventAwareCustomerDemandPolicy } from "../events/EventAwareCustomerDemandPolicy";
+import { restoreWorldEventRuntime } from "../events/WorldEventBootstrap";
+import type { WorldEventRuntime } from "../events/WorldEventRuntime";
 import { computeConfigFingerprint } from "./ConfigFingerprint";
 import { GameSaveValidationError } from "./GameSaveErrors";
 import { SaveCompatibleCustomerStoreSimulation } from "./SaveCompatibleCustomerStoreSimulation";
@@ -35,6 +38,7 @@ export interface GameSaveCaptureSource {
   readonly employeeAutomation: EmployeeAutomation;
   readonly operatingFinance: OperatingFinance;
   readonly consultationService: CustomerConsultationService;
+  readonly worldEvents: WorldEventRuntime;
 }
 
 /** Builds every pure-data section from the live services. No wall-clock or storage access. */
@@ -48,6 +52,7 @@ export function captureGameSaveSections(source: GameSaveCaptureSource): GameSave
     employee: source.employeeAutomation.exportSnapshot(),
     finance: source.operatingFinance.exportSnapshot(),
     consultation: source.consultationService.exportSnapshot(),
+    worldEvents: source.worldEvents.exportSnapshot(),
   };
 }
 
@@ -91,7 +96,8 @@ export type GameSaveComponentName =
   | "checkout"
   | "consultation"
   | "employee"
-  | "finance";
+  | "finance"
+  | "worldEvents";
 
 export class GameSaveRestoreStageError extends Error {
   public constructor(
@@ -145,6 +151,7 @@ export interface RestoredSaveComponents {
   readonly employeeAutomation: EmployeeAutomation;
   readonly operatingFinance: OperatingFinance;
   readonly consultationService: CustomerConsultationService;
+  readonly worldEvents: WorldEventRuntime;
 }
 
 /**
@@ -153,7 +160,7 @@ export interface RestoredSaveComponents {
  * checkout state is restored verbatim (employee syncStation=false) so an in-progress
  * cashier service is neither cancelled nor duplicated.
  */
-export function createRestoredSaveComponents(snapshot: GameSaveSnapshot, config: GameConfigRegistry): RestoredSaveComponents {
+export function createRestoredSaveComponents(snapshot: GameSaveSnapshot, config: GameConfigRegistry, eventPackRaw?: unknown): RestoredSaveComponents {
   const session = stage("session", () => GameSession.restore(snapshot.session));
   const startTime = session.getTime();
   const startAbsMinute = startTime.dayIndex * 1440 + startTime.minuteOfDay;
@@ -163,6 +170,9 @@ export function createRestoredSaveComponents(snapshot: GameSaveSnapshot, config:
     initialLocation: snapshot.navigation,
   }));
   const economy = stage("economy", () => ShopEconomy.restore(snapshot.economy, config));
+  // 事件调度状态先恢复（不触发、不抽随机），再构造引用它的顾客策略；未知 eventId 保留记录、忽略效果。
+  const worldEvents = stage("worldEvents", () => restoreWorldEventRuntime(config, session, economy, snapshot.worldEvents, eventPackRaw));
+  const demandPolicy = new EventAwareCustomerDemandPolicy(worldEvents);
 
   const customerQuery: CustomerShopQuery = { getShelfOffers: (shopId: string): readonly ShelfOffer[] => readCustomerShelfOffers(economy, config, shopId) };
   const gateway = new RestoringCustomerReservationGateway(new ShopEconomyCustomerGateway(economy));
@@ -179,7 +189,7 @@ export function createRestoredSaveComponents(snapshot: GameSaveSnapshot, config:
       nextUint32: () => session.nextRandomUint32(),
       nextFloat: () => session.nextRandomFloat(),
       snapshot: () => session.getSnapshot().random,
-    }, customerQuery, gateway, startAbsMinute);
+    }, customerQuery, gateway, startAbsMinute, demandPolicy);
     gateway.beginRestore();
     try {
       simulation.restoreSnapshot(snapshot.customerSimulation);
@@ -212,5 +222,5 @@ export function createRestoredSaveComponents(snapshot: GameSaveSnapshot, config:
     return finance;
   });
 
-  return { session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService };
+  return { session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents };
 }

@@ -51,6 +51,8 @@ export class ShopView {
     private readonly viewport: CameraViewport,
     private readonly controller: ShopUiController,
     private readonly onChanged: () => void,
+    /** TASK-008E：弹窗头部“存档”入口；由 GameBootstrap 接 openInGameSaveMenu，不经过 ShopUiController。 */
+    private readonly onOpenSaveMenu?: () => void,
   ) {}
 
   public render(): void {
@@ -71,10 +73,16 @@ export class ShopView {
             ? this.controller.getCheckoutReportTab() === "bills" ? "收银台 · 经营账单" : "收银台 · 正式营业"
             : "收银台 · 试营业顾客";
     if (this.modal === null) {
-      this.modal = new ModalController(this.parent, this.viewport, title, () => {
-        this.controller.closeModal();
-        this.afterAction();
-      });
+      this.modal = new ModalController(
+        this.parent,
+        this.viewport,
+        title,
+        () => {
+          this.controller.closeModal();
+          this.afterAction();
+        },
+        this.onOpenSaveMenu === undefined ? undefined : { label: "存档", onClick: this.onOpenSaveMenu },
+      );
     } else {
       this.modal.setTitle(title);
       this.modal.clearBody();

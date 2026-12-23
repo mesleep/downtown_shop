@@ -5,11 +5,17 @@ import type { SessionSnapshot } from "../session/SessionSnapshot";
 import type { CheckoutServiceSnapshot } from "../shop/CheckoutService";
 import type { PlayerLocationSnapshot } from "../world/PlayerLocationState";
 import type { StoreCustomerSnapshot } from "../../domain/customer/CustomerStoreSimulation";
+import type { WorldEventRuntimeSnapshot } from "../../domain/events/WorldEventTypes";
 import type { EconomySnapshot } from "../../domain/shop/ShopState";
 import { GameSaveValidationError } from "./GameSaveErrors";
 
-/** Outer unified-save schema. 1 is the first (and current) complete save format. */
-export const GAME_SAVE_SCHEMA_VERSION = 1 as const;
+/**
+ * Outer unified-save schema.
+ * - v1: first complete V0.2 format (no worldEvents) — still accepted and upgraded in memory.
+ * - v2: additive TASK-009C worldEvents section; all v1 saves remain readable.
+ */
+export const GAME_SAVE_SCHEMA_VERSION = 2 as const;
+export const LEGACY_GAME_SAVE_SCHEMA_VERSION = 1 as const;
 export const SAVE_ID_MAX_LENGTH = 200;
 
 /**
@@ -46,6 +52,8 @@ export interface GameSaveSections {
   readonly employee: EmployeeSnapshot;
   readonly finance: OperatingFinanceSnapshot;
   readonly consultation: CustomerConsultationSnapshot;
+  /** TASK-009C 世界事件调度/活动/冷却/历史；v1 旧档加载时升级为空事件调度状态。 */
+  readonly worldEvents: WorldEventRuntimeSnapshot;
 }
 
 export interface GameSaveSnapshot extends GameSaveSections {

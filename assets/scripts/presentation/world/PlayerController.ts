@@ -20,7 +20,7 @@ export class PlayerController {
 
   public updateMovement(deltaSeconds: number): MovePlayerResult {
     const result = this.navigation.movePlayer(this.input.getMoveIntent(), deltaSeconds);
-    this.worldView.updatePlayer(result.position, result.facing);
+    this.worldView.updatePlayer(result.position, result.facing, deltaSeconds);
     this.cameraController.apply(this.navigation.getCurrentRegion(), result.position);
     return result;
   }

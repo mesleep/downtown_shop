@@ -1,4 +1,6 @@
 import type { GameSaveSnapshot } from "../../application/save/GameSaveSnapshot";
+import type { GameSaveValidationErrorCode } from "../../application/save/GameSaveErrors";
+import type { SaveDiagnostic, SaveDiagnosticStage } from "../../application/save/SaveDiagnostics";
 import {
   GameSaveValidationError,
   validateGameSaveSnapshot,
@@ -11,7 +13,13 @@ export const DEFAULT_SAVE_BACKUP_KEY = "town_shop.save.backup.v1";
 
 export type SaveSlotSource = "main" | "backup";
 export type SaveSlotFailureCode = "SAVE_SLOT_EMPTY" | "SAVE_SLOT_UNREADABLE" | "SAVE_STORAGE_READ_FAILED";
-export type SaveSlotErrorCode = SaveSlotFailureCode | "SAVE_WRITE_FAILED" | "SAVE_CLEAR_FAILED";
+export type SaveSlotErrorCode =
+  | SaveSlotFailureCode
+  | "SAVE_WRITE_FAILED"
+  | "SAVE_CLEAR_FAILED"
+  | "SAVE_VALIDATION_FAILED"
+  | "SAVE_SERIALIZATION_FAILED"
+  | GameSaveValidationErrorCode;
 
 export interface SaveSlotErrors {
   readonly main: string | null;
@@ -72,14 +80,35 @@ export interface SaveSlotStoreOptions {
   readonly backupKey?: string;
 }
 
+/**
+ * TASK-008E：保存失败时尽量保留“出错阶段 + 原始错误码 + 回滚结果”，
+ * 同时保持原有 code/message 语义不变（旧调用方仍按 code/message 判断/展示）。
+ */
+export interface SaveSlotErrorDetails {
+  /** 仅保存路径会标注；load/inspect 等读路径的 SaveSlotError 可以没有阶段。 */
+  readonly stage?: SaveDiagnosticStage;
+  /** 底层错误码（如底层存储的 quota 错误名）或包装前的原始错误码。 */
+  readonly originalErrorCode?: string;
+  /** 主存档写失败后回滚也失败时的诊断（stage=rollback）。 */
+  readonly rollbackFailure?: SaveDiagnostic;
+}
+
 export class SaveSlotError extends Error {
+  public readonly stage?: SaveDiagnosticStage;
+  public readonly originalErrorCode?: string;
+  public readonly rollbackFailure?: SaveDiagnostic;
+
   public constructor(
     public readonly code: SaveSlotErrorCode,
     message: string,
     public readonly errors: SaveSlotErrors = { main: null, backup: null },
+    details: SaveSlotErrorDetails = {},
   ) {
     super(message);
     this.name = "SaveSlotError";
+    if (details.stage !== undefined) this.stage = details.stage;
+    if (details.originalErrorCode !== undefined) this.originalErrorCode = details.originalErrorCode;
+    if (details.rollbackFailure !== undefined) this.rollbackFailure = details.rollbackFailure;
   }
 }
 
@@ -93,6 +122,39 @@ interface SlotReadOutcome {
 
 function describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+function originalErrorCodeOf(error: unknown): string | undefined {
+  if (typeof error !== "object" || error === null) return undefined;
+  const code = (error as { readonly code?: unknown }).code;
+  if (typeof code === "string" && code.trim() !== "") return code;
+  if (error instanceof Error && error.name !== "" && error.name !== "Error") return error.name;
+  if (typeof code === "number" && Number.isFinite(code)) return String(code);
+  return undefined;
+}
+
+function saveSlotErrorDetails(error: unknown, stage: SaveDiagnosticStage, rollbackFailure?: SaveDiagnostic): SaveSlotErrorDetails {
+  const details: { stage: SaveDiagnosticStage; originalErrorCode?: string; rollbackFailure?: SaveDiagnostic } = { stage };
+  const originalErrorCode = originalErrorCodeOf(error);
+  if (originalErrorCode !== undefined) details.originalErrorCode = originalErrorCode;
+  if (rollbackFailure !== undefined) details.rollbackFailure = rollbackFailure;
+  return details;
+}
+
+/**
+ * 新快照自身校验失败（不触碰存储）。沿用 GameSaveValidationError 的稳定错误码与 message，
+ * 同时补上 stage=snapshot_validation，便于界面显示“是哪一步、哪个错误码、什么原因”。
+ */
+function snapshotValidationError(error: unknown): SaveSlotError {
+  if (error instanceof GameSaveValidationError) {
+    return new SaveSlotError(error.code, error.message, undefined, { stage: "snapshot_validation" });
+  }
+  return new SaveSlotError(
+    "SAVE_VALIDATION_FAILED",
+    `Snapshot validation failed before saving: ${describeError(error)}`,
+    undefined,
+    saveSlotErrorDetails(error, "snapshot_validation"),
+  );
 }
 
 function metadataOf(snapshot: GameSaveSnapshot): SaveSlotMetadata {
@@ -241,15 +303,38 @@ export class SaveSlotStore {
   /**
    * Validates the new snapshot BEFORE touching storage. Full new snapshot is never written
    * to the main key unless the previous valid main was safely copied to the backup first.
+   * TASK-008E：所有失败都标注阶段（snapshot_validation / serialization / storage_backup /
+   * storage_main / rollback），并保留原 code/message 与底层原始错误码。
    */
   public save(raw: unknown): SaveSlotSaveResult {
-    const validated = validateGameSaveSnapshot(raw, this.config);
-    const serializedNew = JSON.stringify(validated);
+    let validated: GameSaveSnapshot;
+    try {
+      validated = validateGameSaveSnapshot(raw, this.config);
+    } catch (error: unknown) {
+      throw snapshotValidationError(error);
+    }
+    let serializedNew: string;
+    try {
+      serializedNew = JSON.stringify(validated);
+    } catch (error: unknown) {
+      throw new SaveSlotError(
+        "SAVE_SERIALIZATION_FAILED",
+        `Could not serialize the validated snapshot: ${describeError(error)}`,
+        undefined,
+        saveSlotErrorDetails(error, "serialization"),
+      );
+    }
     let previousMainRaw: string | null;
     try {
       previousMainRaw = this.storage.read(this.mainKey);
     } catch (error: unknown) {
-      throw new SaveSlotError("SAVE_STORAGE_READ_FAILED", `Cannot read the main slot before saving: ${describeError(error)}`);
+      // 读取旧主档是为了决定能否安全写备份；读不到就不进入备份/主档写入阶段。
+      throw new SaveSlotError(
+        "SAVE_STORAGE_READ_FAILED",
+        `Cannot read the main slot before saving: ${describeError(error)}`,
+        undefined,
+        saveSlotErrorDetails(error, "storage_backup"),
+      );
     }
     let previousMainValid = false;
     if (previousMainRaw !== null) {
@@ -269,6 +354,8 @@ export class SaveSlotStore {
         throw new SaveSlotError(
           "SAVE_WRITE_FAILED",
           `Could not write the backup slot; the main slot was not changed and the previous save remains readable. ${describeError(error)}`,
+          undefined,
+          saveSlotErrorDetails(error, "storage_backup"),
         );
       }
     }
@@ -276,19 +363,27 @@ export class SaveSlotStore {
       this.storage.write(this.mainKey, serializedNew);
     } catch (error: unknown) {
       let rollbackNote = "There was no previously valid main save to restore; any existing valid backup is unchanged.";
+      let rollbackFailure: SaveDiagnostic | undefined;
       if (previousMainValid && previousMainRaw !== null) {
         try {
           this.storage.write(this.mainKey, previousMainRaw);
           rollbackNote = "The previous main save was restored.";
-        } catch {
+        } catch (rollbackError: unknown) {
           rollbackNote = backupUpdated
             ? "The previous main save could not be restored; the previous valid backup remains available for fallback load."
             : "The previous main save could not be restored and no backup was written.";
+          rollbackFailure = {
+            stage: "rollback",
+            errorCode: originalErrorCodeOf(rollbackError) ?? "SAVE_ROLLBACK_FAILED",
+            message: `Could not restore the previous main save: ${describeError(rollbackError)}`,
+          };
         }
       }
       throw new SaveSlotError(
         "SAVE_WRITE_FAILED",
         `Could not write the main save slot; the new save was not committed. ${rollbackNote} ${describeError(error)}`,
+        undefined,
+        saveSlotErrorDetails(error, "storage_main", rollbackFailure),
       );
     }
     return { metadata: metadataOf(validated), backupUpdated, previousMainWasValid: previousMainValid };

@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "packVersion": "1.0.0",
+  "events": [
+    {
+      "schemaVersion": 1,
+      "eventId": "event_summer_heat_001",
+      "name": "持续高温",
+      "category": "weather",
+      "description": "连续高温让镇上居民更想喝冷饮，饮料类需求上升；三天后天气恢复。",
+      "priority": 60,
+      "durationMinutes": 4320,
+      "trigger": {
+        "type": "scheduled",
+        "season": "summer",
+        "dayRange": [1, 3],
+        "startMinuteOfDay": 480,
+        "conditions": []
+      },
+      "effects": [
+        { "type": "category_demand_multiplier", "targetId": "category_drinks", "value": 1.3 }
+      ],
+      "tags": ["summer", "weather", "market"],
+      "cooldownDays": 7,
+      "visuals": { "icon": "icon_event_heat", "background": "event_summer_heat" }
+    },
+    {
+      "schemaVersion": 1,
+      "eventId": "event_spring_rain_001",
+      "name": "连续阴雨",
+      "category": "weather",
+      "description": "连着两天阴雨，街上行人变少，来店客流下降；雨停后客流恢复。",
+      "priority": 40,
+      "durationMinutes": 2880,
+      "trigger": {
+        "type": "scheduled",
+        "season": "spring",
+        "dayRange": [8, 10],
+        "startMinuteOfDay": 480,
+        "conditions": []
+      },
+      "effects": [
+        { "type": "shop_footfall_multiplier", "targetId": "shop_main", "value": 0.65 }
+      ],
+      "tags": ["spring", "rain", "footfall"],
+      "cooldownDays": 3,
+      "visuals": { "icon": "icon_event_rain", "background": "event_spring_rain" }
+    },
+    {
+      "schemaVersion": 1,
+      "eventId": "event_school_sports_001",
+      "name": "学校运动会",
+      "category": "town",
+      "description": "学校开运动会，来店里逛的学生变多，饮料和零食都更受欢迎；运动会结束后恢复。",
+      "priority": 55,
+      "durationMinutes": 720,
+      "trigger": {
+        "type": "scheduled",
+        "season": "spring",
+        "dayRange": [5, 5],
+        "startMinuteOfDay": 480,
+        "conditions": []
+      },
+      "effects": [
+        { "type": "customer_spawn_multiplier", "targetId": "shop_main", "value": 1.5, "archetypeId": "customer_student" },
+        { "type": "category_demand_multiplier", "targetId": "category_drinks", "value": 1.25 },
+        { "type": "category_demand_multiplier", "targetId": "category_snacks", "value": 1.15 }
+      ],
+      "tags": ["spring", "school", "sports"],
+      "cooldownDays": 5,
+      "visuals": { "icon": "icon_event_sports", "background": "event_school_sports" }
+    }
+  ]
+}

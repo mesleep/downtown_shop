@@ -4,17 +4,19 @@ import {
   Graphics,
   Label,
   Node,
+  Sprite,
   UITransform,
   Vec3,
 } from "cc";
 import type { CameraViewport } from "../../application/world/WorldNavigation";
+import { PixelArtLibrary } from "../art/PixelArtLibrary";
 
-const OVERLAY_COLOR = new Color(0, 0, 0, 155);
-const PANEL_FILL = new Color(12, 24, 36, 252);
-const PANEL_STROKE = new Color(92, 154, 186, 255);
-const DEFAULT_BUTTON_FILL = new Color(28, 66, 82, 255);
-const DEFAULT_BUTTON_STROKE = new Color(130, 210, 240, 255);
-const DEFAULT_TEXT = new Color(240, 244, 248, 255);
+const OVERLAY_COLOR = new Color(22, 16, 12, 168);
+const PANEL_FILL = new Color(44, 38, 33, 252);
+const PANEL_STROKE = new Color(232, 190, 122, 255);
+const DEFAULT_BUTTON_FILL = new Color(102, 69, 50, 255);
+const DEFAULT_BUTTON_STROKE = new Color(240, 210, 156, 255);
+const DEFAULT_TEXT = new Color(255, 247, 226, 255);
 
 export interface ModalButtonSpec {
   readonly x: number;
@@ -43,6 +45,21 @@ export interface ModalSliderSpec {
   readonly disabled?: boolean;
 }
 
+/** 弹窗头部的可选副操作（如“存档”）；仅传入时渲染，不改变内容区布局。 */
+export interface ModalHeaderAction {
+  readonly label: string;
+  readonly onClick: () => void;
+}
+
+/** 可选版式（TASK-009A/D：标题页把菜单收成左侧面板，露出右侧像素街景）；不传则保持全幅旧布局。 */
+export interface ModalLayoutOptions {
+  readonly width?: number;
+  readonly height?: number;
+  readonly offsetX?: number;
+  readonly offsetY?: number;
+  readonly overlayAlpha?: number;
+}
+
 /**
  * 统一经营弹窗容器：全屏遮罩拦截底层触摸、居中面板、常驻标题/关闭按钮，
  * 内容区可整体重建（分页/滚动/刷新），不直接读写任何经营状态。
@@ -61,9 +78,11 @@ export class ModalController {
     viewport: CameraViewport,
     title: string,
     onClose: () => void,
+    headerAction?: ModalHeaderAction,
+    layout?: ModalLayoutOptions,
   ) {
-    this.width = Math.min(Math.max(viewport.width - 24, 320), 1260);
-    this.height = Math.min(Math.max(viewport.height - 16, 300), 704);
+    this.width = Math.min(Math.max(layout?.width ?? Math.min(Math.max(viewport.width - 24, 320), 1260), 280), viewport.width - 16);
+    this.height = Math.min(Math.max(layout?.height ?? Math.min(Math.max(viewport.height - 16, 300), 704), 260), viewport.height - 16);
     const root = new Node("ShopModalOverlay");
     root.layer = parent.layer;
     root.parent = parent;
@@ -77,7 +96,7 @@ export class ModalController {
     dimmer.parent = root;
     dimmer.addComponent(UITransform).setContentSize(viewport.width, viewport.height);
     const overlay = dimmer.addComponent(Graphics);
-    overlay.fillColor = OVERLAY_COLOR;
+    overlay.fillColor = new Color(OVERLAY_COLOR.r, OVERLAY_COLOR.g, OVERLAY_COLOR.b, layout?.overlayAlpha ?? OVERLAY_COLOR.a);
     overlay.rect(-viewport.width / 2, -viewport.height / 2, viewport.width, viewport.height);
     overlay.fill();
     dimmer.on(Node.EventType.TOUCH_START, this.swallow, this);
@@ -88,14 +107,36 @@ export class ModalController {
     const panel = new Node("ShopModalPanel");
     panel.layer = parent.layer;
     panel.parent = root;
+    panel.setPosition(layout?.offsetX ?? 0, layout?.offsetY ?? 0, 0);
     panel.addComponent(UITransform).setContentSize(this.width, this.height);
+    // 像素面板底板：资源可用时 9-slice 拉伸，Graphics 只作缺资源回退。
+    const panelFrame = PixelArtLibrary.getCurrent()?.getUi("panel_bg") ?? null;
+    if (panelFrame !== null) {
+      try {
+        panelFrame.insetLeft = 28; panelFrame.insetRight = 28; panelFrame.insetTop = 28; panelFrame.insetBottom = 28;
+      } catch {
+        // 共享帧 inset 只读时使用整图拉伸；仍保留像素底板。
+      }
+      const panelBgNode = new Node("PanelPixelBg");
+      panelBgNode.layer = parent.layer;
+      panelBgNode.parent = panel;
+      panelBgNode.addComponent(UITransform).setContentSize(this.width, this.height);
+      const panelBgSprite = panelBgNode.addComponent(Sprite);
+      panelBgSprite.sizeMode = Sprite.SizeMode.CUSTOM;
+      panelBgSprite.type = Sprite.Type.SLICED;
+      panelBgSprite.spriteFrame = panelFrame;
+      // panel_bg 原图为奶油纸面；统一着色成深暖木纸面，让各弹窗现有奶油/金色文字保持高对比。
+      panelBgSprite.color = new Color(104, 96, 84, 255);
+    }
     const graphics = panel.addComponent(Graphics);
     graphics.lineWidth = 3;
-    graphics.fillColor = PANEL_FILL;
-    graphics.strokeColor = PANEL_STROKE;
-    graphics.roundRect(-this.width / 2, -this.height / 2, this.width, this.height, 18);
-    graphics.fill();
-    graphics.stroke();
+    if (panelFrame === null) {
+      graphics.fillColor = PANEL_FILL;
+      graphics.strokeColor = PANEL_STROKE;
+      graphics.roundRect(-this.width / 2, -this.height / 2, this.width, this.height, 18);
+      graphics.fill();
+      graphics.stroke();
+    }
     this.panel = panel;
     this.titleLabel = this.createLabel(panel, "ModalTitle", title, 30, 0, this.height / 2 - 38, DEFAULT_TEXT, this.width - 220, 48);
     this.createButton(panel, {
@@ -104,6 +145,15 @@ export class ModalController {
       x: this.width / 2 - 190, y: this.height / 2 - 38, width: 120, height: 48,
       text: "关闭", onClick: onClose, fontSize: 22,
     });
+    if (headerAction !== undefined) {
+      // TASK-008E：经营弹窗打开时触摸仍能到达的存档入口。放在关闭按钮左侧，
+      // 标题居中且宽度收窄后不会压到按钮；仅经营弹窗传入，开始/存档菜单不传，其余布局不变。
+      this.createButton(panel, {
+        x: this.width / 2 - 322, y: this.height / 2 - 38, width: 96, height: 48,
+        text: headerAction.label, onClick: headerAction.onClick, fontSize: 20,
+        fill: new Color(36, 104, 86, 255), stroke: new Color(150, 235, 190, 255),
+      });
+    }
     this.body = this.createBody();
   }
 

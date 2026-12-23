@@ -1,0 +1,1313 @@
+{
+  "generatedAt": "2026-12-23T22:58:58+0800",
+  "totalChecks": 258,
+  "failed": 0,
+  "issues": [],
+  "checks": [
+    {
+      "check": "size:environment/scene_shop.png",
+      "ok": true,
+      "detail": "got (960, 704), expected (960, 704)"
+    },
+    {
+      "check": "size:environment/scene_market.png",
+      "ok": true,
+      "detail": "got (1344, 832), expected (1344, 832)"
+    },
+    {
+      "check": "size:shop/products.png",
+      "ok": true,
+      "detail": "got (128, 64), expected (128, 64)"
+    },
+    {
+      "check": "size:ui/panel_bg.png",
+      "ok": true,
+      "detail": "got (128, 128), expected (128, 128)"
+    },
+    {
+      "check": "size:ui/button_normal.png",
+      "ok": true,
+      "detail": "got (96, 40), expected (96, 40)"
+    },
+    {
+      "check": "size:ui/button_primary.png",
+      "ok": true,
+      "detail": "got (96, 40), expected (96, 40)"
+    },
+    {
+      "check": "size:ui/button_warn.png",
+      "ok": true,
+      "detail": "got (96, 40), expected (96, 40)"
+    },
+    {
+      "check": "size:ui/button_disabled.png",
+      "ok": true,
+      "detail": "got (96, 40), expected (96, 40)"
+    },
+    {
+      "check": "size:ui/hud_bg.png",
+      "ok": true,
+      "detail": "got (1280, 64), expected (1280, 64)"
+    },
+    {
+      "check": "size:ui/title_bg.png",
+      "ok": true,
+      "detail": "got (1280, 720), expected (1280, 720)"
+    },
+    {
+      "check": "size:characters/player/sheet.png",
+      "ok": true,
+      "detail": "got (384, 144), expected (384, 144)"
+    },
+    {
+      "check": "size:characters/portraits/player.png",
+      "ok": true,
+      "detail": "got (32, 32), expected (32, 32)"
+    },
+    {
+      "check": "size:characters/employee/sheet.png",
+      "ok": true,
+      "detail": "got (384, 144), expected (384, 144)"
+    },
+    {
+      "check": "size:characters/portraits/employee.png",
+      "ok": true,
+      "detail": "got (32, 32), expected (32, 32)"
+    },
+    {
+      "check": "size:characters/customer_student/sheet.png",
+      "ok": true,
+      "detail": "got (384, 144), expected (384, 144)"
+    },
+    {
+      "check": "size:characters/portraits/customer_student.png",
+      "ok": true,
+      "detail": "got (32, 32), expected (32, 32)"
+    },
+    {
+      "check": "size:characters/customer_resident/sheet.png",
+      "ok": true,
+      "detail": "got (384, 144), expected (384, 144)"
+    },
+    {
+      "check": "size:characters/portraits/customer_resident.png",
+      "ok": true,
+      "detail": "got (32, 32), expected (32, 32)"
+    },
+    {
+      "check": "size:characters/customer_office_worker/sheet.png",
+      "ok": true,
+      "detail": "got (384, 144), expected (384, 144)"
+    },
+    {
+      "check": "size:characters/portraits/customer_office_worker.png",
+      "ok": true,
+      "detail": "got (32, 32), expected (32, 32)"
+    },
+    {
+      "check": "size:characters/customer_frugal_resident/sheet.png",
+      "ok": true,
+      "detail": "got (384, 144), expected (384, 144)"
+    },
+    {
+      "check": "size:characters/portraits/customer_frugal_resident.png",
+      "ok": true,
+      "detail": "got (32, 32), expected (32, 32)"
+    },
+    {
+      "check": "size:icons/icon_clock.png",
+      "ok": true,
+      "detail": "got (32, 32), expected (32, 32)"
+    },
+    {
+      "check": "size:icons/icon_money.png",
+      "ok": true,
+      "detail": "got (32, 32), expected (32, 32)"
+    },
+    {
+      "check": "size:icons/icon_stock.png",
+      "ok": true,
+      "detail": "got (32, 32), expected (32, 32)"
+    },
+    {
+      "check": "size:icons/icon_shelf_restock.png",
+      "ok": true,
+      "detail": "got (32, 32), expected (32, 32)"
+    },
+    {
+      "check": "size:icons/icon_price_tag.png",
+      "ok": true,
+      "detail": "got (32, 32), expected (32, 32)"
+    },
+    {
+      "check": "size:icons/icon_cart.png",
+      "ok": true,
+      "detail": "got (32, 32), expected (32, 32)"
+    },
+    {
+      "check": "size:icons/icon_cashier.png",
+      "ok": true,
+      "detail": "got (32, 32), expected (32, 32)"
+    },
+    {
+      "check": "size:icons/icon_employee.png",
+      "ok": true,
+      "detail": "got (32, 32), expected (32, 32)"
+    },
+    {
+      "check": "size:icons/icon_consult.png",
+      "ok": true,
+      "detail": "got (32, 32), expected (32, 32)"
+    },
+    {
+      "check": "size:icons/icon_bill.png",
+      "ok": true,
+      "detail": "got (32, 32), expected (32, 32)"
+    },
+    {
+      "check": "size:icons/icon_event_heat.png",
+      "ok": true,
+      "detail": "got (32, 32), expected (32, 32)"
+    },
+    {
+      "check": "size:icons/icon_event_rain.png",
+      "ok": true,
+      "detail": "got (32, 32), expected (32, 32)"
+    },
+    {
+      "check": "size:icons/icon_event_sports.png",
+      "ok": true,
+      "detail": "got (32, 32), expected (32, 32)"
+    },
+    {
+      "check": "alpha-transparent:characters/player/sheet.png",
+      "ok": true,
+      "detail": "alpha extrema (0, 255)"
+    },
+    {
+      "check": "alpha-transparent:characters/portraits/player.png",
+      "ok": true,
+      "detail": "alpha extrema (0, 255)"
+    },
+    {
+      "check": "alpha-transparent:characters/employee/sheet.png",
+      "ok": true,
+      "detail": "alpha extrema (0, 255)"
+    },
+    {
+      "check": "alpha-transparent:characters/portraits/employee.png",
+      "ok": true,
+      "detail": "alpha extrema (0, 255)"
+    },
+    {
+      "check": "alpha-transparent:characters/customer_student/sheet.png",
+      "ok": true,
+      "detail": "alpha extrema (0, 255)"
+    },
+    {
+      "check": "alpha-transparent:characters/portraits/customer_student.png",
+      "ok": true,
+      "detail": "alpha extrema (0, 255)"
+    },
+    {
+      "check": "alpha-transparent:characters/customer_resident/sheet.png",
+      "ok": true,
+      "detail": "alpha extrema (0, 255)"
+    },
+    {
+      "check": "alpha-transparent:characters/portraits/customer_resident.png",
+      "ok": true,
+      "detail": "alpha extrema (0, 255)"
+    },
+    {
+      "check": "alpha-transparent:characters/customer_office_worker/sheet.png",
+      "ok": true,
+      "detail": "alpha extrema (0, 255)"
+    },
+    {
+      "check": "alpha-transparent:characters/portraits/customer_office_worker.png",
+      "ok": true,
+      "detail": "alpha extrema (0, 255)"
+    },
+    {
+      "check": "alpha-transparent:characters/customer_frugal_resident/sheet.png",
+      "ok": true,
+      "detail": "alpha extrema (0, 255)"
+    },
+    {
+      "check": "alpha-transparent:characters/portraits/customer_frugal_resident.png",
+      "ok": true,
+      "detail": "alpha extrema (0, 255)"
+    },
+    {
+      "check": "alpha-transparent:icons/icon_clock.png",
+      "ok": true,
+      "detail": "alpha extrema (0, 255)"
+    },
+    {
+      "check": "alpha-transparent:icons/icon_money.png",
+      "ok": true,
+      "detail": "alpha extrema (0, 255)"
+    },
+    {
+      "check": "alpha-transparent:icons/icon_stock.png",
+      "ok": true,
+      "detail": "alpha extrema (0, 255)"
+    },
+    {
+      "check": "alpha-transparent:icons/icon_shelf_restock.png",
+      "ok": true,
+      "detail": "alpha extrema (0, 255)"
+    },
+    {
+      "check": "alpha-transparent:icons/icon_price_tag.png",
+      "ok": true,
+      "detail": "alpha extrema (0, 255)"
+    },
+    {
+      "check": "alpha-transparent:icons/icon_cart.png",
+      "ok": true,
+      "detail": "alpha extrema (0, 255)"
+    },
+    {
+      "check": "alpha-transparent:icons/icon_cashier.png",
+      "ok": true,
+      "detail": "alpha extrema (0, 255)"
+    },
+    {
+      "check": "alpha-transparent:icons/icon_employee.png",
+      "ok": true,
+      "detail": "alpha extrema (0, 255)"
+    },
+    {
+      "check": "alpha-transparent:icons/icon_consult.png",
+      "ok": true,
+      "detail": "alpha extrema (0, 255)"
+    },
+    {
+      "check": "alpha-transparent:icons/icon_bill.png",
+      "ok": true,
+      "detail": "alpha extrema (0, 255)"
+    },
+    {
+      "check": "alpha-transparent:icons/icon_event_heat.png",
+      "ok": true,
+      "detail": "alpha extrema (0, 255)"
+    },
+    {
+      "check": "alpha-transparent:icons/icon_event_rain.png",
+      "ok": true,
+      "detail": "alpha extrema (0, 255)"
+    },
+    {
+      "check": "alpha-transparent:icons/icon_event_sports.png",
+      "ok": true,
+      "detail": "alpha extrema (0, 255)"
+    },
+    {
+      "check": "alpha-transparent:shop/products.png",
+      "ok": true,
+      "detail": "alpha extrema (0, 255)"
+    },
+    {
+      "check": "nonempty:characters/player/sheet.png",
+      "ok": true,
+      "detail": "bbox (7, 3, 380, 142)"
+    },
+    {
+      "check": "nonempty:characters/portraits/player.png",
+      "ok": true,
+      "detail": "bbox (0, 0, 32, 32)"
+    },
+    {
+      "check": "nonempty:characters/employee/sheet.png",
+      "ok": true,
+      "detail": "bbox (7, 4, 380, 142)"
+    },
+    {
+      "check": "nonempty:characters/portraits/employee.png",
+      "ok": true,
+      "detail": "bbox (0, 0, 32, 32)"
+    },
+    {
+      "check": "nonempty:characters/customer_student/sheet.png",
+      "ok": true,
+      "detail": "bbox (7, 3, 380, 142)"
+    },
+    {
+      "check": "nonempty:characters/portraits/customer_student.png",
+      "ok": true,
+      "detail": "bbox (0, 0, 32, 32)"
+    },
+    {
+      "check": "nonempty:characters/customer_resident/sheet.png",
+      "ok": true,
+      "detail": "bbox (6, 4, 380, 142)"
+    },
+    {
+      "check": "nonempty:characters/portraits/customer_resident.png",
+      "ok": true,
+      "detail": "bbox (0, 0, 32, 32)"
+    },
+    {
+      "check": "nonempty:characters/customer_office_worker/sheet.png",
+      "ok": true,
+      "detail": "bbox (7, 5, 380, 142)"
+    },
+    {
+      "check": "nonempty:characters/portraits/customer_office_worker.png",
+      "ok": true,
+      "detail": "bbox (0, 0, 32, 32)"
+    },
+    {
+      "check": "nonempty:characters/customer_frugal_resident/sheet.png",
+      "ok": true,
+      "detail": "bbox (7, 3, 380, 142)"
+    },
+    {
+      "check": "nonempty:characters/portraits/customer_frugal_resident.png",
+      "ok": true,
+      "detail": "bbox (0, 0, 32, 32)"
+    },
+    {
+      "check": "nonempty:icons/icon_clock.png",
+      "ok": true,
+      "detail": "bbox (0, 0, 32, 32)"
+    },
+    {
+      "check": "nonempty:icons/icon_money.png",
+      "ok": true,
+      "detail": "bbox (0, 0, 32, 32)"
+    },
+    {
+      "check": "nonempty:icons/icon_stock.png",
+      "ok": true,
+      "detail": "bbox (0, 0, 32, 32)"
+    },
+    {
+      "check": "nonempty:icons/icon_shelf_restock.png",
+      "ok": true,
+      "detail": "bbox (0, 0, 32, 32)"
+    },
+    {
+      "check": "nonempty:icons/icon_price_tag.png",
+      "ok": true,
+      "detail": "bbox (0, 0, 32, 32)"
+    },
+    {
+      "check": "nonempty:icons/icon_cart.png",
+      "ok": true,
+      "detail": "bbox (0, 0, 32, 32)"
+    },
+    {
+      "check": "nonempty:icons/icon_cashier.png",
+      "ok": true,
+      "detail": "bbox (0, 0, 32, 32)"
+    },
+    {
+      "check": "nonempty:icons/icon_employee.png",
+      "ok": true,
+      "detail": "bbox (0, 0, 32, 32)"
+    },
+    {
+      "check": "nonempty:icons/icon_consult.png",
+      "ok": true,
+      "detail": "bbox (0, 0, 32, 32)"
+    },
+    {
+      "check": "nonempty:icons/icon_bill.png",
+      "ok": true,
+      "detail": "bbox (0, 0, 32, 32)"
+    },
+    {
+      "check": "nonempty:icons/icon_event_heat.png",
+      "ok": true,
+      "detail": "bbox (0, 0, 32, 32)"
+    },
+    {
+      "check": "nonempty:icons/icon_event_rain.png",
+      "ok": true,
+      "detail": "bbox (0, 0, 32, 32)"
+    },
+    {
+      "check": "nonempty:icons/icon_event_sports.png",
+      "ok": true,
+      "detail": "bbox (0, 0, 32, 32)"
+    },
+    {
+      "check": "nonempty:shop/products.png",
+      "ok": true,
+      "detail": "bbox (7, 2, 122, 61)"
+    },
+    {
+      "check": "nonempty:ui/panel_bg.png",
+      "ok": true,
+      "detail": "bbox (0, 0, 128, 128)"
+    },
+    {
+      "check": "nonempty:ui/button_normal.png",
+      "ok": true,
+      "detail": "bbox (0, 0, 96, 40)"
+    },
+    {
+      "check": "nonempty:ui/button_primary.png",
+      "ok": true,
+      "detail": "bbox (0, 0, 96, 40)"
+    },
+    {
+      "check": "nonempty:ui/button_warn.png",
+      "ok": true,
+      "detail": "bbox (0, 0, 96, 40)"
+    },
+    {
+      "check": "nonempty:ui/button_disabled.png",
+      "ok": true,
+      "detail": "bbox (0, 0, 96, 40)"
+    },
+    {
+      "check": "nonempty:ui/hud_bg.png",
+      "ok": true,
+      "detail": "bbox (0, 0, 1280, 64)"
+    },
+    {
+      "check": "nonempty:ui/title_bg.png",
+      "ok": true,
+      "detail": "bbox (0, 0, 1280, 720)"
+    },
+    {
+      "check": "nonempty:environment/scene_shop.png",
+      "ok": true,
+      "detail": "bbox (0, 0, 960, 704)"
+    },
+    {
+      "check": "nonempty:environment/scene_market.png",
+      "ok": true,
+      "detail": "bbox (0, 0, 1344, 832)"
+    },
+    {
+      "check": "cell-margin:player:d0f0",
+      "ok": true,
+      "detail": "bbox (7, 3, 42, 70)"
+    },
+    {
+      "check": "cell-margin:player:d0f1",
+      "ok": true,
+      "detail": "bbox (7, 2, 42, 70)"
+    },
+    {
+      "check": "cell-margin:player:d1f0",
+      "ok": true,
+      "detail": "bbox (4, 3, 42, 70)"
+    },
+    {
+      "check": "cell-margin:player:d1f1",
+      "ok": true,
+      "detail": "bbox (4, 2, 42, 70)"
+    },
+    {
+      "check": "cell-margin:player:d2f0",
+      "ok": true,
+      "detail": "bbox (7, 3, 42, 70)"
+    },
+    {
+      "check": "cell-margin:player:d2f1",
+      "ok": true,
+      "detail": "bbox (6, 2, 42, 70)"
+    },
+    {
+      "check": "cell-margin:player:d3f0",
+      "ok": true,
+      "detail": "bbox (6, 3, 42, 70)"
+    },
+    {
+      "check": "cell-margin:player:d3f1",
+      "ok": true,
+      "detail": "bbox (6, 2, 42, 70)"
+    },
+    {
+      "check": "cell-margin:player:d4f0",
+      "ok": true,
+      "detail": "bbox (7, 3, 42, 70)"
+    },
+    {
+      "check": "cell-margin:player:d4f1",
+      "ok": true,
+      "detail": "bbox (7, 2, 42, 70)"
+    },
+    {
+      "check": "cell-margin:player:d5f0",
+      "ok": true,
+      "detail": "bbox (6, 3, 42, 70)"
+    },
+    {
+      "check": "cell-margin:player:d5f1",
+      "ok": true,
+      "detail": "bbox (6, 2, 42, 70)"
+    },
+    {
+      "check": "cell-margin:player:d6f0",
+      "ok": true,
+      "detail": "bbox (6, 3, 41, 70)"
+    },
+    {
+      "check": "cell-margin:player:d6f1",
+      "ok": true,
+      "detail": "bbox (6, 2, 42, 70)"
+    },
+    {
+      "check": "cell-margin:player:d7f0",
+      "ok": true,
+      "detail": "bbox (6, 3, 44, 70)"
+    },
+    {
+      "check": "cell-margin:player:d7f1",
+      "ok": true,
+      "detail": "bbox (6, 2, 44, 70)"
+    },
+    {
+      "check": "cell-margin:employee:d0f0",
+      "ok": true,
+      "detail": "bbox (7, 4, 42, 70)"
+    },
+    {
+      "check": "cell-margin:employee:d0f1",
+      "ok": true,
+      "detail": "bbox (7, 3, 42, 70)"
+    },
+    {
+      "check": "cell-margin:employee:d1f0",
+      "ok": true,
+      "detail": "bbox (4, 4, 42, 70)"
+    },
+    {
+      "check": "cell-margin:employee:d1f1",
+      "ok": true,
+      "detail": "bbox (4, 3, 42, 70)"
+    },
+    {
+      "check": "cell-margin:employee:d2f0",
+      "ok": true,
+      "detail": "bbox (3, 4, 40, 70)"
+    },
+    {
+      "check": "cell-margin:employee:d2f1",
+      "ok": true,
+      "detail": "bbox (3, 3, 40, 70)"
+    },
+    {
+      "check": "cell-margin:employee:d3f0",
+      "ok": true,
+      "detail": "bbox (2, 4, 42, 70)"
+    },
+    {
+      "check": "cell-margin:employee:d3f1",
+      "ok": true,
+      "detail": "bbox (2, 3, 42, 70)"
+    },
+    {
+      "check": "cell-margin:employee:d4f0",
+      "ok": true,
+      "detail": "bbox (7, 4, 42, 70)"
+    },
+    {
+      "check": "cell-margin:employee:d4f1",
+      "ok": true,
+      "detail": "bbox (7, 3, 42, 70)"
+    },
+    {
+      "check": "cell-margin:employee:d5f0",
+      "ok": true,
+      "detail": "bbox (6, 4, 46, 70)"
+    },
+    {
+      "check": "cell-margin:employee:d5f1",
+      "ok": true,
+      "detail": "bbox (6, 3, 46, 70)"
+    },
+    {
+      "check": "cell-margin:employee:d6f0",
+      "ok": true,
+      "detail": "bbox (8, 4, 45, 70)"
+    },
+    {
+      "check": "cell-margin:employee:d6f1",
+      "ok": true,
+      "detail": "bbox (8, 3, 45, 70)"
+    },
+    {
+      "check": "cell-margin:employee:d7f0",
+      "ok": true,
+      "detail": "bbox (6, 4, 44, 70)"
+    },
+    {
+      "check": "cell-margin:employee:d7f1",
+      "ok": true,
+      "detail": "bbox (6, 3, 44, 70)"
+    },
+    {
+      "check": "cell-margin:customer_student:d0f0",
+      "ok": true,
+      "detail": "bbox (7, 3, 42, 70)"
+    },
+    {
+      "check": "cell-margin:customer_student:d0f1",
+      "ok": true,
+      "detail": "bbox (7, 2, 42, 70)"
+    },
+    {
+      "check": "cell-margin:customer_student:d1f0",
+      "ok": true,
+      "detail": "bbox (4, 3, 45, 70)"
+    },
+    {
+      "check": "cell-margin:customer_student:d1f1",
+      "ok": true,
+      "detail": "bbox (4, 2, 45, 70)"
+    },
+    {
+      "check": "cell-margin:customer_student:d2f0",
+      "ok": true,
+      "detail": "bbox (3, 3, 46, 70)"
+    },
+    {
+      "check": "cell-margin:customer_student:d2f1",
+      "ok": true,
+      "detail": "bbox (3, 2, 46, 70)"
+    },
+    {
+      "check": "cell-margin:customer_student:d3f0",
+      "ok": true,
+      "detail": "bbox (2, 3, 42, 70)"
+    },
+    {
+      "check": "cell-margin:customer_student:d3f1",
+      "ok": true,
+      "detail": "bbox (2, 2, 42, 70)"
+    },
+    {
+      "check": "cell-margin:customer_student:d4f0",
+      "ok": true,
+      "detail": "bbox (7, 3, 42, 70)"
+    },
+    {
+      "check": "cell-margin:customer_student:d4f1",
+      "ok": true,
+      "detail": "bbox (7, 2, 42, 70)"
+    },
+    {
+      "check": "cell-margin:customer_student:d5f0",
+      "ok": true,
+      "detail": "bbox (6, 3, 46, 70)"
+    },
+    {
+      "check": "cell-margin:customer_student:d5f1",
+      "ok": true,
+      "detail": "bbox (6, 2, 46, 70)"
+    },
+    {
+      "check": "cell-margin:customer_student:d6f0",
+      "ok": true,
+      "detail": "bbox (2, 3, 45, 70)"
+    },
+    {
+      "check": "cell-margin:customer_student:d6f1",
+      "ok": true,
+      "detail": "bbox (2, 2, 45, 70)"
+    },
+    {
+      "check": "cell-margin:customer_student:d7f0",
+      "ok": true,
+      "detail": "bbox (3, 3, 44, 70)"
+    },
+    {
+      "check": "cell-margin:customer_student:d7f1",
+      "ok": true,
+      "detail": "bbox (3, 2, 44, 70)"
+    },
+    {
+      "check": "cell-margin:customer_resident:d0f0",
+      "ok": true,
+      "detail": "bbox (6, 4, 44, 70)"
+    },
+    {
+      "check": "cell-margin:customer_resident:d0f1",
+      "ok": true,
+      "detail": "bbox (6, 3, 44, 70)"
+    },
+    {
+      "check": "cell-margin:customer_resident:d1f0",
+      "ok": true,
+      "detail": "bbox (4, 4, 45, 70)"
+    },
+    {
+      "check": "cell-margin:customer_resident:d1f1",
+      "ok": true,
+      "detail": "bbox (4, 3, 45, 70)"
+    },
+    {
+      "check": "cell-margin:customer_resident:d2f0",
+      "ok": true,
+      "detail": "bbox (7, 5, 44, 70)"
+    },
+    {
+      "check": "cell-margin:customer_resident:d2f1",
+      "ok": true,
+      "detail": "bbox (6, 4, 44, 70)"
+    },
+    {
+      "check": "cell-margin:customer_resident:d3f0",
+      "ok": true,
+      "detail": "bbox (3, 5, 42, 70)"
+    },
+    {
+      "check": "cell-margin:customer_resident:d3f1",
+      "ok": true,
+      "detail": "bbox (3, 4, 42, 70)"
+    },
+    {
+      "check": "cell-margin:customer_resident:d4f0",
+      "ok": true,
+      "detail": "bbox (3, 5, 42, 70)"
+    },
+    {
+      "check": "cell-margin:customer_resident:d4f1",
+      "ok": true,
+      "detail": "bbox (3, 4, 42, 70)"
+    },
+    {
+      "check": "cell-margin:customer_resident:d5f0",
+      "ok": true,
+      "detail": "bbox (6, 5, 45, 70)"
+    },
+    {
+      "check": "cell-margin:customer_resident:d5f1",
+      "ok": true,
+      "detail": "bbox (6, 4, 45, 70)"
+    },
+    {
+      "check": "cell-margin:customer_resident:d6f0",
+      "ok": true,
+      "detail": "bbox (4, 5, 41, 70)"
+    },
+    {
+      "check": "cell-margin:customer_resident:d6f1",
+      "ok": true,
+      "detail": "bbox (4, 4, 42, 70)"
+    },
+    {
+      "check": "cell-margin:customer_resident:d7f0",
+      "ok": true,
+      "detail": "bbox (3, 4, 44, 70)"
+    },
+    {
+      "check": "cell-margin:customer_resident:d7f1",
+      "ok": true,
+      "detail": "bbox (3, 3, 44, 70)"
+    },
+    {
+      "check": "cell-margin:customer_office_worker:d0f0",
+      "ok": true,
+      "detail": "bbox (7, 5, 46, 70)"
+    },
+    {
+      "check": "cell-margin:customer_office_worker:d0f1",
+      "ok": true,
+      "detail": "bbox (7, 4, 46, 70)"
+    },
+    {
+      "check": "cell-margin:customer_office_worker:d1f0",
+      "ok": true,
+      "detail": "bbox (4, 5, 47, 70)"
+    },
+    {
+      "check": "cell-margin:customer_office_worker:d1f1",
+      "ok": true,
+      "detail": "bbox (4, 4, 47, 70)"
+    },
+    {
+      "check": "cell-margin:customer_office_worker:d2f0",
+      "ok": true,
+      "detail": "bbox (7, 5, 40, 70)"
+    },
+    {
+      "check": "cell-margin:customer_office_worker:d2f1",
+      "ok": true,
+      "detail": "bbox (6, 4, 40, 70)"
+    },
+    {
+      "check": "cell-margin:customer_office_worker:d3f0",
+      "ok": true,
+      "detail": "bbox (2, 7, 42, 70)"
+    },
+    {
+      "check": "cell-margin:customer_office_worker:d3f1",
+      "ok": true,
+      "detail": "bbox (2, 6, 42, 70)"
+    },
+    {
+      "check": "cell-margin:customer_office_worker:d4f0",
+      "ok": true,
+      "detail": "bbox (2, 7, 42, 70)"
+    },
+    {
+      "check": "cell-margin:customer_office_worker:d4f1",
+      "ok": true,
+      "detail": "bbox (2, 6, 42, 70)"
+    },
+    {
+      "check": "cell-margin:customer_office_worker:d5f0",
+      "ok": true,
+      "detail": "bbox (6, 7, 46, 70)"
+    },
+    {
+      "check": "cell-margin:customer_office_worker:d5f1",
+      "ok": true,
+      "detail": "bbox (6, 6, 46, 70)"
+    },
+    {
+      "check": "cell-margin:customer_office_worker:d6f0",
+      "ok": true,
+      "detail": "bbox (8, 5, 41, 70)"
+    },
+    {
+      "check": "cell-margin:customer_office_worker:d6f1",
+      "ok": true,
+      "detail": "bbox (8, 4, 42, 70)"
+    },
+    {
+      "check": "cell-margin:customer_office_worker:d7f0",
+      "ok": true,
+      "detail": "bbox (1, 5, 44, 70)"
+    },
+    {
+      "check": "cell-margin:customer_office_worker:d7f1",
+      "ok": true,
+      "detail": "bbox (1, 4, 44, 70)"
+    },
+    {
+      "check": "cell-margin:customer_frugal_resident:d0f0",
+      "ok": true,
+      "detail": "bbox (7, 3, 45, 70)"
+    },
+    {
+      "check": "cell-margin:customer_frugal_resident:d0f1",
+      "ok": true,
+      "detail": "bbox (7, 2, 45, 70)"
+    },
+    {
+      "check": "cell-margin:customer_frugal_resident:d1f0",
+      "ok": true,
+      "detail": "bbox (4, 3, 46, 70)"
+    },
+    {
+      "check": "cell-margin:customer_frugal_resident:d1f1",
+      "ok": true,
+      "detail": "bbox (4, 2, 46, 70)"
+    },
+    {
+      "check": "cell-margin:customer_frugal_resident:d2f0",
+      "ok": true,
+      "detail": "bbox (3, 3, 40, 70)"
+    },
+    {
+      "check": "cell-margin:customer_frugal_resident:d2f1",
+      "ok": true,
+      "detail": "bbox (3, 2, 40, 70)"
+    },
+    {
+      "check": "cell-margin:customer_frugal_resident:d3f0",
+      "ok": true,
+      "detail": "bbox (2, 3, 42, 70)"
+    },
+    {
+      "check": "cell-margin:customer_frugal_resident:d3f1",
+      "ok": true,
+      "detail": "bbox (2, 2, 42, 70)"
+    },
+    {
+      "check": "cell-margin:customer_frugal_resident:d4f0",
+      "ok": true,
+      "detail": "bbox (3, 3, 42, 70)"
+    },
+    {
+      "check": "cell-margin:customer_frugal_resident:d4f1",
+      "ok": true,
+      "detail": "bbox (3, 2, 42, 70)"
+    },
+    {
+      "check": "cell-margin:customer_frugal_resident:d5f0",
+      "ok": true,
+      "detail": "bbox (6, 3, 46, 70)"
+    },
+    {
+      "check": "cell-margin:customer_frugal_resident:d5f1",
+      "ok": true,
+      "detail": "bbox (6, 2, 46, 70)"
+    },
+    {
+      "check": "cell-margin:customer_frugal_resident:d6f0",
+      "ok": true,
+      "detail": "bbox (8, 3, 45, 70)"
+    },
+    {
+      "check": "cell-margin:customer_frugal_resident:d6f1",
+      "ok": true,
+      "detail": "bbox (8, 2, 45, 70)"
+    },
+    {
+      "check": "cell-margin:customer_frugal_resident:d7f0",
+      "ok": true,
+      "detail": "bbox (2, 3, 44, 70)"
+    },
+    {
+      "check": "cell-margin:customer_frugal_resident:d7f1",
+      "ok": true,
+      "detail": "bbox (2, 2, 44, 70)"
+    },
+    {
+      "check": "walk-differs:player:d0",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:player:d1",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:player:d2",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:player:d3",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:player:d4",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:player:d5",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:player:d6",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:player:d7",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:employee:d0",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:employee:d1",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:employee:d2",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:employee:d3",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:employee:d4",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:employee:d5",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:employee:d6",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:employee:d7",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_student:d0",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_student:d1",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_student:d2",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_student:d3",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_student:d4",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_student:d5",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_student:d6",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_student:d7",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_resident:d0",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_resident:d1",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_resident:d2",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_resident:d3",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_resident:d4",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_resident:d5",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_resident:d6",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_resident:d7",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_office_worker:d0",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_office_worker:d1",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_office_worker:d2",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_office_worker:d3",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_office_worker:d4",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_office_worker:d5",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_office_worker:d6",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_office_worker:d7",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_frugal_resident:d0",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_frugal_resident:d1",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_frugal_resident:d2",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_frugal_resident:d3",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_frugal_resident:d4",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_frugal_resident:d5",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_frugal_resident:d6",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "walk-differs:customer_frugal_resident:d7",
+      "ok": true,
+      "detail": "idle and walk frames identical"
+    },
+    {
+      "check": "opaque:environment/scene_shop.png",
+      "ok": true,
+      "detail": "alpha extrema (255, 255)"
+    },
+    {
+      "check": "opaque:environment/scene_market.png",
+      "ok": true,
+      "detail": "alpha extrema (255, 255)"
+    },
+    {
+      "check": "shop-aligned-detail:shelf_snacks",
+      "ok": true,
+      "detail": "63 unique colors in region (140, 224, 220, 60)"
+    },
+    {
+      "check": "shop-aligned-detail:shelf_daily",
+      "ok": true,
+      "detail": "50 unique colors in region (480, 224, 220, 60)"
+    },
+    {
+      "check": "shop-aligned-detail:shelf_stationery",
+      "ok": true,
+      "detail": "83 unique colors in region (760, 224, 150, 60)"
+    },
+    {
+      "check": "shop-aligned-detail:counter",
+      "ok": true,
+      "detail": "49 unique colors in region (640, 524, 230, 70)"
+    },
+    {
+      "check": "shop-aligned-detail:storage",
+      "ok": true,
+      "detail": "113 unique colors in region (120, 454, 180, 130)"
+    },
+    {
+      "check": "market-aligned-detail:stall0",
+      "ok": true,
+      "detail": "126 unique colors in region (220, 542, 160, 70)"
+    },
+    {
+      "check": "market-aligned-detail:stall1",
+      "ok": true,
+      "detail": "147 unique colors in region (500, 542, 160, 70)"
+    },
+    {
+      "check": "market-aligned-detail:stall2",
+      "ok": true,
+      "detail": "132 unique colors in region (780, 542, 160, 70)"
+    },
+    {
+      "check": "market-aligned-detail:stall3",
+      "ok": true,
+      "detail": "127 unique colors in region (1060, 542, 160, 70)"
+    },
+    {
+      "check": "market-aligned-detail:stall4",
+      "ok": true,
+      "detail": "189 unique colors in region (220, 222, 160, 70)"
+    },
+    {
+      "check": "market-aligned-detail:stall5",
+      "ok": true,
+      "detail": "128 unique colors in region (500, 222, 160, 70)"
+    },
+    {
+      "check": "market-aligned-detail:stall6",
+      "ok": true,
+      "detail": "135 unique colors in region (780, 222, 160, 70)"
+    },
+    {
+      "check": "market-aligned-detail:stall7",
+      "ok": true,
+      "detail": "127 unique colors in region (1060, 222, 160, 70)"
+    },
+    {
+      "check": "market-aligned-detail:procurement",
+      "ok": true,
+      "detail": "95 unique colors"
+    },
+    {
+      "check": "size:environment/scene_old_street.png",
+      "ok": true,
+      "detail": "got (2048, 1024)"
+    },
+    {
+      "check": "opaque:environment/scene_old_street.png",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "oldStreet": {
+    "path": "assets/resources/art/environment/scene_old_street.png",
+    "expectedSize": [
+      2048,
+      1024
+    ],
+    "providedBy": "lead (integration step)",
+    "present": true,
+    "size": [
+      2048,
+      1024
+    ],
+    "sha256": "60bc2ee40f03dca44f43e4766895835912865831f23bcd3fd62eed9e5c256d94"
+  },
+  "fileCount": 36
+}

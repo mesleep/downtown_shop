@@ -17,12 +17,16 @@ describe("FINAL-06 V0.2 Alpha 合法存档 fixture", () => {
   it("验证为 schema v1 合法快照并可由当前生产配置完整恢复（含在途员工收银）", () => {
     const raw: unknown = JSON.parse(readFileSync(fixturePath, "utf8"));
     const snapshot = validateGameSaveSnapshot(raw, PRODUCTION_GAME_CONFIG);
+    const rawRecord = raw as Record<string, unknown>;
+    expect(rawRecord.schemaVersion).toBe(1); // 原始 V0.2 Alpha fixture 保持 v1；加载时只在内存中加法升级
     expect(snapshot).toMatchObject({
-      schemaVersion: 1,
+      schemaVersion: 2,
       saveId: "v02-alpha-save-fixture-001",
       savedAt: "2026-12-20T12:34:56.789Z",
       contentVersion: "0.1.0",
     });
+    expect(snapshot.worldEvents).toMatchObject({ schemaVersion: 1, eventSequence: 0, activeEvents: [], history: [] });
+    expect(snapshot.worldEvents.lastProcessedMinute).toBe(579);
     expect(snapshot.session.clock.time).toEqual({ dayIndex: 0, minuteOfDay: 579 });
     expect(snapshot.economy.walletBalanceCents).toBe(87000);
     expect(snapshot.checkout.active).not.toBeNull();

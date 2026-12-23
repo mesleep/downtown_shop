@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#23474a">
+  <title>小城有间店 · 事件生成器 Event Studio</title>
+  <meta name="description" content="《小城有间店》独立静态 H5 事件创作工具：严格 JSON 契约校验、事件预览、倍率叠加与隔离试跑。不读写游戏存档。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23f3e6cb'/%3E%3Cpath fill='%23c4563a' d='M2 2h12v2H2zM1 4h14v3H1z'/%3E%3Cpath fill='%23fff7e6' d='M3 7h10v7H3z'/%3E%3Cpath fill='%235d4028' d='M6 9h4v5H6z'/%3E%3Cpath fill='%23e3b04b' d='M2 4h2v2H2zM7 4h2v2H7zM12 4h2v2h-2z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#editorTop">跳到事件编辑区</a>
+
+  <div class="app-shell">
+    <!-- ============================== 顶栏 ============================== -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" id="brandMark" aria-hidden="true"></div>
+          <div class="brand-copy">
+            <p class="brand-kicker">小城有间店 · 创作工具箱 <span class="kdot">◆</span> TOWN SHOP TOOLBOX</p>
+            <h1 class="brand-title">小城有间店 · 事件生成器 <span class="brand-en">Event Studio</span></h1>
+            <p class="brand-sub">把四季与烟火，写成运行时读得懂的事件 <span class="bslash">/</span> 独立工具 · 不执行任意脚本 · 不读写游戏存档</p>
+          </div>
+        </div>
+
+        <div class="topbar-side">
+          <div class="pack-box">
+            <label class="pack-label" for="packVersion">内容包版本 <code>packVersion</code></label>
+            <div class="pack-control">
+              <input id="packVersion" class="input pack-input mono" type="text" inputmode="decimal" value="1.0.0" maxlength="24" spellcheck="false" autocapitalize="off" aria-describedby="packVersionError">
+              <button id="bumpVersion" type="button" class="bump-btn" title="补丁号 +1（例如 1.0.0 → 1.0.1）">补丁 +1</button>
+            </div>
+            <p class="pack-error" id="packVersionError" data-error-for="packVersion" role="alert"></p>
+          </div>
+
+          <div class="topbar-actions">
+            <div class="save-chip" id="saveChip" data-state="samples" title="草稿只保存在本机浏览器">
+              <span class="save-dot" aria-hidden="true"></span>
+              <span id="saveChipText">示例内容</span>
+            </div>
+            <button type="button" class="btn btn-gold" id="btnSaveDraft" title="保存草稿到本机浏览器（Ctrl/⌘ + S）">保存草稿</button>
+            <button type="button" class="btn btn-ghost" id="btnImport">导入 JSON</button>
+            <button type="button" class="btn btn-ghost" id="btnExport">导出 JSON</button>
+            <button type="button" class="btn btn-ghost btn-run-top" id="btnRunTestTop">▶ 隔离试跑</button>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-stripe" aria-hidden="true"></div>
+    </header>
+
+    <!-- ============================== 工作区 ============================== -->
+    <main class="workspace">
+      <!-- 左侧：事件清单 -->
+      <aside class="panel sidebar" aria-label="事件清单与筛选">
+        <div class="side-head">
+          <div class="side-heading">
+            <p class="eyebrow">EVENT LIBRARY</p>
+            <h2>事件清单 <span class="count-pill" id="eventCount">0</span></h2>
+          </div>
+          <button type="button" class="btn btn-brick btn-small" id="btnNewEvent">＋ 新建事件</button>
+        </div>
+
+        <div class="search-wrap">
+          <span class="search-icon" id="searchIcon" aria-hidden="true"></span>
+          <input type="search" id="searchInput" class="search-input" placeholder="搜索事件名称 / eventId…" aria-label="搜索事件名称或 eventId" autocomplete="off">
+        </div>
+
+        <div class="cat-filters" id="catFilters" role="group" aria-label="按分类筛选"></div>
+
+        <div class="list-meta">
+          <span id="listMeta">共 0 个事件</span>
+          <span id="listFilterMeta" class="soft"></span>
+        </div>
+
+        <div class="event-list" id="eventList" role="list" aria-label="事件列表"></div>
+
+        <div class="side-foot">
+          <div class="side-foot-actions">
+            <button type="button" class="btn btn-quiet btn-small" id="btnRestoreDraft">恢复草稿</button>
+            <button type="button" class="btn btn-quiet btn-small" id="btnResetSamples">重置示例</button>
+          </div>
+          <p class="side-note">草稿只写入本机浏览器 <code>town_shop.event_studio.draft.v1</code>，不读写游戏存档，也不联网。</p>
+          <p class="draft-meta" id="draftMeta">尚未保存草稿</p>
+        </div>
+      </aside>
+
+      <!-- 中间：编辑区 -->
+      <section class="editor-col" aria-label="事件编辑">
+        <div class="panel editor-top" id="editorTop">
+          <div class="editor-top-copy">
+            <p class="eyebrow">EDITING · 正在编辑 <span class="eyebrow-soft" id="editorCounter">01 / 03</span></p>
+            <div class="editor-title-row">
+              <h2 id="editorTitle">持续高温</h2>
+              <span class="cat-badge" id="editorCatBadge">天气事件</span>
+            </div>
+            <p class="editor-id-line">eventId <code id="editorIdText">event_summer_heat_001</code></p>
+          </div>
+          <div class="editor-top-actions">
+            <span class="status-pill is-ok" id="validationPill">校验通过</span>
+            <button type="button" class="btn btn-paper btn-small" id="btnDuplicate">复制事件</button>
+            <button type="button" class="btn btn-danger-ghost btn-small" id="btnDelete">删除</button>
+          </div>
+        </div>
+
+        <div class="panel editor-empty" id="editorEmpty" hidden>
+          <div class="empty-art" id="emptyArt" aria-hidden="true"></div>
+          <h2>事件清单是空的</h2>
+          <p>新建一条事件，或载入内置的 3 个示例重新开始。<br>已保存的草稿仍然保留，可随时「恢复草稿」。</p>
+          <div class="empty-actions">
+            <button type="button" class="btn btn-brick" id="btnEmptyNew">＋ 新建事件</button>
+            <button type="button" class="btn btn-paper" id="btnEmptySamples">重置示例</button>
+          </div>
+        </div>
+
+        <div class="validation-banner" id="validationBanner" aria-live="polite"></div>
+
+        <form id="editorForm" class="editor-form" novalidate autocomplete="off">
+          <!-- 01 基础信息 -->
+          <section class="form-card panel" aria-labelledby="cardBasicTitle">
+            <header class="card-head">
+              <span class="card-num" aria-hidden="true">01</span>
+              <div class="card-head-copy">
+                <h3 id="cardBasicTitle">基础信息</h3>
+                <p>名称、稳定 ID、分类与描述。导出的 JSON 只写入契约字段，未知字段一律拒绝。</p>
+              </div>
+              <span class="card-side-note" aria-hidden="true">BASIC</span>
+            </header>
+            <div class="card-body">
+              <div class="field">
+                <div class="field-top">
+                  <label for="name">事件名称 <span class="req">必填</span></label>
+                  <span class="counter" id="nameCount">0 / 40</span>
+                </div>
+                <input class="input" id="name" name="name" type="text" maxlength="40" placeholder="例如：持续高温" data-path="name" aria-describedby="nameError" spellcheck="false">
+                <p class="field-error" id="nameError" data-error-for="name"></p>
+              </div>
+
+              <div class="field-grid cols-2">
+                <div class="field">
+                  <div class="field-top">
+                    <label for="eventId">事件 ID <code>eventId</code> <span class="req">必填</span></label>
+                    <button type="button" class="text-btn" id="btnGenerateId">按名称生成 ID</button>
+                  </div>
+                  <input class="input mono" id="eventId" name="eventId" type="text" maxlength="64" spellcheck="false" autocapitalize="off" placeholder="event_summer_heat_001" data-path="eventId" aria-describedby="eventIdError">
+                  <p class="hint"><code>^[a-z][a-z0-9_]{2,63}$</code> · 小写字母开头，3–64 位 · 包内唯一</p>
+                  <p class="field-error" id="eventIdError" data-error-for="eventId"></p>
+                </div>
+                <div class="field">
+                  <label for="category">事件分类 <code>category</code> <span class="req">必填</span></label>
+                  <select class="select" id="category" name="category" data-path="category">
+                    <option value="market">市场事件 · market</option>
+                    <option value="festival">节日事件 · festival</option>
+                    <option value="weather">天气事件 · weather</option>
+                    <option value="town">小镇事件 · town</option>
+                    <option value="npc">人物事件 · npc</option>
+                    <option value="shop">商店事件 · shop</option>
+                    <option value="random">随机事件 · random</option>
+                  </select>
+                  <p class="hint" id="categoryHint">天气事件 · 天气变化带来的影响</p>
+                  <p class="field-error" data-error-for="category"></p>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="field-top">
+                  <label for="description">事件描述 <code>description</code></label>
+                  <span class="counter" id="descriptionCount">0 / 500</span>
+                </div>
+                <textarea class="textarea" id="description" name="description" rows="3" maxlength="500" placeholder="写一句给玩家看的小城故事（可留空）" data-path="description" aria-describedby="descriptionError"></textarea>
+                <p class="field-error" id="descriptionError" data-error-for="description"></p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 02 节奏与展示 -->
+          <section class="form-card panel" aria-labelledby="cardRhythmTitle">
+            <header class="card-head">
+              <span class="card-num" aria-hidden="true">02</span>
+              <div class="card-head-copy">
+                <h3 id="cardRhythmTitle">节奏与展示</h3>
+                <p>优先级、持续时长、冷却、标签与视觉资源。时长会实时换算为小时 / 天。</p>
+              </div>
+              <span class="card-side-note" aria-hidden="true">RHYTHM</span>
+            </header>
+            <div class="card-body">
+              <div class="field-grid cols-3">
+                <div class="field">
+                  <label for="priority">优先级 <code>priority</code></label>
+                  <input class="input" id="priority" name="priority" type="number" inputmode="numeric" min="0" max="1000" step="1" data-path="priority">
+                  <p class="hint">0–1000 整数；数值越大越优先。</p>
+                  <p class="field-error" data-error-for="priority"></p>
+                </div>
+                <div class="field">
+                  <div class="field-top">
+                    <label for="durationMinutes">持续时长 <code>durationMinutes</code></label>
+                    <span class="unit-tag">分钟</span>
+                  </div>
+                  <input class="input" id="durationMinutes" name="durationMinutes" type="number" inputmode="numeric" min="1" max="525600" step="1" data-path="durationMinutes">
+                  <p class="hint" id="durationBreakdown">—</p>
+                  <p class="field-error" data-error-for="durationMinutes"></p>
+                </div>
+                <div class="field">
+                  <div class="field-top">
+                    <label for="cooldownDays">冷却天数 <code>cooldownDays</code></label>
+                    <span class="unit-tag">天</span>
+                  </div>
+                  <input class="input" id="cooldownDays" name="cooldownDays" type="number" inputmode="numeric" min="0" max="365" step="1" data-path="cooldownDays">
+                  <p class="hint" id="cooldownHint">0–365 天；结束后冷却期内不重复触发。</p>
+                  <p class="field-error" data-error-for="cooldownDays"></p>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="field-top">
+                  <label for="tagsText">标签 <code>tags</code></label>
+                  <span class="counter" id="tagCount">0 / 10</span>
+                </div>
+                <input class="input" id="tagsText" name="tagsText" type="text" placeholder="summer, weather, market（英文逗号或中文逗号分隔）" spellcheck="false" autocapitalize="off" data-path="tags">
+                <p class="hint">最多 10 个 · 每个匹配 <code>^[a-z0-9_]{1,24}$</code> · 不允许重复 · 导出为字符串数组</p>
+                <div class="tag-preview" id="tagPreview" aria-live="polite"></div>
+                <p class="field-error" data-error-for="tags"></p>
+              </div>
+
+              <div class="field-grid cols-2">
+                <div class="field">
+                  <label for="iconSelect">图标 <code>visuals.icon</code> <span class="opt">可选</span></label>
+                  <select class="select" id="iconSelect" data-path="visuals.icon">
+                    <option value="">不设置图标</option>
+                    <option value="icon_event_heat">icon_event_heat · 热浪 / 太阳</option>
+                    <option value="icon_event_rain">icon_event_rain · 雨天</option>
+                    <option value="icon_event_sports">icon_event_sports · 运动会</option>
+                    <option value="__custom__">自定义 ID…</option>
+                  </select>
+                  <div class="subfield" id="iconCustomWrap" hidden>
+                    <input class="input mono" id="iconCustom" type="text" maxlength="64" spellcheck="false" autocapitalize="off" placeholder="icon_event_custom" data-path="visuals.icon">
+                  </div>
+                  <p class="hint">已有图标可直接选；自定义 ID 需匹配 ID 正则（a-z 开头，3–64 位）。</p>
+                  <p class="field-error" data-error-for="visuals.icon"></p>
+                </div>
+                <div class="field">
+                  <label for="background">背景 <code>visuals.background</code> <span class="opt">可选</span></label>
+                  <input class="input mono" id="background" name="background" type="text" maxlength="64" list="backgroundOptions" spellcheck="false" autocapitalize="off" placeholder="event_summer_heat" data-path="visuals.background">
+                  <datalist id="backgroundOptions">
+                    <option value="event_summer_heat"></option>
+                  </datalist>
+                  <p class="hint">已有背景：<code>event_summer_heat</code>；icon 与背景都为空时不输出 <code>visuals</code>。</p>
+                  <p class="field-error" data-error-for="visuals.background"></p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 03 触发条件 -->
+          <section class="form-card panel" aria-labelledby="cardTriggerTitle">
+            <header class="card-head">
+              <span class="card-num" aria-hidden="true">03</span>
+              <div class="card-head-copy">
+                <h3 id="cardTriggerTitle">触发条件 <span class="en-inline">Trigger</span></h3>
+                <p>二选一：<code>scheduled</code> 定时（季节 + 季内日 + 时刻）或 <code>random</code> 随机（概率基点 + 检查间隔）。</p>
+              </div>
+              <span class="card-side-note" aria-hidden="true">TRIGGER</span>
+            </header>
+            <div class="card-body">
+              <div class="trigger-switch" role="group" aria-label="触发类型">
+                <button type="button" class="trigger-tab is-active" id="triggerTabScheduled" data-trigger-type="scheduled" aria-pressed="true">
+                  <span class="trigger-tab-icon" id="tabIconScheduled" aria-hidden="true"></span>
+                  <span class="trigger-tab-copy"><b>定时触发 <code>scheduled</code></b><small>季节 + 季内日 + 开始时刻</small></span>
+                </button>
+                <button type="button" class="trigger-tab" id="triggerTabRandom" data-trigger-type="random" aria-pressed="false">
+                  <span class="trigger-tab-icon" id="tabIconRandom" aria-hidden="true"></span>
+                  <span class="trigger-tab-copy"><b>随机触发 <code>random</code></b><small>概率基点 + 检查间隔</small></span>
+                </button>
+              </div>
+              <p class="field-error" data-error-for="trigger.type"></p>
+
+              <div class="trigger-panel" id="scheduledPanel">
+                <div class="field-grid trigger-grid">
+                  <div class="field">
+                    <label for="season">季节 <code>season</code> <span class="req">必填</span></label>
+                    <select class="select" id="season" data-path="trigger.season">
+                      <option value="spring">春季 · spring</option>
+                      <option value="summer">夏季 · summer</option>
+                      <option value="autumn">秋季 · autumn</option>
+                      <option value="winter">冬季 · winter</option>
+                    </select>
+                    <p class="hint">每季按 28 日计。</p>
+                    <p class="field-error" data-error-for="trigger.season"></p>
+                  </div>
+                  <div class="field">
+                    <label>季内日范围 <code>dayRange</code> <span class="req">必填</span></label>
+                    <div class="range-inputs">
+                      <span class="range-word">第</span>
+                      <input class="input input-num" id="dayStart" type="number" min="1" max="28" step="1" inputmode="numeric" data-path="trigger.dayRange[0]" aria-label="起始日">
+                      <span class="range-word">日 至 第</span>
+                      <input class="input input-num" id="dayEnd" type="number" min="1" max="28" step="1" inputmode="numeric" data-path="trigger.dayRange[1]" aria-label="结束日">
+                      <span class="range-word">日</span>
+                    </div>
+                    <p class="hint">1 ≤ 起始日 ≤ 结束日 ≤ 28；隔离试跑按起始日 08:00 起算。</p>
+                    <p class="field-error" data-error-for="trigger.dayRange"></p>
+                  </div>
+                  <div class="field">
+                    <label for="startTime">开始时刻 <code>startMinuteOfDay</code> <span class="req">必填</span></label>
+                    <input class="input input-time mono" id="startTime" type="time" step="1" data-path="trigger.startMinuteOfDay">
+                    <p class="hint" id="startTimeHint">= 480 分钟 · 08:00 · 24 小时制</p>
+                    <p class="field-error" data-error-for="trigger.startMinuteOfDay"></p>
+                  </div>
+                </div>
+                <p class="trigger-note"><span class="note-mark">▸</span> 按最早触发日（<code>dayRange[0]</code>）的 <code>startMinuteOfDay</code> 起算，持续 <code>durationMinutes</code>；<code>dayRange[1]</code> 为最晚可触发日。隔离试跑只按最早触发日演示一次。</p>
+              </div>
+
+              <div class="trigger-panel" id="randomPanel" hidden>
+                <div class="field-grid cols-2">
+                  <div class="field">
+                    <div class="field-top">
+                      <label for="chanceBps">每次检查命中概率 <code>chanceBps</code> <span class="req">必填</span></label>
+                      <span class="unit-tag">基点 bps</span>
+                    </div>
+                    <input class="input" id="chanceBps" type="number" inputmode="numeric" min="1" max="10000" step="1" data-path="trigger.chanceBps">
+                    <p class="hint" id="chanceHint">= 15.00% · 10000 bps = 100%</p>
+                    <p class="field-error" data-error-for="trigger.chanceBps"></p>
+                  </div>
+                  <div class="field">
+                    <div class="field-top">
+                      <label for="checkIntervalMinutes">检查间隔 <code>checkIntervalMinutes</code> <span class="req">必填</span></label>
+                      <span class="unit-tag">分钟</span>
+                    </div>
+                    <input class="input" id="checkIntervalMinutes" type="number" inputmode="numeric" min="5" max="1440" step="1" data-path="trigger.checkIntervalMinutes">
+                    <p class="hint" id="intervalHint">每 60 分钟检查一次 · 每日 24 次</p>
+                    <p class="field-error" data-error-for="trigger.checkIntervalMinutes"></p>
+                  </div>
+                </div>
+                <p class="trigger-note"><span class="note-mark">▸</span> 每次检查用固定种子掷骰：<code>roll × 10000 &lt; chanceBps</code> 即触发；触发后持续 <code>durationMinutes</code>，冷却 <code>cooldownDays</code> 天内不再触发。</p>
+              </div>
+
+              <div class="conditions-block">
+                <div class="subhead-row">
+                  <div>
+                    <h4>附加条件 <code>conditions</code> <span class="soft">全部满足才触发</span></h4>
+                    <p class="hint">可选，留空表示无附加条件；只比较数值，不执行表达式。保存为 <code>{ type, value }[]</code>。</p>
+                  </div>
+                  <button type="button" class="btn btn-paper btn-small" id="btnAddCondition">＋ 添加条件</button>
+                </div>
+                <div class="dynamic-list conditions-list" id="conditionsList"></div>
+                <div class="empty-inline" id="conditionsEmpty" hidden>还没有附加条件 —— 满足季节 / 时刻，或通过概率检查即可触发。</div>
+                <p class="field-error" data-error-for="trigger.conditions" data-error-scope="self"></p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 04 效果 -->
+          <section class="form-card panel" aria-labelledby="cardEffectsTitle">
+            <header class="card-head">
+              <span class="card-num" aria-hidden="true">04</span>
+              <div class="card-head-copy">
+                <h3 id="cardEffectsTitle">效果 <span class="en-inline">Effects</span></h3>
+                <p>每条效果是一条白名单指令：类型 + 作用对象 + 倍率 / 值。至少 1 条，最多 8 条；不执行任何脚本。</p>
+              </div>
+              <span class="count-chip" id="effectsCount">1 / 8</span>
+            </header>
+            <div class="card-body">
+              <div class="dynamic-list effects-list" id="effectsList"></div>
+              <div class="list-foot">
+                <button type="button" class="btn btn-paper btn-small" id="btnAddEffect">＋ 添加效果</button>
+                <span class="hint" id="effectsLimitHint">最多 8 条；至少保留 1 条。</span>
+              </div>
+              <p class="field-error" data-error-for="effects" data-error-scope="self"></p>
+              <div class="stack-rule">
+                <span class="rule-chip">叠加规则</span>
+                <span>同一时刻生效的事件，按「效果类型 + targetId」把倍率相乘；<code>supplier_availability</code> 任一为 0 即停供。预览与隔离试跑都按此规则推演。</span>
+              </div>
+            </div>
+          </section>
+        </form>
+      </section>
+
+      <!-- 右侧：预览 -->
+      <aside class="preview-col" aria-label="事件预览">
+        <div class="panel preview-panel">
+          <header class="preview-head">
+            <div class="preview-head-copy">
+              <p class="eyebrow">LIVE PREVIEW</p>
+              <h2>事件预览</h2>
+            </div>
+            <span class="live-badge"><span class="live-dot" aria-hidden="true"></span>实时</span>
+          </header>
+          <div id="previewBody" class="preview-body"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- ============================== 隔离试跑台 ============================== -->
+    <section class="testbench" id="testbench" aria-labelledby="testbenchTitle">
+      <div class="tb-grid-bg" aria-hidden="true"></div>
+      <header class="tb-head">
+        <div class="tb-title-wrap">
+          <p class="tb-eyebrow">ISOLATION TEST BENCH <span>//</span> 60 MIN STEP</p>
+          <h2 id="testbenchTitle">隔离试跑台</h2>
+          <p class="tb-sub">从事件最早触发日 <code>08:00</code> 起，按 60 分钟步进推演「持续时长 + 24 小时」。<strong>隔离测试会话，不读写游戏正式存档。</strong></p>
+        </div>
+        <div class="tb-head-right">
+          <span class="iso-badge"><span class="iso-pixel" aria-hidden="true"></span> ISO&nbsp;SESSION</span>
+          <span class="tb-event-chip" id="tbEventChip">未选择事件</span>
+        </div>
+      </header>
+
+      <div class="tb-body">
+        <div class="tb-controls" aria-label="模拟参数">
+          <h3 class="tb-h3">模拟参数</h3>
+          <div class="tb-control-grid">
+            <label class="tb-field">
+              <span>起点季节</span>
+              <select id="simSeason">
+                <option value="spring">春季</option>
+                <option value="summer">夏季</option>
+                <option value="autumn">秋季</option>
+                <option value="winter">冬季</option>
+              </select>
+            </label>
+            <label class="tb-field">
+              <span>季内日</span>
+              <input id="simDay" type="number" min="1" max="28" step="1" inputmode="numeric" value="1">
+            </label>
+            <label class="tb-field">
+              <span>起点时刻</span>
+              <input id="simTime" type="time" step="1" value="08:00">
+            </label>
+          </div>
+
+          <div class="tb-field tb-seed-field" id="simSeedWrap">
+            <label for="simSeed"><span>随机种子（固定种子，可复现）</span></label>
+            <div class="tb-inline">
+              <input id="simSeed" type="text" value="20261223" maxlength="64" spellcheck="false" autocapitalize="off">
+              <button type="button" id="btnReseed" class="tb-mini-btn">换种子</button>
+            </div>
+          </div>
+
+          <div class="tb-cond-context" id="simCondWrap" hidden>
+            <p class="tb-cond-title">条件上下文 <button type="button" id="btnFillConditions" class="tb-link-btn">填入满足值</button></p>
+            <div class="tb-control-grid">
+              <label class="tb-field">
+                <span>已完成订单</span>
+                <input id="simOrders" type="number" min="0" step="1" inputmode="numeric" value="0">
+              </label>
+              <label class="tb-field">
+                <span>小店等级</span>
+                <input id="simLevel" type="number" min="1" step="1" inputmode="numeric" value="1">
+              </label>
+              <label class="tb-field">
+                <span>钱包余额（元）</span>
+                <input id="simWallet" type="number" min="0" step="0.01" inputmode="decimal" value="0">
+              </label>
+            </div>
+            <p class="tb-note" id="simCondHint">用于评估 min_completed_orders / min_shop_level / min_wallet_cents / max_wallet_cents。</p>
+          </div>
+
+          <div class="tb-action-row">
+            <button type="button" id="btnRunSim" class="tb-run-btn">▶ 运行隔离测试</button>
+            <button type="button" id="btnAlignTrigger" class="tb-ghost-btn" hidden>对齐最早触发日</button>
+          </div>
+          <p class="tb-param-error" id="simParamError" role="alert"></p>
+
+          <p class="tb-disclaimer">模拟历法：四季 × 28 日，每年 112 日；定时事件按最早触发日触发一次；随机事件固定种子掷骰。不读取真实时间，不接触游戏存档。</p>
+        </div>
+
+        <div class="tb-output" id="simOutput" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <footer class="page-foot">
+      <p><b>小城有间店 · 事件生成器 Event Studio</b> —— 纯静态单页工具，无外部依赖、无网络请求、无 <code>eval</code>。</p>
+      <p>契约：<code>schemaVersion 1</code> · 效果由运行时白名单解释器执行 · 本工具不读写游戏存档。</p>
+    </footer>
+  </div>
+
+  <!-- ============================== 弹窗 ============================== -->
+  <div class="modal-layer" id="modalLayer" hidden>
+    <div class="modal-backdrop" data-modal-close="true"></div>
+    <div class="modal-panel" id="modalPanel" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+      <div class="modal-head">
+        <div class="modal-head-copy">
+          <p class="eyebrow" id="modalEyebrow">JSON</p>
+          <h2 id="modalTitle">弹窗</h2>
+        </div>
+        <button type="button" class="modal-close" id="modalClose" aria-label="关闭弹窗">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript-note">事件生成器需要启用 JavaScript 才能运行；本页面不加载任何外部脚本或网络资源。</div>
+  </noscript>
+
+  <script src="schema.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

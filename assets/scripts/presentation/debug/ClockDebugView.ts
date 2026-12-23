@@ -4,6 +4,7 @@ import {
   Graphics,
   Label,
   Node,
+  Sprite,
   UITransform,
   _decorator,
 } from "cc";
@@ -15,6 +16,7 @@ import type { SeasonId } from "../../domain/time/GameCalendar";
 import { VirtualInteractButton } from "../input/VirtualInteractButton";
 import { VirtualJoystick } from "../input/VirtualJoystick";
 import { formatYuan } from "../ui/MoneyFormat";
+import type { PixelArtLibrary } from "../art/PixelArtLibrary";
 
 const { ccclass } = _decorator;
 
@@ -25,13 +27,14 @@ const SEASON_NAMES: Record<SeasonId, string> = {
   winter: "冬季",
 };
 
-const TEXT_COLOR = new Color(240, 240, 240, 255);
-const RUNNING_COLOR = new Color(125, 225, 160, 255);
-const PAUSED_COLOR = new Color(255, 205, 110, 255);
-const MUTED_COLOR = new Color(170, 185, 200, 255);
-const BUTTON_COLOR = new Color(140, 220, 255, 255);
-const PROMPT_COLOR = new Color(255, 225, 130, 255);
-const PANEL_COLOR = new Color(8, 16, 26, 238);
+const TEXT_COLOR = new Color(255, 247, 226, 255);
+const RUNNING_COLOR = new Color(176, 233, 176, 255);
+const PAUSED_COLOR = new Color(255, 214, 128, 255);
+const MUTED_COLOR = new Color(210, 205, 188, 255);
+const BUTTON_COLOR = new Color(255, 228, 168, 255);
+const PROMPT_COLOR = new Color(255, 226, 150, 255);
+const PANEL_COLOR = new Color(45, 42, 38, 238);
+const OUTLINE_COLOR = new Color(40, 32, 27, 255);
 
 function pad2(value: number): string {
   return value < 10 ? `0${value}` : String(value);
@@ -69,6 +72,10 @@ export class ClockDebugView extends Component {
   private interactButton: VirtualInteractButton | null = null;
   private viewport: CameraViewport = { width: 1280, height: 720 };
   private economy: ShopEconomy | null = null;
+  private pixelArt: PixelArtLibrary | null = null;
+  private hudSprite: Sprite | null = null;
+  private hudIcons: { clock: Sprite | null; money: Sprite | null } = { clock: null, money: null };
+  private outlineApplied = false;
 
   protected onLoad(): void {
     this.ensureUi();
@@ -133,6 +140,14 @@ export class ClockDebugView extends Component {
   /** TASK-012A：顶部紧凑“存档”按钮，打开手动保存/开始菜单。 */
   public bindSaveMenu(onOpen: () => void): void {
     this.onOpenSaveMenu = onOpen;
+  }
+
+  /** TASK-009A/D：像素 HUD 底板与图标；缺资源时保持旧 Graphics 顶栏。 */
+  public bindPixelArt(art: PixelArtLibrary | null): void {
+    this.pixelArt = art;
+    this.ensureUi();
+    this.applyOutline();
+    this.applyLayout();
   }
 
   public isDebugExpanded(): boolean { return this.debugExpanded; }
@@ -303,13 +318,35 @@ export class ClockDebugView extends Component {
     const barTop = halfHeight - 6;
     const barCenter = barTop - barHeight / 2;
     const background = this.backgroundGraphics;
+    const hudFrame = this.pixelArt?.getUi("hud_bg") ?? null;
+    if (hudFrame !== null) {
+      if (this.hudSprite === null) {
+        const hudNode = new Node("HudPixelBar");
+        hudNode.layer = this.node.layer;
+        hudNode.parent = this.node;
+        hudNode.addComponent(UITransform);
+        this.hudSprite = hudNode.addComponent(Sprite);
+        this.hudSprite.sizeMode = Sprite.SizeMode.CUSTOM;
+        this.hudSprite.type = Sprite.Type.SIMPLE;
+        hudNode.setSiblingIndex(0);
+      }
+      this.hudSprite.spriteFrame = hudFrame;
+      const hudNode = this.hudSprite.node;
+      hudNode.active = true;
+      hudNode.getComponent(UITransform)?.setContentSize(this.viewport.width - 20, barHeight + 10);
+      hudNode.setPosition(0, barCenter, 0);
+    } else if (this.hudSprite !== null) {
+      this.hudSprite.node.active = false;
+    }
     if (background !== null) {
       background.clear();
-      background.fillColor = PANEL_COLOR;
-      background.roundRect(-halfWidth + 10, barTop - barHeight, this.viewport.width - 20, barHeight, 12);
-      background.fill();
+      if (hudFrame === null) {
+        background.fillColor = PANEL_COLOR;
+        background.roundRect(-halfWidth + 10, barTop - barHeight, this.viewport.width - 20, barHeight, 12);
+        background.fill();
+      }
       if (this.debugExpanded) {
-        background.fillColor = new Color(8, 16, 26, 236);
+        background.fillColor = new Color(32, 33, 34, 236);
         background.roundRect(-halfWidth + 12, barTop - barHeight - 278, Math.min(470, this.viewport.width - 24), 270, 10);
         background.fill();
       }
@@ -320,9 +357,9 @@ export class ClockDebugView extends Component {
       label.node.setPosition(x, y, 0);
     };
     const left = -halfWidth + 20;
-    place(this.dateLabel, left + 72, barCenter, true);
+    place(this.dateLabel, left + 80, barCenter, true);
     place(this.timeLabel, left + 205, barCenter, true);
-    place(this.economyLabel, left + 405, barCenter, true);
+    place(this.economyLabel, left + 430, barCenter, true);
     place(this.statusLabel, left + 620, barCenter, true);
     // 右侧为微信系统胶囊保留安全区；暂停/调试均左移，不放在胶囊下方。
     place(this.pauseButtonLabel, halfWidth - 240, barCenter, true);
@@ -336,19 +373,72 @@ export class ClockDebugView extends Component {
     place(this.contentLabel, left + 130, barTop - barHeight - 128, this.debugExpanded);
     place(this.hintLabel, 0, barTop - barHeight - 30, this.debugExpanded);
     this.dateLabel?.node.setScale(1, 1, 1);
-    if (this.dateLabel !== null) this.dateLabel.fontSize = 21;
-    if (this.timeLabel !== null) this.timeLabel.fontSize = 26;
-    if (this.economyLabel !== null) this.economyLabel.fontSize = 19;
-    if (this.statusLabel !== null) this.statusLabel.fontSize = 17;
-    if (this.pauseButtonLabel !== null) this.pauseButtonLabel.fontSize = 19;
+    // 像素 HUD 可读性验收：1280×720 适当放大中文状态栏字号，不改变布局/触摸区域。
+    if (this.dateLabel !== null) this.dateLabel.fontSize = 22;
+    if (this.timeLabel !== null) this.timeLabel.fontSize = 27;
+    if (this.economyLabel !== null) this.economyLabel.fontSize = 20;
+    if (this.statusLabel !== null) this.statusLabel.fontSize = 18;
+    if (this.pauseButtonLabel !== null) this.pauseButtonLabel.fontSize = 20;
+    if (this.saveButtonLabel !== null) this.saveButtonLabel.fontSize = 18;
+    if (this.debugButtonLabel !== null) this.debugButtonLabel.fontSize = 18;
     this.pauseButtonLabel?.node.getComponent(UITransform)?.setContentSize(170, 42);
     this.debugButtonLabel?.node.getComponent(UITransform)?.setContentSize(74, 34);
     this.saveButtonLabel?.node.getComponent(UITransform)?.setContentSize(74, 34);
+    this.placeHudIcons(left, barCenter);
     this.interactionPromptLabel?.node.setPosition(0, -(halfHeight - 110), 0);
     this.messageLabel?.node.setPosition(0, -(halfHeight - 180), 0);
     this.guidanceLabel?.node.setPosition(0, -halfHeight + 34, 0);
     this.joystick?.node.setPosition(-halfWidth + 110, -(halfHeight - 125), 0);
     this.interactButton?.node.setPosition(halfWidth - 105, -(halfHeight - 122), 0);
+  }
+
+  private placeHudIcons(left: number, barCenter: number): void {
+    this.placeHudIcon("clock", "icon_clock", left + 24, barCenter, 30);
+    this.placeHudIcon("money", "icon_money", left + 303, barCenter, 30);
+  }
+
+  private placeHudIcon(key: "clock" | "money", iconName: string, x: number, y: number, size: number): void {
+    const frame = this.pixelArt?.getIcon(iconName) ?? null;
+    if (frame === null) {
+      if (this.hudIcons[key] !== null) this.hudIcons[key]!.node.active = false;
+      return;
+    }
+    if (this.hudIcons[key] === null) {
+      const node = new Node(`HudIcon_${key}`);
+      node.layer = this.node.layer;
+      node.parent = this.node;
+      node.addComponent(UITransform);
+      const sprite = node.addComponent(Sprite);
+      sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+      sprite.type = Sprite.Type.SIMPLE;
+      sprite.spriteFrame = frame;
+      node.getComponent(UITransform)?.setContentSize(size, size);
+      node.setSiblingIndex(1);
+      this.hudIcons[key] = sprite;
+    }
+    const sprite = this.hudIcons[key]!;
+    sprite.node.active = true;
+    sprite.spriteFrame = frame;
+    sprite.node.getComponent(UITransform)?.setContentSize(size, size);
+    sprite.node.setPosition(x, y, 0);
+  }
+
+  private applyOutline(): void {
+    if (this.outlineApplied || this.pixelArt === null) return;
+    this.outlineApplied = true;
+    for (const label of [
+      this.dateLabel, this.timeLabel, this.economyLabel, this.statusLabel, this.pauseButtonLabel,
+      this.debugButtonLabel, this.saveButtonLabel, this.guidanceLabel, this.messageLabel, this.promptLabelForOutline(),
+    ]) {
+      if (label === null) continue;
+      label.enableOutline = true;
+      label.outlineColor = OUTLINE_COLOR;
+      label.outlineWidth = 1;
+    }
+  }
+
+  private promptLabelForOutline(): Label | null {
+    return this.interactionPromptLabel;
   }
 
   private createLabel(

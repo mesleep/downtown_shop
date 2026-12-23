@@ -1,9 +1,11 @@
 import type { GameConfigRegistry } from "../../domain/config/ConfigRegistry";
 import { canonicalJson, computeConfigFingerprint } from "./ConfigFingerprint";
+import { migrateGameSaveV1ToV2 } from "./GameSaveMigrations";
 import { GameSaveValidationError } from "./GameSaveErrors";
 import {
   describeValue,
   GAME_SAVE_SCHEMA_VERSION,
+  LEGACY_GAME_SAVE_SCHEMA_VERSION,
   isPlainRecord,
   isValidIsoUtcTimestamp,
   isValidSaveId,
@@ -34,6 +36,7 @@ const SECTION_KEYS = [
   "employee",
   "finance",
   "consultation",
+  "worldEvents",
 ] as const;
 type SectionKey = (typeof SECTION_KEYS)[number];
 const ROOT_REQUIRED_KEYS: readonly string[] = [
@@ -170,6 +173,7 @@ function validateCrossDomain(snapshot: GameSaveSnapshot, components: RestoredSav
     ["$.employee.lastProcessedMinute", snapshot.employee.lastProcessedMinute],
     ["$.checkout.currentMinute", snapshot.checkout.currentMinute],
     ["$.finance.lastProcessedMinute", snapshot.finance.lastProcessedMinute],
+    ["$.worldEvents.lastProcessedMinute", snapshot.worldEvents.lastProcessedMinute],
   ];
   for (const [path, value] of processedMinutes) {
     if (value !== now) {
@@ -433,44 +437,65 @@ function validateUiSequenceCrossCheck(snapshot: GameSaveSnapshot, uiSequences: U
  */
 export function validateGameSaveSnapshot(raw: unknown, config: GameConfigRegistry): GameSaveSnapshot {
   if (!isPlainRecord(raw)) fail("INVALID_SAVE_ROOT", "$", "Unified save snapshot must be a JSON object.");
-  if (raw.schemaVersion !== GAME_SAVE_SCHEMA_VERSION) {
+
+  // TASK-009C / schema v2: worldEvents section added. V1 (V0.2 Alpha) remains readable and
+  // is upgraded in memory to v2 with an empty event scheduler pinned at the saved minute.
+  // This migration is intentionally additive: no v1 domain state is rewritten, replayed or
+  // re-rolled. Incompatible legacy Alpha (state/rngState/gameVersion) and future versions
+  // are still rejected rather than guessed.
+  let source: Record<string, unknown>;
+  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION) {
+    source = raw;
+  } else if (raw.schemaVersion === LEGACY_GAME_SAVE_SCHEMA_VERSION) {
+    const legacyRequired = ROOT_REQUIRED_KEYS.filter((key) => key !== "worldEvents");
+    const legacyAllowed = new Set([...legacyRequired, ...ROOT_OPTIONAL_KEYS]);
+    for (const key of legacyRequired) {
+      if (!Object.prototype.hasOwnProperty.call(raw, key)) fail("INVALID_SAVE_ROOT", `$.${key}`, `Required root field "${key}" is missing.`);
+    }
+    for (const key of Object.keys(raw)) {
+      if (!legacyAllowed.has(key)) fail("INVALID_SAVE_ROOT", `$.${key}`, `Unknown root field "${key}" in schema v1 save; refusing to silently drop data.`);
+    }
+    // 独立迁移函数：确定性、纯数据、可重复执行；随后仍走 v2 的全部严格校验。
+    source = migrateGameSaveV1ToV2(raw);
+  } else {
     if (raw.schemaVersion === undefined && ("state" in raw || "rngState" in raw || "gameVersion" in raw)) {
       fail(
         "UNSUPPORTED_SAVE_SCHEMA_VERSION",
         "$.schemaVersion",
-        "This looks like the legacy Alpha save layout (state / rngState / gameVersion). It has no unified schemaVersion 1 and no migration is defined; refusing to guess or drop data.",
+        "This looks like the legacy Alpha save layout (state / rngState / gameVersion). It has no unified schemaVersion 1/2 and no migration is defined; refusing to guess or drop data.",
       );
     }
     fail(
       "UNSUPPORTED_SAVE_SCHEMA_VERSION",
       "$.schemaVersion",
-      `Unsupported save schemaVersion ${describeValue(raw.schemaVersion)}; expected ${GAME_SAVE_SCHEMA_VERSION}. No migration is defined for other versions.`,
+      `Unsupported save schemaVersion ${describeValue(raw.schemaVersion)}; expected ${GAME_SAVE_SCHEMA_VERSION} (v1 is accepted for automatic additive upgrade). No migration is defined for other versions.`,
     );
   }
+
   const allowedRootKeys = new Set([...ROOT_REQUIRED_KEYS, ...ROOT_OPTIONAL_KEYS]);
   for (const key of ROOT_REQUIRED_KEYS) {
-    if (!Object.prototype.hasOwnProperty.call(raw, key)) fail("INVALID_SAVE_ROOT", `$.${key}`, `Required root field "${key}" is missing.`);
+    if (!Object.prototype.hasOwnProperty.call(source, key)) fail("INVALID_SAVE_ROOT", `$.${key}`, `Required root field "${key}" is missing.`);
   }
-  for (const key of Object.keys(raw)) {
+  for (const key of Object.keys(source)) {
     if (!allowedRootKeys.has(key)) fail("INVALID_SAVE_ROOT", `$.${key}`, `Unknown root field "${key}"; refusing to silently drop data.`);
   }
-  if (!isValidSaveId(raw.saveId)) fail("INVALID_SAVE_ROOT", "$.saveId", "saveId must be a non-empty string of at most 200 characters.");
-  if (!isValidIsoUtcTimestamp(raw.savedAt)) fail("INVALID_SAVE_TIMESTAMP", "$.savedAt", `savedAt must be a UTC ISO-8601 string such as 2026-12-20T12:00:00.000Z; got ${describeValue(raw.savedAt)}.`);
+  if (!isValidSaveId(source.saveId)) fail("INVALID_SAVE_ROOT", "$.saveId", "saveId must be a non-empty string of at most 200 characters.");
+  if (!isValidIsoUtcTimestamp(source.savedAt)) fail("INVALID_SAVE_TIMESTAMP", "$.savedAt", `savedAt must be a UTC ISO-8601 string such as 2026-12-20T12:00:00.000Z; got ${describeValue(source.savedAt)}.`);
   const expectedContentVersion = config.getContentVersion();
-  if (raw.contentVersion !== expectedContentVersion) {
-    fail("SAVE_CONTENT_VERSION_MISMATCH", "$.contentVersion", `Save contentVersion ${describeValue(raw.contentVersion)} does not match current config contentVersion "${expectedContentVersion}". No content migration is defined; refusing to load incompatible content.`);
+  if (source.contentVersion !== expectedContentVersion) {
+    fail("SAVE_CONTENT_VERSION_MISMATCH", "$.contentVersion", `Save contentVersion ${describeValue(source.contentVersion)} does not match current config contentVersion "${expectedContentVersion}". No content migration is defined; refusing to load incompatible content.`);
   }
   const expectedFingerprint = computeConfigFingerprint(config);
-  if (raw.configFingerprint !== expectedFingerprint) {
-    fail("SAVE_CONFIG_FINGERPRINT_MISMATCH", "$.configFingerprint", `Save configFingerprint ${describeValue(raw.configFingerprint)} does not match the current config (${expectedFingerprint}). Balance, items, shops, growth, employees, finance, checkout, customer spawn/routes/archetypes or consultation settings may differ; refusing to restore against incompatible config.`);
+  if (source.configFingerprint !== expectedFingerprint) {
+    fail("SAVE_CONFIG_FINGERPRINT_MISMATCH", "$.configFingerprint", `Save configFingerprint ${describeValue(source.configFingerprint)} does not match the current config (${expectedFingerprint}). Balance, items, shops, growth, employees, finance, checkout, customer spawn/routes/archetypes or consultation settings may differ; refusing to restore against incompatible config.`);
   }
   for (const key of SECTION_KEYS) {
-    if (!isPlainRecord(raw[key])) fail("INVALID_SAVE_SECTION", `$.${key}`, `Section "${key}" must be an object.`);
+    if (!isPlainRecord(source[key])) fail("INVALID_SAVE_SECTION", `$.${key}`, `Section "${key}" must be an object.`);
   }
-  const uiSequences = Object.prototype.hasOwnProperty.call(raw, "uiSequences") ? validateUiSequences(raw.uiSequences) : undefined;
-  validateNavigationSection(raw.navigation, config);
+  const uiSequences = Object.prototype.hasOwnProperty.call(source, "uiSequences") ? validateUiSequences(source.uiSequences) : undefined;
+  validateNavigationSection(source.navigation, config);
 
-  const snapshot = raw as unknown as GameSaveSnapshot;
+  const snapshot = source as unknown as GameSaveSnapshot;
   const components = restoreComponentsOrFail(snapshot, config);
   const restoredSections: GameSaveSections = captureGameSaveSections({ config, ...components });
   for (const key of SECTION_KEYS) assertSectionRoundTrips(key, snapshot[key], restoredSections[key]);
@@ -478,7 +503,7 @@ export function validateGameSaveSnapshot(raw: unknown, config: GameConfigRegistr
   validateUiSequenceCrossCheck(snapshot, uiSequences);
 
   try {
-    return JSON.parse(JSON.stringify(raw)) as GameSaveSnapshot;
+    return JSON.parse(JSON.stringify(source)) as GameSaveSnapshot;
   } catch (error: unknown) {
     fail("INVALID_SAVE_ROOT", "$", `Snapshot is not JSON-serializable: ${errorDetail(error)}`);
   }

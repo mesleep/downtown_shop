@@ -407,3 +407,197 @@ WeatherDefinition：id（clear/rain，未来hot/snow等）、出现权重/季节
 - **FINAL-06 回归 fixture**：`tests/fixtures/save/v02-alpha-save.json`（`saveId=v02-alpha-save-fixture-001`、固定 `savedAt=2026-12-20T12:34:56.789Z`、无私人数据）为合法的 V0.2 Alpha schema v1 旧档：包含采购/上架/1笔已完成销售/1笔员工 serving 在途/2活跃顾客/3条过期咨询/工资房租账本；配套 `V02AlphaSaveFixture.test.ts` 验证严格校验与完整恢复。未来做迁移时以它为旧档基线；当前无迁移，`configFingerprint`/contentVersion 变更会拒绝并提醒更新 fixture。
 - **错误展示**：开始菜单/存档菜单显示中文错误标签 + 稳定 code（如“主存档损坏：存档不是合法 JSON（SAVE_JSON_INVALID）”“主存档损坏：存档版本不兼容（UNSUPPORTED_SAVE_SCHEMA_VERSION）”）；主档坏但备份有效时按钮变“读取备份继续”，恢复后提示“主存档损坏，已读取上一份有效备份并恢复。”。
 - **未持久化/后续**：无版本迁移函数（后续 schema 变化需显式迁移）；无压缩/加密/云/多档；微信 `sys.localStorage` 未在真机重测；`SaveCompatibleCustomerStoreSimulation` 是保存域适配，后续基础核心 owner 可把两处恢复缺口并入。
+
+## TASK-008E / TASK-009C 统一存档 schema v2、v1 加法升级与事件内容契约（2026-12-23）
+
+> 本节为**增补**：以上 TASK-012A 的 v1 历史契约、字段语义与既有 section 校验保持不变；自 2026-12-23 起当前统一存档为 **schemaVersion 2**（加法升级），v1（V0.2 Alpha）仍可读并在内存中升级。事件系统契约（共享给 Event Studio 与运行时）首次正式化。完整设计语义/限制见 [EVENT-SYSTEM-DESIGN](events/EVENT-SYSTEM-DESIGN.md)；任务记录见 [TASK-008E](tasks/TASK-008E.md)、[TASK-009C](tasks/TASK-009C.md)。
+
+### A. 统一存档 `GameSaveSnapshot` schemaVersion 2
+
+根结构（纯 JSON；精确键校验，`ROOT_REQUIRED_KEYS` + 可选 `uiSequences`）：
+
+```json
+{
+  "schemaVersion": 2,
+  "saveId": "save-2026-12-23T12:00:00.000Z",
+  "contentVersion": "0.1.0",
+  "configFingerprint": "fnv1a64:<16hex>",
+  "savedAt": "2026-12-23T12:00:00.000Z",
+  "session": { "sessionFormatVersion": 1, "config": {}, "clock": {}, "random": {} },
+  "navigation": { "regionId": "scene_shop", "position": { "x": 480, "y": 90 }, "facing": "down" },
+  "economy": { "schemaVersion": 1 },
+  "customerSimulation": { "schemaVersion": 2 },
+  "checkout": { "schemaVersion": 1 },
+  "employee": { "schemaVersion": 1 },
+  "finance": { "schemaVersion": 1 },
+  "consultation": { "schemaVersion": 2 },
+  "uiSequences": { "purchaseRequestSequence": 0, "autoRestockSequence": 0, "transferSequence": 0, "trialOrderSequence": 0 },
+  "worldEvents": {
+    "schemaVersion": 1,
+    "lastProcessedMinute": 480,
+    "eventSequence": 0,
+    "activeEvents": [],
+    "firedOccurrences": [],
+    "cooldowns": [],
+    "history": []
+  }
+}
+```
+
+- 上例只示意根结构；`session/economy/customerSimulation/checkout/employee/finance/consultation` 字段以本文既有章节为准，**本次未改**其结构与版本；`worldEvents` 为 v2 新增**必填** section。
+- **不保存**（保持 TASK-012A/008E 语义）：Cocos Node/Component/事件、暂停令牌、弹窗阶段/筛选/页签、采购/补货/价格草稿、数字编辑器、滑条比例、最近回执、反馈文案、自动补货策略、临时输入等；`worldEvents` 也不含 RNG/事件定义/闭包。
+- **`worldEvents`（`WorldEventRuntimeSnapshot`，schemaVersion 1）字段与校验**：
+
+| 字段 | 类型 | 约束/语义 |
+|---|---|---|
+| `schemaVersion` | 整数 | 固定 `1` |
+| `lastProcessedMinute` | 非负安全整数 | 已处理到的绝对游戏分钟；统一存档要求 **等于 `session` 当前绝对分钟**（`dayIndex*1440+minuteOfDay`） |
+| `eventSequence` | 非负安全整数 | 已开始事件实例累计序号；`instanceId = world_event_<序号，至少 6 位>` |
+| `activeEvents[]` | 数组 ≤200 | `{instanceId,eventId,startedAtMinute,endsAtMinute,triggerKey}` 精确键；`startedAtMinute ≤ lastProcessedMinute < endsAtMinute`；同 instanceId/同 eventId 不得重复活动；`eventId` 匹配 `^[a-z][a-z0-9_]{2,63}$`；`instanceId` 序号 1..eventSequence；`triggerKey` 非空单行 ≤180 字符 |
+| `firedOccurrences[]` | 字符串数组 ≤400 | 去重；形如 `<eventId>::sched:<yearCycle>:<season>:<start>-<end>` 或 `<eventId>::random:<minute>` |
+| `cooldowns[]` | 数组 ≤200 | `{eventId,untilMinute}` 精确键；eventId 唯一；`untilMinute > lastProcessedMinute`（过期条目应已清理，否则 `INVALID_WORLD_EVENTS_TIME`） |
+| `history[]` | 数组 ≤100 | `{instanceId,eventId,startedAtMinute,endsAtMinute,endedAtMinute,triggerKey,outcome}` 精确键；`outcome ∈ {"completed","expired"}`（运行时当前只写 `"completed"`）；`endsAtMinute > startedAtMinute`；`endedAtMinute ≥ endsAtMinute` 且 `≤ lastProcessedMinute`；按 `endedAtMinute` 非降序；instanceId 与 active/history 全局不重复；序号 ≤ `eventSequence` |
+| 未知字段/缺失字段 | — | 拒绝（`INVALID_WORLD_EVENTS_SNAPSHOT`）；时间/序号不自洽分别为 `INVALID_WORLD_EVENTS_TIME` / `INVALID_WORLD_EVENTS_SEQUENCE` |
+
+- `worldEvents` 快照**不要求 eventId 仍在当前事件包中**：被删除/修改的事件记录保留，效果/HUD 忽略，不使旧档失效；`eventSequence`/`instanceId` 保持连续。事件定义、RNG 状态（在 `session.random`）、种子均不在本 section。
+- 统一存档错误码沿用既有 `INVALID_SAVE_ROOT / UNSUPPORTED_SAVE_SCHEMA_VERSION / SAVE_CONTENT_VERSION_MISMATCH / SAVE_CONFIG_FINGERPRINT_MISMATCH / INVALID_SAVE_TIMESTAMP / INVALID_UI_SEQUENCES / INVALID_SAVE_SECTION / SAVE_CROSS_DOMAIN_INCONSISTENT / SAVE_RESTORE_INVARIANT_FAILED`，新增 `worldEvents` 校验码（由事件快照校验器抛出/包裹：`INVALID_WORLD_EVENTS_SNAPSHOT / INVALID_WORLD_EVENTS_TIME / INVALID_WORLD_EVENTS_SEQUENCE`）。
+- 跨域新增：`worldEvents.lastProcessedMinute === session 当前绝对分钟`；恢复时 `restoreFromSave` 用同一事件包重建 `WorldEventRuntime` 并逐 section canonical round-trip 校验通过后才替换 `current`。
+- **`savedAt`** 仍是展示用 UTC ISO-8601，不参与游戏逻辑；`saveId` 非空 ≤200 字符。
+- **未改**：`configFingerprint` 覆盖范围仍为 `configs/*` 注册表与 `manifest`（`getManifest…getGrowthRules` 等）；`assets/resources/events/world_events.json` **不进** `configFingerprint`，也不在 `configs/manifest.json` 的 `collections` 中（它由 `resources.load("events/world_events", JsonAsset)` 单独读取）。
+
+### B. v1（V0.2 Alpha）→ v2 加法升级与保护 fixture
+
+- **原始 `tests/fixtures/save/v02-alpha-save.json` 保持 v1，不修改**（`schemaVersion:1`、`saveId:"v02-alpha-save-fixture-001"`、`savedAt:"2026-12-20T12:34:56.789Z"`、无 `worldEvents`）。`V02AlphaSaveFixture.test.ts` 断言原始文件 `schemaVersion===1`；`validateGameSaveSnapshot` 返回 `schemaVersion===2`、`worldEvents.lastProcessedMinute===579`（`session.clock.time={dayIndex:0,minuteOfDay:579}`）、空活动/历史/冷却/occurrence，且其余 section（钱包 87000、在途员工收银、订单/账本/咨询/UI 序号/位置）原样保留；`GameRuntime.restoreFromSave` 可完整恢复。
+- **升级规则**（仅 `validateGameSaveSnapshot` 读路径，内存中）：当输入为普通对象且 `schemaVersion===1`：
+  1. 根字段只允许 v1 的必填集合（`schemaVersion,saveId,contentVersion,configFingerprint,savedAt,session,navigation,economy,customerSimulation,checkout,employee,finance,consultation`）+ 可选 `uiSequences`；出现 `worldEvents` 或任何未知字段 → `INVALID_SAVE_ROOT`。
+  2. 从 `session.clock.time` 计算 `migratedMinute = dayIndex*1440 + minuteOfDay`（若结构/范围不合法则回退 0，随后由既有 section 校验正常报错）。
+  3. 构造 `{...raw, schemaVersion:2, worldEvents:createEmptyWorldEventRuntimeSnapshot(migratedMinute)}`，其中 `createEmptyWorldEventRuntimeSnapshot` 返回 `{schemaVersion:1,lastProcessedMinute:migratedMinute,eventSequence:0,activeEvents:[],firedOccurrences:[],cooldowns:[],history:[]}`。
+  4. **不重放**旧时段内本应发生的定时/随机事件、**不重抽**随机、**不改写**任何 v1 section（值与数组顺序原样）；后续与 v2 走同一严格校验/跨域校验/恢复。
+- **拒绝**：`schemaVersion` 缺失且含 `state/rngState/gameVersion` 等旧 Alpha 形态 → `UNSUPPORTED_SAVE_SCHEMA_VERSION`（不猜测迁移）；`schemaVersion` 非 1/2（含 999、0、字符串等）→ `UNSUPPORTED_SAVE_SCHEMA_VERSION`；v2 缺 `worldEvents` / 未知根字段 → `INVALID_SAVE_ROOT`；`worldEvents` 内部非法按上表；`contentVersion`/`configFingerprint` 不符仍拒绝；无内容迁移器。
+- **回退兼容性**：v1 存档继续后再次保存会写出 v2；旧版程序（只接受 v1）**不能**读取 v2（`UNSUPPORTED_SAVE_SCHEMA_VERSION`），属单向升级；`SaveSlotStore` 覆盖时旧有效主档进备份（`town_shop.save.backup.v1`），需要回退时应使用升级前备份/副本，不能依赖旧版程序直接读 v2。
+
+### C. 事件内容包契约（`schemaVersion: 1`，运行时与 Event Studio 共享）
+
+- **文件位置**：正式包 `assets/resources/events/world_events.json`（由 Creator 导入为 JsonAsset，相邻 `.meta` 由 Editor 生成）；内置回退 `application/events/DefaultWorldEventPack.ts` 与之逐字段相等（`WorldEventValidator.test.ts` 断言）。
+- **完整示例（与正式文件一致；三示例 `packVersion: "1.0.0"`）**：
+
+```json
+{
+  "schemaVersion": 1,
+  "packVersion": "1.0.0",
+  "events": [
+    {
+      "schemaVersion": 1,
+      "eventId": "event_summer_heat_001",
+      "name": "持续高温",
+      "category": "weather",
+      "description": "连续高温让镇上居民更想喝冷饮，饮料类需求上升；三天后天气恢复。",
+      "priority": 60,
+      "durationMinutes": 4320,
+      "trigger": { "type": "scheduled", "season": "summer", "dayRange": [1, 3], "startMinuteOfDay": 480, "conditions": [] },
+      "effects": [
+        { "type": "category_demand_multiplier", "targetId": "category_drinks", "value": 1.3 }
+      ],
+      "tags": ["summer", "weather", "market"],
+      "cooldownDays": 7,
+      "visuals": { "icon": "icon_event_heat", "background": "event_summer_heat" }
+    },
+    {
+      "schemaVersion": 1,
+      "eventId": "event_spring_rain_001",
+      "name": "连续阴雨",
+      "category": "weather",
+      "description": "连着两天阴雨，街上行人变少，来店客流下降；雨停后客流恢复。",
+      "priority": 40,
+      "durationMinutes": 2880,
+      "trigger": { "type": "scheduled", "season": "spring", "dayRange": [8, 10], "startMinuteOfDay": 480, "conditions": [] },
+      "effects": [
+        { "type": "shop_footfall_multiplier", "targetId": "shop_main", "value": 0.65 }
+      ],
+      "tags": ["spring", "rain", "footfall"],
+      "cooldownDays": 3,
+      "visuals": { "icon": "icon_event_rain", "background": "event_spring_rain" }
+    },
+    {
+      "schemaVersion": 1,
+      "eventId": "event_school_sports_001",
+      "name": "学校运动会",
+      "category": "town",
+      "description": "学校开运动会，来店里逛的学生变多，饮料和零食都更受欢迎；运动会结束后恢复。",
+      "priority": 55,
+      "durationMinutes": 720,
+      "trigger": { "type": "scheduled", "season": "spring", "dayRange": [5, 5], "startMinuteOfDay": 480, "conditions": [] },
+      "effects": [
+        { "type": "customer_spawn_multiplier", "targetId": "shop_main", "value": 1.5, "archetypeId": "customer_student" },
+        { "type": "category_demand_multiplier", "targetId": "category_drinks", "value": 1.25 },
+        { "type": "category_demand_multiplier", "targetId": "category_snacks", "value": 1.15 }
+      ],
+      "tags": ["spring", "school", "sports"],
+      "cooldownDays": 5,
+      "visuals": { "icon": "icon_event_sports", "background": "event_school_sports" }
+    }
+  ]
+}
+```
+
+- **包字段**：`schemaVersion`（必须 1）、`packVersion`（`^\d+\.\d+\.\d+$`）、`events`（数组，1..200；`eventId` 唯一）；只允许这三个键。`packVersion` 仅内容版本/展示，不进 `configFingerprint` 与事件快照；运行时当前不比较存档与事件包版本（按 `eventId` 兼容）。
+- **事件字段**：
+
+| 字段 | 必填 | 类型/范围 | 说明 |
+|---|---|---|---|
+| `schemaVersion` | 是 | 整数 `1` | 单事件版本 |
+| `eventId` | 是 | `^[a-z][a-z0-9_]{2,63}$`；包内唯一 | 稳定业务键；删除/改名=旧事件变未知、新事件从零开始 |
+| `name` | 是 | 1–40 字符、非空白 | 展示名（HUD/预览） |
+| `category` | 是 | `market` / `festival` / `weather` / `town` / `npc` / `shop` / `random` | 仅分类/筛选/展示，不决定调度 |
+| `description` | 是 | 0–500 字符 | 展示文本；可为空串 |
+| `priority` | 是 | 整数 0–1000 | HUD 排序、随机检查顺序、同刻历史顺序；不改变倍率 |
+| `durationMinutes` | 是 | 整数 1–525600 | 生效时长；`endsAtMinute = startedAtMinute + durationMinutes` |
+| `cooldownDays` | 是 | 整数 0–365 | 从结束时刻起算的冷却（×1440 分钟）；0=无冷却 |
+| `trigger` | 是 | `scheduled` 或 `random`（字段不得混用） | 见下 |
+| `effects` | 是 | 数组 1–8 条 | 见下；不可为空，未知 type 拒绝 |
+| `tags` | 是 | 字符串数组 0–10 个；每个 `^[a-z0-9_]{1,24}$`；不重复 | 仅检索/展示 |
+| `visuals` | 否 | `{icon?, background?}`，各为非空资产 ID（运行时 `^[a-z][a-z0-9_]{1,63}$`；Event Studio `^[a-z][a-z0-9_]{2,63}$`） | `icon` 映射 `art/icons/<icon>.png`；`background` 仅登记 ID，当前不加载；`{}`/空串拒绝 |
+
+- **`trigger`**：
+  - `scheduled`：`{type:"scheduled", season, dayRange:[start,end], startMinuteOfDay, conditions}`；`season∈{spring,summer,autumn,winter}`；`1 ≤ start ≤ end ≤ daysPerSeason`（正式 28）；`startMinuteOfDay 0..1439`；`conditions` 0–8 条。**运行时仅在 `dayRange[0]` 当日 `startMinuteOfDay` 触发（每游戏年一次）**，`end` 只作合法上界/展示/`triggerKey`；见设计文档 §5.2。
+  - `random`：`{type:"random", chanceBps, checkIntervalMinutes, conditions}`；`chanceBps 1..10000`；`checkIntervalMinutes` 运行时 `1..1440`（Event Studio 为 `5..1440`）；`conditions` 0–8 条。在绝对分钟 `minute % checkIntervalMinutes === 0` 时按优先级降序/eventId 升序检查；条件不满足/活动占用/冷却中不掷骰；否则 `roll=floor(nextUint32()%10000)`，`roll < chanceBps` 触发；随机源唯一为 `GameSession` 的 xorshift32-v1。
+- **`conditions[]`**（`{type, value}` 精确键；全部满足=AND；运行时值上限 100000000000，`min_shop_level` 上限 999）：
+
+| type | value 约束 | 语义（只读 `ShopEconomy`） |
+|---|---|---|
+| `min_completed_orders` | 整数 ≥0、≤100000000000 | `completed` 订单数 ≥ value |
+| `min_shop_level` | 整数 1..999 | 门店等级 ≥ value |
+| `min_wallet_cents` | 整数 ≥0、≤100000000000 | 钱包余额（分）≥ value |
+| `max_wallet_cents` | 整数 ≥0、≤100000000000 | 钱包余额（分）≤ value |
+
+- **`effects[]`**（`{type, targetId, value, archetypeId?}` 精确键；targetId 必须存在于当前注册表）：
+
+| type | targetId 白名单（当前正式配置） | value | archetypeId | 读取语义（详见设计文档 §7） |
+|---|---|---|---|---|
+| `category_demand_multiplier` | 6 个分类 ID（含 2 父分类） | 0.01–5，最多 4 位小数 | 不允许 | 类别选择权重 × value；只精确匹配，不聚合父分类 |
+| `item_demand_multiplier` | 10 个商品 ID | 同上 | 不允许 | 已选类别内该商品权重 × value（`max(1, …)`） |
+| `category_price_acceptance_multiplier` | 6 个分类 ID | 同上 | 不允许 | 类别价格接受上限 × value；不改售价 |
+| `customer_spawn_multiplier` | 门店 ID（`shop_main`） | 同上 | 可选，已注册原型 ID（4 个） | 无 archetype：整体生成概率 × value；有 archetype：仅该原型 `spawnWeight` × value |
+| `shop_footfall_multiplier` | 门店 ID（`shop_main`） | 同上 | 不允许 | 与无原型 spawn 相乘后作用于整体生成概率 |
+| `supplier_availability` | 供应商 ID（`supplier_market`） | **仅 0 或 1** | 不允许 | 0=停供（任一活动事件为 0 即停供）；1=不停供/不能覆盖 0；采购入口读取 |
+
+- **校验错误**（`WorldEventValidationError {code, path, message}`）：`EVENT_ROOT_INVALID`（声明）、`EVENT_PACK_INVALID`、`EVENT_FIELD_INVALID`、`EVENT_ID_DUPLICATE`、`EVENT_EFFECT_TARGET_UNKNOWN`、`EVENT_SCRIPT_FORBIDDEN`。
+- **文本/脚本红线**：包内不允许任何函数/脚本/表达式；`name`/`description` 命中 `eval(`、`new Function`、`javascript:`、`<script`、`import(` 等标记 → `EVENT_SCRIPT_FORBIDDEN`；未知字段拒绝。事件只按白名单解释，从不执行内容。
+- **叠加/倍率/舍入**：同 `(type,targetId[,archetypeId 匹配])` 倍率相乘；每步四舍五入到整数 bps、范围 `0..100000000`（=×10000）；`supplier_availability` 任一 0 停供；`customer_spawn` 整体与分原型独立；`footfall × 无原型 spawn` 合成整体生成概率。完整语义见 [EVENT-SYSTEM-DESIGN](events/EVENT-SYSTEM-DESIGN.md) §6。
+- **Event Studio 草稿不是契约**：`localStorage["town_shop.event_studio.draft.v1"]` 为工具内部格式 `{kind:"town_shop_event_studio_draft",version:1,savedAt,packVersion,selectedIndex,events:[…]}`；只有导出的单事件 JSON 或整包才保证符合本契约。Event Studio 与运行时校验的边界差异（条件 >8 条、条件值上限、interval 5–1440、visuals 长度、Unicode 计数）见 [TASK-009B](tasks/TASK-009B.md) §8 与 [EVENT-SYSTEM-DESIGN](events/EVENT-SYSTEM-DESIGN.md) §12；**运行时校验为最终关卡**。
+
+### D. 版本规则（2026-12-23 口径）
+
+| 版本标识 | 当前值 | 规则 |
+|---|---|---|
+| 统一存档 `schemaVersion` | **2** | v2 当前；v1（V0.2 Alpha）读取时内存加法升级；其它版本、旧 Alpha 形态拒绝；v2 档旧版程序不可读（单向） |
+| `worldEvents.schemaVersion` | 1 | 事件运行态快照版本；仅接受 1 |
+| 事件包 `schemaVersion` / 单事件 `schemaVersion` | 1 | 仅接受 1；与存档版本无关 |
+| 事件包 `packVersion` | 1.0.0（正式） | 语义化 `x.y.z`，手工/补丁 +1；仅内容追溯/展示，不参与指纹/快照/当前运行时比较 |
+| `contentVersion`（manifest） | 0.1.0 | 未变；与存档不符仍拒绝；本次未新增 configs 集合/文件（事件包独立于 configs） |
+| `configFingerprint` | `fnv1a64:<16hex>` | 覆盖范围未变（configs 注册表 + manifest）；不含事件包；配置变化导致不符仍拒绝（无内容迁移） |
+| Event Studio 草稿 `version` | 1 | 工具内部格式，不保证与未来版本兼容 |
+
+- **内容/版本不匹配处理**：存档 `contentVersion`/`configFingerprint` 不符 → 拒绝（不变）；事件包版本/内容变化不使存档失效（按 eventId 语义，未知事件保留记录不执行效果）；v1 档升级只发生一次（首次读取/继续时内存升级，下次保存写 v2）。
+- **未做/后置**：`world_events.json` 热重载、事件包迁移器、v2→v1 降级、事件包自动导入 Creator、多存档位/云存档、配置迁移器；`validate:content` 暂未纳入事件包（事件校验由 `tests/unit/events/WorldEventValidator.test.ts` 读取真实资源断言）。
+- **证据/限制**：v2/v1 迁移与事件测试结果见 [TASK-009C](tasks/TASK-009C.md) §9、[TASK-008E](tasks/TASK-008E.md) §7；H5 实测与最终验收待主代理回填（[docs/evidence/TASK-009/README.md](evidence/TASK-009/README.md)）。

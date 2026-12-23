@@ -293,6 +293,8 @@ export class ShopUiController {
     private readonly config: GameConfigRegistry,
     private readonly checkoutService: CheckoutService | null = null,
     private readonly operatingFinance: OperatingFinance | null = null,
+    /** TASK-009C：活动事件 supplier_availability=0 时暂停采购；null/缺省不限制（旧测试/未来其它场景）。 */
+    private readonly isSupplierAvailable: ((supplierId: string) => boolean) | null = null,
   ) {}
 
   public getActiveModal(): ShopModalKind | null {
@@ -426,6 +428,10 @@ export class ShopUiController {
       this.config.getSupplier(supplierId);
     } catch (error: unknown) {
       this.feedback = { kind: "error", message: describeEconomyError(error) };
+      return false;
+    }
+    if (this.isSupplierAvailable !== null && !this.isSupplierAvailable(supplierId)) {
+      this.feedback = { kind: "error", message: "当前世界事件影响：该供应商暂停供货，暂时无法采购；事件结束后恢复。" };
       return false;
     }
     this.beginModal("purchase");
@@ -798,6 +804,11 @@ export class ShopUiController {
   /** 一次明确提交生成稳定采购请求 ID；成功后清空草稿，第二次点击不会再次扣款。 */
   public submitPurchase(): boolean {
     if (this.modal !== "purchase" || this.purchaseSupplierId === null) return false;
+    // 事件可能在采购弹窗停留期间改变供货状态：提交前再读一次同一效果来源。
+    if (this.isSupplierAvailable !== null && !this.isSupplierAvailable(this.purchaseSupplierId)) {
+      this.feedback = { kind: "error", message: "当前世界事件影响：该供应商暂停供货，无法提交采购；请关闭弹窗等候事件结束。" };
+      return false;
+    }
     const lines = this.config.getItems()
       .map((item) => ({ itemId: item.id, quantity: this.purchaseDraft.get(item.id) ?? 0 }))
       .filter((line) => line.quantity > 0);

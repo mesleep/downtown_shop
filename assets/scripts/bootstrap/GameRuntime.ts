@@ -22,9 +22,12 @@ import {
   type RestoredSaveComponents,
 } from "../application/save/GameSaveService";
 import { validateGameSaveSnapshot } from "../application/save/GameSaveSnapshotValidator";
+import { EventAwareCustomerDemandPolicy } from "../application/events/EventAwareCustomerDemandPolicy";
+import { createNewWorldEventRuntime } from "../application/events/WorldEventBootstrap";
+import type { WorldEventRuntime } from "../application/events/WorldEventRuntime";
 
 const RUNTIME_SNAPSHOT_SECTION_KEYS = [
-  "session", "navigation", "economy", "customerSimulation", "checkout", "employee", "finance", "consultation",
+  "session", "navigation", "economy", "customerSimulation", "checkout", "employee", "finance", "consultation", "worldEvents",
 ] as const;
 
 /**
@@ -46,6 +49,7 @@ export class GameRuntime {
     public readonly employeeAutomation: EmployeeAutomation,
     public readonly operatingFinance: OperatingFinance,
     public readonly consultationService: CustomerConsultationService,
+    public readonly worldEvents: WorldEventRuntime,
     private readonly restoredUiSequences: UiSequencesSnapshot | null = null,
   ) {}
 
@@ -55,7 +59,10 @@ export class GameRuntime {
   }
 
   /** 同一运行只加载一次配置；并发调用共享同一次加载，失败后不缓存残缺世界。 */
-  public static async getOrLoad(source: ConfigSource): Promise<GameRuntime> {
+  public static async getOrLoad(
+    source: ConfigSource,
+    eventPackInput?: unknown | (() => Promise<unknown>),
+  ): Promise<GameRuntime> {
     if (GameRuntime.current !== null) {
       return GameRuntime.current;
     }
@@ -64,7 +71,11 @@ export class GameRuntime {
     }
     const loading = (async (): Promise<GameRuntime> => {
       const config = await new LoadGameConfig(source).execute();
-      const runtime = GameRuntime.buildNewRuntime(config);
+      // 资源包在配置读取完成后才可靠就绪；事件包 loader 可延迟到此时再读取 resources。
+      const eventPackRaw = typeof eventPackInput === "function"
+        ? await (eventPackInput as () => Promise<unknown>)()
+        : eventPackInput;
+      const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw);
       GameRuntime.current = runtime;
       return runtime;
     })();
@@ -79,8 +90,8 @@ export class GameRuntime {
   }
 
   /** Builds a fresh new-game runtime from an already validated config (no config reload). */
-  public static createNewFromConfig(config: GameConfigRegistry): GameRuntime {
-    const runtime = GameRuntime.buildNewRuntime(config);
+  public static createNewFromConfig(config: GameConfigRegistry, eventPackRaw?: unknown): GameRuntime {
+    const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw);
     GameRuntime.current = runtime;
     return runtime;
   }
@@ -91,11 +102,11 @@ export class GameRuntime {
    * as the static current runtime. On any failure the previous current runtime is untouched.
    * No pause tokens are carried: the new session starts unpaused and manualPauseToken is null.
    */
-  public static restoreFromSave(raw: unknown, config: GameConfigRegistry): GameRuntime {
+  public static restoreFromSave(raw: unknown, config: GameConfigRegistry, eventPackRaw?: unknown): GameRuntime {
     const snapshot = validateGameSaveSnapshot(raw, config);
     let components: RestoredSaveComponents;
     try {
-      components = createRestoredSaveComponents(snapshot, config);
+      components = createRestoredSaveComponents(snapshot, config, eventPackRaw);
     } catch (error: unknown) {
       if (error instanceof GameSaveRestoreStageError) {
         const detail = error.originalError instanceof Error ? error.originalError.message : String(error.originalError);
@@ -106,6 +117,7 @@ export class GameRuntime {
     const runtime = new GameRuntime(
       config, components.session, components.navigation, components.economy, components.customerSimulation,
       components.checkoutService, components.employeeAutomation, components.operatingFinance, components.consultationService,
+      components.worldEvents,
       snapshot.uiSequences ?? null,
     );
     // Post-construction invariant check before adopting: the real runtime's exports must equal
@@ -165,7 +177,7 @@ export class GameRuntime {
     return false;
   }
 
-  private static buildNewRuntime(config: GameConfigRegistry): GameRuntime {
+  private static buildNewRuntime(config: GameConfigRegistry, eventPackRaw?: unknown): GameRuntime {
     const balance = config.getBalance();
     const session = GameSession.createNew({
       calendarConfig: balance.calendar,
@@ -190,11 +202,14 @@ export class GameRuntime {
     });
     // 经营状态与配置/会话/导航同生命周期：跨场景复用，不随 GameBootstrap 重建。
     const economy = ShopEconomy.createNew(config);
-    const customerQuery: CustomerShopQuery = { getShelfOffers: (shopId: string): readonly ShelfOffer[] => readCustomerShelfOffers(economy, config, shopId) };
     const initialTime = session.getTime();
+    const initialAbs = initialTime.dayIndex * 1440 + initialTime.minuteOfDay;
+    const worldEvents = createNewWorldEventRuntime(config, session, economy, initialAbs, eventPackRaw);
+    const demandPolicy = new EventAwareCustomerDemandPolicy(worldEvents);
+    const customerQuery: CustomerShopQuery = { getShelfOffers: (shopId: string): readonly ShelfOffer[] => readCustomerShelfOffers(economy, config, shopId) };
     const customerSimulation = new CustomerStoreSimulation({ shopId: economy.shopId, archetypes: config.getCustomerArchetypes(), spawnRules: config.getCustomerSpawnRules(), route: config.getCustomerRoute(economy.shopId), knownCategoryIds: config.getCategories().map((x) => x.id), knownItemIds: config.getItems().map((x) => x.id), knownContainerIds: config.getShop(economy.shopId).shelfContainerIds }, {
       nextUint32: () => session.nextRandomUint32(), nextFloat: () => session.nextRandomFloat(), snapshot: () => session.getSnapshot().random,
-    }, customerQuery, new ShopEconomyCustomerGateway(economy), initialTime.dayIndex * 1440 + initialTime.minuteOfDay);
+    }, customerQuery, new ShopEconomyCustomerGateway(economy), initialAbs, demandPolicy);
     const checkoutService = new CheckoutService(economy, customerSimulation, config, config.getCheckoutRules());
     const employee = config.getEmployees()[0];
     if (employee === undefined) throw new Error("EMPLOYEE_CONFIG_MISSING");
@@ -206,6 +221,6 @@ export class GameRuntime {
     // task is not cashier; a fresh runtime is then immediately a valid unified-save capture point.
     checkoutService.advanceTo(startAbs);
     const operatingFinance = new OperatingFinance(economy, config.getFinanceRules(), startAbs);
-    return new GameRuntime(config, session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService);
+    return new GameRuntime(config, session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents);
   }
 }

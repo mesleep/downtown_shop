@@ -178,3 +178,96 @@ Cocos 侧手动验收：浏览器预览、输入、碰撞、场景、UI、资源
 - **D07 禁用**：`ModalButtonSpec/ModalSliderSpec` 新增可选 `disabled=true`，`ModalController` 以禁用配色渲染且不绑定触摸；`ShopView` 在 `maxRestockQuantity=0` 时禁用数量/滑条/一键补满/输入数量/补货上架；`ShopUiController.openRestockQuantityEditor` 同步拒绝；只做禁用不重构。
 - **FINAL-06 fixture**：`tests/fixtures/save/v02-alpha-save.json` 是生产 runtime 导出的合法 V0.2 快照（时点579、员工在途、销售1、咨询3过期、UI序号1/10），`V02AlphaSaveFixture.test.ts` 验证 validate + `GameRuntime.restoreFromSave` 往返。未来迁移以它为基线；本轮仍不实现迁移。
 - **证据**：[TASK-FINAL-008D-012A](tasks/TASK-FINAL-008D-012A.md)、`docs/evidence/TASK-FINAL/`（11张，含升级前后/咨询点击/满货架禁用/最终干净入口）；最终 49 文件 250/250。
+
+## 17. 2026-12-23 TASK-008E / 009A–D：像素美术接入、世界事件运行时、存档诊断与安全门禁（代码/自动化完成；H5 待主代理回填）
+
+> 本节为 2026-12-23 用户授权批次的实际落地结构；状态：代码/自动化完成，H5 最终实测、Codex 反馈与人工验收待主代理回填（见 [docs/evidence/TASK-009/README.md](evidence/TASK-009/README.md)）。本批未改动引擎/构建/依赖/既有经济与顾客核心结算规则；原有 250 项测试保留。
+
+### 17.1 新增分层与文件
+
+| 层 | 新增/修改 | 职责与依赖边界 |
+|---|---|---|
+| domain（纯 TS） | `domain/events/WorldEventTypes.ts`、`WorldEventValidator.ts`、`WorldEventSnapshotValidator.ts` | 事件包/事件/触发/条件/效果/运行态快照类型与严格校验；只读 `WorldEventValidationContext`（由配置转出）；不 import `cc`/DOM/Node，不读现实时间/随机 |
+| application（纯 TS） | `application/events/WorldEventRuntime.ts`、`EventAwareCustomerDemandPolicy.ts`、`WorldEventBootstrap.ts`、`DefaultWorldEventPack.ts` | 逐分钟调度、效果查询、快照导出/恢复；事件→顾客策略适配；组合根辅助（条件读取器/新建/恢复/内置包）；随机只经注入的 `nextUint32`（来自 `GameSession`） |
+| application（纯 TS） | `application/save/SaveDiagnostics.ts`、`SaveSafetyPolicy.ts` | 保存 7 阶段诊断/尝试记录/格式化；`evaluateSaveSafety(ctx,"manual"\|"auto")` 纯函数与原因码；不依赖 UI/存储 |
+| application（纯 TS） | `application/save/GameSaveSnapshot.ts`、`GameSaveSnapshotValidator.ts`、`GameSaveService.ts`、`application/save/ConfigFingerprint.ts`（未改指纹覆盖） | 统一存档 **schemaVersion 2** 根新增 `worldEvents`；v1→v2 内存加法升级；`worldEvents` 严格校验、与 `session` 分钟对齐、恢复重建 `WorldEventRuntime` 并 round-trip 校验；`configFingerprint` 仍只覆盖 `configs/*` 注册表，不含事件包 |
+| infrastructure | `infrastructure/events/CocosWorldEventPackSource.ts`；`infrastructure/storage/SaveSlotStore.ts`（扩展诊断） | `resources.load("events/world_events", JsonAsset)` → `unknown`（失败 warn + `undefined`）；`SaveSlotStore.save` 按阶段标注 `SaveSlotError.stage/originalErrorCode/rollbackFailure`，保留原 `code/message` 与备份/回滚顺序 |
+| presentation | `presentation/art/PixelArtLibrary.ts`、`presentation/events/WorldEventBannerView.ts`；改造 `WorldView`、`CustomerWorldView`、`EmployeeWorldView`、`ClockDebugView`、`ModalController`、`SaveMenuView`、`ShopView` | 像素资源加载/切帧/Nearest/缺图回退；HUD 活动事件横幅；场景/玩家/顾客/员工像素化；HUD/弹窗/标题存档菜单皮肤；经营弹窗头部「存档」按钮；全部只读业务状态，不写存档 |
+| bootstrap | `bootstrap/GameRuntime.ts`、`bootstrap/GameBootstrap.ts` | 持有 `worldEvents`；把 `EventAwareCustomerDemandPolicy` 注入 `CustomerStoreSimulation`；把 supplier 可用性 provider 注入 `ShopUiController`；每帧先事件后顾客；启动加载/回退/存档菜单叠加/诊断记录/自动保存统一走安全门禁 |
+| 独立工具 | `tools/event-studio/`（index.html/styles.css/schema.js/app.js/tests/README） | Event Studio：与游戏运行时**不共享代码、不读写游戏存档/资源**；共享 JSON 契约与三示例；由人工导出/落盘并重新导入 Creator |
+| 资源 | `assets/resources/art/{environment,characters,ui,icons,shop}/*`（36 PNG + `.meta`）；`assets/resources/events/world_events.json`（+ `.meta`） | 原创像素资源（`art-source/pixel-v1/` 生成，主代理补全老街）；事件内容包（不进 `configs/manifest.json` 的 collections，不进 `configFingerprint`） |
+| 测试 | `tests/unit/events/`、`tests/integration/events/`、`tests/unit/save/SaveDiagnostics|SaveSafetyPolicy|SaveSlotStoreDiagnostics`、`tests/integration/save/UnifiedSavePlayerIdleCheckout`、`tests/unit/customer/EventSpawnHooks`、`tests/unit/shop/SupplierAvailabilityEvent` | 新增 55 项 + `GameSaveSnapshotValidator` +1 + `V02AlphaSaveFixture` 更新；全量 57 文件 306/306（主代理 2026-12-23 实测） |
+
+### 17.2 存档 v2 数据流与安全门禁
+
+```text
+[ShopView.onChanged / 60min 周期 / initializeScene / closeShopModal / hide / beforeunload]
+   → GameBootstrap.autoSaveIfSafe(force) ──(统一)──▶ evaluateSaveSafety(ctx,"auto")
+   [存档菜单「立即保存 / 确认覆盖」] ─────────────▶ evaluateSaveSafety(ctx,"manual")
+        │ blocked → blockedSaveAttempt(stage=safety_guard, 原因码) → "未保存 [safety_guard] …"（不写盘）
+        ▼ allowed
+   snapshot = runtime.exportSaveSnapshot({savedAt, uiSequences})             // 失败 → snapshot_capture
+        ▼
+   SaveSlotStore.save(snapshot)                                              // 新快照校验→序列化→读/验旧主档→旧有效才备份→写主档→失败回滚
+        ├─ validateGameSaveSnapshot(snapshot, config)                       // 失败 → snapshot_validation（保留原校验码）
+        ├─ JSON.stringify                                                   // 失败 → serialization (SAVE_SERIALIZATION_FAILED)
+        ├─ read/validate old main → write backup (仅旧主档有效)            // 失败 → storage_backup (SAVE_STORAGE_READ_FAILED / SAVE_WRITE_FAILED + originalErrorCode)
+        ├─ write main                                                       // 失败 → storage_main；尝试回滚旧主档；回滚失败附 rollbackFailure(stage=rollback)
+        ▼ success
+   savedSaveAttempt(stage=storage_main, code=SAVE_OK, backupUpdated) → GameBootstrap.lastSaveDiagnostic / getLastSaveDiagnostic()
+```
+
+- **门禁真值来源**：`GameBootstrap.buildSaveSafetyContext()` 读取 `sceneTransitionPending`、`shopUi.isOpen()`、`shopUi.getPendingOrderId()`、`checkoutService.getOperatorId()`、`checkoutService.getActive()!=null`、`saveMenuView.isOpen()`；手动/自动/菜单提示共用同一策略与优先级（`SCENE_TRANSITION_PENDING > TRIAL_ORDER_PENDING > PLAYER_CHECKOUT_ACTIVE > CHECKOUT_OPERATOR_UNKNOWN > SAVE_MENU_OPEN(auto)`）。`shopModalOpen` 仅影响提示不阻止。
+- **暂停令牌**：存档菜单用独立 `save-menu` 令牌，可与 `shop-ui-modal` 并存；关闭只释放自身；快照不保存任何令牌/草稿/UI 阶段。
+- **覆盖确认**：已有有效主档时先进入确认态；过期/重复确认不直接落盘（代码路径；H5 实点待回填）。
+- **v1→v2 加法升级**：`schemaVersion=1` 且仅 v1 根字段 → 校验时在内存补空 `worldEvents`（`lastProcessedMinute=session 当前分钟`；无活动/历史/冷却/occurrence），不重放/不重抽/不改写旧 section；原始 `v02-alpha-save.json` 保持 v1。旧 Alpha 与其它版本、v2 缺 `worldEvents`、内容/指纹不符明确拒绝。
+- 详见 [TASK-008E](tasks/TASK-008E.md)、[DATA_SCHEMA](DATA_SCHEMA.md) 末节、[DECISIONS](DECISIONS.md) ADR-029/033。
+
+### 17.3 事件数据流与调度
+
+```text
+Event Studio（独立静态页，人工导出） ──人工落盘──▶ assets/resources/events/world_events.json
+   ──Creator 导入/重启预览──▶ loadCocosWorldEventPack()（失败→undefined→内置 DefaultWorldEventPack）
+   ──validateWorldEventPack(pack, contextFromConfig)──▶ WorldEventRuntime
+        hooks: { calendar: balance.calendar, conditions: ShopEconomy 只读, random: session.nextRandomUint32 }
+        advanceTo(absMinute) 逐分钟：expireCooldowns → expireActiveEvents → triggerScheduledEvents → triggerRandomEvents
+        ├─ EventAwareCustomerDemandPolicy → CustomerDemandPolicy 扩展钩子 → CustomerStoreSimulation（旧 CustomerSimulation 同样读取）
+        ├─ isSupplierAvailable(supplierId) → ShopUiController.openPurchase / submitPurchase
+        ├─ getActiveEventViews() → WorldEventBannerView
+        └─ exportSnapshot() → GameSaveSnapshot v2.worldEvents → SaveSlotStore；restoreFromSave → restoreWorldEventRuntime（同一事件包）
+```
+
+- `GameBootstrap.update` 顺序：`session.advanceRealTime` → `worldEvents.advanceTo(absMinute)` → `customerSimulation.advanceTo` → `consultationService` → `employeeAutomation` → `checkoutService` → `operatingFinance`；要保存时统一分钟已对齐（`worldEvents.lastProcessedMinute` 参与跨域校验）。
+- 内容包与静态配置解耦：`world_events.json` 不进 `assets/resources/configs/manifest.json`、不进 `configFingerprint`；事件增删不使旧档因指纹失效；事件运行态由快照承载（未知 eventId 保留记录不执行效果）。
+- 详见 [EVENT-SYSTEM-DESIGN](events/EVENT-SYSTEM-DESIGN.md)、[TASK-009C](tasks/TASK-009C.md)。
+
+### 17.4 顾客策略钩子（真实读取）
+
+- `domain/customer/CustomerSimulation.ts` 的 `CustomerDemandPolicy` 新增**可选**钩子：`categoryDemandMultiplierBps?(shopId, categoryId)`、`spawnProbabilityMultiplierBps?(shopId)`、`archetypeSpawnWeightMultiplierBps?(shopId, archetypeId)`；缺省 10000（中性）。`assess` 仍返回 `demandMultiplierBps` / `priceAcceptanceMultiplierBps`。
+- `CustomerStoreSimulation`（正式）与旧 `CustomerSimulation`：
+  - `decide`：类别权重 = `preferredCategoryWeights[cat] × max(0, categoryDemandMultiplierBps)`；类别内商品权重 = `preferredCategoryWeights[chosenCategory] × max(1, assess(item).demandMultiplierBps)`；`accepts` 用 `floor(referencePrice × toleranceBps × priceAcceptanceMultiplierBps / 1e8)` 作上限。
+  - `maybeSpawn`：`spawnProbabilityMultiplierBps` 乘入 `spawnRules.spawnProbabilityBps`（clamp 0..10000；≤0 不生成且不消耗随机）；`archetypeSpawnWeightMultiplierBps` 乘入各原型 `spawnWeight`；均只读策略，不写顾客/经济状态。
+- `EventAwareCustomerDemandPolicy` 是唯一事件适配器：把 `WorldEventRuntime` 的 `getCategoryDemandMultiplierBps / getItemDemandMultiplierBps / getCategoryPriceAcceptanceMultiplierBps / getSpawnProbabilityMultiplierBps / getArchetypeSpawnWeightMultiplierBps` 映射为上述钩子；无缓存，到期/读档后自动反映；`neutralEventAwarePolicy()` 提供全中性实现。
+- 未做：父分类聚合、商品→类别汇总、员工自动采购事件联动（见设计文档“已知限制”）。
+
+### 17.5 供应商停供钩子
+
+- `ShopUiController` 构造末参新增可选 `isSupplierAvailable: (supplierId) => boolean`（默认 `null` = 总是可用，保持旧测试/旧调用兼容）；`GameBootstrap` 注入 `(supplierId) => runtime.worldEvents.isSupplierAvailable(supplierId)`。
+- `openPurchase(supplierId)`：校验供应商配置后若不可用 → 返回 `false`、`feedback` 为 error（“当前世界事件影响：该供应商暂停供货…”），不打开弹窗、不改状态。
+- `submitPurchase()`：在调用 `PurchaseStock` 前**重新读取**；不可用 → 返回 `false`、error 反馈、不调经济用例（资金/库存/订单不变）；事件恢复后同一弹窗可成功提交。
+- 语义：任一活动事件 `supplier_availability(targetId=supplierId, value=0)` → 不可用；`value=1` 不覆盖其它 0；只作用于采购入口，不取消已有订单/不改库存。
+
+### 17.6 像素美术资源加载与表现层边界
+
+- `PixelArtLibrary` 是表现层唯一资源注册表：`ensureLoaded()` 预加载 36 张（场景 3、角色表 6、头像 6、UI 7、图标 13、商品图集 1）为 `SpriteFrame`，逐项失败仅 warn/null；角色表按 8 列×2 行切 48×72 帧（列顺序 `down,down_left,left,up_left,up,up_right,right,down_right`；行 `0 idle / 1 walk`）；帧尽力设 Nearest/Clamp/无 mipmap。
+- `GameBootstrap.loadAndInitialize` 先读 manifest 唤醒 resources bundle，再并行 `PixelArtLibrary.ensureLoaded()` 与 `loadCocosWorldEventPack()`；两者任一失败不阻断核心玩法；`GameRuntime` 创建后场景初始化把 `PixelArtLibrary.getCurrent()` 传给表现层；切场景复用同一 library。
+- 消费点：`WorldView`（场景 1:1 底图 + 玩家 8 方向 idle/walk 行切换；缺图逐项回退旧 `MapGraphics`/黄色圆点）、`CustomerWorldView`（按 `archetypeId` 取角色表 + 位移方向列；末位回退彩色圆点）、`EmployeeWorldView`（正面 idle 帧；回退圆点）、`WorldEventBannerView`（事件图标 + 名称 + 剩余时间，最多 3 条 +N；无图仅文字）、`ClockDebugView`（`hud_bg` + `icon_clock`/`icon_money`；缺图回退旧底板）、`ModalController`（`panel_bg` 9-slice，运行时 inset 28；缺图回退旧底板；按钮仍 Graphics）、`SaveMenuView`（标题/开始状态且视口 ≥920×480 用 `title_bg` 全屏背景 + 右侧品牌字；游戏内存档不显标题背景；缺图/小视口回退旧布局）。
+- 已加载但暂未消费：`button_*` 4、其余 8 个图标、6 头像、`shop/products.png`（详见 [TASK-009D](tasks/TASK-009D.md) §6）。
+- 表现层依赖 Cocos，无独立单测；视觉/回退由 H5 实图验证（待主代理回填）；`domain`/`application` 的纯 TS 边界由 `tests/unit/architecture/coreIndependence.test.ts` 自动遍历继续约束（含新增 events/save 文件）。
+
+### 17.7 工具与文档
+
+- `tools/event-studio/` 是独立静态 H5 工具（原生 HTML/CSS/JS、无依赖/无构建/无 `eval`/无外网；Node 56 项 schema 测试 + 无头 Chrome 27 项冒烟；3 张截图）。与运行时共享 JSON 契约但**不共享代码**；两套校验的边界差异见 [EVENT-SYSTEM-DESIGN](events/EVENT-SYSTEM-DESIGN.md) §12 与 [TASK-009B](tasks/TASK-009B.md) §8（如条件 >8 条、条件值上限——运行时为最终关卡）。
+- 美术规范/资源清单：[ART-STYLE-GUIDE](art/ART-STYLE-GUIDE.md)（美术子代理维护）、`art-source/pixel-v1/manifest.json`（36 PNG、258 项校验 0 失败）。
+- 文档地图：任务记录 `docs/tasks/TASK-008E.md`、`TASK-009A.md`–`TASK-009D.md`；共享事件设计 `docs/events/EVENT-SYSTEM-DESIGN.md`；证据索引 `docs/evidence/TASK-009/README.md`；契约增补见 [DATA_SCHEMA](DATA_SCHEMA.md) 末节；决策见 [DECISIONS](DECISIONS.md) ADR-029~033。
+- **未验证/待回填**：H5 最终实测截图与根因结论、Codex 架构师反馈、微信小游戏/真机、素材缺图回退实测、`validate:content` 结果；`docs/evidence/TASK-009/` 当前仅有 3 张 Event Studio 截图。本文档不宣称最终验收通过。
