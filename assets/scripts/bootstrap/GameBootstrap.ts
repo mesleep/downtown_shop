@@ -473,8 +473,11 @@ export class GameBootstrap extends Component {
     });
     debugView.bindWorld(region.displayName, joystickState);
     this.shopUi = new ShopUiController(runtime.session, runtime.economy, runtime.config, runtime.checkoutService, runtime.operatingFinance, (supplierId) => runtime.worldEvents.isSupplierAvailable(supplierId));
-    const restoredUiSequences = runtime.getRestoredUiSequences();
-    if (restoredUiSequences !== null) this.shopUi.restoreUiSequences(restoredUiSequences);
+    // TASK-008E-FOLLOWUP：场景切换时同一 runtime 的账本/AI/天气保持，但 ShopUiController 重建；
+    // 必须恢复 UI 已消耗的序号高水位（读档快照或跨场景 live），否则下一次自动保存会 INVALID_UI_SEQUENCES。
+    const sceneUiBaseline = runtime.resolveUiSequenceBaseline();
+    if (sceneUiBaseline !== null) this.shopUi.restoreUiSequences(sceneUiBaseline);
+    runtime.rememberUiSequences(this.shopUi.getUiSequences());
     this.shopView = new ShopView(
       this.node,
       viewport,
@@ -483,6 +486,8 @@ export class GameBootstrap extends Component {
         this.fractionalMilliseconds = 0;
         this.clearInput();
         this.debugView?.refresh();
+        // TASK-008E-FOLLOWUP：先同步 UI 序号高水位（跨场景保留），再请求自动保存。
+        this.rememberUiSequences();
         // FINAL-03：重大经营操作（采购/上架/改价/升级等）成功后请求自动保存；短时间请求合并。
         this.autoSaveIfSafe(true);
       },
@@ -608,6 +613,8 @@ export class GameBootstrap extends Component {
     const target = candidate.target;
     if (target.type === "scene_exit") {
       this.debugView?.showMessage(`正在前往${target.displayName}…`);
+      // 切场景前先记住 UI 序号高水位（新场景的 ShopUiController 会从 runtime 恢复）。
+      this.rememberUiSequences();
       this.autoSaveIfSafe(true);
       const transition = this.sceneTransitionController?.transitionToExit(target.id);
       if (transition !== undefined) {
@@ -1099,6 +1106,13 @@ export class GameBootstrap extends Component {
    * 暂停内已提交的安全状态；只拒绝存档菜单打开/场景切换中/玩家正在收银（player & active!=null）/
    * 试营业挂起订单。强制/操作触发可发生在经营弹窗内/暂停中；周期请求只写统一分钟已推进的状态。
    */
+  /** TASK-008E-FOLLOWUP：把当前 UI 序号高水位登记到同一 runtime，供保存/下一场景恢复。 */
+  private rememberUiSequences(): void {
+    const runtime = this.runtime;
+    const ui = this.shopUi;
+    if (runtime !== null && ui !== null) runtime.rememberUiSequences(ui.getUiSequences());
+  }
+
   private autoSaveIfSafe(force: boolean): void {
     const runtime = this.runtime;
     if (runtime === null || this.saveSlotStore === null) return;
@@ -1144,9 +1158,14 @@ export class GameBootstrap extends Component {
     }
     let snapshot: ReturnType<GameRuntime["exportSaveSnapshot"]>;
     try {
-      const uiSequences = this.shopUi?.getUiSequences() ?? {
-        purchaseRequestSequence: 0, autoRestockSequence: 0, transferSequence: 0, trialOrderSequence: 0,
-      };
+      // TASK-008E-FOLLOWUP：保存前把当前 controller 序号并入 runtime 高水位（覆盖绕过 ShopView 回调
+      // 的直接 controller 调用）；快照写高水位，既保证合法（≥ 账本已用 UI ID 序号），也让后续
+      // 场景切换重建 ShopUiController 时恢复到同一高水位。
+      const currentUiSequences = this.shopUi?.getUiSequences() ?? null;
+      if (currentUiSequences !== null) runtime.rememberUiSequences(currentUiSequences);
+      const uiSequences = runtime.getLiveUiSequences()
+        ?? runtime.resolveUiSequenceBaseline()
+        ?? { purchaseRequestSequence: 0, autoRestockSequence: 0, transferSequence: 0, trialOrderSequence: 0 };
       snapshot = runtime.exportSaveSnapshot({
         savedAt: new Date().toISOString(),
         uiSequences,

@@ -14,6 +14,7 @@ import { readCustomerShelfOffers } from "../application/customer/CustomerShopOff
 import { CustomerConsultationService } from "../application/customer/CustomerConsultationService";
 import { canonicalJson } from "../application/save/ConfigFingerprint";
 import { GameSaveValidationError } from "../application/save/GameSaveErrors";
+import { validateUiSequences } from "../application/save/GameSaveSnapshot";
 import type { CaptureGameSaveOptions, GameSaveSnapshot, UiSequencesSnapshot } from "../application/save/GameSaveSnapshot";
 import {
   captureGameSaveSnapshot,
@@ -233,6 +234,43 @@ export class GameRuntime {
 
   /** UI counters read from the snapshot used by the most recent restoreFromSave; null for a new game. */
   public getRestoredUiSequences(): UiSequencesSnapshot | null {
+    return this.restoredUiSequences === null ? null : { ...this.restoredUiSequences };
+  }
+
+  /**
+   * TASK-008E-FOLLOWUP：ShopUiController 在场景切换时会随 GameBootstrap 重建，而经济账本中的
+   * UI 发出 ID（ui_purchase_N/ui_auto_restock_N/ui_transfer_N/trial_order_N）仍留在同一 runtime。
+   * UI 序号属于“本次游玩会话的已消耗 ID 高水位”，必须跟 runtime 跨场景保留，否则新场景的
+   * 控制器从 0 开始，下一次自动保存会被 INVALID_UI_SEQUENCES 拒绝（并显示保存失败）。
+   */
+  private liveUiSequences: UiSequencesSnapshot | null = null;
+
+  /** 最近一次从 ShopUiController 同步的 UI 序号（跨场景高水位；不进入存档字段，快照仍按原契约抓取）。 */
+  public getLiveUiSequences(): UiSequencesSnapshot | null {
+    return this.liveUiSequences === null ? null : { ...this.liveUiSequences };
+  }
+
+  /** 场景切换/每次界面动作后报告当前 UI 序号；逐字段取高水位，避免迟到/较旧的回调把计数器回退。 */
+  public rememberUiSequences(raw: UiSequencesSnapshot): void {
+    const validated = validateUiSequences(raw, "$.liveUiSequences");
+    if (this.liveUiSequences === null) {
+      this.liveUiSequences = validated;
+      return;
+    }
+    this.liveUiSequences = {
+      purchaseRequestSequence: Math.max(this.liveUiSequences.purchaseRequestSequence, validated.purchaseRequestSequence),
+      autoRestockSequence: Math.max(this.liveUiSequences.autoRestockSequence, validated.autoRestockSequence),
+      transferSequence: Math.max(this.liveUiSequences.transferSequence, validated.transferSequence),
+      trialOrderSequence: Math.max(this.liveUiSequences.trialOrderSequence, validated.trialOrderSequence),
+    };
+  }
+
+  /**
+   * 新建场景时 ShopUiController 的序号基线：优先跨场景 live 高水位，其次读档时快照中的序号；
+   * 全新游戏两者都为空（由调用方记下 0 基线）。
+   */
+  public resolveUiSequenceBaseline(): UiSequencesSnapshot | null {
+    if (this.liveUiSequences !== null) return { ...this.liveUiSequences };
     return this.restoredUiSequences === null ? null : { ...this.restoredUiSequences };
   }
 

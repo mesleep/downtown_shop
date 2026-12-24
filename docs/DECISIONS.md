@@ -394,3 +394,13 @@
 - **备选（拒绝）**：在旧 navy 布局上加色/换皮（信息层级与溢出仍在）；插入式编辑条（行位移/列表穿 footer 不可解）；为采购/补货/定价重建业务控制器或改 `ShopUiController`（越界、风险高）；新图集/新 UI 贴图（无素材/未授权；暖木底板保留）；用 zIndex/固定 CSS 掩盖层级或跳过真实点击只测 controller（已发现真 bug，说明需真实指针事件回归）；把 `1280×559` 压扁当正常布局（误判 compact；以 frame 高/真实视口区分）；同时重做库存/收银（只 token/compact 适配与 smoke，避免范围膨胀）。
 - **影响**：新增 10 个模块（`ShopThemeTokens`/`ShopLayout`/`ShopUiPrimitives`/`ShopFilterBar`/`ShopProductRow`/`ShopEmptyState`/`ShopQuantityEditor`/`ShopCartPanel`/`ShopShelfDetailPanel`/`ShopSliderControl`）+ 重写 `ShopView`（932→~900 行）+ `ModalController` 三处兼容改动；`Task009FArtWiring` 12 项语义保留；新增 40 项测试（3 文件），全量 **86 文件 546 项全部通过**、typecheck 0、validate 3/3；H5 证据 `docs/evidence/TASK-009G/`（12 张 after + `capture-measure.json`；改前 `UI-PURCHASE-SHELF-2026-12-24/`）；009G 提交 hash 待 root 回填；限制/P1：无并排合成图、缺滚动/拖拽 H5 专项断言、库存/试营业/收银/账单未逐状态重拍、采购默认类别沿用“食品饮料”、compact 购物车可视 5 行、仅 Chromium 预览无微信真机/iOS 惯性滚动；主按钮文字 2px 墨描边为对比取舍。
 - **是否需要用户确认**：否（架构师 TASK-009G 授权规格内）；采购默认是否改为“全部”、compact 购物车保留 5 行可视、并排对照图是否补，待 root/架构师确认。
+
+
+## ADR-040 TASK-008E-FOLLOWUP 场景切换保留 UI 序号高水位（2026-12-24 21:30）
+
+- **日期**：2026-12-24。**状态**：FIXED；typecheck 0、87 文件/550 项测试全绿、validate 3/3；H5 复验通过。
+- **问题**：用户反馈采购后回店补货/收银台附近出现“保存失败”。H5 复现为自动保存 `INVALID_UI_SEQUENCES`：场景切换重建 `ShopUiController` 后 UI 发出 ID 序号归零，而同一 `GameRuntime` 经济账本/订单仍保留已用 ID 序号；`GameSaveSnapshotValidator` 正确拒绝，`recordSaveFailure` 把完整诊断显示到 HUD。
+- **选择**：把 UI 序号视为同一游玩会话的“已消耗 ID 高水位”，保存在 `GameRuntime`（内存）并跨场景恢复：`liveUiSequences` + `rememberUiSequences`（校验、逐字段 max）+ `resolveUiSequenceBaseline`（live→restored→新局 0）；`GameBootstrap` 在场景初始化、`onChanged`、`scene_exit` 前、`saveNow` 前同步，保存快照使用 runtime 高水位。`ShopUiController`/经济/订单/库存/定价规则/存档 schema 不改，`uiSequences` 字段契约保持。
+- **备选（未选）**：① 从经济账本反推序号（只能覆盖已记账项，试营业失败/失败采购等已消耗但未落账的序号可能复用；且需重复 validator 逻辑）；② 把整个 `ShopUiController` 挂到 runtime（生命周期/弹窗/暂停令牌耦合大）；③ 放宽快照校验（会允许 ID 复用，拒绝）。选高水位保留语义且最小改动。
+- **影响**：`GameRuntime.ts`（live 高水位方法）、`GameBootstrap.ts`（恢复/同步/保存接线）、新增回归测试 `tests/integration/save/SceneTransitionUiSequences.test.ts`、任务/证据 `TASK-008E-FOLLOWUP`；未来新增 UI 发出 ID 的新序号字段须加入 `UiSequencesSnapshot` 与 `rememberUiSequences`。
+- **是否需要用户确认**：否（用户直接要求修复；属缺陷修复，按既有 008E/012A 契约；不改变玩法/存档版本）。

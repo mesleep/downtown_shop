@@ -24,7 +24,7 @@
       "source": "ARCHITECTURE.md",
       "destination": "docs/ARCHITECTURE.md",
       "sourceSha256": "f301f905b081a9e81508309d566dc036007bbca253c59089b58e2aba0b54f1eb",
-      "repositorySha256": "2840e7509f23d207651683341a7e65505ac9c1cd34bda8751b31c8daeee1b808"
+      "repositorySha256": "678113033441eeb024ee44537ec465a78745f9ed87d8afbd55bce87a1245b96b"
     },
     {
       "source": "DATA_SCHEMA.md",
@@ -36,7 +36,7 @@
       "source": "ROADMAP.md",
       "destination": "docs/ROADMAP.md",
       "sourceSha256": "44c7642de1b1d4595ff9fc3f96551312ea007eec8a66538e72cdb3aab68b9bad",
-      "repositorySha256": "c91cdfb25c416dd9e6c86c4e0b47f04aa2f1732a8dbfd7c9d878d85c1e456650"
+      "repositorySha256": "0e38ee4ec756706d71e8fd9bae14d86990244fc343f2516b14ec12e656420b66"
     }
   ],
   "requiredFiles": [
