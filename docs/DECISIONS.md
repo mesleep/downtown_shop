@@ -404,3 +404,26 @@
 - **备选（未选）**：① 从经济账本反推序号（只能覆盖已记账项，试营业失败/失败采购等已消耗但未落账的序号可能复用；且需重复 validator 逻辑）；② 把整个 `ShopUiController` 挂到 runtime（生命周期/弹窗/暂停令牌耦合大）；③ 放宽快照校验（会允许 ID 复用，拒绝）。选高水位保留语义且最小改动。
 - **影响**：`GameRuntime.ts`（live 高水位方法）、`GameBootstrap.ts`（恢复/同步/保存接线）、新增回归测试 `tests/integration/save/SceneTransitionUiSequences.test.ts`、任务/证据 `TASK-008E-FOLLOWUP`；未来新增 UI 发出 ID 的新序号字段须加入 `UiSequencesSnapshot` 与 `rememberUiSequences`。
 - **是否需要用户确认**：否（用户直接要求修复；属缺陷修复，按既有 008E/012A 契约；不改变玩法/存档版本）。
+
+
+## ADR-041 TASK-009H 顾客匀速行走、头顶状态图标、收银进度条与一次性收款反馈（2026-12-24 22:47）
+
+- **日期**：2026-12-24。**状态**：FIXED / H5 验证；94 文件/588 项、typecheck0、validate3/3。
+- **问题**：用户反馈顾客走路像瞬移、状态文字在脚底且与玩家重叠、收银无进度可视、收款时 HUD 金额处缺少“挣钱了”的反馈；Codex 21:46 拆 TASK-009H P0。
+- **选择**：
+  1) 顾客行走：`CustomerVisualGlide` 由 6/s 指数追逐改 **102.4px/s 匀速**（64px/625ms），保留 >140px snap/暂停冻结/到达停稳；不改逻辑 tick。
+  2) 状态：架构师生成 192×24 8状态图标 sheet；`CustomerStatusMarker` + 纯状态机挂 label 层，脚底+86px、24×24、120ms淡入/上浮2px、离店3px漂移；彻底删除文字 Label。**映射按生成图画面语义**（5=queued两人候队、6=leaving门、7=walking_to_queue小票金币），不按文字声明顺序（否则门配给排队、小票配给离店）。
+  3) 进度条：世界-space `CheckoutProgressView` 锚点柜台前沿 (755,160) 而非员工名牌区 (y≈185/脚底210)；y=198 初版在 H5 压字后下移；18/s 平滑、≥80%金、完成180ms金闪后收起；玩家/员工共用只读 `CheckoutServiceView`。
+  4) 收款反馈：`CheckoutPresentationTracker` 使用 `completedCount` 增 + `busy=false` + `getLastResult()`（**不能从 CheckoutServiceView 读 lastResult，它不在该契约**；不比较钱包差）；`CheckoutCashFeedbackView` 从资金标签下方 -58px 起浮28px、金币从-68px起、文字最后绘制在最上层、glow放HUD文字后且最大1.25×，避免盖住“资金 ¥…”与 +¥文案；700ms 清理、暂停冻结、读档 baseline 不重播。
+- **备选（未选）**：直接改 24×36 角色格/碰撞锚点（破坏契约）；文字→图标仅换皮肤但保留 Label（用户明确不要文字）；进度条放弹窗/屏幕顶部（用户要收银台上方世界-space）；钱包余额差触发反馈（采购/费用会误触发）；反馈直接覆盖在金额文字上（实测压字/金币挡字，已改到 HUD 下沿下方）。
+- **影响**：新增 `CustomerStatusIconView/Marker`、`CheckoutProgressModel/View`、`CheckoutPresentationTracker`、`CashFeedbackModel/View`、`customer_status_icons.png`；改 `CustomerVisualGlide/CustomerWorldView/PixelArtLibrary/ClockDebugView/GameBootstrap`；测试新增/更新；未改领域/存档/ShopUiController/CheckoutService。
+- **待确认**：状态图标5–7格语义映射；进度条 y=160 与 compact 下叠加货架区是否可接受；用户/架构师可要求重生成或调整。
+
+## ADR-042 TASK-009I 2px 粗像素世界美术默认启用、detailed 可回退（2026-12-24 22:47）
+
+- **日期**：2026-12-24。**状态**：IMPLEMENTED/H5 验证；94/588 全绿、typecheck0、validate3/3。
+- **问题**：用户“美术的像素太精细了，像素点大一点”；架构师建议可逆 2px 粗像素变体、不改 48×72/32×32/碰撞锚点契约为 24×36。
+- **选择**：14 张世界美术（6角色/商品/4patch/3场景）各做 2×2 BOX 降采样→Nearest 回原画布（`pixel-artist` staging + QA 164项/1.19M 块一致）；运行时独立目录 `art/coarse/`，`PixelStyleRegistry` 默认 coarse、H5 `?pixelStyle=detailed` 回退；`PixelArtLibrary.ensureLoaded(style)`、`worldPath` 选择、商品缓存加 style；`EnvironmentVisualView` patch 随风格；UI/HUD/中文/button/图标/状态图标/粒子/光照不粗化；原 detailed 素材不覆盖。
+- **备选（未选）**：直接覆盖原素材（不可回退、破坏历史测试）；改角色格24×36（锚点/格/碰撞契约风险）；全局后处理整帧马赛克（UI/中文变糊）；仅角色/图标不粗化场景（用户整体“美术”反馈，场景木纹/货架像素点最显眼，故本轮一并）。
+- **影响**：`art-source/pixel-v2/coarse/`（staging 30文件/生成脚本/manifest/QA/预览）、`assets/resources/art/coarse/`（14 png+meta）、`PixelStyleRegistry.ts`、`PixelArtLibrary`、`EnvironmentVisualView`、`GameBootstrap`；测试 `PixelStyleRegistry`/`Task009ICoarseAssets`/更新 TASK-009F/EnvironmentWiring；不改逻辑/碰撞/存档。
+- **风险**：粗化损失细节（细长商品/五官）；2px 半透明粗边略软；粒子/光照仍细像素；未做微信真机。

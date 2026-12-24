@@ -1,0 +1,19 @@
+01-coarse-customers menu labels [
+  '可继续上次经营',
+  '春季 1日 18:19 · 街边小卖部',
+  '现实保存时间：2026-12-24 22:25',
+  '继续游戏',
+  '开始新游戏'
+]
+01-coarse-customers state {"style":"coarse","steps":0,"time":{"dayIndex":0,"minuteOfDay":1101},"customers":[{"id":"customer_000028","st":"leaving"},{"id":"customer_000029","st":"queued"},{"id":"customer_000030","st":"leaving"},{"id":"customer_000031","st":"walking_to_browse"}],"shelf":35}
+shot 01-coarse-customers 1280x720
+02-detailed-fallback-customers menu labels [
+  '可继续上次经营',
+  '春季 1日 18:23 · 街边小卖部',
+  '现实保存时间：2026-12-24 22:30',
+  '继续游戏',
+  '开始新游戏'
+]
+02-detailed-fallback-customers state {"style":"detailed","steps":0,"time":{"dayIndex":0,"minuteOfDay":1105},"customers":[{"id":"customer_000028","st":"leaving"},{"id":"customer_000029","st":"queued"},{"id":"customer_000030","st":"leaving"},{"id":"customer_000031","st":"browsing"}],"shelf":35}
+shot 02-detailed-fallback-customers 1280x720
+errs 0 []

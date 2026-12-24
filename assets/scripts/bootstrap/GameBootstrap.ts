@@ -28,6 +28,7 @@ import { CocosConfigSource } from "../infrastructure/config/CocosConfigSource";
 import { loadCocosWorldEventPack } from "../infrastructure/events/CocosWorldEventPackSource";
 import { loadCocosWeatherBusinessRules, loadCocosWeatherRules } from "../infrastructure/weather/CocosWeatherRulesSource";
 import { PixelArtLibrary } from "../presentation/art/PixelArtLibrary";
+import { resolvePixelArtStyle } from "../presentation/art/PixelStyleRegistry";
 import { WorldEventBannerView } from "../presentation/events/WorldEventBannerView";
 import { EnvironmentVisualView } from "../presentation/environment/EnvironmentVisualView";
 import { resolveWorldEnvironment } from "../presentation/environment/WorldEnvironment";
@@ -40,6 +41,9 @@ import { PlayerController } from "../presentation/world/PlayerController";
 import { SceneTransitionController } from "../presentation/world/SceneTransitionController";
 import { WorldView } from "../presentation/world/WorldView";
 import { CustomerWorldView } from "../presentation/customer/CustomerWorldView";
+import { CheckoutProgressView } from "../presentation/checkout/CheckoutProgressView";
+import { CheckoutCashFeedbackView } from "../presentation/checkout/CheckoutCashFeedbackView";
+import { CheckoutPresentationTracker } from "../presentation/checkout/CheckoutPresentationTracker";
 import { EmployeeControlView } from "../presentation/employee/EmployeeControlView";
 import { ConsultationControlView } from "../presentation/customer/ConsultationControlView";
 import { EmployeeWorldView } from "../presentation/employee/EmployeeWorldView";
@@ -103,6 +107,12 @@ export class GameBootstrap extends Component {
   private customerDebugView: CustomerDebugView | null = null;
   private customerWorldView: CustomerWorldView | null = null;
   private employeeWorldView: EmployeeWorldView | null = null;
+  /** TASK-009H：收银台上面的世界-space 进度条（只读 CheckoutServiceView）。 */
+  private checkoutProgressView: CheckoutProgressView | null = null;
+  /** TASK-009H：每笔新成交只处理一次；以场景进入时的 completedCount 为 baseline。 */
+  private checkoutPresentationTracker: CheckoutPresentationTracker | null = null;
+  /** TASK-009H：HUD 金额处一次性收款反馈（+¥金额/金币/光晕/金额轻弹）。 */
+  private checkoutCashFeedbackView: CheckoutCashFeedbackView | null = null;
   private eventBanner: WorldEventBannerView | null = null;
   /** TASK-010B presentation-only seasonal/lighting/weather overlay (never saved). */
   private environmentView: EnvironmentVisualView | null = null;
@@ -197,7 +207,11 @@ export class GameBootstrap extends Component {
         // 同上：已有 runtime 时补读 010C 经营 TUNING；仅影响经营倍率，不进存档/指纹。
         this.weatherBusinessRulesRaw = await loadCocosWeatherBusinessRules();
       }
-      await PixelArtLibrary.ensureLoaded().catch((error: unknown) => {
+      // TASK-009I：世界美术默认 coarse（2px 粗像素）；H5 可 ?pixelStyle=detailed 对照，失败仍灰盒回退。
+      const pixelStyleSearch = typeof window !== "undefined" && typeof window.location !== "undefined"
+        ? window.location.search
+        : "";
+      await PixelArtLibrary.ensureLoaded(resolvePixelArtStyle(pixelStyleSearch)).catch((error: unknown) => {
         console.warn("[PixelArt] 像素美术加载失败，本次使用灰盒回退", error);
         return null;
       });
@@ -261,6 +275,8 @@ export class GameBootstrap extends Component {
       this.playerController?.updateMovement(0);
       // TASK-010B: frozen state/tint while paused; dt=0 freezes cosmetic particle drift.
       this.refreshWorldEnvironment(0);
+      // TASK-009H：暂停冻结收银进度/完成保持计时/收款特效；不 observe 新成交。
+      this.syncCheckoutPresentation(0, true);
       this.refreshHud();
       return;
     }
@@ -293,6 +309,8 @@ export class GameBootstrap extends Component {
       }
       this.autoSaveIfSafe(false);
     }
+    // TASK-009H：每帧（含未跨游戏分钟帧）动画进度条/收款特效；成交检测只读 completedCount/lastResult。
+    this.syncCheckoutPresentation(deltaTime, false);
     // TASK-009E: only non-paused frames reach here; pass real frame delta so walk phases advance by time,
     // while position deltas (inside sync) decide whether a character is actually walking.
     this.customerWorldView?.sync(deltaTime);
@@ -352,6 +370,11 @@ export class GameBootstrap extends Component {
     this.customerDebugView = null;
     this.customerWorldView?.destroy();
     this.customerWorldView = null;
+    this.checkoutCashFeedbackView?.destroy();
+    this.checkoutCashFeedbackView = null;
+    this.checkoutProgressView?.destroy();
+    this.checkoutProgressView = null;
+    this.checkoutPresentationTracker = null;
     this.employeeWorldView?.destroy();
     this.employeeWorldView = null;
     this.employeeControlView?.destroy();
@@ -414,6 +437,15 @@ export class GameBootstrap extends Component {
       this.customerWorldView = new CustomerWorldView(worldView.root, runtime.customerSimulation, pixelArt);
       this.customerWorldView.sync();
     }
+    // TASK-009H：收银进度条与完成追踪只读同一 runtime 的 CheckoutService；baseline=当前已完成笔数，
+    // 读档/切场景重进不会重播历史收款反馈。挂在 WorldView.root（地图/角色坐标空间）。
+    this.checkoutProgressView?.destroy();
+    this.checkoutProgressView = null;
+    this.checkoutCashFeedbackView?.destroy();
+    this.checkoutCashFeedbackView = null;
+    const checkoutBaseline = runtime.checkoutService.getView().completedCount;
+    this.checkoutProgressView = new CheckoutProgressView(worldView.root, region, checkoutBaseline);
+    this.checkoutPresentationTracker = new CheckoutPresentationTracker(checkoutBaseline);
     const cameraController = new CameraController(worldView.root, viewport);
     // TASK-010B: Canvas-level ambient/weather layer just above WorldView and below HUD/modals;
     // seasonal ground patches live inside worldRoot below characters/labels (SeasonDecorationLayer).
@@ -447,6 +479,11 @@ export class GameBootstrap extends Component {
     }, viewport);
     debugView.bindEconomy(runtime.economy);
     debugView.bindPixelArt(PixelArtLibrary.getCurrent());
+    this.checkoutCashFeedbackView = new CheckoutCashFeedbackView(
+      debugView.node,
+      PixelArtLibrary.getCurrent(),
+      () => debugView.getCashFeedbackAnchors(),
+    );
     this.eventBanner = new WorldEventBannerView(this.node, viewport, PixelArtLibrary.getCurrent());
     this.customerDebugView = new CustomerDebugView(this.node, viewport.width, viewport.height, false);
     debugView.bindCustomerDebug(() => { this.customerDebugView?.toggle(); this.customerDebugView?.refresh(this.runtime?.customerSimulation ?? (null as never)); });
@@ -1106,6 +1143,24 @@ export class GameBootstrap extends Component {
    * 暂停内已提交的安全状态；只拒绝存档菜单打开/场景切换中/玩家正在收银（player & active!=null）/
    * 试营业挂起订单。强制/操作触发可发生在经营弹窗内/暂停中；周期请求只写统一分钟已推进的状态。
    */
+  /**
+   * TASK-009H：收银表现层统一驱动（只读 CheckoutServiceView）。
+   * - 进度条：空闲隐藏 / 收银中平滑增长 / 完成金色保持 180ms 后收起；
+   * - 成交追踪：completedCount 增加且 active 结束且未处理 → 一次性收款反馈（不用钱包差）。
+   * - paused 时传 dt=0：冻结进度、保持计时、特效与不检测新成交；不推进任何领域状态。
+   */
+  private syncCheckoutPresentation(deltaSeconds: number, paused: boolean): void {
+    const runtime = this.runtime;
+    if (runtime === null) return;
+    const view = runtime.checkoutService.getView();
+    this.checkoutProgressView?.sync(view, paused ? 0 : deltaSeconds, paused);
+    if (!paused) {
+      const completion = this.checkoutPresentationTracker?.observe(view, runtime.checkoutService.getLastResult()) ?? null;
+      if (completion !== null) this.checkoutCashFeedbackView?.play(completion.revenueCents);
+    }
+    this.checkoutCashFeedbackView?.sync(paused ? 0 : deltaSeconds);
+  }
+
   /** TASK-008E-FOLLOWUP：把当前 UI 序号高水位登记到同一 runtime，供保存/下一场景恢复。 */
   private rememberUiSequences(): void {
     const runtime = this.runtime;

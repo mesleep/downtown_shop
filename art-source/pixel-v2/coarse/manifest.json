@@ -1,0 +1,2095 @@
+{
+  "schemaVersion": 1,
+  "task": "TASK-009I",
+  "pack": "pixel-v2-coarse",
+  "title": "《小城有间店》2px 粗像素（coarse）美术变体 staging",
+  "status": "staging only - generated into art-source/pixel-v2/coarse/; NOT wired into runtime/registry, NOT copied into assets/resources/art; original detailed assets untouched",
+  "generatedAt": "2026-12-24T22:14:55+0800",
+  "pixelBlock": 2,
+  "spec": {
+    "purpose": "User feedback: pixel dots feel too fine -> optional 2px-block coarse style variant; original detailed assets kept as default/fallback (pixelStyle: detailed | coarse to be wired by lead).",
+    "rule": "same-canvas 2px coarse pixels: source -> premultiplied-alpha BOX area downscale x2 -> un-premultiply + round half-up -> NEAREST x2 replication; block = 2x2 output pixels",
+    "downscale": "BOX / area average over each 2x2 source block (premultiplied alpha colour + alpha)",
+    "upscale": "NEAREST (integer x2 replication of each coarse pixel; every 2x2 block bit-identical)",
+    "alphaHandling": "premultiplied: colour*(alpha/255) before averaging; fully transparent pixels never contribute colour; un-premultiply over summed alpha; alpha averaged and rounded half-up; RGB zeroed when output alpha rounds to 0; no dark/white fringe",
+    "forbidden": [
+      "Lanczos/bilinear/bicubic",
+      "per-pixel full-frame screenshot downscale",
+      "overwriting original assets",
+      "coarsening HUD / Chinese text / button text"
+    ],
+    "anchors": "canvas dims, grid, cell origins, foot anchor (cell 48x72 -> 24x36 coarse), collision & world coords unchanged; block grid aligned to even cell sizes"
+  },
+  "sourceRoot": "assets/resources/art",
+  "outputRoot": "art-source/pixel-v2/coarse",
+  "assets": [
+    {
+      "id": "character:player",
+      "kind": "character",
+      "key": "player",
+      "pixelBlock": 2,
+      "source": {
+        "path": "assets/resources/art/characters/player/sheet.png",
+        "width": 384,
+        "height": 360,
+        "bytes": 148738,
+        "sha256": "9ecb52487d0c63cfd1847678423f4b9c1b5c2ab85c7563040d9e9eaaedecb90e",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentRatio": 0.5733,
+          "semiRatio": 0.0,
+          "visibleRatio": 0.4267,
+          "meanAlpha": 108.808,
+          "transparentNonZeroRgb": 0
+        }
+      },
+      "variant": {
+        "path": "art-source/pixel-v2/coarse/characters/player/sheet.png",
+        "width": 384,
+        "height": 360,
+        "bytes": 63540,
+        "sha256": "01c11a1925b190b0833eda8f451a7fa9c89f150b437e17f59eb07e337ded0fb9",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentRatio": 0.541348,
+          "semiRatio": 0.063021,
+          "visibleRatio": 0.458652,
+          "meanAlpha": 108.822,
+          "transparentNonZeroRgb": 0
+        },
+        "coarseWidth": 192,
+        "coarseHeight": 180,
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "bbox": [
+          6,
+          6,
+          376,
+          358
+        ]
+      },
+      "coarse": {
+        "width": 192,
+        "height": 180,
+        "block": [
+          2,
+          2
+        ],
+        "nearestScaleToSource": 2
+      },
+      "blocks": {
+        "total": 34560,
+        "uniform": 34560,
+        "nonUniform": 0
+      },
+      "checks": {
+        "sizePreserved": true,
+        "reloadEqualsExpected": true,
+        "blocksUniform": true,
+        "deterministic": true,
+        "transparentRgbZero": true,
+        "alphaMassPreserved": true,
+        "edgeAlphaExpansionBounded": true
+      },
+      "alpha": {
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "allOpaque": false,
+        "transparentRatio": 0.541348,
+        "semiRatio": 0.063021,
+        "visibleRatio": 0.458652,
+        "meanAlpha": 108.822,
+        "transparentNonZeroRgb": 0
+      },
+      "coverage": {
+        "sourceVisibleRatio": 0.4267,
+        "coarseVisibleRatio": 0.458652,
+        "visibleRatioDelta": 0.031952,
+        "sourceMeanAlpha": 108.808,
+        "coarseMeanAlpha": 108.822,
+        "alphaMassDelta": 0.014,
+        "note": "alpha>0 pixel ratio grows slightly because blocks that touch a silhouette/translucent source pixel become 2px semi-transparent blocks; alpha mass (mean alpha) is conserved by the area filter."
+      },
+      "premultipliedAlpha": {
+        "mixedAlphaBlocks": 2178,
+        "naiveDifferingMixedBlocks": 2178,
+        "naiveDarkerMixedBlocks": 2178,
+        "naiveBrighterMixedBlocks": 0,
+        "naiveMaxDarkeningLuma": 78.11,
+        "naiveMaxBrighteningLuma": 0.0
+      },
+      "notes": "8 directions x 5 rows (per character sheet contract, as currently authored); canvas and cell origins unchanged, cell 48x72 -> 24x36 coarse pixels.",
+      "cells": {
+        "grid": {
+          "columns": 8,
+          "rows": 5,
+          "cell": [
+            48,
+            72
+          ],
+          "coarseCell": [
+            24,
+            36
+          ]
+        },
+        "totalCells": 40,
+        "sourceNonEmptyCells": 40,
+        "coarseNonEmptyCells": 40,
+        "allCellsPreservePresence": true,
+        "cellsBlockAligned": true,
+        "coverageDeltaMin": 0.0263,
+        "coverageDeltaMax": 0.0417
+      }
+    },
+    {
+      "id": "character:employee",
+      "kind": "character",
+      "key": "employee",
+      "pixelBlock": 2,
+      "source": {
+        "path": "assets/resources/art/characters/employee/sheet.png",
+        "width": 384,
+        "height": 360,
+        "bytes": 167507,
+        "sha256": "890ceb3ec704410403e5503647fbec89897f0d871165be8c78f842ca8567d609",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentRatio": 0.530802,
+          "semiRatio": 0.0,
+          "visibleRatio": 0.469198,
+          "meanAlpha": 119.646,
+          "transparentNonZeroRgb": 0
+        }
+      },
+      "variant": {
+        "path": "art-source/pixel-v2/coarse/characters/employee/sheet.png",
+        "width": 384,
+        "height": 360,
+        "bytes": 72040,
+        "sha256": "de05dd7e3bcce2f7194be97cf794e3102ce21df809def2acf255ca17299b3e98",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentRatio": 0.49809,
+          "semiRatio": 0.065307,
+          "visibleRatio": 0.50191,
+          "meanAlpha": 119.663,
+          "transparentNonZeroRgb": 0
+        },
+        "coarseWidth": 192,
+        "coarseHeight": 180,
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "bbox": [
+          4,
+          4,
+          378,
+          358
+        ]
+      },
+      "coarse": {
+        "width": 192,
+        "height": 180,
+        "block": [
+          2,
+          2
+        ],
+        "nearestScaleToSource": 2
+      },
+      "blocks": {
+        "total": 34560,
+        "uniform": 34560,
+        "nonUniform": 0
+      },
+      "checks": {
+        "sizePreserved": true,
+        "reloadEqualsExpected": true,
+        "blocksUniform": true,
+        "deterministic": true,
+        "transparentRgbZero": true,
+        "alphaMassPreserved": true,
+        "edgeAlphaExpansionBounded": true
+      },
+      "alpha": {
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "allOpaque": false,
+        "transparentRatio": 0.49809,
+        "semiRatio": 0.065307,
+        "visibleRatio": 0.50191,
+        "meanAlpha": 119.663,
+        "transparentNonZeroRgb": 0
+      },
+      "coverage": {
+        "sourceVisibleRatio": 0.469198,
+        "coarseVisibleRatio": 0.50191,
+        "visibleRatioDelta": 0.032712,
+        "sourceMeanAlpha": 119.646,
+        "coarseMeanAlpha": 119.663,
+        "alphaMassDelta": 0.017,
+        "note": "alpha>0 pixel ratio grows slightly because blocks that touch a silhouette/translucent source pixel become 2px semi-transparent blocks; alpha mass (mean alpha) is conserved by the area filter."
+      },
+      "premultipliedAlpha": {
+        "mixedAlphaBlocks": 2257,
+        "naiveDifferingMixedBlocks": 2257,
+        "naiveDarkerMixedBlocks": 2257,
+        "naiveBrighterMixedBlocks": 0,
+        "naiveMaxDarkeningLuma": 90.41,
+        "naiveMaxBrighteningLuma": 0.0
+      },
+      "notes": "8 directions x 5 rows (per character sheet contract, as currently authored); canvas and cell origins unchanged, cell 48x72 -> 24x36 coarse pixels.",
+      "cells": {
+        "grid": {
+          "columns": 8,
+          "rows": 5,
+          "cell": [
+            48,
+            72
+          ],
+          "coarseCell": [
+            24,
+            36
+          ]
+        },
+        "totalCells": 40,
+        "sourceNonEmptyCells": 40,
+        "coarseNonEmptyCells": 40,
+        "allCellsPreservePresence": true,
+        "cellsBlockAligned": true,
+        "coverageDeltaMin": 0.0229,
+        "coverageDeltaMax": 0.0428
+      }
+    },
+    {
+      "id": "character:customer_student",
+      "kind": "character",
+      "key": "customer_student",
+      "pixelBlock": 2,
+      "source": {
+        "path": "assets/resources/art/characters/customer_student/sheet.png",
+        "width": 384,
+        "height": 360,
+        "bytes": 169922,
+        "sha256": "2907a650940d708ab216d1a27855802f403c82fe91d41fc9180ee38e3e0d84a2",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentRatio": 0.527698,
+          "semiRatio": 0.0,
+          "visibleRatio": 0.472302,
+          "meanAlpha": 120.437,
+          "transparentNonZeroRgb": 0
+        }
+      },
+      "variant": {
+        "path": "art-source/pixel-v2/coarse/characters/customer_student/sheet.png",
+        "width": 384,
+        "height": 360,
+        "bytes": 72098,
+        "sha256": "57285156e6cd8dcb75eba636a5657b3942e541b73fe0fa81de2f9e0377f6a8dd",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentRatio": 0.495949,
+          "semiRatio": 0.063918,
+          "visibleRatio": 0.504051,
+          "meanAlpha": 120.452,
+          "transparentNonZeroRgb": 0
+        },
+        "coarseWidth": 192,
+        "coarseHeight": 180,
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "bbox": [
+          4,
+          4,
+          380,
+          358
+        ]
+      },
+      "coarse": {
+        "width": 192,
+        "height": 180,
+        "block": [
+          2,
+          2
+        ],
+        "nearestScaleToSource": 2
+      },
+      "blocks": {
+        "total": 34560,
+        "uniform": 34560,
+        "nonUniform": 0
+      },
+      "checks": {
+        "sizePreserved": true,
+        "reloadEqualsExpected": true,
+        "blocksUniform": true,
+        "deterministic": true,
+        "transparentRgbZero": true,
+        "alphaMassPreserved": true,
+        "edgeAlphaExpansionBounded": true
+      },
+      "alpha": {
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "allOpaque": false,
+        "transparentRatio": 0.495949,
+        "semiRatio": 0.063918,
+        "visibleRatio": 0.504051,
+        "meanAlpha": 120.452,
+        "transparentNonZeroRgb": 0
+      },
+      "coverage": {
+        "sourceVisibleRatio": 0.472302,
+        "coarseVisibleRatio": 0.504051,
+        "visibleRatioDelta": 0.031749,
+        "sourceMeanAlpha": 120.437,
+        "coarseMeanAlpha": 120.452,
+        "alphaMassDelta": 0.015,
+        "note": "alpha>0 pixel ratio grows slightly because blocks that touch a silhouette/translucent source pixel become 2px semi-transparent blocks; alpha mass (mean alpha) is conserved by the area filter."
+      },
+      "premultipliedAlpha": {
+        "mixedAlphaBlocks": 2209,
+        "naiveDifferingMixedBlocks": 2209,
+        "naiveDarkerMixedBlocks": 2209,
+        "naiveBrighterMixedBlocks": 0,
+        "naiveMaxDarkeningLuma": 74.25,
+        "naiveMaxBrighteningLuma": 0.0
+      },
+      "notes": "8 directions x 5 rows (per character sheet contract, as currently authored); canvas and cell origins unchanged, cell 48x72 -> 24x36 coarse pixels.",
+      "cells": {
+        "grid": {
+          "columns": 8,
+          "rows": 5,
+          "cell": [
+            48,
+            72
+          ],
+          "coarseCell": [
+            24,
+            36
+          ]
+        },
+        "totalCells": 40,
+        "sourceNonEmptyCells": 40,
+        "coarseNonEmptyCells": 40,
+        "allCellsPreservePresence": true,
+        "cellsBlockAligned": true,
+        "coverageDeltaMin": 0.0249,
+        "coverageDeltaMax": 0.0388
+      }
+    },
+    {
+      "id": "character:customer_resident",
+      "kind": "character",
+      "key": "customer_resident",
+      "pixelBlock": 2,
+      "source": {
+        "path": "assets/resources/art/characters/customer_resident/sheet.png",
+        "width": 384,
+        "height": 360,
+        "bytes": 147126,
+        "sha256": "ea122784beed3d2ad6be6326e88eeac3fbfddbe4694db72f69f3d3d61f0666fa",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentRatio": 0.63036,
+          "semiRatio": 0.0,
+          "visibleRatio": 0.36964,
+          "meanAlpha": 94.258,
+          "transparentNonZeroRgb": 0
+        }
+      },
+      "variant": {
+        "path": "art-source/pixel-v2/coarse/characters/customer_resident/sheet.png",
+        "width": 384,
+        "height": 360,
+        "bytes": 58999,
+        "sha256": "fd5442c1af62f049722024ea0509be89a98742a8cafe0055d072569998b7c9c2",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentRatio": 0.6011,
+          "semiRatio": 0.058854,
+          "visibleRatio": 0.3989,
+          "meanAlpha": 94.27,
+          "transparentNonZeroRgb": 0
+        },
+        "coarseWidth": 192,
+        "coarseHeight": 180,
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "bbox": [
+          6,
+          4,
+          376,
+          358
+        ]
+      },
+      "coarse": {
+        "width": 192,
+        "height": 180,
+        "block": [
+          2,
+          2
+        ],
+        "nearestScaleToSource": 2
+      },
+      "blocks": {
+        "total": 34560,
+        "uniform": 34560,
+        "nonUniform": 0
+      },
+      "checks": {
+        "sizePreserved": true,
+        "reloadEqualsExpected": true,
+        "blocksUniform": true,
+        "deterministic": true,
+        "transparentRgbZero": true,
+        "alphaMassPreserved": true,
+        "edgeAlphaExpansionBounded": true
+      },
+      "alpha": {
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "allOpaque": false,
+        "transparentRatio": 0.6011,
+        "semiRatio": 0.058854,
+        "visibleRatio": 0.3989,
+        "meanAlpha": 94.27,
+        "transparentNonZeroRgb": 0
+      },
+      "coverage": {
+        "sourceVisibleRatio": 0.36964,
+        "coarseVisibleRatio": 0.3989,
+        "visibleRatioDelta": 0.02926,
+        "sourceMeanAlpha": 94.258,
+        "coarseMeanAlpha": 94.27,
+        "alphaMassDelta": 0.012,
+        "note": "alpha>0 pixel ratio grows slightly because blocks that touch a silhouette/translucent source pixel become 2px semi-transparent blocks; alpha mass (mean alpha) is conserved by the area filter."
+      },
+      "premultipliedAlpha": {
+        "mixedAlphaBlocks": 2034,
+        "naiveDifferingMixedBlocks": 2034,
+        "naiveDarkerMixedBlocks": 2034,
+        "naiveBrighterMixedBlocks": 0,
+        "naiveMaxDarkeningLuma": 115.3,
+        "naiveMaxBrighteningLuma": 0.0
+      },
+      "notes": "8 directions x 5 rows (per character sheet contract, as currently authored); canvas and cell origins unchanged, cell 48x72 -> 24x36 coarse pixels.",
+      "cells": {
+        "grid": {
+          "columns": 8,
+          "rows": 5,
+          "cell": [
+            48,
+            72
+          ],
+          "coarseCell": [
+            24,
+            36
+          ]
+        },
+        "totalCells": 40,
+        "sourceNonEmptyCells": 40,
+        "coarseNonEmptyCells": 40,
+        "allCellsPreservePresence": true,
+        "cellsBlockAligned": true,
+        "coverageDeltaMin": 0.0223,
+        "coverageDeltaMax": 0.037
+      }
+    },
+    {
+      "id": "character:customer_office_worker",
+      "kind": "character",
+      "key": "customer_office_worker",
+      "pixelBlock": 2,
+      "source": {
+        "path": "assets/resources/art/characters/customer_office_worker/sheet.png",
+        "width": 384,
+        "height": 360,
+        "bytes": 154237,
+        "sha256": "8664b17863625e04336fe5ea1da275a05838d055f68155f2c00d5072e461e32a",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentRatio": 0.588534,
+          "semiRatio": 0.0,
+          "visibleRatio": 0.411466,
+          "meanAlpha": 104.924,
+          "transparentNonZeroRgb": 0
+        }
+      },
+      "variant": {
+        "path": "art-source/pixel-v2/coarse/characters/customer_office_worker/sheet.png",
+        "width": 384,
+        "height": 360,
+        "bytes": 60613,
+        "sha256": "2093de9032511a62db71b810da2df55d999f0fe67deea224f9be09c5f536435f",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentRatio": 0.559838,
+          "semiRatio": 0.057292,
+          "visibleRatio": 0.440162,
+          "meanAlpha": 104.937,
+          "transparentNonZeroRgb": 0
+        },
+        "coarseWidth": 192,
+        "coarseHeight": 180,
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "bbox": [
+          6,
+          4,
+          376,
+          358
+        ]
+      },
+      "coarse": {
+        "width": 192,
+        "height": 180,
+        "block": [
+          2,
+          2
+        ],
+        "nearestScaleToSource": 2
+      },
+      "blocks": {
+        "total": 34560,
+        "uniform": 34560,
+        "nonUniform": 0
+      },
+      "checks": {
+        "sizePreserved": true,
+        "reloadEqualsExpected": true,
+        "blocksUniform": true,
+        "deterministic": true,
+        "transparentRgbZero": true,
+        "alphaMassPreserved": true,
+        "edgeAlphaExpansionBounded": true
+      },
+      "alpha": {
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "allOpaque": false,
+        "transparentRatio": 0.559838,
+        "semiRatio": 0.057292,
+        "visibleRatio": 0.440162,
+        "meanAlpha": 104.937,
+        "transparentNonZeroRgb": 0
+      },
+      "coverage": {
+        "sourceVisibleRatio": 0.411466,
+        "coarseVisibleRatio": 0.440162,
+        "visibleRatioDelta": 0.028696,
+        "sourceMeanAlpha": 104.924,
+        "coarseMeanAlpha": 104.937,
+        "alphaMassDelta": 0.013,
+        "note": "alpha>0 pixel ratio grows slightly because blocks that touch a silhouette/translucent source pixel become 2px semi-transparent blocks; alpha mass (mean alpha) is conserved by the area filter."
+      },
+      "premultipliedAlpha": {
+        "mixedAlphaBlocks": 1980,
+        "naiveDifferingMixedBlocks": 1980,
+        "naiveDarkerMixedBlocks": 1980,
+        "naiveBrighterMixedBlocks": 0,
+        "naiveMaxDarkeningLuma": 120.09,
+        "naiveMaxBrighteningLuma": 0.0
+      },
+      "notes": "8 directions x 5 rows (per character sheet contract, as currently authored); canvas and cell origins unchanged, cell 48x72 -> 24x36 coarse pixels.",
+      "cells": {
+        "grid": {
+          "columns": 8,
+          "rows": 5,
+          "cell": [
+            48,
+            72
+          ],
+          "coarseCell": [
+            24,
+            36
+          ]
+        },
+        "totalCells": 40,
+        "sourceNonEmptyCells": 40,
+        "coarseNonEmptyCells": 40,
+        "allCellsPreservePresence": true,
+        "cellsBlockAligned": true,
+        "coverageDeltaMin": 0.0246,
+        "coverageDeltaMax": 0.0365
+      }
+    },
+    {
+      "id": "character:customer_frugal_resident",
+      "kind": "character",
+      "key": "customer_frugal_resident",
+      "pixelBlock": 2,
+      "source": {
+        "path": "assets/resources/art/characters/customer_frugal_resident/sheet.png",
+        "width": 384,
+        "height": 360,
+        "bytes": 150299,
+        "sha256": "72d71bf44bafa3216145fb4171dd7834f297952f49012015b879dc67bbc4deda",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentRatio": 0.623763,
+          "semiRatio": 0.0,
+          "visibleRatio": 0.376237,
+          "meanAlpha": 95.94,
+          "transparentNonZeroRgb": 0
+        }
+      },
+      "variant": {
+        "path": "art-source/pixel-v2/coarse/characters/customer_frugal_resident/sheet.png",
+        "width": 384,
+        "height": 360,
+        "bytes": 59510,
+        "sha256": "d1f89d97c98ddf79c55f24d5a023b0f8837513edb0be146973056900ee0a6a53",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentRatio": 0.594473,
+          "semiRatio": 0.058565,
+          "visibleRatio": 0.405527,
+          "meanAlpha": 95.953,
+          "transparentNonZeroRgb": 0
+        },
+        "coarseWidth": 192,
+        "coarseHeight": 180,
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "bbox": [
+          8,
+          4,
+          376,
+          358
+        ]
+      },
+      "coarse": {
+        "width": 192,
+        "height": 180,
+        "block": [
+          2,
+          2
+        ],
+        "nearestScaleToSource": 2
+      },
+      "blocks": {
+        "total": 34560,
+        "uniform": 34560,
+        "nonUniform": 0
+      },
+      "checks": {
+        "sizePreserved": true,
+        "reloadEqualsExpected": true,
+        "blocksUniform": true,
+        "deterministic": true,
+        "transparentRgbZero": true,
+        "alphaMassPreserved": true,
+        "edgeAlphaExpansionBounded": true
+      },
+      "alpha": {
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "allOpaque": false,
+        "transparentRatio": 0.594473,
+        "semiRatio": 0.058565,
+        "visibleRatio": 0.405527,
+        "meanAlpha": 95.953,
+        "transparentNonZeroRgb": 0
+      },
+      "coverage": {
+        "sourceVisibleRatio": 0.376237,
+        "coarseVisibleRatio": 0.405527,
+        "visibleRatioDelta": 0.02929,
+        "sourceMeanAlpha": 95.94,
+        "coarseMeanAlpha": 95.953,
+        "alphaMassDelta": 0.013,
+        "note": "alpha>0 pixel ratio grows slightly because blocks that touch a silhouette/translucent source pixel become 2px semi-transparent blocks; alpha mass (mean alpha) is conserved by the area filter."
+      },
+      "premultipliedAlpha": {
+        "mixedAlphaBlocks": 2024,
+        "naiveDifferingMixedBlocks": 2024,
+        "naiveDarkerMixedBlocks": 2024,
+        "naiveBrighterMixedBlocks": 0,
+        "naiveMaxDarkeningLuma": 110.02,
+        "naiveMaxBrighteningLuma": 0.0
+      },
+      "notes": "8 directions x 5 rows (per character sheet contract, as currently authored); canvas and cell origins unchanged, cell 48x72 -> 24x36 coarse pixels.",
+      "cells": {
+        "grid": {
+          "columns": 8,
+          "rows": 5,
+          "cell": [
+            48,
+            72
+          ],
+          "coarseCell": [
+            24,
+            36
+          ]
+        },
+        "totalCells": 40,
+        "sourceNonEmptyCells": 40,
+        "coarseNonEmptyCells": 40,
+        "allCellsPreservePresence": true,
+        "cellsBlockAligned": true,
+        "coverageDeltaMin": 0.0226,
+        "coverageDeltaMax": 0.0359
+      }
+    },
+    {
+      "id": "products",
+      "kind": "products",
+      "key": "products",
+      "pixelBlock": 2,
+      "source": {
+        "path": "assets/resources/art/shop/products.png",
+        "width": 128,
+        "height": 64,
+        "bytes": 2721,
+        "sha256": "a399dc8ba5f06bb9d168f467b085426d8b06471d4381dd6670f73bae05c4aec4",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentRatio": 0.606567,
+          "semiRatio": 0.0,
+          "visibleRatio": 0.393433,
+          "meanAlpha": 100.325,
+          "transparentNonZeroRgb": 0
+        }
+      },
+      "variant": {
+        "path": "art-source/pixel-v2/coarse/shop/products.png",
+        "width": 128,
+        "height": 64,
+        "bytes": 2842,
+        "sha256": "80dc46257e5925fb8b204aab942e085aa6317976fc0330255e6d9bb2dc4f6740",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentRatio": 0.552734,
+          "semiRatio": 0.106934,
+          "visibleRatio": 0.447266,
+          "meanAlpha": 100.361,
+          "transparentNonZeroRgb": 0
+        },
+        "coarseWidth": 64,
+        "coarseHeight": 32,
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "bbox": [
+          6,
+          2,
+          122,
+          62
+        ]
+      },
+      "coarse": {
+        "width": 64,
+        "height": 32,
+        "block": [
+          2,
+          2
+        ],
+        "nearestScaleToSource": 2
+      },
+      "blocks": {
+        "total": 2048,
+        "uniform": 2048,
+        "nonUniform": 0
+      },
+      "checks": {
+        "sizePreserved": true,
+        "reloadEqualsExpected": true,
+        "blocksUniform": true,
+        "deterministic": true,
+        "transparentRgbZero": true,
+        "alphaMassPreserved": true,
+        "edgeAlphaExpansionBounded": true
+      },
+      "alpha": {
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "allOpaque": false,
+        "transparentRatio": 0.552734,
+        "semiRatio": 0.106934,
+        "visibleRatio": 0.447266,
+        "meanAlpha": 100.361,
+        "transparentNonZeroRgb": 0
+      },
+      "coverage": {
+        "sourceVisibleRatio": 0.393433,
+        "coarseVisibleRatio": 0.447266,
+        "visibleRatioDelta": 0.053833,
+        "sourceMeanAlpha": 100.325,
+        "coarseMeanAlpha": 100.361,
+        "alphaMassDelta": 0.036,
+        "note": "alpha>0 pixel ratio grows slightly because blocks that touch a silhouette/translucent source pixel become 2px semi-transparent blocks; alpha mass (mean alpha) is conserved by the area filter."
+      },
+      "premultipliedAlpha": {
+        "mixedAlphaBlocks": 219,
+        "naiveDifferingMixedBlocks": 219,
+        "naiveDarkerMixedBlocks": 219,
+        "naiveBrighterMixedBlocks": 0,
+        "naiveMaxDarkeningLuma": 168.47,
+        "naiveMaxBrighteningLuma": 0.0
+      },
+      "notes": "4x2 atlas, each item cell 32x32 -> 16x16 coarse pixels; cell slots / atlas layout unchanged.",
+      "cells": {
+        "grid": {
+          "columns": 4,
+          "rows": 2,
+          "cell": [
+            32,
+            32
+          ],
+          "coarseCell": [
+            16,
+            16
+          ]
+        },
+        "totalCells": 8,
+        "sourceNonEmptyCells": 8,
+        "coarseNonEmptyCells": 8,
+        "allCellsPreservePresence": true,
+        "cellsBlockAligned": true,
+        "coverageDeltaMin": 0.0205,
+        "coverageDeltaMax": 0.0859
+      }
+    },
+    {
+      "id": "season:spring",
+      "kind": "season_patch",
+      "key": "season_spring_patch",
+      "pixelBlock": 2,
+      "source": {
+        "path": "assets/resources/art/environment/seasons/season_spring_patch.png",
+        "width": 128,
+        "height": 64,
+        "bytes": 3783,
+        "sha256": "1f6a10bb945c35a71e6662084d1e448fe2a1b8f49927126df1ba011a0b3c7791",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentRatio": 0.532593,
+          "semiRatio": 0.158691,
+          "visibleRatio": 0.467407,
+          "meanAlpha": 87.304,
+          "transparentNonZeroRgb": 0
+        }
+      },
+      "variant": {
+        "path": "art-source/pixel-v2/coarse/environment/seasons/season_spring_patch.png",
+        "width": 128,
+        "height": 64,
+        "bytes": 4021,
+        "sha256": "540ec5e076329f4a4e9661140ffadbe7bc8102fa058c5830689f42a75f8dfb48",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentRatio": 0.500488,
+          "semiRatio": 0.24707,
+          "visibleRatio": 0.499512,
+          "meanAlpha": 87.339,
+          "transparentNonZeroRgb": 0
+        },
+        "coarseWidth": 64,
+        "coarseHeight": 32,
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "bbox": [
+          2,
+          14,
+          126,
+          60
+        ]
+      },
+      "coarse": {
+        "width": 64,
+        "height": 32,
+        "block": [
+          2,
+          2
+        ],
+        "nearestScaleToSource": 2
+      },
+      "blocks": {
+        "total": 2048,
+        "uniform": 2048,
+        "nonUniform": 0
+      },
+      "checks": {
+        "sizePreserved": true,
+        "reloadEqualsExpected": true,
+        "blocksUniform": true,
+        "deterministic": true,
+        "transparentRgbZero": true,
+        "alphaMassPreserved": true,
+        "edgeAlphaExpansionBounded": true
+      },
+      "alpha": {
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "allOpaque": false,
+        "transparentRatio": 0.500488,
+        "semiRatio": 0.24707,
+        "visibleRatio": 0.499512,
+        "meanAlpha": 87.339,
+        "transparentNonZeroRgb": 0
+      },
+      "coverage": {
+        "sourceVisibleRatio": 0.467407,
+        "coarseVisibleRatio": 0.499512,
+        "visibleRatioDelta": 0.032105,
+        "sourceMeanAlpha": 87.304,
+        "coarseMeanAlpha": 87.339,
+        "alphaMassDelta": 0.035,
+        "note": "alpha>0 pixel ratio grows slightly because blocks that touch a silhouette/translucent source pixel become 2px semi-transparent blocks; alpha mass (mean alpha) is conserved by the area filter."
+      },
+      "premultipliedAlpha": {
+        "mixedAlphaBlocks": 506,
+        "naiveDifferingMixedBlocks": 314,
+        "naiveDarkerMixedBlocks": 134,
+        "naiveBrighterMixedBlocks": 174,
+        "naiveMaxDarkeningLuma": 146.71,
+        "naiveMaxBrighteningLuma": 59.31
+      },
+      "notes": "RGBA overlay patch 128x64; semi-transparent washes/shadows are alpha-weighted; 3px source clear border becomes 2px clear border after 2x box.",
+      "border": {
+        "clearPx": 2,
+        "maxAlphaAtBorder": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "fullyTransparent": true
+      }
+    },
+    {
+      "id": "season:summer",
+      "kind": "season_patch",
+      "key": "season_summer_patch",
+      "pixelBlock": 2,
+      "source": {
+        "path": "assets/resources/art/environment/seasons/season_summer_patch.png",
+        "width": 128,
+        "height": 64,
+        "bytes": 4444,
+        "sha256": "1523ae85b5e092640c812945f6472f99c0ae1dfa47879ff9c2ec0e1e19a7bc8e",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentRatio": 0.463379,
+          "semiRatio": 0.067505,
+          "visibleRatio": 0.536621,
+          "meanAlpha": 123.484,
+          "transparentNonZeroRgb": 0
+        }
+      },
+      "variant": {
+        "path": "art-source/pixel-v2/coarse/environment/seasons/season_summer_patch.png",
+        "width": 128,
+        "height": 64,
+        "bytes": 4534,
+        "sha256": "fd399ee1e0d55d00af21b487d453fceba62ea694d787d2e860da39df4c795884",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentRatio": 0.435547,
+          "semiRatio": 0.130859,
+          "visibleRatio": 0.564453,
+          "meanAlpha": 123.504,
+          "transparentNonZeroRgb": 0
+        },
+        "coarseWidth": 64,
+        "coarseHeight": 32,
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "bbox": [
+          2,
+          14,
+          126,
+          60
+        ]
+      },
+      "coarse": {
+        "width": 64,
+        "height": 32,
+        "block": [
+          2,
+          2
+        ],
+        "nearestScaleToSource": 2
+      },
+      "blocks": {
+        "total": 2048,
+        "uniform": 2048,
+        "nonUniform": 0
+      },
+      "checks": {
+        "sizePreserved": true,
+        "reloadEqualsExpected": true,
+        "blocksUniform": true,
+        "deterministic": true,
+        "transparentRgbZero": true,
+        "alphaMassPreserved": true,
+        "edgeAlphaExpansionBounded": true
+      },
+      "alpha": {
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "allOpaque": false,
+        "transparentRatio": 0.435547,
+        "semiRatio": 0.130859,
+        "visibleRatio": 0.564453,
+        "meanAlpha": 123.504,
+        "transparentNonZeroRgb": 0
+      },
+      "coverage": {
+        "sourceVisibleRatio": 0.536621,
+        "coarseVisibleRatio": 0.564453,
+        "visibleRatioDelta": 0.027832,
+        "sourceMeanAlpha": 123.484,
+        "coarseMeanAlpha": 123.504,
+        "alphaMassDelta": 0.02,
+        "note": "alpha>0 pixel ratio grows slightly because blocks that touch a silhouette/translucent source pixel become 2px semi-transparent blocks; alpha mass (mean alpha) is conserved by the area filter."
+      },
+      "premultipliedAlpha": {
+        "mixedAlphaBlocks": 268,
+        "naiveDifferingMixedBlocks": 185,
+        "naiveDarkerMixedBlocks": 121,
+        "naiveBrighterMixedBlocks": 60,
+        "naiveMaxDarkeningLuma": 178.45,
+        "naiveMaxBrighteningLuma": 86.53
+      },
+      "notes": "RGBA overlay patch 128x64; semi-transparent washes/shadows are alpha-weighted; 3px source clear border becomes 2px clear border after 2x box.",
+      "border": {
+        "clearPx": 2,
+        "maxAlphaAtBorder": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "fullyTransparent": true
+      }
+    },
+    {
+      "id": "season:autumn",
+      "kind": "season_patch",
+      "key": "season_autumn_patch",
+      "pixelBlock": 2,
+      "source": {
+        "path": "assets/resources/art/environment/seasons/season_autumn_patch.png",
+        "width": 128,
+        "height": 64,
+        "bytes": 5168,
+        "sha256": "3130d580abcd265fc818ec2afe00422e8095be341e686dd78b672eeda45ed049",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentRatio": 0.518921,
+          "semiRatio": 0.04834,
+          "visibleRatio": 0.481079,
+          "meanAlpha": 113.392,
+          "transparentNonZeroRgb": 0
+        }
+      },
+      "variant": {
+        "path": "art-source/pixel-v2/coarse/environment/seasons/season_autumn_patch.png",
+        "width": 128,
+        "height": 64,
+        "bytes": 4920,
+        "sha256": "54bf7bb12b075647f9662561b8e83a93c52c555c9feaa19ed31445673b9dae9b",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentRatio": 0.480469,
+          "semiRatio": 0.144043,
+          "visibleRatio": 0.519531,
+          "meanAlpha": 113.416,
+          "transparentNonZeroRgb": 0
+        },
+        "coarseWidth": 64,
+        "coarseHeight": 32,
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "bbox": [
+          2,
+          12,
+          126,
+          60
+        ]
+      },
+      "coarse": {
+        "width": 64,
+        "height": 32,
+        "block": [
+          2,
+          2
+        ],
+        "nearestScaleToSource": 2
+      },
+      "blocks": {
+        "total": 2048,
+        "uniform": 2048,
+        "nonUniform": 0
+      },
+      "checks": {
+        "sizePreserved": true,
+        "reloadEqualsExpected": true,
+        "blocksUniform": true,
+        "deterministic": true,
+        "transparentRgbZero": true,
+        "alphaMassPreserved": true,
+        "edgeAlphaExpansionBounded": true
+      },
+      "alpha": {
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "allOpaque": false,
+        "transparentRatio": 0.480469,
+        "semiRatio": 0.144043,
+        "visibleRatio": 0.519531,
+        "meanAlpha": 113.416,
+        "transparentNonZeroRgb": 0
+      },
+      "coverage": {
+        "sourceVisibleRatio": 0.481079,
+        "coarseVisibleRatio": 0.519531,
+        "visibleRatioDelta": 0.038452,
+        "sourceMeanAlpha": 113.392,
+        "coarseMeanAlpha": 113.416,
+        "alphaMassDelta": 0.024,
+        "note": "alpha>0 pixel ratio grows slightly because blocks that touch a silhouette/translucent source pixel become 2px semi-transparent blocks; alpha mass (mean alpha) is conserved by the area filter."
+      },
+      "premultipliedAlpha": {
+        "mixedAlphaBlocks": 295,
+        "naiveDifferingMixedBlocks": 270,
+        "naiveDarkerMixedBlocks": 216,
+        "naiveBrighterMixedBlocks": 14,
+        "naiveMaxDarkeningLuma": 163.55,
+        "naiveMaxBrighteningLuma": 7.92
+      },
+      "notes": "RGBA overlay patch 128x64; semi-transparent washes/shadows are alpha-weighted; 3px source clear border becomes 2px clear border after 2x box.",
+      "border": {
+        "clearPx": 2,
+        "maxAlphaAtBorder": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "fullyTransparent": true
+      }
+    },
+    {
+      "id": "season:winter",
+      "kind": "season_patch",
+      "key": "season_winter_patch",
+      "pixelBlock": 2,
+      "source": {
+        "path": "assets/resources/art/environment/seasons/season_winter_patch.png",
+        "width": 128,
+        "height": 64,
+        "bytes": 4052,
+        "sha256": "5c70bd06a0b556dc66dceb4874df654479160b5c2f421588b140ae9fc30bdbc2",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentRatio": 0.555786,
+          "semiRatio": 0.054932,
+          "visibleRatio": 0.444214,
+          "meanAlpha": 106.655,
+          "transparentNonZeroRgb": 0
+        }
+      },
+      "variant": {
+        "path": "art-source/pixel-v2/coarse/environment/seasons/season_winter_patch.png",
+        "width": 128,
+        "height": 64,
+        "bytes": 3598,
+        "sha256": "a56186b74d4f4a087702428f801760962ea4fa7236017081883c51de26a3f67b",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentRatio": 0.521973,
+          "semiRatio": 0.120605,
+          "visibleRatio": 0.478027,
+          "meanAlpha": 106.67,
+          "transparentNonZeroRgb": 0
+        },
+        "coarseWidth": 64,
+        "coarseHeight": 32,
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "bbox": [
+          2,
+          16,
+          126,
+          60
+        ]
+      },
+      "coarse": {
+        "width": 64,
+        "height": 32,
+        "block": [
+          2,
+          2
+        ],
+        "nearestScaleToSource": 2
+      },
+      "blocks": {
+        "total": 2048,
+        "uniform": 2048,
+        "nonUniform": 0
+      },
+      "checks": {
+        "sizePreserved": true,
+        "reloadEqualsExpected": true,
+        "blocksUniform": true,
+        "deterministic": true,
+        "transparentRgbZero": true,
+        "alphaMassPreserved": true,
+        "edgeAlphaExpansionBounded": true
+      },
+      "alpha": {
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "allOpaque": false,
+        "transparentRatio": 0.521973,
+        "semiRatio": 0.120605,
+        "visibleRatio": 0.478027,
+        "meanAlpha": 106.67,
+        "transparentNonZeroRgb": 0
+      },
+      "coverage": {
+        "sourceVisibleRatio": 0.444214,
+        "coarseVisibleRatio": 0.478027,
+        "visibleRatioDelta": 0.033813,
+        "sourceMeanAlpha": 106.655,
+        "coarseMeanAlpha": 106.67,
+        "alphaMassDelta": 0.015,
+        "note": "alpha>0 pixel ratio grows slightly because blocks that touch a silhouette/translucent source pixel become 2px semi-transparent blocks; alpha mass (mean alpha) is conserved by the area filter."
+      },
+      "premultipliedAlpha": {
+        "mixedAlphaBlocks": 247,
+        "naiveDifferingMixedBlocks": 214,
+        "naiveDarkerMixedBlocks": 163,
+        "naiveBrighterMixedBlocks": 32,
+        "naiveMaxDarkeningLuma": 191.0,
+        "naiveMaxBrighteningLuma": 67.41
+      },
+      "notes": "RGBA overlay patch 128x64; semi-transparent washes/shadows are alpha-weighted; 3px source clear border becomes 2px clear border after 2x box.",
+      "border": {
+        "clearPx": 2,
+        "maxAlphaAtBorder": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "fullyTransparent": true
+      }
+    },
+    {
+      "id": "scene:scene_shop",
+      "kind": "scene",
+      "key": "scene_shop",
+      "pixelBlock": 2,
+      "source": {
+        "path": "assets/resources/art/environment/scene_shop.png",
+        "width": 960,
+        "height": 704,
+        "bytes": 132253,
+        "sha256": "42584aebae1e6b8b5be94a4aa360545e80f53c395d66b7653adca19c6718515f",
+        "alpha": {
+          "alphaMin": 255,
+          "alphaMax": 255,
+          "allOpaque": true,
+          "transparentRatio": 0.0,
+          "semiRatio": 0.0,
+          "visibleRatio": 1.0,
+          "meanAlpha": 255.0,
+          "transparentNonZeroRgb": 0
+        }
+      },
+      "variant": {
+        "path": "art-source/pixel-v2/coarse/environment/scene_shop.png",
+        "width": 960,
+        "height": 704,
+        "bytes": 99307,
+        "sha256": "f5431c2f1e29827c23750118b588ff824785f47f52425aa973f663fbcc09a1a7",
+        "alpha": {
+          "alphaMin": 255,
+          "alphaMax": 255,
+          "allOpaque": true,
+          "transparentRatio": 0.0,
+          "semiRatio": 0.0,
+          "visibleRatio": 1.0,
+          "meanAlpha": 255.0,
+          "transparentNonZeroRgb": 0
+        },
+        "coarseWidth": 480,
+        "coarseHeight": 352,
+        "alphaMin": 255,
+        "alphaMax": 255,
+        "bbox": [
+          0,
+          0,
+          960,
+          704
+        ]
+      },
+      "coarse": {
+        "width": 480,
+        "height": 352,
+        "block": [
+          2,
+          2
+        ],
+        "nearestScaleToSource": 2
+      },
+      "blocks": {
+        "total": 168960,
+        "uniform": 168960,
+        "nonUniform": 0
+      },
+      "checks": {
+        "sizePreserved": true,
+        "reloadEqualsExpected": true,
+        "blocksUniform": true,
+        "deterministic": true,
+        "transparentRgbZero": true,
+        "alphaMassPreserved": true,
+        "edgeAlphaExpansionBounded": true
+      },
+      "alpha": {
+        "alphaMin": 255,
+        "alphaMax": 255,
+        "allOpaque": true,
+        "transparentRatio": 0.0,
+        "semiRatio": 0.0,
+        "visibleRatio": 1.0,
+        "meanAlpha": 255.0,
+        "transparentNonZeroRgb": 0
+      },
+      "coverage": {
+        "sourceVisibleRatio": 1.0,
+        "coarseVisibleRatio": 1.0,
+        "visibleRatioDelta": 0.0,
+        "sourceMeanAlpha": 255.0,
+        "coarseMeanAlpha": 255.0,
+        "alphaMassDelta": 0.0,
+        "note": "alpha>0 pixel ratio grows slightly because blocks that touch a silhouette/translucent source pixel become 2px semi-transparent blocks; alpha mass (mean alpha) is conserved by the area filter."
+      },
+      "premultipliedAlpha": {
+        "mixedAlphaBlocks": 0,
+        "naiveDifferingMixedBlocks": 0,
+        "naiveDarkerMixedBlocks": 0,
+        "naiveBrighterMixedBlocks": 0,
+        "naiveMaxDarkeningLuma": 0.0,
+        "naiveMaxBrighteningLuma": 0.0
+      },
+      "notes": "Full scene base image; same canvas, 1:1 layout / anchor / collision coordinates (only rendered pixel blocks become 2px)."
+    },
+    {
+      "id": "scene:scene_market",
+      "kind": "scene",
+      "key": "scene_market",
+      "pixelBlock": 2,
+      "source": {
+        "path": "assets/resources/art/environment/scene_market.png",
+        "width": 1344,
+        "height": 832,
+        "bytes": 208273,
+        "sha256": "de1bbdf58ab1839cfb86525fac2629a0a30fc519a491835a2a6f6006ae131605",
+        "alpha": {
+          "alphaMin": 255,
+          "alphaMax": 255,
+          "allOpaque": true,
+          "transparentRatio": 0.0,
+          "semiRatio": 0.0,
+          "visibleRatio": 1.0,
+          "meanAlpha": 255.0,
+          "transparentNonZeroRgb": 0
+        }
+      },
+      "variant": {
+        "path": "art-source/pixel-v2/coarse/environment/scene_market.png",
+        "width": 1344,
+        "height": 832,
+        "bytes": 174220,
+        "sha256": "589cd6f7f192012268db7e45739a0bd2b93260d4a33bfe10a3668ce5aec4b1db",
+        "alpha": {
+          "alphaMin": 255,
+          "alphaMax": 255,
+          "allOpaque": true,
+          "transparentRatio": 0.0,
+          "semiRatio": 0.0,
+          "visibleRatio": 1.0,
+          "meanAlpha": 255.0,
+          "transparentNonZeroRgb": 0
+        },
+        "coarseWidth": 672,
+        "coarseHeight": 416,
+        "alphaMin": 255,
+        "alphaMax": 255,
+        "bbox": [
+          0,
+          0,
+          1344,
+          832
+        ]
+      },
+      "coarse": {
+        "width": 672,
+        "height": 416,
+        "block": [
+          2,
+          2
+        ],
+        "nearestScaleToSource": 2
+      },
+      "blocks": {
+        "total": 279552,
+        "uniform": 279552,
+        "nonUniform": 0
+      },
+      "checks": {
+        "sizePreserved": true,
+        "reloadEqualsExpected": true,
+        "blocksUniform": true,
+        "deterministic": true,
+        "transparentRgbZero": true,
+        "alphaMassPreserved": true,
+        "edgeAlphaExpansionBounded": true
+      },
+      "alpha": {
+        "alphaMin": 255,
+        "alphaMax": 255,
+        "allOpaque": true,
+        "transparentRatio": 0.0,
+        "semiRatio": 0.0,
+        "visibleRatio": 1.0,
+        "meanAlpha": 255.0,
+        "transparentNonZeroRgb": 0
+      },
+      "coverage": {
+        "sourceVisibleRatio": 1.0,
+        "coarseVisibleRatio": 1.0,
+        "visibleRatioDelta": 0.0,
+        "sourceMeanAlpha": 255.0,
+        "coarseMeanAlpha": 255.0,
+        "alphaMassDelta": 0.0,
+        "note": "alpha>0 pixel ratio grows slightly because blocks that touch a silhouette/translucent source pixel become 2px semi-transparent blocks; alpha mass (mean alpha) is conserved by the area filter."
+      },
+      "premultipliedAlpha": {
+        "mixedAlphaBlocks": 0,
+        "naiveDifferingMixedBlocks": 0,
+        "naiveDarkerMixedBlocks": 0,
+        "naiveBrighterMixedBlocks": 0,
+        "naiveMaxDarkeningLuma": 0.0,
+        "naiveMaxBrighteningLuma": 0.0
+      },
+      "notes": "Full scene base image; same canvas, 1:1 layout / anchor / collision coordinates (only rendered pixel blocks become 2px)."
+    },
+    {
+      "id": "scene:scene_old_street",
+      "kind": "scene",
+      "key": "scene_old_street",
+      "pixelBlock": 2,
+      "source": {
+        "path": "assets/resources/art/environment/scene_old_street.png",
+        "width": 2048,
+        "height": 1024,
+        "bytes": 245627,
+        "sha256": "385b93acee1c9bb2d6f7b5ab3c708d1f5f8fa838d80adf0d09f008778dc47563",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentRatio": 0.000977,
+          "semiRatio": 0.048275,
+          "visibleRatio": 0.999023,
+          "meanAlpha": 243.267,
+          "transparentNonZeroRgb": 2048
+        }
+      },
+      "variant": {
+        "path": "art-source/pixel-v2/coarse/environment/scene_old_street.png",
+        "width": 2048,
+        "height": 1024,
+        "bytes": 231681,
+        "sha256": "cf2ea927fad690ab15834089de3457e21fda157f4d50a82176022bcf9513c041",
+        "alpha": {
+          "alphaMin": 1,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentRatio": 0.0,
+          "semiRatio": 0.050076,
+          "visibleRatio": 1.0,
+          "meanAlpha": 243.283,
+          "transparentNonZeroRgb": 0
+        },
+        "coarseWidth": 1024,
+        "coarseHeight": 512,
+        "alphaMin": 1,
+        "alphaMax": 255,
+        "bbox": [
+          0,
+          0,
+          2048,
+          1024
+        ]
+      },
+      "coarse": {
+        "width": 1024,
+        "height": 512,
+        "block": [
+          2,
+          2
+        ],
+        "nearestScaleToSource": 2
+      },
+      "blocks": {
+        "total": 524288,
+        "uniform": 524288,
+        "nonUniform": 0
+      },
+      "checks": {
+        "sizePreserved": true,
+        "reloadEqualsExpected": true,
+        "blocksUniform": true,
+        "deterministic": true,
+        "transparentRgbZero": true,
+        "alphaMassPreserved": true,
+        "edgeAlphaExpansionBounded": true
+      },
+      "alpha": {
+        "alphaMin": 1,
+        "alphaMax": 255,
+        "allOpaque": false,
+        "transparentRatio": 0.0,
+        "semiRatio": 0.050076,
+        "visibleRatio": 1.0,
+        "meanAlpha": 243.283,
+        "transparentNonZeroRgb": 0
+      },
+      "coverage": {
+        "sourceVisibleRatio": 0.999023,
+        "coarseVisibleRatio": 1.0,
+        "visibleRatioDelta": 0.000977,
+        "sourceMeanAlpha": 243.267,
+        "coarseMeanAlpha": 243.283,
+        "alphaMassDelta": 0.016,
+        "note": "alpha>0 pixel ratio grows slightly because blocks that touch a silhouette/translucent source pixel become 2px semi-transparent blocks; alpha mass (mean alpha) is conserved by the area filter."
+      },
+      "premultipliedAlpha": {
+        "mixedAlphaBlocks": 26254,
+        "naiveDifferingMixedBlocks": 997,
+        "naiveDarkerMixedBlocks": 951,
+        "naiveBrighterMixedBlocks": 8,
+        "naiveMaxDarkeningLuma": 42.41,
+        "naiveMaxBrighteningLuma": 5.28
+      },
+      "notes": "Full scene base image; same canvas, 1:1 layout / anchor / collision coordinates (only rendered pixel blocks become 2px).",
+      "alphaPreserved": {
+        "sourceSemiRatio": 0.048275,
+        "coarseSemiRatio": 0.050076,
+        "sourceTransparentRatio": 0.000977,
+        "coarseTransparentRatio": 0.0,
+        "sourceAlphaMin": 0,
+        "coarseAlphaMin": 1,
+        "note": "Scattered alpha=0 pixels (0.1%) average into semi-transparent blocks, so fully transparent pixel ratio becomes 0; alpha mass / semi-transparent coverage is preserved and the scene is NOT flattened (alphaMin stays low)."
+      }
+    }
+  ],
+  "groups": {
+    "characters": [
+      "character:player",
+      "character:employee",
+      "character:customer_student",
+      "character:customer_resident",
+      "character:customer_office_worker",
+      "character:customer_frugal_resident"
+    ],
+    "products": [
+      "products"
+    ],
+    "seasonPatches": [
+      "season:spring",
+      "season:summer",
+      "season:autumn",
+      "season:winter"
+    ],
+    "scenes": [
+      "scene:scene_shop",
+      "scene:scene_market",
+      "scene:scene_old_street"
+    ]
+  },
+  "previews": [
+    {
+      "file": "art-source/pixel-v2/coarse/preview/characters/player_compare_x2.png",
+      "width": 1604,
+      "height": 852,
+      "purpose": "player full 384x360 sheet: detailed vs coarse, 2x nearest; checker background"
+    },
+    {
+      "file": "art-source/pixel-v2/coarse/preview/characters/employee_compare_x2.png",
+      "width": 1604,
+      "height": 852,
+      "purpose": "employee full 384x360 sheet: detailed vs coarse, 2x nearest; checker background"
+    },
+    {
+      "file": "art-source/pixel-v2/coarse/preview/characters/customer_student_compare_x2.png",
+      "width": 1604,
+      "height": 852,
+      "purpose": "customer_student full 384x360 sheet: detailed vs coarse, 2x nearest; checker background"
+    },
+    {
+      "file": "art-source/pixel-v2/coarse/preview/characters/customer_resident_compare_x2.png",
+      "width": 1604,
+      "height": 852,
+      "purpose": "customer_resident full 384x360 sheet: detailed vs coarse, 2x nearest; checker background"
+    },
+    {
+      "file": "art-source/pixel-v2/coarse/preview/characters/customer_office_worker_compare_x2.png",
+      "width": 1604,
+      "height": 852,
+      "purpose": "customer_office_worker full 384x360 sheet: detailed vs coarse, 2x nearest; checker background"
+    },
+    {
+      "file": "art-source/pixel-v2/coarse/preview/characters/customer_frugal_resident_compare_x2.png",
+      "width": 1604,
+      "height": 852,
+      "purpose": "customer_frugal_resident full 384x360 sheet: detailed vs coarse, 2x nearest; checker background"
+    },
+    {
+      "file": "art-source/pixel-v2/coarse/preview/characters_contact_x2.png",
+      "width": 1624,
+      "height": 1076,
+      "purpose": "all 6 characters, 4-cell crop pairs (dirs 0-3, idle+walk rows), detailed vs coarse @2x nearest"
+    },
+    {
+      "file": "art-source/pixel-v2/coarse/preview/scenes/scene_shop_compare_x2.png",
+      "width": 1504,
+      "height": 530,
+      "purpose": "scene_shop: shelf wall + goods (crop x520..880, y180..380) - detailed vs coarse @2x nearest"
+    },
+    {
+      "file": "art-source/pixel-v2/coarse/preview/scenes/scene_market_compare_x2.png",
+      "width": 1504,
+      "height": 530,
+      "purpose": "scene_market: procurement desk + lower stalls (crop x520..880, y400..600) - detailed vs coarse @2x nearest"
+    },
+    {
+      "file": "art-source/pixel-v2/coarse/preview/scenes/scene_old_street_compare_x2.png",
+      "width": 1504,
+      "height": 530,
+      "purpose": "scene_old_street: notice board + lamp + tree (crop x880..1240, y500..700) - detailed vs coarse @2x nearest"
+    },
+    {
+      "file": "art-source/pixel-v2/coarse/preview/products_compare_x6.png",
+      "width": 816,
+      "height": 922,
+      "purpose": "products.png 4x2 atlas: detailed vs coarse @6x nearest; 8 icon cells"
+    },
+    {
+      "file": "art-source/pixel-v2/coarse/preview/seasons_compare_x4.png",
+      "width": 1086,
+      "height": 1256,
+      "purpose": "4 season patches: detailed vs coarse @4x nearest on checker; alpha preserved"
+    }
+  ],
+  "validation": {
+    "totalChecks": 164,
+    "passed": 164,
+    "failed": 0,
+    "issues": [],
+    "qaReport": "art-source/pixel-v2/coarse/qa-report.json",
+    "totals": {
+      "variants": 14,
+      "characterSheets": 6,
+      "productAtlases": 1,
+      "seasonPatches": 4,
+      "scenes": 3,
+      "blocksTotal": 1190400,
+      "blocksUniform": 1190400,
+      "blocksNonUniform": 0,
+      "cellsTotal": 248,
+      "cellsNonEmpty": 248,
+      "mixedAlphaBlocks": 40471,
+      "naiveDifferingMixedBlocks": 14881,
+      "naiveDarkerMixedBlocks": 14486,
+      "naiveBrighterMixedBlocks": 288,
+      "naiveMaxDarkeningLuma": 191.0,
+      "naiveMaxBrighteningLuma": 86.53,
+      "checks": 164
+    },
+    "summary": [
+      "all 14 variants: canvas size equals source, RGBA, reloaded pixels equal expected; 2x2 blocks uniform (nonUniformBlocks=0)",
+      "1,190,400 blocks checked (1,190,400 uniform); 248 character/product cells all non-empty & block-aligned",
+      "premultiplied alpha: 40471 mixed-alpha blocks; a naive un-premultiplied BOX would have shifted colour on 14881 blocks (14486 darker, 288 brighter; max darkening 191.0 luma) - avoided",
+      "source files hashed before/after: unchanged; variant set exactly 14 PNGs mirroring art/ tree; previews 12 files"
+    ]
+  },
+  "previewsNote": "All previews are staging-only, ASCII-labelled (Pillow bundled default font) on checker backgrounds; nearest-neighbour integer magnifications only. Not game assets.",
+  "deliverables": {
+    "script": "art-source/pixel-v2/coarse/build_coarse_art.py",
+    "manifest": "art-source/pixel-v2/coarse/manifest.json",
+    "qaReport": "art-source/pixel-v2/coarse/qa-report.json",
+    "readme": "art-source/pixel-v2/coarse/README.md",
+    "variantPngs": [
+      "art-source/pixel-v2/coarse/characters/player/sheet.png",
+      "art-source/pixel-v2/coarse/characters/employee/sheet.png",
+      "art-source/pixel-v2/coarse/characters/customer_student/sheet.png",
+      "art-source/pixel-v2/coarse/characters/customer_resident/sheet.png",
+      "art-source/pixel-v2/coarse/characters/customer_office_worker/sheet.png",
+      "art-source/pixel-v2/coarse/characters/customer_frugal_resident/sheet.png",
+      "art-source/pixel-v2/coarse/shop/products.png",
+      "art-source/pixel-v2/coarse/environment/seasons/season_spring_patch.png",
+      "art-source/pixel-v2/coarse/environment/seasons/season_summer_patch.png",
+      "art-source/pixel-v2/coarse/environment/seasons/season_autumn_patch.png",
+      "art-source/pixel-v2/coarse/environment/seasons/season_winter_patch.png",
+      "art-source/pixel-v2/coarse/environment/scene_shop.png",
+      "art-source/pixel-v2/coarse/environment/scene_market.png",
+      "art-source/pixel-v2/coarse/environment/scene_old_street.png"
+    ],
+    "previewPngs": [
+      "art-source/pixel-v2/coarse/preview/characters/player_compare_x2.png",
+      "art-source/pixel-v2/coarse/preview/characters/employee_compare_x2.png",
+      "art-source/pixel-v2/coarse/preview/characters/customer_student_compare_x2.png",
+      "art-source/pixel-v2/coarse/preview/characters/customer_resident_compare_x2.png",
+      "art-source/pixel-v2/coarse/preview/characters/customer_office_worker_compare_x2.png",
+      "art-source/pixel-v2/coarse/preview/characters/customer_frugal_resident_compare_x2.png",
+      "art-source/pixel-v2/coarse/preview/characters_contact_x2.png",
+      "art-source/pixel-v2/coarse/preview/scenes/scene_shop_compare_x2.png",
+      "art-source/pixel-v2/coarse/preview/scenes/scene_market_compare_x2.png",
+      "art-source/pixel-v2/coarse/preview/scenes/scene_old_street_compare_x2.png",
+      "art-source/pixel-v2/coarse/preview/products_compare_x6.png",
+      "art-source/pixel-v2/coarse/preview/seasons_compare_x4.png"
+    ]
+  },
+  "notIncluded": [
+    "customer_status_icons.png (192x24 UI/status strip) - not in this assignment; UI/status icons + HUD + Chinese/button text stay at current resolution per architect guidance (status-icon coarse variant can be generated separately if requested)",
+    "particles (rain/snow/heat/petals) and lighting/weather overlays - out of this staging batch",
+    "Cocos .meta files for variants - staging only; original resources untouched"
+  ],
+  "integrationNotes": {
+    "state": "NOT wired into runtime, registry, tests or H5; no H5 screenshots; only staging files + previews + manifest/QA/README written by this task.",
+    "suggestedSwitch": "runtime/registry picks pixelStyle 'detailed' vs 'coarse' and resolves the corresponding asset path (e.g. detailed: assets/resources/art/...; coarse: staged variant copied into resources by lead after review); everything else (anchors, cells, world coords, collision) stays identical.",
+    "doNot": [
+      "do not overwrite assets/resources/art originals",
+      "do not mix detailed and coarse layers for the same asset",
+      "do not bilinear/linear-filter the coarse PNGs (keep Point/Nearest, mip off)",
+      "do not coarsen HUD / text / Chinese labels"
+    ],
+    "reviewOrder": [
+      "preview/scenes/*_compare_x2.png (scene detail loss)",
+      "preview/characters_contact_x2.png + preview/characters/*_compare_x2.png (character readability & 2px blocks)",
+      "preview/products_compare_x6.png (8 icon readability at 16x16)",
+      "preview/seasons_compare_x4.png (washes / alpha edges)"
+    ]
+  },
+  "files": [
+    {
+      "path": "assets/resources/art/characters/player/sheet.png",
+      "category": "source-readonly",
+      "bytes": 148738,
+      "sha256": "9ecb52487d0c63cfd1847678423f4b9c1b5c2ab85c7563040d9e9eaaedecb90e",
+      "kind": "character"
+    },
+    {
+      "path": "assets/resources/art/characters/employee/sheet.png",
+      "category": "source-readonly",
+      "bytes": 167507,
+      "sha256": "890ceb3ec704410403e5503647fbec89897f0d871165be8c78f842ca8567d609",
+      "kind": "character"
+    },
+    {
+      "path": "assets/resources/art/characters/customer_student/sheet.png",
+      "category": "source-readonly",
+      "bytes": 169922,
+      "sha256": "2907a650940d708ab216d1a27855802f403c82fe91d41fc9180ee38e3e0d84a2",
+      "kind": "character"
+    },
+    {
+      "path": "assets/resources/art/characters/customer_resident/sheet.png",
+      "category": "source-readonly",
+      "bytes": 147126,
+      "sha256": "ea122784beed3d2ad6be6326e88eeac3fbfddbe4694db72f69f3d3d61f0666fa",
+      "kind": "character"
+    },
+    {
+      "path": "assets/resources/art/characters/customer_office_worker/sheet.png",
+      "category": "source-readonly",
+      "bytes": 154237,
+      "sha256": "8664b17863625e04336fe5ea1da275a05838d055f68155f2c00d5072e461e32a",
+      "kind": "character"
+    },
+    {
+      "path": "assets/resources/art/characters/customer_frugal_resident/sheet.png",
+      "category": "source-readonly",
+      "bytes": 150299,
+      "sha256": "72d71bf44bafa3216145fb4171dd7834f297952f49012015b879dc67bbc4deda",
+      "kind": "character"
+    },
+    {
+      "path": "assets/resources/art/shop/products.png",
+      "category": "source-readonly",
+      "bytes": 2721,
+      "sha256": "a399dc8ba5f06bb9d168f467b085426d8b06471d4381dd6670f73bae05c4aec4",
+      "kind": "products"
+    },
+    {
+      "path": "assets/resources/art/environment/seasons/season_spring_patch.png",
+      "category": "source-readonly",
+      "bytes": 3783,
+      "sha256": "1f6a10bb945c35a71e6662084d1e448fe2a1b8f49927126df1ba011a0b3c7791",
+      "kind": "season_patch"
+    },
+    {
+      "path": "assets/resources/art/environment/seasons/season_summer_patch.png",
+      "category": "source-readonly",
+      "bytes": 4444,
+      "sha256": "1523ae85b5e092640c812945f6472f99c0ae1dfa47879ff9c2ec0e1e19a7bc8e",
+      "kind": "season_patch"
+    },
+    {
+      "path": "assets/resources/art/environment/seasons/season_autumn_patch.png",
+      "category": "source-readonly",
+      "bytes": 5168,
+      "sha256": "3130d580abcd265fc818ec2afe00422e8095be341e686dd78b672eeda45ed049",
+      "kind": "season_patch"
+    },
+    {
+      "path": "assets/resources/art/environment/seasons/season_winter_patch.png",
+      "category": "source-readonly",
+      "bytes": 4052,
+      "sha256": "5c70bd06a0b556dc66dceb4874df654479160b5c2f421588b140ae9fc30bdbc2",
+      "kind": "season_patch"
+    },
+    {
+      "path": "assets/resources/art/environment/scene_shop.png",
+      "category": "source-readonly",
+      "bytes": 132253,
+      "sha256": "42584aebae1e6b8b5be94a4aa360545e80f53c395d66b7653adca19c6718515f",
+      "kind": "scene"
+    },
+    {
+      "path": "assets/resources/art/environment/scene_market.png",
+      "category": "source-readonly",
+      "bytes": 208273,
+      "sha256": "de1bbdf58ab1839cfb86525fac2629a0a30fc519a491835a2a6f6006ae131605",
+      "kind": "scene"
+    },
+    {
+      "path": "assets/resources/art/environment/scene_old_street.png",
+      "category": "source-readonly",
+      "bytes": 245627,
+      "sha256": "385b93acee1c9bb2d6f7b5ab3c708d1f5f8fa838d80adf0d09f008778dc47563",
+      "kind": "scene"
+    },
+    {
+      "path": "art-source/pixel-v2/coarse/characters/player/sheet.png",
+      "category": "variant",
+      "bytes": 63540,
+      "sha256": "01c11a1925b190b0833eda8f451a7fa9c89f150b437e17f59eb07e337ded0fb9",
+      "kind": "character"
+    },
+    {
+      "path": "art-source/pixel-v2/coarse/characters/employee/sheet.png",
+      "category": "variant",
+      "bytes": 72040,
+      "sha256": "de05dd7e3bcce2f7194be97cf794e3102ce21df809def2acf255ca17299b3e98",
+      "kind": "character"
+    },
+    {
+      "path": "art-source/pixel-v2/coarse/characters/customer_student/sheet.png",
+      "category": "variant",
+      "bytes": 72098,
+      "sha256": "57285156e6cd8dcb75eba636a5657b3942e541b73fe0fa81de2f9e0377f6a8dd",
+      "kind": "character"
+    },
+    {
+      "path": "art-source/pixel-v2/coarse/characters/customer_resident/sheet.png",
+      "category": "variant",
+      "bytes": 58999,
+      "sha256": "fd5442c1af62f049722024ea0509be89a98742a8cafe0055d072569998b7c9c2",
+      "kind": "character"
+    },
+    {
+      "path": "art-source/pixel-v2/coarse/characters/customer_office_worker/sheet.png",
+      "category": "variant",
+      "bytes": 60613,
+      "sha256": "2093de9032511a62db71b810da2df55d999f0fe67deea224f9be09c5f536435f",
+      "kind": "character"
+    },
+    {
+      "path": "art-source/pixel-v2/coarse/characters/customer_frugal_resident/sheet.png",
+      "category": "variant",
+      "bytes": 59510,
+      "sha256": "d1f89d97c98ddf79c55f24d5a023b0f8837513edb0be146973056900ee0a6a53",
+      "kind": "character"
+    },
+    {
+      "path": "art-source/pixel-v2/coarse/shop/products.png",
+      "category": "variant",
+      "bytes": 2842,
+      "sha256": "80dc46257e5925fb8b204aab942e085aa6317976fc0330255e6d9bb2dc4f6740",
+      "kind": "products"
+    },
+    {
+      "path": "art-source/pixel-v2/coarse/environment/seasons/season_spring_patch.png",
+      "category": "variant",
+      "bytes": 4021,
+      "sha256": "540ec5e076329f4a4e9661140ffadbe7bc8102fa058c5830689f42a75f8dfb48",
+      "kind": "season_patch"
+    },
+    {
+      "path": "art-source/pixel-v2/coarse/environment/seasons/season_summer_patch.png",
+      "category": "variant",
+      "bytes": 4534,
+      "sha256": "fd399ee1e0d55d00af21b487d453fceba62ea694d787d2e860da39df4c795884",
+      "kind": "season_patch"
+    },
+    {
+      "path": "art-source/pixel-v2/coarse/environment/seasons/season_autumn_patch.png",
+      "category": "variant",
+      "bytes": 4920,
+      "sha256": "54bf7bb12b075647f9662561b8e83a93c52c555c9feaa19ed31445673b9dae9b",
+      "kind": "season_patch"
+    },
+    {
+      "path": "art-source/pixel-v2/coarse/environment/seasons/season_winter_patch.png",
+      "category": "variant",
+      "bytes": 3598,
+      "sha256": "a56186b74d4f4a087702428f801760962ea4fa7236017081883c51de26a3f67b",
+      "kind": "season_patch"
+    },
+    {
+      "path": "art-source/pixel-v2/coarse/environment/scene_shop.png",
+      "category": "variant",
+      "bytes": 99307,
+      "sha256": "f5431c2f1e29827c23750118b588ff824785f47f52425aa973f663fbcc09a1a7",
+      "kind": "scene"
+    },
+    {
+      "path": "art-source/pixel-v2/coarse/environment/scene_market.png",
+      "category": "variant",
+      "bytes": 174220,
+      "sha256": "589cd6f7f192012268db7e45739a0bd2b93260d4a33bfe10a3668ce5aec4b1db",
+      "kind": "scene"
+    },
+    {
+      "path": "art-source/pixel-v2/coarse/environment/scene_old_street.png",
+      "category": "variant",
+      "bytes": 231681,
+      "sha256": "cf2ea927fad690ab15834089de3457e21fda157f4d50a82176022bcf9513c041",
+      "kind": "scene"
+    },
+    {
+      "path": "art-source/pixel-v2/coarse/preview/characters/player_compare_x2.png",
+      "category": "preview",
+      "bytes": 297538,
+      "sha256": "1014b24bebd2596796d5f59418985d6a08db578de2bea34114654e3faaa955b5"
+    },
+    {
+      "path": "art-source/pixel-v2/coarse/preview/characters/employee_compare_x2.png",
+      "category": "preview",
+      "bytes": 330367,
+      "sha256": "a989e0825c3d0dd3d650d05127b9659e5bf29e3ab26563379b1c41cbb2f87879"
+    },
+    {
+      "path": "art-source/pixel-v2/coarse/preview/characters/customer_student_compare_x2.png",
+      "category": "preview",
+      "bytes": 333567,
+      "sha256": "3c076e1dc4519c78a452d36150ca6baa06a040ee208533e79608536e35d26748"
+    },
+    {
+      "path": "art-source/pixel-v2/coarse/preview/characters/customer_resident_compare_x2.png",
+      "category": "preview",
+      "bytes": 291084,
+      "sha256": "602cf8931910c920ad96f4fa2ecb3d9de8a94174cb9a4807e4b24775dd9655bb"
+    },
+    {
+      "path": "art-source/pixel-v2/coarse/preview/characters/customer_office_worker_compare_x2.png",
+      "category": "preview",
+      "bytes": 302674,
+      "sha256": "28ea8b960964069d92eccbee3cad5ebdb3702cc3daf0f1d6f043d8e2207353a8"
+    },
+    {
+      "path": "art-source/pixel-v2/coarse/preview/characters/customer_frugal_resident_compare_x2.png",
+      "category": "preview",
+      "bytes": 294260,
+      "sha256": "f273e54469136b4cb710b9ac8ae31eafe796487cbfbbf364031143d3940a3e94"
+    },
+    {
+      "path": "art-source/pixel-v2/coarse/preview/characters_contact_x2.png",
+      "category": "preview",
+      "bytes": 399762,
+      "sha256": "447d74d5b5ade6b566c8b16024ef34437d18c7f02b3c4c5a9ca5e9fbde724e98"
+    },
+    {
+      "path": "art-source/pixel-v2/coarse/preview/scenes/scene_shop_compare_x2.png",
+      "category": "preview",
+      "bytes": 72823,
+      "sha256": "97720512f057ee64fd7896de92fbe5a1a4f6a67567a086d2c03dc01de6ca5dc7"
+    },
+    {
+      "path": "art-source/pixel-v2/coarse/preview/scenes/scene_market_compare_x2.png",
+      "category": "preview",
+      "bytes": 70527,
+      "sha256": "ff98915ba967412dc3f7e4a40fe57cfd6a0d548d7b47e527f2a1f2955c7bcd08"
+    },
+    {
+      "path": "art-source/pixel-v2/coarse/preview/scenes/scene_old_street_compare_x2.png",
+      "category": "preview",
+      "bytes": 64338,
+      "sha256": "4d2d5ca6c06cf7d89be358915a5b1309daf062925c1a51773079eefae4510602"
+    },
+    {
+      "path": "art-source/pixel-v2/coarse/preview/products_compare_x6.png",
+      "category": "preview",
+      "bytes": 42990,
+      "sha256": "f5b518a983d17a6ded720dc139d6b0906f4ec3aab21ac84cd235ba2f093f8c84"
+    },
+    {
+      "path": "art-source/pixel-v2/coarse/preview/seasons_compare_x4.png",
+      "category": "preview",
+      "bytes": 108364,
+      "sha256": "7f77b70c746921c850d58d9477d628e5ea38ee1a9f5ccbaedcd1d626beae221c"
+    }
+  ]
+}

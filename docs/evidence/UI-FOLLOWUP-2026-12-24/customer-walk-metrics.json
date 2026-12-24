@@ -1,0 +1,21 @@
+{
+  "metrics": {
+    "customer_000001": {
+      "samples": 21,
+      "maxStepPer40ms": 12.05,
+      "moves": 20,
+      "idle": 0,
+      "firstStatus": "leaving",
+      "lastStatus": "leaving"
+    },
+    "customer_000002": {
+      "samples": 90,
+      "maxStepPer40ms": 15.21,
+      "moves": 81,
+      "idle": 8,
+      "firstStatus": "walking_to_browse",
+      "lastStatus": "browsing"
+    }
+  },
+  "errs": []
+}

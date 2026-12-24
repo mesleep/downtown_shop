@@ -1,0 +1,867 @@
+{
+  "task": "TASK-009I",
+  "pack": "pixel-v2-coarse",
+  "generatedAt": "2026-12-24T22:14:55+0800",
+  "totalChecks": 164,
+  "passed": 164,
+  "failed": 0,
+  "issues": [],
+  "checks": [
+    {
+      "check": "size-preserved:character:player",
+      "ok": true,
+      "detail": "source=(384, 360), variant=(384, 360), coarseGrid=(192x180)"
+    },
+    {
+      "check": "reload-equals-expected:character:player",
+      "ok": true,
+      "detail": "written PNG == in-memory nearest-upscaled coarse grid"
+    },
+    {
+      "check": "blocks-uniform-2x2:character:player",
+      "ok": true,
+      "detail": "blocks=34560, nonUniformBlocks=0"
+    },
+    {
+      "check": "deterministic:character:player",
+      "ok": true,
+      "detail": "second in-memory build is bit-identical"
+    },
+    {
+      "check": "rgba-transparent-clean:character:player",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "alpha-valid:character:player",
+      "ok": true,
+      "detail": "alpha=[0,255] bbox=[6, 6, 376, 358]"
+    },
+    {
+      "check": "alpha-mass-preserved:character:player",
+      "ok": true,
+      "detail": "meanAlpha 108.808 -> 108.822 (delta 0.014)"
+    },
+    {
+      "check": "edge-alpha-expansion-bounded:character:player",
+      "ok": true,
+      "detail": "visibleRatio 0.4267 -> 0.458652 (+0.0320); blocks touching silhouette become 2px semi-transparent"
+    },
+    {
+      "check": "cells-preserved:character:player",
+      "ok": true,
+      "detail": "40/40 cells non-empty; deltas 0.0263..0.0417"
+    },
+    {
+      "check": "size-preserved:character:employee",
+      "ok": true,
+      "detail": "source=(384, 360), variant=(384, 360), coarseGrid=(192x180)"
+    },
+    {
+      "check": "reload-equals-expected:character:employee",
+      "ok": true,
+      "detail": "written PNG == in-memory nearest-upscaled coarse grid"
+    },
+    {
+      "check": "blocks-uniform-2x2:character:employee",
+      "ok": true,
+      "detail": "blocks=34560, nonUniformBlocks=0"
+    },
+    {
+      "check": "deterministic:character:employee",
+      "ok": true,
+      "detail": "second in-memory build is bit-identical"
+    },
+    {
+      "check": "rgba-transparent-clean:character:employee",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "alpha-valid:character:employee",
+      "ok": true,
+      "detail": "alpha=[0,255] bbox=[4, 4, 378, 358]"
+    },
+    {
+      "check": "alpha-mass-preserved:character:employee",
+      "ok": true,
+      "detail": "meanAlpha 119.646 -> 119.663 (delta 0.017)"
+    },
+    {
+      "check": "edge-alpha-expansion-bounded:character:employee",
+      "ok": true,
+      "detail": "visibleRatio 0.469198 -> 0.50191 (+0.0327); blocks touching silhouette become 2px semi-transparent"
+    },
+    {
+      "check": "cells-preserved:character:employee",
+      "ok": true,
+      "detail": "40/40 cells non-empty; deltas 0.0229..0.0428"
+    },
+    {
+      "check": "size-preserved:character:customer_student",
+      "ok": true,
+      "detail": "source=(384, 360), variant=(384, 360), coarseGrid=(192x180)"
+    },
+    {
+      "check": "reload-equals-expected:character:customer_student",
+      "ok": true,
+      "detail": "written PNG == in-memory nearest-upscaled coarse grid"
+    },
+    {
+      "check": "blocks-uniform-2x2:character:customer_student",
+      "ok": true,
+      "detail": "blocks=34560, nonUniformBlocks=0"
+    },
+    {
+      "check": "deterministic:character:customer_student",
+      "ok": true,
+      "detail": "second in-memory build is bit-identical"
+    },
+    {
+      "check": "rgba-transparent-clean:character:customer_student",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "alpha-valid:character:customer_student",
+      "ok": true,
+      "detail": "alpha=[0,255] bbox=[4, 4, 380, 358]"
+    },
+    {
+      "check": "alpha-mass-preserved:character:customer_student",
+      "ok": true,
+      "detail": "meanAlpha 120.437 -> 120.452 (delta 0.015)"
+    },
+    {
+      "check": "edge-alpha-expansion-bounded:character:customer_student",
+      "ok": true,
+      "detail": "visibleRatio 0.472302 -> 0.504051 (+0.0317); blocks touching silhouette become 2px semi-transparent"
+    },
+    {
+      "check": "cells-preserved:character:customer_student",
+      "ok": true,
+      "detail": "40/40 cells non-empty; deltas 0.0249..0.0388"
+    },
+    {
+      "check": "size-preserved:character:customer_resident",
+      "ok": true,
+      "detail": "source=(384, 360), variant=(384, 360), coarseGrid=(192x180)"
+    },
+    {
+      "check": "reload-equals-expected:character:customer_resident",
+      "ok": true,
+      "detail": "written PNG == in-memory nearest-upscaled coarse grid"
+    },
+    {
+      "check": "blocks-uniform-2x2:character:customer_resident",
+      "ok": true,
+      "detail": "blocks=34560, nonUniformBlocks=0"
+    },
+    {
+      "check": "deterministic:character:customer_resident",
+      "ok": true,
+      "detail": "second in-memory build is bit-identical"
+    },
+    {
+      "check": "rgba-transparent-clean:character:customer_resident",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "alpha-valid:character:customer_resident",
+      "ok": true,
+      "detail": "alpha=[0,255] bbox=[6, 4, 376, 358]"
+    },
+    {
+      "check": "alpha-mass-preserved:character:customer_resident",
+      "ok": true,
+      "detail": "meanAlpha 94.258 -> 94.27 (delta 0.012)"
+    },
+    {
+      "check": "edge-alpha-expansion-bounded:character:customer_resident",
+      "ok": true,
+      "detail": "visibleRatio 0.36964 -> 0.3989 (+0.0293); blocks touching silhouette become 2px semi-transparent"
+    },
+    {
+      "check": "cells-preserved:character:customer_resident",
+      "ok": true,
+      "detail": "40/40 cells non-empty; deltas 0.0223..0.037"
+    },
+    {
+      "check": "size-preserved:character:customer_office_worker",
+      "ok": true,
+      "detail": "source=(384, 360), variant=(384, 360), coarseGrid=(192x180)"
+    },
+    {
+      "check": "reload-equals-expected:character:customer_office_worker",
+      "ok": true,
+      "detail": "written PNG == in-memory nearest-upscaled coarse grid"
+    },
+    {
+      "check": "blocks-uniform-2x2:character:customer_office_worker",
+      "ok": true,
+      "detail": "blocks=34560, nonUniformBlocks=0"
+    },
+    {
+      "check": "deterministic:character:customer_office_worker",
+      "ok": true,
+      "detail": "second in-memory build is bit-identical"
+    },
+    {
+      "check": "rgba-transparent-clean:character:customer_office_worker",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "alpha-valid:character:customer_office_worker",
+      "ok": true,
+      "detail": "alpha=[0,255] bbox=[6, 4, 376, 358]"
+    },
+    {
+      "check": "alpha-mass-preserved:character:customer_office_worker",
+      "ok": true,
+      "detail": "meanAlpha 104.924 -> 104.937 (delta 0.013)"
+    },
+    {
+      "check": "edge-alpha-expansion-bounded:character:customer_office_worker",
+      "ok": true,
+      "detail": "visibleRatio 0.411466 -> 0.440162 (+0.0287); blocks touching silhouette become 2px semi-transparent"
+    },
+    {
+      "check": "cells-preserved:character:customer_office_worker",
+      "ok": true,
+      "detail": "40/40 cells non-empty; deltas 0.0246..0.0365"
+    },
+    {
+      "check": "size-preserved:character:customer_frugal_resident",
+      "ok": true,
+      "detail": "source=(384, 360), variant=(384, 360), coarseGrid=(192x180)"
+    },
+    {
+      "check": "reload-equals-expected:character:customer_frugal_resident",
+      "ok": true,
+      "detail": "written PNG == in-memory nearest-upscaled coarse grid"
+    },
+    {
+      "check": "blocks-uniform-2x2:character:customer_frugal_resident",
+      "ok": true,
+      "detail": "blocks=34560, nonUniformBlocks=0"
+    },
+    {
+      "check": "deterministic:character:customer_frugal_resident",
+      "ok": true,
+      "detail": "second in-memory build is bit-identical"
+    },
+    {
+      "check": "rgba-transparent-clean:character:customer_frugal_resident",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "alpha-valid:character:customer_frugal_resident",
+      "ok": true,
+      "detail": "alpha=[0,255] bbox=[8, 4, 376, 358]"
+    },
+    {
+      "check": "alpha-mass-preserved:character:customer_frugal_resident",
+      "ok": true,
+      "detail": "meanAlpha 95.94 -> 95.953 (delta 0.013)"
+    },
+    {
+      "check": "edge-alpha-expansion-bounded:character:customer_frugal_resident",
+      "ok": true,
+      "detail": "visibleRatio 0.376237 -> 0.405527 (+0.0293); blocks touching silhouette become 2px semi-transparent"
+    },
+    {
+      "check": "cells-preserved:character:customer_frugal_resident",
+      "ok": true,
+      "detail": "40/40 cells non-empty; deltas 0.0226..0.0359"
+    },
+    {
+      "check": "size-preserved:products",
+      "ok": true,
+      "detail": "source=(128, 64), variant=(128, 64), coarseGrid=(64x32)"
+    },
+    {
+      "check": "reload-equals-expected:products",
+      "ok": true,
+      "detail": "written PNG == in-memory nearest-upscaled coarse grid"
+    },
+    {
+      "check": "blocks-uniform-2x2:products",
+      "ok": true,
+      "detail": "blocks=2048, nonUniformBlocks=0"
+    },
+    {
+      "check": "deterministic:products",
+      "ok": true,
+      "detail": "second in-memory build is bit-identical"
+    },
+    {
+      "check": "rgba-transparent-clean:products",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "alpha-valid:products",
+      "ok": true,
+      "detail": "alpha=[0,255] bbox=[6, 2, 122, 62]"
+    },
+    {
+      "check": "alpha-mass-preserved:products",
+      "ok": true,
+      "detail": "meanAlpha 100.325 -> 100.361 (delta 0.036)"
+    },
+    {
+      "check": "edge-alpha-expansion-bounded:products",
+      "ok": true,
+      "detail": "visibleRatio 0.393433 -> 0.447266 (+0.0538); blocks touching silhouette become 2px semi-transparent"
+    },
+    {
+      "check": "cells-preserved:products",
+      "ok": true,
+      "detail": "8/8 cells non-empty; deltas 0.0205..0.0859"
+    },
+    {
+      "check": "size-preserved:season:spring",
+      "ok": true,
+      "detail": "source=(128, 64), variant=(128, 64), coarseGrid=(64x32)"
+    },
+    {
+      "check": "reload-equals-expected:season:spring",
+      "ok": true,
+      "detail": "written PNG == in-memory nearest-upscaled coarse grid"
+    },
+    {
+      "check": "blocks-uniform-2x2:season:spring",
+      "ok": true,
+      "detail": "blocks=2048, nonUniformBlocks=0"
+    },
+    {
+      "check": "deterministic:season:spring",
+      "ok": true,
+      "detail": "second in-memory build is bit-identical"
+    },
+    {
+      "check": "rgba-transparent-clean:season:spring",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "alpha-valid:season:spring",
+      "ok": true,
+      "detail": "alpha=[0,255] bbox=[2, 14, 126, 60]"
+    },
+    {
+      "check": "alpha-mass-preserved:season:spring",
+      "ok": true,
+      "detail": "meanAlpha 87.304 -> 87.339 (delta 0.035)"
+    },
+    {
+      "check": "edge-alpha-expansion-bounded:season:spring",
+      "ok": true,
+      "detail": "visibleRatio 0.467407 -> 0.499512 (+0.0321); blocks touching silhouette become 2px semi-transparent"
+    },
+    {
+      "check": "patch-clear-border-2px:season:spring",
+      "ok": true,
+      "detail": "border max alpha (top,bottom,left,right)={'top': 0, 'bottom': 0, 'left': 0, 'right': 0}"
+    },
+    {
+      "check": "patch-alpha-blend-aware:season:spring",
+      "ok": true,
+      "detail": "mixedAlphaBlocks=506; naive darker blocks=134, brighter=174"
+    },
+    {
+      "check": "size-preserved:season:summer",
+      "ok": true,
+      "detail": "source=(128, 64), variant=(128, 64), coarseGrid=(64x32)"
+    },
+    {
+      "check": "reload-equals-expected:season:summer",
+      "ok": true,
+      "detail": "written PNG == in-memory nearest-upscaled coarse grid"
+    },
+    {
+      "check": "blocks-uniform-2x2:season:summer",
+      "ok": true,
+      "detail": "blocks=2048, nonUniformBlocks=0"
+    },
+    {
+      "check": "deterministic:season:summer",
+      "ok": true,
+      "detail": "second in-memory build is bit-identical"
+    },
+    {
+      "check": "rgba-transparent-clean:season:summer",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "alpha-valid:season:summer",
+      "ok": true,
+      "detail": "alpha=[0,255] bbox=[2, 14, 126, 60]"
+    },
+    {
+      "check": "alpha-mass-preserved:season:summer",
+      "ok": true,
+      "detail": "meanAlpha 123.484 -> 123.504 (delta 0.020)"
+    },
+    {
+      "check": "edge-alpha-expansion-bounded:season:summer",
+      "ok": true,
+      "detail": "visibleRatio 0.536621 -> 0.564453 (+0.0278); blocks touching silhouette become 2px semi-transparent"
+    },
+    {
+      "check": "patch-clear-border-2px:season:summer",
+      "ok": true,
+      "detail": "border max alpha (top,bottom,left,right)={'top': 0, 'bottom': 0, 'left': 0, 'right': 0}"
+    },
+    {
+      "check": "patch-alpha-blend-aware:season:summer",
+      "ok": true,
+      "detail": "mixedAlphaBlocks=268; naive darker blocks=121, brighter=60"
+    },
+    {
+      "check": "size-preserved:season:autumn",
+      "ok": true,
+      "detail": "source=(128, 64), variant=(128, 64), coarseGrid=(64x32)"
+    },
+    {
+      "check": "reload-equals-expected:season:autumn",
+      "ok": true,
+      "detail": "written PNG == in-memory nearest-upscaled coarse grid"
+    },
+    {
+      "check": "blocks-uniform-2x2:season:autumn",
+      "ok": true,
+      "detail": "blocks=2048, nonUniformBlocks=0"
+    },
+    {
+      "check": "deterministic:season:autumn",
+      "ok": true,
+      "detail": "second in-memory build is bit-identical"
+    },
+    {
+      "check": "rgba-transparent-clean:season:autumn",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "alpha-valid:season:autumn",
+      "ok": true,
+      "detail": "alpha=[0,255] bbox=[2, 12, 126, 60]"
+    },
+    {
+      "check": "alpha-mass-preserved:season:autumn",
+      "ok": true,
+      "detail": "meanAlpha 113.392 -> 113.416 (delta 0.024)"
+    },
+    {
+      "check": "edge-alpha-expansion-bounded:season:autumn",
+      "ok": true,
+      "detail": "visibleRatio 0.481079 -> 0.519531 (+0.0385); blocks touching silhouette become 2px semi-transparent"
+    },
+    {
+      "check": "patch-clear-border-2px:season:autumn",
+      "ok": true,
+      "detail": "border max alpha (top,bottom,left,right)={'top': 0, 'bottom': 0, 'left': 0, 'right': 0}"
+    },
+    {
+      "check": "patch-alpha-blend-aware:season:autumn",
+      "ok": true,
+      "detail": "mixedAlphaBlocks=295; naive darker blocks=216, brighter=14"
+    },
+    {
+      "check": "size-preserved:season:winter",
+      "ok": true,
+      "detail": "source=(128, 64), variant=(128, 64), coarseGrid=(64x32)"
+    },
+    {
+      "check": "reload-equals-expected:season:winter",
+      "ok": true,
+      "detail": "written PNG == in-memory nearest-upscaled coarse grid"
+    },
+    {
+      "check": "blocks-uniform-2x2:season:winter",
+      "ok": true,
+      "detail": "blocks=2048, nonUniformBlocks=0"
+    },
+    {
+      "check": "deterministic:season:winter",
+      "ok": true,
+      "detail": "second in-memory build is bit-identical"
+    },
+    {
+      "check": "rgba-transparent-clean:season:winter",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "alpha-valid:season:winter",
+      "ok": true,
+      "detail": "alpha=[0,255] bbox=[2, 16, 126, 60]"
+    },
+    {
+      "check": "alpha-mass-preserved:season:winter",
+      "ok": true,
+      "detail": "meanAlpha 106.655 -> 106.67 (delta 0.015)"
+    },
+    {
+      "check": "edge-alpha-expansion-bounded:season:winter",
+      "ok": true,
+      "detail": "visibleRatio 0.444214 -> 0.478027 (+0.0338); blocks touching silhouette become 2px semi-transparent"
+    },
+    {
+      "check": "patch-clear-border-2px:season:winter",
+      "ok": true,
+      "detail": "border max alpha (top,bottom,left,right)={'top': 0, 'bottom': 0, 'left': 0, 'right': 0}"
+    },
+    {
+      "check": "patch-alpha-blend-aware:season:winter",
+      "ok": true,
+      "detail": "mixedAlphaBlocks=247; naive darker blocks=163, brighter=32"
+    },
+    {
+      "check": "size-preserved:scene:scene_shop",
+      "ok": true,
+      "detail": "source=(960, 704), variant=(960, 704), coarseGrid=(480x352)"
+    },
+    {
+      "check": "reload-equals-expected:scene:scene_shop",
+      "ok": true,
+      "detail": "written PNG == in-memory nearest-upscaled coarse grid"
+    },
+    {
+      "check": "blocks-uniform-2x2:scene:scene_shop",
+      "ok": true,
+      "detail": "blocks=168960, nonUniformBlocks=0"
+    },
+    {
+      "check": "deterministic:scene:scene_shop",
+      "ok": true,
+      "detail": "second in-memory build is bit-identical"
+    },
+    {
+      "check": "rgba-transparent-clean:scene:scene_shop",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "alpha-valid:scene:scene_shop",
+      "ok": true,
+      "detail": "alpha=[255,255] bbox=[0, 0, 960, 704]"
+    },
+    {
+      "check": "alpha-mass-preserved:scene:scene_shop",
+      "ok": true,
+      "detail": "meanAlpha 255.0 -> 255.0 (delta 0.000)"
+    },
+    {
+      "check": "edge-alpha-expansion-bounded:scene:scene_shop",
+      "ok": true,
+      "detail": "visibleRatio 1.0 -> 1.0 (+0.0000); blocks touching silhouette become 2px semi-transparent"
+    },
+    {
+      "check": "scene-remains-opaque:scene:scene_shop",
+      "ok": true,
+      "detail": "alphaMin=255"
+    },
+    {
+      "check": "size-preserved:scene:scene_market",
+      "ok": true,
+      "detail": "source=(1344, 832), variant=(1344, 832), coarseGrid=(672x416)"
+    },
+    {
+      "check": "reload-equals-expected:scene:scene_market",
+      "ok": true,
+      "detail": "written PNG == in-memory nearest-upscaled coarse grid"
+    },
+    {
+      "check": "blocks-uniform-2x2:scene:scene_market",
+      "ok": true,
+      "detail": "blocks=279552, nonUniformBlocks=0"
+    },
+    {
+      "check": "deterministic:scene:scene_market",
+      "ok": true,
+      "detail": "second in-memory build is bit-identical"
+    },
+    {
+      "check": "rgba-transparent-clean:scene:scene_market",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "alpha-valid:scene:scene_market",
+      "ok": true,
+      "detail": "alpha=[255,255] bbox=[0, 0, 1344, 832]"
+    },
+    {
+      "check": "alpha-mass-preserved:scene:scene_market",
+      "ok": true,
+      "detail": "meanAlpha 255.0 -> 255.0 (delta 0.000)"
+    },
+    {
+      "check": "edge-alpha-expansion-bounded:scene:scene_market",
+      "ok": true,
+      "detail": "visibleRatio 1.0 -> 1.0 (+0.0000); blocks touching silhouette become 2px semi-transparent"
+    },
+    {
+      "check": "scene-remains-opaque:scene:scene_market",
+      "ok": true,
+      "detail": "alphaMin=255"
+    },
+    {
+      "check": "size-preserved:scene:scene_old_street",
+      "ok": true,
+      "detail": "source=(2048, 1024), variant=(2048, 1024), coarseGrid=(1024x512)"
+    },
+    {
+      "check": "reload-equals-expected:scene:scene_old_street",
+      "ok": true,
+      "detail": "written PNG == in-memory nearest-upscaled coarse grid"
+    },
+    {
+      "check": "blocks-uniform-2x2:scene:scene_old_street",
+      "ok": true,
+      "detail": "blocks=524288, nonUniformBlocks=0"
+    },
+    {
+      "check": "deterministic:scene:scene_old_street",
+      "ok": true,
+      "detail": "second in-memory build is bit-identical"
+    },
+    {
+      "check": "rgba-transparent-clean:scene:scene_old_street",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "alpha-valid:scene:scene_old_street",
+      "ok": true,
+      "detail": "alpha=[1,255] bbox=[0, 0, 2048, 1024]"
+    },
+    {
+      "check": "alpha-mass-preserved:scene:scene_old_street",
+      "ok": true,
+      "detail": "meanAlpha 243.267 -> 243.283 (delta 0.016)"
+    },
+    {
+      "check": "edge-alpha-expansion-bounded:scene:scene_old_street",
+      "ok": true,
+      "detail": "visibleRatio 0.999023 -> 1.0 (+0.0010); blocks touching silhouette become 2px semi-transparent"
+    },
+    {
+      "check": "scene-partial-alpha-preserved:scene:scene_old_street",
+      "ok": true,
+      "detail": "semi 0.048275->0.050076; alphaMin 1; meanAlpha 243.267->243.283"
+    },
+    {
+      "check": "preview:art-source/pixel-v2/coarse/preview/characters/player_compare_x2.png",
+      "ok": true,
+      "detail": "1604x852"
+    },
+    {
+      "check": "preview:art-source/pixel-v2/coarse/preview/characters/employee_compare_x2.png",
+      "ok": true,
+      "detail": "1604x852"
+    },
+    {
+      "check": "preview:art-source/pixel-v2/coarse/preview/characters/customer_student_compare_x2.png",
+      "ok": true,
+      "detail": "1604x852"
+    },
+    {
+      "check": "preview:art-source/pixel-v2/coarse/preview/characters/customer_resident_compare_x2.png",
+      "ok": true,
+      "detail": "1604x852"
+    },
+    {
+      "check": "preview:art-source/pixel-v2/coarse/preview/characters/customer_office_worker_compare_x2.png",
+      "ok": true,
+      "detail": "1604x852"
+    },
+    {
+      "check": "preview:art-source/pixel-v2/coarse/preview/characters/customer_frugal_resident_compare_x2.png",
+      "ok": true,
+      "detail": "1604x852"
+    },
+    {
+      "check": "preview:art-source/pixel-v2/coarse/preview/characters_contact_x2.png",
+      "ok": true,
+      "detail": "1624x1076"
+    },
+    {
+      "check": "preview:art-source/pixel-v2/coarse/preview/scenes/scene_shop_compare_x2.png",
+      "ok": true,
+      "detail": "1504x530"
+    },
+    {
+      "check": "preview:art-source/pixel-v2/coarse/preview/scenes/scene_market_compare_x2.png",
+      "ok": true,
+      "detail": "1504x530"
+    },
+    {
+      "check": "preview:art-source/pixel-v2/coarse/preview/scenes/scene_old_street_compare_x2.png",
+      "ok": true,
+      "detail": "1504x530"
+    },
+    {
+      "check": "preview:art-source/pixel-v2/coarse/preview/products_compare_x6.png",
+      "ok": true,
+      "detail": "816x922"
+    },
+    {
+      "check": "preview:art-source/pixel-v2/coarse/preview/seasons_compare_x4.png",
+      "ok": true,
+      "detail": "1086x1256"
+    },
+    {
+      "check": "preview-exists:player_compare_x2.png",
+      "ok": true,
+      "detail": "1604x852 297538B"
+    },
+    {
+      "check": "preview-exists:employee_compare_x2.png",
+      "ok": true,
+      "detail": "1604x852 330367B"
+    },
+    {
+      "check": "preview-exists:customer_student_compare_x2.png",
+      "ok": true,
+      "detail": "1604x852 333567B"
+    },
+    {
+      "check": "preview-exists:customer_resident_compare_x2.png",
+      "ok": true,
+      "detail": "1604x852 291084B"
+    },
+    {
+      "check": "preview-exists:customer_office_worker_compare_x2.png",
+      "ok": true,
+      "detail": "1604x852 302674B"
+    },
+    {
+      "check": "preview-exists:customer_frugal_resident_compare_x2.png",
+      "ok": true,
+      "detail": "1604x852 294260B"
+    },
+    {
+      "check": "preview-exists:characters_contact_x2.png",
+      "ok": true,
+      "detail": "1624x1076 399762B"
+    },
+    {
+      "check": "preview-exists:scene_shop_compare_x2.png",
+      "ok": true,
+      "detail": "1504x530 72823B"
+    },
+    {
+      "check": "preview-exists:scene_market_compare_x2.png",
+      "ok": true,
+      "detail": "1504x530 70527B"
+    },
+    {
+      "check": "preview-exists:scene_old_street_compare_x2.png",
+      "ok": true,
+      "detail": "1504x530 64338B"
+    },
+    {
+      "check": "preview-exists:products_compare_x6.png",
+      "ok": true,
+      "detail": "816x922 42990B"
+    },
+    {
+      "check": "preview-exists:seasons_compare_x4.png",
+      "ok": true,
+      "detail": "1086x1256 108364B"
+    },
+    {
+      "check": "sources-unchanged-after-run",
+      "ok": true,
+      "detail": "14 source PNGs hashed before/after"
+    },
+    {
+      "check": "source-count-14",
+      "ok": true,
+      "detail": "14"
+    },
+    {
+      "check": "variant-set-exact-14",
+      "ok": true,
+      "detail": "extra=[] missing=[]"
+    },
+    {
+      "check": "variant-mirror-tree",
+      "ok": true,
+      "detail": "variant relative paths mirror assets/resources/art/"
+    },
+    {
+      "check": "pixel-block-2",
+      "ok": true,
+      "detail": "all 14 entries"
+    },
+    {
+      "check": "all-2x2-blocks-uniform",
+      "ok": true,
+      "detail": "1190400/1190400 blocks uniform, nonUniform=0"
+    },
+    {
+      "check": "all-character-product-cells-nonempty",
+      "ok": true,
+      "detail": "248/248 cells (6 chars x 40 + 8 product cells)"
+    },
+    {
+      "check": "cells-block-aligned",
+      "ok": true,
+      "detail": "even cell sizes, origins multiple of 2"
+    },
+    {
+      "check": "premultiplied-alpha-handled",
+      "ok": true,
+      "detail": "alpha mass conserved on all 14 assets; mixedAlphaBlocks=40471; naive(un-premultiplied) box would differ on 14881 mixed blocks (14486 darker, 288 brighter; max dark 191.0, max bright 86.53 luma)"
+    },
+    {
+      "check": "manifest-self-check",
+      "ok": true,
+      "detail": "serialized manifest: pixelBlock=2, assets=14, previews=12"
+    }
+  ],
+  "sources": {
+    "assets/resources/art/characters/player/sheet.png": "9ecb52487d0c63cfd1847678423f4b9c1b5c2ab85c7563040d9e9eaaedecb90e",
+    "assets/resources/art/characters/employee/sheet.png": "890ceb3ec704410403e5503647fbec89897f0d871165be8c78f842ca8567d609",
+    "assets/resources/art/characters/customer_student/sheet.png": "2907a650940d708ab216d1a27855802f403c82fe91d41fc9180ee38e3e0d84a2",
+    "assets/resources/art/characters/customer_resident/sheet.png": "ea122784beed3d2ad6be6326e88eeac3fbfddbe4694db72f69f3d3d61f0666fa",
+    "assets/resources/art/characters/customer_office_worker/sheet.png": "8664b17863625e04336fe5ea1da275a05838d055f68155f2c00d5072e461e32a",
+    "assets/resources/art/characters/customer_frugal_resident/sheet.png": "72d71bf44bafa3216145fb4171dd7834f297952f49012015b879dc67bbc4deda",
+    "assets/resources/art/shop/products.png": "a399dc8ba5f06bb9d168f467b085426d8b06471d4381dd6670f73bae05c4aec4",
+    "assets/resources/art/environment/seasons/season_spring_patch.png": "1f6a10bb945c35a71e6662084d1e448fe2a1b8f49927126df1ba011a0b3c7791",
+    "assets/resources/art/environment/seasons/season_summer_patch.png": "1523ae85b5e092640c812945f6472f99c0ae1dfa47879ff9c2ec0e1e19a7bc8e",
+    "assets/resources/art/environment/seasons/season_autumn_patch.png": "3130d580abcd265fc818ec2afe00422e8095be341e686dd78b672eeda45ed049",
+    "assets/resources/art/environment/seasons/season_winter_patch.png": "5c70bd06a0b556dc66dceb4874df654479160b5c2f421588b140ae9fc30bdbc2",
+    "assets/resources/art/environment/scene_shop.png": "42584aebae1e6b8b5be94a4aa360545e80f53c395d66b7653adca19c6718515f",
+    "assets/resources/art/environment/scene_market.png": "de1bbdf58ab1839cfb86525fac2629a0a30fc519a491835a2a6f6006ae131605",
+    "assets/resources/art/environment/scene_old_street.png": "385b93acee1c9bb2d6f7b5ab3c708d1f5f8fa838d80adf0d09f008778dc47563"
+  },
+  "totals": {
+    "variants": 14,
+    "characterSheets": 6,
+    "productAtlases": 1,
+    "seasonPatches": 4,
+    "scenes": 3,
+    "blocksTotal": 1190400,
+    "blocksUniform": 1190400,
+    "blocksNonUniform": 0,
+    "cellsTotal": 248,
+    "cellsNonEmpty": 248,
+    "mixedAlphaBlocks": 40471,
+    "naiveDifferingMixedBlocks": 14881,
+    "naiveDarkerMixedBlocks": 14486,
+    "naiveBrighterMixedBlocks": 288,
+    "naiveMaxDarkeningLuma": 191.0,
+    "naiveMaxBrighteningLuma": 86.53,
+    "checks": 164
+  },
+  "alphaNote": "naive* metrics describe what an un-premultiplied RGBA BOX would have produced on partially transparent blocks; the delivered variants use alpha-weighted (premultiplied) colour and are free of that dark/bright fringe."
+}

@@ -1,0 +1,120 @@
+{
+  "coarse": {
+    "st": {
+      "style": "coarse",
+      "steps": 0,
+      "time": {
+        "dayIndex": 0,
+        "minuteOfDay": 1101
+      },
+      "customers": [
+        {
+          "id": "customer_000028",
+          "st": "leaving"
+        },
+        {
+          "id": "customer_000029",
+          "st": "queued"
+        },
+        {
+          "id": "customer_000030",
+          "st": "leaving"
+        },
+        {
+          "id": "customer_000031",
+          "st": "walking_to_browse"
+        }
+      ],
+      "shelf": 35
+    },
+    "extra": {
+      "style": "coarse",
+      "markers": [
+        {
+          "active": true,
+          "x": 483,
+          "y": 268
+        },
+        {
+          "active": true,
+          "x": 700,
+          "y": 158
+        },
+        {
+          "active": true,
+          "x": 483,
+          "y": 352
+        },
+        {
+          "active": true,
+          "x": 330,
+          "y": 416
+        }
+      ],
+      "forbidden": [],
+      "environment": {
+        "season": "spring",
+        "patchSprites": 4,
+        "hasTint": true
+      },
+      "errs": 0
+    }
+  },
+  "detailed": {
+    "st": {
+      "style": "detailed",
+      "steps": 0,
+      "time": {
+        "dayIndex": 0,
+        "minuteOfDay": 1105
+      },
+      "customers": [
+        {
+          "id": "customer_000028",
+          "st": "leaving"
+        },
+        {
+          "id": "customer_000029",
+          "st": "queued"
+        },
+        {
+          "id": "customer_000030",
+          "st": "leaving"
+        },
+        {
+          "id": "customer_000031",
+          "st": "browsing"
+        }
+      ],
+      "shelf": 35
+    },
+    "extra": {
+      "style": "detailed",
+      "markers": [
+        {
+          "active": true,
+          "x": 483,
+          "y": 359
+        },
+        {
+          "active": true,
+          "x": 700,
+          "y": 158
+        },
+        {
+          "active": true,
+          "x": 330,
+          "y": 416
+        }
+      ],
+      "forbidden": [],
+      "environment": {
+        "season": "spring",
+        "patchSprites": 4,
+        "hasTint": true
+      },
+      "errs": 0
+    }
+  },
+  "errs": []
+}

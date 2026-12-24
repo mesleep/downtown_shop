@@ -42,7 +42,9 @@ describe("TASK-010B 季节/昼夜/天气视觉接入（资产 + 接线 + 回退�
     // Read-only environment binding must not add a second weather state or mutate weather in visual code.
     expect(src).not.toContain("environmentView.advance");
     const viewSrc = read("assets/scripts/presentation/environment/EnvironmentVisualView.ts");
-    expect(viewSrc).toContain("art/environment/seasons/${name}/spriteFrame");
+    // TASK-009I：季节 patch 跟随 pixelStyle（coarse 走 art/coarse/...；detailed 回退原路径）。
+    expect(viewSrc).toContain("const detailedPath = `art/environment/seasons/${name}`;");
+    expect(viewSrc).toContain("resolveArtPathForStyle(detailedPath, this.pixelStyle)");
     expect(viewSrc).toContain("WorldEnvironmentOverlay");
     expect(viewSrc).toContain("SeasonDecorationLayer");
     expect(viewSrc).toContain("environmentPatchBudget");

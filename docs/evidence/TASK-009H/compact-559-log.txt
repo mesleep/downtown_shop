@@ -1,0 +1,9 @@
+labels {"canvas":{"w":1280,"h":559.375},"labels":["可继续上次经营","春季 1日 13:40 · 街边小卖部","现实保存时间：2026-12-24 22:38","继续游戏","开始新游戏"]}
+click 继续游戏 255 505.93694096601075 1280 559
+ready true
+layout {"visible":{"w":1280,"h":559},"rect":{"w":1280,"h":559.375},"anchors":{"amount":{"x":-190,"y":251.5},"icon":{"x":-317,"y":251.5}},"style":"detailed"}
+play {"ok":true,"playing":true}
+pose {"playing":true,"elapsed":0.1,"plus":"+¥12.50","plusY":203.9,"plusX":-190,"economyY":251.5,"labelScale":1.094,"nodes":["CashFeedbackGlow","CashFeedbackCoin_0","CashFeedbackCoin_1","CashFeedbackCoin_2","CashFeedbackCoin_3","CashFeedbackDelta"]}
+shot 05-compact-559-cash-feedback {"x":60,"y":40.625,"w":1280,"h":559.375}
+end {"playing":false,"nodes":0,"labelScale":1}
+errs 0

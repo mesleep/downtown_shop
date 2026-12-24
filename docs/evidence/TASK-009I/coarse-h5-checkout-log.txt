@@ -1,0 +1,13 @@
+stock {"sub":true,"ar":{"restocked":5,"qty":76,"fully":true},"money":93540,"shelf":76,"wh":0}
+advance {"step":56,"abs":540,"v":{"busy":true,"by":"employee_young_clerk","active":{"id":"customer_000001","total":100,"started":540,"completes":552},"progressBps":0,"completed":0},"queue":1}
+progressCapture {"pose":{"visible":true,"progress":0.8081351406985191,"gold":true,"flash":0},"time":{"dayIndex":0,"minuteOfDay":550},"x":755,"y":160,"paused":true}
+shot 03-checkout-progress-gold 1280x720
+progressState {"node":{"active":true,"x":755,"y":160},"pose":{"visible":true,"progress":0.8081351406985191,"gold":true,"flash":0},"time":{"dayIndex":0,"minuteOfDay":550},"paused":true}
+progress released
+fxCapture {"elapsed":0.0841000000089407,"playing":true,"time":{"dayIndex":0,"minuteOfDay":552},"token":"pause-4"}
+shot 04-cash-feedback-peak 1280x720
+fxState {"playing":true,"elapsed":0.084,"paused":true,"nodes":[{"name":"CashFeedbackGlow","active":true,"x":-317,"y":328,"scale":1.19,"text":null},{"name":"CashFeedbackCoin_0","active":true,"x":-216.4,"y":268.4,"scale":1,"text":null},{"name":"CashFeedbackCoin_1","active":true,"x":-165.8,"y":267.9,"scale":0.98,"text":null},{"name":"CashFeedbackCoin_2","active":true,"x":-197.8,"y":265.9,"scale":0.91,"text":null},{"name":"CashFeedbackCoin_3","active":true,"x":-180.7,"y":263.6,"scale":0.79,"text":null},{"name":"CashFeedbackDelta","active":true,"x":-190,"y":278.9,"scale":1,"text":"+¥1.00"}],"plusLabels":["+¥1.00"],"economy":"资金 ¥936.40 · 库存 75 件","labelScale":1.114,"progressActive":true,"progressPose":{"visible":true,"progress":1,"gold":true,"flash":0.9947028171332144},"completed":1,"wallet":93640}
+fx released
+end {"playing":false,"nodes":0,"labelScale":1,"progressActive":false,"completed":1,"wallet":93640,"paused":false,"diag":"saved"}
+again {"playing":false,"nodes":0,"completed":1}
+errs 0 []

@@ -1,4 +1,6 @@
 import { Color, Graphics, Node, resources, Sprite, SpriteFrame, UITransform } from "cc";
+import { PixelArtLibrary } from "../art/PixelArtLibrary";
+import { DEFAULT_PIXEL_ART_STYLE, resolveArtPathForStyle, type PixelArtStyle } from "../art/PixelStyleRegistry";
 import {
   environmentPatchBudget,
   environmentParticleUnit,
@@ -52,6 +54,8 @@ export class EnvironmentVisualView {
   private readonly patchNodes: Node[] = [];
   private readonly viewport: { readonly width: number; readonly height: number };
   private readonly worldRoot: Node;
+  /** TASK-009I: season patches follow the active world pixel style (coarse by default); particles stay detailed. */
+  private readonly pixelStyle: PixelArtStyle;
   private timeSeconds = 0;
   private lastState: EnvironmentVisualState | null = null;
   private lastPatchKey: EnvironmentSeason | null = null;
@@ -62,6 +66,7 @@ export class EnvironmentVisualView {
   public constructor(parent: Node, viewport: { readonly width: number; readonly height: number }, worldRoot: Node) {
     this.viewport = { width: Math.max(1, viewport.width), height: Math.max(1, viewport.height) };
     this.worldRoot = worldRoot;
+    this.pixelStyle = PixelArtLibrary.getCurrent()?.style ?? DEFAULT_PIXEL_ART_STYLE;
     const root = new Node("WorldEnvironmentOverlay");
     root.layer = parent.layer; root.parent = parent;
     root.addComponent(UITransform).setContentSize(this.viewport.width, this.viewport.height);
@@ -82,7 +87,8 @@ export class EnvironmentVisualView {
   }
 
   private async loadPatchFrame(name: string): Promise<void> {
-    const path = `art/environment/seasons/${name}/spriteFrame`;
+    const detailedPath = `art/environment/seasons/${name}`;
+    const path = `${resolveArtPathForStyle(detailedPath, this.pixelStyle)}/spriteFrame`;
     for (let attempt = 0; attempt < PATCH_LOAD_ATTEMPTS; attempt += 1) {
       if (this.destroyed) return;
       const frame = await new Promise<SpriteFrame | null>((resolve) => {

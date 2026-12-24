@@ -1,5 +1,10 @@
 import { Rect, Size, SpriteFrame, Vec2, resources } from "cc";
 import { PRODUCT_ICON_ATLAS, getProductIconCell } from "./ProductIconRegistry";
+import {
+  DEFAULT_PIXEL_ART_STYLE,
+  resolveArtPathForStyle,
+  type PixelArtStyle,
+} from "./PixelStyleRegistry";
 
 /**
  * TASK-009A/D 像素美术资源注册表（只读表现层资源）。
@@ -10,6 +15,8 @@ import { PRODUCT_ICON_ATLAS, getProductIconCell } from "./ProductIconRegistry";
  *   游戏逻辑/存档不因美术缺失而失败。
  * - 角色图集（TASK-009E 起）：8 方向 × 5 行（idle + 4 行走帧），48×72/格，384×360；
  *   方向列 [down, down_left, left, up_left, up, up_right, right, down_right]；旧 2 行图集仍可读取兼容。
+ * - TASK-009I：世界美术支持 detailed（原图）| coarse（art/coarse/... 2px 粗像素变体）；默认 coarse，
+ *   画布尺寸/格/Anchor 不变；HUD/文字/按钮/状态图标/天气粒子不粗化。原 detailed 常量保留作参考。
  */
 export const PIXEL_ART_ENVIRONMENT_PATHS: Readonly<Record<string, string>> = {
   scene_shop: "art/environment/scene_shop",
@@ -35,15 +42,24 @@ export const PIXEL_ART_ICON_NAMES = [
   "icon_cashier", "icon_employee", "icon_consult", "icon_bill", "icon_event_heat", "icon_event_rain", "icon_event_sports",
 ] as const;
 
-const ALL_SPRITE_FRAMES: readonly string[] = [
-  ...Object.values(PIXEL_ART_ENVIRONMENT_PATHS),
-  ...Object.values(PIXEL_ART_CHARACTER_PATHS),
-  ...PIXEL_ART_UI_NAMES.map((name) => `art/ui/${name}`),
-  ...PIXEL_ART_ICON_NAMES.map((name) => `art/icons/${name}`),
-  "art/characters/portraits/player",
-  "art/characters/portraits/employee",
-  "art/shop/products",
-];
+/** TASK-009H：顾客状态图标图集（24×24/格，8 列×1 行，192×24，透明底；Codex 架构师正式交付）。 */
+export const PIXEL_ART_CUSTOMER_STATUS_SHEET_PATH = "art/ui/customer_status_icons";
+export const CUSTOMER_STATUS_ICON_CELL_SIZE = 24;
+export const CUSTOMER_STATUS_ICON_COLUMNS = 8;
+
+function allSpriteFramesForStyle(style: PixelArtStyle): readonly string[] {
+  const world = (detailedPath: string): string => resolveArtPathForStyle(detailedPath, style);
+  return [
+    ...Object.values(PIXEL_ART_ENVIRONMENT_PATHS).map(world),
+    ...Object.values(PIXEL_ART_CHARACTER_PATHS).map(world),
+    ...PIXEL_ART_UI_NAMES.map((name) => `art/ui/${name}`),
+    ...PIXEL_ART_ICON_NAMES.map((name) => `art/icons/${name}`),
+    PIXEL_ART_CUSTOMER_STATUS_SHEET_PATH,
+    "art/characters/portraits/player",
+    "art/characters/portraits/employee",
+    world(PRODUCT_ICON_ATLAS.path),
+  ];
+}
 
 export const PIXEL_ART_CELL_WIDTH = 48;
 export const PIXEL_ART_CELL_HEIGHT = 72;
@@ -110,20 +126,29 @@ export class PixelArtLibrary {
   private readonly cells = new Map<string, SpriteFrame | null>();
   private loadedCount = 0;
 
-  private constructor() {}
+  private constructor(public readonly style: PixelArtStyle) {}
 
   public static getCurrent(): PixelArtLibrary | null {
     return PixelArtLibrary.current;
   }
 
-  /** 幂等加载；供 GameBootstrap 在初始化表现层前 await。 */
-  public static async ensureLoaded(): Promise<PixelArtLibrary> {
-    if (PixelArtLibrary.current !== null) return PixelArtLibrary.current;
-    if (PixelArtLibrary.loading !== null) return PixelArtLibrary.loading;
+  /**
+   * 幂等加载；供 GameBootstrap 在初始化表现层前 await。
+   * @param style 默认 coarse（TASK-009I 用户要求）；显式 detailed 可回退原素材对照。
+   * 同一页面/进程切换风格时重新加载对应资源（不同路径集合），旧帧缓存随实例丢弃。
+   */
+  public static async ensureLoaded(style: PixelArtStyle = DEFAULT_PIXEL_ART_STYLE): Promise<PixelArtLibrary> {
+    if (PixelArtLibrary.current !== null && PixelArtLibrary.current.style === style) return PixelArtLibrary.current;
+    if (PixelArtLibrary.loading !== null) {
+      try { await PixelArtLibrary.loading; } catch { /* previous style load failure: retry requested style below */ }
+      if (PixelArtLibrary.current !== null && PixelArtLibrary.current.style === style) return PixelArtLibrary.current;
+    }
+    PixelArtLibrary.current = null;
     const loading = (async (): Promise<PixelArtLibrary> => {
-      const library = new PixelArtLibrary();
-      const loaded = await Promise.all(ALL_SPRITE_FRAMES.map((path) => loadSpriteFrame(path)));
-      ALL_SPRITE_FRAMES.forEach((path, index) => {
+      const library = new PixelArtLibrary(style);
+      const paths = allSpriteFramesForStyle(style);
+      const loaded = await Promise.all(paths.map((path) => loadSpriteFrame(path)));
+      paths.forEach((path, index) => {
         const frame = loaded[index] ?? null;
         if (frame === null) return;
         applyNearestFilter(frame);
@@ -141,6 +166,11 @@ export class PixelArtLibrary {
     }
   }
 
+  /** detailedPath（世界美术专属）→ 当前风格的 resources 路径。 */
+  private worldPath(detailedPath: string): string {
+    return resolveArtPathForStyle(detailedPath, this.style);
+  }
+
   public get loadedFrameCount(): number {
     return this.loadedCount;
   }
@@ -151,7 +181,7 @@ export class PixelArtLibrary {
 
   public getScene(regionId: string): SpriteFrame | null {
     const path = PIXEL_ART_ENVIRONMENT_PATHS[regionId];
-    return path === undefined ? null : this.get(path);
+    return path === undefined ? null : this.get(this.worldPath(path));
   }
 
   public getUi(name: (typeof PIXEL_ART_UI_NAMES)[number] | string): SpriteFrame | null {
@@ -162,15 +192,49 @@ export class PixelArtLibrary {
     return this.get(`art/icons/${name}`);
   }
 
+  /**
+   * TASK-009H：切出顾客状态图标（8 状态 × 24×24，行优先单行 8 列）。只读；缺资源/越界
+   * 返回 null，由顾客状态标记隐藏图标（不再回退文字，也不影响领域逻辑）。
+   */
+  public getCustomerStatusIcon(cellIndex: number): SpriteFrame | null {
+    const index = Number.isFinite(cellIndex) ? Math.trunc(cellIndex) : -1;
+    if (index < 0 || index >= CUSTOMER_STATUS_ICON_COLUMNS) return null;
+    const base = this.frames.get(PIXEL_ART_CUSTOMER_STATUS_SHEET_PATH);
+    if (base === undefined) return null;
+    const key = `${PIXEL_ART_CUSTOMER_STATUS_SHEET_PATH}|${index}`;
+    if (this.cells.has(key)) return this.cells.get(key) ?? null;
+    const sourceWidth = base.originalSize?.width ?? 0;
+    const sourceHeight = base.originalSize?.height ?? 0;
+    if (sourceWidth > 0 && sourceHeight > 0 &&
+      (sourceWidth < CUSTOMER_STATUS_ICON_CELL_SIZE * CUSTOMER_STATUS_ICON_COLUMNS ||
+        sourceHeight < CUSTOMER_STATUS_ICON_CELL_SIZE)) {
+      console.warn(
+        `[PixelArt] 顾客状态图标图集尺寸不符：期望至少 ${CUSTOMER_STATUS_ICON_CELL_SIZE * CUSTOMER_STATUS_ICON_COLUMNS}×${CUSTOMER_STATUS_ICON_CELL_SIZE}，实际 ${sourceWidth}×${sourceHeight}`,
+      );
+      this.cells.set(key, null);
+      return null;
+    }
+    try {
+      const cell = this.sliceCell(base, index * CUSTOMER_STATUS_ICON_CELL_SIZE, 0, CUSTOMER_STATUS_ICON_CELL_SIZE, CUSTOMER_STATUS_ICON_CELL_SIZE);
+      this.cells.set(key, cell);
+      return cell;
+    } catch (error: unknown) {
+      console.warn(`[PixelArt] 切割顾客状态图标失败：cell ${index}`, error);
+      this.cells.set(key, null);
+      return null;
+    }
+  }
+
   public getCharacterSheet(characterKey: string): SpriteFrame | null {
     const path = PIXEL_ART_CHARACTER_PATHS[characterKey];
-    return path === undefined ? null : this.get(path);
+    return path === undefined ? null : this.get(this.worldPath(path));
   }
 
   /** 读取实际导入图集尺寸推导行列（用于 5 行动画图集/旧 2 行兼容，不写死帧数）。 */
   public getCharacterSheetLayout(characterKey: string): CharacterSheetLayout | null {
-    const path = PIXEL_ART_CHARACTER_PATHS[characterKey];
-    if (path === undefined) return null;
+    const detailedPath = PIXEL_ART_CHARACTER_PATHS[characterKey];
+    if (detailedPath === undefined) return null;
+    const path = this.worldPath(detailedPath);
     const base = this.frames.get(path);
     if (base === undefined) return null;
     const width = base.originalSize?.width || base.rect.width;
@@ -195,8 +259,9 @@ export class PixelArtLibrary {
     cellWidth = PIXEL_ART_CELL_WIDTH,
     cellHeight = PIXEL_ART_CELL_HEIGHT,
   ): SpriteFrame | null {
-    const path = PIXEL_ART_CHARACTER_PATHS[characterKey];
-    if (path === undefined) return null;
+    const detailedPath = PIXEL_ART_CHARACTER_PATHS[characterKey];
+    if (detailedPath === undefined) return null;
+    const path = this.worldPath(detailedPath);
     const column = ((directionColumn % 8) + 8) % 8;
     const layout = this.getCharacterSheetLayout(characterKey);
     const rows = layout === null ? 1 : Math.max(1, Math.floor(layout.rows));
@@ -227,9 +292,10 @@ export class PixelArtLibrary {
   public getProductIcon(itemId: string): SpriteFrame | null {
     const productCell = getProductIconCell(itemId);
     if (productCell === null) return null;
-    const base = this.frames.get(PRODUCT_ICON_ATLAS.path);
+    const productPath = this.worldPath(PRODUCT_ICON_ATLAS.path);
+    const base = this.frames.get(productPath);
     if (base === undefined) return null;
-    const key = `product|${productCell.x}|${productCell.y}|${productCell.width}|${productCell.height}`;
+    const key = `product|${this.style}|${productCell.x}|${productCell.y}|${productCell.width}|${productCell.height}`;
     if (this.cells.has(key)) return this.cells.get(key) ?? null;
     const sourceWidth = base.originalSize?.width ?? 0;
     const sourceHeight = base.originalSize?.height ?? 0;

@@ -17,6 +17,7 @@ import { VirtualInteractButton } from "../input/VirtualInteractButton";
 import { VirtualJoystick } from "../input/VirtualJoystick";
 import { formatYuan } from "../ui/MoneyFormat";
 import type { PixelArtLibrary } from "../art/PixelArtLibrary";
+import type { CheckoutCashFeedbackAnchors } from "../checkout/CheckoutCashFeedbackView";
 
 const { ccclass } = _decorator;
 
@@ -204,6 +205,21 @@ export class ClockDebugView extends Component {
         `资金 ${formatYuan(this.economy.getWalletBalanceCents())} · 库存 ${this.economy.getTotalInventoryQuantity()} 件`;
     }
     if (this.debugButtonLabel !== null) this.debugButtonLabel.string = this.debugExpanded ? "调试 ▴" : "调试 ▾";
+  }
+
+  /**
+   * TASK-009H：收款特效的 HUD 锚点（本地坐标，与 DebugHud 子节点/特效父节点一致）。
+   * 金额锚点取资金标签中心；金币光晕取 HUD 资金图标；labelNode 用于 140ms 轻弹。
+   */
+  public getCashFeedbackAnchors(): CheckoutCashFeedbackAnchors | null {
+    const label = this.economyLabel;
+    if (label === null || !label.node.isValid) return null;
+    const iconNode = this.hudIcons.money?.node ?? null;
+    return {
+      amount: { x: label.node.position.x, y: label.node.position.y },
+      moneyIcon: iconNode !== null && iconNode.isValid ? { x: iconNode.position.x, y: iconNode.position.y } : null,
+      labelNode: label.node,
+    };
   }
 
   protected onDestroy(): void {

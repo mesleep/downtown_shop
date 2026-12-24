@@ -1,0 +1,9 @@
+menu ["春季 1日 10:04 · 街边小卖部","现实保存时间：2026-12-24 22:35","继续游戏","开始新游戏"]
+afterLoad {"style":"detailed","time":{"dayIndex":0,"minuteOfDay":609},"viewCompleted":3,"busy":false,"tracker":3,"playing":false,"nodes":0,"progressActive":false,"plus":[]}
+later {"tracker":3,"viewCompleted":3,"playing":false,"nodes":0,"plus":[]}
+compactLayout {"visible":{"w":1280,"h":720},"anchors":{"amount":{"x":-190,"y":328},"icon":{"x":-317,"y":328}},"progressActive":true}
+playCompact {"ok":true,"playing":true}
+compactPose {"playing":true,"elapsed":0.1,"plus":"+¥12.50","plusY":280.4,"plusX":-190,"economyY":328,"labelScale":1.094}
+shot 05-compact-559-cash-feedback 1280x520.625 {"x":0,"y":38.375,"w":1280,"h":520.625}
+compactEnd {"playing":false,"nodes":0,"labelScale":1}
+errs 0 []

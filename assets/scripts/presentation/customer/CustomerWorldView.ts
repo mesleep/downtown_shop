@@ -1,4 +1,4 @@
-import { Color, Graphics, Label, Node, Sprite, UITransform } from "cc";
+import { Color, Graphics, Node, Sprite, UITransform } from "cc";
 import type { CustomerStoreSimulation, StoreCustomerStatus } from "../../domain/customer/CustomerStoreSimulation";
 import {
   PIXEL_ART_CELL_HEIGHT,
@@ -9,6 +9,7 @@ import { CharacterAnimationController } from "../animation/CharacterAnimationCon
 import { resolveCharacterWalkCycle } from "../animation/CharacterSpriteRegistry";
 import { CustomerVisualGlide } from "../animation/CustomerVisualGlide";
 import { applyWorldDepthOrder } from "../world/WorldDepthOrder";
+import { CustomerStatusMarker } from "./CustomerStatusMarker";
 
 const NODE_COLOR = new Color(110, 205, 235, 255);
 const BODY_COLORS: Readonly<Record<string, Color>> = {
@@ -17,23 +18,14 @@ const BODY_COLORS: Readonly<Record<string, Color>> = {
   customer_office_worker: new Color(165, 150, 235, 255),
   customer_frugal_resident: new Color(135, 210, 155, 255),
 };
-const STATUS_LABEL: Readonly<Record<StoreCustomerStatus, string>> = {
-  walking_to_browse: "逛", browsing: "逛", walking_to_shelf: "选购", selecting: "选购",
-  waiting_for_queue: "候账", walking_to_queue: "排队", queued: "排队", leaving: "离店",
-};
-const STATUS_COLOR: Readonly<Record<StoreCustomerStatus, Color>> = {
-  walking_to_browse: new Color(205, 232, 255, 255), browsing: new Color(205, 232, 255, 255),
-  walking_to_shelf: new Color(255, 226, 155, 255), selecting: new Color(255, 226, 155, 255),
-  waiting_for_queue: new Color(255, 186, 128, 255), walking_to_queue: new Color(185, 238, 190, 255),
-  queued: new Color(185, 238, 190, 255), leaving: new Color(224, 206, 212, 255),
-};
-const LABEL_OUTLINE = new Color(44, 34, 28, 255);
+// TASK-009H：脚底/脚底下方状态文字（逛/选购/候账/排队/离店）已全部移除，
+// 改为头顶独立美术图标（CustomerStatusMarker），不再出现任何顾客状态 Label/文字。
 
 /** 像素顾客表现：只读取逻辑模拟的位置/状态，不推进时间、不消费随机、不决定交易。 */
 export class CustomerWorldView {
   private readonly nodes = new Map<string, Node>();
-  /** TASK-009F：顾客状态名牌独立放在 root 标签层（在所有角色之上），随顾客位置同步。 */
-  private readonly markers = new Map<string, Node>();
+  /** TASK-009H：顾客状态图标独立放在 root 标签层（在所有角色之上），随可见 glide 位置同步。 */
+  private readonly markers = new Map<string, CustomerStatusMarker>();
   private readonly lastPositions = new Map<string, { x: number; y: number; column: number }>();
   private readonly visualGlides = new Map<string, CustomerVisualGlide>();
   private readonly animators = new Map<string, CharacterAnimationController>();
@@ -74,15 +66,8 @@ export class CustomerWorldView {
           body.fillColor = BODY_COLORS[customer.archetypeId] ?? NODE_COLOR;
           body.circle(0, 0, 15); body.fill();
         }
-        const markerNode = new Node(`CustomerLabel_${customer.id}`); markerNode.layer = this.parent.layer; markerNode.parent = this.parent;
-        markerNode.addComponent(UITransform).setContentSize(80, 24); markerNode.setPosition(position.x, position.y - 24, 0);
-        const label = markerNode.addComponent(Label);
-        label.fontSize = 16; label.lineHeight = 20; label.useSystemFont = true; label.fontFamily = "Arial";
-        label.horizontalAlign = Label.HorizontalAlign.CENTER; label.verticalAlign = Label.VerticalAlign.CENTER;
-        label.overflow = Label.Overflow.NONE;
-        label.enableOutline = true; label.outlineColor = LABEL_OUTLINE; label.outlineWidth = 2;
         this.nodes.set(customer.id, node);
-        this.markers.set(customer.id, markerNode);
+        this.markers.set(customer.id, new CustomerStatusMarker(this.parent, this.art, customer.id));
         this.lastPositions.set(customer.id, { x: position.x, y: position.y, column: 0 });
         this.visualGlides.set(customer.id, new CustomerVisualGlide(position.x, position.y));
       }
@@ -109,8 +94,8 @@ export class CustomerWorldView {
           ? directionColumn(visualDx, visualDy)
           : previous.column;
       node.setPosition(step.x, step.y, 0);
-      // 名牌与旧版相对偏移一致（脚底下方 24px），但位于独立标签层，不会被任何角色遮挡。
-      this.markers.get(customer.id)?.setPosition(step.x, step.y - 24, 0);
+      // TASK-009H：头顶美术图标（无文字/无气泡底），随 glide 可见位置同步；位置/淡入由 marker 管理。
+      this.markers.get(customer.id)?.sync(customer.status, step.x, step.y, deltaSeconds);
       this.lastPositions.set(customer.id, { x: position.x, y: position.y, column });
       if (this.art !== null && hasSheet) {
         let animator = this.animators.get(customer.id);
@@ -130,14 +115,12 @@ export class CustomerWorldView {
           this.poseKeys.set(customer.id, poseKey);
         }
       }
-      const marker = this.markers.get(customer.id)?.getComponent(Label) ?? null;
-      if (marker !== null) { marker.string = STATUS_LABEL[customer.status]; marker.color = STATUS_COLOR[customer.status]; }
     }
     this.nodes.forEach((node, id) => {
       if (seen.has(id)) return;
       if (node.isValid) node.destroy();
       const marker = this.markers.get(id);
-      if (marker !== undefined && marker.isValid) marker.destroy();
+      if (marker !== undefined) marker.destroy();
       this.nodes.delete(id);
       this.markers.delete(id);
       this.lastPositions.delete(id);
@@ -153,7 +136,7 @@ export class CustomerWorldView {
     if (this.destroyed) return;
     this.destroyed = true;
     this.nodes.forEach((node) => { if (node.isValid) node.destroy(); });
-    this.markers.forEach((marker) => { if (marker.isValid) marker.destroy(); });
+    this.markers.forEach((marker) => marker.destroy());
     this.nodes.clear();
     this.markers.clear();
     this.lastPositions.clear();

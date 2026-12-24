@@ -1,0 +1,8 @@
+prep {"steps":42,"abs":525,"active":[{"id":"customer_000001","st":"leaving","loc":{"x":480,"y":288}},{"id":"customer_000002","st":"walking_to_browse","loc":{"x":480,"y":64}}]}
+sampleCount 114 ids [ 'customer_000001', 'customer_000002' ]
+cust customer_000001 samples 62 moves 46 maxStep 16.6 bigSteps 0 []
+ first 480:288/leaving 480:288/leaving 480:288/leaving 480:288/leaving 480:288/leaving 480:288/leaving 480:288/leaving 480:288/leaving
+ logicalDelta 480,224 | 480,160 | 480,96
+cust customer_000002 samples 114 moves 96 maxStep 21.6 bigSteps 0 []
+ first 480:64/walking_to_browse 480:64/walking_to_browse 480:64/walking_to_browse 480:64/walking_to_browse 480:64/walking_to_browse 480:64/walking_to_browse 480:64/walking_to_browse 480:64/walking_to_browse
+ logicalDelta 480,128 | 480,192 | 480,256 | 480,320 | 534,330 | 598,330 | 620,330

@@ -19,13 +19,15 @@ describe("TASK-009F 商品图标真实接线（纯文字回退、切帧 Nearest�
     expect(lib).toContain('from "./ProductIconRegistry"');
     expect(lib).toContain("public getProductIcon(itemId: string): SpriteFrame | null");
     expect(lib).toContain("getProductIconCell(itemId)");
-    expect(lib).toContain("this.frames.get(PRODUCT_ICON_ATLAS.path)");
+    // TASK-009I 后商品图集路径按 pixelStyle 解析（coarse 默认走 art/coarse/shop/products）。
+    expect(lib).toContain("const productPath = this.worldPath(PRODUCT_ICON_ATLAS.path);");
+    expect(lib).toContain("const base = this.frames.get(productPath);");
     expect(lib).toContain("this.sliceCell(base, productCell.x, productCell.y, productCell.width, productCell.height)");
     expect(lib).toContain("applyNearestFilter(cell)");
     expect(lib).toContain("if (productCell === null) return null;");
     expect(lib).toContain("if (base === undefined) return null;");
-    // 复用格共用同一缓存键（按矩形而非 itemId），erasing/gum 不会重复切同格。
-    expect(lib).toContain("product|${productCell.x}|${productCell.y}|${productCell.width}|${productCell.height}");
+    // 复用格共用同一缓存键（按风格+矩形而非 itemId），erasing/gum 不会重复切同格；coarse/detailed 不串缓存。
+    expect(lib).toContain("product|${this.style}|${productCell.x}|${productCell.y}|${productCell.width}|${productCell.height}");
     // 缺图集 / 尺寸不符时把 null 写入缓存并返回 null，不抛错。
     expect(lib).toContain("this.cells.set(key, null);");
     expect(lib).toContain("return null;");
@@ -92,7 +94,7 @@ describe("TASK-009F 商品图标真实接线（纯文字回退、切帧 Nearest�
   it("PixelArtLibrary 仍保留旧 API（角色切片/UI/图标/场景），未破坏 TASK-009E 调用面", () => {
     const lib = code("assets/scripts/presentation/art/PixelArtLibrary.ts");
     for (const api of [
-      "public static async ensureLoaded()",
+      "public static async ensureLoaded(style: PixelArtStyle = DEFAULT_PIXEL_ART_STYLE)",
       "public getScene(regionId: string)",
       "public getUi(name:",
       "public getIcon(name: string)",
@@ -176,17 +178,22 @@ describe("TASK-009F 世界层排序接线（背景 < 角色按 y < 标签；HUD/
     expect(world).toContain("sprite.spriteFrame = art.getCharacterCell(\"player\", 0, 0);");
   });
 
-  it("CustomerWorldView：顾客名牌移到 root 标签层 CustomerLabel_*，随 glide 位置同步并在增删后重排 siblings", () => {
+  it("CustomerWorldView（TASK-009H 更新）：状态文字已移除，改由 CustomerStatusMarker 在 root 标签层显示头顶图标并随可见 glide 同步/重排", () => {
     const customer = code("assets/scripts/presentation/customer/CustomerWorldView.ts");
     expect(customer).toContain('from "../world/WorldDepthOrder"');
-    expect(customer).toContain("new Node(`CustomerLabel_${customer.id}`)");
-    expect(customer).toContain("markerNode.parent = this.parent;");
-    expect(customer).toContain("this.markers.set(customer.id, markerNode);");
-    expect(customer).toContain("this.markers.get(customer.id)?.setPosition(step.x, step.y - 24, 0);");
+    expect(customer).toContain('import { CustomerStatusMarker } from "./CustomerStatusMarker";');
+    expect(customer).toContain("private readonly markers = new Map<string, CustomerStatusMarker>();");
+    expect(customer).toContain("new CustomerStatusMarker(this.parent, this.art, customer.id)");
+    expect(customer).toContain("this.markers.get(customer.id)?.sync(customer.status, step.x, step.y, deltaSeconds)");
+    expect(customer).toContain("marker.destroy()");
     expect(customer).toContain("applyWorldDepthOrder(this.parent.children);");
-    expect(customer).not.toContain('getChildByName("Marker")');
-    expect(customer).toContain("if (marker !== undefined && marker.isValid) marker.destroy();");
-    // 角色节点命名仍为 Customer_*（排序契约依赖），TASK-009E 锚点/glide/动画控制器未动。
+    // TASK-009H：脚底文字/文字名牌彻底移除，不回退文字。
+    expect(customer).not.toContain("STATUS_LABEL");
+    expect(customer).not.toContain("CustomerLabel_");
+    expect(customer).not.toContain("addComponent(Label)");
+    expect(customer).not.toContain("Label");
+    expect(customer).not.toContain("step.y - 24");
+    // 角色节点命名仍为 Customer_*（排序契约依赖），TASK-009E 锚点/glide/动画控制器保留。
     expect(customer).toContain("new Node(`Customer_${customer.id}`)");
     expect(customer).toContain("spriteNode.setPosition(0, PIXEL_ART_CELL_HEIGHT / 2 - 4, 0);");
     expect(customer).toContain("const step = glide.stepTo(position.x, position.y, deltaSeconds);");

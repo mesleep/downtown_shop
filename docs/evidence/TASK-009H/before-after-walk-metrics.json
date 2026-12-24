@@ -1,0 +1,47 @@
+{
+  "metrics": {
+    "customer_000001": {
+      "samples": 24,
+      "maxStepPer40ms": 5.26,
+      "moves": 23,
+      "idle": 0,
+      "firstStatus": "leaving",
+      "lastStatus": "leaving",
+      "badMarkerFrames": 0,
+      "markerDyMin": "89.00",
+      "markerDyMax": "89.00"
+    },
+    "customer_000002": {
+      "samples": 80,
+      "maxStepPer40ms": 5.31,
+      "moves": 74,
+      "idle": 5,
+      "firstStatus": "walking_to_browse",
+      "lastStatus": "browsing",
+      "badMarkerFrames": 1,
+      "markerDyMin": "84.74",
+      "markerDyMax": "86.00"
+    }
+  },
+  "state": {
+    "customers": [
+      {
+        "id": "customer_000002",
+        "st": "browsing"
+      }
+    ],
+    "labelsForbidden": [],
+    "labelsWithStatus": false,
+    "markers": [
+      {
+        "id": "customer_000002",
+        "name": "CustomerLabel_customer_000002",
+        "active": true,
+        "x": 620,
+        "y": 416,
+        "icon": true
+      }
+    ]
+  },
+  "errs": []
+}

@@ -1,12 +1,16 @@
 /**
- * TASK-009E — presentation-only glide for customer nodes.
+ * TASK-009E / TASK-009H — presentation-only glide for customer nodes.
  *
- * The customer simulation updates logical positions in whole game minutes (64 world units/tick).
- * To make the visible walk match actual pixel displacement, the view eases toward the latest
- * logical position with an exponential response and reports the visible delta. This class reads
- * no clocks/random/gameplay state and never writes simulation data; it is pure math and unit-testable.
+ * The customer simulation updates logical positions in whole game minutes (64 world units per
+ * 625ms tick in the production balance). The first implementation eased toward the latest point
+ * with a 6/s exponential: it covered most of the 64px within ~0.3s and then paused, so every
+ * tick looked like a dash/teleport. This version walks at the exact logical average speed
+ * (64px / 0.625s = 102.4px/s), i.e. a constant-velocity glide across the whole minute. The
+ * visible delta still drives the walk cycle; spawn/scene-reload teleports (>140px) snap.
+ * Pure math: no clocks/random/gameplay state; never writes simulation data.
  */
-export const CUSTOMER_VISUAL_RESPONSE_PER_SECOND = 6;
+/** Matches PRODUCTION_GAME_CONFIG balance: 64px logical step per 625ms real minute. */
+export const CUSTOMER_VISUAL_WALK_SPEED_PX_PER_SECOND = 102.4;
 export const CUSTOMER_VISUAL_SNAP_DISTANCE_PX = 140;
 export const CUSTOMER_VISUAL_MOVE_EPSILON_PX = 0.02;
 export const CUSTOMER_VISUAL_MAX_STEP_SECONDS = 0.1;
@@ -59,14 +63,20 @@ export class CustomerVisualGlide {
     if (jump > CUSTOMER_VISUAL_SNAP_DISTANCE_PX) {
       // Teleport / spawn / scene reload: snap exactly, never animate a fake walk across the map.
       this.currentX = targetX; this.currentY = targetY; snapped = true;
-    } else if (Number.isFinite(deltaSeconds) && deltaSeconds > 0) {
+    } else if (Number.isFinite(deltaSeconds) && deltaSeconds > 0 && jump > CUSTOMER_VISUAL_MOVE_EPSILON_PX) {
       const clamp = Number.isFinite(maxStepSeconds) && maxStepSeconds > 0 ? maxStepSeconds : CUSTOMER_VISUAL_MAX_STEP_SECONDS;
       const dt = Math.min(deltaSeconds, clamp);
-      const alpha = 1 - Math.exp(-CUSTOMER_VISUAL_RESPONSE_PER_SECOND * dt);
-      this.currentX += (targetX - this.currentX) * alpha;
-      this.currentY += (targetY - this.currentY) * alpha;
-      if (Math.abs(targetX - this.currentX) < 0.01) this.currentX = targetX;
-      if (Math.abs(targetY - this.currentY) < 0.01) this.currentY = targetY;
+      // 匀速：每个渲染帧都走“逻辑平均速度 × 真实帧时长”，整个 625ms tick 连续前进，
+      // 不再先快后慢地冲刺；到达目标后立即停稳（下一 tick 到来再继续）。
+      const stride = CUSTOMER_VISUAL_WALK_SPEED_PX_PER_SECOND * dt;
+      if (stride >= jump) {
+        this.currentX = targetX;
+        this.currentY = targetY;
+      } else {
+        const ratio = stride / jump;
+        this.currentX += (targetX - this.currentX) * ratio;
+        this.currentY += (targetY - this.currentY) * ratio;
+      }
     }
     const dx = this.currentX - beforeX;
     const dy = this.currentY - beforeY;

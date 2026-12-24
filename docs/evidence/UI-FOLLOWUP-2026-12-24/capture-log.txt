@@ -1,0 +1,5 @@
+prep1 {"abs":525,"time":{"dayIndex":0,"minuteOfDay":525},"active":[{"id":"customer_000001","st":"leaving","archetype":"customer_student","loc":{"x":480,"y":288}},{"id":"customer_000002","st":"walking_to_browse","archetype":"customer_frugal_resident","loc":{"x":480,"y":64}}],"queue":0,"checkoutBusy":false,"checkoutActive":null,"progressBps":0,"money":100000}
+shot 01-customer-status-text-current 1280x720
+metrics {"customer_000001":{"samples":21,"maxStepPer40ms":12.05,"moves":20,"idle":0,"firstStatus":"leaving","lastStatus":"leaving"},"customer_000002":{"samples":90,"maxStepPer40ms":15.21,"moves":81,"idle":8,"firstStatus":"walking_to_browse","lastStatus":"browsing"}}
+round0 {"abs":583,"active":0,"queue":0}
+checkoutFound none
