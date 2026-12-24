@@ -5,6 +5,7 @@
 - 改前截图（架构师/lead 采集）：`../UI-PURCHASE-SHELF-2026-12-24/01..09-*.png`
 - 改后截图：`after/`（本目录）
 - 原始测量：`after/capture-measure.json`（脚本输出；含每张图尺寸、边界框、标签列表、点击结果、控制台错误）
+- **架构师确认**：[architect-confirmation-2026-12-24.md](architect-confirmation-2026-12-24.md) — 20:39 “确认：TASK-009G 可交付，当前不需要阻塞性修改”；本地交付版本提交 `948710dd`（非阻塞 P1 见确认文档）
 
 ## 1. 改前 → 改后对照
 

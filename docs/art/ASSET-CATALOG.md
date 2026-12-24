@@ -87,3 +87,9 @@
 - **商品图标**：`getProductIcon` 未知/缺图/尺寸异常→null；`ProductIconLayout` 窄（宽<420 或高<32）/矮行→旧纯文字布局；`addProductIcon` 缺图→null，名称退回旧位置。
 - **pixel-v3 季节/粒子**：patch `resources.load` 失败/缺图→`SeasonDecorationLayer` 的 Graphics 手绘季节小簇；粒子/色罩为纯 Graphics/纯数据，不依赖 PNG；`refreshWorldEnvironment` 对天气只读异常兜底 `null`（不改天气校验）；缺图/失败不抛错、不阻断玩法/存档/随机。
 - **未验证**：H5 实图（009E 仅锁屏前玩家键盘实测+新游戏实图；009F/010A/010B/010C 与顾客动画/GIF、事件天气可见变化、TUNING 实玩待补）、Creator 对 pixel-v3 手写 meta 与 `weather_business_rules.json` 等的实际导入、微信/真机、性能；离线预览图（`docs/evidence/TASK-009F/`、`docs/evidence/TASK-010B/previews/`、`art-source/.../preview/`）不是 H5 截图。详见 [ART-STYLE-GUIDE](ART-STYLE-GUIDE.md) §14.3 与 [ARCHITECTURE](../ARCHITECTURE.md) §18.6。
+
+## 10. TASK-009G 商店采购 / 补货 / 定价 UI（2026-12-24 晚，无新增/修改 PNG）
+
+- **素材结论**：`assets/resources/art/` 仍 **47 PNG**；TASK-009G **未新增、未修改任何素材/`.meta`、未引入新依赖**。`panel_bg` 深暖木 9-slice 底板保留；`button_*` 4 张贴图**仍未消费**（改由 `ShopView`/`ModalController` 以 token 化 Graphics 自绘按钮/行/滑条）；商品图标仍来自 `PixelArtLibrary.getProductIcon`（32×32 图集；缺图回退纯文字）。
+- **统一 token（`ShopThemeTokens`）**：`INK_PANEL #173044`、`INK_ROW #203D4B`、`WOOD_BUTTON #704725`、`WOOD_STROKE #D7A866`、`GOLD_TEXT #F1C96D`、`MINT_ACTION #2B9278`、`CORAL_STATUS #E98C78`、`MUTED_TEXT #B9C8C6`；选中行 `#5C4B2D`、滑块暖白 `#F4E7C7`、禁用 `#778187`（55%）；缺货仅 4px 左条+`[缺货]` 标签+珊瑚状态字，不整行珊瑚/酒红。
+- **规范/实现**：详见 [ART-STYLE-GUIDE](ART-STYLE-GUIDE.md) §15、[ARCHITECTURE](../ARCHITECTURE.md) §18.7、[TASK-009G](../tasks/TASK-009G.md)、[证据](../evidence/TASK-009G/README.md)。改后 12 张 after 在 `docs/evidence/TASK-009G/after/`（+`capture-measure.json`）；改前 7+2 张在 `docs/evidence/UI-PURCHASE-SHELF-2026-12-24/`。auto 测试 86 文件 546 项全通过；无并排合成图/滚动拖拽 H5 专项断言/库存·收银逐状态重拍；无微信真机。

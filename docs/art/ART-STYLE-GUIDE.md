@@ -431,3 +431,42 @@ PY
 - **回退**：pixel-v1 基础资源经 `PixelArtLibrary` 逐项判空回退旧灰盒/旧布局（详见 [ASSET-CATALOG](ASSET-CATALOG.md) §7 与 [TASK-009D](../tasks/TASK-009D.md)）；pixel-v3 patch 缺失回退 Graphics 季节小簇；粒子/色罩不依赖 PNG。玩法/存档不依赖美术。
 - **TASK-010C（已完成，H5/Creator 待补）不新增/不修改任何美术素材**：天气/季节经营 TUNING 与事件 `weather_override` 只改经营倍率与唯一权威天气 kind；`EnvironmentVisualView` 按既有六天气映射（高温→暖橙热浪带、降雨→雨丝、降雪→雪/冷白、晴/多云等）与四季 tint/预算呈现，素材清单与消费矩阵（§14.3）不变；事件强制天气在 H5 的观感待补。
 - **验收边界**：H5 实机画面、Creator 实际导入（pixel-v3 手写 meta）、新角色表完整回归、连续帧 GIF、微信/真机均待补；本指南不把离线预览/离线示意图当作 H5 证据。
+
+## 15. 2026-12-24 晚 TASK-009G：商店采购 / 补货 / 定价 UI 规范（暖木深青 + 金/薄荷/珊瑚）
+
+> 依据架构师 19:26 续审规格（`docs/evidence/UI-PURCHASE-SHELF-2026-12-24/architect-reply-TASK-009G.md`）；**无新增/修改 PNG 素材、无新依赖**（`assets/resources/art/` 仍 47 PNG）；`panel_bg` 深暖木 9-slice 底板保留；`button_*` 4 张贴图**仍未消费**（按钮由 `ShopView`/`ModalController` 自绘 token 化 Graphics）；商品图标仍取 `PixelArtLibrary.getProductIcon`（32×32 图集）。详见 [ARCHITECTURE](../ARCHITECTURE.md) §18.7、[TASK-009G](../tasks/TASK-009G.md)、[证据](../evidence/TASK-009G/README.md)。
+
+### 15.1 主题 token（`presentation/shop/ShopThemeTokens.ts`）
+
+| Token | 色值 | 用途 |
+|---|---|---|
+| `INK_PANEL` | `#173044` | 深色信息面板/滑条轨道/购物车底 |
+| `INK_ROW` | `#203D4B` | 普通商品行/列表底 |
+| `WOOD_BUTTON` | `#704725` | 次级/暖木按钮（清空清单、填满草稿/10件/20件、下架未预留等） |
+| `WOOD_STROKE` | `#D7A866` | 边框、焦点、金线 |
+| `GOLD_TEXT` | `#F1C96D` | 价格、数量、标题、已选轨/金滑条 |
+| `MINT_ACTION` | `#2B9278` | 确认/补货上架/补货上架主按钮/定价确认/砍价主操作（文字带 2px 深墨描边） |
+| `CORAL_STATUS` | `#E98C78` | 缺货/错误状态字、4px 缺货左条 |
+| `MUTED_TEXT` | `#B9C8C6` | 说明文字、禁用态/次要信息 |
+| 选中行/深木底 | `#5C4B2D` | 选中/编辑中的行底（缺货选中仍用此底，文字提亮 `#FFC0AC` ≥4.5:1） |
+| 滑块暖白 | `#F4E7C7` | 滑条旋钮（28px，带 2px 金边） |
+| 禁用滑块 | `#778187`（55% alpha） | 不可操作滑条 |
+
+- **缺货行规则**：禁止整行珊瑚/酒红/旧海军蓝；普通行 `INK_ROW`、选中 `#5C4B2D`，缺货仅左侧 4px `CORAL_STATUS` 内条 + 名称后 `[缺货]` 标签 + 珊瑚状态字；缺货/库存不足标签在深青小底上加对比。`ShopView` 旧 navy/cyan/酒红字面量已清除（接线测试断言），库存/试营业/正式收银/账单/数字键盘同步换 token。
+- **滑条规范（`ShopSliderControl`，`ModalController.addSlider` 委托）**：轨道 `INK_PANEL` 高 12px、圆角/像素化按 CSS 近似；已选轨 `GOLD_TEXT`（金）或 `MINT_ACTION`（薄荷，补货/定价等主操作）；knob 暖白 `#F4E7C7` 直径 28px + 2px `WOOD_STROKE` 金边；禁用 knob `#778187` 55%；辅助细滑条高 10px；`onInput/onCommit` 统一回调，旧库存/收银进度条调用面兼容。
+- **按钮层级**：主操作薄荷（`确认采购 · ¥X` 300×52、`补货上架` 160×48、`确认定价` 等）；次操作暖木（`填满草稿/10件/20件`、`下架未预留`、清空清单 132×46）；辅助深青（`−`/`输入数量`/`+`/`一键补满`）；`去定价页`/全店策略为右上主按钮 + 轻量金色 link（`改：保持售价/参考售价`）。
+
+### 15.2 布局与组件要点（纯 TS 几何 + cc 组件）
+
+- **安全区（`ShopLayout`）**：1280×720 → modal `1244×648`（x=18,y=16）、header 26..104、body 112..574（462）、footer 584..646（62）；采购左 700（x=36）+ gap 20 + 右 488（x=756）；compact（frame/视口高 <640，1280×559）→ modal `1244×487`、body 311、footer 52，采购行 36/分类 30/抽屉 56/购物车行 44、补货行 38、详情卡 271；数字键盘 12 键全部在 487 内；所有区间/不重叠由 `ShopLayout.test.ts` 锁定。
+- **预览压扁判定**：`ShopView.resolveLayout()` 用 `view.getFrameSize()` 真实 frame 高判断 compact；Creator 预览用 720 设计视口压成 559 CSS 高时，以 compact 尺寸铺满 720 设计高；真实 559 视口走 559 布局（不改引擎/Canvas/GameBootstrap）。
+- **采购**：顶部唯一摘要（可用资金/仓库余量/合计+预计剩余；compact 隐藏预计剩余）；7 分类 chip 单行（全部/食品饮料/饮料/零食/食品/文教办公/文具；默认“食品饮料”沿用 controller `openPurchase` 语义）；42/36px 商品行（图标 x+10 32×32、名称 x+54、右侧固定列采购价/状态/已选）；**固定底部编辑抽屉**（−/数量/+/10/50/满/清 + 细滑条，不插列表）；**独立购物车面板**（normal 可视 6 行/compact 5 行，超出内部滚动；空态篮子图标+暖文）。
+- **补货**：Tab + 右上单一全店策略按钮 + 轻量 link；两行筛选（4 状态 + 7 类别，34/30h）；48/38px 行（左 32×32 图标、名称/`[缺货]`、右对齐 `仓x · 架y · 预留z`）；右栏详情卡（压缩两行数字 + 拟补草稿 + 薄荷滑条 + 次操作 + 操作行 + 主操作 `补货上架`）；**空态**（无可见商品且非满）隐藏滑条/全部数量控件，仅显示空态卡；**满态**（`isFull`）显示 `货架已满/当前没有可补货空间` + 主按钮 `去定价页`（`setShelfTab("price")`）。
+- **定价**：独立“拟设零售价”信息卡（预计单件毛利/毛利率/dirty/低于成本提示）+ 当前售价/货架/可售 + 金滑条 + 5 快捷价（进货价/参考价/参考价+20%/−¥0.01/+¥0.01）+ 输入数量 + `下架未预留`（暖木警告）/`确认定价`（薄荷主操作）分层 + 14px note。
+- **真实点击回归**：`ShopFilterBar` chip 补 `UITransform`（修复 `PointerEventDispatcher` `cameraPriority null` TypeError 导致全部后续点击失效）；两栏起点下移到摘要下方（修复摘要被购物车遮挡，`summaryOverlapsCart=false`）；`after/capture-measure.json` 实测 `rowShift=0`、空态无禁用控件、满态点击 `去定价页` 生效、真实鼠标点击 `全部`/`辣条`/`定价`/compact 切页全部成功、`errors=[]`。
+
+### 15.3 证据与边界（2026-12-24 晚）
+
+- 改前实机 7+2 图：`docs/evidence/UI-PURCHASE-SHELF-2026-12-24/`（01–09）。改后 12 张：`docs/evidence/TASK-009G/after/`（`01`/`01b`/`02`/`03`/`03b`/`04`/`05`/`06`/`07`/`07b`/`08`/`09`，含 1280×720 与 compact 1280×559；`capture-measure.json` 原始测量）。
+- 自动：`ShopThemeTokens` 8 + `ShopLayout` 24 + `ShopViewWiring` 8 = 40 项新增；全量 **86 文件 546 项全部通过**、typecheck 0、validate 3/3。
+- 未做/限制：无并排合成图（仅表格式 before/after 对照）；无滚动/拖拽 H5 专项断言；库存/试营业/正式收银/账单只做 token/compact 适配与 smoke，未逐状态重拍；采购默认“食品饮料”待确认是否改“全部”；compact 购物车 5 行可视；无微信真机/iOS 惯性滚动；仍无新 PNG；`button_*` 4 贴图未消费。

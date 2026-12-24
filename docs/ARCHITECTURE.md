@@ -272,9 +272,9 @@ Event Studio（独立静态页，人工导出） ──人工落盘──▶ ass
 - 文档地图：任务记录 `docs/tasks/TASK-008E.md`、`TASK-009A.md`–`TASK-009D.md`；共享事件设计 `docs/events/EVENT-SYSTEM-DESIGN.md`；证据索引 `docs/evidence/TASK-009/README.md`；契约增补见 [DATA_SCHEMA](DATA_SCHEMA.md) 末节；决策见 [DECISIONS](DECISIONS.md) ADR-029~033。
 - **未验证/待回填**：H5 最终实测截图与根因结论、Codex 架构师反馈、微信小游戏/真机、素材缺图回退实测、`validate:content` 结果；`docs/evidence/TASK-009/` 当前仅有 3 张 Event Studio 截图。本文档不宣称最终验收通过。
 
-## 18. 2026-12-24 TASK-009E / 009F / 010A / 010B / 010C：角色动画、表现层收尾、天气权威、四季视觉与经营联动
+## 18. 2026-12-24 TASK-009E / 009F / 010A / 010B / 010C / 009G：角色动画、表现层收尾、天气权威、四季视觉、经营联动与商店 UI 收尾
 
-> 状态：009E / 009F / 010A / 010B / **010C** 代码与自动化已完成、**IMPLEMENTED_PENDING_H5_REVIEW**（H5 实图 / 连续帧 / Creator 导入 / TUNING 实玩待桌面解锁后补；不标 DONE、未 push）。任务记录：[TASK-009E](tasks/TASK-009E.md)、[TASK-009F](tasks/TASK-009F.md)、[TASK-010A](tasks/TASK-010A.md)、[TASK-010B](tasks/TASK-010B.md)、[TASK-010C](tasks/TASK-010C.md)、[Codex 评审 2026-12-24](reviews/CODEX-REVIEW-2026-12-24.md)；证据 `docs/evidence/TASK-009E|009F|010A|010B|010C/`。
+> 状态：009E / 009F / 010A / 010B / 010C / **009G** 代码与自动化已完成；**解锁后 H5 实测已补证**（009E 连续帧/GIF/顾客步态；009F/009G 图标与像素 UI；010A/B 六天气/四季/昼夜/85 日/冬季自动存档→刷新继续；009G 12 张 after + 真实点击）；**余项与人工最终验收待补，未 DONE、未 push**。任务记录：[TASK-009E](tasks/TASK-009E.md)、[TASK-009F](tasks/TASK-009F.md)、[TASK-010A](tasks/TASK-010A.md)、[TASK-010B](tasks/TASK-010B.md)、[TASK-010C](tasks/TASK-010C.md)、[TASK-009G](tasks/TASK-009G.md)、[Codex 评审 2026-12-24](reviews/CODEX-REVIEW-2026-12-24.md)；证据 `docs/evidence/TASK-009E|009F|010A|010B|010C|009G/`、改前 UI `docs/evidence/UI-PURCHASE-SHELF-2026-12-24/`。
 
 ### 18.1 角色动画子系统（TASK-009E，纯表现层）
 
@@ -316,7 +316,7 @@ Event Studio（独立静态页，人工导出） ──人工落盘──▶ ass
 - `GameBootstrap.update`：**非暂停帧**才调用 `customerWorldView.sync(deltaTime)`、`employeeWorldView.sync(state, deltaTime)` 与玩家 `updateMovement(deltaTime)`；**暂停分支**清输入、`playerController.updateMovement(0)`（玩家回正确朝向 idle）、不调用顾客/员工 sync（停在最后步态帧）、`refreshWorldEnvironment(0)` 冻结环境漂移；恢复丢弃首帧/余量清零，不补算后台时间。暂停令牌/弹窗/切场景不进入动画控制器。
 - **边界/不变量**：动画/glide/相位是表现层临时状态，**不写入 `GameSaveSnapshot`、不参与 `configFingerprint`/事件/天气快照**；不消费 `Math.random`、`GameSession.random`、事件/天气 RNG；不改导航、碰撞、订单、经济、顾客状态机；不新增 `cc` 引用到核心（`coreIndependence` 仍全量遍历 `domain`/`application`）。
 - 自动：`WalkCycle.test.ts`(4)、`CharacterAnimationController.test.ts`(4)、`CustomerVisualGlide.test.ts`(4)（12 项动画单测）+ `CharacterAnimationSheets.test.ts`(3)（六套 384×360、40 格非空/二值 alpha/脚底 y=69/四角透明/每向 5 帧互异阈值）共 15 项；009E 合并时 62 文件 325/325。
-- 限制：合并三套 `up_right` 为镜像；固定 8 FPS 不随移速自适应（玩家默认移速 192 世界单位/秒，0.5s 周期步幅约 96px 的表现近似；顾客逻辑 64px/游戏分钟、可见速度由缓动决定）；无脚步声/骨骼；员工不移动；H5 连续帧 GIF（AN07/08/14）与顾客 glide 修正后 H5 复测待补。
+- 限制：合并三套 `up_right` 为镜像；固定 8 FPS 不随移速自适应（玩家默认移速 192 世界单位/秒，0.5s 周期步幅约 96px 的表现近似；顾客逻辑 64px/游戏分钟、可见速度由缓动决定）；无脚步声/骨骼；员工不移动；H5 连续帧已补证（19:30 解锁后 303 帧/5.088s 录屏→76 帧 GIF：玩家四步态/转向/停步 + 顾客自主步态/独立相位，见 §18.6）；仍余微信真机/性能与 `up_right` 镜像取舍待架构师/用户确认。
 
 ### 18.2 TASK-009F 表现层收尾：商品图标、像素控件与世界层排序
 
@@ -333,7 +333,7 @@ Event Studio（独立静态页，人工导出） ──人工落盘──▶ ass
   - 纯 TS：`classifyWorldNodeName`（背景 `PixelSceneBackground`/`MapGraphics`；装饰 `SeasonDecorationLayer` 亦归 background；角色 `Player`/`Employee`/`Customer_*`；标签 `*_label`、`PlayerLabel`、`EmployeeLabel`、`CustomerLabel_*`；其它）；`compareWorldDepth`：层序 `background(0) < character(1) < label(2) < other(3)`，character 层内 **y 降序（高 y 先画、位于后方）**，其余层/同 y 按原顺序稳定；NaN y 归 0；`buildWorldDepthOrder` 不改入参；`applyWorldDepthOrder(children)` 仅当下标不同才 `setSiblingIndex`、幂等。
   - 接线：`WorldView` 把 `PlayerLabel` 提升为 root 标签层子节点（位置随玩家落点 + 偏移）；`CustomerWorldView` 将顾客名牌改为 root 的 `CustomerLabel_<id>`（位置 = 可见脚底 `(x, y-24)`，随节点销毁）；`EmployeeWorldView` 名牌改为 root 的 `EmployeeLabel`（`(755,210-25)`，`onDuty=false` 隐藏）；三者构造/同步后调用 `applyWorldDepthOrder`。最终顺序（后→前）：`背景 → 季节装饰层 → 角色（y 降序）→ 全部标签 → 其它`；`WorldView.root` 仍为 Canvas 子节点 index 0，Title/HUD 在最上层；未改 `ClockDebugView`/`GameBootstrap` 布局。
   - **限制（如实）**：场景底图是单张烘焙 PNG，无建筑/柜台前景遮挡层；角色走到货架/柜台后方**不会**被建筑遮挡；标签永远置顶（角色经过长标签下方会被文字短暂盖住；可读性优先）。
-- 自动：6 个测试文件 46 项（`ProductIconRegistry` 6、`ProductIconLayout` 7、`WorldDepthOrder` 6、`PixelControlArt` 9、`ProductIconAtlas` 6、`Task009FArtWiring` 12）；另 `CharacterAnimationSheets` 3 项保持。HUD 只读复核结论：现有字号 22/27/20/18 等 + 1px 深墨描边 + 深青 `hud_bg` 未发现必须修改项，**未改 HUD**；H5 小屏/刘海/胶囊目视待补。H5 截图、触摸/图标对齐/层序/回归待补；`docs/evidence/TASK-009F/` 3 张为离线示意（非 H5）。
+- 自动：6 个测试文件 46 项（`ProductIconRegistry` 6、`ProductIconLayout` 7、`WorldDepthOrder` 6、`PixelControlArt` 9、`ProductIconAtlas` 6、`Task009FArtWiring` 12）；另 `CharacterAnimationSheets` 3 项保持。HUD 只读复核结论：现有字号 22/27/20/18 等 + 1px 深墨描边 + 深青 `hud_bg` 未发现必须修改项，**未改 HUD**；H5 小屏/刘海/胶囊目视仍待补。H5 已补证：库存 10 商品真实 32×32 图标无重叠（`h5/02-inventory-product-icons.png`）、新游戏实图显示像素摇杆/“交互 E”键帽并与 009E/010B 共存（`TASK-010B/h5/01-spring-morning-game.png`）、采购/货架图标经 009G after 复验；仍余触控拖拽摇杆、窄屏按钮回退、层序实机目检、HUD 小屏；`docs/evidence/TASK-009F/` 3 张离线预览仍标非 H5。
 
 ### 18.3 TASK-010A 世界天气系统（唯一天气权威 + 独立随机流 + 精确预报 + 合法影响 + 存档 v3）
 
@@ -359,11 +359,11 @@ Event Studio（独立静态页，人工导出） ──人工落盘──▶ ass
 - **存档迁移**：v3 当前；v1→v2（空 `worldEvents`）→v3（天气在存档分钟引导）；v2→v3（加 `weather`，`worldEvents` 与其它 section 原样保留）；`migrateGameSaveV1ToV3` 串联且幂等；v1 fixture 原件保持 v1；旧 Alpha/其它版本拒绝；v3 单向（旧程序不可读）。旧档不追溯 0..savedMinute 的过去天气。
 - **010A 不接经营**：不改变顾客需求/生成/价格接受、订单、经济；`WeatherInfluenceAdapter` 仅为 010C 准备（010A 时事件 pack 尚无天气效果）。**010C（已完成，见 §18.5）**：在 010A 之上接入经营 TUNING、唯一复合策略 `WeatherSeasonCustomerDemandPolicy` 与事件 `weather_override`；010A 的天气权威/快照/迁移不变。
 
-**自动与未验证**：010A 新增 7 单测文件（`WeatherRulesValidator` 9、`WeatherRandom` 13、`WeatherTimeline` 14、`WeatherRuntime` 18、`WeatherSnapshotValidator` 10、`WeatherInfluenceAdapter` 9、`WeatherAssets` 3）+ 3 集成文件（`WeatherRuntimeIntegration` 8、`WeatherSaveMigration` 8、`WeatherLoaderIntegration` 2），以及 010A 合入时的既有 save/event 测试更新；009F/010A/010B 合并时全量 80 文件 480 项、typecheck 0、validate 3/3（010C 完成后 83 文件 506 项，见 §18.5/§18.6）。**H5/Creator 未验证**：`weather_rules.json` 与 17 个（010A 范围）手写 `.meta` 未实际导入；无 H5 截图/帧率；`GameBootstrap` 加载顺序/暂停/旧档迁移/刷新恢复待实机；画面观感由 010B 另验。
+**自动与未验证**：010A 新增 7 单测文件（`WeatherRulesValidator` 9、`WeatherRandom` 13、`WeatherTimeline` 14、`WeatherRuntime` 18、`WeatherSnapshotValidator` 10、`WeatherInfluenceAdapter` 9、`WeatherAssets` 3）+ 3 集成文件（`WeatherRuntimeIntegration` 8、`WeatherSaveMigration` 8、`WeatherLoaderIntegration` 2），以及 010A 合入时的既有 save/event 测试更新；009F/010A/010B 合并时全量 80 文件 480 项、typecheck 0、validate 3/3（010C 完成后 83 文件 506 项，见 §18.5/§18.6）。**H5/Creator 已补证（解锁后）**：Creator 已正常导入 `weather_rules.json` 与手写 `.meta`；H5 从 resources 读取规则无回退日志；冬季 day84 10:01 `cloudy`、预报 `light_rain → snow → cloudy`（`generatedAt 121561`）；自然推进 85 游戏日；冬季 `snow` 自动保存（`SaveSlotStore`）→`tryLoad` 成功→刷新继续；六天气均驱动 010B 视觉。仍余：手动 UI 存档→刷新/读档专项、旧 v1/v2 H5 夹具迁移、暂停/后台冻结页面级专项；观感/限制见 §18.6。
 
 ### 18.4 TASK-010B 四季与昼夜视觉（纯表现层，只读权威）
 
-- **素材（pixel-v3）**：`assets/resources/art/environment/seasons/` 11 PNG（4 patch 128×64 + 7 particle：12×12 花瓣、16×16 花粉/夏叶/秋叶/冬雪/热浪、4×12 雨滴；11 个手写 image meta + `seasons.meta`）+ `art-source/pixel-v3/`（`season_art.py`、`generate_seasons.py`、manifest、9 张预览、qa-report 417 项 0 失败；三张底图 SHA 未变）。**未 Creator 导入验证**。**消费现状**：4 张季节 patch 由运行时加载消费（`resources.load("art/environment/seasons/<name>/spriteFrame")`，缺图回退 Graphics 手绘小簇）；**7 枚粒子 PNG 当前仅美术/预览参考，未运行时加载**，粒子由 Graphics 近似绘制（同调色板/概念，不逐像素复用）。
+- **素材（pixel-v3）**：`assets/resources/art/environment/seasons/` 11 PNG（4 patch 128×64 + 7 particle：12×12 花瓣、16×16 花粉/夏叶/秋叶/冬雪/热浪、4×12 雨滴；11 个手写 image meta + `seasons.meta`）+ `art-source/pixel-v3/`（`season_art.py`、`generate_seasons.py`、manifest、9 张预览、qa-report 417 项 0 失败；三张底图 SHA 未变）。**解锁后 Creator 已正常导入并随 H5 加载验证**。**消费现状**：4 张季节 patch 由运行时加载消费（`resources.load("art/environment/seasons/<name>/spriteFrame")`，缺图回退 Graphics 手绘小簇）；**7 枚粒子 PNG 当前仅美术/预览参考，未运行时加载**，粒子由 Graphics 近似绘制（同调色板/概念，不逐像素复用）。
 - **纯解析 `presentation/environment/WorldEnvironment.ts`**（无 cc/无随机/无时钟/无存储）：输入 `{seasonId, minuteOfDay, weatherKind}`（未知/缺失安全）；输出季节 tint（春夏秋冬）、季节 patch key、季节+天气粒子清单（同 kind 合并数量）、昼夜相位（`dawn 300–419 / day 420–1019 / dusk 1020–1139 / night` 其余）与环境色罩（alpha，`isDim`）、天气色罩（6 类）；区域 patch 预算 `shop=4 / market=6 / old_street=8 / 缺省=6`；`environmentParticleUnit` 纯装饰哈希（非游戏 RNG）。
 - **渲染 `EnvironmentVisualView.ts`**（Cocos 表现层）：
   - Canvas 子节点 `WorldEnvironmentOverlay`（紧随 WorldView 之后、HUD/弹窗之下）：全屏昼夜色罩 + 天气色罩 + Graphics 像素粒子（花瓣/花粉/落叶/雪/雨丝；高温额外柔光热浪带）；内部 `timeSeconds` 仅在 `deltaSeconds>0` 时累加。
@@ -372,11 +372,11 @@ Event Studio（独立静态页，人工导出） ──人工落盘──▶ ass
 - **接入 `GameBootstrap`**：`refreshWorldEnvironment(deltaSeconds)` 读取 `session.getDate().seasonId`（权威日历）、`session.getTime().minuteOfDay`、`runtime.getCurrentWeather().kind`（权威天气；只读异常兜底 `null`，不改天气校验）；`initializeScene` 在 WorldView/相机后创建视图并刷新一次；非暂停帧传真实 `deltaTime`；**暂停/discard 分支传 0**（色罩/粒子冻结、不补算）；切场景/销毁重建/清理；不建立第二份季节/天气/时间状态，不写存档/随机。
 - **与 010A/010C/009F 协作**：推进顺序 `worldEvents → weather → syncEventWeatherInfluences → customerSimulation → …` 之后再刷新环境（读取最新权威天气；事件 `weather_override` 与自然天气都在当帧进入色罩/粒子）；环境层在 HUD/弹窗之下；`SeasonDecorationLayer` 归 background 层保持 `背景 → 装饰 → 角色（y 降序）→ 标签 → 其它`；与 009E 动画互不修改。
 - **自动**：`WorldEnvironment.test.ts` 5（季映射/四季节差异/昼夜边界/六天气叠加/预算/哈希确定性）+ `EnvironmentWiring.test.ts` 3（11 素材/尺寸/RGBA/健康 meta、权威读取/暂停冻结/销毁/无第二状态/缺图回退/无 Math.random 源码契约）；`WorldDepthOrder` 既有 6 项增补装饰层断言。（009F/010A/010B 合并时全量 80 文件 480 项；010C 后 83 文件 506 项，见 §18.6。）
-- **限制/待补**：每季仅 1 张 patch 变体（flipX/数量/粒子变化）；粒子为单帧、运行时 Graphics 近似；室内 shop 春/夏 patch 仅少量靠边（预算 4）；无前景遮挡；季节/天气观感、透明度、密度、色罩强度、性能、H5 与 Creator 导入待解锁后验收。
+- **限制/待补**：每季仅 1 张 patch 变体（flipX/数量/粒子变化）；粒子为单帧、运行时 Graphics 近似；室内 shop 春/夏 patch 仅少量靠边（预算 4）；无前景遮挡；H5 已补证 11 张 1280×720（六天气×四季×四时刻×三场景；冬季 `snow` 自动保存→刷新继续，见 §18.6）；仍余手动 UI 存档专项、旧 v1/v2 迁移、高楼/移动端/微信真机、性能；`heat_shimmer` 亮木底偏淡、`snow` 雪粒较稀为已登记视觉限制。
 
-### 18.5 TASK-010C 天气/季节经营联动、`weather_override` 与唯一复合策略（已完成；H5/Creator 待补）
+### 18.5 TASK-010C 天气/季节经营联动、`weather_override` 与唯一复合策略（已完成；H5 仅默认推进实测，override/经营效果待验）
 
-> 状态：代码 + 纯逻辑自动化完成、**IMPLEMENTED_PENDING_H5_REVIEW**（Creator 导入 / H5 / 真机待桌面解锁；不标 DONE、未 push）。任务记录 [TASK-010C](tasks/TASK-010C.md)、证据 [docs/evidence/TASK-010C/README.md](evidence/TASK-010C/README.md)、契约 [DATA_SCHEMA](DATA_SCHEMA.md) 末节、决策 ADR-038。**存档仍为 schemaVersion 3，无新 section/字段/迁移**；`worldEvents` 快照结构不变；经营 TUNING 与新增/修改事件效果不写入存档。
+> 状态：代码 + 纯逻辑自动化完成；解锁后 H5 已验证 v3 天气默认推进/六天气/85 日/冬季自动存档→刷新继续，`weather_business_rules.json` 随默认推进加载正常；**未实机验证** `weather_override` 事件起止的环境/经营可见变化、TUNING 经济效果与 14 日平衡（不标 DONE、未 push）。任务记录 [TASK-010C](tasks/TASK-010C.md)、证据 [docs/evidence/TASK-010C/README.md](evidence/TASK-010C/README.md)、契约 [DATA_SCHEMA](DATA_SCHEMA.md) 末节、决策 ADR-038。**存档仍为 schemaVersion 3，无新 section/字段/迁移**；`worldEvents` 快照结构不变；经营 TUNING 与新增/修改事件效果不写入存档。
 
 **新增/修改分层**
 
@@ -438,11 +438,42 @@ Event Studio（独立静态页，人工导出） ──人工落盘──▶ ass
 - **读档/内容变更语义**：同一事件包 → `sync` 幂等 `unchanged`，`restored.getWeatherSnapshot()` 与存档逐字段一致（`weather.influences` 随快照恢复）；事件包已变化 → 被移除/未知事件的记录保留、其自有影响移除并恢复自然天气；同 eventId 效果升级 → 旧影响替换为新影响，采用后的天气投影可与旧快照不同（预期内容升级），下一次保存写入修正后的 v3；投影非法/对账失败 → `SAVE_RESTORE_INVARIANT_FAILED at $.weather`，不采用半恢复状态。
 - **边界**：旧事件包（无 `weather_override`）照常加载推进，`getActiveWeatherEffects()` 为空 → 只走自然天气 + 季节 TUNING；含 `weather_override` 的事件包需手工编辑/等 Event Studio 后续升级（Studio 当前仍只支持旧六效果，运行时校验为最终关卡）；`weather_override` 只改当前天气 kind，不直接改倍率——倍率经策略各乘一次；天气影响优先级（`value`）与事件 `priority` 是两套字段，同 priority 时按 `influenceId` 字典序（事件实例先启动的胜）。
 - 自动：010C 3 文件 24 项（`WeatherBusinessRules` 9：资源≡镜像、默认 TUNING 映射/高低关系、合成顺序/饱和/非法、严密校验/白名单/未知键；`WeatherSeasonCustomerDemandPolicy` 8：六天气/四季精确 bps、事件×天气×季节 17875/14550、`assess`/价格/原型不重复、动态天气、真实 `CustomerStoreSimulation` 固定种子 900 分钟 晴>小雨>暴雨、GameRuntime 真实接线；`WeatherEventLinkage` 7：投影/新局覆盖+持久化+策略、双事件优先级竞争/接管/回自然、中途降雪、进行中存读恢复与继续一致、事件包移除/升级、旧六效果不受影响）+ 既有测试更新；天气专项 13 文件 119 项；全量 83 文件 506 项（见 §18.6）；`typecheck:core` exit 0、`validate:content` 3/3。
-- **限制/待补**：H5/Creator 未验证（`weather_business_rules.json` + 4 个手写 meta 未实际导入、事件天气覆盖/经营变化/暂停/读档/刷新恢复无实图/实点）；默认 TUNING 仅按方向/量级设定，未在 H5 实玩与 14 日经济/费用覆盖下复核（既有 `MultiDayBusinessSimulation` 直接构造顾客模拟，不经新策略）；事件 Studio 未支持 `weather_override`；类别精确匹配（不聚合父分类）；同 priority 依赖字典序（策划应使用明显不同 priority）。
+- **限制/待补**：H5 仅验证 v3 天气默认推进/恢复（`weather_business_rules.json` 随运行加载、无回退）；**未实机验证**事件 `weather_override` 开始/结束的环境/经营可见变化、暂停/读档/刷新对经营倍率的影响；默认 TUNING 仅按方向/量级设定，未在 H5 实玩与 14 日经济/费用覆盖下复核（既有 `MultiDayBusinessSimulation` 直接构造顾客模拟，不经新策略）；事件 Studio 未支持 `weather_override`；类别精确匹配（不聚合父分类）；同 priority 依赖字典序（策划应使用明显不同 priority）。
 
-### 18.6 当前验证口径与未验证边界（2026-12-24）
+### 18.7 TASK-009G 商店采购 / 补货 / 定价 UI 收尾（纯表现层，2026-12-24 晚）
 
-- **自动（截至 TASK-010C 完成）**：全量 `vitest` **83 文件 506 项**——010C 执行时 505 通过 + 唯一 1 项 `tests/unit/initialization.test.ts` 文档哈希校验（因本批文档更新；由 root 同步 `tests/fixtures/initialization-manifest.json` 后恢复全绿，与 010C 代码无关）；`typecheck:core` exit 0、`validate:content` 3/3。分项：010C 新增 3 文件 24 项，天气专项（010A+010C）13 文件 119 项；009F 46 项；010A 新增/更新 94 项；010B 8 项；009E animation 单测 12 + 图集契约 3。阶段快照：009E 合并 62 文件 325/325；009F/010A/010B 合并 80 文件 480 项。
-- **素材校验**：pixel-v1 `manifest.json` 36 PNG/258 检查 0 失败（pixel-v1 内 6 张角色 sheet 已被 009E 的 384×360 覆盖，旧 384×144 为 legacy）；pixel-v2 `manifest.json` 六套 384×360 管线/候选 SHA/修复记录；pixel-v3 11 PNG/417 检查 0 失败。`assets/resources/art/` 当前 47 PNG（010C 不新增/不修改美术素材）。
-- **H5/Creator**：锁屏前仅完成 009E 玩家真实键盘帧循环/转向/停步/撞墙与新游戏实图；009E 顾客连续帧/GIF、009F 实机、010A 天气/旧档迁移实机、010B 季节/昼夜/天气实机、010C 事件 `weather_override` 可见变化与 TUNING 实玩/14 日平衡、全部 Creator 实际导入（`weather_rules.json`、`weather_business_rules.json`、手写 meta、pixel-v3 seasons）与刷新恢复均**待桌面解锁后补**；微信小游戏/模拟器/真机未验证。
-- **状态**：009E/009F/010A/010B/010C = **IMPLEMENTED_PENDING_H5_REVIEW**；均未 DONE、未 push。Codex 续审/回传与最终 H5 证据由 root 回填。
+- **背景**：用户反馈“购买和上架商品的 UI 也不好”；主代理实机截 7 张当时代码的采购/补货/定价 UI（`docs/evidence/UI-PURCHASE-SHELF-2026-12-24/` 01–09）发架构师；Codex 19:26 回复 TASK-009G 规格：不触碰经济/库存/订单/定价/存档逻辑，只收尾表现层。`art-polish` 实现，证据 `docs/evidence/TASK-009G/`（12 张 after + `after/capture-measure.json`）。**另见 ADR-039。**
+- **统一 token（`presentation/shop/ShopThemeTokens.ts`，纯 TS）**：`INK_PANEL #173044`、`INK_ROW #203D4B`、`WOOD_BUTTON #704725`、`WOOD_STROKE #D7A866`、`GOLD_TEXT #F1C96D`、`MINT_ACTION #2B9278`、`CORAL_STATUS #E98C78`、`MUTED_TEXT #B9C8C6`；选中行 `#5C4B2D`、滑块暖白 `#F4E7C7`、禁用 `#778187`（55% alpha）；滑条轨道 `INK_PANEL` 12px、已选轨金/薄荷、knob 28px + 2px 金边、辅助细轨 10px。`ShopView` 内旧 navy/cyan/酒红字面量清除并同步库存/试营业/正式收银/账单/数字键盘（接线测试断言）；`resolveShopRowStyle`：普通行 `INK_ROW`、选中 `#5C4B2D`，**缺货不再整行珊瑚/酒红**——仅 4px 左内条 `CORAL_STATUS` + 珊瑚状态字（选中深木底用提亮 `#FFC0AC` ≥4.5:1）；`shopRowStatusTag`。不改 `ModalController` 的 `panel_bg` 深暖木底板与既有 HUD；**无新增 PNG/无新依赖**，商品图标仍只用 `PixelArtLibrary.getProductIcon`（32×32 图集，缺图回退纯文字）。
+- **安全区与 compact（`presentation/shop/ShopLayout.ts`，纯 TS）**：`computeShopLayout(w,h,compactOverride?)` 计算全部几何——1280×720：modal `1244×648`（x=18,y=16）、header `y=26..104`、body `y=112..574`（462）、footer `y=584..646`（62）；采购两栏 左 700（x=36）+ gap 20 + 右 488（x=756）；compact（1280×559）：modal `1244×487`、body 高 311、footer 52，采购行 36/分类 30/抽屉 56/购物车行 44、补货行 38、详情卡 271、12 键数字键盘全部在 487 内；`fitChipBoxes`、`layoutPurchaseRow/layoutShelfRow/layoutCartRow`、`shopSliderGeometry`、`resolveShelfDetailMode`、`shouldShowCartEmpty`、`restockDraftSummary`/`priceQuoteLines` 等纯 helper（单测逐值锁定区间/不重叠/脚底/对齐）。
+  - **预览压扁判定（重要）**：Creator 预览在 1400×600 窗口仍保留 1280×720 设计视口并把 canvas CSS 压扁（`getFrameSize()` 高 559）；`ShopView.resolveLayout()` 以真实 frame 高（`viewport.width × frame.height / frame.width`）<640 进入 compact；若 frame 高 < 设计视口高（压扁）则仍用 720 设计高**以 compact 尺寸铺满可见画布**；真实 FIXED_WIDTH 短视口（viewport 高=frame 高=559）走 `computeShopLayout(1280,559)`。未改引擎/Canvas/`GameBootstrap`。
+- **新增/改写模块**：
+
+| 文件 | 职责 |
+|---|---|
+| `presentation/shop/ShopUiPrimitives.ts`（cc） | `shopColor/shopHexColor`、`addShopBox/Label/Button/ProductIcon/BasketIcon/CrateIcon/Divider`、自定义 `addShopScrollArea`（Mask+content；拖动阈值 8px、滚轮、细滚动条；触摸拖动不触发行点击） |
+| `presentation/shop/ShopFilterBar.ts` | 分类/状态 chip 单行条（选中金边深木、未选深青） |
+| `presentation/shop/ShopProductRow.ts` | 采购行（42/36h：图标 x+10、名称 x+54、右侧 14px 采购价/状态/已选；整行 TOUCH_END）与货架行（48/38h、缺货 pill、右对齐 `仓x · 架y · 预留z`） |
+| `presentation/shop/ShopEmptyState.ts` | 空/满/无选择卡片（篮子/箱子图标、标题、提示、可选主按钮） |
+| `presentation/shop/ShopQuantityEditor.ts` | 采购**固定左栏底部编辑抽屉**（名称·已选/最多、−/数量/+/10/50/满/清、normal 10px 细滑条；不插列表、不推行、与列表距 8px） |
+| `presentation/shop/ShopCartPanel.ts` | 独立购物车面板（`已选商品 · N 种 · M 件`；−/+/移除；normal 6 行/compact 5 行可视、超出内部滚动；空态篮子+暖文） |
+| `presentation/shop/ShopShelfDetailPanel.ts` | 补货详情（实时草稿/数量/补后仓库/预计剩余 + 薄荷滑条 → 次操作 `填满草稿/10件/20件` → 操作行 −/输入数量/+/一键补满/补货上架）与定价详情（拟设零售价信息卡：预计单件毛利/毛利率/dirty/低于成本提示；当前售价/货架/可售；统一金滑条；5 快捷价 进货价/参考价/参考价+20%/−¥0.01/+¥0.01；输入数量；`下架未预留` 暖木警告 / `确认定价` 薄荷主操作；14p/12p note）；全部沿用 `ShopUiController` 原语义（10/20=setShelfQuantity(min(max,10/20))、填满草稿=max、一键补满=fillShelfToCapacity、补货上架=restockSelected、去定价页=setShelfTab("price") 等） |
+| `presentation/ui/ShopSliderControl.ts` | 统一滑条控件（金/薄荷，12px 轨、28px 暖白 knob+2px 金边、禁用 #778187 55%、10px 辅助细轨；`onInput/onCommit`） |
+| `presentation/ui/ModalController.ts`（改） | ① `get bodyRoot()` 使 ShopView 像素件挂入 pane 正常层级（不再被 mask/标签盖住）；② `addSlider` 委托 `addShopSlider`（旧库存/收银进度条调用面兼容）；③ 禁用按钮/文字改中性深青/柔和字色 |
+| `presentation/shop/ShopView.ts`（重写 932→~900 行） | 采购/补货/定价三页新 UI 全部经上述组件；`renderPurchase/renderInventory/renderShelf/renderCheckout/renderOfficialCheckout/renderOperatingFinance/renderNumericEditor` 方法名/顺序保留；只读 controller 视图、转发原操作；库存 10 图标与 009F 接线保留；**`ShopUiController`/domain/application/存档/随机零改动** |
+
+- **关键交互与修复（H5 实测）**：① 采购顶部唯一摘要行（可用资金/仓库余量/合计+预计剩余；compact 隐藏预计剩余），**修复摘要右侧被独立购物车遮挡**——两栏起点下移到摘要下方（`columnsTop=194`），`summaryOverlapsCart=false`；② 抽屉固定后选中前后行 y 零位移（`rowShift=0`）；③ 补货空态（`visibleItems` 空且非满）→ 右栏只显示 `当前筛选没有可补货商品 / 请切换“已上架”或“全部”查看商品`，无滑条/无 `补货上架/一键补满/输入数量/10件/20件` 控件；满态（`isFull`）→ `货架已满 / 当前没有可补货空间 / 下架未预留商品后可释放货架位置` + 可点主按钮 `去定价页`；④ 右上角补货/定价页仅一个全店策略按钮 `一键补货 · 参考价/保持价` + 轻量金色 `改：保持售价/参考售价` link（沿用 `toggleAutoRestockPricingMode`/`executeStoreAutoRestock`）；两行筛选（4 状态 + 7 类别，34/30h）不换行；⑤ **真实点击 bug**：`ShopFilterBar` chip 注册 `TOUCH_END` 但缺 `UITransform`，H5 真实指针事件在引擎 `PointerEventDispatcher` 抛 `TypeError`（`cameraPriority null`），导致所有后续点击失效；已补 `UITransform` 并复跑：真实鼠标点击 `开始新游戏→确认`、`全部`（`cat=null, visible=10`）、`辣条` 行选中、`定价` Tab、满态 `去定价页`、compact `定价` Tab 全部生效；`after/capture-measure.json` 的 `Runtime.exceptionThrown/Log.entryAdded` 错误数 **0**（`errors=[]`）。
+- **自动**：`tests/unit/ui/ShopThemeTokens.test.ts` 8、`tests/unit/ui/ShopLayout.test.ts` 24、`tests/integration/ui/ShopViewWiring.test.ts` 8（**+3 文件 +40 项**）；`Task009FArtWiring.test.ts` 12/12 语义保留（采购/货架产品图标断言更新为 helper 路径，库存 `addProductIcon+layoutInventoryProductIcon` 逐字保留）；全量 **86 文件 546 项**、typecheck 0、validate 3/3。
+- **已知取舍/限制（P1 未做）**：采购默认类别沿用 controller `openPurchase` 语义（食品饮料，不是“全部”）；compact 购物车可视 5 行完整 + 第 6 行起内部滚动（normal 6 行）；主按钮文字加 2px 墨描边提升对比（`MINT_ACTION` 纯文字 3.66:1）；**未做**改前/改后并排合成图（仅表格式证据对照 `after/` vs `UI-PURCHASE-SHELF-2026-12-24/`）与滚动/拖拽 H5 专项断言；库存/试营业/正式收银/账单只做 token/compact 适配与回归 smoke，未逐状态重拍；仅 Chromium 159 预览，无微信真机/iOS 惯性滚动；无新增 PNG/依赖，`button_*` 4 张贴图仍未消费。
+
+### 18.6 当前验证口径与未验证边界（2026-12-24 晚间更新）
+
+- **自动（截至 TASK-009G / 解锁后 H5 补证）**：全量 `vitest` **86 文件 546 项全部通过**（009G +3 文件 +40 项；010C +3 文件 +24 项，天气专项 13 文件 119 项；009F 46 项；010A 新增/更新 94 项；010B 8 项；009E animation 单测 12 + 图集契约 3）。阶段快照保留：009E 合并 62 文件 325/325；009F+010A+010B 合并 80 文件 480 项；010C 完成 83 文件 506 项。`typecheck:core` exit 0、`validate:content` 3/3。H5 证据提交 `c80efba0`；010C 提交 `d197df3`/`83a24e4`；009G 提交 `948710dd`。
+- **素材校验**：pixel-v1 `manifest.json` 36 PNG/258 检查 0 失败（6 张角色 sheet 已被 009E 384×360 覆盖，旧 384×144 为 legacy）；pixel-v2 六套 384×360 管线/候选 SHA/修复记录；pixel-v3 11 PNG/417 检查 0 失败；`assets/resources/art/` 当前 47 PNG、**009G 无新增/修改 PNG**（`button_*` 4 张、8 非事件图标、6 头像、7 粒子 PNG 仍未消费）。
+- **H5/Creator 已实测（解锁后 19:30–19:33 及 009G 实拍，提交 `c80efba0`）**：
+  - 009E：连续帧/GIF（303 帧 / 5.088s screencast → 76 帧 GIF；真实键盘 D→D+S→停→A→停→W + 130ms 轮询；玩家四步态、转向、停步与顾客自主进店/离店步态、独立相位；`docs/evidence/TASK-009E/h5-continuous/`）。
+  - 009F：库存管理 10 商品真实 32×32 图标无重叠（`TASK-009F/h5/02-inventory-product-icons.png`）；新游戏实图显示像素摇杆/“交互 E”键帽（`TASK-010B/h5/01-spring-morning-game.png`）；采购/补货行图标在 009G after 图复验。
+  - 010A/010B：Creator 正常导入 `weather_rules.json` 与手写 meta；H5 从 resources 读取规则无回退；冬季 day84 10:01 `cloudy`、预报 `light_rain → snow → cloudy`（`generatedAt 121561`）；自然推进 85 游戏日无异常；11 张截图覆盖六天气×四季×四时刻×三场景；冬季 `snow` 自然时刻 `autoSaveIfSafe(true)`（真实 `SaveSlotStore`）→ `tryLoad()` 成功（`weather` 快照 `lastProcessedMinute 122163`、`windowSequence 387`）→ 刷新继续显示冬季雪景（`TASK-010B/h5/13-save-reload-continue-winter.png`、`save-reload-continue-log.txt`）。
+  - 010C：`weather_business_rules.json` 运行时加载随默认推进正常；H5 **仅**验证 v3 天气默认推进/恢复，未实机验证事件 `weather_override` 起止的环境/经营可见变化与 TUNING 经济效果。
+  - 009G：12 张 after（1280×720 + compact 1280×559）+ `capture-measure.json`（`errors=[]`、`rowShift=0`、`summaryOverlapsCart=false`、空态无禁用控件、满态 `去定价页`、真实鼠标点击 `全部`/`辣条` 行/`定价` Tab）。
+- **仍待补/未验证（不宣称全部 H5/真机通过或用户验收）**：微信小游戏/真机与性能；旧 v1/v2 档 H5 夹具迁移专项；手动 UI“存档→立即保存→确认覆盖→刷新继续”专项；010C `weather_override`/TUNING 经济效果与 14 日经济/费用覆盖平衡（既有 `MultiDayBusinessSimulation` 不经新策略）；009F 触控拖拽摇杆、窄屏按钮回退、HUD 小屏/刘海、层序实机目检；009G 改前改后并排图、滚动/拖拽 H5 断言、库存/收银逐状态重拍；`weather_business_rules.json` 与 `weather_rules.json` 的 Creator 导入仅经实际运行验证（手写 meta 无 `importer:"*"` 残留）；`heat_shimmer` 亮木底偏淡、`snow` 雪粒较稀为已知视觉限制。
+- **状态**：009E/009F/010A/010B/010C/009G 代码与自动化完成，且上列 H5 已实测；**IMPLEMENTED_PENDING_H5_REVIEW 的旧口径改为“已实现 + H5 已补证，余项/人工验收待补”**；未 push；用户最终验收未进行（用户明确无需验收）；009G 提交 `948710dd`，架构师 20:39 已确认 TASK-009G 可交付（非阻塞 P1 保留，见 `docs/evidence/TASK-009G/architect-confirmation-2026-12-24.md`）。

@@ -1,7 +1,7 @@
 # TASK-009G 采购 / 补货 / 定价界面完成度收尾（P0 严格 + P1）
 
 - **任务 ID**：TASK-009G（共享任务 `task-6`，owner：art-polish；架构师规格见 `docs/evidence/UI-PURCHASE-SHELF-2026-12-24/architect-reply-TASK-009G.md`）
-- **状态**：**IMPLEMENTED — H5 实图/单测/类型检查/配置校验完成，待 root/架构师验收**（不宣称用户验收通过）
+- **状态**：**IMPLEMENTED + ARCHITECT-CONFIRMED（2026-12-24 20:39 架构师确认“TASK-009G 可交付，当前不需要阻塞性修改”；本地提交 `948710dd`）** — H5 实图/单测/类型检查/配置校验完成；非阻塞 P1 见证据；不宣称微信真机/用户人工验收通过（用户明确无需验收）
 - **范围**：只改表现层 `assets/scripts/presentation/shop/`、`presentation/ui/`；测试 `tests/unit/ui`、`tests/integration/ui`、`tests/integration/art`；文档 `docs/tasks/TASK-009G.md`、`docs/evidence/TASK-009G/`。**未改** `ShopUiController`、domain/application/save/settings/library/其它 view/配置/ROADMAP/其它文档；未新增 PNG 素材、未装依赖、未做 git 提交。
 - **相关**：[证据 README](../evidence/TASK-009G/README.md)（after 截图 + 测量记录）、[架构师规格](../evidence/UI-PURCHASE-SHELF-2026-12-24/architect-reply-TASK-009G.md)、[TASK-009F](TASK-009F.md)（商品图标接线）。
 
@@ -99,3 +99,11 @@
 
 - 待确认：采购默认是否应固定“全部”（当前 controller 语义为食品饮料）；compact 下购物车 5 行可视是否可接受（normal 为 6 行）。
 - 下一步：root 集成时复核 after 截图与测量、决定是否补并排对比图/真机验证。
+
+
+## 6. 改后回传与架构师确认（2026-12-24 20:37–20:39）
+
+- 主代理通过同一 Codex 会话上传 8 张改后实机截图（采购已选+固定抽屉+购物车、compact 采购、补货空态、补货有库存、满态+去定价页、定价、compact 补货、compact 定价），附真实点击/测量/测试结果；架构师 20:39 回复原文归档于 [architect-confirmation-2026-12-24.md](../evidence/TASK-009G/architect-confirmation-2026-12-24.md)。
+- **结论**：架构师确认 **TASK-009G 可交付，当前不需要阻塞性修改**；本地提交 **`948710dd`** 可作为 TASK-009G 交付版本。
+- **非阻塞 P1（保留，未做）**：① 采购列表 clipRect 下边界提前至抽屉上方（当前抽屉视觉上遮住列表底部可见行边缘，逻辑无问题）；② 补货/定价 compact 后续补一次滚轮/拖拽滚动断言；③ 库存/试营业/正式收银/账单补拍（仅 token/compact 适配，无需再改布局）。改前改后合成图、微信真机/DPR 均非交付阻塞项。
+- 解锁后 H5 证据 + 009G before/after/确认文档提交：`c80efba0`（H5 补证/改前图/架构师请求与规格）、`948710dd`（009G 代码/测试/after/任务文档）；本确认与主文档同步由 root 后续提交。

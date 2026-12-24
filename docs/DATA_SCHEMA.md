@@ -606,7 +606,7 @@ WeatherDefinition：id（clear/rain，未来hot/snow等）、出现权重/季节
 
 ## TASK-009E / 009F / 010A / 010B 统一存档 schema v3（`weather` section）、v1/v2→v3 迁移链与天气规则契约（2026-12-24）
 
-> **口径更新**：自 2026-12-24（TASK-010A，提交 `1196b134`）起统一存档当前为 **schemaVersion 3**；上一节（2026-12-23 的 v2 口径、`worldEvents` 契约与 v1→v2 加法升级）保留为历史，除版本与迁移链外其余语义继续适用。**v3 新增 `weather` section**，`session/navigation/economy/customerSimulation/checkout/employee/finance/consultation/worldEvents` 均**不变**。TASK-009E（角色动画/glide/相位）、TASK-009F（商品图标/像素控件/世界层排序）、TASK-010B（季节/昼夜/天气视觉）均为**纯表现层**：不新增/修改任何存档字段、不进入 `configFingerprint`、不消费游戏随机，本节的 v3 契约由 TASK-010A 引入（010B 只读取权威日历/天气）。**TASK-010C（天气/季节经营联动 + 事件合法影响天气 + TUNING）已完成（H5/Creator 待补）**：见本节 **H**（`weather_business_rules.json`、事件 `weather_override` 第 7 效果、唯一复合策略、存档仍 v3）。
+> **口径更新**：自 2026-12-24（TASK-010A，提交 `1196b134`）起统一存档当前为 **schemaVersion 3**；上一节（2026-12-23 的 v2 口径、`worldEvents` 契约与 v1→v2 加法升级）保留为历史，除版本与迁移链外其余语义继续适用。**v3 新增 `weather` section**，`session/navigation/economy/customerSimulation/checkout/employee/finance/consultation/worldEvents` 均**不变**。TASK-009E（角色动画/glide/相位）、TASK-009F（商品图标/像素控件/世界层排序）、TASK-010B（季节/昼夜/天气视觉）均为**纯表现层**：不新增/修改任何存档字段、不进入 `configFingerprint`、不消费游戏随机，本节的 v3 契约由 TASK-010A 引入（010B 只读取权威日历/天气）。**TASK-010C（天气/季节经营联动 + 事件合法影响天气 + TUNING）已完成（H5/Creator 待补）**：见本节 **H**（`weather_business_rules.json`、事件 `weather_override` 第 7 效果、唯一复合策略、存档仍 v3）。**TASK-009G（2026-12-24 晚，商店采购/补货/定价 UI 收尾）为纯表现层**：不改统一存档 schema（仍 v3）、`weather`/`worldEvents` 快照、事件/天气/经营规则契约、配置/manifest/`configFingerprint` 或迁移；`ShopUiController` 未改，无新增规则资源/字段（见 [ARCHITECTURE](ARCHITECTURE.md) §18.7、[DECISIONS](DECISIONS.md) ADR-039）。
 > 完整实现语义/限制/证据见 [TASK-010A](tasks/TASK-010A.md)、[TASK-010B](tasks/TASK-010B.md)、[TASK-010C](tasks/TASK-010C.md)、[ARCHITECTURE](ARCHITECTURE.md) §18.3–18.6、证据 `docs/evidence/TASK-010A|010B|010C/`。
 
 ### A. 根结构（schemaVersion 3）
@@ -752,6 +752,7 @@ WeatherDefinition：id（clear/rain，未来hot/snow等）、出现权重/季节
 
 - **规则资源不进存档/指纹**：`world_events.json`、`weather_rules.json`、`weather_business_rules.json` 为独立内容资源；存档保存其推进/派生的权威状态（`worldEvents`、`weather`；`weather.influences` 已含事件天气覆盖；经营 TUNING 不存快照）；不把规则原文写入统一快照。
 - **未做/后置**：规则迁移器、天气历史、云/多档、配置迁移器、Event Studio 的 `weather_override` 支持、14 日经济在 010C TUNING 下的回归（见 H.5）。
+- **TASK-009G（2026-12-24 晚，纯表现层）**：商店采购/补货/定价 UI 重做（token/布局/组件/真实点击修复）不涉及任何存档/事件/配置/规则版本项；无需新表项或迁移；H5 after 截图与 009G 提交 hash 见 [TASK-009G](tasks/TASK-009G.md)、[ARCHITECTURE](ARCHITECTURE.md) §18.7；截至 009G 测试口径 86 文件 546 项全部通过。
 
 ### H. TASK-010C 天气/季节经营联动、事件 `weather_override` 与经营 TUNING（2026-12-24，已完成；H5/Creator 待补）
 
