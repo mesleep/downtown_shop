@@ -130,6 +130,15 @@ export class GameSession {
     return this.clock.getTime();
   }
 
+  /**
+   * TASK-009L — read-only clock remainder in [0, realMillisecondsPerGameMinute), used by the
+   * presentation clock for continuous checkout progress. Not saved separately (already part of
+   * the existing clock snapshot); does not change session behavior.
+   */
+  public getAccumulatedMilliseconds(): number {
+    return this.clock.getAccumulatedMilliseconds();
+  }
+
   public getDate(): CalendarDate {
     return this.calendar.getDate(this.clock.getTime());
   }

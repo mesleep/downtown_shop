@@ -20,6 +20,7 @@ import { resolveWeatherBusinessRules } from "../weather/DefaultWeatherBusinessRu
 import { WeatherSeasonCustomerDemandPolicy } from "../weather/WeatherSeasonCustomerDemandPolicy";
 import type { WeatherBusinessRules } from "../../domain/weather/WeatherBusinessRules";
 import { createWeatherSeasonResolver } from "../../domain/weather/WeatherSeason";
+import { StoreLayoutService } from "../layout/StoreLayoutService";
 import { computeConfigFingerprint } from "./ConfigFingerprint";
 import { GameSaveValidationError } from "./GameSaveErrors";
 import { SaveCompatibleCustomerStoreSimulation } from "./SaveCompatibleCustomerStoreSimulation";
@@ -46,6 +47,8 @@ export interface GameSaveCaptureSource {
   readonly consultationService: CustomerConsultationService;
   readonly worldEvents: WorldEventRuntime;
   readonly weather: WeatherRuntime;
+  /** TASK-011A：已提交布局的唯一权威；草稿永不进入快照。 */
+  readonly storeLayout: StoreLayoutService;
 }
 
 /** Builds every pure-data section from the live services. No wall-clock or storage access. */
@@ -61,6 +64,7 @@ export function captureGameSaveSections(source: GameSaveCaptureSource): GameSave
     consultation: source.consultationService.exportSnapshot(),
     worldEvents: source.worldEvents.exportSnapshot(),
     weather: source.weather.exportSnapshot(),
+    layout: source.storeLayout.exportSnapshot(),
   };
 }
 
@@ -106,7 +110,8 @@ export type GameSaveComponentName =
   | "employee"
   | "finance"
   | "worldEvents"
-  | "weather";
+  | "weather"
+  | "layout";
 
 export class GameSaveRestoreStageError extends Error {
   public constructor(
@@ -162,6 +167,8 @@ export interface RestoredSaveComponents {
   readonly consultationService: CustomerConsultationService;
   readonly worldEvents: WorldEventRuntime;
   readonly weather: WeatherRuntime;
+  /** TASK-011A：从已验证的 layout section 严格恢复的已提交布局服务。 */
+  readonly storeLayout: StoreLayoutService;
   /** TASK-010C resolved weather/season TUNING rules (not persisted; loaded from resource/builtin mirror). */
   readonly weatherBusinessRules: WeatherBusinessRules;
 }
@@ -192,6 +199,9 @@ export function createRestoredSaveComponents(
   const worldEvents = stage("worldEvents", () => restoreWorldEventRuntime(config, session, economy, snapshot.worldEvents, eventPackRaw));
   // TASK-010A：天气严格恢复（含独立 RNG/预报/影响），不重抽、不重放；先于顾客/收银构造。
   const weather = stage("weather", () => restoreWeatherRuntime(config, snapshot.weather, weatherRulesRaw));
+  // TASK-011A：布局严格恢复（validator 已把缺失/非法布局规范化为默认布局并记录诊断）；
+  // 布局不参与经营状态，只持有已提交快照；草稿永远不来自存档。
+  const storeLayout = stage("layout", () => StoreLayoutService.restore(snapshot.layout, config.getStoreLayout()));
   // TASK-010C：天气/季节经营 TUNING 与事件倍率只在唯一策略组合里相乘一次；规则不进快照。
   const weatherBusinessRules = resolveWeatherBusinessRules(weatherBusinessRulesRaw, {
     categoryIds: config.getCategories().map((category) => category.id),
@@ -255,5 +265,5 @@ export function createRestoredSaveComponents(
     return finance;
   });
 
-  return { session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents, weather, weatherBusinessRules };
+  return { session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents, weather, storeLayout, weatherBusinessRules };
 }

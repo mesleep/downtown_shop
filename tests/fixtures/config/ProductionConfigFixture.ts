@@ -9,6 +9,7 @@ import {
 import type { PlayerLocationSnapshot } from "../../../assets/scripts/application/world/PlayerLocationState";
 import type { GameConfigRegistry } from "../../../assets/scripts/domain/config/ConfigRegistry";
 import { buildGameConfigRegistry } from "../../../assets/scripts/domain/config/ConfigValidator";
+import { STORE_LAYOUT_RESOURCE_NAME } from "../../../assets/scripts/domain/layout/StoreLayoutTypes";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 export const PRODUCTION_CONFIG_DIR = resolve(repositoryRoot, "assets/resources/configs");
@@ -31,6 +32,9 @@ export function readProductionConfigRaw(): {
       }
     }
   }
+  // TASK-011A：default-store-layout.json 不在 manifest.collections 中（加法布局资源，由
+  // LoadGameConfig 额外读取，缺失时回退内置镜像）。测试读取真实 JSON 以覆盖生产路径。
+  collections.set(STORE_LAYOUT_RESOURCE_NAME, readJson(resolve(PRODUCTION_CONFIG_DIR, `${STORE_LAYOUT_RESOURCE_NAME}.json`)));
   return { manifest, collections };
 }
 

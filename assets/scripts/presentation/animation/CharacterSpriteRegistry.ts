@@ -1,4 +1,4 @@
-import { resolveWalkCycle, walkCycleDurationSeconds, type WalkCycleSpec } from "./WalkCycle";
+import { CHARACTER_CUSTOMER_WALK_CYCLE_DISTANCE_PX, CHARACTER_PLAYER_WALK_CYCLE_DISTANCE_PX, resolveWalkCycle, walkCycleDurationSeconds, type WalkCycleSpec } from "./WalkCycle";
 
 /**
  * TASK-009E — presentation registry for the six animated character sheets.
@@ -59,7 +59,11 @@ export function resolveCharacterWalkCycle(
   const offset = key.startsWith("customer_") && customerId !== undefined
     ? characterPhaseOffsetSeconds(customerId, totalRows)
     : 0;
-  return resolveWalkCycle(totalRows, offset);
+  // TASK-009J: distance-driven gait; customers use 56px per 4-frame cycle, player/employee 64px.
+  const distance = key.startsWith("customer_")
+    ? CHARACTER_CUSTOMER_WALK_CYCLE_DISTANCE_PX
+    : CHARACTER_PLAYER_WALK_CYCLE_DISTANCE_PX;
+  return resolveWalkCycle(totalRows, offset, distance);
 }
 
 export function characterSpecForKey(key: AnimatedCharacterKey): WalkCycleSpec {

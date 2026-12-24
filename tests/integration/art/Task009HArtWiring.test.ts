@@ -133,7 +133,10 @@ describe("TASK-009H 收银进度条/收款反馈接线（只读服务视图，�
     expect(model).not.toContain("Math.random");
     const view = code("assets/scripts/presentation/checkout/CheckoutProgressView.ts");
     expect(view).toContain('new Node("CheckoutProgressView")');
-    expect(view).toContain("this.animation.sync({ busy: view.busy, progressBps: view.progressBps, completedCount: view.completedCount }, deltaSeconds, paused)");
+    // TASK-009L：视图把可选的连续进度一并交给动画；旧调用不传时仍走 progressBps 兼容路径。
+    expect(view).toContain("progressBps: view.progressBps,");
+    expect(view).toContain("continuousProgress,");
+    expect(view).toContain("const pose = this.animation.sync({");
     // 只画轴对齐硬边矩形（Graphics.rect+fill），沿用像素风。
     expect(view).toContain("g.rect(model.outer.x, model.outer.y, model.outer.width, model.outer.height)");
     expect(view).toContain("g.rect(model.track.x, model.track.y, model.fillWidth, model.track.height)");

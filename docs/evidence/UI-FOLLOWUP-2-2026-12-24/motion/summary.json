@@ -1,0 +1,34 @@
+{
+  "errs": [],
+  "adv": {
+    "sub": true,
+    "ar": {
+      "restocked": 5,
+      "qty": 76
+    },
+    "found": {
+      "step": 30,
+      "time": {
+        "dayIndex": 0,
+        "minuteOfDay": 568
+      },
+      "v": {
+        "busy": true,
+        "progressBps": 0,
+        "completed": 0,
+        "by": "employee_young_clerk",
+        "active": {
+          "started": 568,
+          "completes": 580,
+          "total": 300
+        }
+      }
+    }
+  },
+  "counts": {
+    "A": 204,
+    "B": 133,
+    "C": 204
+  },
+  "frames": 467
+}

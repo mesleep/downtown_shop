@@ -181,6 +181,7 @@ describe("town-shop 工程基线（TASK-001A 初始化，TASK-001B 接入后）"
     expect(packageManifest.private).toBe(true);
     expect(packageManifest.devDependencies).toEqual(manifest.expectedPinnedDevDependencies);
     expect(packageManifest.scripts).toEqual({
+      "event-studio": "node tools/event-studio/serve.mjs",
       "test:core": "vitest run --config vitest.config.ts",
       "test:core:watch": "vitest --config vitest.config.ts",
       "typecheck:core": "tsc -p tsconfig.core.json --noEmit",

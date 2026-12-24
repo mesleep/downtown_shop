@@ -196,7 +196,10 @@ describe("TASK-009F 世界层排序接线（背景 < 角色按 y < 标签；HUD/
     // 角色节点命名仍为 Customer_*（排序契约依赖），TASK-009E 锚点/glide/动画控制器保留。
     expect(customer).toContain("new Node(`Customer_${customer.id}`)");
     expect(customer).toContain("spriteNode.setPosition(0, PIXEL_ART_CELL_HEIGHT / 2 - 4, 0);");
-    expect(customer).toContain("const step = glide.stepTo(position.x, position.y, deltaSeconds);");
+    // TASK-009J：由 route buffer 消费完整剩余路线，不再追单个逻辑目标；动画仍由实际可见位移驱动。
+    expect(customer).toContain("const step = buffer.sync({");
+    expect(customer).toContain("journey: customer.journey,");
+    expect(customer).toContain("routePoints: this.routePoints,");
     expect(customer).toContain("const pose = animator.update(column, moved, deltaSeconds, step.snapped ? Math.max(visualDistance, 121) : visualDistance);");
   });
 

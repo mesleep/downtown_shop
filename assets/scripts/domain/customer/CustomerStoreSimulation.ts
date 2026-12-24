@@ -93,6 +93,8 @@ export class CustomerStoreSimulation {
     return { arrivals: this.sequence, active: this.active.length, served: this.servedCount, waiting: this.queue.length, leftByReason: { ...this.leftCounts } };
   }
   public getRegistry(): CustomerSimulationRegistry { return this.registry; }
+  /** TASK-009J: read-only route definition for presentation-only look-ahead along journey waypoints. */
+  public getRoute(): CustomerRouteDefinition { return this.route; }
   /**
    * TASK-008D/D03：回答真实顾客的咨询后产生的最小行为效果，不改价格、需求、预算或订单。
    * 浏览中延长浏览截止分钟（回答“再逛逛”的耐心）；已进入选购/候队流程则延长耐心截止分钟。

@@ -8,6 +8,7 @@ import type { StoreCustomerSnapshot } from "../../domain/customer/CustomerStoreS
 import type { WorldEventRuntimeSnapshot } from "../../domain/events/WorldEventTypes";
 import type { EconomySnapshot } from "../../domain/shop/ShopState";
 import type { WeatherRuntimeSnapshot } from "../../domain/weather/WeatherTypes";
+import type { StoreLayoutSnapshot } from "../../domain/layout/StoreLayoutTypes";
 import { GameSaveValidationError } from "./GameSaveErrors";
 
 /**
@@ -16,8 +17,14 @@ import { GameSaveValidationError } from "./GameSaveErrors";
  * - v2: additive TASK-009C worldEvents section; all v1 saves remain readable.
  * - v3: additive TASK-010A weather section (deterministic independent weather stream, forecast,
  *   legal influences); v1 and v2 saves remain readable and are upgraded additively in memory.
+ * - v4: additive TASK-011A `layout` section (committed StoreLayoutSnapshot only: 16px grid,
+ *   integer gridX/gridY, no floats, no draft/UI state). v1/v2/v3 saves remain readable and are
+ *   upgraded additively in memory; missing/illegal layouts fall back to the default layout
+ *   from default-store-layout.json with a diagnostic instead of rejecting the whole save.
  */
-export const GAME_SAVE_SCHEMA_VERSION = 3 as const;
+export const GAME_SAVE_SCHEMA_VERSION = 4 as const;
+/** TASK-010A schema (weather, no layout); accepted for additive v3→v4 upgrade. */
+export const GAME_SAVE_SCHEMA_VERSION_V3 = 3 as const;
 /** TASK-009C schema (worldEvents, no weather); accepted only for additive v2→v3 upgrade. */
 export const GAME_SAVE_SCHEMA_VERSION_V2 = 2 as const;
 export const LEGACY_GAME_SAVE_SCHEMA_VERSION = 1 as const;
@@ -61,6 +68,8 @@ export interface GameSaveSections {
   readonly worldEvents: WorldEventRuntimeSnapshot;
   /** TASK-010A 独立天气随机流/当前窗口/预报/合法影响；v1/v2 旧档加载时按存档分钟确定性引导。 */
   readonly weather: WeatherRuntimeSnapshot;
+  /** TASK-011A 已提交商店布局（仅 committed；不含草稿/UI 状态/浮点像素）；v1/v2/v3 旧档迁移时取默认布局。 */
+  readonly layout: StoreLayoutSnapshot;
 }
 
 export interface GameSaveSnapshot extends GameSaveSections {

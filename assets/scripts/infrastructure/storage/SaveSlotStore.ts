@@ -6,6 +6,7 @@ import {
   validateGameSaveSnapshot,
 } from "../../application/save/GameSaveSnapshotValidator";
 import type { GameConfigRegistry } from "../../domain/config/ConfigRegistry";
+import type { StoreLayoutDiagnostic } from "../../domain/layout/StoreLayoutTypes";
 import type { SaveStoragePort } from "./SaveStoragePort";
 
 export const DEFAULT_SAVE_MAIN_KEY = "town_shop.save.main.v1";
@@ -62,6 +63,11 @@ export interface LoadedSaveSlot {
   /** Non-null when the main slot was unusable and the previous valid backup was loaded. */
   readonly warning: string | null;
   readonly errors: SaveSlotErrors;
+  /**
+   * TASK-011A：读档时布局回退/迁移诊断（缺失/非法 layout 或 v1/v2/v3 迁移补默认布局）。
+   * 正常合法 v4 存档为空数组；调用方（GameBootstrap/UI）可在加载后展示/记录。
+   */
+  readonly layoutDiagnostics: readonly StoreLayoutDiagnostic[];
 }
 
 export type SaveSlotLoadResult =
@@ -120,6 +126,8 @@ interface SlotReadOutcome {
   readonly metadata: SaveSlotMetadata | null;
   readonly errorCode: string | null;
   readonly errorMessage: string | null;
+  /** TASK-011A：该槽位校验时的布局回退/迁移诊断（即使槽位最终不可用也为数组）。 */
+  readonly layoutDiagnostics: readonly StoreLayoutDiagnostic[];
 }
 
 function describeError(error: unknown): string {
@@ -209,26 +217,33 @@ export class SaveSlotStore {
       return {
         present: false, snapshot: null, metadata: null, errorCode: "SAVE_STORAGE_READ_FAILED",
         errorMessage: `Storage read failed for slot "${key}": ${describeError(error)}`,
+        layoutDiagnostics: [],
       };
     }
-    if (raw === null) return { present: false, snapshot: null, metadata: null, errorCode: null, errorMessage: null };
+    if (raw === null) return { present: false, snapshot: null, metadata: null, errorCode: null, errorMessage: null, layoutDiagnostics: [] };
     try {
       const parsed: unknown = JSON.parse(raw);
-      const snapshot = validateGameSaveSnapshot(parsed, this.config, this.weatherRulesRaw);
-      return { present: true, snapshot, metadata: metadataOf(snapshot), errorCode: null, errorMessage: null };
+      // TASK-011A：布局缺失/非法回退诊断由 validator 通过回调上报；这里随加载结果返回，不静默吞掉。
+      const layoutDiagnostics: StoreLayoutDiagnostic[] = [];
+      const snapshot = validateGameSaveSnapshot(parsed, this.config, this.weatherRulesRaw, {
+        onLayoutDiagnostic: (diagnostic) => layoutDiagnostics.push(diagnostic),
+      });
+      return { present: true, snapshot, metadata: metadataOf(snapshot), errorCode: null, errorMessage: null, layoutDiagnostics };
     } catch (error: unknown) {
       if (error instanceof GameSaveValidationError) {
-        return { present: true, snapshot: null, metadata: null, errorCode: error.code, errorMessage: error.message };
+        return { present: true, snapshot: null, metadata: null, errorCode: error.code, errorMessage: error.message, layoutDiagnostics: [] };
       }
       if (error instanceof SyntaxError) {
         return {
           present: true, snapshot: null, metadata: null, errorCode: "SAVE_JSON_INVALID",
           errorMessage: `SAVE_JSON_INVALID: Slot "${key}" is not valid JSON: ${error.message}`,
+          layoutDiagnostics: [],
         };
       }
       return {
         present: true, snapshot: null, metadata: null, errorCode: "SAVE_VALIDATION_FAILED",
         errorMessage: `SAVE_VALIDATION_FAILED: Slot "${key}" could not be validated: ${describeError(error)}`,
+        layoutDiagnostics: [],
       };
     }
   }
@@ -276,13 +291,14 @@ export class SaveSlotStore {
   public tryLoad(): SaveSlotLoadResult {
     const main = this.readSlot(this.mainKey);
     if (main.snapshot !== null && main.metadata !== null) {
-      return { ok: true, snapshot: main.snapshot, source: "main", metadata: main.metadata, warning: null, errors: { main: null, backup: null } };
+      return { ok: true, snapshot: main.snapshot, source: "main", metadata: main.metadata, warning: null, errors: { main: null, backup: null }, layoutDiagnostics: main.layoutDiagnostics };
     }
     const backup = this.readSlot(this.backupKey);
     if (backup.snapshot !== null && backup.metadata !== null) {
       return {
         ok: true, snapshot: backup.snapshot, source: "backup", metadata: backup.metadata,
         warning: SaveSlotStore.warningFor(main), errors: { main: main.errorMessage, backup: null },
+        layoutDiagnostics: backup.layoutDiagnostics,
       };
     }
     const errors: SaveSlotErrors = { main: main.errorMessage, backup: backup.errorMessage };
@@ -301,7 +317,10 @@ export class SaveSlotStore {
   public load(): LoadedSaveSlot {
     const result = this.tryLoad();
     if (!result.ok) throw new SaveSlotError(result.code, result.message, result.errors);
-    return { snapshot: result.snapshot, source: result.source, metadata: result.metadata, warning: result.warning, errors: result.errors };
+    return {
+      snapshot: result.snapshot, source: result.source, metadata: result.metadata, warning: result.warning,
+      errors: result.errors, layoutDiagnostics: result.layoutDiagnostics,
+    };
   }
 
   /**

@@ -1,0 +1,40 @@
+{
+  "found": {
+    "t": {
+      "dayIndex": 0,
+      "minuteOfDay": 568
+    },
+    "busy": true,
+    "active": {
+      "started": 568,
+      "completes": 580,
+      "totalCents": 300
+    },
+    "wallet": 93420
+  },
+  "stock": "{\"sub\":true,\"ar\":{\"restocked\":5,\"qty\":78},\"time\":{\"dayIndex\":0,\"minuteOfDay\":525}}",
+  "last": {
+    "busy": false,
+    "completed": 1,
+    "visible": false,
+    "nodeActive": false,
+    "feedback": false,
+    "wallet": 93720,
+    "time": {
+      "dayIndex": 0,
+      "minuteOfDay": 583
+    }
+  },
+  "shotStage": {
+    "early": true,
+    "mid": true,
+    "gold": true,
+    "complete": true,
+    "peak": true,
+    "after": true
+  },
+  "completionSeenAt": 1798128637308,
+  "frameCount": 556,
+  "jpg": 469,
+  "errs": []
+}

@@ -25,8 +25,15 @@ const REQUIRED_CONFIG_GETTERS = [
   "getGrowthRules",
 ] as const;
 
-/** Non-data / registry-returning getters that must not enter the hash payload. */
-const EXCLUDED_CONFIG_GETTERS = new Set(["getRegionRegistry"]);
+/**
+ * Non-data / registry-returning getters that must not enter the hash payload.
+ * TASK-011A: the layout definition (default-store-layout.json) and its loader diagnostics are
+ * deliberately excluded so that pre-v4 saves — whose fingerprint predates the layout resource —
+ * still pass the fingerprint check and can be migrated v3→v4 (layout defaulted deterministically).
+ * Layout/catalog drift is handled by layout validation fallback + diagnostics instead; this mirrors
+ * the weather rules resource, which is also outside the content fingerprint.
+ */
+const EXCLUDED_CONFIG_GETTERS = new Set(["getRegionRegistry", "getStoreLayout", "getStoreLayoutDiagnostics"]);
 
 function forEachUtf8Byte(text: string, visit: (byte: number) => void): void {
   for (let index = 0; index < text.length; index += 1) {

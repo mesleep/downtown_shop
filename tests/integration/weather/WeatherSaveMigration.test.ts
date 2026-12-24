@@ -56,6 +56,7 @@ function v3SnapshotWithActiveEvent(): { readonly runtime: GameRuntime; readonly 
   expect(snapshot.worldEvents.activeEvents[0]!.eventId).toBe("event_weather_migration_test_001");
   const v2 = clone(snapshot) as unknown as Record<string, unknown>;
   delete v2.weather;
+  delete v2.layout; // v2 早于 TASK-011A，不得携带 layout（否则按“偷带新 section”拒绝）
   v2.schemaVersion = 2;
   return { runtime, snapshot, v2 };
 }
@@ -119,10 +120,12 @@ describe("TASK-010A 统一存档 v3 迁移：v2→v3（weather 加法）", () =>
     expect(migrateGameSaveV2ToV3(rngChanged).weather).toEqual(rngChangedWeather);
   });
 
-  it("v2→v3 经统一校验与恢复：活动事件/冷却等保留，天气可继续推进并再次保存合法", () => {
+  it("v2→v4 经统一校验与恢复：活动事件/冷却/天气保留，默认布局补齐，可继续推进并再次保存合法", () => {
     const { runtime, snapshot, v2 } = v3SnapshotWithActiveEvent();
     const migrated = validateGameSaveSnapshot(clone(v2), PRODUCTION_GAME_CONFIG);
-    expect(migrated.schemaVersion).toBe(3);
+    expect(migrated.schemaVersion).toBe(4);
+    // TASK-011A：v2→v3→v4 串联；默认布局来自 default-store-layout.json，不随机生成模块。
+    expect(migrated.layout).toEqual(PRODUCTION_GAME_CONFIG.getStoreLayout().defaultLayout);
     expect(migrated.worldEvents).toEqual(snapshot.worldEvents);
     expect(migrated.weather.lastProcessedMinute).toBe(currentAbsMinute(runtime));
     // 同一输入重复校验/迁移一致
@@ -131,6 +134,12 @@ describe("TASK-010A 统一存档 v3 迁移：v2→v3（weather 加法）", () =>
     const restored = GameRuntime.restoreFromSave(clone(migrated), PRODUCTION_GAME_CONFIG, testEventPack);
     expect(restored.getWeatherSnapshot()).toEqual(migrated.weather);
     expect(restored.worldEvents.exportSnapshot()).toEqual(migrated.worldEvents);
+    expect(restored.storeLayout.exportSnapshot()).toEqual(migrated.layout);
+    // 已迁移的 v4 快照再次恢复不再产生诊断；直接从 v2 旧档恢复时由 runtime 记录迁移诊断。
+    expect(restored.getStoreLayoutDiagnostics()).toEqual([]);
+    const restoredFromV2 = GameRuntime.restoreFromSave(clone(v2), PRODUCTION_GAME_CONFIG, testEventPack);
+    expect(restoredFromV2.getStoreLayoutDiagnostics().map((diagnostic) => diagnostic.code)).toEqual(["LAYOUT_MIGRATED_DEFAULT_APPLIED"]);
+    expect(restoredFromV2.storeLayout.exportSnapshot()).toEqual(migrated.layout);
     expect(restored.worldEvents.getActiveEventViews().map((view) => view.eventId)).toEqual(["event_weather_migration_test_001"]);
     expect(restored.getCurrentWeather().kind).toBe(migrated.weather.current.kind);
 
@@ -151,7 +160,13 @@ describe("TASK-010A 统一存档 v3 迁移：v2→v3（weather 加法）", () =>
     const migrated = migrateGameSaveV2ToV3(clone(v2), customRules);
     const migratedAgain = migrateGameSaveV2ToV3(clone(v2), customRules);
     expect(migratedAgain).toEqual(migrated);
-    expect(validateGameSaveSnapshot(clone(migrated), PRODUCTION_GAME_CONFIG, customRules)).toEqual(migrated);
+    // TASK-011A：v3 仍能通过统一校验并被补成 v4（默认布局），weather 用同一套自定义规则校验。
+    const validatedCustom = validateGameSaveSnapshot(clone(migrated), PRODUCTION_GAME_CONFIG, customRules);
+    expect(validatedCustom.schemaVersion).toBe(4);
+    expect(validatedCustom.layout).toEqual(PRODUCTION_GAME_CONFIG.getStoreLayout().defaultLayout);
+    expect(validatedCustom.weather).toEqual(migrated.weather);
+    expect(validatedCustom.worldEvents).toEqual(migrated.worldEvents);
+    expect(validatedCustom.session).toEqual(migrated.session);
     expect(() => validateGameSaveSnapshot(clone(migrated), PRODUCTION_GAME_CONFIG)).toThrow(GameSaveValidationError);
     const restored = GameRuntime.restoreFromSave(clone(migrated), PRODUCTION_GAME_CONFIG, undefined, customRules);
     expect(restored.getWeatherForecast().horizonMinutes).toBe(1440);
@@ -210,8 +225,15 @@ describe("TASK-010A 统一存档 v3 迁移：v1→v2→v3 串联", () => {
     for (const key of ["session", "navigation", "economy", "customerSimulation", "checkout", "employee", "finance", "consultation", "uiSequences"]) {
       expect(direct[key], key).toEqual(raw[key]);
     }
+    // TASK-011A：统一校验把 v1 一路迁到 v4；旧的 v1→v3 各 section 必须与直接 v1→v4 结果逐项相等。
     const validated = validateGameSaveSnapshot(clone(raw), PRODUCTION_GAME_CONFIG);
-    expect(validated).toEqual(direct);
+    expect(validated.schemaVersion).toBe(4);
+    expect(validated.layout).toEqual(PRODUCTION_GAME_CONFIG.getStoreLayout().defaultLayout);
+    const validatedRecord = validated as unknown as Record<string, unknown>;
+    const directRecord = direct as Record<string, unknown>;
+    for (const key of ["session", "navigation", "economy", "customerSimulation", "checkout", "employee", "finance", "consultation", "worldEvents", "weather", "uiSequences"]) {
+      expect(validatedRecord[key], key).toEqual(directRecord[key]);
+    }
     // 幂等：对 v3/ v2 结果再调用 v1→v3 不重复引导/不重抽
     expect(migrateGameSaveV1ToV3(direct)).toEqual(direct);
     expect(migrateGameSaveV1ToV3(clone(v2))).toEqual(direct);
@@ -231,7 +253,8 @@ describe("TASK-010A 统一存档 v3 迁移：v1→v2→v3 串联", () => {
     // fixture 时点有在途员工收银；继续推进应可正常保存/校验。
     advanceSaveRuntimeBy(restored, 60);
     const after = restored.exportSaveSnapshot({ savedAt: "2026-12-24T11:00:00.000Z", saveId: "v1-migrated-after", uiSequences: { purchaseRequestSequence: 1, autoRestockSequence: 0, transferSequence: 10, trialOrderSequence: 0 } });
-    expect(after.schemaVersion).toBe(3);
+    expect(after.schemaVersion).toBe(4);
+    expect(after.layout).toEqual(PRODUCTION_GAME_CONFIG.getStoreLayout().defaultLayout);
     expect(after.weather.lastProcessedMinute).toBe(currentAbsMinute(restored));
     expect(validateGameSaveSnapshot(clone(after), PRODUCTION_GAME_CONFIG)).toEqual(after);
   });

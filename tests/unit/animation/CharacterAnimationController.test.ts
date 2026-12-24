@@ -16,7 +16,7 @@ function advance(controller: CharacterAnimationController, column: number, secon
 }
 
 describe("TASK-009E CharacterAnimationController", () => {
-  it("移动时按实际时间循环 row1→row2→row3→row4（8 FPS）；停步立即正确方向 idle row0", () => {
+  it("TASK-009J：按实际位移循环 row1→row2→row3→row4；停步立即正确方向 idle row0", () => {
     const c = new CharacterAnimationController(FIVE_ROWS);
     const seen = new Set<number>();
     const start = c.update(0, true, 1 / 60, 3);
@@ -41,11 +41,12 @@ describe("TASK-009E CharacterAnimationController", () => {
   it("移动中改变方向保留步态相位，只切换方向列，不闪回 row1", () => {
     const continuous = new CharacterAnimationController(FIVE_ROWS);
     const turning = new CharacterAnimationController(FIVE_ROWS);
-    advance(continuous, 0, 0.19, 0.01, 2); // phase 0.19s → row2
+    // 位移驱动：19×2px + 2px = 40px；40/64 圈×4帧=2.5 → frame2 row3（转向不重置相位）。
+    advance(continuous, 0, 0.19, 0.01, 2);
     advance(turning, 0, 0.19, 0.01, 2);
     const pContinuous = continuous.update(0, true, 0.02, 2);
     const pTurn = turning.update(6, true, 0.02, 2);
-    expect(pContinuous.row).toBe(2);
+    expect(pContinuous.row).toBe(3);
     expect(pTurn.row).toBe(pContinuous.row);
     expect(pTurn.column).toBe(6);
     expect(pTurn.frameIndex).toBe(pContinuous.frameIndex);

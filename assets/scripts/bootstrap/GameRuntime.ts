@@ -29,6 +29,8 @@ import type { WorldEventRuntime } from "../application/events/WorldEventRuntime"
 import { createNewWeatherRuntime, weatherSeasonResolverFromConfig } from "../application/weather/WeatherBootstrap";
 import { resolveWeatherBusinessRules } from "../application/weather/DefaultWeatherBusinessRules";
 import { EventWeatherInfluenceAdapter, type WeatherInfluenceSyncResult } from "../application/weather/WeatherInfluenceAdapter";
+import { StoreLayoutService } from "../application/layout/StoreLayoutService";
+import type { StoreLayoutDiagnostic, StoreLayoutSnapshot } from "../domain/layout/StoreLayoutTypes";
 import { WeatherSeasonCustomerDemandPolicy } from "../application/weather/WeatherSeasonCustomerDemandPolicy";
 import type { WeatherRuntime } from "../application/weather/WeatherRuntime";
 import type { WeatherBusinessRules } from "../domain/weather/WeatherBusinessRules";
@@ -39,7 +41,7 @@ import type {
 } from "../domain/weather/WeatherTypes";
 
 const RUNTIME_SNAPSHOT_SECTION_KEYS = [
-  "session", "navigation", "economy", "customerSimulation", "checkout", "employee", "finance", "consultation", "worldEvents", "weather",
+  "session", "navigation", "economy", "customerSimulation", "checkout", "employee", "finance", "consultation", "worldEvents", "weather", "layout",
 ] as const;
 
 /**
@@ -65,7 +67,11 @@ export class GameRuntime {
     public readonly weather: WeatherRuntime,
     /** TASK-010C resolved weather/season TUNING (not persisted; loaded from resource/builtin mirror). */
     public readonly weatherBusinessRules: WeatherBusinessRules,
+    /** TASK-011A：已提交布局的唯一权威（草稿只在内存，不入存档）；读取/导出走此服务。 */
+    public readonly storeLayout: StoreLayoutService,
     private readonly restoredUiSequences: UiSequencesSnapshot | null = null,
+    /** TASK-011A：布局资源回退 + 读档回退诊断（正常新局/合法 v4 为空）。 */
+    private readonly layoutDiagnostics: readonly StoreLayoutDiagnostic[] = [],
   ) {
     this.eventWeatherInfluenceAdapter = new EventWeatherInfluenceAdapter(this.weather);
   }
@@ -142,7 +148,11 @@ export class GameRuntime {
     weatherRulesRaw?: unknown,
     weatherBusinessRulesRaw?: unknown,
   ): GameRuntime {
-    const snapshot = validateGameSaveSnapshot(raw, config, weatherRulesRaw);
+    // TASK-011A：收集布局回退/迁移诊断（缺失/非法 layout → 默认布局 + 诊断，不拒绝整份存档）。
+    const collectedLayoutDiagnostics: StoreLayoutDiagnostic[] = [];
+    const snapshot = validateGameSaveSnapshot(raw, config, weatherRulesRaw, {
+      onLayoutDiagnostic: (diagnostic) => collectedLayoutDiagnostics.push(diagnostic),
+    });
     let components: RestoredSaveComponents;
     try {
       components = createRestoredSaveComponents(snapshot, config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw);
@@ -157,7 +167,9 @@ export class GameRuntime {
       config, components.session, components.navigation, components.economy, components.customerSimulation,
       components.checkoutService, components.employeeAutomation, components.operatingFinance, components.consultationService,
       components.worldEvents, components.weather, components.weatherBusinessRules,
+      components.storeLayout,
       snapshot.uiSequences ?? null,
+      [...config.getStoreLayoutDiagnostics(), ...collectedLayoutDiagnostics],
     );
     // Post-construction invariant check before adopting: the real runtime's exports must equal
     // the already-validated snapshot section by section. This also proves no active service,
@@ -211,6 +223,20 @@ export class GameRuntime {
    */
   public getWeatherSnapshot(): WeatherRuntimeSnapshot {
     return this.weather.exportSnapshot();
+  }
+
+  /**
+   * TASK-011A read-only layout access for TASK-011B (editor) / 011C (navigation): the committed
+   * layout snapshot (canonical, detached) and the diagnostics recorded for this runtime
+   * (config layout-resource fallback + restore/migration fallback). Draft layouts never appear.
+   */
+  public getStoreLayoutSnapshot(): StoreLayoutSnapshot {
+    return this.storeLayout.exportSnapshot();
+  }
+
+  /** TASK-011A：本次运行时创建/读档记录的布局诊断（新局 + 合法 v4 → []）。 */
+  public getStoreLayoutDiagnostics(): readonly StoreLayoutDiagnostic[] {
+    return this.layoutDiagnostics.map((diagnostic) => ({ ...diagnostic, issues: diagnostic.issues.map((item) => ({ ...item })) }));
   }
 
   /** Current authoritative effective weather (kind, label, window bounds, remaining minutes). */
@@ -358,7 +384,9 @@ export class GameRuntime {
     // task is not cashier; a fresh runtime is then immediately a valid unified-save capture point.
     checkoutService.advanceTo(startAbs);
     const operatingFinance = new OperatingFinance(economy, config.getFinanceRules(), startAbs);
-    const runtime = new GameRuntime(config, session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents, weather, weatherBusinessRules);
+    // TASK-011A：新局初始布局 = default-store-layout.json 的 defaultLayout（确定性；不随机生成模块）。
+    const storeLayout = StoreLayoutService.createNew(config.getStoreLayout());
+    const runtime = new GameRuntime(config, session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents, weather, weatherBusinessRules, storeLayout, null, config.getStoreLayoutDiagnostics());
     // TASK-010C：新局在初始分钟也可能已有活动天气事件（自定义包）；构建完成即对账一次。
     runtime.syncEventWeatherInfluences();
     return runtime;

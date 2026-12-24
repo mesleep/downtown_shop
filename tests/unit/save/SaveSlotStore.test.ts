@@ -111,7 +111,7 @@ describe("TASK-012A SaveSlotStore: one official slot + previous valid backup", (
 
     // Main is structurally valid JSON but semantically invalid; backup is bad too -> hard error.
     const youtube = JSON.parse(JSON.stringify(s1)) as Record<string, unknown>;
-    storage.values.set(store.mainKey, JSON.stringify({ ...youtube, schemaVersion: 4 }));
+    storage.values.set(store.mainKey, JSON.stringify({ ...youtube, schemaVersion: 5 }));
     storage.values.set(store.backupKey, JSON.stringify({ ...s1, configFingerprint: "fnv1a64:0000000000000000" }));
     const failed = store.tryLoad();
     expect(failed.ok).toBe(false);
@@ -176,7 +176,7 @@ describe("TASK-012A SaveSlotStore: one official slot + previous valid backup", (
     expect(storage.values.get(store.mainKey)).toBe(mainBefore);
     expect(store.load().snapshot).toEqual(s1);
 
-    const wrongVersion = { ...s1, saveId: "wrong-version", schemaVersion: 4 };
+    const wrongVersion = { ...s1, saveId: "wrong-version", schemaVersion: 5 };
     expect(() => store.save(wrongVersion)).toThrowError(/UNSUPPORTED_SAVE_SCHEMA_VERSION/);
     expect(storage.writeCalls).toHaveLength(writeCallsBefore);
 

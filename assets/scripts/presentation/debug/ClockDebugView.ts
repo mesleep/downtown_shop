@@ -64,8 +64,11 @@ export class ClockDebugView extends Component {
   private debugButtonLabel: Label | null = null;
   private customerDebugButtonLabel: Label | null = null;
   private saveButtonLabel: Label | null = null;
+  private eventStudioButtonLabel: Label | null = null;
   private onToggleCustomerDebug: (() => void) | null = null;
   private onOpenSaveMenu: (() => void) | null = null;
+  private onOpenEventStudio: (() => void) | null = null;
+  private eventStudioAvailable = false;
   private debugExpanded = false;
   private hintLabel: Label | null = null;
   private backgroundGraphics: Graphics | null = null;
@@ -141,6 +144,14 @@ export class ClockDebugView extends Component {
   /** TASK-012A：顶部紧凑“存档”按钮，打开手动保存/开始菜单。 */
   public bindSaveMenu(onOpen: () => void): void {
     this.onOpenSaveMenu = onOpen;
+  }
+
+  /** TASK-009M：H5 开发预览时在“调试 ▾”面板内露出“事件工坊”；微信小游戏/非 H5 隐藏。 */
+  public bindEventStudio(onOpen: () => void, available: boolean): void {
+    this.onOpenEventStudio = onOpen;
+    this.eventStudioAvailable = available;
+    this.ensureUi();
+    this.applyLayout();
   }
 
   /** TASK-009A/D：像素 HUD 底板与图标；缺资源时保持旧 Graphics 顶栏。 */
@@ -233,8 +244,11 @@ export class ClockDebugView extends Component {
     if (customerDebugNode !== null && customerDebugNode.isValid) customerDebugNode.off(Node.EventType.TOUCH_END, this.handleCustomerDebugTouch, this);
     const saveNode = this.saveButtonLabel?.node ?? null;
     if (saveNode !== null && saveNode.isValid) saveNode.off(Node.EventType.TOUCH_END, this.handleSaveTouch, this);
+    const eventStudioNode = this.eventStudioButtonLabel?.node ?? null;
+    if (eventStudioNode !== null && eventStudioNode.isValid) eventStudioNode.off(Node.EventType.TOUCH_END, this.handleEventStudioTouch, this);
     this.onToggleCustomerDebug = null;
     this.onOpenSaveMenu = null;
+    this.onOpenEventStudio = null;
     this.session = null;
     this.economy = null;
     this.onTogglePause = null;
@@ -288,6 +302,10 @@ export class ClockDebugView extends Component {
     this.customerDebugButtonLabel.node.on(Node.EventType.TOUCH_END, this.handleCustomerDebugTouch, this);
     this.saveButtonLabel = this.createLabel("HudSaveMenuToggle", "存档", 17, 0, 0, BUTTON_COLOR, 74, 34);
     this.saveButtonLabel.node.on(Node.EventType.TOUCH_END, this.handleSaveTouch, this);
+    // TASK-009M：仅调试面板展开且恒为 H5 开发预览时显示（微信小游戏/非 H5 永远隐藏）。
+    this.eventStudioButtonLabel = this.createLabel("HudEventStudioToggle", "事件工坊", 16, 0, 0, BUTTON_COLOR, 120, 36);
+    this.eventStudioButtonLabel.node.on(Node.EventType.TOUCH_END, this.handleEventStudioTouch, this);
+    this.eventStudioButtonLabel.node.active = false;
 
     this.hintLabel = this.createLabel(
       "Hint",
@@ -382,6 +400,7 @@ export class ClockDebugView extends Component {
     place(this.debugButtonLabel, halfWidth - 370, barCenter, true);
     place(this.saveButtonLabel, halfWidth - 500, barCenter, true);
     place(this.customerDebugButtonLabel, -halfWidth + 296, barTop - barHeight - 246, this.debugExpanded);
+    place(this.eventStudioButtonLabel, -halfWidth + 72, barTop - barHeight - 246, this.debugExpanded && this.eventStudioAvailable);
     // 调试面板关闭时不渲染技术信息、区域内部ID、RNG/倍率/版本等；可触摸“调试”展开。
     place(this.regionLabel, left + 130, barTop - barHeight - 28, this.debugExpanded);
     place(this.rngLabel, left + 130, barTop - barHeight - 64, this.debugExpanded);
@@ -508,5 +527,9 @@ export class ClockDebugView extends Component {
 
   private handleSaveTouch(): void {
     this.onOpenSaveMenu?.();
+  }
+
+  private handleEventStudioTouch(): void {
+    this.onOpenEventStudio?.();
   }
 }

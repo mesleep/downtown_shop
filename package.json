@@ -13,6 +13,7 @@
   },
   "packageManager": "npm@11.19.1",
   "scripts": {
+    "event-studio": "node tools/event-studio/serve.mjs",
     "test:core": "vitest run --config vitest.config.ts",
     "test:core:watch": "vitest --config vitest.config.ts",
     "typecheck:core": "tsc -p tsconfig.core.json --noEmit",

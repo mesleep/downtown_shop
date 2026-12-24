@@ -1,6 +1,8 @@
 import type { RegionDefinition, RegionRegistry } from "../world/RegionDefinition";
 import type { CustomerArchetype } from "../customer/CustomerSimulation";
 import type { CustomerRouteDefinition, CustomerRoutesConfig } from "../customer/CustomerRoutes";
+import { getBuiltinStoreLayoutDefinition } from "../layout/DefaultStoreLayout";
+import type { StoreLayoutDefinition, StoreLayoutDiagnostic } from "../layout/StoreLayoutTypes";
 import { DEFAULT_CHECKOUT_RULES, type CheckoutRulesConfig } from "../shop/CheckoutRules";
 import type { EmployeeDefinition } from "../employee/Employee";
 import { DEFAULT_FINANCE_RULES, type FinanceRulesConfig } from "../shop/FinanceRules";
@@ -64,6 +66,10 @@ export class GameConfigRegistry {
   private readonly employees: readonly EmployeeDefinition[];
   private readonly financeRules: FinanceRulesConfig;
   private readonly growthRules: GrowthRulesConfig;
+  /** TASK-011A：default-store-layout.json 校验后的布局定义（默认布局 + 模块目录 + 固定区域）。 */
+  private readonly storeLayout: StoreLayoutDefinition;
+  /** TASK-011A：布局资源回退/缺失诊断（正常读取 JSON 时为空）。 */
+  private readonly storeLayoutDiagnostics: readonly StoreLayoutDiagnostic[];
 
   public constructor(
     manifest: ConfigManifest,
@@ -82,6 +88,8 @@ export class GameConfigRegistry {
     employees: readonly EmployeeDefinition[] = [],
     financeRules: FinanceRulesConfig = DEFAULT_FINANCE_RULES,
     growthRules: GrowthRulesConfig = DEFAULT_GROWTH_RULES,
+    storeLayout: StoreLayoutDefinition = getBuiltinStoreLayoutDefinition(),
+    storeLayoutDiagnostics: readonly StoreLayoutDiagnostic[] = [],
   ) {
     this.manifest = deepFreeze({
       schemaVersion: manifest.schemaVersion,
@@ -131,6 +139,11 @@ export class GameConfigRegistry {
     this.employees = deepFreeze(employees.map((employee) => ({ ...employee })));
     this.financeRules = deepFreeze({ ...financeRules });
     this.growthRules = deepFreeze({ schemaVersion: growthRules.schemaVersion, rules: growthRules.rules.map((r) => ({ ...r, unlockEquipmentIds: [...r.unlockEquipmentIds] })) });
+    this.storeLayout = deepFreeze(storeLayout);
+    this.storeLayoutDiagnostics = deepFreeze(storeLayoutDiagnostics.map((diagnostic) => ({
+      ...diagnostic,
+      issues: diagnostic.issues.map((layoutIssue) => ({ ...layoutIssue })),
+    })));
   }
 
   public getManifest(): ConfigManifest {
@@ -258,6 +271,14 @@ export class GameConfigRegistry {
   public getGrowthRule(fromLevel: number): GrowthRule | null {
     return this.growthRules.rules.find((rule) => rule.fromLevel === fromLevel) ?? null;
   }
+  /**
+   * TASK-011A 布局定义（默认布局 + 模块目录 + 固定区域）。**故意不进入 configFingerprint**：
+   * v3 旧档的指纹不含布局，必须仍能通过指纹校验并迁移到 v4；布局目录变化导致的不可用
+   * 布局由布局校验回退默认 + 诊断处理（见 StoreLayoutService.resolveStoreLayoutSectionForSave）。
+   */
+  public getStoreLayout(): StoreLayoutDefinition { return this.storeLayout; }
+  /** 布局资源加载回退诊断（正常从 default-store-layout.json 读取时为空）。不进入指纹。 */
+  public getStoreLayoutDiagnostics(): readonly StoreLayoutDiagnostic[] { return this.storeLayoutDiagnostics; }
   private requireValue<T>(value: T | undefined, message: string): T {
     if (value === undefined) {
       throw new Error(message);

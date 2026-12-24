@@ -1,6 +1,7 @@
 import {
   Component,
   EventKeyboard,
+  EventTouch,
   Game,
   Input,
   KeyCode,
@@ -41,9 +42,13 @@ import { PlayerController } from "../presentation/world/PlayerController";
 import { SceneTransitionController } from "../presentation/world/SceneTransitionController";
 import { WorldView } from "../presentation/world/WorldView";
 import { CustomerWorldView } from "../presentation/customer/CustomerWorldView";
+import { buildCustomerIntentModel, pointInsideIntentRect, resolveCustomerIntentPlacement, type CustomerIntentModel } from "../presentation/customer/CustomerIntentCard";
+import { CustomerIntentView } from "../presentation/customer/CustomerIntentView";
+import { hitTestCustomerIntents, type CustomerIntentHitZone } from "../presentation/customer/CustomerHitTarget";
 import { CheckoutProgressView } from "../presentation/checkout/CheckoutProgressView";
 import { CheckoutCashFeedbackView } from "../presentation/checkout/CheckoutCashFeedbackView";
 import { CheckoutPresentationTracker } from "../presentation/checkout/CheckoutPresentationTracker";
+import { resolveContinuousCheckoutProgress } from "../presentation/checkout/PresentationClock";
 import { EmployeeControlView } from "../presentation/employee/EmployeeControlView";
 import { ConsultationControlView } from "../presentation/customer/ConsultationControlView";
 import { EmployeeWorldView } from "../presentation/employee/EmployeeWorldView";
@@ -70,6 +75,8 @@ import {
   type SaveSafetyDecision,
 } from "../application/save/SaveSafetyPolicy";
 import { GameRuntime } from "./GameRuntime";
+import { detectEventStudioEnvironment, openEventStudioInBrowser, resolveEventStudioEntry } from "../presentation/tools/EventStudioEntry";
+import { EventStudioFallbackView } from "../presentation/tools/EventStudioFallbackView";
 
 const { ccclass } = _decorator;
 
@@ -106,6 +113,11 @@ export class GameBootstrap extends Component {
   private debugView: ClockDebugView | null = null;
   private customerDebugView: CustomerDebugView | null = null;
   private customerWorldView: CustomerWorldView | null = null;
+  /** TASK-009K：顾客意图卡/首次轻提示（Canvas 叠层，不暂停/不存档）。 */
+  private customerIntentView: CustomerIntentView | null = null;
+  private selectedIntentCustomerId: string | null = null;
+  /** TASK-009M：仅在弹窗被浏览器拦截时显示的 URL 复制面板。 */
+  private eventStudioFallbackView: EventStudioFallbackView | null = null;
   private employeeWorldView: EmployeeWorldView | null = null;
   /** TASK-009H：收银台上面的世界-space 进度条（只读 CheckoutServiceView）。 */
   private checkoutProgressView: CheckoutProgressView | null = null;
@@ -277,6 +289,8 @@ export class GameBootstrap extends Component {
       this.refreshWorldEnvironment(0);
       // TASK-009H：暂停冻结收银进度/完成保持计时/收款特效；不 observe 新成交。
       this.syncCheckoutPresentation(0, true);
+      // TASK-009K：暂停时卡片仍跟随冻结的可见位置，提示计时不推进。
+      this.syncCustomerIntent(0);
       this.refreshHud();
       return;
     }
@@ -314,6 +328,8 @@ export class GameBootstrap extends Component {
     // TASK-009E: only non-paused frames reach here; pass real frame delta so walk phases advance by time,
     // while position deltas (inside sync) decide whether a character is actually walking.
     this.customerWorldView?.sync(deltaTime);
+    // TASK-009K：卡片跟随顾客可见位置；首次有顾客时轻提示一次；不暂停模拟。
+    this.syncCustomerIntent(deltaTime);
     const employeeRuntime = GameRuntime.peek();
     if (this.employeeWorldView !== null && employeeRuntime !== null) this.employeeWorldView.sync(employeeRuntime.employeeAutomation.getPresentationState(), deltaTime);
     // TASK-010B: paint seasonal tint/patches, day-night ambient light and weather particles from
@@ -337,6 +353,7 @@ export class GameBootstrap extends Component {
     game.off(Game.EVENT_HIDE, this.handleAppHide, this);
     game.off(Game.EVENT_SHOW, this.handleAppShow, this);
     input.off(Input.EventType.KEY_DOWN, this.handleKeyDown, this);
+    input.off(Input.EventType.TOUCH_END, this.handleWorldPointerEnd, this);
     if (typeof window !== "undefined" && typeof window.removeEventListener === "function") {
       window.removeEventListener("blur", this.handleWindowBlur);
       window.removeEventListener("beforeunload", this.handleBeforeUnload);
@@ -370,6 +387,11 @@ export class GameBootstrap extends Component {
     this.customerDebugView = null;
     this.customerWorldView?.destroy();
     this.customerWorldView = null;
+    this.customerIntentView?.destroy();
+    this.customerIntentView = null;
+    this.eventStudioFallbackView?.destroy();
+    this.eventStudioFallbackView = null;
+    this.selectedIntentCustomerId = null;
     this.checkoutCashFeedbackView?.destroy();
     this.checkoutCashFeedbackView = null;
     this.checkoutProgressView?.destroy();
@@ -533,6 +555,18 @@ export class GameBootstrap extends Component {
     );
     debugView.setContentInfo(runtime.config.getContentVersion(), runtime.config.getItemCount());
     debugView.bindSaveMenu(() => { this.openInGameSaveMenu(); });
+    // TASK-009M：H5 开发预览暴露“事件工坊”入口；微信小游戏/非 H5 隐藏，不尝试 localhost。
+    const studioEntry = resolveEventStudioEntry(detectEventStudioEnvironment());
+    debugView.bindEventStudio(() => { this.openEventStudioFromUi(); }, studioEntry.available);
+    // TASK-009K：顾客意图卡叠层（Canvas 最上层；卡片按 HUD 安全区 clamp，不挡 HUD）。
+    this.customerIntentView?.destroy();
+    this.customerIntentView = null;
+    this.eventStudioFallbackView?.destroy();
+    this.eventStudioFallbackView = null;
+    this.selectedIntentCustomerId = null;
+    this.customerIntentView = new CustomerIntentView(this.node, PixelArtLibrary.getCurrent());
+    this.customerIntentView.syncHintLayout(viewport);
+    this.customerIntentView.root.setSiblingIndex(this.node.children.length - 1);
 
     const playerController = new PlayerController(
       runtime.navigation,
@@ -560,6 +594,9 @@ export class GameBootstrap extends Component {
     game.on(Game.EVENT_HIDE, this.handleAppHide, this);
     game.on(Game.EVENT_SHOW, this.handleAppShow, this);
     input.on(Input.EventType.KEY_DOWN, this.handleKeyDown, this);
+    // TASK-009K：顾客点击/触摸统一走 TOUCH_END；Cocos web 会把鼠标左键模拟为 TOUCH_END（evt 日志实测），
+    // 不再同时监听 MOUSE_UP（同一物理点击会触发两次 touchend+mouseup，导致刚开卡又被切换关闭）。
+    input.on(Input.EventType.TOUCH_END, this.handleWorldPointerEnd, this);
     if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
       window.addEventListener("blur", this.handleWindowBlur);
       window.addEventListener("beforeunload", this.handleBeforeUnload);
@@ -648,6 +685,7 @@ export class GameBootstrap extends Component {
       return;
     }
     const target = candidate.target;
+    this.hideCustomerIntent();
     if (target.type === "scene_exit") {
       this.debugView?.showMessage(`正在前往${target.displayName}…`);
       // 切场景前先记住 UI 序号高水位（新场景的 ShopUiController 会从 runtime 恢复）。
@@ -669,6 +707,7 @@ export class GameBootstrap extends Component {
   private openShopInteraction(target: InteractionTarget): void {
     const ui = this.shopUi;
     if (ui === null) return;
+    this.hideCustomerIntent();
     let opened = false;
     if (target.type === "supplier") opened = ui.openPurchase(target.id);
     else if (target.type === "storage") opened = ui.openInventory();
@@ -696,6 +735,12 @@ export class GameBootstrap extends Component {
   }
 
   private handleKeyDown(event: EventKeyboard): void {
+    if (event.keyCode === KeyCode.ESCAPE && this.eventStudioFallbackView !== null) {
+      this.eventStudioFallbackView.destroy();
+      this.eventStudioFallbackView = null;
+      this.customerIntentView?.root.setSiblingIndex(this.node.children.length - 1);
+      return;
+    }
     if (this.saveMenuView?.isOpen() === true) {
       if (event.keyCode === KeyCode.ESCAPE) this.closeSaveMenu();
       return;
@@ -706,9 +751,111 @@ export class GameBootstrap extends Component {
       }
       return;
     }
+    if (event.keyCode === KeyCode.ESCAPE && this.selectedIntentCustomerId !== null) {
+      this.hideCustomerIntent();
+      return;
+    }
     if (event.keyCode === KeyCode.SPACE) {
       this.toggleManualPause();
     }
+  }
+
+  // ---------------------------------------------------------------------------
+  // TASK-009K：顾客意图点击查看（世界点击优先级高于底层交互；不暂停/不改领域）
+  // ---------------------------------------------------------------------------
+
+  private hideCustomerIntent(): void {
+    this.selectedIntentCustomerId = null;
+    this.customerIntentView?.hide();
+  }
+
+  private buildIntentModelFor(customerId: string): CustomerIntentModel | null {
+    const runtime = this.runtime;
+    if (runtime === null) return null;
+    const customer = runtime.customerSimulation.getActiveCustomers().find((item) => item.id === customerId);
+    if (customer === undefined) return null;
+    let order: { orderId: string; status: string; lines: readonly { itemId: string; quantity: number; unitPriceCents: number }[] } | null = null;
+    if (customer.orderId !== null) {
+      const found = runtime.economy.getOrder(customer.orderId);
+      if (found !== null && found.status !== "cancelled") {
+        order = { orderId: found.orderId, status: found.status, lines: found.lines };
+      }
+    }
+    const names = new Map(runtime.config.getItems().map((item) => [item.id, item.name] as const));
+    return buildCustomerIntentModel({
+      customerId,
+      status: customer.status,
+      order,
+      itemName: (itemId) => names.get(itemId) ?? itemId,
+    });
+  }
+
+  /** Unpaused sync (dt>0) also ticks the one-time hint; paused dt=0 only repositions. */
+  private syncCustomerIntent(deltaSeconds: number): void {
+    const view = this.customerIntentView;
+    const runtime = this.runtime;
+    const worldView = this.customerWorldView;
+    if (view === null || runtime === null || worldView === null) return;
+    const viewport = this.getViewportSize();
+    view.syncHintLayout(viewport);
+    view.syncHint(deltaSeconds);
+    if (this.selectedIntentCustomerId === null) {
+      // First-time light hint once per page session when a customer is present and no modal is open.
+      if (this.saveMenuView?.isOpen() !== true && this.shopUi?.isOpen() !== true
+        && runtime.customerSimulation.getActiveCustomers().length > 0 && !view.hasShownHint) {
+        view.showFirstHint();
+      }
+      return;
+    }
+    const customerId = this.selectedIntentCustomerId;
+    const model = this.buildIntentModelFor(customerId);
+    const foot = worldView.getCustomerVisualScreenPosition(customerId, viewport);
+    if (model === null || foot === null) {
+      this.hideCustomerIntent();
+      return;
+    }
+    const compact = viewport.height < 600 || viewport.width < 900;
+    const placement = resolveCustomerIntentPlacement({
+      footX: foot.x,
+      footY: foot.y,
+      viewportWidth: viewport.width,
+      viewportHeight: viewport.height,
+      hasOrder: model.hasOrder,
+      compact,
+    });
+    view.show(model, placement, viewport);
+  }
+
+  private handleWorldPointerEnd(event: EventTouch): void {
+    const runtime = this.runtime;
+    const view = this.customerIntentView;
+    const worldView = this.customerWorldView;
+    if (runtime === null || view === null || worldView === null) return;
+    if (this.eventStudioFallbackView !== null) return;
+    if (this.saveMenuView?.isOpen() === true || this.shopUi?.isOpen() === true) return;
+    const location = event.getUILocation();
+    const cardRect = view.getCardRect();
+    if (view.isOpen && cardRect !== null && pointInsideIntentRect(cardRect, location.x, location.y)) {
+      // Clicking the card itself keeps it open (not a blank click, not another customer).
+      return;
+    }
+    const viewport = this.getViewportSize();
+    const zones: CustomerIntentHitZone[] = [];
+    for (const customer of runtime.customerSimulation.getActiveCustomers()) {
+      const foot = worldView.getCustomerVisualScreenPosition(customer.id, viewport);
+      if (foot !== null) zones.push({ customerId: customer.id, footX: foot.x, footY: foot.y });
+    }
+    const hit = hitTestCustomerIntents(zones, location.x, location.y);
+    if (hit === null) {
+      this.hideCustomerIntent();
+      return;
+    }
+    if (this.selectedIntentCustomerId === hit) {
+      this.hideCustomerIntent();
+      return;
+    }
+    this.selectedIntentCustomerId = hit;
+    this.syncCustomerIntent(0);
   }
 
   // ---------------------------------------------------------------------------
@@ -729,6 +876,7 @@ export class GameBootstrap extends Component {
   }
 
   private showSaveMenuState(state: SaveMenuState): void {
+    this.hideCustomerIntent();
     if (this.saveMenuView === null) this.saveMenuView = new SaveMenuView(this.node, this.getViewportSize());
     this.saveMenuView.show(state, (action) => this.handleSaveMenuAction(action), () => this.closeSaveMenu());
   }
@@ -827,10 +975,44 @@ export class GameBootstrap extends Component {
       }
       buttons.push({ id: "new", label: "开始新游戏", primary: true });
     }
+    // TASK-009M：H5 开发预览开始菜单增加“事件工坊”（独立 H5 工具，不影响存档/经营）。
+    if (resolveEventStudioEntry(detectEventStudioEnvironment()).available) {
+      buttons.push({ id: "event-studio", label: "事件工坊" });
+    }
     return {
       title: meta !== null ? "小城有间店 · 继续经营" : "小城有间店 · V0.2 Alpha",
       paragraphs, buttons, showClose: false,
     };
+  }
+
+  // ---------------------------------------------------------------------------
+  // TASK-009M：找回事件工坊（仅 H5 开发预览；微信小游戏/非 H5 不露出、不打开 localhost）
+  // ---------------------------------------------------------------------------
+
+  private openEventStudioFromUi(): void {
+    const entry = resolveEventStudioEntry(detectEventStudioEnvironment());
+    if (!entry.available || entry.url === null) {
+      this.debugView?.showMessage("事件工坊仅在 H5 开发预览中可用。");
+      return;
+    }
+    const result = openEventStudioInBrowser(entry.url);
+    if (result.opened) {
+      this.hideCustomerIntent();
+      this.debugView?.showMessage("已在新标签打开事件工坊：http://127.0.0.1:7459/");
+      return;
+    }
+    // Popup blocked: show the full copyable URL + copy button instead of failing silently.
+    this.showEventStudioFallback(result.url);
+  }
+
+  private showEventStudioFallback(url: string): void {
+    this.eventStudioFallbackView?.destroy();
+    this.eventStudioFallbackView = new EventStudioFallbackView(this.node, this.getViewportSize(), url, () => {
+      this.eventStudioFallbackView?.destroy();
+      this.eventStudioFallbackView = null;
+      this.customerIntentView?.root.setSiblingIndex(this.node.children.length - 1);
+    });
+    this.debugView?.showMessage("新窗口被浏览器拦截，已显示可复制地址：http://127.0.0.1:7459/");
   }
 
   /** 当前安全门禁输入；手动/自动保存与存档菜单渲染共用同一份事实，避免判断分叉。 */
@@ -966,6 +1148,9 @@ export class GameBootstrap extends Component {
     } else if (action === "confirm-save" && this.saveMenuKind === "in-game") {
       // 只有仍处于覆盖确认态才提交；过期/重复的确认点击不得直接覆盖存档。
       if (this.saveMenuConfirmSave) this.commitManualSave();
+    } else if (action === "event-studio") {
+      // Start-menu entry: open the standalone H5 authoring tool; never closes/changes saves.
+      this.openEventStudioFromUi();
     } else if (action === "close") {
       this.closeSaveMenu();
     }
@@ -1153,7 +1338,19 @@ export class GameBootstrap extends Component {
     const runtime = this.runtime;
     if (runtime === null) return;
     const view = runtime.checkoutService.getView();
-    this.checkoutProgressView?.sync(view, paused ? 0 : deltaSeconds, paused);
+    // TASK-009L：连续进度只读权威时钟余数 + active 起止分钟；不修改 CheckoutService/存档。
+    let continuousProgress: number | null = null;
+    if (view.busy && view.active !== null) {
+      const realMsPerMinute = runtime.config.getBalance().realMillisecondsPerGameMinute;
+      continuousProgress = resolveContinuousCheckoutProgress({
+        currentMinute: view.currentMinute,
+        accumulatedMilliseconds: runtime.session.getAccumulatedMilliseconds(),
+        realMillisecondsPerGameMinute: realMsPerMinute,
+        startedAtMinute: view.active.startedAtMinute,
+        completesAtMinute: view.active.completesAtMinute,
+      });
+    }
+    this.checkoutProgressView?.sync(view, paused ? 0 : deltaSeconds, paused, continuousProgress);
     if (!paused) {
       const completion = this.checkoutPresentationTracker?.observe(view, runtime.checkoutService.getLastResult()) ?? null;
       if (completion !== null) this.checkoutCashFeedbackView?.play(completion.revenueCents);

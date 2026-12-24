@@ -2,27 +2,36 @@ import { createEmptyWorldEventRuntimeSnapshot } from "../../domain/events/WorldE
 import { DEFAULT_CALENDAR_CONFIG, parseCalendarConfig, type CalendarConfig } from "../../domain/time/GameCalendar";
 import { deriveWeatherSeed } from "../../domain/weather/WeatherRandom";
 import { createWeatherSeasonResolver } from "../../domain/weather/WeatherSeason";
+import { getBuiltinStoreLayoutDefinition } from "../../domain/layout/DefaultStoreLayout";
+import { canonicalizeStoreLayoutSnapshot } from "../../domain/layout/StoreLayoutRules";
+import type { StoreLayoutSnapshot } from "../../domain/layout/StoreLayoutTypes";
 import { WeatherRuntime } from "../weather/WeatherRuntime";
 import { resolveWeatherRules } from "../weather/DefaultWeatherRules";
 import {
   GAME_SAVE_SCHEMA_VERSION,
   GAME_SAVE_SCHEMA_VERSION_V2,
+  GAME_SAVE_SCHEMA_VERSION_V3,
   LEGACY_GAME_SAVE_SCHEMA_VERSION,
 } from "./GameSaveSnapshot";
 
 /**
- * TASK-009C / TASK-010A — 统一存档独立、确定性、可重复执行的加法迁移。
+ * TASK-009C / TASK-010A / TASK-011A — 统一存档独立、确定性、可重复执行的加法迁移。
  *
- * 链：v1 → v2（worldEvents 空状态）→ v3（weather 引导状态）。
+ * 链：v1 → v2（worldEvents 空状态）→ v3（weather 引导状态）→ v4（layout = default-store-layout.json 默认布局）。
  * 每个函数只负责自己那一步，不校验完整业务语义（由 validator 前后负责）：
  * - 不修改入参；对已是目标版本的输入原样浅拷贝（幂等）；其它版本抛 GAME_SAVE_MIGRATION_UNSUPPORTED_SCHEMA；
  * - 不重放/不重抽：v1→v2 只把事件调度钉在存档分钟；v2→v3 只在存档分钟引导一个全新天气流，
- *   不追溯生成过去天气；不会消费/改写 session.random（只读其 state 作为混合输入）；
- * - 原有 session/economy/checkout/worldEvents 等 section 全部原样保留。
+ *   不追溯生成过去天气；v3→v4 只把当前 default-store-layout.json 的默认布局原样写入，
+ *   不随机生成任何模块、不根据旧档状态推导货架位置；
+ * - 不消费/改写 session.random（只读其 state 作为天气混合输入）；
+ * - 原有 session/economy/checkout/worldEvents/weather 等 section 全部原样保留。
  */
 export const GAME_SAVE_MIGRATION_V1_TO_V2_ID = "v1-to-v2-world-events-additive" as const;
 export const GAME_SAVE_MIGRATION_V2_TO_V3_ID = "v2-to-v3-weather-additive" as const;
+export const GAME_SAVE_MIGRATION_V3_TO_V4_ID = "v3-to-v4-store-layout-additive" as const;
 export const GAME_SAVE_MIGRATION_V1_TO_V3_ID = "v1-to-v3-world-events-weather-additive" as const;
+export const GAME_SAVE_MIGRATION_V2_TO_V4_ID = "v2-to-v4-weather-store-layout-additive" as const;
+export const GAME_SAVE_MIGRATION_V1_TO_V4_ID = "v1-to-v4-world-events-weather-store-layout-additive" as const;
 
 const UINT32_MAX = 0xffffffff;
 
@@ -90,7 +99,7 @@ export function migrateGameSaveV1ToV2(raw: Record<string, unknown>): Record<stri
  * - weatherRulesRaw 缺省使用内置默认规则镜像（与 validator/运行时同一份）。
  */
 export function migrateGameSaveV2ToV3(raw: Record<string, unknown>, weatherRulesRaw?: unknown): Record<string, unknown> {
-  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION) return { ...raw };
+  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_V3) return { ...raw };
   if (raw.schemaVersion !== GAME_SAVE_SCHEMA_VERSION_V2) {
     throw new Error(`GAME_SAVE_MIGRATION_UNSUPPORTED_SCHEMA:${String(raw.schemaVersion)}`);
   }
@@ -101,17 +110,69 @@ export function migrateGameSaveV2ToV3(raw: Record<string, unknown>, weatherRules
   const weather = WeatherRuntime.createNew({ rules, seasonAt, startMinute: savedMinute, initialSeed: seed }).exportSnapshot();
   return {
     ...raw,
-    schemaVersion: GAME_SAVE_SCHEMA_VERSION,
+    schemaVersion: GAME_SAVE_SCHEMA_VERSION_V3,
     weather,
   };
 }
 
 /**
- * v1 → v3：明确串联既有 v1→v2 与新的 v2→v3；两步都是加法且不重抽。
+ * v1 → v3：明确串联既有 v1→v2 与 v2→v3；两步都是加法且不重抽。
  * 为方便重复执行：对已是 v3 的输入原样拷贝，对 v2 输入只执行 v2→v3。
  */
 export function migrateGameSaveV1ToV3(raw: Record<string, unknown>, weatherRulesRaw?: unknown): Record<string, unknown> {
-  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION) return { ...raw };
+  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_V3) return { ...raw };
   if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_V2) return migrateGameSaveV2ToV3(raw, weatherRulesRaw);
   return migrateGameSaveV2ToV3(migrateGameSaveV1ToV2(raw), weatherRulesRaw);
+}
+
+/** 迁移默认布局：优先用调用方（validator 传入 config 的 default-store-layout.json 解析结果），缺省内置镜像。 */
+function migrationDefaultLayout(defaultLayout?: StoreLayoutSnapshot): StoreLayoutSnapshot {
+  return canonicalizeStoreLayoutSnapshot(defaultLayout ?? getBuiltinStoreLayoutDefinition().defaultLayout);
+}
+
+/**
+ * v3 → v4：只增加 layout section = 当前默认布局（确定性、固定坐标/id/level，不随机生成模块）。
+ * - 对 v4 输入原样浅拷贝（幂等：不会用默认布局覆盖已有布局）；
+ * - 只接受 v3 输入；v1/v2 需先走各自链（见 migrateGameSaveV1ToV4 / migrateGameSaveV2ToV4）；
+ * - 不修改入参，原有全部 section 原样保留。
+ */
+export function migrateGameSaveV3ToV4(
+  raw: Record<string, unknown>,
+  defaultLayout?: StoreLayoutSnapshot,
+): Record<string, unknown> {
+  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION) return { ...raw };
+  if (raw.schemaVersion !== GAME_SAVE_SCHEMA_VERSION_V3) {
+    throw new Error(`GAME_SAVE_MIGRATION_UNSUPPORTED_SCHEMA:${String(raw.schemaVersion)}`);
+  }
+  return {
+    ...raw,
+    schemaVersion: GAME_SAVE_SCHEMA_VERSION,
+    layout: migrationDefaultLayout(defaultLayout),
+  };
+}
+
+/** v2 → v4：v2→v3（weather 引导）后接 v3→v4（默认布局）；可重复执行（v4 原样拷贝，v3 只补 layout）。 */
+export function migrateGameSaveV2ToV4(
+  raw: Record<string, unknown>,
+  defaultLayout?: StoreLayoutSnapshot,
+  weatherRulesRaw?: unknown,
+): Record<string, unknown> {
+  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION) return { ...raw };
+  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_V3) return migrateGameSaveV3ToV4(raw, defaultLayout);
+  if (raw.schemaVersion !== GAME_SAVE_SCHEMA_VERSION_V2) {
+    throw new Error(`GAME_SAVE_MIGRATION_UNSUPPORTED_SCHEMA:${String(raw.schemaVersion)}`);
+  }
+  return migrateGameSaveV3ToV4(migrateGameSaveV2ToV3(raw, weatherRulesRaw), defaultLayout);
+}
+
+/** v1 → v4：v1→v2→v3→v4 明确串联；对已是 v4 的输入原样拷贝（幂等）。 */
+export function migrateGameSaveV1ToV4(
+  raw: Record<string, unknown>,
+  defaultLayout?: StoreLayoutSnapshot,
+  weatherRulesRaw?: unknown,
+): Record<string, unknown> {
+  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION) return { ...raw };
+  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_V3) return migrateGameSaveV3ToV4(raw, defaultLayout);
+  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_V2) return migrateGameSaveV2ToV4(raw, defaultLayout, weatherRulesRaw);
+  return migrateGameSaveV2ToV4(migrateGameSaveV1ToV2(raw), defaultLayout, weatherRulesRaw);
 }

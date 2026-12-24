@@ -7,7 +7,10 @@ import {
 } from "../art/PixelArtLibrary";
 import { CharacterAnimationController } from "../animation/CharacterAnimationController";
 import { resolveCharacterWalkCycle } from "../animation/CharacterSpriteRegistry";
-import { CustomerVisualGlide } from "../animation/CustomerVisualGlide";
+import {
+  CustomerPresentationRouteBuffer,
+  type CustomerRouteBufferPoint,
+} from "../animation/CustomerPresentationRouteBuffer";
 import { applyWorldDepthOrder } from "../world/WorldDepthOrder";
 import { CustomerStatusMarker } from "./CustomerStatusMarker";
 
@@ -27,7 +30,9 @@ export class CustomerWorldView {
   /** TASK-009H：顾客状态图标独立放在 root 标签层（在所有角色之上），随可见 glide 位置同步。 */
   private readonly markers = new Map<string, CustomerStatusMarker>();
   private readonly lastPositions = new Map<string, { x: number; y: number; column: number }>();
-  private readonly visualGlides = new Map<string, CustomerVisualGlide>();
+  /** TASK-009J：沿领域行程的剩余路线连续消费；拐角不再等下一个 625ms 逻辑 tick。 */
+  private readonly routeBuffers = new Map<string, CustomerPresentationRouteBuffer>();
+  private readonly routePoints: readonly CustomerRouteBufferPoint[];
   private readonly animators = new Map<string, CharacterAnimationController>();
   private readonly poseKeys = new Map<string, string>();
   private destroyed = false;
@@ -35,7 +40,39 @@ export class CustomerWorldView {
     private readonly parent: Node,
     private readonly simulation: CustomerStoreSimulation,
     private readonly art: PixelArtLibrary | null = null,
-  ) {}
+  ) {
+    this.routePoints = simulation.getRoute().points.map((point) => ({
+      id: point.id,
+      x: point.position.x,
+      y: point.position.y,
+    }));
+  }
+
+  /**
+   * TASK-009K: customer foot in UI coordinates (bottom-left origin, y up) for click hit zones
+   * and anchored card placement. Reads the visible node position only; never logical state.
+   */
+  public getCustomerVisualScreenPosition(
+    customerId: string,
+    viewport: { readonly width: number; readonly height: number },
+  ): { x: number; y: number } | null {
+    const node = this.nodes.get(customerId);
+    if (node === undefined || !node.isValid) return null;
+    const rootX = this.parent.position.x;
+    const rootY = this.parent.position.y;
+    return {
+      x: viewport.width / 2 + rootX + node.position.x,
+      y: viewport.height / 2 + rootY + node.position.y,
+    };
+  }
+
+  /** TASK-009J diagnostics: current presentation waypoint target for a customer, or null. */
+  public getPresentationRouteTarget(customerId: string): { x: number; y: number } | null {
+    const buffer = this.routeBuffers.get(customerId);
+    if (buffer === undefined) return null;
+    const next = buffer.pendingWaypoints[0];
+    return next === undefined ? null : { x: next.x, y: next.y };
+  }
 
   /**
    * @param deltaSeconds real frame delta; omitted for initial/paused frames so animation stays idle/frozen.
@@ -69,30 +106,29 @@ export class CustomerWorldView {
         this.nodes.set(customer.id, node);
         this.markers.set(customer.id, new CustomerStatusMarker(this.parent, this.art, customer.id));
         this.lastPositions.set(customer.id, { x: position.x, y: position.y, column: 0 });
-        this.visualGlides.set(customer.id, new CustomerVisualGlide(position.x, position.y));
+        this.routeBuffers.set(customer.id, new CustomerPresentationRouteBuffer(position.x, position.y));
       }
       const previous = this.lastPositions.get(customer.id) ?? { x: position.x, y: position.y, column: 0 };
-      const dx = position.x - previous.x;
-      const dy = position.y - previous.y;
-      const logicalDistance = Math.hypot(dx, dy);
-      const logicalMoved = logicalDistance > 0.05;
-      let glide = this.visualGlides.get(customer.id);
-      if (glide === undefined) {
-        glide = new CustomerVisualGlide(previous.x, previous.y);
-        this.visualGlides.set(customer.id, glide);
+      let buffer = this.routeBuffers.get(customer.id);
+      if (buffer === undefined) {
+        buffer = new CustomerPresentationRouteBuffer(previous.x, previous.y);
+        this.routeBuffers.set(customer.id, buffer);
       }
-      // Presentation-only easing toward the latest logical point; visible deltas drive the walk
-      // cycle, and teleports snap + reset instead of playing a fake walk. Logical state untouched.
-      const step = glide.stepTo(position.x, position.y, deltaSeconds);
+      // TASK-009J：按真实 dt 连续消费完整剩余路线（而非只追最新逻辑点）。仅在出生/恢复/传送
+      // >140px 时 snap；领域 tick 仍为 625ms 权威，可见位移驱动步态，逻辑状态完全不动。
+      const step = buffer.sync({
+        routePoints: this.routePoints,
+        journey: customer.journey,
+        status: customer.status,
+        logical: { x: position.x, y: position.y },
+        deltaSeconds,
+      });
       const visualDx = step.dx; const visualDy = step.dy; const visualDistance = step.distance;
       const moved = visualDistance > 0.02;
-      // Direction from the real logical step (so diagonals/turns are exact); between minute ticks
-      // keep the last facing; if only a visual glide remains, derive from the visible displacement.
-      const column = logicalMoved && !step.snapped
-        ? directionColumn(dx, dy)
-        : visualDistance > 0.05
-          ? directionColumn(visualDx, visualDy)
-          : previous.column;
+      // 方向取本帧可见位移（拐角处自然转向），停步时保持上一朝向；不读按键/不改逻辑。
+      const column = visualDistance > 0.05
+        ? directionColumn(visualDx, visualDy)
+        : previous.column;
       node.setPosition(step.x, step.y, 0);
       // TASK-009H：头顶美术图标（无文字/无气泡底），随 glide 可见位置同步；位置/淡入由 marker 管理。
       this.markers.get(customer.id)?.sync(customer.status, step.x, step.y, deltaSeconds);
@@ -124,7 +160,7 @@ export class CustomerWorldView {
       this.nodes.delete(id);
       this.markers.delete(id);
       this.lastPositions.delete(id);
-      this.visualGlides.delete(id);
+      this.routeBuffers.delete(id);
       this.animators.delete(id);
       this.poseKeys.delete(id);
     });
@@ -140,7 +176,7 @@ export class CustomerWorldView {
     this.nodes.clear();
     this.markers.clear();
     this.lastPositions.clear();
-    this.visualGlides.clear();
+    this.routeBuffers.clear();
     this.animators.clear();
     this.poseKeys.clear();
   }

@@ -37,6 +37,13 @@ import type { CustomerArchetype } from "../customer/CustomerSimulation";
 import { parseCustomerRoutesConfig } from "../customer/CustomerRoutes";
 import { parseEmployeesConfig } from "../employee/Employee";
 import { validateGrowthRules } from "../shop/GrowthRules";
+import { getBuiltinStoreLayoutDefinition } from "../layout/DefaultStoreLayout";
+import { validateStoreLayoutResource } from "../layout/StoreLayoutRules";
+import {
+  STORE_LAYOUT_RESOURCE_NAME,
+  type StoreLayoutDefinition,
+  type StoreLayoutDiagnostic,
+} from "../layout/StoreLayoutTypes";
 
 export interface ConfigIssue {
   readonly collection: string;
@@ -910,9 +917,16 @@ function parseFinanceRules(raw: unknown): FinanceRulesConfig {
   if (issues.length > 0) throw new ConfigValidationError(issues);
   return { schemaVersion: 1, employeeDailyWageCents, dailyRentCents, wageDueMinuteOfDay, rentDueMinuteOfDay, graceMinutes: graceMinutes as number, firstBillDayIndex: firstBillDayIndex as number };
 }
+/** TASK-011A：buildGameConfigRegistry 的可选上下文（不参与内容指纹）。 */
+export interface BuildGameConfigOptions {
+  /** LoadGameConfig 读取 default-store-layout.json 失败时的原因文本，仅用于回退诊断。 */
+  readonly storeLayoutLoadError?: string;
+}
+
 export function buildGameConfigRegistry(
   manifestRaw: unknown,
   rawCollections: ReadonlyMap<string, unknown>,
+  options: BuildGameConfigOptions = {},
 ): GameConfigRegistry {
   const manifest = validateConfigManifest(manifestRaw);
   for (const collection of CONFIG_COLLECTION_NAMES) {
@@ -963,6 +977,35 @@ export function buildGameConfigRegistry(
   const equipmentIds = new Set(equipment.map((record) => record.id));
   const supplierIds = new Set(suppliers.map((record) => record.id));
   const shopLevelsSet = new Set(shopLevels.map((record) => record.level));
+
+  // TASK-011A：default-store-layout.json 是独立于 manifest.collections 的加法布局资源。
+  // 资源未提供（旧构建/加载失败）时回退内置 TS 镜像并记录诊断；资源存在但非法则 fail-fast。
+  // 布局定义不进 configFingerprint（见 ConfigFingerprint.EXCLUDED_CONFIG_GETTERS），
+  // 这样不含 layout 的 v3 旧档仍能通过指纹校验并走 v3→v4 迁移；非法布局由读档回退+诊断处理。
+  const shelfContainerIds = new Set<string>(shops.flatMap((record) => record.shelfContainerIds));
+  let storeLayout: StoreLayoutDefinition;
+  let storeLayoutDiagnostics: readonly StoreLayoutDiagnostic[] = [];
+  const storeLayoutRaw = rawCollections.get(STORE_LAYOUT_RESOURCE_NAME);
+  if (storeLayoutRaw === undefined) {
+    storeLayout = getBuiltinStoreLayoutDefinition();
+    storeLayoutDiagnostics = [{
+      code: "LAYOUT_RESOURCE_MISSING_BUILTIN_FALLBACK",
+      message: options.storeLayoutLoadError === undefined
+        ? `未提供 ${STORE_LAYOUT_RESOURCE_NAME}.json；使用内置 TS 镜像作为默认布局。`
+        : `读取 ${STORE_LAYOUT_RESOURCE_NAME}.json 失败（${options.storeLayoutLoadError}）；使用内置 TS 镜像作为默认布局。`,
+      issues: [],
+    }];
+  } else {
+    const layoutResult = validateStoreLayoutResource(storeLayoutRaw, { categoryIds, shelfContainerIds });
+    if (layoutResult.definition === null) {
+      for (const problem of layoutResult.issues) {
+        add("default-store-layout", problem.instanceId, problem.path, problem.code, problem.message);
+      }
+      storeLayout = getBuiltinStoreLayoutDefinition(); // 占位；下方 issues.length > 0 会抛错
+    } else {
+      storeLayout = layoutResult.definition;
+    }
+  }
   for (const rule of growthRules.rules) {
     if (!shopLevelsSet.has(rule.fromLevel) || !shopLevelsSet.has(rule.toLevel)) add("growth_rules", undefined, "levels", "UNKNOWN_SHOP_LEVEL_REFERENCE", `升级需要存在等级 ${rule.fromLevel}/${rule.toLevel}。`);
     for (const equipmentId of rule.unlockEquipmentIds) if (!equipmentIds.has(equipmentId)) add("growth_rules", undefined, "unlockEquipmentIds", "UNKNOWN_EQUIPMENT_REFERENCE", `引用了不存在的设备 ${equipmentId}。`);
@@ -1061,6 +1104,14 @@ export function buildGameConfigRegistry(
   if (initialRegion !== undefined && !initialRegion.spawns.some((spawn) => spawn.id === balance.initialSpawnId)) {
     add("balance", undefined, "initialSpawnId", "UNKNOWN_INITIAL_SPAWN_REFERENCE", `初始区域 ${balance.initialRegionId} 不存在出生点 ${balance.initialSpawnId}。`);
   }
+  // TASK-011A：布局世界尺寸必须与初始商店区域（locations.json，tileSize 换算后）一致。
+  if (initialRegion !== undefined) {
+    const expectedWidth = initialRegion.gridWidth * initialRegion.tileSize;
+    const expectedHeight = initialRegion.gridHeight * initialRegion.tileSize;
+    if (storeLayout.world.width !== expectedWidth || storeLayout.world.height !== expectedHeight) {
+      add("default-store-layout", undefined, "$.world", "LAYOUT_WORLD_MISMATCH_REGION", `默认布局世界 ${storeLayout.world.width}×${storeLayout.world.height} 与初始区域 ${initialRegion.id} 的 ${expectedWidth}×${expectedHeight} 不一致。`);
+    }
+  }
   if (issues.length > 0) {
     throw new ConfigValidationError(issues);
   }
@@ -1081,5 +1132,7 @@ export function buildGameConfigRegistry(
     employeeConfig.employees,
     financeRules,
     growthRules,
+    storeLayout,
+    storeLayoutDiagnostics,
   );
 }

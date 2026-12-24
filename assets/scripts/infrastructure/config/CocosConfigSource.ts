@@ -6,7 +6,8 @@ import type { ConfigSource } from "../../application/config/ConfigSource";
  */
 export class CocosConfigSource implements ConfigSource {
   public loadCollection(collectionName: string): Promise<unknown> {
-    if (!/^[a-z][a-z0-9_]*$/.test(collectionName)) {
+    // TASK-011A：default-store-layout.json 沿用架构师要求的连字符文件名，故允许 '-'。
+    if (!/^[a-z][a-z0-9_-]*$/.test(collectionName)) {
       return Promise.reject(new Error(`Invalid config collection name: ${collectionName}`));
     }
     return new Promise((resolve, reject) => {

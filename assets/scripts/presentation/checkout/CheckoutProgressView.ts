@@ -49,13 +49,18 @@ export class CheckoutProgressView {
     if (anchor !== null) this.node.setPosition(anchor.x, anchor.y, 0);
   }
 
-  public sync(view: CheckoutServiceView, deltaSeconds: number, paused = false): void {
+  public sync(view: CheckoutServiceView, deltaSeconds: number, paused = false, continuousProgress: number | null = null): void {
     if (this.destroyed || !this.node.isValid) return;
     if (this.anchorX === null || this.anchorY === null) {
       this.node.active = false;
       return;
     }
-    const pose = this.animation.sync({ busy: view.busy, progressBps: view.progressBps, completedCount: view.completedCount }, deltaSeconds, paused);
+    const pose = this.animation.sync({
+      busy: view.busy,
+      progressBps: view.progressBps,
+      completedCount: view.completedCount,
+      continuousProgress,
+    }, deltaSeconds, paused);
     if (!pose.visible) {
       this.node.active = false;
       return;

@@ -20,11 +20,17 @@ describe("FINAL-06 V0.2 Alpha 合法存档 fixture", () => {
     const rawRecord = raw as Record<string, unknown>;
     expect(rawRecord.schemaVersion).toBe(1); // 原始 V0.2 Alpha fixture 保持 v1；加载时只在内存中加法升级
     expect(snapshot).toMatchObject({
-      schemaVersion: 3,
+      schemaVersion: 4,
       saveId: "v02-alpha-save-fixture-001",
       savedAt: "2026-12-20T12:34:56.789Z",
       contentVersion: "0.1.0",
     });
+    // TASK-011A v1→v4：旧档没有 layout，迁移时确定性补齐 default-store-layout.json 的默认布局。
+    expect(snapshot.layout).toEqual(PRODUCTION_GAME_CONFIG.getStoreLayout().defaultLayout);
+    expect(snapshot.layout.instances.map((instance) => instance.id)).toEqual([
+      "shelf_daily_main", "shelf_snacks_main", "shelf_stationery_main",
+    ]);
+    expect(snapshot.layout.instances.every((instance) => instance.level === 1 && instance.rotation === 0)).toBe(true);
     expect(snapshot.worldEvents).toMatchObject({ schemaVersion: 1, eventSequence: 0, activeEvents: [], history: [] });
     expect(snapshot.worldEvents.lastProcessedMinute).toBe(579);
     // TASK-010A v1→v2→v3：天气只在存档分钟 579 确定性引导，不追溯生成过去天气。
@@ -57,5 +63,12 @@ describe("FINAL-06 V0.2 Alpha 合法存档 fixture", () => {
     expect(restored.navigation.getLocationSnapshot()).toEqual(snapshot.navigation);
     expect(restored.weather.exportSnapshot()).toEqual(snapshot.weather);
     expect(restored.weather.getCurrentWeather().kind).toBe(snapshot.weather.current.kind);
+    expect(restored.storeLayout.exportSnapshot()).toEqual(snapshot.layout);
+    expect(restored.getStoreLayoutSnapshot()).toEqual(snapshot.layout);
+    // 旧档迁移产生的布局诊断可通过 runtime 查询到（不静默）。
+    expect(restored.getStoreLayoutDiagnostics().map((diagnostic) => diagnostic.code)).toEqual(["LAYOUT_MIGRATED_DEFAULT_APPLIED"]);
+    expect(restored.getStoreLayoutDiagnostics()[0]!.issues).toEqual([]);
+    // 再导出一致（re-export invariant 包含 layout）。
+    expect(restored.exportSaveSnapshot({ savedAt: snapshot.savedAt, saveId: snapshot.saveId, uiSequences: snapshot.uiSequences! }).layout).toEqual(snapshot.layout);
   });
 });

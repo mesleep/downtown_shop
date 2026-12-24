@@ -91,7 +91,7 @@ describe("TASK-012A unified save validator", () => {
     const valid = freshSnapshot();
     expectValidationError(() => validateGameSaveSnapshot(null, PRODUCTION_GAME_CONFIG), "INVALID_SAVE_ROOT");
     expectValidationError(() => validateGameSaveSnapshot([], PRODUCTION_GAME_CONFIG), "INVALID_SAVE_ROOT");
-    expectValidationError(() => validateGameSaveSnapshot({ ...clone(valid), schemaVersion: 4 }, PRODUCTION_GAME_CONFIG), "UNSUPPORTED_SAVE_SCHEMA_VERSION", /schemaVersion 4/);
+    expectValidationError(() => validateGameSaveSnapshot({ ...clone(valid), schemaVersion: 5 }, PRODUCTION_GAME_CONFIG), "UNSUPPORTED_SAVE_SCHEMA_VERSION", /schemaVersion 5/);
     const alpha = clone(valid) as unknown as Record<string, unknown>;
     delete alpha.schemaVersion;
     alpha.state = {};
@@ -109,16 +109,23 @@ describe("TASK-012A unified save validator", () => {
     expectValidationError(() => validateGameSaveSnapshot({ ...clone(valid), configFingerprint: "fnv1a64:0000000000000000" }, PRODUCTION_GAME_CONFIG), "SAVE_CONFIG_FINGERPRINT_MISMATCH");
   });
 
-  it("accepts a v1 V0.2 snapshot and additively upgrades it through v2 to v3 with empty world events and deterministic weather at the saved minute", () => {
+  it("accepts a v1 V0.2 snapshot and additively upgrades it through v2/v3 to v4 with empty world events, deterministic weather and the default layout", () => {
     const valid = freshSnapshot();
     const legacy = clone(valid) as unknown as Record<string, unknown>;
     legacy.schemaVersion = 1;
     delete legacy.worldEvents;
     delete legacy.weather;
+    delete legacy.layout;
     const t0 = valid.session.clock.time;
     const savedAtMinute = t0.dayIndex * 1440 + t0.minuteOfDay;
-    const upgraded = validateGameSaveSnapshot(legacy, PRODUCTION_GAME_CONFIG);
-    expect(upgraded.schemaVersion).toBe(3);
+    const layoutDiagnostics: string[] = [];
+    const upgraded = validateGameSaveSnapshot(legacy, PRODUCTION_GAME_CONFIG, undefined, {
+      onLayoutDiagnostic: (diagnostic) => layoutDiagnostics.push(diagnostic.code),
+    });
+    expect(upgraded.schemaVersion).toBe(4);
+    // TASK-011A：旧档迁移补齐 default-store-layout.json 的默认布局，并给出迁移诊断。
+    expect(upgraded.layout).toEqual(PRODUCTION_GAME_CONFIG.getStoreLayout().defaultLayout);
+    expect(layoutDiagnostics).toEqual(["LAYOUT_MIGRATED_DEFAULT_APPLIED"]);
     expect(upgraded.worldEvents).toMatchObject({ schemaVersion: 1, eventSequence: 0, activeEvents: [], firedOccurrences: [], cooldowns: [], history: [] });
     const t = valid.session.clock.time;
     expect(upgraded.worldEvents.lastProcessedMinute).toBe(t.dayIndex * 1440 + t.minuteOfDay);
@@ -136,16 +143,24 @@ describe("TASK-012A unified save validator", () => {
     expect(validateGameSaveSnapshot(clone(legacy), PRODUCTION_GAME_CONFIG)).toEqual(upgraded);
     expect(() => validateGameSaveSnapshot({ ...legacy, worldEvents: valid.worldEvents }, PRODUCTION_GAME_CONFIG)).toThrowError(/Unknown root field/);
     expect(() => validateGameSaveSnapshot({ ...legacy, weather: valid.weather }, PRODUCTION_GAME_CONFIG)).toThrowError(/Unknown root field/);
+    // A v1 save must not smuggle a layout section either.
+    expect(() => validateGameSaveSnapshot({ ...legacy, layout: valid.layout }, PRODUCTION_GAME_CONFIG)).toThrowError(/Unknown root field/);
   });
 
-  it("accepts a v2 TASK-009C snapshot and additively upgrades it to v3: weather bootstrapped at the saved minute, worldEvents unchanged, no reroll", () => {
+  it("accepts a v2 TASK-009C snapshot and additively upgrades it to v4: weather bootstrapped at the saved minute, default layout added, worldEvents unchanged, no reroll", () => {
     const { runtime, snapshot } = activeCheckoutSnapshot();
     const v2 = clone(snapshot) as unknown as Record<string, unknown>;
     delete v2.weather;
+    delete v2.layout;
     v2.schemaVersion = 2;
     const savedAtMinute = currentAbsMinute(runtime);
-    const upgraded = validateGameSaveSnapshot(clone(v2), PRODUCTION_GAME_CONFIG);
-    expect(upgraded.schemaVersion).toBe(3);
+    const layoutDiagnostics: string[] = [];
+    const upgraded = validateGameSaveSnapshot(clone(v2), PRODUCTION_GAME_CONFIG, undefined, {
+      onLayoutDiagnostic: (diagnostic) => layoutDiagnostics.push(diagnostic.code),
+    });
+    expect(upgraded.schemaVersion).toBe(4);
+    expect(upgraded.layout).toEqual(PRODUCTION_GAME_CONFIG.getStoreLayout().defaultLayout);
+    expect(layoutDiagnostics).toEqual(["LAYOUT_MIGRATED_DEFAULT_APPLIED"]);
     // Events, session RNG and every old section are preserved exactly.
     expect(upgraded.worldEvents).toEqual(snapshot.worldEvents);
     expect(upgraded.session.random).toEqual(snapshot.session.random);
@@ -160,6 +175,7 @@ describe("TASK-012A unified save validator", () => {
     expect(restored.weather.exportSnapshot()).toEqual(upgraded.weather);
     expect(restored.worldEvents.exportSnapshot()).toEqual(snapshot.worldEvents);
     expect(restored.getCurrentWeather().kind).toBe(upgraded.weather.current.kind);
+    expect(restored.storeLayout.exportSnapshot()).toEqual(upgraded.layout);
     // A v2 save must not smuggle a weather section.
     expect(() => validateGameSaveSnapshot({ ...clone(v2), weather: snapshot.weather }, PRODUCTION_GAME_CONFIG)).toThrowError(/Unknown root field/);
   });

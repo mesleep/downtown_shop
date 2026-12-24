@@ -53,6 +53,15 @@ export interface CheckoutProgressInput {
   readonly busy: boolean;
   readonly progressBps: number;
   readonly completedCount: number;
+  /**
+   * TASK-009L: optional presentation-only continuous progress [0,1] derived from the
+   * authoritative clock remainder + active started/completes minutes. When supplied, the
+   * displayed fill follows it directly each real frame (no 625ms staircase); when absent,
+   * the legacy exponential fallback toward progressBps is kept for existing callers/tests.
+   */
+  readonly continuousProgress?: number | null;
+  /** TASK-009L diagnostic: source actually used for this busy pose ("continuous"|"domain"|"legacy"). */
+  readonly progressSource?: "continuous" | "domain" | "legacy";
 }
 
 export interface CheckoutProgressPose {
@@ -63,6 +72,8 @@ export interface CheckoutProgressPose {
   readonly gold: boolean;
   /** 完成瞬间整条金色闪光的 0..1 强度（sin 曲线）；正常收银中为 0。 */
   readonly flash: number;
+  /** TASK-009L diagnostic: which progress input drove the busy pose. */
+  readonly progressSource?: "continuous" | "domain" | "legacy";
 }
 
 function clamp01(value: number): number {
@@ -96,7 +107,8 @@ export class CheckoutProgressAnimation {
     const completedCount = Number.isFinite(input.completedCount) ? Math.max(0, Math.floor(input.completedCount)) : 0;
 
     if (input.busy) {
-      if (!this.wasBusy) {
+      const enteredBusy = !this.wasBusy;
+      if (enteredBusy) {
         this.displayed = 0;
         this.holdRemainingSeconds = 0;
       }
@@ -104,16 +116,39 @@ export class CheckoutProgressAnimation {
       // During service the completion high-water stays at the current count; completion is the jump
       // observed when busy→false below, never inferred from a wallet delta.
       this.lastObservedCompletedCount = Math.max(this.lastObservedCompletedCount, completedCount);
-      const target = clamp01((Number.isFinite(input.progressBps) ? input.progressBps : 0) / 10000);
-      if (dt > 0) {
-        this.displayed += (target - this.displayed) * (1 - Math.exp(-CHECKOUT_PROGRESS_SMOOTHING_PER_SECOND * dt));
-        if (Math.abs(target - this.displayed) < 0.0005 || target >= 1) this.displayed = target;
+      const domainTarget = clamp01((Number.isFinite(input.progressBps) ? input.progressBps : 0) / 10000);
+      const rawContinuous = input.continuousProgress;
+      const hasContinuous = typeof rawContinuous === "number" && Number.isFinite(rawContinuous);
+      let source: "continuous" | "domain" | "legacy" = "legacy";
+      if (hasContinuous) {
+        let target = clamp01(rawContinuous);
+        // Domain progressBps only advances at 625ms minute boundaries, so the continuous target
+        // is legitimately AHEAD by up to one tick's share (1/12 ≈ 0.083 in the 12-minute stock
+        // checkout; shorter totals can lead by more). Do NOT compare raw distance to domainTarget
+        // or the smooth curve would be "corrected" back to the staircase for most of each minute.
+        // Only an abnormal *lag* behind the authoritative domain value (>1%) triggers correction.
+        if (domainTarget - target > 0.01) {
+          target = domainTarget;
+          source = "domain";
+        } else {
+          source = "continuous";
+        }
+        // Continuous mode follows the clock-derived value directly: no exponential chase and no
+        // per-tick staircase. On first busy frame/restore initialize at the current value (no replay).
+        if (dt > 0) this.displayed = target;
+        if (enteredBusy && dt <= 0) this.displayed = target;
+      } else {
+        if (dt > 0) {
+          this.displayed += (domainTarget - this.displayed) * (1 - Math.exp(-CHECKOUT_PROGRESS_SMOOTHING_PER_SECOND * dt));
+          if (Math.abs(domainTarget - this.displayed) < 0.0005 || domainTarget >= 1) this.displayed = domainTarget;
+        }
       }
       this.lastPose = {
         visible: true,
         progress: clamp01(this.displayed),
         gold: this.displayed >= CHECKOUT_PROGRESS_GOLD_THRESHOLD,
         flash: 0,
+        progressSource: source,
       };
       return this.lastPose;
     }
