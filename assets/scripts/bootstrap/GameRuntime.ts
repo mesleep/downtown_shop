@@ -2,6 +2,8 @@ import type { ConfigSource } from "../application/config/ConfigSource";
 import { LoadGameConfig } from "../application/config/LoadGameConfig";
 import { GameSession } from "../application/session/GameSession";
 import { WorldNavigation } from "../application/world/WorldNavigation";
+import { isWalkablePosition } from "../domain/world/RegionDefinition";
+import type { CustomerRouteDefinition } from "../domain/customer/CustomerRoutes";
 import type { GameConfigRegistry } from "../domain/config/ConfigRegistry";
 import { ShopEconomy } from "../domain/shop/ShopEconomy";
 import type { CustomerShopQuery, ShelfOffer } from "../domain/customer/CustomerSimulation";
@@ -30,6 +32,14 @@ import { createNewWeatherRuntime, weatherSeasonResolverFromConfig } from "../app
 import { resolveWeatherBusinessRules } from "../application/weather/DefaultWeatherBusinessRules";
 import { EventWeatherInfluenceAdapter, type WeatherInfluenceSyncResult } from "../application/weather/WeatherInfluenceAdapter";
 import { StoreLayoutService } from "../application/layout/StoreLayoutService";
+import { StoreLayoutEffectsService } from "../application/layout/StoreEffectsService";
+import { StoreLayoutDemandPolicy } from "../application/layout/StoreLayoutDemandPolicy";
+import {
+  buildStoreDynamicRoute,
+  buildStoreShopRegion,
+  createCustomerPriceResolver,
+  createStoreEffectsService,
+} from "../application/layout/StoreLayoutRuntimeFactory";
 import type { StoreLayoutDiagnostic, StoreLayoutSnapshot } from "../domain/layout/StoreLayoutTypes";
 import { WeatherSeasonCustomerDemandPolicy } from "../application/weather/WeatherSeasonCustomerDemandPolicy";
 import type { WeatherRuntime } from "../application/weather/WeatherRuntime";
@@ -74,10 +84,13 @@ export class GameRuntime {
     private readonly layoutDiagnostics: readonly StoreLayoutDiagnostic[] = [],
   ) {
     this.eventWeatherInfluenceAdapter = new EventWeatherInfluenceAdapter(this.weather);
+    this.storeLayoutEffects = createStoreEffectsService(this.config, this.storeLayout);
   }
 
   /** TASK-010C：活动事件天气效果 → WeatherRuntime 的唯一同步适配器（不持有第二份天气状态）。 */
   private readonly eventWeatherInfluenceAdapter: EventWeatherInfluenceAdapter;
+  /** TASK-011D/012E：已提交布局的唯一效果读取服务（价格/购买权重/耐心/店外吸引力）。 */
+  public readonly storeLayoutEffects: StoreLayoutEffectsService;
 
   /** Load config without creating a runtime; lets the save menu validate a slot before choosing new-game vs restore. */
   public static async loadConfig(source: ConfigSource): Promise<GameConfigRegistry> {
@@ -171,6 +184,8 @@ export class GameRuntime {
       snapshot.uiSequences ?? null,
       [...config.getStoreLayoutDiagnostics(), ...collectedLayoutDiagnostics],
     );
+    // TASK-011C：读档恢复布局后，同一份动态有效区域用于后续移动/交互/切场景；快照内容不变。
+    runtime.attachInitialStoreLayoutRuntime();
     // Post-construction invariant check before adopting: the real runtime's exports must equal
     // the already-validated snapshot section by section. This also proves no active service,
     // ledger row, reservation, employee task or sequence counter changed during restore.
@@ -237,6 +252,39 @@ export class GameRuntime {
   /** TASK-011A：本次运行时创建/读档记录的布局诊断（新局 + 合法 v4 → []）。 */
   public getStoreLayoutDiagnostics(): readonly StoreLayoutDiagnostic[] {
     return this.layoutDiagnostics.map((diagnostic) => ({ ...diagnostic, issues: diagnostic.issues.map((item) => ({ ...item })) }));
+  }
+
+  /**
+   * TASK-011C：初始化运行时把已提交布局映射为玩家碰撞/交互有效区域（只存于 WorldNavigation 覆盖表，
+   * 不修改区域注册表、配置或存档）。新局与读档都调用；重复调用幂等。
+   */
+  public attachInitialStoreLayoutRuntime(): void {
+    this.navigation.setRegionOverride("scene_shop", buildStoreShopRegion(this.config, this.storeLayout));
+  }
+
+  /**
+   * TASK-011C：室内装修提交成功后统一对账（在 StoreLayoutService.commitDraft 成功且已通过可达性校验后调用）：
+   * 1) 重建玩家碰撞/交互有效区域；
+   * 2) 按新布局确定性重建顾客导航路线，并重定位所有在店顾客行程（不改变订单/队列/顾客数/时间/随机）；
+   * 3) 若玩家当前站位被新模块占用，回退到入口安全站位（可达性已保证入口净空）。
+   * 返回实际生成的新路线与是否重定位玩家；失败抛错（调用方负责提示/回滚策略）。
+   */
+  public reconcileStoreLayoutAfterCommit(): { readonly route: CustomerRouteDefinition; readonly relocatedPlayer: boolean } {
+    const region = buildStoreShopRegion(this.config, this.storeLayout);
+    const route = buildStoreDynamicRoute(this.config, this.storeLayout, this.economy.shopId);
+    this.navigation.setRegionOverride("scene_shop", region);
+    this.customerSimulation.updateRoute(route);
+    let relocatedPlayer = false;
+    if (this.navigation.getLocationSnapshot().regionId === "scene_shop") {
+      const current = this.navigation.getLocationSnapshot().position;
+      if (!isWalkablePosition(region, current)) {
+        const fallbacks = [{ x: 480, y: 150 }, { x: 480, y: 128 }, { x: 480, y: 104 }, { x: 480, y: 64 }];
+        const safe = fallbacks.find((candidate) => isWalkablePosition(region, candidate));
+        if (safe === undefined) throw new Error("STORE_LAYOUT_RECONCILE_NO_SAFE_PLAYER_FALLBACK");
+        relocatedPlayer = this.navigation.ensurePlayerWalkable(safe);
+      }
+    }
+    return { route, relocatedPlayer };
   }
 
   /** Current authoritative effective weather (kind, label, window bounds, remaining minutes). */
@@ -362,31 +410,38 @@ export class GameRuntime {
       const current = session.getTime();
       return current.dayIndex * 1440 + current.minuteOfDay;
     };
-    const demandPolicy = new WeatherSeasonCustomerDemandPolicy({
+    // TASK-011A/011C/D/012E：新局初始布局先于顾客策略/路线/定价装配，保证同一布局同时驱动
+    // 顾客路线、有效售价、区域增益与玩家碰撞区域；初始布局确定性，不随机生成模块。
+    const storeLayout = StoreLayoutService.createNew(config.getStoreLayout());
+    const storeLayoutEffects = createStoreEffectsService(config, storeLayout);
+    const effectivePrice = createCustomerPriceResolver(config, economy, storeLayoutEffects);
+    const dynamicRoute = buildStoreDynamicRoute(config, storeLayout, economy.shopId);
+    const baseDemandPolicy = new WeatherSeasonCustomerDemandPolicy({
       events: new EventAwareCustomerDemandPolicy(worldEvents),
       weather,
       seasonAt,
       getAbsMinute,
       rules: weatherBusinessRules,
     });
-    const customerQuery: CustomerShopQuery = { getShelfOffers: (shopId: string): readonly ShelfOffer[] => readCustomerShelfOffers(economy, config, shopId) };
-    const customerSimulation = new CustomerStoreSimulation({ shopId: economy.shopId, archetypes: config.getCustomerArchetypes(), spawnRules: config.getCustomerSpawnRules(), route: config.getCustomerRoute(economy.shopId), knownCategoryIds: config.getCategories().map((x) => x.id), knownItemIds: config.getItems().map((x) => x.id), knownContainerIds: config.getShop(economy.shopId).shelfContainerIds }, {
+    // TASK-011D/012E：店内区域装饰/店外吸引力作为最外层 modifier 接入（基础事件→天气→季节后再乘布局层）。
+    const demandPolicy = new StoreLayoutDemandPolicy(baseDemandPolicy, storeLayoutEffects);
+    const customerQuery: CustomerShopQuery = { getShelfOffers: (shopId: string): readonly ShelfOffer[] => readCustomerShelfOffers(economy, config, shopId, effectivePrice) };
+    const customerSimulation = new CustomerStoreSimulation({ shopId: economy.shopId, archetypes: config.getCustomerArchetypes(), spawnRules: config.getCustomerSpawnRules(), route: dynamicRoute, knownCategoryIds: config.getCategories().map((x) => x.id), knownItemIds: config.getItems().map((x) => x.id), knownContainerIds: config.getShop(economy.shopId).shelfContainerIds }, {
       nextUint32: () => session.nextRandomUint32(), nextFloat: () => session.nextRandomFloat(), snapshot: () => session.getSnapshot().random,
-    }, customerQuery, new ShopEconomyCustomerGateway(economy), initialAbs, demandPolicy);
+    }, customerQuery, new ShopEconomyCustomerGateway(economy, effectivePrice), initialAbs, demandPolicy);
     const checkoutService = new CheckoutService(economy, customerSimulation, config, config.getCheckoutRules());
     const employee = config.getEmployees()[0];
     if (employee === undefined) throw new Error("EMPLOYEE_CONFIG_MISSING");
     const startAbs = initialTime.dayIndex * 1440 + initialTime.minuteOfDay;
-    const consultationService = new CustomerConsultationService(economy, config, customerSimulation, economy.shopId, startAbs);
+    const consultationService = new CustomerConsultationService(economy, config, customerSimulation, economy.shopId, startAbs, effectivePrice);
     const employeeAutomation = new EmployeeAutomation(economy, config, customerSimulation, checkoutService, employee, startAbs, consultationService);
     employeeAutomation.advanceTo(startAbs);
     // Align checkout's processed minute with the new session even when the employee's default
     // task is not cashier; a fresh runtime is then immediately a valid unified-save capture point.
     checkoutService.advanceTo(startAbs);
     const operatingFinance = new OperatingFinance(economy, config.getFinanceRules(), startAbs);
-    // TASK-011A：新局初始布局 = default-store-layout.json 的 defaultLayout（确定性；不随机生成模块）。
-    const storeLayout = StoreLayoutService.createNew(config.getStoreLayout());
     const runtime = new GameRuntime(config, session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents, weather, weatherBusinessRules, storeLayout, null, config.getStoreLayoutDiagnostics());
+    runtime.attachInitialStoreLayoutRuntime();
     // TASK-010C：新局在初始分钟也可能已有活动天气事件（自定义包）；构建完成即对账一次。
     runtime.syncEventWeatherInfluences();
     return runtime;

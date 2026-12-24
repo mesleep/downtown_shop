@@ -21,6 +21,12 @@ import { WeatherSeasonCustomerDemandPolicy } from "../weather/WeatherSeasonCusto
 import type { WeatherBusinessRules } from "../../domain/weather/WeatherBusinessRules";
 import { createWeatherSeasonResolver } from "../../domain/weather/WeatherSeason";
 import { StoreLayoutService } from "../layout/StoreLayoutService";
+import {
+  buildStoreDynamicRoute,
+  createCustomerPriceResolver,
+  createStoreEffectsService,
+} from "../layout/StoreLayoutRuntimeFactory";
+import { StoreLayoutDemandPolicy } from "../layout/StoreLayoutDemandPolicy";
 import { computeConfigFingerprint } from "./ConfigFingerprint";
 import { GameSaveValidationError } from "./GameSaveErrors";
 import { SaveCompatibleCustomerStoreSimulation } from "./SaveCompatibleCustomerStoreSimulation";
@@ -202,11 +208,15 @@ export function createRestoredSaveComponents(
   // TASK-011A：布局严格恢复（validator 已把缺失/非法布局规范化为默认布局并记录诊断）；
   // 布局不参与经营状态，只持有已提交快照；草稿永远不来自存档。
   const storeLayout = stage("layout", () => StoreLayoutService.restore(snapshot.layout, config.getStoreLayout()));
+  // TASK-011C/D/012E：布局派生效果/有效定价/动态路线与读档同一装配工厂；路由按恢复后的布局确定性重建。
+  const storeLayoutEffects = createStoreEffectsService(config, storeLayout);
+  const effectivePrice = createCustomerPriceResolver(config, economy, storeLayoutEffects);
+  const dynamicRoute = stage("layout", () => buildStoreDynamicRoute(config, storeLayout, economy.shopId));
   // TASK-010C：天气/季节经营 TUNING 与事件倍率只在唯一策略组合里相乘一次；规则不进快照。
   const weatherBusinessRules = resolveWeatherBusinessRules(weatherBusinessRulesRaw, {
     categoryIds: config.getCategories().map((category) => category.id),
   });
-  const demandPolicy = new WeatherSeasonCustomerDemandPolicy({
+  const baseDemandPolicy = new WeatherSeasonCustomerDemandPolicy({
     events: new EventAwareCustomerDemandPolicy(worldEvents),
     weather,
     seasonAt: createWeatherSeasonResolver(config.getBalance().calendar),
@@ -216,15 +226,16 @@ export function createRestoredSaveComponents(
     },
     rules: weatherBusinessRules,
   });
+  const demandPolicy = new StoreLayoutDemandPolicy(baseDemandPolicy, storeLayoutEffects);
 
-  const customerQuery: CustomerShopQuery = { getShelfOffers: (shopId: string): readonly ShelfOffer[] => readCustomerShelfOffers(economy, config, shopId) };
-  const gateway = new RestoringCustomerReservationGateway(new ShopEconomyCustomerGateway(economy));
+  const customerQuery: CustomerShopQuery = { getShelfOffers: (shopId: string): readonly ShelfOffer[] => readCustomerShelfOffers(economy, config, shopId, effectivePrice) };
+  const gateway = new RestoringCustomerReservationGateway(new ShopEconomyCustomerGateway(economy, effectivePrice));
   const customerSimulation = stage("customerSimulation", () => {
     const simulation = new SaveCompatibleCustomerStoreSimulation({
       shopId: economy.shopId,
       archetypes: config.getCustomerArchetypes(),
       spawnRules: config.getCustomerSpawnRules(),
-      route: config.getCustomerRoute(economy.shopId),
+      route: dynamicRoute,
       knownCategoryIds: config.getCategories().map((category) => category.id),
       knownItemIds: config.getItems().map((item) => item.id),
       knownContainerIds: config.getShop(economy.shopId).shelfContainerIds,
@@ -248,7 +259,7 @@ export function createRestoredSaveComponents(
     return service;
   });
   const consultationService = stage("consultation", () => {
-    const service = new CustomerConsultationService(economy, config, customerSimulation, economy.shopId, startAbsMinute);
+    const service = new CustomerConsultationService(economy, config, customerSimulation, economy.shopId, startAbsMinute, effectivePrice);
     service.restoreSnapshot(snapshot.consultation);
     return service;
   });

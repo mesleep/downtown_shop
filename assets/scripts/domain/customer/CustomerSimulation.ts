@@ -57,6 +57,10 @@ export interface CustomerDemandPolicy {
   spawnProbabilityMultiplierBps?(shopId: string): number;
   /** TASK-009C：活动事件对某顾客原型生成权重的倍率（基点）；缺省中性10000。 */
   archetypeSpawnWeightMultiplierBps?(shopId: string, archetypeId: string): number;
+  /** TASK-012E：店外装饰对“首次购买意愿”的倍率（基点）；缺省中性10000。 */
+  firstPurchaseIntentMultiplierBps?(shopId: string, offer: ShelfOffer): number;
+  /** TASK-011D：店内装饰对顾客耐心的倍率（基点）；缺省中性10000。 */
+  patienceMultiplierBps?(shopId: string, offer: ShelfOffer): number;
 }
 
 export const NEUTRAL_CUSTOMER_DEMAND_POLICY: CustomerDemandPolicy = {

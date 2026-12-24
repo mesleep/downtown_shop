@@ -15,6 +15,7 @@
 
 import {
   type StoreFacadeSlotDefinition,
+  type StoreFixedRegion,
   type StoreFootprint,
   type StoreInteractionPoint,
   type StoreLayoutDefinition,
@@ -28,6 +29,11 @@ import {
   type StoreModuleRotation,
   type StoreRect,
 } from "../../domain/layout/StoreLayoutTypes";
+import {
+  validateStoreLayoutAccessibility,
+  type StoreLayoutAccessibilityReport,
+} from "../../domain/layout/StoreAccessibility";
+import { StoreLayoutEffects } from "../../domain/layout/StoreLayoutEffects";
 import {
   canonicalizeStoreLayoutSnapshot,
   cloneStoreLayoutSnapshot,
@@ -247,6 +253,47 @@ export interface StoreExteriorCatalogView {
   readonly definition: StoreLayoutDefinition["exterior"];
 }
 
+// ---------------------------------------------------------------------------------------------
+// 店内装修/编辑视图（TASK-011B，getInteriorDraftView 返回值）
+// ---------------------------------------------------------------------------------------------
+
+export interface StoreInteriorModuleView {
+  readonly id: string;
+  readonly catalogId: string;
+  readonly displayName: string;
+  readonly kind: StoreModuleCatalogEntry["kind"];
+  readonly gridX: number;
+  readonly gridY: number;
+  readonly rotation: StoreModuleRotation;
+  readonly footprint: StoreFootprint;
+  /** 旋转后世界矩形（interior 世界 960×704，16px 网格）。 */
+  readonly rect: StoreRect;
+  readonly interactionPoint: StoreInteractionPoint | null;
+  readonly rotatable: boolean;
+  /** 目录中的美术 key（与 catalogId 一致：shelf_snacks/deco_warm_lamp/...）。 */
+  readonly artKey: string;
+}
+
+/** getInteriorDraftView()：只读视图；有草稿/预览时反映草稿/候选，无草稿时为已提交布局。 */
+export interface StoreInteriorDraftView {
+  readonly draftActive: boolean;
+  readonly dirty: boolean;
+  readonly revision: number;
+  readonly previewActive: boolean;
+  readonly snapshot: StoreLayoutSnapshot;
+  readonly issues: readonly StoreLayoutIssue[];
+  readonly world: { readonly width: number; readonly height: number };
+  readonly gridSize: number;
+  readonly fixedRegions: readonly StoreFixedRegion[];
+  /** 目录：3 货架 + 6 室内装饰（均为 shop_floor）。 */
+  readonly catalog: readonly StoreModuleCatalogEntry[];
+  /** 可新增的室内装饰（6 种；货架为固定 3 类不可增删）。 */
+  readonly decorations: readonly StoreModuleCatalogEntry[];
+  readonly modules: readonly StoreInteriorModuleView[];
+  /** 当前可渲染快照的可达性预检（确认时才最终拦截；UI 可提前提示）。 */
+  readonly accessibility: StoreLayoutAccessibilityReport;
+}
+
 function draftIssue(code: StoreLayoutIssueCode, path: string, message: string, instanceId?: string): StoreLayoutIssue {
   return instanceId === undefined ? { code, path, message } : { code, path, message, instanceId };
 }
@@ -461,6 +508,254 @@ export class StoreLayoutService {
   public validateFacadeSelection(slotId: string, catalogId: string | null): readonly StoreLayoutIssue[] {
     const draft = createStoreLayoutDraft(this.committed);
     return previewStoreLayoutDraftOperation(draft, this.definition, { type: "set_facade_slot", slotId, catalogId }).issues;
+  }
+
+  /** TASK-011D：装修面板/信息卡用——当前可渲染快照下生效的店内增益来源与数值（封顶后）。 */
+  public getInteriorEffectSummary(): { readonly lines: readonly string[]; readonly ok: boolean } {
+    const snapshot = this.getRenderableSnapshot();
+    const sources = new StoreLayoutEffects(this.definition).describeInterior(snapshot);
+    const namesById = new Map(snapshot.instances.filter((item) => item.spaceId === "shop_floor").map((item) => [item.id, item.catalogId] as const));
+    const order = ["local_price_multiplier", "local_purchase_weight", "local_patience_bonus"] as const;
+    const labels: Record<string, string> = {
+      local_price_multiplier: "售价",
+      local_purchase_weight: "购买权重",
+      local_patience_bonus: "耐心",
+    };
+    const grouped = new Map<string, { names: Map<string, string>; raw: number; cap: number }>();
+    for (const source of sources) {
+      for (const effect of source.effects) {
+        if (effect.inRangeShelfInstanceIds.length === 0) continue;
+        const key = effect.kind;
+        const group = grouped.get(key) ?? { names: new Map<string, string>(), raw: 0, cap: Number.MAX_SAFE_INTEGER };
+        if (!group.names.has(source.catalogId)) {
+          group.names.set(source.catalogId, source.displayName);
+          group.raw += effect.valueBps;
+        }
+        group.cap = Math.min(group.cap, effect.capBps);
+        grouped.set(key, group);
+      }
+    }
+    const lines: string[] = [];
+    for (const kind of order) {
+      const group = grouped.get(kind);
+      if (group === undefined) continue;
+      const effective = Math.min(group.raw, group.cap);
+      const pct = (bps: number): string => `${(bps / 100).toFixed(bps % 100 === 0 ? 0 : 1)}%`;
+      const names = [...group.names.values()].join("、");
+      lines.push(`${labels[kind]} +${pct(effective)} ← ${names}${group.raw > group.cap ? "（封顶）" : ""}`);
+    }
+    void namesById;
+    return { lines, ok: lines.length > 0 };
+  }
+
+  /** TASK-012E：店外装修面板/信息卡用——已提交/草稿快照的到店吸引力与首购意愿（封顶后）及来源。 */
+  public getExteriorEffectSummary(): { readonly lines: readonly string[]; readonly text: string; readonly ok: boolean } {
+    const snapshot = this.getRenderableSnapshot();
+    const ext = new StoreLayoutEffects(this.definition).resolveExterior(snapshot);
+    const pct = (bps: number): string => `${(bps / 100).toFixed(bps % 100 === 0 ? 0 : 1)}%`;
+    const attractionNames = [...new Set(ext.contributions
+      .filter((item) => item.kind === "shop_attraction" || item.kind === "footfall_weight")
+      .map((item) => item.sourceDisplayName))];
+    const intentNames = [...new Set(ext.contributions
+      .filter((item) => item.kind === "first_purchase_intent")
+      .map((item) => item.sourceDisplayName))];
+    const lines: string[] = [];
+    if (attractionNames.length > 0) lines.push(`到店 +${pct(ext.attractionBonusBps)} ← ${attractionNames.join("、")}`);
+    if (intentNames.length > 0) lines.push(`首购意愿 +${pct(ext.firstPurchaseIntentBonusBps)} ← ${intentNames.join("、")}`);
+    return { lines, text: lines.join(" · "), ok: lines.length > 0 };
+  }
+
+  // ---- TASK-011B：店内装修（shop_floor）API ------------------------------------------------
+
+  /** 室内目录：3 货架 + 6 装饰（shop_floor），顺序与资源一致。 */
+  public getInteriorCatalog(): readonly StoreModuleCatalogEntry[] {
+    return this.definition.modules.filter((entry) => entry.spaceId === "shop_floor");
+  }
+
+  /** 店内可新增装饰目录（6 种）；货架为固定 3 类，只允许拖拽/旋转，不允许新增/删除。 */
+  public getInteriorDecorations(): readonly StoreModuleCatalogEntry[] {
+    return this.definition.modules.filter((entry) => entry.spaceId === "shop_floor" && entry.kind === "decoration");
+  }
+
+  /** 当前可渲染快照的可达性校验（TASK-011C）；只读、确定性，不修改状态。 */
+  public getInteriorAccessibilityReport(): StoreLayoutAccessibilityReport {
+    return validateStoreLayoutAccessibility(this.getRenderableSnapshot(), this.definition);
+  }
+
+  /** TASK-011B：店内只读视图（固定区域 + 模块 rect/交互点 + 目录 + 当前 issues + 可达性预检）。 */
+  public getInteriorDraftView(): StoreInteriorDraftView {
+    const snapshot = this.getRenderableSnapshot();
+    const issues = this.getRenderableIssues();
+    const interior = snapshot.instances
+      .filter((instance) => instance.spaceId === "shop_floor")
+      .slice()
+      .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    const modules: StoreInteriorModuleView[] = [];
+    for (const instance of interior) {
+      const entry = findStoreModuleCatalogEntry(this.definition, instance.catalogId);
+      if (entry === undefined) continue;
+      modules.push({
+        id: instance.id,
+        catalogId: instance.catalogId,
+        displayName: entry.displayName,
+        kind: entry.kind,
+        gridX: instance.gridX,
+        gridY: instance.gridY,
+        rotation: instance.rotation,
+        footprint: getModuleFootprintCells(entry.footprint, instance.rotation),
+        rect: getStoreModuleRect(entry, instance, this.definition),
+        interactionPoint: getStoreModuleInteractionPoint(entry, instance, this.definition),
+        rotatable: entry.rotatable,
+        artKey: entry.id,
+      });
+    }
+    return {
+      draftActive: this.draft !== null,
+      dirty: this.draft !== null && isStoreLayoutDraftDirty(this.draft),
+      revision: this.draft?.revision ?? 0,
+      previewActive: this.preview !== null,
+      snapshot,
+      issues,
+      world: { ...this.definition.world },
+      gridSize: this.definition.gridSize,
+      fixedRegions: this.definition.fixedRegions.map((region) => ({ ...region, rect: { ...region.rect }, accessPoint: region.accessPoint === null ? null : { ...region.accessPoint } })),
+      catalog: this.getInteriorCatalog(),
+      decorations: this.getInteriorDecorations(),
+      modules,
+      accessibility: validateStoreLayoutAccessibility(snapshot, this.definition),
+    };
+  }
+
+  /**
+   * TASK-011B：室内候选放置校验（不修改状态）；只允许 shop_floor 目录。
+   * ignoreInstanceId 用于移动已有模块时排除自身。
+   */
+  public validateInteriorPlacement(
+    catalogId: string,
+    gridX: number,
+    gridY: number,
+    rotation: StoreModuleRotation = 0,
+    ignoreInstanceId?: string,
+  ): readonly StoreLayoutIssue[] {
+    const entry = findStoreModuleCatalogEntry(this.definition, catalogId);
+    if (entry === undefined) {
+      return [draftIssue("LAYOUT_UNKNOWN_CATALOG_ID", "$.instances", `catalogId "${catalogId}" 不在 default-store-layout.json 的模块目录中。`)];
+    }
+    if (entry.spaceId !== "shop_floor") {
+      return [draftIssue("LAYOUT_SPACE_CATALOG_MISMATCH", "$.instances.catalogId", `目录 ${entry.id} 属于 ${entry.spaceId}，不能放入室内（shop_floor）。`)];
+    }
+    const candidate: StoreModuleInstance = {
+      id: ignoreInstanceId ?? "interior_preview",
+      catalogId,
+      kind: entry.kind,
+      area: "interior",
+      spaceId: "shop_floor",
+      slotId: null,
+      gridX,
+      gridY,
+      rotation,
+      level: 1,
+    };
+    const others = this.committed.instances.filter((item) => item.id !== candidate.id);
+    return validateStoreModulePlacement(candidate, this.definition, others);
+  }
+
+  private nextInteriorInstanceId(catalogId: string, base: StoreLayoutSnapshot): string {
+    const existing = new Set(base.instances.map((instance) => instance.id));
+    for (let suffix = 1; suffix < 10000; suffix += 1) {
+      const candidate = `${catalogId}_${suffix}`;
+      if (!existing.has(candidate)) return candidate;
+    }
+    return `${catalogId}_overflow`;
+  }
+
+  /**
+   * TASK-011B：新增室内装饰模块（自动生成唯一 id `<catalogId>_<n>`；也可传 instanceId 覆盖）。
+   * 仅允许 6 种室内装饰；3 类货架为固定可移动品类（不可新增/删除；缺少货架会在确认时被可达性校验拒绝）。
+   */
+  public addInteriorModule(
+    catalogId: string,
+    gridX: number,
+    gridY: number,
+    rotation: StoreModuleRotation = 0,
+    instanceId?: string,
+  ): StoreLayoutServiceDraftOutcome {
+    if (this.draft === null) {
+      return {
+        ok: false,
+        draft: null,
+        issues: [draftIssue("LAYOUT_DRAFT_NOT_ACTIVE", "$", "没有进行中的装修草稿；请先调用 startDraft()。")],
+      };
+    }
+    const entry = findStoreModuleCatalogEntry(this.definition, catalogId);
+    if (entry === undefined) {
+      return {
+        ok: false,
+        draft: this.draft,
+        issues: [draftIssue("LAYOUT_UNKNOWN_CATALOG_ID", "$.instances.catalogId", `catalogId "${catalogId}" 不在 default-store-layout.json 的模块目录中。`)],
+      };
+    }
+    if (entry.spaceId !== "shop_floor" || entry.kind !== "decoration") {
+      return {
+        ok: false,
+        draft: this.draft,
+        issues: [draftIssue("LAYOUT_SPACE_CATALOG_MISMATCH", "$.instances.catalogId", `只能新增室内装饰；${catalogId} 为货架/店外目录，不可通过 addInteriorModule 新增。`)],
+      };
+    }
+    const instance: StoreModuleInstance = {
+      id: instanceId ?? this.nextInteriorInstanceId(catalogId, this.draft.working),
+      catalogId,
+      kind: entry.kind,
+      area: "interior",
+      spaceId: "shop_floor",
+      slotId: null,
+      gridX,
+      gridY,
+      rotation,
+      level: 1,
+    };
+    const outcome = this.applyDraftOperation({ type: "add", instance });
+    if (outcome.ok) {
+      return { ok: true, draft: outcome.draft, issues: [], instance: { ...instance } };
+    }
+    return outcome;
+  }
+
+  /** TASK-011B：室内新增候选预览（含非法候选红显；不修改 draft/存档）。 */
+  public previewAddInteriorModule(
+    catalogId: string,
+    gridX: number,
+    gridY: number,
+    rotation: StoreModuleRotation = 0,
+  ): StoreLayoutPreview {
+    const entry = findStoreModuleCatalogEntry(this.definition, catalogId);
+    if (this.draft === null || entry === undefined) {
+      return {
+        ok: false,
+        snapshot: this.getRenderableSnapshot(),
+        issues: [draftIssue(
+          this.draft === null ? "LAYOUT_DRAFT_NOT_ACTIVE" : "LAYOUT_UNKNOWN_CATALOG_ID",
+          this.draft === null ? "$" : "$.instances.catalogId",
+          this.draft === null ? "没有进行中的装修草稿；请先调用 startDraft()。" : `catalogId "${catalogId}" 不在 default-store-layout.json 的模块目录中。`,
+        )],
+      };
+    }
+    const existingIds = new Set(this.draft.working.instances.map((instance) => instance.id));
+    let previewId = `${catalogId}_preview`;
+    for (let suffix = 1; existingIds.has(previewId); suffix += 1) previewId = `${catalogId}_preview_${suffix}`;
+    const instance: StoreModuleInstance = {
+      id: previewId,
+      catalogId,
+      kind: entry.kind,
+      area: "interior",
+      spaceId: "shop_floor",
+      slotId: null,
+      gridX,
+      gridY,
+      rotation,
+      level: 1,
+    };
+    return this.previewOperation({ type: "add", instance });
   }
 
   /** TASK-012D：店外只读视图（facade 槽位候选/当前选择 + 前坪目录/当前模块 + 当前 issues/snapshot）。 */
@@ -688,6 +983,12 @@ export class StoreLayoutService {
     }
     const outcome = commitStoreLayoutDraft(this.draft, this.definition);
     if (!outcome.ok) return outcome;
+    // TASK-011C：确认装修时必须验证入口/货架交互点/收银队列/收银台/库存区/出口可达且通道净宽 ≥64px；
+    // 失败时正式布局与草稿都保持不变（草稿可继续调整或取消）。
+    const accessibility = validateStoreLayoutAccessibility(outcome.snapshot, this.definition);
+    if (!accessibility.ok) {
+      return { ok: false, snapshot: null, issues: accessibility.issues.map((issue) => ({ ...issue })) };
+    }
     this.committed = outcome.snapshot;
     this.draft = null;
     this.preview = null;

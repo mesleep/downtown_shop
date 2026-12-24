@@ -478,7 +478,17 @@
         "frontage",
         "plant"
       ],
-      "effects": []
+      "effects": [
+        {
+          "kind": "shop_attraction",
+          "targetTags": [
+            "customer"
+          ],
+          "radiusCells": 8,
+          "valueBps": 100,
+          "capBps": 1500
+        }
+      ]
     },
     {
       "id": "ext_pot_flower",
@@ -497,7 +507,17 @@
         "frontage",
         "flower"
       ],
-      "effects": []
+      "effects": [
+        {
+          "kind": "first_purchase_intent",
+          "targetTags": [
+            "customer"
+          ],
+          "radiusCells": 8,
+          "valueBps": 200,
+          "capBps": 500
+        }
+      ]
     },
     {
       "id": "ext_bench",
@@ -516,7 +536,17 @@
         "frontage",
         "bench"
       ],
-      "effects": []
+      "effects": [
+        {
+          "kind": "shop_attraction",
+          "targetTags": [
+            "customer"
+          ],
+          "radiusCells": 8,
+          "valueBps": 200,
+          "capBps": 1500
+        }
+      ]
     },
     {
       "id": "ext_bike",
@@ -535,7 +565,17 @@
         "frontage",
         "bike"
       ],
-      "effects": []
+      "effects": [
+        {
+          "kind": "footfall_weight",
+          "targetTags": [
+            "shop"
+          ],
+          "radiusCells": 8,
+          "valueBps": 100,
+          "capBps": 1500
+        }
+      ]
     },
     {
       "id": "ext_menu_board",
@@ -554,7 +594,17 @@
         "frontage",
         "menu_board"
       ],
-      "effects": []
+      "effects": [
+        {
+          "kind": "shop_attraction",
+          "targetTags": [
+            "customer"
+          ],
+          "radiusCells": 8,
+          "valueBps": 400,
+          "capBps": 1500
+        }
+      ]
     },
     {
       "id": "ext_drink_barrel",
@@ -573,7 +623,17 @@
         "frontage",
         "drink_barrel"
       ],
-      "effects": []
+      "effects": [
+        {
+          "kind": "first_purchase_intent",
+          "targetTags": [
+            "customer"
+          ],
+          "radiusCells": 8,
+          "valueBps": 400,
+          "capBps": 500
+        }
+      ]
     },
     {
       "id": "ext_sign_warm",
@@ -595,7 +655,17 @@
         "signboard",
         "warm"
       ],
-      "effects": []
+      "effects": [
+        {
+          "kind": "footfall_weight",
+          "targetTags": [
+            "shop"
+          ],
+          "radiusCells": 8,
+          "valueBps": 500,
+          "capBps": 1500
+        }
+      ]
     },
     {
       "id": "ext_sign_lightbox",
@@ -617,7 +687,17 @@
         "signboard",
         "lightbox"
       ],
-      "effects": []
+      "effects": [
+        {
+          "kind": "footfall_weight",
+          "targetTags": [
+            "shop"
+          ],
+          "radiusCells": 8,
+          "valueBps": 500,
+          "capBps": 1500
+        }
+      ]
     },
     {
       "id": "ext_sign_cloth",
@@ -639,7 +719,17 @@
         "signboard",
         "cloth"
       ],
-      "effects": []
+      "effects": [
+        {
+          "kind": "footfall_weight",
+          "targetTags": [
+            "shop"
+          ],
+          "radiusCells": 8,
+          "valueBps": 500,
+          "capBps": 1500
+        }
+      ]
     },
     {
       "id": "ext_awning_red",
@@ -705,7 +795,17 @@
         "doorlamp",
         "lantern"
       ],
-      "effects": []
+      "effects": [
+        {
+          "kind": "shop_attraction",
+          "targetTags": [
+            "shop"
+          ],
+          "radiusCells": 8,
+          "valueBps": 300,
+          "capBps": 1500
+        }
+      ]
     },
     {
       "id": "ext_lamp_sconce",
@@ -727,7 +827,17 @@
         "doorlamp",
         "sconce"
       ],
-      "effects": []
+      "effects": [
+        {
+          "kind": "shop_attraction",
+          "targetTags": [
+            "shop"
+          ],
+          "radiusCells": 8,
+          "valueBps": 300,
+          "capBps": 1500
+        }
+      ]
     },
     {
       "id": "ext_window_goods",
@@ -794,7 +904,17 @@
         "facade",
         "door_mat"
       ],
-      "effects": []
+      "effects": [
+        {
+          "kind": "shop_attraction",
+          "targetTags": [
+            "customer"
+          ],
+          "radiusCells": 8,
+          "valueBps": 100,
+          "capBps": 1500
+        }
+      ]
     }
   ],
   "defaultLayout": {

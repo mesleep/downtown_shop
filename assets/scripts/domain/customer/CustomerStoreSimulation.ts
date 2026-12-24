@@ -2,7 +2,7 @@ import type { DeterministicRandom } from "../random/DeterministicRandom";
 import type { WorldPosition } from "../world/WorldPosition";
 import { CustomerCheckoutQueue, type CustomerQueueEntry } from "./CustomerCheckoutQueue";
 import { advanceCustomerJourney, createCustomerJourney, isJourneyArrived, remainingJourneyDistance, sampleJourneyPosition, validateCustomerJourney, type CustomerJourneyState } from "./CustomerMovement";
-import type { CustomerRouteDefinition } from "./CustomerRoutes";
+import { findCustomerRoutePath, type CustomerRouteDefinition } from "./CustomerRoutes";
 import {
   CustomerSimulationRegistry,
   NEUTRAL_CUSTOMER_DEMAND_POLICY,
@@ -66,7 +66,7 @@ function copy(c: StoreCustomerRecord): StoreCustomerRecord {
 export class CustomerStoreSimulation {
   private readonly registry: CustomerSimulationRegistry;
   private readonly queue: CustomerCheckoutQueue;
-  private readonly route: CustomerRouteDefinition;
+  private route: CustomerRouteDefinition;
   private atMinute: number; private sequence = 0; private active: StoreCustomerRecord[] = [];
   private lastLeaveReason: StoreLeaveReason | null = null;
   private servedCount = 0;
@@ -95,6 +95,106 @@ export class CustomerStoreSimulation {
   public getRegistry(): CustomerSimulationRegistry { return this.registry; }
   /** TASK-009J: read-only route definition for presentation-only look-ahead along journey waypoints. */
   public getRoute(): CustomerRouteDefinition { return this.route; }
+
+  /**
+   * TASK-011C：装修确认后布局变化 → 确定性重建店内导航路线并重定位在店顾客行程。
+   * - 不改变顾客数、队列/订单/预留、时间、统计或随机顺序；只改 route 引用与各 active 的 journey。
+   * - 仍处于行走中的顾客按“最近可达节点 → 原目标”重新寻路；不移动的顾客（browsing/selecting/
+   *   waiting_for_queue/queued）保持在目标节点；walking_to_browse 为满足快照不变量从入口重新出发。
+   * - 必须在布局已通过可达性校验后调用；目标节点缺失/不可达时抛错（由调用方阻止提交）。
+   */
+  public updateRoute(nextRoute: CustomerRouteDefinition): void {
+    if (nextRoute.shopId !== this.route.shopId || nextRoute.regionId !== this.route.regionId) {
+      throw new Error("CUSTOMER_ROUTE_UPDATE_MISMATCH");
+    }
+    const oldRoute = this.route;
+    const nextPoints = new Map(nextRoute.points.map((point) => [point.id, point.position]));
+    const nearestPointsTo = (position: WorldPosition): Array<{ id: string; d: number }> =>
+      nextRoute.points.map((point) => ({ id: point.id, d: (point.position.x - position.x) ** 2 + (point.position.y - position.y) ** 2 }))
+        .sort((a, b) => a.d - b.d || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    const pickStart = (position: WorldPosition, targetId: string): string => {
+      for (const candidate of nearestPointsTo(position)) {
+        if (findCustomerRoutePath(nextRoute, candidate.id, targetId) !== null) return candidate.id;
+      }
+      throw new Error(`CUSTOMER_ROUTE_UPDATE_DISCONNECTED:${targetId}`);
+    };
+    const waitingTarget = (c: StoreCustomerRecord): string => {
+      const previous = c.journey.path[c.journey.path.length - 1];
+      if (previous !== undefined && nextRoute.waitingPointIds.includes(previous)) return previous;
+      const ordinal = Number(c.id.slice("customer_".length)) || 1;
+      const wait = nextRoute.waitingPointIds[(ordinal - 1) % nextRoute.waitingPointIds.length];
+      if (wait === undefined) throw new Error("CUSTOMER_ROUTE_UPDATE_NO_WAITING");
+      return wait;
+    };
+    const accessTarget = (c: StoreCustomerRecord): string => {
+      const containerId = c.plan?.lines[0]?.containerId;
+      const access = containerId === undefined ? undefined : nextRoute.shelfAccessPoints.find((entry) => entry.containerId === containerId);
+      if (access === undefined) throw new Error(`CUSTOMER_ROUTE_UPDATE_SHELF_MISSING:${c.id}`);
+      return access.pointId;
+    };
+    const queueTarget = (c: StoreCustomerRecord): string => {
+      const target = this.queue.getQueuePointId(c.id);
+      const resolved = target ?? nextRoute.queuePointIds[0];
+      if (resolved === undefined) throw new Error("CUSTOMER_ROUTE_UPDATE_NO_QUEUE");
+      return resolved;
+    };
+    // Recompute all journey positions against the old route before swapping the route reference.
+    const oldPositions = new Map<string, WorldPosition>();
+    for (const c of this.active) oldPositions.set(c.id, sampleJourneyPosition(oldRoute, c.journey));
+    this.route = nextRoute;
+    const updated: StoreCustomerRecord[] = [];
+    for (const c of this.active) {
+      const position = oldPositions.get(c.id) ?? { x: 0, y: 0 };
+      let targetId: string;
+      let startId: string;
+      let arrivedOnly = false;
+      switch (c.status) {
+        case "walking_to_browse":
+          targetId = waitingTarget(c);
+          startId = nextRoute.entrancePointId;
+          break;
+        case "browsing":
+          targetId = waitingTarget(c);
+          startId = targetId;
+          arrivedOnly = true;
+          break;
+        case "walking_to_shelf":
+          targetId = accessTarget(c);
+          startId = pickStart(position, targetId);
+          break;
+        case "selecting":
+        case "waiting_for_queue":
+          targetId = accessTarget(c);
+          startId = targetId;
+          arrivedOnly = true;
+          break;
+        case "walking_to_queue":
+          targetId = queueTarget(c);
+          startId = pickStart(position, targetId);
+          break;
+        case "queued": {
+          targetId = queueTarget(c);
+          startId = targetId;
+          arrivedOnly = true;
+          break;
+        }
+        case "leaving":
+          targetId = nextRoute.exitPointId;
+          startId = pickStart(position, targetId);
+          break;
+        default:
+          targetId = nextRoute.exitPointId;
+          startId = pickStart(position, targetId);
+      }
+      if (!nextPoints.has(targetId)) throw new Error(`CUSTOMER_ROUTE_UPDATE_TARGET_MISSING:${targetId}`);
+      const journey = arrivedOnly
+        ? createCustomerJourney(nextRoute, targetId, targetId)
+        : createCustomerJourney(nextRoute, startId, targetId);
+      validateCustomerJourney(nextRoute, journey);
+      updated.push(copy({ ...c, journey }));
+    }
+    this.active = updated;
+  }
   /**
    * TASK-008D/D03：回答真实顾客的咨询后产生的最小行为效果，不改价格、需求、预算或订单。
    * 浏览中延长浏览截止分钟（回答“再逛逛”的耐心）；已进入选购/候队流程则延长耐心截止分钟。
@@ -212,16 +312,33 @@ export class CustomerStoreSimulation {
     if (!inCategory.some((o) => o.availableQuantity > 0)) return this.leaveWithoutOrder({ ...c, intent, patienceDeadlineMinute }, t, "out_of_stock");
     const acceptable = inCategory.filter((o) => this.accepts(c, o) && o.availableQuantity > 0);
     if (acceptable.length === 0) return this.leaveWithoutOrder({ ...c, intent, patienceDeadlineMinute }, t, "price_too_high");
-    const chosen = pickWeighted(this.random, acceptable.map((o) => ({ key: o.itemId, weight: (a.preferredCategoryWeights[categoryChoice] ?? 0) * Math.max(1, this.policy.assess(c.shopId, o).demandMultiplierBps), value: o })));
+    // TASK-011D/012E：购买权重由装饰策略（assess.demandMultiplierBps）提供；店外 first_purchase_intent
+    // 仅在顾客首次选购（nextOrderAttempt===1）进入权重乘区，不修改任何随机源或存档结构。
+    const chosen = pickWeighted(this.random, acceptable.map((o) => {
+      const firstIntentBps = c.nextOrderAttempt === 1
+        ? Math.max(0, this.policy.firstPurchaseIntentMultiplierBps?.(c.shopId, o) ?? 10000)
+        : 10000;
+      return {
+        key: o.itemId,
+        weight: (a.preferredCategoryWeights[categoryChoice] ?? 0) * Math.max(1, this.policy.assess(c.shopId, o).demandMultiplierBps) * Math.max(1, firstIntentBps),
+        value: o,
+      };
+    }));
     if (chosen === null) return this.leaveWithoutOrder({ ...c, intent, patienceDeadlineMinute }, t, "price_too_high");
     const affordable = chosen.actualPriceCents > 0 ? Math.floor(c.budgetCents / chosen.actualPriceCents) : 0;
     const quantity = Math.min(desired, chosen.availableQuantity, affordable);
     if (quantity <= 0) return this.leaveWithoutOrder({ ...c, intent, patienceDeadlineMinute }, t, "budget_insufficient");
+    // TASK-011D：local_patience_bonus 只作用于范围内目标商品的选购计划：按耐心倍率延长离店截止。
+    const patienceBps = Math.max(0, this.policy.patienceMultiplierBps?.(c.shopId, chosen) ?? 10000);
+    const extraPatienceMinutes = patienceBps > 10000
+      ? Math.min(CONSULTATION_HELP_MAX_BONUS_MINUTES, Math.ceil(c.patienceMinutes * (patienceBps - 10000) / 10000))
+      : 0;
+    const planPatienceDeadlineMinute = patienceDeadlineMinute + extraPatienceMinutes;
     const plan: CustomerShoppingPlan = { customerId: c.id, lines: [{ itemId: chosen.itemId, containerId: chosen.containerId, quantity, quotedUnitPriceCents: chosen.actualPriceCents }], estimatedTotalCents: quantity * chosen.actualPriceCents };
     const access = this.route.shelfAccessPoints.find((x) => x.containerId === chosen.containerId);
     if (access === undefined) return this.leaveWithoutOrder({ ...c, intent, patienceDeadlineMinute }, t, "out_of_stock");
     const from = c.journey.path[Math.min(c.journey.targetIndex, c.journey.path.length - 1)]!;
-    return { ...c, status: "walking_to_shelf", statusSinceMinute: t, intent, plan, patienceDeadlineMinute,
+    return { ...c, status: "walking_to_shelf", statusSinceMinute: t, intent, plan, patienceDeadlineMinute: planPatienceDeadlineMinute,
       journey: createCustomerJourney(this.route, from, access.pointId) };
   }
   private accepts(c: StoreCustomerRecord, o: ShelfOffer): boolean {
@@ -389,8 +506,10 @@ export class CustomerStoreSimulation {
         const plan = c.plan; if (plan === null || plan.lines.length !== verifiedLink.lines.length) fail("orderPlan");
         const orderPlan = plan as CustomerShoppingPlan;
         for (let i = 0; i < verifiedLink.lines.length; i += 1) { const p = orderPlan.lines[i]!; const l = verifiedLink.lines[i]!; if (p.itemId !== l.itemId || p.containerId !== l.containerId || p.quantity !== l.quantity || l.unitPriceCents <= 0) fail("orderLine"); }
-        if (this.queue.getEntry(c.id) === null) fail("orderNotQueued");
-      } else if (this.queue.getEntry(c.id) !== null) fail("queuedWithoutOrder");
+        // TASK-011C 修复：校验必须针对刚读入的 tempQueue，而不是构造器/旧状态的 queue；
+        // 否则从新运行时读档（queue 尚空）时任何在途预留订单都会误报 orderNotQueued。
+        if (tempQueue.getEntry(c.id) === null) fail("orderNotQueued");
+      } else if (tempQueue.getEntry(c.id) !== null) fail("queuedWithoutOrder");
       if (c.status === "leaving") {
         if (c.orderId !== null || c.leaveReason === null || !reasons.includes(c.leaveReason) || !Number.isSafeInteger(c.leavingUntilMinute) || (c.leavingUntilMinute as number) < c.statusSinceMinute + 1) fail("leaving");
       } else if (c.leavingUntilMinute !== null || c.leaveReason !== null) fail("nonLeavingExit");

@@ -1,0 +1,2071 @@
+{
+  "task": "TASK-011E",
+  "title": "Interior modular art — clean shop base + 9 movable module sprites",
+  "generatedBy": "art-source/interior-modular/build_interior_assets.py",
+  "deterministic": true,
+  "style": {
+    "pixelBlock": 2,
+    "coarseCanvas": "sprites drawn at half resolution then upscaled 2× nearest; all 2×2 runtime blocks uniform",
+    "layoutGridPx": 16,
+    "palette": "sampled / shared from art-source/pixel-v1/palette.py (warm honey wood, deep teal, gold, brick, leaf greens, cream)",
+    "previewBackgrounds": "transparency checker only in previews; never baked into runtime PNGs"
+  },
+  "inputs": {
+    "bakedScene": {
+      "path": "assets/resources/art/coarse/environment/scene_shop.png",
+      "sha256": "f5431c2f1e29827c23750118b588ff824785f47f52425aa973f663fbcc09a1a7",
+      "sha256AfterRun": "f5431c2f1e29827c23750118b588ff824785f47f52425aa973f663fbcc09a1a7",
+      "unchanged": true
+    },
+    "detailedScene": {
+      "path": "assets/resources/art/environment/scene_shop.png",
+      "sha256": "42584aebae1e6b8b5be94a4aa360545e80f53c395d66b7653adca19c6718515f",
+      "sha256AfterRun": "42584aebae1e6b8b5be94a4aa360545e80f53c395d66b7653adca19c6718515f",
+      "unchanged": true,
+      "role": "original detailed art; its premultiplied 2×2 downsample equals the baked coarse scene (verified)"
+    },
+    "deterministicPixelSource": {
+      "path": "art-source/pixel-v1/scene_shop.py (read-only, imported with bytecode writing disabled)",
+      "seed": 706,
+      "role": "replayed shelf-less to recover the hidden floor inside the 3 rack footprints"
+    },
+    "layoutConfig": {
+      "path": "assets/resources/configs/default-store-layout.json",
+      "note": "footprints/dims for this asset pack follow the TASK-011E spec; default placements: snacks grid(9,26), daily grid(30,26), stationery grid(47,26)"
+    },
+    "strayRegenerationDiffs": {
+      "note": "the replayed source differs from the legacy baked scene at 12 pixels (x470..490, y630..631, entrance mat edge) and the old shelf foot-shadow row; those pixels are outside the removal rects and the baked scene values are kept unchanged"
+    }
+  },
+  "outputs": {
+    "cleanBase": {
+      "path": "assets/resources/art/coarse/environment/scene_shop_clean.png",
+      "dimensions": [
+        960,
+        704
+      ],
+      "mode": "RGBA",
+      "bytes": 88894,
+      "sha256": "e7a654d829cf29d847cfc0e5808752ef73cd0e7d94dd90d2c3a0dbad614dee58",
+      "alpha": {
+        "alphaMin": 255,
+        "alphaMax": 255,
+        "allOpaque": true,
+        "transparentPixels": 0,
+        "semiTransparentPixels": 0,
+        "visiblePixels": 675840,
+        "nontransparentPixels": 675840,
+        "transparentRatio": 0.0,
+        "visibleRatio": 1.0,
+        "meanAlpha": 255.0,
+        "alphaZeroNonZeroRgb": 0
+      },
+      "block2Uniform": true
+    },
+    "modules": [
+      {
+        "id": "shelf_snacks",
+        "file": "shelf_snacks.png",
+        "path": "assets/resources/art/coarse/shop_modules/shelf_snacks.png",
+        "dimensions": [
+          208,
+          64
+        ],
+        "footprintCells": [
+          13,
+          4
+        ],
+        "mode": "RGBA",
+        "bytes": 4742,
+        "sha256": "7311c6a4423dde6946a0fa9311b4239ccdd92afcbb313c58848e8e3c4e1b7619",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentPixels": 264,
+          "semiTransparentPixels": 848,
+          "visiblePixels": 13048,
+          "nontransparentPixels": 13048,
+          "transparentRatio": 0.0198,
+          "visibleRatio": 0.9802,
+          "meanAlpha": 237.349,
+          "alphaZeroNonZeroRgb": 0
+        },
+        "block2Uniform": true
+      },
+      {
+        "id": "shelf_daily",
+        "file": "shelf_daily.png",
+        "path": "assets/resources/art/coarse/shop_modules/shelf_daily.png",
+        "dimensions": [
+          224,
+          64
+        ],
+        "footprintCells": [
+          14,
+          4
+        ],
+        "mode": "RGBA",
+        "bytes": 4847,
+        "sha256": "a26d6146bcbf44465c3f249850e8db0df6c54476a31c85390a57ace64a33cbda",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentPixels": 264,
+          "semiTransparentPixels": 912,
+          "visiblePixels": 14072,
+          "nontransparentPixels": 14072,
+          "transparentRatio": 0.0184,
+          "visibleRatio": 0.9816,
+          "meanAlpha": 237.704,
+          "alphaZeroNonZeroRgb": 0
+        },
+        "block2Uniform": true
+      },
+      {
+        "id": "shelf_stationery",
+        "file": "shelf_stationery.png",
+        "path": "assets/resources/art/coarse/shop_modules/shelf_stationery.png",
+        "dimensions": [
+          160,
+          64
+        ],
+        "footprintCells": [
+          10,
+          4
+        ],
+        "mode": "RGBA",
+        "bytes": 3806,
+        "sha256": "71a9766945f9091516e8b362cac25e8dad0244835be8fa16d57ae1cbc83dff4d",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentPixels": 624,
+          "semiTransparentPixels": 656,
+          "visiblePixels": 9616,
+          "nontransparentPixels": 9616,
+          "transparentRatio": 0.0609,
+          "visibleRatio": 0.9391,
+          "meanAlpha": 226.92,
+          "alphaZeroNonZeroRgb": 0
+        },
+        "block2Uniform": true
+      },
+      {
+        "id": "deco_plant",
+        "file": "deco_plant.png",
+        "path": "assets/resources/art/coarse/shop_modules/deco_plant.png",
+        "dimensions": [
+          32,
+          32
+        ],
+        "footprintCells": [
+          2,
+          2
+        ],
+        "mode": "RGBA",
+        "bytes": 527,
+        "sha256": "f86922dd38c83f87c8c3744f969cf8b07199a46bd4e0f6be28a20f42cfc180b3",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentPixels": 324,
+          "semiTransparentPixels": 16,
+          "visiblePixels": 700,
+          "nontransparentPixels": 700,
+          "transparentRatio": 0.3164,
+          "visibleRatio": 0.6836,
+          "meanAlpha": 171.832,
+          "alphaZeroNonZeroRgb": 0
+        },
+        "block2Uniform": true
+      },
+      {
+        "id": "deco_warm_lamp",
+        "file": "deco_warm_lamp.png",
+        "path": "assets/resources/art/coarse/shop_modules/deco_warm_lamp.png",
+        "dimensions": [
+          16,
+          16
+        ],
+        "footprintCells": [
+          1,
+          1
+        ],
+        "mode": "RGBA",
+        "bytes": 270,
+        "sha256": "0140fbe57454e4f0c50b6d14d3cf8aa9248f8628f7221c07dc1fbdb43afa82d6",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentPixels": 96,
+          "semiTransparentPixels": 40,
+          "visiblePixels": 160,
+          "nontransparentPixels": 160,
+          "transparentRatio": 0.375,
+          "visibleRatio": 0.625,
+          "meanAlpha": 134.594,
+          "alphaZeroNonZeroRgb": 0
+        },
+        "block2Uniform": true
+      },
+      {
+        "id": "deco_flower_stand",
+        "file": "deco_flower_stand.png",
+        "path": "assets/resources/art/coarse/shop_modules/deco_flower_stand.png",
+        "dimensions": [
+          32,
+          32
+        ],
+        "footprintCells": [
+          2,
+          2
+        ],
+        "mode": "RGBA",
+        "bytes": 601,
+        "sha256": "3e5c8db79fda578744888bdda20ef1bea20bff51cb06d98aebfbead4c2db384f",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentPixels": 324,
+          "semiTransparentPixels": 8,
+          "visiblePixels": 700,
+          "nontransparentPixels": 700,
+          "transparentRatio": 0.3164,
+          "visibleRatio": 0.6836,
+          "meanAlpha": 172.762,
+          "alphaZeroNonZeroRgb": 0
+        },
+        "block2Uniform": true
+      },
+      {
+        "id": "deco_signboard",
+        "file": "deco_signboard.png",
+        "path": "assets/resources/art/coarse/shop_modules/deco_signboard.png",
+        "dimensions": [
+          64,
+          16
+        ],
+        "footprintCells": [
+          4,
+          1
+        ],
+        "mode": "RGBA",
+        "bytes": 449,
+        "sha256": "15d9ebd173b55e591a67adb1a341f6715d9f4d5573f3a3a09d0e6813a1f51b54",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentPixels": 80,
+          "semiTransparentPixels": 0,
+          "visiblePixels": 944,
+          "nontransparentPixels": 944,
+          "transparentRatio": 0.0781,
+          "visibleRatio": 0.9219,
+          "meanAlpha": 235.078,
+          "alphaZeroNonZeroRgb": 0
+        },
+        "block2Uniform": true
+      },
+      {
+        "id": "deco_rug",
+        "file": "deco_rug.png",
+        "path": "assets/resources/art/coarse/shop_modules/deco_rug.png",
+        "dimensions": [
+          64,
+          48
+        ],
+        "footprintCells": [
+          4,
+          3
+        ],
+        "mode": "RGBA",
+        "bytes": 898,
+        "sha256": "89721046b0dd0fc596c1e3c00b81b3f167e6d7e729fa1b847047189b1eedbf72",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentPixels": 392,
+          "semiTransparentPixels": 16,
+          "visiblePixels": 2680,
+          "nontransparentPixels": 2680,
+          "transparentRatio": 0.1276,
+          "visibleRatio": 0.8724,
+          "meanAlpha": 221.81,
+          "alphaZeroNonZeroRgb": 0
+        },
+        "block2Uniform": true
+      },
+      {
+        "id": "deco_drink_display",
+        "file": "deco_drink_display.png",
+        "path": "assets/resources/art/coarse/shop_modules/deco_drink_display.png",
+        "dimensions": [
+          32,
+          48
+        ],
+        "footprintCells": [
+          2,
+          3
+        ],
+        "mode": "RGBA",
+        "bytes": 928,
+        "sha256": "33693fb7ce10db8678bd280575198948442a35c7674de23ea46960254a3b23aa",
+        "alpha": {
+          "alphaMin": 0,
+          "alphaMax": 255,
+          "allOpaque": false,
+          "transparentPixels": 80,
+          "semiTransparentPixels": 0,
+          "visiblePixels": 1456,
+          "nontransparentPixels": 1456,
+          "transparentRatio": 0.0521,
+          "visibleRatio": 0.9479,
+          "meanAlpha": 241.719,
+          "alphaZeroNonZeroRgb": 0
+        },
+        "block2Uniform": true
+      }
+    ]
+  },
+  "cleanBase": {
+    "dimensions": [
+      960,
+      704
+    ],
+    "regions": [
+      {
+        "id": "shelf_snacks",
+        "worldRect": {
+          "x": 140,
+          "y": 420,
+          "width": 220,
+          "height": 60
+        },
+        "imageRect": {
+          "x": 140,
+          "y": 224,
+          "width": 220,
+          "height": 60
+        },
+        "removalRect": {
+          "x": 132,
+          "y": 222,
+          "width": 238,
+          "height": 76
+        },
+        "changedBBox": {
+          "x": 134,
+          "y": 224,
+          "width": 234,
+          "height": 72
+        },
+        "changedPixels": 15504,
+        "containsBakedShelf": true,
+        "shelfInkPixelsBefore": 1396,
+        "shelfInkPixelsAfter": 0,
+        "meanLumaBefore": 121.31,
+        "meanLumaAfter": 168.29
+      },
+      {
+        "id": "shelf_daily",
+        "worldRect": {
+          "x": 480,
+          "y": 420,
+          "width": 220,
+          "height": 60
+        },
+        "imageRect": {
+          "x": 480,
+          "y": 224,
+          "width": 220,
+          "height": 60
+        },
+        "removalRect": {
+          "x": 472,
+          "y": 222,
+          "width": 238,
+          "height": 76
+        },
+        "changedBBox": {
+          "x": 474,
+          "y": 224,
+          "width": 234,
+          "height": 72
+        },
+        "changedPixels": 15508,
+        "containsBakedShelf": true,
+        "shelfInkPixelsBefore": 1396,
+        "shelfInkPixelsAfter": 0,
+        "meanLumaBefore": 129.58,
+        "meanLumaAfter": 164.54
+      },
+      {
+        "id": "shelf_stationery",
+        "worldRect": {
+          "x": 760,
+          "y": 420,
+          "width": 150,
+          "height": 60
+        },
+        "imageRect": {
+          "x": 760,
+          "y": 224,
+          "width": 150,
+          "height": 60
+        },
+        "removalRect": {
+          "x": 752,
+          "y": 222,
+          "width": 168,
+          "height": 76
+        },
+        "changedBBox": {
+          "x": 754,
+          "y": 224,
+          "width": 164,
+          "height": 72
+        },
+        "changedPixels": 10620,
+        "containsBakedShelf": true,
+        "shelfInkPixelsBefore": 1200,
+        "shelfInkPixelsAfter": 0,
+        "meanLumaBefore": 122.58,
+        "meanLumaAfter": 165.88
+      }
+    ],
+    "changedPixelsTotal": 41632,
+    "changedPixelsOutsideRemovalRects": 0,
+    "referenceStrayDiffPixelsNotApplied": 20,
+    "referenceStrayDiffMinDistancePx": 333.0,
+    "referenceStrayDiffPoint": "x470..491, y630..631 (entrance mat top edge)",
+    "openFloorLumaRef": 168.68,
+    "seamContinuity": [
+      {
+        "id": "shelf_snacks",
+        "boundaryMeanAbsLumaStep": 2.91,
+        "naturalMeanAbsLumaStep": 3.46,
+        "ratio": 0.84
+      },
+      {
+        "id": "shelf_daily",
+        "boundaryMeanAbsLumaStep": 2.51,
+        "naturalMeanAbsLumaStep": 3.39,
+        "ratio": 0.74
+      },
+      {
+        "id": "shelf_stationery",
+        "boundaryMeanAbsLumaStep": 5.6,
+        "naturalMeanAbsLumaStep": 3.77,
+        "ratio": 1.48
+      }
+    ],
+    "preservedZones": {
+      "top_wall_and_hanging_decor": {
+        "rect": [
+          0,
+          0,
+          960,
+          200
+        ],
+        "changedPixels": 0
+      },
+      "top_wall_lights_and_plants": {
+        "rect": [
+          28,
+          24,
+          900,
+          180
+        ],
+        "changedPixels": 0
+      },
+      "checkout_counter": {
+        "rect": [
+          620,
+          470,
+          900,
+          620
+        ],
+        "changedPixels": 0
+      },
+      "storage_rack": {
+        "rect": [
+          96,
+          430,
+          320,
+          610
+        ],
+        "changedPixels": 0
+      },
+      "entrance_mat_and_door": {
+        "rect": [
+          390,
+          620,
+          570,
+          704
+        ],
+        "changedPixels": 0
+      },
+      "bottom_wall_plants_and_sign": {
+        "rect": [
+          0,
+          620,
+          960,
+          704
+        ],
+        "changedPixels": 0
+      }
+    }
+  },
+  "shelfExtraction": {
+    "shelf_snacks": {
+      "sourceBodyRectCoarse": {
+        "x": 70,
+        "y": 112,
+        "width": 110,
+        "height": 30
+      },
+      "sourceBodyMaxDiffVsBaked": null,
+      "bodyFit": "horizontal nearest-neighbour 110->102 coarse px (center sampled)",
+      "targetBodyCoarse": {
+        "x": 1,
+        "y": 0,
+        "width": 102,
+        "height": 30
+      },
+      "partialCornerCells": 10,
+      "cornerCoverageValues": [
+        0.25,
+        0.5,
+        0.75,
+        1.0
+      ],
+      "contactShadowPixels": 202,
+      "opaqueBodyMatchesExtraction": true
+    },
+    "shelf_daily": {
+      "sourceBodyRectCoarse": {
+        "x": 240,
+        "y": 112,
+        "width": 110,
+        "height": 30
+      },
+      "sourceBodyMaxDiffVsBaked": null,
+      "bodyFit": "none (native coarse pixels)",
+      "targetBodyCoarse": {
+        "x": 1,
+        "y": 0,
+        "width": 110,
+        "height": 30
+      },
+      "partialCornerCells": 10,
+      "cornerCoverageValues": [
+        0.25,
+        0.5,
+        0.75,
+        1.0
+      ],
+      "contactShadowPixels": 218,
+      "opaqueBodyMatchesExtraction": true
+    },
+    "shelf_stationery": {
+      "sourceBodyRectCoarse": {
+        "x": 380,
+        "y": 112,
+        "width": 75,
+        "height": 30
+      },
+      "sourceBodyMaxDiffVsBaked": null,
+      "bodyFit": "none (native coarse pixels)",
+      "targetBodyCoarse": {
+        "x": 2,
+        "y": 0,
+        "width": 75,
+        "height": 30
+      },
+      "partialCornerCells": 10,
+      "cornerCoverageValues": [
+        0.25,
+        0.75,
+        1.0
+      ],
+      "contactShadowPixels": 154,
+      "opaqueBodyMatchesExtraction": true
+    }
+  },
+  "decoAlphaChecks": {
+    "deco_plant": {
+      "semiPixels": 16,
+      "semiRgbMinLuma": 36.25,
+      "semiRgbNearBlackPixels": 0,
+      "semiCompositeOnWoodMinLuma": 123.91,
+      "semiCompositeOnCreamMinLuma": 164.46,
+      "semiCompositeOnBlackMinLuma": 13.77,
+      "transparentRatio": 0.3164,
+      "hardAlphaOnly": false
+    },
+    "deco_warm_lamp": {
+      "semiPixels": 40,
+      "semiRgbMinLuma": 223.46,
+      "semiRgbNearBlackPixels": 0,
+      "semiCompositeOnWoodMinLuma": 163.03,
+      "semiCompositeOnCreamMinLuma": 234.14,
+      "semiCompositeOnBlackMinLuma": 71.61,
+      "transparentRatio": 0.375,
+      "hardAlphaOnly": false
+    },
+    "deco_flower_stand": {
+      "semiPixels": 8,
+      "semiRgbMinLuma": 36.25,
+      "semiRgbNearBlackPixels": 0,
+      "semiCompositeOnWoodMinLuma": 146.18,
+      "semiCompositeOnCreamMinLuma": 197.24,
+      "semiCompositeOnBlackMinLuma": 7.71,
+      "transparentRatio": 0.3164,
+      "hardAlphaOnly": false
+    },
+    "deco_signboard": {
+      "semiPixels": 0,
+      "semiRgbMinLuma": null,
+      "semiRgbNearBlackPixels": 0,
+      "semiCompositeOnWoodMinLuma": null,
+      "semiCompositeOnCreamMinLuma": null,
+      "semiCompositeOnBlackMinLuma": null,
+      "transparentRatio": 0.0781,
+      "hardAlphaOnly": true
+    },
+    "deco_rug": {
+      "semiPixels": 16,
+      "semiRgbMinLuma": 56.78,
+      "semiRgbNearBlackPixels": 0,
+      "semiCompositeOnWoodMinLuma": 108.33,
+      "semiCompositeOnCreamMinLuma": 147.8,
+      "semiCompositeOnBlackMinLuma": 29.25,
+      "transparentRatio": 0.1276,
+      "hardAlphaOnly": false
+    },
+    "deco_drink_display": {
+      "semiPixels": 0,
+      "semiRgbMinLuma": null,
+      "semiRgbNearBlackPixels": 0,
+      "semiCompositeOnWoodMinLuma": null,
+      "semiCompositeOnCreamMinLuma": null,
+      "semiCompositeOnBlackMinLuma": null,
+      "transparentRatio": 0.0521,
+      "hardAlphaOnly": true
+    },
+    "_compositeNote": "Composited with straight-alpha source-over over the real clean base floor, a cream tile and black; semi-transparent pixels are warm contact shadow (48,34,24), warm lamp glow or solid-extracted frame colours - no dark/black RGB, so no black fringe when blended over the wood floor."
+  },
+  "metaFiles": {
+    "note": "This generator writes PNGs only and adds no .meta files (verified by before/after directory snapshots). Creator/Lead import may create .meta files next to the PNGs; when present they are ignored by QA and left untouched.",
+    "generatedByThisRun": {
+      "modules": [],
+      "environment": [],
+      "preview": []
+    },
+    "presentOnModules": [
+      "deco_drink_display.png.meta",
+      "deco_flower_stand.png.meta",
+      "deco_plant.png.meta",
+      "deco_rug.png.meta",
+      "deco_signboard.png.meta",
+      "deco_warm_lamp.png.meta",
+      "shelf_daily.png.meta",
+      "shelf_snacks.png.meta",
+      "shelf_stationery.png.meta"
+    ],
+    "presentOnCleanBase": [
+      "scene_shop_clean.png.meta"
+    ]
+  },
+  "previews": [
+    {
+      "file": "preview/clean-base-comparison.png",
+      "dimensions": [
+        900,
+        466
+      ],
+      "bytes": 54186,
+      "sha256": "c91007e87b0c6d334d8180d5aba7e196a2654788859f82c4b8044c5c45e2951a"
+    },
+    {
+      "file": "preview/clean-base.png",
+      "dimensions": [
+        960,
+        704
+      ],
+      "bytes": 88894,
+      "sha256": "e7a654d829cf29d847cfc0e5808752ef73cd0e7d94dd90d2c3a0dbad614dee58"
+    },
+    {
+      "file": "preview/contact-sheet.png",
+      "dimensions": [
+        1880,
+        1874
+      ],
+      "bytes": 388891,
+      "sha256": "1586f61387194cc9abb3bab68962c0e432a68498533736fa31f99980855ea8ca"
+    },
+    {
+      "file": "preview/deco-on-floor-4x.png",
+      "dimensions": [
+        1440,
+        480
+      ],
+      "bytes": 34523,
+      "sha256": "37ec64a14c0f2e4463937016594d5b9e51ed0919f4765e99acb8fc95a3a46df9"
+    },
+    {
+      "file": "preview/default-layout-composite.png",
+      "dimensions": [
+        960,
+        704
+      ],
+      "bytes": 95757,
+      "sha256": "0a870621f22f40f56779d8de1770d430a147e96c7b0cf9a33db5f30b896d661e"
+    },
+    {
+      "file": "preview/sample-decorated-shop.png",
+      "dimensions": [
+        960,
+        704
+      ],
+      "bytes": 99091,
+      "sha256": "f20eea43501dd85fdba65d414fc076c8a4587793fd9f64d017c3ac6adfa292c6"
+    }
+  ],
+  "checks": [
+    {
+      "id": "source.scene_shape",
+      "ok": true,
+      "detail": [
+        704,
+        960,
+        4
+      ]
+    },
+    {
+      "id": "source.detailed_scene_matches_baked_scene",
+      "ok": true,
+      "detail": "coarse scene == premultiplied 2×2 downsample of detailed scene"
+    },
+    {
+      "id": "clean.dimensions_960x704",
+      "ok": true,
+      "detail": {
+        "reloadedShape": [
+          704,
+          960,
+          4
+        ]
+      }
+    },
+    {
+      "id": "clean.reloaded_png_matches_memory",
+      "ok": true,
+      "detail": "saved PNG reloads bit-identical"
+    },
+    {
+      "id": "clean.mode_rgba",
+      "ok": true,
+      "detail": "PNG saved as RGBA (alpha=255 everywhere)"
+    },
+    {
+      "id": "clean.opaque_alpha255",
+      "ok": true,
+      "detail": {
+        "alphaMin": 255
+      }
+    },
+    {
+      "id": "clean.block2_uniform",
+      "ok": true,
+      "detail": "every 2×2 runtime block is one coarse pixel"
+    },
+    {
+      "id": "clean.changed_pixels_outside_removal_rects_zero",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "id": "clean.reference_stray_diffs_far_from_removal_rects",
+      "ok": true,
+      "detail": {
+        "count": 20,
+        "minDistancePx": 333.0,
+        "note": "stray replay diffs at x470..491,y630..631 (entrance mat edge); baked pixels kept there"
+      }
+    },
+    {
+      "id": "clean.shelf_snacks.removal_rect_contains_baked_shelf",
+      "ok": true,
+      "detail": {
+        "x": 132,
+        "y": 222,
+        "width": 238,
+        "height": 76
+      }
+    },
+    {
+      "id": "clean.shelf_snacks.has_changed_pixels",
+      "ok": true,
+      "detail": 15504
+    },
+    {
+      "id": "clean.shelf_snacks.filled_from_clean_reference",
+      "ok": true,
+      "detail": "exact clean reference"
+    },
+    {
+      "id": "clean.shelf_snacks.no_shelf_ink_after",
+      "ok": true,
+      "detail": {
+        "before": 1396,
+        "after": 0
+      }
+    },
+    {
+      "id": "clean.shelf_daily.removal_rect_contains_baked_shelf",
+      "ok": true,
+      "detail": {
+        "x": 472,
+        "y": 222,
+        "width": 238,
+        "height": 76
+      }
+    },
+    {
+      "id": "clean.shelf_daily.has_changed_pixels",
+      "ok": true,
+      "detail": 15508
+    },
+    {
+      "id": "clean.shelf_daily.filled_from_clean_reference",
+      "ok": true,
+      "detail": "exact clean reference"
+    },
+    {
+      "id": "clean.shelf_daily.no_shelf_ink_after",
+      "ok": true,
+      "detail": {
+        "before": 1396,
+        "after": 0
+      }
+    },
+    {
+      "id": "clean.shelf_stationery.removal_rect_contains_baked_shelf",
+      "ok": true,
+      "detail": {
+        "x": 752,
+        "y": 222,
+        "width": 168,
+        "height": 76
+      }
+    },
+    {
+      "id": "clean.shelf_stationery.has_changed_pixels",
+      "ok": true,
+      "detail": 10620
+    },
+    {
+      "id": "clean.shelf_stationery.filled_from_clean_reference",
+      "ok": true,
+      "detail": "exact clean reference"
+    },
+    {
+      "id": "clean.shelf_stationery.no_shelf_ink_after",
+      "ok": true,
+      "detail": {
+        "before": 1200,
+        "after": 0
+      }
+    },
+    {
+      "id": "clean.shelf_snacks.floor_luma_matches_open_floor",
+      "ok": true,
+      "detail": {
+        "ratio": 0.998,
+        "openFloorLuma": 168.68
+      }
+    },
+    {
+      "id": "clean.shelf_daily.floor_luma_matches_open_floor",
+      "ok": true,
+      "detail": {
+        "ratio": 0.975,
+        "openFloorLuma": 168.68
+      }
+    },
+    {
+      "id": "clean.shelf_stationery.floor_luma_matches_open_floor",
+      "ok": true,
+      "detail": {
+        "ratio": 0.983,
+        "openFloorLuma": 168.68
+      }
+    },
+    {
+      "id": "clean.shelf_snacks.no_visible_seam_at_boundary",
+      "ok": true,
+      "detail": {
+        "id": "shelf_snacks",
+        "boundaryMeanAbsLumaStep": 2.91,
+        "naturalMeanAbsLumaStep": 3.46,
+        "ratio": 0.84
+      }
+    },
+    {
+      "id": "clean.shelf_daily.no_visible_seam_at_boundary",
+      "ok": true,
+      "detail": {
+        "id": "shelf_daily",
+        "boundaryMeanAbsLumaStep": 2.51,
+        "naturalMeanAbsLumaStep": 3.39,
+        "ratio": 0.74
+      }
+    },
+    {
+      "id": "clean.shelf_stationery.no_visible_seam_at_boundary",
+      "ok": true,
+      "detail": {
+        "id": "shelf_stationery",
+        "boundaryMeanAbsLumaStep": 5.6,
+        "naturalMeanAbsLumaStep": 3.77,
+        "ratio": 1.48
+      }
+    },
+    {
+      "id": "clean.preserved_zone.top_wall_and_hanging_decor",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "id": "clean.preserved_zone.top_wall_lights_and_plants",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "id": "clean.preserved_zone.checkout_counter",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "id": "clean.preserved_zone.storage_rack",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "id": "clean.preserved_zone.entrance_mat_and_door",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "id": "clean.preserved_zone.bottom_wall_plants_and_sign",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "id": "clean.original_scene_png_not_modified",
+      "ok": true,
+      "detail": "f5431c2f1e29827c23750118b588ff824785f47f52425aa973f663fbcc09a1a7"
+    },
+    {
+      "id": "clean.detailed_scene_not_modified",
+      "ok": true,
+      "detail": "42584aebae1e6b8b5be94a4aa360545e80f53c395d66b7653adca19c6718515f"
+    },
+    {
+      "id": "clean.clean_base_png_sha_stable",
+      "ok": true,
+      "detail": "e7a654d829cf29d847cfc0e5808752ef73cd0e7d94dd90d2c3a0dbad614dee58"
+    },
+    {
+      "id": "modules.all_9_pngs_exist",
+      "ok": true,
+      "detail": {
+        "missing": []
+      }
+    },
+    {
+      "id": "modules.no_unexpected_png_or_other_files",
+      "ok": true,
+      "detail": {
+        "unexpectedPngs": [],
+        "otherFiles": [],
+        "presentPngs": [
+          "deco_drink_display.png",
+          "deco_flower_stand.png",
+          "deco_plant.png",
+          "deco_rug.png",
+          "deco_signboard.png",
+          "deco_warm_lamp.png",
+          "shelf_daily.png",
+          "shelf_snacks.png",
+          "shelf_stationery.png"
+        ]
+      }
+    },
+    {
+      "id": "shelf.shelf_snacks.dimensions",
+      "ok": true,
+      "detail": [
+        208,
+        64
+      ]
+    },
+    {
+      "id": "shelf.shelf_snacks.size_multiple_of_16_grid",
+      "ok": true,
+      "detail": {
+        "w": 208,
+        "h": 64,
+        "footprint": [
+          13,
+          4
+        ]
+      }
+    },
+    {
+      "id": "shelf.shelf_snacks.mode_rgba",
+      "ok": true,
+      "detail": "RGBA"
+    },
+    {
+      "id": "shelf.shelf_snacks.block2_uniform",
+      "ok": true,
+      "detail": "2×2 coarse blocks uniform"
+    },
+    {
+      "id": "shelf.shelf_snacks.has_transparency",
+      "ok": true,
+      "detail": 264
+    },
+    {
+      "id": "shelf.shelf_snacks.has_visible_pixels",
+      "ok": true,
+      "detail": 13048
+    },
+    {
+      "id": "shelf.shelf_snacks.alpha_zero_rgb_cleared",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "id": "shelf.shelf_snacks.canvas_corners_transparent",
+      "ok": true,
+      "detail": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "shelf.shelf_daily.dimensions",
+      "ok": true,
+      "detail": [
+        224,
+        64
+      ]
+    },
+    {
+      "id": "shelf.shelf_daily.size_multiple_of_16_grid",
+      "ok": true,
+      "detail": {
+        "w": 224,
+        "h": 64,
+        "footprint": [
+          14,
+          4
+        ]
+      }
+    },
+    {
+      "id": "shelf.shelf_daily.mode_rgba",
+      "ok": true,
+      "detail": "RGBA"
+    },
+    {
+      "id": "shelf.shelf_daily.block2_uniform",
+      "ok": true,
+      "detail": "2×2 coarse blocks uniform"
+    },
+    {
+      "id": "shelf.shelf_daily.has_transparency",
+      "ok": true,
+      "detail": 264
+    },
+    {
+      "id": "shelf.shelf_daily.has_visible_pixels",
+      "ok": true,
+      "detail": 14072
+    },
+    {
+      "id": "shelf.shelf_daily.alpha_zero_rgb_cleared",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "id": "shelf.shelf_daily.canvas_corners_transparent",
+      "ok": true,
+      "detail": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "shelf.shelf_stationery.dimensions",
+      "ok": true,
+      "detail": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "shelf.shelf_stationery.size_multiple_of_16_grid",
+      "ok": true,
+      "detail": {
+        "w": 160,
+        "h": 64,
+        "footprint": [
+          10,
+          4
+        ]
+      }
+    },
+    {
+      "id": "shelf.shelf_stationery.mode_rgba",
+      "ok": true,
+      "detail": "RGBA"
+    },
+    {
+      "id": "shelf.shelf_stationery.block2_uniform",
+      "ok": true,
+      "detail": "2×2 coarse blocks uniform"
+    },
+    {
+      "id": "shelf.shelf_stationery.has_transparency",
+      "ok": true,
+      "detail": 624
+    },
+    {
+      "id": "shelf.shelf_stationery.has_visible_pixels",
+      "ok": true,
+      "detail": 9616
+    },
+    {
+      "id": "shelf.shelf_stationery.alpha_zero_rgb_cleared",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "id": "shelf.shelf_stationery.canvas_corners_transparent",
+      "ok": true,
+      "detail": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "deco.deco_plant.dimensions",
+      "ok": true,
+      "detail": [
+        32,
+        32
+      ]
+    },
+    {
+      "id": "deco.deco_plant.size_multiple_of_16_grid",
+      "ok": true,
+      "detail": {
+        "w": 32,
+        "h": 32,
+        "footprint": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "deco.deco_plant.mode_rgba",
+      "ok": true,
+      "detail": "RGBA"
+    },
+    {
+      "id": "deco.deco_plant.block2_uniform",
+      "ok": true,
+      "detail": "2×2 coarse blocks uniform"
+    },
+    {
+      "id": "deco.deco_plant.has_transparency",
+      "ok": true,
+      "detail": 324
+    },
+    {
+      "id": "deco.deco_plant.has_visible_pixels",
+      "ok": true,
+      "detail": 700
+    },
+    {
+      "id": "deco.deco_plant.alpha_zero_rgb_cleared",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "id": "deco.deco_plant.canvas_corners_transparent",
+      "ok": true,
+      "detail": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "deco.deco_warm_lamp.dimensions",
+      "ok": true,
+      "detail": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "deco.deco_warm_lamp.size_multiple_of_16_grid",
+      "ok": true,
+      "detail": {
+        "w": 16,
+        "h": 16,
+        "footprint": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "deco.deco_warm_lamp.mode_rgba",
+      "ok": true,
+      "detail": "RGBA"
+    },
+    {
+      "id": "deco.deco_warm_lamp.block2_uniform",
+      "ok": true,
+      "detail": "2×2 coarse blocks uniform"
+    },
+    {
+      "id": "deco.deco_warm_lamp.has_transparency",
+      "ok": true,
+      "detail": 96
+    },
+    {
+      "id": "deco.deco_warm_lamp.has_visible_pixels",
+      "ok": true,
+      "detail": 160
+    },
+    {
+      "id": "deco.deco_warm_lamp.alpha_zero_rgb_cleared",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "id": "deco.deco_warm_lamp.canvas_corners_transparent",
+      "ok": true,
+      "detail": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "deco.deco_flower_stand.dimensions",
+      "ok": true,
+      "detail": [
+        32,
+        32
+      ]
+    },
+    {
+      "id": "deco.deco_flower_stand.size_multiple_of_16_grid",
+      "ok": true,
+      "detail": {
+        "w": 32,
+        "h": 32,
+        "footprint": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "deco.deco_flower_stand.mode_rgba",
+      "ok": true,
+      "detail": "RGBA"
+    },
+    {
+      "id": "deco.deco_flower_stand.block2_uniform",
+      "ok": true,
+      "detail": "2×2 coarse blocks uniform"
+    },
+    {
+      "id": "deco.deco_flower_stand.has_transparency",
+      "ok": true,
+      "detail": 324
+    },
+    {
+      "id": "deco.deco_flower_stand.has_visible_pixels",
+      "ok": true,
+      "detail": 700
+    },
+    {
+      "id": "deco.deco_flower_stand.alpha_zero_rgb_cleared",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "id": "deco.deco_flower_stand.canvas_corners_transparent",
+      "ok": true,
+      "detail": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "deco.deco_signboard.dimensions",
+      "ok": true,
+      "detail": [
+        64,
+        16
+      ]
+    },
+    {
+      "id": "deco.deco_signboard.size_multiple_of_16_grid",
+      "ok": true,
+      "detail": {
+        "w": 64,
+        "h": 16,
+        "footprint": [
+          4,
+          1
+        ]
+      }
+    },
+    {
+      "id": "deco.deco_signboard.mode_rgba",
+      "ok": true,
+      "detail": "RGBA"
+    },
+    {
+      "id": "deco.deco_signboard.block2_uniform",
+      "ok": true,
+      "detail": "2×2 coarse blocks uniform"
+    },
+    {
+      "id": "deco.deco_signboard.has_transparency",
+      "ok": true,
+      "detail": 80
+    },
+    {
+      "id": "deco.deco_signboard.has_visible_pixels",
+      "ok": true,
+      "detail": 944
+    },
+    {
+      "id": "deco.deco_signboard.alpha_zero_rgb_cleared",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "id": "deco.deco_signboard.canvas_corners_transparent",
+      "ok": true,
+      "detail": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "deco.deco_rug.dimensions",
+      "ok": true,
+      "detail": [
+        64,
+        48
+      ]
+    },
+    {
+      "id": "deco.deco_rug.size_multiple_of_16_grid",
+      "ok": true,
+      "detail": {
+        "w": 64,
+        "h": 48,
+        "footprint": [
+          4,
+          3
+        ]
+      }
+    },
+    {
+      "id": "deco.deco_rug.mode_rgba",
+      "ok": true,
+      "detail": "RGBA"
+    },
+    {
+      "id": "deco.deco_rug.block2_uniform",
+      "ok": true,
+      "detail": "2×2 coarse blocks uniform"
+    },
+    {
+      "id": "deco.deco_rug.has_transparency",
+      "ok": true,
+      "detail": 392
+    },
+    {
+      "id": "deco.deco_rug.has_visible_pixels",
+      "ok": true,
+      "detail": 2680
+    },
+    {
+      "id": "deco.deco_rug.alpha_zero_rgb_cleared",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "id": "deco.deco_rug.canvas_corners_transparent",
+      "ok": true,
+      "detail": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "deco.deco_drink_display.dimensions",
+      "ok": true,
+      "detail": [
+        32,
+        48
+      ]
+    },
+    {
+      "id": "deco.deco_drink_display.size_multiple_of_16_grid",
+      "ok": true,
+      "detail": {
+        "w": 32,
+        "h": 48,
+        "footprint": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "deco.deco_drink_display.mode_rgba",
+      "ok": true,
+      "detail": "RGBA"
+    },
+    {
+      "id": "deco.deco_drink_display.block2_uniform",
+      "ok": true,
+      "detail": "2×2 coarse blocks uniform"
+    },
+    {
+      "id": "deco.deco_drink_display.has_transparency",
+      "ok": true,
+      "detail": 80
+    },
+    {
+      "id": "deco.deco_drink_display.has_visible_pixels",
+      "ok": true,
+      "detail": 1456
+    },
+    {
+      "id": "deco.deco_drink_display.alpha_zero_rgb_cleared",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "id": "deco.deco_drink_display.canvas_corners_transparent",
+      "ok": true,
+      "detail": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "deco.deco_plant.deco_transparent_background",
+      "ok": true,
+      "detail": 324
+    },
+    {
+      "id": "deco.deco_plant.deco_no_black_semi_rgb",
+      "ok": true,
+      "detail": {
+        "blackSemiPixels": 0,
+        "minSemiRgbLuma": 36.25
+      }
+    },
+    {
+      "id": "deco.deco_plant.deco_no_black_fringe_on_floor",
+      "ok": true,
+      "detail": {
+        "semiPixels": 16,
+        "minCompositeLumaOnWood": 123.91
+      }
+    },
+    {
+      "id": "deco.deco_plant.deco_no_black_fringe_on_cream",
+      "ok": true,
+      "detail": {
+        "semiPixels": 16,
+        "minCompositeLumaOnCream": 164.46
+      }
+    },
+    {
+      "id": "deco.deco_plant.deco_straight_alpha_not_premultiplied",
+      "ok": true,
+      "detail": {
+        "semiRgbMinLuma": 36.25,
+        "semiCompositeOnBlackMinLuma": 13.77
+      }
+    },
+    {
+      "id": "deco.deco_warm_lamp.deco_transparent_background",
+      "ok": true,
+      "detail": 96
+    },
+    {
+      "id": "deco.deco_warm_lamp.deco_no_black_semi_rgb",
+      "ok": true,
+      "detail": {
+        "blackSemiPixels": 0,
+        "minSemiRgbLuma": 223.46
+      }
+    },
+    {
+      "id": "deco.deco_warm_lamp.deco_no_black_fringe_on_floor",
+      "ok": true,
+      "detail": {
+        "semiPixels": 40,
+        "minCompositeLumaOnWood": 163.03
+      }
+    },
+    {
+      "id": "deco.deco_warm_lamp.deco_no_black_fringe_on_cream",
+      "ok": true,
+      "detail": {
+        "semiPixels": 40,
+        "minCompositeLumaOnCream": 234.14
+      }
+    },
+    {
+      "id": "deco.deco_warm_lamp.deco_straight_alpha_not_premultiplied",
+      "ok": true,
+      "detail": {
+        "semiRgbMinLuma": 223.46,
+        "semiCompositeOnBlackMinLuma": 71.61
+      }
+    },
+    {
+      "id": "deco.deco_flower_stand.deco_transparent_background",
+      "ok": true,
+      "detail": 324
+    },
+    {
+      "id": "deco.deco_flower_stand.deco_no_black_semi_rgb",
+      "ok": true,
+      "detail": {
+        "blackSemiPixels": 0,
+        "minSemiRgbLuma": 36.25
+      }
+    },
+    {
+      "id": "deco.deco_flower_stand.deco_no_black_fringe_on_floor",
+      "ok": true,
+      "detail": {
+        "semiPixels": 8,
+        "minCompositeLumaOnWood": 146.18
+      }
+    },
+    {
+      "id": "deco.deco_flower_stand.deco_no_black_fringe_on_cream",
+      "ok": true,
+      "detail": {
+        "semiPixels": 8,
+        "minCompositeLumaOnCream": 197.24
+      }
+    },
+    {
+      "id": "deco.deco_flower_stand.deco_straight_alpha_not_premultiplied",
+      "ok": true,
+      "detail": {
+        "semiRgbMinLuma": 36.25,
+        "semiCompositeOnBlackMinLuma": 7.71
+      }
+    },
+    {
+      "id": "deco.deco_signboard.deco_transparent_background",
+      "ok": true,
+      "detail": 80
+    },
+    {
+      "id": "deco.deco_signboard.deco_no_black_semi_rgb",
+      "ok": true,
+      "detail": {
+        "blackSemiPixels": 0,
+        "minSemiRgbLuma": null
+      }
+    },
+    {
+      "id": "deco.deco_signboard.deco_no_black_fringe_on_floor",
+      "ok": true,
+      "detail": {
+        "semiPixels": 0,
+        "minCompositeLumaOnWood": null
+      }
+    },
+    {
+      "id": "deco.deco_signboard.deco_no_black_fringe_on_cream",
+      "ok": true,
+      "detail": {
+        "semiPixels": 0,
+        "minCompositeLumaOnCream": null
+      }
+    },
+    {
+      "id": "deco.deco_signboard.deco_straight_alpha_not_premultiplied",
+      "ok": true,
+      "detail": {
+        "semiRgbMinLuma": null,
+        "semiCompositeOnBlackMinLuma": null
+      }
+    },
+    {
+      "id": "deco.deco_rug.deco_transparent_background",
+      "ok": true,
+      "detail": 392
+    },
+    {
+      "id": "deco.deco_rug.deco_no_black_semi_rgb",
+      "ok": true,
+      "detail": {
+        "blackSemiPixels": 0,
+        "minSemiRgbLuma": 56.78
+      }
+    },
+    {
+      "id": "deco.deco_rug.deco_no_black_fringe_on_floor",
+      "ok": true,
+      "detail": {
+        "semiPixels": 16,
+        "minCompositeLumaOnWood": 108.33
+      }
+    },
+    {
+      "id": "deco.deco_rug.deco_no_black_fringe_on_cream",
+      "ok": true,
+      "detail": {
+        "semiPixels": 16,
+        "minCompositeLumaOnCream": 147.8
+      }
+    },
+    {
+      "id": "deco.deco_rug.deco_straight_alpha_not_premultiplied",
+      "ok": true,
+      "detail": {
+        "semiRgbMinLuma": 56.78,
+        "semiCompositeOnBlackMinLuma": 29.25
+      }
+    },
+    {
+      "id": "deco.deco_drink_display.deco_transparent_background",
+      "ok": true,
+      "detail": 80
+    },
+    {
+      "id": "deco.deco_drink_display.deco_no_black_semi_rgb",
+      "ok": true,
+      "detail": {
+        "blackSemiPixels": 0,
+        "minSemiRgbLuma": null
+      }
+    },
+    {
+      "id": "deco.deco_drink_display.deco_no_black_fringe_on_floor",
+      "ok": true,
+      "detail": {
+        "semiPixels": 0,
+        "minCompositeLumaOnWood": null
+      }
+    },
+    {
+      "id": "deco.deco_drink_display.deco_no_black_fringe_on_cream",
+      "ok": true,
+      "detail": {
+        "semiPixels": 0,
+        "minCompositeLumaOnCream": null
+      }
+    },
+    {
+      "id": "deco.deco_drink_display.deco_straight_alpha_not_premultiplied",
+      "ok": true,
+      "detail": {
+        "semiRgbMinLuma": null,
+        "semiCompositeOnBlackMinLuma": null
+      }
+    },
+    {
+      "id": "shelf.shelf_snacks.opaque_body_matches_extraction",
+      "ok": true,
+      "detail": "opaque body RGB copied from baked rack pixels (after fit)"
+    },
+    {
+      "id": "shelf.shelf_snacks.corner_alpha_partial",
+      "ok": true,
+      "detail": {
+        "partialBodyCells": 10
+      }
+    },
+    {
+      "id": "shelf.shelf_snacks.semitransparent_pixel_count_matches",
+      "ok": true,
+      "detail": {
+        "actual": 848,
+        "expected": 848
+      }
+    },
+    {
+      "id": "shelf.shelf_snacks.has_contact_shadow",
+      "ok": true,
+      "detail": 202
+    },
+    {
+      "id": "shelf.shelf_daily.opaque_body_matches_extraction",
+      "ok": true,
+      "detail": "opaque body RGB copied from baked rack pixels (after fit)"
+    },
+    {
+      "id": "shelf.shelf_daily.corner_alpha_partial",
+      "ok": true,
+      "detail": {
+        "partialBodyCells": 10
+      }
+    },
+    {
+      "id": "shelf.shelf_daily.semitransparent_pixel_count_matches",
+      "ok": true,
+      "detail": {
+        "actual": 912,
+        "expected": 912
+      }
+    },
+    {
+      "id": "shelf.shelf_daily.has_contact_shadow",
+      "ok": true,
+      "detail": 218
+    },
+    {
+      "id": "shelf.shelf_daily.body_pixels_native_resolution",
+      "ok": true,
+      "detail": "no resampling: body pixels preserved 1:1 at coarse grid"
+    },
+    {
+      "id": "shelf.shelf_stationery.opaque_body_matches_extraction",
+      "ok": true,
+      "detail": "opaque body RGB copied from baked rack pixels (after fit)"
+    },
+    {
+      "id": "shelf.shelf_stationery.corner_alpha_partial",
+      "ok": true,
+      "detail": {
+        "partialBodyCells": 10
+      }
+    },
+    {
+      "id": "shelf.shelf_stationery.semitransparent_pixel_count_matches",
+      "ok": true,
+      "detail": {
+        "actual": 656,
+        "expected": 656
+      }
+    },
+    {
+      "id": "shelf.shelf_stationery.has_contact_shadow",
+      "ok": true,
+      "detail": 154
+    },
+    {
+      "id": "shelf.shelf_stationery.body_pixels_native_resolution",
+      "ok": true,
+      "detail": "no resampling: body pixels preserved 1:1 at coarse grid"
+    },
+    {
+      "id": "determinism.no_random_or_clock_imports",
+      "ok": true,
+      "detail": {
+        "imports": [
+          "PIL",
+          "__future__",
+          "ast",
+          "collections",
+          "hashlib",
+          "importlib",
+          "json",
+          "numpy",
+          "pathlib",
+          "sys"
+        ],
+        "bannedFound": []
+      }
+    },
+    {
+      "id": "determinism.no_wall_clock_reads",
+      "ok": true,
+      "detail": {
+        "clockReads": []
+      }
+    },
+    {
+      "id": "determinism.no_numpy_random_calls",
+      "ok": true,
+      "detail": {
+        "numpyRandomCalls": []
+      }
+    },
+    {
+      "id": "determinism.fixed_output_ordering",
+      "ok": true,
+      "detail": "explicit module order / sorted preview names; no nondeterministic iterators"
+    },
+    {
+      "id": "safety.generator_created_no_meta_files",
+      "ok": true,
+      "detail": {
+        "newMetasCreatedByThisRun": {
+          "modules": [],
+          "environment": [],
+          "preview": []
+        },
+        "preExisting": {
+          "modules": [
+            "deco_drink_display.png.meta",
+            "deco_flower_stand.png.meta",
+            "deco_plant.png.meta",
+            "deco_rug.png.meta",
+            "deco_signboard.png.meta",
+            "deco_warm_lamp.png.meta",
+            "shelf_daily.png.meta",
+            "shelf_snacks.png.meta",
+            "shelf_stationery.png.meta"
+          ],
+          "environment": [
+            "scene_market.png.meta",
+            "scene_old_street.png.meta",
+            "scene_shop.png.meta",
+            "scene_shop_clean.png.meta",
+            "seasons.meta"
+          ],
+          "preview": []
+        }
+      }
+    },
+    {
+      "id": "safety.clean_base_meta_not_written_by_generator",
+      "ok": true,
+      "detail": {
+        "presentDuringRun": true
+      }
+    },
+    {
+      "id": "safety.module_metas_only_for_expected_pngs",
+      "ok": true,
+      "detail": {
+        "presentModuleMetas": [
+          "deco_drink_display.png.meta",
+          "deco_flower_stand.png.meta",
+          "deco_plant.png.meta",
+          "deco_rug.png.meta",
+          "deco_signboard.png.meta",
+          "deco_warm_lamp.png.meta",
+          "shelf_daily.png.meta",
+          "shelf_snacks.png.meta",
+          "shelf_stationery.png.meta"
+        ],
+        "unexpected": []
+      }
+    },
+    {
+      "id": "safety.preview_has_no_meta",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "safety.original_scene_meta_untouched",
+      "ok": true,
+      "detail": "existing scene_shop.png.meta untouched"
+    },
+    {
+      "id": "preview.contact-sheet.png.exists",
+      "ok": true,
+      "detail": "contact-sheet.png"
+    },
+    {
+      "id": "preview.clean-base.png.exists",
+      "ok": true,
+      "detail": "clean-base.png"
+    },
+    {
+      "id": "preview.clean-base-comparison.png.exists",
+      "ok": true,
+      "detail": "clean-base-comparison.png"
+    },
+    {
+      "id": "preview.default-layout-composite.png.exists",
+      "ok": true,
+      "detail": "default-layout-composite.png"
+    },
+    {
+      "id": "preview.sample-decorated-shop.png.exists",
+      "ok": true,
+      "detail": "sample-decorated-shop.png"
+    },
+    {
+      "id": "preview.deco-on-floor-4x.png.exists",
+      "ok": true,
+      "detail": "deco-on-floor-4x.png"
+    },
+    {
+      "id": "preview.clean-base-comparison.png.valid_png",
+      "ok": true,
+      "detail": {
+        "dimensions": [
+          900,
+          466
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "id": "preview.clean-base.png.valid_png",
+      "ok": true,
+      "detail": {
+        "dimensions": [
+          960,
+          704
+        ],
+        "mode": "RGBA"
+      }
+    },
+    {
+      "id": "preview.contact-sheet.png.valid_png",
+      "ok": true,
+      "detail": {
+        "dimensions": [
+          1880,
+          1874
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "id": "preview.deco-on-floor-4x.png.valid_png",
+      "ok": true,
+      "detail": {
+        "dimensions": [
+          1440,
+          480
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "id": "preview.default-layout-composite.png.valid_png",
+      "ok": true,
+      "detail": {
+        "dimensions": [
+          960,
+          704
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "id": "preview.sample-decorated-shop.png.valid_png",
+      "ok": true,
+      "detail": {
+        "dimensions": [
+          960,
+          704
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "id": "shelf_or_deco.shelf_snacks.reload_matches_runtime",
+      "ok": true,
+      "detail": "written PNG reloaded for QA & preview"
+    },
+    {
+      "id": "shelf_or_deco.shelf_daily.reload_matches_runtime",
+      "ok": true,
+      "detail": "written PNG reloaded for QA & preview"
+    },
+    {
+      "id": "shelf_or_deco.shelf_stationery.reload_matches_runtime",
+      "ok": true,
+      "detail": "written PNG reloaded for QA & preview"
+    },
+    {
+      "id": "shelf_or_deco.deco_plant.reload_matches_runtime",
+      "ok": true,
+      "detail": "written PNG reloaded for QA & preview"
+    },
+    {
+      "id": "shelf_or_deco.deco_warm_lamp.reload_matches_runtime",
+      "ok": true,
+      "detail": "written PNG reloaded for QA & preview"
+    },
+    {
+      "id": "shelf_or_deco.deco_flower_stand.reload_matches_runtime",
+      "ok": true,
+      "detail": "written PNG reloaded for QA & preview"
+    },
+    {
+      "id": "shelf_or_deco.deco_signboard.reload_matches_runtime",
+      "ok": true,
+      "detail": "written PNG reloaded for QA & preview"
+    },
+    {
+      "id": "shelf_or_deco.deco_rug.reload_matches_runtime",
+      "ok": true,
+      "detail": "written PNG reloaded for QA & preview"
+    },
+    {
+      "id": "shelf_or_deco.deco_drink_display.reload_matches_runtime",
+      "ok": true,
+      "detail": "written PNG reloaded for QA & preview"
+    }
+  ],
+  "summary": {
+    "total": 184,
+    "passed": 184,
+    "failed": 0,
+    "allPassed": true,
+    "failedChecks": []
+  }
+}

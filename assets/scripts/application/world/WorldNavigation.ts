@@ -108,6 +108,8 @@ function horizontallyOverlaps(x: number, halfWidth: number, obstacleX: number, o
 export class WorldNavigation {
   private readonly location: PlayerLocationState;
   private readonly moveSpeedUnitsPerSecond: number;
+  /** TASK-011C：场景内动态障碍/交互覆盖（scene_shop 随布局提交更新）；不进入配置/存档。 */
+  private readonly regionOverrides = new Map<string, RegionDefinition>();
 
   public constructor(
     private readonly session: GameSession,
@@ -128,8 +130,46 @@ export class WorldNavigation {
     return this.session;
   }
 
+  /** 当前逻辑区域的有效视图：有动态覆盖（如店内布局）时返回覆盖，用于移动碰撞/交互/表现。 */
   public getCurrentRegion(): RegionDefinition {
-    return this.registry.get(this.location.getRegionId());
+    const regionId = this.location.getRegionId();
+    return this.regionOverrides.get(regionId) ?? this.registry.get(regionId);
+  }
+
+  /**
+   * TASK-011C：设置/清除某区域的动态有效视图（仅内存；不修改 RegionRegistry、配置或存档）。
+   * 只允许覆盖已注册区域；传 null 清除（恢复注册表原视图）。
+   */
+  public setRegionOverride(regionId: string, override: RegionDefinition | null): void {
+    if (override === null) {
+      this.regionOverrides.delete(regionId);
+      return;
+    }
+    if (override.id !== regionId) {
+      throw new WorldNavigationError("INVALID_TRANSITION_TARGET", `Region override id ${override.id} does not match ${regionId}.`);
+    }
+    this.registry.get(regionId);
+    this.regionOverrides.set(regionId, override);
+  }
+
+  public getRegionOverride(regionId: string): RegionDefinition | null {
+    return this.regionOverrides.get(regionId) ?? null;
+  }
+
+  /**
+   * TASK-011C：布局提交后若玩家当前位置被新模块占用，则把玩家移到给定的安全站位
+   * （入口/出生点，由可达性校验保证净空）；返回是否发生重定位。不改变暂停/方向/时间。
+   */
+  public ensurePlayerWalkable(fallbackPosition: WorldPosition): boolean {
+    const region = this.getCurrentRegion();
+    const current = this.location.getPosition();
+    if (isWalkablePosition(region, current)) return false;
+    if (!isWalkablePosition(region, fallbackPosition)) {
+      // 不静默放进障碍：抛错让调用方回滚/拒绝布局。
+      throw new WorldNavigationError("INVALID_TRANSITION_TARGET", "Fallback player position is not walkable in updated region.");
+    }
+    this.location.setPosition(copyWorldPosition(fallbackPosition));
+    return true;
   }
 
   public getLocationSnapshot(): PlayerLocationSnapshot {
@@ -200,7 +240,7 @@ export class WorldNavigation {
     ): SceneTransitionPlan => {
       let targetRegion: RegionDefinition;
       try {
-        targetRegion = this.registry.get(targetRegionId);
+        targetRegion = this.regionOverrides.get(targetRegionId) ?? this.registry.get(targetRegionId);
       } catch {
         throw new WorldNavigationError(
           "INVALID_TRANSITION_TARGET",

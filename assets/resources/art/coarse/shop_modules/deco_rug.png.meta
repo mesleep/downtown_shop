@@ -1,0 +1,134 @@
+{
+  "ver": "1.0.27",
+  "importer": "image",
+  "imported": true,
+  "uuid": "69f47a5d-1dae-46c6-8f02-857c6221f670",
+  "files": [
+    ".json",
+    ".png"
+  ],
+  "subMetas": {
+    "6c48a": {
+      "importer": "texture",
+      "uuid": "69f47a5d-1dae-46c6-8f02-857c6221f670@6c48a",
+      "displayName": "deco_rug",
+      "id": "6c48a",
+      "name": "texture",
+      "userData": {
+        "wrapModeS": "clamp-to-edge",
+        "wrapModeT": "clamp-to-edge",
+        "imageUuidOrDatabaseUri": "69f47a5d-1dae-46c6-8f02-857c6221f670",
+        "isUuid": true,
+        "visible": false,
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "none",
+        "anisotropy": 0
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "f9941": {
+      "importer": "sprite-frame",
+      "uuid": "69f47a5d-1dae-46c6-8f02-857c6221f670@f9941",
+      "displayName": "deco_rug",
+      "id": "f9941",
+      "name": "spriteFrame",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": 0,
+        "offsetY": 0,
+        "trimX": 0,
+        "trimY": 2,
+        "width": 64,
+        "height": 44,
+        "rawWidth": 64,
+        "rawHeight": 48,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [
+            -32,
+            -22,
+            0,
+            32,
+            -22,
+            0,
+            -32,
+            22,
+            0,
+            32,
+            22,
+            0
+          ],
+          "indexes": [
+            0,
+            1,
+            2,
+            2,
+            1,
+            3
+          ],
+          "uv": [
+            0,
+            46,
+            64,
+            46,
+            0,
+            2,
+            64,
+            2
+          ],
+          "nuv": [
+            0,
+            0.041666666666666664,
+            1,
+            0.041666666666666664,
+            0,
+            0.9583333333333334,
+            1,
+            0.9583333333333334
+          ],
+          "minPos": [
+            -32,
+            -22,
+            0
+          ],
+          "maxPos": [
+            32,
+            22,
+            0
+          ]
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "69f47a5d-1dae-46c6-8f02-857c6221f670@6c48a",
+        "atlasUuid": "",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "type": "sprite-frame",
+    "fixAlphaTransparencyArtifacts": false,
+    "hasAlpha": true,
+    "redirect": "69f47a5d-1dae-46c6-8f02-857c6221f670@6c48a"
+  }
+}

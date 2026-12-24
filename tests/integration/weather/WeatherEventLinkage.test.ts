@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cloneDefaultWeatherBusinessRules } from "../../../assets/scripts/application/weather/DefaultWeatherBusinessRules";
-import { WeatherSeasonCustomerDemandPolicy } from "../../../assets/scripts/application/weather/WeatherSeasonCustomerDemandPolicy";
+import { StoreLayoutDemandPolicy } from "../../../assets/scripts/application/layout/StoreLayoutDemandPolicy";
 import { validateGameSaveSnapshot } from "../../../assets/scripts/application/save/GameSaveSnapshotValidator";
 import { GameRuntime } from "../../../assets/scripts/bootstrap/GameRuntime";
 import {
@@ -76,8 +76,13 @@ function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
 
-function wiredPolicy(runtime: GameRuntime): WeatherSeasonCustomerDemandPolicy {
-  return (runtime.customerSimulation as unknown as { policy: WeatherSeasonCustomerDemandPolicy }).policy;
+function wiredPolicy(runtime: GameRuntime): StoreLayoutDemandPolicy {
+  return (runtime.customerSimulation as unknown as { policy: StoreLayoutDemandPolicy }).policy;
+}
+/** TASK-012E：运行时策略 = 天气/季节/事件基础倍率 × 已提交外部布局吸引力（默认 +13%）。 */
+function withLayoutAttraction(runtime: GameRuntime, baseSpawnBps: number): number {
+  const attractionBps = runtime.storeLayoutEffects.resolveExterior().attractionBonusBps;
+  return Math.round((baseSpawnBps * (10000 + attractionBps)) / 10000);
 }
 
 /** Current expected category bps from weather rules + spring (all these tests run in spring 480..~710). */
@@ -91,7 +96,7 @@ function springExpected(runtime: GameRuntime, categoryId: string, eventCategoryB
       getWeatherCategoryDemandBps(businessRules, kind, categoryId),
       getSeasonCategoryDemandBps(businessRules, season, categoryId),
     ),
-    spawn: combineWeatherBusinessBps(eventSpawnBps, getWeatherSpawnProbabilityBps(businessRules, kind)),
+    spawn: withLayoutAttraction(runtime, combineWeatherBusinessBps(eventSpawnBps, getWeatherSpawnProbabilityBps(businessRules, kind))),
   };
 }
 
@@ -141,7 +146,7 @@ describe("TASK-010C 事件合法影响天气（weather_override → WeatherInflu
     expect(policy.categoryDemandMultiplierBps("shop_main", "category_drinks")).toBe(16250);
     expect(policy.categoryDemandMultiplierBps("shop_main", "category_drinks")).toBe(combineWeatherBusinessBps(13000, 12500, 10000));
     expect(policy.categoryDemandMultiplierBps("shop_main", "category_food")).toBe(10000);
-    expect(policy.spawnProbabilityMultiplierBps("shop_main")).toBe(9700);
+    expect(policy.spawnProbabilityMultiplierBps("shop_main")).toBe(withLayoutAttraction(runtime, 9700));
     expect(policy.assess("shop_main", { itemId: "item_bottled_water", categoryId: "category_drinks" } as never)).toEqual({ demandMultiplierBps: 10000, priceAcceptanceMultiplierBps: 10000 });
 
     const before = runtime.exportSaveSnapshot({ savedAt: SAVED_AT, saveId: "weather-event-active", uiSequences: EMPTY_UI_SEQUENCES });
@@ -181,14 +186,14 @@ describe("TASK-010C 事件合法影响天气（weather_override → WeatherInflu
       ["weather_event:world_event_000002:0", "heavy_rain", 100],
     ]);
     expect(runtime.getCurrentWeather()).toMatchObject({ kind: "heavy_rain", source: "influence", influenceId: "weather_event:world_event_000002:0" });
-    expect(wiredPolicy(runtime).spawnProbabilityMultiplierBps("shop_main")).toBe(7500);
+    expect(wiredPolicy(runtime).spawnProbabilityMultiplierBps("shop_main")).toBe(withLayoutAttraction(runtime, 7500));
 
     // 540：暴雨事件（60 分钟）结束；小雨事件（180 分钟）继续 → 接管为 light_rain。
     advanceSaveRuntimeBy(runtime, 60);
     expect(runtime.worldEvents.getActiveEventViews().map((view) => view.eventId)).toEqual(["event_weather_low_001"]);
     expect(runtime.weather.getInfluences().map((entry) => entry.influenceId)).toEqual(["weather_event:world_event_000001:0"]);
     expect(runtime.getCurrentWeather()).toMatchObject({ kind: "light_rain", source: "influence", influenceId: "weather_event:world_event_000001:0" });
-    expect(wiredPolicy(runtime).spawnProbabilityMultiplierBps("shop_main")).toBe(9300);
+    expect(wiredPolicy(runtime).spawnProbabilityMultiplierBps("shop_main")).toBe(withLayoutAttraction(runtime, 9300));
 
     // 660：两个事件都结束 → 自然天气。
     advanceSaveRuntimeBy(runtime, 120);
@@ -217,7 +222,7 @@ describe("TASK-010C 事件合法影响天气（weather_override → WeatherInflu
     }]);
     expect(runtime.getCurrentWeather()).toMatchObject({ kind: "snow", label: "降雪", source: "influence", influenceId: "weather_event:world_event_000001:0" });
     const policy = wiredPolicy(runtime);
-    expect(policy.spawnProbabilityMultiplierBps("shop_main")).toBe(8000);
+    expect(policy.spawnProbabilityMultiplierBps("shop_main")).toBe(withLayoutAttraction(runtime, 8000));
     expect(policy.categoryDemandMultiplierBps("shop_main", "category_food")).toBe(12000);
     expect(policy.categoryDemandMultiplierBps("shop_main", "category_drinks")).toBe(9000);
     expect(policy.categoryDemandMultiplierBps("shop_main", "category_stationery")).toBe(10000);
@@ -322,7 +327,7 @@ describe("TASK-010C 事件合法影响天气（weather_override → WeatherInflu
     expect(runtime.getCurrentWeather().source).toBe("natural");
     const kind = runtime.getCurrentWeather().kind;
     const expectedDrinks = combineWeatherBusinessBps(13000, getWeatherCategoryDemandBps(businessRules, kind, "category_drinks"), 10000);
-    const expectedSpawn = combineWeatherBusinessBps(9000, getWeatherSpawnProbabilityBps(businessRules, kind));
+    const expectedSpawn = withLayoutAttraction(runtime, combineWeatherBusinessBps(9000, getWeatherSpawnProbabilityBps(businessRules, kind)));
     expect(wiredPolicy(runtime).categoryDemandMultiplierBps("shop_main", "category_drinks")).toBe(expectedDrinks);
     expect(wiredPolicy(runtime).spawnProbabilityMultiplierBps("shop_main")).toBe(expectedSpawn);
 
@@ -332,6 +337,6 @@ describe("TASK-010C 事件合法影响天气（weather_override → WeatherInflu
     expect(runtime.weather.getInfluences()).toEqual([]);
     const naturalKind = runtime.getCurrentWeather().kind;
     expect(wiredPolicy(runtime).categoryDemandMultiplierBps("shop_main", "category_drinks")).toBe(getWeatherCategoryDemandBps(businessRules, naturalKind, "category_drinks"));
-    expect(wiredPolicy(runtime).spawnProbabilityMultiplierBps("shop_main")).toBe(getWeatherSpawnProbabilityBps(businessRules, naturalKind));
+    expect(wiredPolicy(runtime).spawnProbabilityMultiplierBps("shop_main")).toBe(withLayoutAttraction(runtime, getWeatherSpawnProbabilityBps(businessRules, naturalKind)));
   });
 });

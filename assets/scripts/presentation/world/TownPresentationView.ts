@@ -15,6 +15,7 @@ import {
   type TownRect,
 } from "./TownArtLayout";
 import { applyWorldDepthOrder } from "./WorldDepthOrder";
+import { resolveShopInteriorRenderState, type ShopInteriorModuleVisual, type ShopInteriorRenderState } from "./ShopInteriorArtLayout";
 
 const TOWN_BASE_PREFIX = "TownBase_";
 const TOWN_UPPER_PREFIX = "TownUpper_";
@@ -108,10 +109,12 @@ export class TownPresentationView {
   ): void {
     if (this.destroyed || !this.parent.isValid) return;
     const state = resolveTownExteriorRenderState(layoutSnapshot);
+    // TASK-011E：室内模块（shops_floor）独立解析；切场景/草稿预览变化时与外部状态一同驱动重建。
+    const interiorState = region.id === "scene_shop" ? resolveShopInteriorRenderState(layoutSnapshot) : null;
     const invalidSignature = [...invalidInstanceIds].sort().join(",");
-    const signature = `${region.id}|${townExteriorRenderSignature(state)}|${invalidSignature}`;
+    const signature = `${region.id}|${townExteriorRenderSignature(state)}|${interiorState?.signature ?? ""}|${invalidSignature}`;
     if (this.currentRegion?.id !== region.id || signature !== this.currentSignature) {
-      this.rebuild(region, state, invalidInstanceIds);
+      this.rebuild(region, state, invalidInstanceIds, interiorState);
       this.currentRegion = region;
       this.currentSignature = signature;
     }
@@ -161,11 +164,19 @@ export class TownPresentationView {
     return node;
   }
 
-  private rebuild(region: RegionDefinition, state: TownExteriorRenderState, invalidInstanceIds: ReadonlySet<string> = new Set<string>()): void {
+  private rebuild(
+    region: RegionDefinition,
+    state: TownExteriorRenderState,
+    invalidInstanceIds: ReadonlySet<string> = new Set<string>(),
+    interiorState: ShopInteriorRenderState | null = null,
+  ): void {
     for (const node of this.nodes) if (node.isValid) node.destroy();
     this.nodes.length = 0;
     if (region.id === "scene_old_street") this.buildStreet(region, state, invalidInstanceIds);
-    else if (region.id === "scene_shop") this.buildInteriorDoor(region, "shop_to_street", TOWN_ART.returnShop, "wood");
+    else if (region.id === "scene_shop") {
+      this.buildInteriorLayout(region, interiorState, invalidInstanceIds);
+      this.buildInteriorDoor(region, "shop_to_street", TOWN_ART.returnShop, "wood");
+    }
     else if (region.id === "scene_market") this.buildInteriorDoor(region, "market_to_street", TOWN_ART.returnMarket, "shutter");
     // Keep overlay guidance nodes last so they render above the rebuilt layers.
     this.highlightNode.setSiblingIndex(this.parent.children.length - 1);
@@ -352,6 +363,140 @@ export class TownPresentationView {
     if (catalogId === "ext_pot_flower") {
       g.fillColor = new Color(255, 190, 196, 255); g.circle(left + width / 2 - 4, 36, 4); g.fill(); g.circle(left + width / 2 + 6, 32, 4); g.fill();
     }
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // TASK-011B/E — 室内模块化渲染（干净底图 + 货架/装饰按布局快照绘制 + 动态名牌 + 非法红显）
+  // ---------------------------------------------------------------------------------------------
+
+  private buildInteriorLayout(
+    region: RegionDefinition,
+    state: ShopInteriorRenderState | null,
+    invalidInstanceIds: ReadonlySet<string>,
+  ): void {
+    if (state === null) return;
+    const worldWidth = region.gridWidth * region.tileSize;
+    const worldHeight = region.gridHeight * region.tileSize;
+    const cleanBase = this.art?.getCleanShopBase() ?? null;
+    if (cleanBase !== null) {
+      // 用无烘焙货架的干净底图覆盖旧场景底图（同一世界坐标，无缩放）；缺图时保留旧底图兜底。
+      const baseNode = this.addNode(new Node(`${TOWN_BASE_PREFIX}ShopInteriorBase`));
+      baseNode.layer = this.parent.layer;
+      baseNode.parent = this.parent;
+      baseNode.addComponent(UITransform).setContentSize(worldWidth, worldHeight);
+      baseNode.setPosition(worldWidth / 2, worldHeight / 2, 0);
+      const baseSprite = baseNode.addComponent(Sprite);
+      baseSprite.sizeMode = Sprite.SizeMode.CUSTOM;
+      baseSprite.type = Sprite.Type.SIMPLE;
+      baseSprite.spriteFrame = cleanBase;
+    }
+    for (const module of state.modules) {
+      if (module.layer === "floor") this.addInteriorFloorModule(module, invalidInstanceIds);
+      else this.addInteriorPropModule(module, invalidInstanceIds);
+      if (module.kind === "shelf") this.addInteriorShelfLabel(module);
+    }
+  }
+
+  private addInteriorFloorModule(module: ShopInteriorModuleVisual, invalidInstanceIds: ReadonlySet<string>): void {
+    const rect = module.rect;
+    const node = this.addNode(new Node(`${TOWN_BASE_PREFIX}${module.id}`));
+    node.layer = this.parent.layer;
+    node.parent = this.parent;
+    node.addComponent(UITransform).setContentSize(rect.width, rect.height);
+    node.setPosition(rect.x + rect.width / 2, rect.y + rect.height / 2, 0);
+    const frame = this.art?.getShopModuleSprite(module.artKey) ?? null;
+    if (frame !== null) {
+      const sprite = node.addComponent(Sprite);
+      sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+      sprite.type = Sprite.Type.SIMPLE;
+      sprite.spriteFrame = frame;
+    } else {
+      this.drawInteriorModuleFallback(node, rect.width, rect.height, module);
+    }
+    if (invalidInstanceIds.has(module.id)) this.addInvalidInteriorOverlay(node, rect.width, rect.height);
+  }
+
+  private addInteriorPropModule(module: ShopInteriorModuleVisual, invalidInstanceIds: ReadonlySet<string>): void {
+    const rect = module.rect;
+    const propNode = this.addNode(new Node(`${TOWN_PROP_PREFIX}${module.id}`));
+    propNode.layer = this.parent.layer;
+    propNode.parent = this.parent;
+    propNode.addComponent(UITransform).setContentSize(rect.width, rect.height);
+    // 与角色相同的脚底锚点：排序 y = 占地底边；贴图中心上移半高。
+    propNode.setPosition(rect.x + rect.width / 2, rect.y, 0);
+    const child = new Node("Visual");
+    child.layer = this.parent.layer;
+    child.parent = propNode;
+    child.addComponent(UITransform).setContentSize(rect.width, rect.height);
+    child.setPosition(0, rect.height / 2, 0);
+    const frame = this.art?.getShopModuleSprite(module.artKey) ?? null;
+    if (frame !== null) {
+      const sprite = child.addComponent(Sprite);
+      sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+      sprite.type = Sprite.Type.SIMPLE;
+      sprite.spriteFrame = frame;
+    } else {
+      this.drawInteriorModuleFallback(child, rect.width, rect.height, module);
+    }
+    if (invalidInstanceIds.has(module.id)) this.addInvalidInteriorOverlay(child, rect.width, rect.height);
+  }
+
+  private drawInteriorModuleFallback(node: Node, width: number, height: number, module: ShopInteriorModuleVisual): void {
+    const g = node.getComponent(Graphics) ?? node.addComponent(Graphics);
+    const left = -width / 2;
+    const bottom = -height / 2;
+    if (module.kind === "shelf") {
+      g.fillColor = new Color(112, 71, 37, 255); g.roundRect(left, bottom, width, height, 5); g.fill();
+      g.fillColor = new Color(73, 47, 32, 255); g.rect(left + 2, bottom + 2, width - 4, 8); g.fill();
+      g.fillColor = new Color(214, 168, 102, 255);
+      for (let i = 0; i < 5; i += 1) g.rect(left + 8 + i * Math.max(16, (width - 16) / 5), bottom + 18, 10, 18);
+      g.fill();
+      return;
+    }
+    g.fillColor = new Color(43, 146, 120, 255); g.roundRect(left, bottom, width, height, 4); g.fill();
+    g.strokeColor = new Color(241, 201, 109, 255); g.lineWidth = 2; g.roundRect(left + 1, bottom + 1, width - 2, height - 2, 4); g.stroke();
+  }
+
+  private addInvalidInteriorOverlay(node: Node, width: number, height: number): void {
+    const invalid = new Node("InvalidPreview");
+    invalid.layer = this.parent.layer;
+    invalid.parent = node;
+    invalid.addComponent(UITransform).setContentSize(width, height);
+    invalid.setPosition(0, 0, 0);
+    const ig = invalid.addComponent(Graphics);
+    ig.fillColor = new Color(226, 72, 61, 90);
+    ig.strokeColor = new Color(255, 108, 92, 255);
+    ig.lineWidth = 2.5;
+    ig.roundRect(-width / 2 - 2, -height / 2 - 2, width + 4, height + 4, 5);
+    ig.fill(); ig.stroke();
+    ig.strokeColor = new Color(255, 198, 188, 220);
+    ig.lineWidth = 1.5;
+    ig.moveTo(-width / 2, -height / 2); ig.lineTo(width / 2, height / 2);
+    ig.moveTo(-width / 2, height / 2); ig.lineTo(width / 2, -height / 2);
+    ig.stroke();
+  }
+
+  private addInteriorShelfLabel(module: ShopInteriorModuleVisual): void {
+    const rect = module.rect;
+    // 名称以 _label 结尾 → WorldDepthOrder 归入 label 层（在角色与模块之上）。
+    const labelNode = this.addNode(new Node(`TownLabel_${module.id}_label`));
+    labelNode.layer = this.parent.layer;
+    labelNode.parent = this.parent;
+    labelNode.addComponent(UITransform).setContentSize(240, 28);
+    labelNode.setPosition(rect.x + rect.width / 2, rect.y + rect.height + 14, 0);
+    const label = labelNode.addComponent(Label);
+    label.string = module.displayName;
+    label.fontSize = 20;
+    label.lineHeight = 24;
+    label.color = new Color(255, 248, 232, 255);
+    label.enableOutline = true;
+    label.outlineColor = new Color(46, 34, 28, 255);
+    label.outlineWidth = 2;
+    label.useSystemFont = true;
+    label.fontFamily = "Arial";
+    label.horizontalAlign = Label.HorizontalAlign.CENTER;
+    label.verticalAlign = Label.VerticalAlign.CENTER;
+    label.overflow = Label.Overflow.SHRINK;
   }
 
   private buildInteriorDoor(region: RegionDefinition, doorId: string, artKey: string, fallback: "wood" | "shutter"): void {

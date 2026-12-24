@@ -150,6 +150,12 @@ export interface ShelfDetailView {
   readonly priceSliderMaxCents: MoneyCents;
   readonly priceDirty: boolean;
   readonly priceBelowCost: boolean;
+  /** TASK-011D：当前货架附近装饰对本品类的售价加成（bps；0=无）；有效售价 = actualPriceCents × (10000+bonus)/10000 裁剪。 */
+  readonly layoutPriceBonusBps?: number;
+  /** TASK-011D：装饰后有效售价（分）；无奖励时等于 actualPriceCents。 */
+  readonly layoutEffectivePriceCents?: number;
+  /** TASK-011D：奖励来源名称列表（UI 展示“增益来源和数值”）。 */
+  readonly layoutPriceSources?: readonly string[];
 }
 
 export interface ShelfViewModel {
@@ -262,6 +268,17 @@ const FINANCE_STATUS_LABEL: Readonly<Record<FinanceBillViewStatus, string>> = {
 export class ShopUiController {
   /** TASK-014C：纯表现层音频事件出口（由 GameBootstrap 注入 AudioManager）；不改经营/UI 逻辑。 */
   public audioSink: ((event: AudioEventName) => void) | null = null;
+  /**
+   * TASK-011D/012E：可选有效售价解析（基础零售价 → 店内区域装饰 → 上下限裁剪），由 GameBootstrap 注入；
+   * 试营业订单锁定与顾客看到的价格使用同一有效价。缺省 null → 沿用经济实际零售价（旧测试不变）。
+   */
+  public effectiveUnitPriceCents: ((containerId: string, itemId: string, basePriceCents: number) => number) | null = null;
+  /** TASK-011D：货架详情展示用的装饰价格增益来源（由 GameBootstrap 注入；缺省无）。 */
+  public shelfLayoutPriceInfo: ((containerId: string, itemId: string, basePriceCents: number) => {
+    readonly priceBonusBps: number;
+    readonly effectivePriceCents: number;
+    readonly sourceNames: readonly string[];
+  }) | null = null;
   private emitAudio(event: AudioEventName): void {
     try { this.audioSink?.(event); } catch { /* 音频表现失败不影响经营 UI */ }
   }
@@ -991,6 +1008,9 @@ export class ShopUiController {
         const view = items.find((candidate) => candidate.itemId === item.id);
         if (view !== undefined) {
         const actualPriceCents = this.economy.getRetailPrice(item.id);
+        const layoutPrice = this.shelfLayoutPriceInfo === null
+          ? null
+          : this.shelfLayoutPriceInfo(shelfId, item.id, actualPriceCents);
         const warehouseCapacity = Math.max(0, view.warehouseQuantity);
         const maxRestockQuantity = Math.max(0, Math.min(warehouseCapacity, this.shop.shelfCapacity - usedQuantity));
         const proposedPriceCents = this.priceDraftCents ?? actualPriceCents;
@@ -1021,6 +1041,9 @@ export class ShopUiController {
             priceSliderMaxCents: bounds.maxCents,
             priceDirty: proposedPriceCents !== actualPriceCents,
             priceBelowCost: proposedPriceCents < item.basePurchasePriceCents,
+            layoutPriceBonusBps: layoutPrice?.priceBonusBps ?? 0,
+            layoutEffectivePriceCents: layoutPrice?.effectivePriceCents ?? actualPriceCents,
+            layoutPriceSources: layoutPrice?.sourceNames ?? [],
           };
         }
       } catch {
@@ -1309,7 +1332,11 @@ export class ShopUiController {
         const record = this.economy.getInventoryRecord(shelfId, item.id);
         const available = record === null ? 0 : record.quantity - record.reservedQuantity;
         if (available > 0) {
-          lines = [{ itemId: item.id, containerId: shelfId, quantity: Math.min(4, available) }];
+          const basePrice = this.economy.getRetailPrice(item.id);
+          const unitPriceCents = this.effectiveUnitPriceCents === null
+            ? basePrice
+            : this.effectiveUnitPriceCents(shelfId, item.id, basePrice);
+          lines = [{ itemId: item.id, containerId: shelfId, quantity: Math.min(4, available), unitPriceCents }];
           break;
         }
       }

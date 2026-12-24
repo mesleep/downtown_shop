@@ -24,7 +24,9 @@ import {
   validateStoreLayoutSnapshot,
 } from "../../../assets/scripts/domain/layout/StoreLayoutRules";
 import {
+  STORE_DECORATION_EFFECT_KINDS,
   STORE_LAYOUT_RESOURCE_NAME,
+  type StoreDecorationEffect,
   type StoreLayoutDefinition,
 } from "../../../assets/scripts/domain/layout/StoreLayoutTypes";
 import {
@@ -40,6 +42,30 @@ function clone<T>(value: T): T {
 function productionLayoutRaw(): Record<string, unknown> {
   return JSON.parse(readFileSync(resolve(PRODUCTION_CONFIG_DIR, `${STORE_LAYOUT_RESOURCE_NAME}.json`), "utf8")) as Record<string, unknown>;
 }
+
+/**
+ * TASK-012E 店外装饰效果口径（与 default-store-layout.json、StoreLayoutEffects.resolveExterior 一致）：
+ * 12 个带效果的外景目录（3 招牌 / 2 门灯 / 门垫 / 前坪 6 种）与 4 个纯外观候选（雨棚 ×2、橱窗 ×2，effects=[]）。
+ * 全部店外效果 radiusCells=8；attraction 系 capBps=1500；first_purchase_intent capBps=500。
+ */
+const EXPECTED_EXTERIOR_EFFECTS: Readonly<Record<string, readonly StoreDecorationEffect[]>> = {
+  ext_pot_plant: [{ kind: "shop_attraction", targetTags: ["customer"], radiusCells: 8, valueBps: 100, capBps: 1500 }],
+  ext_pot_flower: [{ kind: "first_purchase_intent", targetTags: ["customer"], radiusCells: 8, valueBps: 200, capBps: 500 }],
+  ext_bench: [{ kind: "shop_attraction", targetTags: ["customer"], radiusCells: 8, valueBps: 200, capBps: 1500 }],
+  ext_bike: [{ kind: "footfall_weight", targetTags: ["shop"], radiusCells: 8, valueBps: 100, capBps: 1500 }],
+  ext_menu_board: [{ kind: "shop_attraction", targetTags: ["customer"], radiusCells: 8, valueBps: 400, capBps: 1500 }],
+  ext_drink_barrel: [{ kind: "first_purchase_intent", targetTags: ["customer"], radiusCells: 8, valueBps: 400, capBps: 500 }],
+  ext_sign_warm: [{ kind: "footfall_weight", targetTags: ["shop"], radiusCells: 8, valueBps: 500, capBps: 1500 }],
+  ext_sign_lightbox: [{ kind: "footfall_weight", targetTags: ["shop"], radiusCells: 8, valueBps: 500, capBps: 1500 }],
+  ext_sign_cloth: [{ kind: "footfall_weight", targetTags: ["shop"], radiusCells: 8, valueBps: 500, capBps: 1500 }],
+  ext_awning_red: [],
+  ext_awning_cream: [],
+  ext_lamp_lantern: [{ kind: "shop_attraction", targetTags: ["shop"], radiusCells: 8, valueBps: 300, capBps: 1500 }],
+  ext_lamp_sconce: [{ kind: "shop_attraction", targetTags: ["shop"], radiusCells: 8, valueBps: 300, capBps: 1500 }],
+  ext_window_goods: [],
+  ext_window_flowers: [],
+  ext_door_mat: [{ kind: "shop_attraction", targetTags: ["customer"], radiusCells: 8, valueBps: 100, capBps: 1500 }],
+};
 
 function buildFromRaw(
   mutate: (raw: { manifest: Record<string, unknown>; collections: Map<string, unknown> }) => void,
@@ -324,7 +350,9 @@ describe("TASK-011A/012D default-store-layout.json（schemaVersion 2）", () => 
       expect(entry.interactionPoint).toBeNull();
       expect(entry.productCategories).toEqual([]);
       expect(entry.tags.length).toBeGreaterThan(0);
-      expect(entry.effects).toEqual([]);
+      // TASK-012E：前坪 6 种装饰均带一条合法外景效果（数值与表一致，不再全空）。
+      expect(entry.effects).toEqual(EXPECTED_EXTERIOR_EFFECTS[id]);
+      expect(entry.effects.length, id).toBeGreaterThan(0);
       expect(entry.displayName.trim()).not.toBe("");
     }
 
@@ -340,6 +368,8 @@ describe("TASK-011A/012D default-store-layout.json（schemaVersion 2）", () => 
     for (const entry of facade) {
       expect(entry).toMatchObject({ kind: "decoration", area: "exterior", spaceId: "shop_facade", rotatable: false });
       expect(entry.slotIds.length).toBeGreaterThan(0);
+      // TASK-012E：招牌 ×3 / 门灯 ×2 / 门垫带效果；雨棚 ×2 与橱窗 ×2 保持纯外观 effects=[]。
+      expect(entry.effects, entry.id).toEqual(EXPECTED_EXTERIOR_EFFECTS[entry.id]);
       for (const slotId of entry.slotIds) {
         const slot = definition.exterior.facadeSlots.find((candidate) => candidate.id === slotId)!;
         expect(slot.allowedCatalogIds).toContain(entry.id);
@@ -356,6 +386,43 @@ describe("TASK-011A/012D default-store-layout.json（schemaVersion 2）", () => 
         expect(entry.slotIds).toContain(slot.id);
         expect(Object.values(facadeSpriteBySlot[slot.id] ?? [])).toContain(entry.spriteAssetId);
       }
+    }
+    // TASK-012E 汇总：所有外景目录都有预期效果表项；恰好 12 个带非空合法效果、4 个纯外观保持为空。
+    const exteriorDecorations = definition.modules.filter((entry) => entry.area === "exterior");
+    expect(exteriorDecorations).toHaveLength(16);
+    for (const entry of exteriorDecorations) {
+      const expected = EXPECTED_EXTERIOR_EFFECTS[entry.id];
+      expect(expected, entry.id).toBeDefined();
+      expect(entry.effects, entry.id).toEqual(expected);
+      for (const effect of entry.effects) {
+        expect(STORE_DECORATION_EFFECT_KINDS).toContain(effect.kind);
+        expect(effect.radiusCells, `${entry.id} radiusCells`).toBe(8);
+        expect(effect.valueBps, `${entry.id} valueBps`).toBeGreaterThan(0);
+        expect(effect.capBps, `${entry.id} capBps`).toBeGreaterThanOrEqual(effect.valueBps);
+        expect(effect.targetTags.length, `${entry.id} targetTags`).toBeGreaterThan(0);
+      }
+    }
+    expect(exteriorDecorations.filter((entry) => entry.effects.length > 0).map((entry) => entry.id)).toEqual([
+      "ext_pot_plant", "ext_pot_flower", "ext_bench", "ext_bike", "ext_menu_board", "ext_drink_barrel",
+      "ext_sign_warm", "ext_sign_lightbox", "ext_sign_cloth", "ext_lamp_lantern", "ext_lamp_sconce", "ext_door_mat",
+    ]);
+    expect(exteriorDecorations.filter((entry) => entry.effects.length === 0).map((entry) => entry.id)).toEqual([
+      "ext_awning_red", "ext_awning_cream", "ext_window_goods", "ext_window_flowers",
+    ]);
+    // facade 默认实例效果覆盖：signboard / doorlamp / door_mat 均带效果；awning / windows 纯外观（按任务表）。
+    const facadeDefaults = definition.defaultLayout.instances.filter((instance) => instance.spaceId === "shop_facade");
+    const facadeEffectsByInstanceId = new Map(
+      facadeDefaults.map((instance) => [instance.id, definition.modules.find((entry) => entry.id === instance.catalogId)!.effects]),
+    );
+    expect(facadeEffectsByInstanceId.get("facade_signboard")!.map((effect) => effect.kind)).toEqual(["footfall_weight"]);
+    expect(facadeEffectsByInstanceId.get("facade_doorlamp")!.map((effect) => effect.kind)).toEqual(["shop_attraction"]);
+    expect(facadeEffectsByInstanceId.get("facade_door_mat")!.map((effect) => effect.kind)).toEqual(["shop_attraction"]);
+    expect(facadeEffectsByInstanceId.get("facade_awning")).toEqual([]);
+    expect(facadeEffectsByInstanceId.get("facade_window_left")).toEqual([]);
+    expect(facadeEffectsByInstanceId.get("facade_window_right")).toEqual([]);
+    for (const instance of facadeDefaults) {
+      const entry = definition.modules.find((candidate) => candidate.id === instance.catalogId)!;
+      if (entry.effects.length > 0) expect(facadeEffectsByInstanceId.get(instance.id), instance.id).toEqual(entry.effects);
     }
     // 室内外目录不混放：interior 模块全为 shop_floor，ext_* 全为 exterior。
     for (const entry of definition.modules) {

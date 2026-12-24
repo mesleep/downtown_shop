@@ -3,6 +3,7 @@ import { cloneDefaultWeatherBusinessRules } from "../../../assets/scripts/applic
 import { cloneDefaultWeatherRules } from "../../../assets/scripts/application/weather/DefaultWeatherRules";
 import { WeatherRuntime } from "../../../assets/scripts/application/weather/WeatherRuntime";
 import { WeatherSeasonCustomerDemandPolicy } from "../../../assets/scripts/application/weather/WeatherSeasonCustomerDemandPolicy";
+import { StoreLayoutDemandPolicy } from "../../../assets/scripts/application/layout/StoreLayoutDemandPolicy";
 import { ShopEconomyCustomerGateway } from "../../../assets/scripts/application/customer/ShopEconomyCustomerGateway";
 import { GameRuntime } from "../../../assets/scripts/bootstrap/GameRuntime";
 import { CustomerStoreSimulation } from "../../../assets/scripts/domain/customer/CustomerStoreSimulation";
@@ -229,23 +230,30 @@ describe("TASK-010C 真实 CustomerStoreSimulation 路径：天气倍率影响�
 describe("TASK-010C GameRuntime 真实接线：唯一天气/季节策略组合", () => {
   it("GameRuntime 的 CustomerStoreSimulation 注入 WeatherSeasonCustomerDemandPolicy，读取真实天气与季节", () => {
     const runtime = GameRuntime.createNewFromConfig(PRODUCTION_GAME_CONFIG);
-    const wired = runtime.customerSimulation as unknown as { policy: WeatherSeasonCustomerDemandPolicy };
-    expect(wired.policy).toBeInstanceOf(WeatherSeasonCustomerDemandPolicy);
-    expect(wired.policy.getRules()).toEqual(runtime.weatherBusinessRules);
+    // TASK-011D/012E：GameRuntime 在天气/季节策略外层组合 StoreLayoutDemandPolicy（店内购买权重/店外吸引力）。
+    const wired = runtime.customerSimulation as unknown as { policy: StoreLayoutDemandPolicy };
+    expect(wired.policy).toBeInstanceOf(StoreLayoutDemandPolicy);
+    const weatherPolicy = wired.policy.getBasePolicy();
+    expect(weatherPolicy).toBeInstanceOf(WeatherSeasonCustomerDemandPolicy);
+    expect((weatherPolicy as WeatherSeasonCustomerDemandPolicy).getRules()).toEqual(runtime.weatherBusinessRules);
     expect(runtime.weatherBusinessRules).toEqual(businessRules);
+    // 默认外部布局吸引力 +13%（1300 bps）：spawn = 天气/季节/事件基础 ×(10000+1300)/10000。
+    expect(runtime.storeLayoutEffects.resolveExterior().attractionBonusBps).toBe(1300);
+    const withLayoutAttraction = (baseBps: number): number => Math.round((baseBps * (10000 + runtime.storeLayoutEffects.resolveExterior().attractionBonusBps)) / 10000);
 
     const kind = runtime.getCurrentWeather().kind;
     const weatherBps = getWeatherCategoryDemandBps(businessRules, kind, "category_drinks");
-    // 480 分钟是春季：季节冷饮中性。
+    // 480 分钟是春季：季节冷饮中性；店内暂未摆装饰 → 类别需求/购买权重不变。
     expect(wired.policy.categoryDemandMultiplierBps("shop_main", "category_drinks")).toBe(combineWeatherBusinessBps(10000, weatherBps, 10000));
-    expect(wired.policy.spawnProbabilityMultiplierBps("shop_main")).toBe(getWeatherSpawnProbabilityBps(businessRules, kind));
+    expect((weatherPolicy as WeatherSeasonCustomerDemandPolicy).spawnProbabilityMultiplierBps("shop_main")).toBe(getWeatherSpawnProbabilityBps(businessRules, kind));
+    expect(wired.policy.spawnProbabilityMultiplierBps("shop_main")).toBe(withLayoutAttraction(getWeatherSpawnProbabilityBps(businessRules, kind)));
 
     // 注入合法天气影响后（事件天气同样走这条权威路径），策略即时反映新天气。
     runtime.weather.applyInfluence({
       influenceId: "manual_runtime_policy_001", sourceId: "manual_policy", kind: "heavy_rain",
       startsAtMinute: 480, endsAtMinute: 500, priority: 10,
     });
-    expect(wired.policy.spawnProbabilityMultiplierBps("shop_main")).toBe(7500);
+    expect(wired.policy.spawnProbabilityMultiplierBps("shop_main")).toBe(withLayoutAttraction(7500));
     expect(wired.policy.categoryDemandMultiplierBps("shop_main", "category_food")).toBe(10300);
     expect(wired.policy.categoryDemandMultiplierBps("shop_main", "category_drinks")).toBe(10000);
     expect(runtime.getCurrentWeather().kind).toBe("heavy_rain");

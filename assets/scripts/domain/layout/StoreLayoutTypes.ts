@@ -60,6 +60,9 @@ export const STORE_DECORATION_EFFECT_KINDS = [
   "local_price_multiplier",
   "local_purchase_weight",
   "local_patience_bonus",
+  "shop_attraction",
+  "footfall_weight",
+  "first_purchase_intent",
 ] as const;
 export type StoreDecorationEffectKind = (typeof STORE_DECORATION_EFFECT_KINDS)[number];
 
@@ -263,7 +266,18 @@ export type StoreLayoutIssueCode =
   | "LAYOUT_DEFINITION_INVALID_EFFECT"
   | "LAYOUT_DEFINITION_INVALID_DEFAULT_LAYOUT"
   | "LAYOUT_DEFINITION_MISSING_EXTERIOR_DEFAULT"
-  | "LAYOUT_WORLD_MISMATCH_REGION";
+  | "LAYOUT_WORLD_MISMATCH_REGION"
+  // TASK-011C：室内布局可达性/动态导航确认门（通道净宽要求 ≥64px；固定/货架交互点可达）
+  | "ACCESS_ENTRANCE_BLOCKED"
+  | "ACCESS_EXIT_BLOCKED"
+  | "ACCESS_SHELF_MISSING"
+  | "ACCESS_SHELF_INTERACTION_BLOCKED"
+  | "ACCESS_SHELF_UNREACHABLE"
+  | "ACCESS_QUEUE_BLOCKED"
+  | "ACCESS_CHECKOUT_UNREACHABLE"
+  | "ACCESS_STORAGE_UNREACHABLE"
+  | "ACCESS_DOOR_CLEARANCE_BLOCKED"
+  | "ACCESS_PATH_TOO_NARROW";
 
 export interface StoreLayoutIssue {
   readonly code: StoreLayoutIssueCode;

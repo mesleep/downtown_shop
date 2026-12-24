@@ -100,8 +100,11 @@ export function addShelfRestockDetail(
     `货架 ${detail.shelfQuantity}/${view.capacity} · 预留 ${detail.reservedQuantity} · 可用 ${detail.availableQuantity}`,
     compact ? SHOP_FONTS.detailBodyCompact : SHOP_FONTS.detailBody,
     shopBox(cardLeft + d.padding + (innerWidth - 116) / 2, d.infoAY, innerWidth - 116, 24), shopColor("cream"), Label.HorizontalAlign.LEFT);
-  addShopLabel(parent, "ShelfDetailReference", `参考价 ${formatYuan(detail.referenceRetailPriceCents)}/${detail.unit}`,
-    compact ? 12 : 13, shopBox(cardRight - d.padding - 58, d.infoAY, 116, 22), shopColor("mutedText"), Label.HorizontalAlign.RIGHT);
+  const restockDecorText = (detail.layoutPriceBonusBps ?? 0) > 0
+    ? `参考价 ${formatYuan(detail.referenceRetailPriceCents)} · 装饰后 ${formatYuan(detail.layoutEffectivePriceCents ?? detail.actualPriceCents)}`
+    : `参考价 ${formatYuan(detail.referenceRetailPriceCents)}/${detail.unit}`;
+  addShopLabel(parent, "ShelfDetailReference", restockDecorText,
+    compact ? 12 : 13, shopBox(cardRight - d.padding - 92, d.infoAY, 184, 22), shopColor((detail.layoutPriceBonusBps ?? 0) > 0 ? "goldText" : "mutedText"), Label.HorizontalAlign.RIGHT);
   const infoB = addShopLabel(parent, "ShelfDetailInfoB",
     `仓库 ${detail.warehouseQuantity} · 最多补 ${detail.maxRestockQuantity} · 补后仓库 ${detail.warehouseAfterRestock}`,
     compact ? SHOP_FONTS.detailBodyCompact : SHOP_FONTS.detailBody,
@@ -206,8 +209,11 @@ export function addShelfPriceDetail(
     addShopLabel(parent, "ShelfDetailTag", tag, compact ? 13 : 15, shopBox(cardRight - d.padding - 42, d.titleY, 84, 26),
       shopColor(detail.stockStatus === "out" ? "coralStatus" : "goldText"), Label.HorizontalAlign.RIGHT);
   }
+  const layoutPriceSuffix = (detail.layoutPriceBonusBps ?? 0) > 0
+    ? ` · 装饰后 ${formatYuan(detail.layoutEffectivePriceCents ?? detail.actualPriceCents)}（+${((detail.layoutPriceBonusBps ?? 0) / 100).toFixed((detail.layoutPriceBonusBps ?? 0) % 100 === 0 ? 0 : 1)}%${(detail.layoutPriceSources ?? []).length > 0 ? "：" + (detail.layoutPriceSources ?? []).join("、") : ""}）`
+    : "";
   addShopLabel(parent, "ShelfPriceCurrent",
-    `当前售价 ${formatYuan(detail.actualPriceCents)} · 货架 ${detail.shelfQuantity}/${view.capacity} · 可售 ${detail.availableQuantity}`,
+    `当前售价 ${formatYuan(detail.actualPriceCents)}${layoutPriceSuffix} · 货架 ${detail.shelfQuantity}/${view.capacity} · 可售 ${detail.availableQuantity}`,
     compact ? SHOP_FONTS.detailBodyCompact : SHOP_FONTS.detailBody,
     shopBox(cardLeft + d.padding + innerWidth / 2, d.priceLineY, innerWidth, 24), shopColor("cream"), Label.HorizontalAlign.LEFT);
 

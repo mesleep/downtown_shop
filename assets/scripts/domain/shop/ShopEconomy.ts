@@ -661,7 +661,13 @@ export class ShopEconomy {
       if (!shop.shelfContainerIds.includes(containerId)) {
         throw new EconomyError("INVALID_SALE_CONTAINER", `只能从该门店货架预留商品：${containerId}。`);
       }
-      const unitPriceCents = this.getRetailPrice(itemId);
+      // TASK-011D/012E：顾客订单可由表现层定价策略传入已裁剪的有效单价（店内区域装饰加成）；
+      // 未提供时严格沿用实际零售价。锁定后的有效单价随订单进入既有预留/收银/账本，不新增存档字段。
+      const overridePrice = input.unitPriceCents;
+      if (overridePrice !== undefined && (!Number.isSafeInteger(overridePrice) || overridePrice <= 0)) {
+        throw new EconomyError("INVALID_ORDER_LINE", `订单第 ${index + 1} 行锁定单价必须是正安全整数（分）。`);
+      }
+      const unitPriceCents = overridePrice ?? this.getRetailPrice(itemId);
       lines.push(Object.freeze({ itemId, containerId, quantity, unitPriceCents }));
       totalCents = addCents(totalCents, multiplyCents(unitPriceCents, quantity));
     }

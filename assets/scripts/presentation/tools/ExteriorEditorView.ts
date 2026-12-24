@@ -39,6 +39,13 @@ interface LooseLayoutService {
   clearDraftPreview?: () => void;
   commitDraft?: () => { ok: boolean; issues?: readonly { message?: string; code?: string }[] };
   cancelDraft?: () => void;
+  /** TASK-011B：室内装修视图/操作（与店外共用同一 StoreLayoutService 草稿）。 */
+  getInteriorDraftView?: () => any;
+  getInteriorEffectSummary?: () => { readonly lines: readonly string[]; readonly ok?: boolean } | null;
+  getExteriorEffectSummary?: () => { readonly lines: readonly string[]; readonly text: string; readonly ok?: boolean } | null;
+  addInteriorModule?: (catalogId: string, gridX: number, gridY: number, rotation?: number) => { ok: boolean; issues?: readonly { message?: string; code?: string }[]; instance?: { id?: string } };
+  previewAddInteriorModule?: (catalogId: string, gridX: number, gridY: number, rotation?: number) => unknown;
+  previewRotateDraftModule?: (instanceId: string, rotation: number) => { ok: boolean; issues?: readonly { message?: string; code?: string }[] } | undefined;
 }
 
 export interface ExteriorEditorCallbacks {
@@ -67,6 +74,7 @@ export class ExteriorEditorView {
   private panelRect: TownRect = { x: 0, y: 0, width: 372, height: 470 };
   private prepared = false;
   private closed = false;
+  private mode: "exterior" | "interior" = "exterior";
   private selectedPaletteCatalogId: string | null = "ext_pot_plant";
   private selectedModuleId: string | null = null;
   private placementRotation = 0;
@@ -80,7 +88,10 @@ export class ExteriorEditorView {
     private readonly getWorldRootPosition: () => { x: number; y: number } | null,
     private readonly service: LooseLayoutService,
     private readonly callbacks: ExteriorEditorCallbacks,
+    initialMode: "exterior" | "interior" = "exterior",
   ) {
+    this.mode = initialMode;
+    this.selectedPaletteCatalogId = initialMode === "interior" ? "deco_plant" : "ext_pot_plant";
     this.root = new Node("ExteriorEditorOverlay");
     this.root.layer = parent.layer;
     this.root.parent = parent;
@@ -98,28 +109,65 @@ export class ExteriorEditorView {
     return !this.closed;
   }
 
+  public getMode(): "exterior" | "interior" {
+    return this.mode;
+  }
+
   public getDebugState(): unknown {
     const view = this.readView();
-    return {
+    const effects = this.service.getInteriorEffectSummary?.() ?? null;
+    const exteriorEffects = this.service.getExteriorEffectSummary?.() ?? null;
+    const base = {
       open: !this.closed,
+      mode: this.mode,
       panelRect: this.panelRect,
       selectedPaletteCatalogId: this.selectedPaletteCatalogId,
       selectedModuleId: this.selectedModuleId,
       notice: this.notice,
       noticeIsError: this.noticeIsError,
-      facade: Array.isArray(view?.facadeSlots) ? view.facadeSlots.map((s: any) => ({ id: s.id, selected: s.selectedCatalogId, label: s.displayName })) : [],
-      frontage: Array.isArray(view?.frontage?.modules) ? view.frontage.modules.map((m: any) => ({ id: m.id, catalogId: m.catalogId, gridX: m.gridX, gridY: m.gridY, rotation: m.rotation })) : [],
       draftActive: view?.draftActive ?? null,
       dirty: view?.dirty ?? null,
+      previewActive: view?.previewActive ?? null,
+      issues: Array.isArray(view?.issues) ? view.issues.map((i: any) => ({ code: i.code, message: i.message, instanceId: i.instanceId })) : [],
+      exteriorEffects,
+    };
+    if (this.mode === "interior") {
+      return {
+        ...base,
+        interiorModules: Array.isArray(view?.modules) ? view.modules.map((m: any) => ({ id: m.id, catalogId: m.catalogId, displayName: m.displayName, kind: m.kind, gridX: m.gridX, gridY: m.gridY, rotation: m.rotation, rect: m.rect })) : [],
+        accessibility: view?.accessibility ? { ok: view.accessibility.ok, issues: view.accessibility.issues.map((i: any) => ({ code: i.code, message: i.message, instanceId: i.instanceId })) } : null,
+        effects,
+      };
+    }
+    return {
+      ...base,
+      facade: Array.isArray(view?.facadeSlots) ? view.facadeSlots.map((s: any) => ({ id: s.id, selected: s.selectedCatalogId, label: s.displayName })) : [],
+      frontage: Array.isArray(view?.frontage?.modules) ? view.frontage.modules.map((m: any) => ({ id: m.id, catalogId: m.catalogId, gridX: m.gridX, gridY: m.gridY, rotation: m.rotation })) : [],
     };
   }
 
   private readView(): any {
     try {
-      return this.service.getExteriorDraftView?.() ?? null;
+      return this.mode === "interior"
+        ? this.service.getInteriorDraftView?.() ?? null
+        : this.service.getExteriorDraftView?.() ?? null;
     } catch {
       return null;
     }
+  }
+
+  /** TASK-011B：在同一编辑器内切换“店内 / 店面”；共用同一草稿与确认/取消。 */
+  public setMode(nextMode: "exterior" | "interior"): void {
+    if (this.closed || nextMode === this.mode) return;
+    this.mode = nextMode;
+    try { this.service.clearDraftPreview?.(); } catch { /* ignore */ }
+    this.selectedModuleId = null;
+    this.drag = null;
+    this.placementRotation = 0;
+    this.selectedPaletteCatalogId = nextMode === "interior" ? "deco_plant" : "ext_pot_plant";
+    this.setNotice("", false);
+    this.emitUiEvent("ui.click");
+    this.refresh();
   }
 
   private prepare(): void {
@@ -202,10 +250,16 @@ export class ExteriorEditorView {
     };
 
     const top = h / 2;
+    // 统一编辑器标题行：模式标签页（店内 / 店面）+ 关闭；两个模式共用同一草稿/确认/取消。
     // Labels are centered on their box (Cocos Label anchor 0.5); pass box centers, not left edges.
-    addLabel("ExteriorTitle", "店面改造", -w / 2 + 14 + 56, top - 24, 112, 28, 20, GOLD);
-    addLabel("ExteriorSubtitle", "外立面与门前前坪 · 确认保存", -w / 2 + 14 + 112 + 12 + 104, top - 25, 208, 24, 12, MUTED);
+    addLabel("EditorTitle", this.mode === "interior" ? "店内装修" : "店面改造", -w / 2 + 14 + 56, top - 24, 112, 28, 20, GOLD);
+    addButton("EditorTabInterior", "店内", w / 2 - 150, top - 24, 68, 26, BUTTON, () => this.setMode("interior"), 13, this.mode === "interior");
+    addButton("EditorTabExterior", "店面", w / 2 - 78, top - 24, 68, 26, BUTTON, () => this.setMode("exterior"), 13, this.mode === "exterior");
     addButton("ExteriorClose", "×", w / 2 - 24, top - 24, 28, 28, BUTTON, () => this.cancel(), 18);
+    if (this.mode === "interior") {
+      this.renderInteriorPanel(view, w, h, top, addLabel, addButton);
+      return;
+    }
 
     // ---- facade slots ----
     let cursorY = top - 54;
@@ -274,11 +328,107 @@ export class ExteriorEditorView {
     if (selectedName !== null) statusLine = "已选中：" + selectedName + "（拖动移动）";
     else if (this.notice !== "") statusLine = this.notice;
     addLabel("ExteriorNotice", statusLine, -w / 2 + 14 + (w - 28) / 2, cursorY - 24, w - 28, 20, 12, this.noticeIsError && selectedName === null ? RED : (selectedName !== null ? GOLD : MUTED), Label.HorizontalAlign.CENTER);
-    addLabel("ExteriorHint", "红框提示不可放：会挡住门口净空/越界/重叠", -w / 2 + 14 + (w - 28) / 2, cursorY - 44, w - 28, 18, 11, MUTED, Label.HorizontalAlign.CENTER);
+    const exteriorSummary = this.service.getExteriorEffectSummary?.() ?? null;
+    const exteriorEffectText = exteriorSummary?.text ? `室外增益：${exteriorSummary.text}` : "";
+    addLabel("ExteriorHint", exteriorEffectText !== "" ? exteriorEffectText : "红框提示不可放：会挡住门口净空/越界/重叠",
+      -w / 2 + 14 + (w - 28) / 2, cursorY - 44, w - 28, 18, 11, exteriorEffectText !== "" ? MINT : MUTED, Label.HorizontalAlign.CENTER);
 
     const footerY = -h / 2 + 34;
     addButton("ExteriorConfirm", "确认摆放", -72, footerY, 150, 38, new Color(39, 112, 94, 255), () => this.confirm(), 16);
     addButton("ExteriorCancel", "取消", 84, footerY, 150, 38, BUTTON, () => this.cancel(), 16);
+  }
+
+  /** TASK-011B：店内装修面板（与 extern 面板共享标题行/关闭/确认取消位置；footer 使用 InteriorConfirm/InteriorCancel）。 */
+  private renderInteriorPanel(
+    view: any,
+    w: number,
+    h: number,
+    top: number,
+    addLabel: (
+      name: string, text: string, x: number, y: number, width: number, height: number, size: number,
+      color?: Color, align?: number,
+    ) => Label,
+    addButton: (
+      name: string, text: string, x: number, y: number, bw: number, bh: number, fill: Color,
+      onClick: () => void, size?: number, selected?: boolean,
+    ) => void,
+  ): void {
+    const center = Label.HorizontalAlign.CENTER;
+    let cursor = top - 52;
+    addLabel("InteriorEffectsTitle", "当前店内增益（按货架/商品标签生效）", 0, cursor, w - 28, 20, 13, GOLD, center);
+    cursor -= 22;
+    const summary = this.service.getInteriorEffectSummary?.() ?? null;
+    const lines: readonly string[] = Array.isArray(summary?.lines) ? summary!.lines : [];
+    if (lines.length === 0) {
+      addLabel("InteriorEffectsLine1", "暂无生效增益：把装饰放到货架附近（半径内）", 0, cursor, w - 28, 18, 11, MUTED, center);
+      cursor -= 18;
+    } else {
+      for (let index = 0; index < Math.min(3, lines.length); index += 1) {
+        addLabel(`InteriorEffectsLine${index + 1}`, lines[index] ?? "", 0, cursor, w - 28, 18, 11, CREAM, center);
+        cursor -= 18;
+      }
+    }
+    cursor -= 8;
+
+    addLabel("InteriorPaletteTitle", "装饰库（点击选择后点空地放置）", 0, cursor, w - 28, 20, 13, GOLD, center);
+    cursor -= 22;
+    const decorations: any[] = Array.isArray(view?.decorations) ? view.decorations : [];
+    for (let index = 0; index < decorations.length; index += 1) {
+      const item = decorations[index]!;
+      const col = index % 3;
+      const row = Math.floor(index / 3);
+      const x = -w / 2 + 14 + 54 + col * 116;
+      const y = cursor - row * 28;
+      addButton(`InteriorPalette_${item.id}`, String(item.displayName ?? item.id), x, y, 108, 25, BUTTON, () => {
+        this.selectedPaletteCatalogId = item.id;
+        this.selectedModuleId = null;
+        this.placementRotation = 0;
+        try { this.service.clearDraftPreview?.(); } catch { /* ignore */ }
+        this.setNotice("已选「" + String(item.displayName ?? item.id) + "」：点空地放置，或拖已有模块移动", false);
+        this.emitUiEvent("ui.click");
+        this.refresh();
+      }, 13, this.selectedPaletteCatalogId === item.id);
+    }
+    cursor -= 60;
+    addButton("InteriorRotate", "旋转 R", -w / 2 + 64, cursor, 86, 25, BUTTON, () => this.rotateSelected(), 13);
+    addButton("InteriorRemove", "移除 Del", -w / 2 + 160, cursor, 86, 25, BUTTON, () => this.removeSelected(), 13);
+    addButton("InteriorUndo", "撤销", -w / 2 + 256, cursor, 72, 25, BUTTON, () => this.undo(), 13);
+    cursor -= 30;
+
+    const modules: any[] = Array.isArray(view?.modules) ? view.modules : [];
+    if (this.selectedModuleId !== null && !modules.some((m) => m.id === this.selectedModuleId)) this.selectedModuleId = null;
+    const selectedModule = modules.find((m) => m.id === this.selectedModuleId) ?? null;
+    let statusLine = "点击/拖动模块移动 · 点空地放置 · R 旋转 · Del 删除";
+    if (selectedModule !== null) {
+      statusLine = selectedModule.kind === "shelf"
+        ? `已选中：${selectedModule.displayName}（拖动移动/旋转；货架不可删）`
+        : `已选中：${selectedModule.displayName}（拖动移动；可旋转/删除）`;
+    } else if (this.notice !== "") {
+      statusLine = this.notice;
+    }
+    addLabel("InteriorNotice", statusLine, 0, cursor, w - 28, 18, 12,
+      this.noticeIsError && selectedModule === null ? RED : (selectedModule !== null ? GOLD : MUTED), center);
+    cursor -= 22;
+
+    const accessibility = view?.accessibility;
+    let accessText = "可达性预检：通过（入口/货架/收银台/库存区/出口）";
+    let accessColor = MINT;
+    if (view?.previewActive === true && Array.isArray(view?.issues) && view.issues.length > 0) {
+      const first = view.issues[0];
+      accessText = `当前红框位置不可保存：${String(first.message ?? first.code ?? "非法位置")}`;
+      accessColor = RED;
+    } else if (accessibility !== null && accessibility !== undefined && accessibility.ok === false) {
+      const first = Array.isArray(accessibility.issues) ? accessibility.issues[0] : null;
+      accessText = String(first?.message ?? "可达性预检未通过：请调整布局");
+      accessColor = RED;
+    }
+    addLabel("InteriorAccessibility", accessText, 0, cursor, w - 28, 18, 11, accessColor, center);
+    cursor -= 18;
+    addLabel("InteriorHint", "货架仅可移动/旋转；红框=越界/重叠/压固定区/堵通道", 0, cursor, w - 28, 18, 11, MUTED, center);
+
+    const footerY = -h / 2 + 34;
+    addButton("InteriorConfirm", "确认装修", -72, footerY, 150, 38, new Color(39, 112, 94, 255), () => this.confirm(), 16);
+    addButton("InteriorCancel", "取消", 84, footerY, 150, 38, BUTTON, () => this.cancel(), 16);
   }
 
   private emitUiEvent(event: AudioEventName): void {
@@ -300,29 +450,55 @@ export class ExteriorEditorView {
 
   private rotateSelected(): void {
     const view = this.readView();
-    const modules: any[] = Array.isArray(view?.frontage?.modules) ? view.frontage.modules : [];
+    const interior = this.mode === "interior";
+    const modules: any[] = Array.isArray(interior ? view?.modules : view?.frontage?.modules)
+      ? (interior ? view.modules : view.frontage.modules)
+      : [];
     if (this.selectedModuleId !== null) {
       const mod = modules.find((m) => m.id === this.selectedModuleId);
       if (mod === undefined) { this.selectedModuleId = null; this.refresh(); return; }
       const rotation = (((Number(mod.rotation) || 0) + 90) % 360) as 0 | 90 | 180 | 270;
       let result: { ok: boolean; issues?: readonly { message?: string; code?: string }[] } | undefined;
-      try { result = this.service.rotateDraftModule?.(this.selectedModuleId, rotation); } catch { result = undefined; }
+      if (interior) {
+        // 先预览旋转候选：非法旋转保留红框预览（确认会被阻止），由用户继续调整/撤销。
+        let preview: { ok: boolean; issues?: readonly { message?: string; code?: string }[] } | undefined;
+        try { preview = this.service.previewRotateDraftModule?.(this.selectedModuleId, rotation); } catch { preview = undefined; }
+        if (preview?.ok === true) {
+          try { result = this.service.rotateDraftModule?.(this.selectedModuleId, rotation); } catch { result = undefined; }
+        } else {
+          result = preview ?? { ok: false, issues: [{ message: "旋转操作失败" }] };
+        }
+      } else {
+        try { result = this.service.rotateDraftModule?.(this.selectedModuleId, rotation); } catch { result = undefined; }
+      }
       if (result?.ok === true) { this.setNotice("", false); this.emitUiEvent("ui.click"); }
       else { this.setNotice(issueText(result), true); this.emitUiEvent("ui.blocked"); }
     } else {
       this.placementRotation = (this.placementRotation + 90) % 360;
-      this.setNotice("放置方向：" + this.placementRotation + "°；点前坪放置", false);
+      this.setNotice(interior
+        ? "放置方向：" + this.placementRotation + "°；点空地放置"
+        : "放置方向：" + this.placementRotation + "°；点前坪放置", false);
       this.emitUiEvent("ui.click");
     }
     this.refresh();
   }
 
   private removeSelected(): void {
+    const interior = this.mode === "interior";
     if (this.selectedModuleId === null) {
-      this.setNotice("先点选前坪要移除的装饰", true);
+      this.setNotice(interior ? "先点选要移除的装饰（货架不可删除）" : "先点选前坪要移除的装饰", true);
       this.emitUiEvent("ui.blocked");
       this.refresh();
       return;
+    }
+    if (interior) {
+      const mod = (this.readView()?.modules ?? []).find((m: any) => m.id === this.selectedModuleId);
+      if (mod?.kind === "shelf") {
+        this.setNotice("货架为必需陈列，只能移动/旋转，不能删除；可删除装饰", true);
+        this.emitUiEvent("ui.blocked");
+        this.refresh();
+        return;
+      }
     }
     let result: { ok: boolean; issues?: readonly { message?: string; code?: string }[] } | undefined;
     try { result = this.service.deleteDraftModule?.(this.selectedModuleId); } catch { result = undefined; }
@@ -332,6 +508,14 @@ export class ExteriorEditorView {
   }
 
   private undo(): void {
+    // 红色非法预览不是草稿操作：撤销先取消预览、保留之前已放置的合法模块；再次撤销才回退草稿栈。
+    if (this.mode === "interior" && this.readView()?.previewActive === true) {
+      try { this.service.clearDraftPreview?.(); } catch { /* ignore */ }
+      this.setNotice("已取消红框预览；布局未改动", false);
+      this.emitUiEvent("ui.click");
+      this.refresh();
+      return;
+    }
     let result: { ok: boolean; issues?: readonly { message?: string; code?: string }[] } | undefined;
     try { result = this.service.undoDraftOperation?.(); } catch { result = undefined; }
     if (result?.ok === true) { this.setNotice("已撤销上一步", false); this.emitUiEvent("ui.click"); }
@@ -341,6 +525,16 @@ export class ExteriorEditorView {
   }
 
   private confirm(): void {
+    if (this.mode === "interior") {
+      const view = this.readView();
+      if (view?.previewActive === true && Array.isArray(view?.issues) && view.issues.length > 0) {
+        // 红色非法预览不是草稿状态：必须先移回合法位置/撤销；避免用户误以为确认了红框位置。
+        this.emitUiEvent("ui.blocked");
+        this.setNotice(`无法确认：当前红框位置非法（${String(view.issues[0].message ?? view.issues[0].code ?? "请调整")}）`, true);
+        this.refresh();
+        return;
+      }
+    }
     let result: { ok: boolean; issues?: readonly { message?: string; code?: string }[] } | undefined;
     try { result = this.service.commitDraft?.(); } catch { result = undefined; }
     if (result?.ok === true) {
@@ -406,11 +600,106 @@ export class ExteriorEditorView {
     return { gridX, gridY, entry };
   }
 
+  private gridForInteriorPlacement(
+    catalogId: string,
+    worldX: number,
+    worldY: number,
+    rotation: number,
+    view: any,
+  ): { gridX: number; gridY: number; cellsX: number; cellsY: number } | null {
+    const decorations: any[] = Array.isArray(view?.decorations) ? view.decorations : [];
+    const entry = decorations.find((item) => item.id === catalogId);
+    if (entry === undefined) return null;
+    const swapped = Math.abs(rotation % 180) === 90;
+    const cellsX = swapped ? Number(entry.footprint?.cellsY ?? 1) : Number(entry.footprint?.cellsX ?? 1);
+    const cellsY = swapped ? Number(entry.footprint?.cellsX ?? 1) : Number(entry.footprint?.cellsY ?? 1);
+    const gridX = Math.round(worldX / 16 - cellsX / 2);
+    const gridY = Math.round(worldY / 16 - cellsY / 2);
+    return { gridX, gridY, cellsX, cellsY };
+  }
+
+  private handleInteriorPointerStart(worldX: number, worldY: number): boolean {
+    const view = this.readView();
+    const modules: any[] = Array.isArray(view?.modules) ? view.modules : [];
+    // 命中已有模块优先（最后绘制/列表末尾者优先）。
+    for (let i = modules.length - 1; i >= 0; i -= 1) {
+      const mod = modules[i];
+      const rect = mod.rect;
+      if (rect === undefined || rect === null || !pointInTownRect(rect, worldX, worldY)) continue;
+      this.selectedModuleId = mod.id;
+      this.selectedPaletteCatalogId = null;
+      const cellsX = Math.max(1, Math.round(Number(rect.width) / 16));
+      const cellsY = Math.max(1, Math.round(Number(rect.height) / 16));
+      const offsetGx = Math.max(0, Math.min(cellsX - 1, Math.floor((worldX - Number(rect.x)) / 16)));
+      const offsetGy = Math.max(0, Math.min(cellsY - 1, Math.floor((worldY - Number(rect.y)) / 16)));
+      this.drag = { mode: "move", instanceId: mod.id, catalogId: mod.catalogId, offsetGx, offsetGy, rotation: Number(mod.rotation) || 0, gridX: Number(mod.gridX), gridY: Number(mod.gridY), moved: false };
+      try { this.service.clearDraftPreview?.(); } catch { /* ignore */ }
+      this.setNotice("", false);
+      this.refresh();
+      return true;
+    }
+    if (this.selectedPaletteCatalogId !== null) {
+      const target = this.gridForInteriorPlacement(this.selectedPaletteCatalogId, worldX, worldY, this.placementRotation, view);
+      if (target === null) return false;
+      this.drag = {
+        mode: "add", catalogId: this.selectedPaletteCatalogId, offsetGx: 0, offsetGy: 0,
+        rotation: this.placementRotation, gridX: target.gridX, gridY: target.gridY, moved: false,
+      };
+      this.drag.offsetGx = Math.max(0, Math.min(target.cellsX - 1, Math.floor((worldX - target.gridX * 16) / 16)));
+      this.drag.offsetGy = Math.max(0, Math.min(target.cellsY - 1, Math.floor((worldY - target.gridY * 16) / 16)));
+      this.previewAt(worldX, worldY);
+      return true;
+    }
+    return false;
+  }
+
+  private handleInteriorPointerEnd(uiX: number, uiY: number): void {
+    if (this.closed) return;
+    const drag = this.drag;
+    this.drag = null;
+    if (drag === null) return;
+    if (this.isPointInPanel(uiX, uiY)) {
+      try { this.service.clearDraftPreview?.(); } catch { /* ignore */ }
+      this.refresh();
+      return;
+    }
+    const wp = this.worldPoint(uiX, uiY);
+    if (wp !== null) this.previewAt(wp.x, wp.y);
+    let result: { ok: boolean; issues?: readonly { message?: string; code?: string }[]; instance?: { id?: string } } | undefined;
+    try {
+      if (drag.mode === "move" && drag.instanceId !== undefined) {
+        result = this.service.moveDraftModule?.(drag.instanceId, drag.gridX, drag.gridY);
+      } else if (drag.mode === "add" && drag.catalogId !== undefined) {
+        result = this.service.addInteriorModule?.(drag.catalogId, drag.gridX, drag.gridY, drag.rotation);
+      }
+    } catch {
+      result = undefined;
+    }
+    if (result?.ok === true) {
+      try { this.service.clearDraftPreview?.(); } catch { /* ignore */ }
+      if (drag.mode === "add") this.selectedModuleId = result.instance?.id ?? this.selectedModuleId;
+      this.setNotice(drag.mode === "add" ? "已放置；可继续点空地添加，或拖动它移动" : "已移动", false);
+      this.emitUiEvent("ui.click");
+    } else {
+      // 非法落点：保留预览红框（preview 含非法候选），直到下一次合法操作/撤销/取消；确认会被阻止。
+      if (this.readView()?.previewActive !== true) {
+        try {
+          if (drag.mode === "move" && drag.instanceId !== undefined) this.service.previewMoveDraftModule?.(drag.instanceId, drag.gridX, drag.gridY);
+          else if (drag.mode === "add" && drag.catalogId !== undefined) this.service.previewAddInteriorModule?.(drag.catalogId, drag.gridX, drag.gridY, drag.rotation);
+        } catch { /* ignore */ }
+      }
+      this.setNotice(issueText(result), true);
+      this.emitUiEvent("ui.blocked");
+    }
+    this.refresh();
+  }
+
   /** Returns true if the pointer started a placement/move interaction in the world frontage. */
   public handlePointerStart(uiX: number, uiY: number): boolean {
     if (this.closed || this.isPointInPanel(uiX, uiY)) return false;
     const wp = this.worldPoint(uiX, uiY);
     if (wp === null) return false;
+    if (this.mode === "interior") return this.handleInteriorPointerStart(wp.x, wp.y);
     const view = this.readView();
     const modules: any[] = Array.isArray(view?.frontage?.modules) ? view.frontage.modules : [];
     // Hit existing frontage module first (topmost/last created wins).
@@ -443,6 +732,21 @@ export class ExteriorEditorView {
   private previewAt(worldX: number, worldY: number): { gridX: number; gridY: number } | null {
     const drag = this.drag;
     if (drag === null) return null;
+    if (this.mode === "interior") {
+      const gridX = Math.floor(worldX / 16) - drag.offsetGx;
+      const gridY = Math.floor(worldY / 16) - drag.offsetGy;
+      drag.gridX = gridX;
+      drag.gridY = gridY;
+      try {
+        if (drag.mode === "move" && drag.instanceId !== undefined) {
+          this.service.previewMoveDraftModule?.(drag.instanceId, gridX, gridY);
+        } else if (drag.mode === "add" && drag.catalogId !== undefined) {
+          this.service.previewAddInteriorModule?.(drag.catalogId, gridX, gridY, drag.rotation);
+        }
+      } catch { /* ignore */ }
+      drag.moved = true;
+      return { gridX, gridY };
+    }
     let target: { gridX: number; gridY: number };
     if (drag.mode === "move") {
       const mod = this.readView()?.frontage?.modules?.find?.((m: any) => m.id === drag.instanceId);
@@ -475,6 +779,10 @@ export class ExteriorEditorView {
 
   public handlePointerEnd(uiX: number, uiY: number): void {
     if (this.closed) return;
+    if (this.mode === "interior") {
+      this.handleInteriorPointerEnd(uiX, uiY);
+      return;
+    }
     const drag = this.drag;
     this.drag = null;
     if (drag === null) return;

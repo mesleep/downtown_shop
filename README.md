@@ -1,5 +1,15 @@
 # 《小城有间店》 town-shop
 
+> **2026-12-25 03:45 本轮交付（TASK-011B/C/D/E + TASK-012E 室内模块化装修、可达性/动态导航、店内/店外装饰增益；本地提交；未 push）**：按用户综合反馈与[架构师 00:40 规格](docs/evidence/UI-FOLLOWUP-3-2026-12-25/architect-reply-0040.md)补齐商店模块化。
+> - **[TASK-011B 店内装修模式](docs/tasks/TASK-011B.md)**：HUD「店面」统一编辑器新增「店内」tab（店内/店面共用草稿/确认/取消）；货架可真实拖动/旋转、6 类装饰可点放/拖动/旋转/删除/撤销；非法落点保留红框预览且确认被阻止，撤销先清红框不误删合法装饰；确认原子提交→释放暂停→重建区域/顾客路线/视图→提示“店内装修已保存。”并自动保存（H5 `SAVE_OK`）；取消回滚。`WorldView` 跳过旧静态货架标签，墙不画标签。
+> - **[TASK-011E 室内模块化美术](docs/tasks/TASK-011E.md)**：`scene_shop_clean.png`（960×704 无货架干净底图）+ 9 个 RGBA 模块精灵（3 货架保留原烘焙像素、6 装饰）；`art-source/interior-modular` 可复现管线、**QA 184/184**、7 张预览；Creator 导入生成 10 个 `.meta`；默认画面与旧烘焙一致、移动后无旧货架残留。
+> - **[TASK-011C 可达性/动态导航](docs/tasks/TASK-011C.md)**：`StoreAccessibility`（16px 网格/32px 净空/64px 主通道/入口 4 staging 点 14px/货架交互/队列/收银/库存/门净空，10 类 `ACCESS_*` issue）；`DynamicCustomerRoute`（默认 1396 点/2598 边，保留旧 canonical 边与货架 access id）；提交/读档派生有效 `scene_shop` 区域与动态路线；`updateRoute` 重规划在途顾客并保持订单/队列/统计；玩家被占位回退到安全点；修复恢复预留订单 `orderNotQueued` 误报；顾客路线缓冲缓存 Map。
+> - **[TASK-011D 店内装饰增益](docs/tasks/TASK-011D.md)**：暖灯（近饮品货架售价 +5%）、花架（近饮品/零食购买权重 +10%）、绿植（近零食/饮品耐心 +10%）；同 catalog 去重/跨 catalog 叠加/封顶（售价1500/权重2000/耐心2000）；有效价贯通顾客报价、价格咨询、预留订单锁价（`reserveSaleOrder` 可选 `unitPriceCents`）、收银与货架定价/补货 UI（如 ¥1.50→¥1.58）；草稿不参与经营。
+> - **[TASK-012E 店外吸引力/首购意愿](docs/tasks/TASK-012E.md)**：外摆/立面 effects 接入 `StoreLayoutDemandPolicy`（到店生成概率、首购意愿），默认 raw 1300（+13%）、全摆封顶 1500（+15%）/首购 500（+5%）；TUNING `ext_bench 200 / ext_menu_board 400 / ext_drink_barrel 400`；天气/季节/事件基础层与 V02 回归基准同步。
+> - **检查（2026-12-25 03:45）**：全量 `vitest` **114 文件 / 809 项全过**；`tsc -p tsconfig.core.json --noEmit` 0；`validate:content` 3/3；H5 `test-011-modular.mjs` **43/43 检查、errors=[]、19 张截图**：真实鼠标拖货架/放装饰/红框拦截/撤销/确认/刷新继续、定价/补货弹窗装饰后价、老街外摆 15%/5% 草稿→提交→刷新、顾客到店后移动货架在途重规划（journey 3→9 点）→候队/预留订单、取消回滚。证据 [UI-FOLLOWUP-5](docs/evidence/UI-FOLLOWUP-5-2026-12-25-modular/README.md)；[DATA_SCHEMA](docs/DATA_SCHEMA.md) §F（存档仍 v5 / layout v2，无新增持久字段）。
+> - **未做/限制**：H5 顾客窗口 `served=0`（到店/选购/候队/预留已验，结算锁价由 Node 集成测试覆盖）；未做 1280×559 本轮编辑器重拍；错误场景切 tab 不报错但落点不可见（需在店内编辑店内/老街编辑店面）；其余装饰纯外观、价格页拟设毛利按基础价、天气×外摆 14 日平衡未做；无微信真机。**未 push**（环境无凭据）。
+
+
 > **事件工坊入口（TASK-009M，2026-12-24）**：在项目根目录运行 `npm run event-studio`（或 `cd tools/event-studio && python3 -m http.server 7459`），浏览器打开 **http://127.0.0.1:7459/**。H5 开发预览（`http://127.0.0.1:7456/`）的**开始菜单**和 HUD **「调试 ▾」面板**里都新增了「事件工坊」按钮，点击在新标签打开；若浏览器拦截弹窗，会出现可复制地址面板。微信小游戏 / 非 H5 构建自动隐藏入口，不访问 localhost。Event Studio 是独立 H5 工具，不读写游戏存档/素材，不暂停经营；效果契约同步（TASK-010D）尚未做。
 >
 > **2026-12-25 02:24 本轮交付（架构师 ChatGPT 6.2 Sol 极高；TASK-014A/B/C 音频基础设施·主 BGM/核心 SFX·事件接入，本地提交；未 push）**：用户 01:39“告诉 gpt，让 gpt 帮你适当做一些简单的音效，还有音乐。”→ 已实际请 GPT 生成并下载 **1 首共用主 BGM + 8 个核心 SFX**（首轮 5 个 v1 草稿；第二轮补齐 4 个并重出 BGM/金币 v2 统一响度 48kHz/stereo/16-bit WAV），原文/截图/源文件全留证 [UI-FOLLOWUP-4](docs/evidence/UI-FOLLOWUP-4-2026-12-25-audio/README.md)。

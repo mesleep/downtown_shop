@@ -243,6 +243,8 @@ export class WorldView {
     for (const obstacle of region.obstacles) {
       // TASK-012C：自店/批发部用街景运行时立面与招牌表达，不再叠一个悬空建筑名标签。
       if (obstacle.id === "shop_building" || obstacle.id === "wholesale_building") continue;
+      // TASK-011E：店内货架名牌随布局移动/旋转/预览，由 TownPresentationView 动态绘制；此处不画静态旧标签。
+      if (region.id === "scene_shop" && obstacle.kind === "shelf") continue;
       if (obstacle.displayName !== undefined) {
         const artLoaded = this.art !== null && this.art.getScene(region.id) !== null;
         // 像素场景下标签放在物体上方；收银台例外放在柜台前沿下方，避免被身后的员工名牌压住。

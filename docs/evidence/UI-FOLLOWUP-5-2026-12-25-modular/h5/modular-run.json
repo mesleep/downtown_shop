@@ -1,0 +1,3797 @@
+{
+  "startedAt": "2026-12-24T19:26:17.849Z",
+  "steps": [
+    {
+      "name": "new-game-default",
+      "at": "2026-12-24T19:26:29.140Z",
+      "region": "scene_shop",
+      "pos": {
+        "x": 480,
+        "y": 150
+      },
+      "paused": false,
+      "committedInterior": [
+        [
+          "shelf_daily_main",
+          "shelf_daily",
+          30,
+          26,
+          0
+        ],
+        [
+          "shelf_snacks_main",
+          "shelf_snacks",
+          9,
+          26,
+          0
+        ],
+        [
+          "shelf_stationery_main",
+          "shelf_stationery",
+          47,
+          26,
+          0
+        ]
+      ],
+      "accessibilityOk": true,
+      "accessibilityIssues": [],
+      "interiorDescriptions": [],
+      "exteriorEffects": {
+        "attractionBonusBps": 1300,
+        "footfallWeightBonusBps": 600,
+        "shopAttractionBonusBps": 700,
+        "firstPurchaseIntentBonusBps": 0,
+        "contributions": [
+          {
+            "kind": "shop_attraction",
+            "sourceInstanceId": "ext_default_bench",
+            "sourceCatalogId": "ext_bench",
+            "sourceDisplayName": "木长椅",
+            "targetTags": [
+              "customer"
+            ],
+            "valueBps": 200,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": false
+          },
+          {
+            "kind": "shop_attraction",
+            "sourceInstanceId": "facade_door_mat",
+            "sourceCatalogId": "ext_door_mat",
+            "sourceDisplayName": "欢迎门垫",
+            "targetTags": [
+              "customer"
+            ],
+            "valueBps": 100,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": false
+          },
+          {
+            "kind": "shop_attraction",
+            "sourceInstanceId": "facade_doorlamp",
+            "sourceCatalogId": "ext_lamp_lantern",
+            "sourceDisplayName": "灯笼门灯",
+            "targetTags": [
+              "shop"
+            ],
+            "valueBps": 300,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": false
+          },
+          {
+            "kind": "shop_attraction",
+            "sourceInstanceId": "ext_default_plant",
+            "sourceCatalogId": "ext_pot_plant",
+            "sourceDisplayName": "盆栽绿植",
+            "targetTags": [
+              "customer"
+            ],
+            "valueBps": 100,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": false
+          },
+          {
+            "kind": "footfall_weight",
+            "sourceInstanceId": "ext_default_bike",
+            "sourceCatalogId": "ext_bike",
+            "sourceDisplayName": "自行车",
+            "targetTags": [
+              "shop"
+            ],
+            "valueBps": 100,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": false
+          },
+          {
+            "kind": "footfall_weight",
+            "sourceInstanceId": "facade_signboard",
+            "sourceCatalogId": "ext_sign_warm",
+            "sourceDisplayName": "暖色木招牌",
+            "targetTags": [
+              "shop"
+            ],
+            "valueBps": 500,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": false
+          }
+        ]
+      },
+      "effectivePrices": [],
+      "shelfInteractions": [
+        {
+          "id": "shop_shelf_daily",
+          "x": 592,
+          "y": 390,
+          "radius": 70
+        },
+        {
+          "id": "shop_shelf_snacks",
+          "x": 248,
+          "y": 390,
+          "radius": 70
+        },
+        {
+          "id": "shop_shelf_stationery",
+          "x": 832,
+          "y": 390,
+          "radius": 70
+        }
+      ],
+      "shopShelfObstacles": [
+        {
+          "id": "shelf_daily_main",
+          "x": 480,
+          "y": 416,
+          "width": 224,
+          "height": 64,
+          "displayName": "日用品货架"
+        },
+        {
+          "id": "shelf_snacks_main",
+          "x": 144,
+          "y": 416,
+          "width": 208,
+          "height": 64,
+          "displayName": "零食货架"
+        },
+        {
+          "id": "shelf_stationery_main",
+          "x": 752,
+          "y": 416,
+          "width": 160,
+          "height": 64,
+          "displayName": "文具货架"
+        }
+      ],
+      "routeAccess": [
+        {
+          "containerId": "shop_shelf_snacks",
+          "pointId": "shelf_access_snacks",
+          "browsePointId": "customer_west"
+        },
+        {
+          "containerId": "shop_shelf_daily",
+          "pointId": "shelf_access_daily",
+          "browsePointId": "customer_east"
+        },
+        {
+          "containerId": "shop_shelf_stationery",
+          "pointId": "shelf_access_stationery",
+          "browsePointId": "customer_east"
+        }
+      ],
+      "saveDiag": {
+        "outcome": "saved",
+        "stage": "storage_main",
+        "errorCode": "SAVE_OK",
+        "message": "主存档已写入，上一份有效存档已保留为备份。",
+        "savedAt": "2026-12-24T19:26:24.922Z",
+        "saveId": "save-2026-12-24T19:26:24.922Z",
+        "backupUpdated": true
+      }
+    },
+    {
+      "name": "stock-before-edit",
+      "at": "2026-12-24T19:26:29.142Z",
+      "open1": true,
+      "sel1": true,
+      "sub1": true,
+      "fb1": "采购成功：支出 ¥8.80，商品已入仓库。",
+      "open2": true,
+      "sel2": true,
+      "restock1": true,
+      "fb2": "已补货 4 瓶（550ml） 到日用品货架。",
+      "open3": true,
+      "sub3": true,
+      "open4": true,
+      "restock2": true,
+      "open5": true,
+      "sub5": true,
+      "open6": true,
+      "restock3": true,
+      "open7": true,
+      "sub7": true,
+      "open8": true,
+      "restock4": true,
+      "pen": 4,
+      "noodle": 4,
+      "wallet": 97760,
+      "water": 4,
+      "spicy": 4
+    },
+    {
+      "name": "interior-committed",
+      "at": "2026-12-24T19:26:39.482Z",
+      "summary": {
+        "region": "scene_shop",
+        "pos": {
+          "x": 480,
+          "y": 150
+        },
+        "paused": false,
+        "committedInterior": [
+          [
+            "deco_flower_stand_1",
+            "deco_flower_stand",
+            34,
+            23,
+            0
+          ],
+          [
+            "deco_plant_1",
+            "deco_plant",
+            6,
+            23,
+            0
+          ],
+          [
+            "deco_warm_lamp_1",
+            "deco_warm_lamp",
+            39,
+            23,
+            0
+          ],
+          [
+            "shelf_daily_main",
+            "shelf_daily",
+            30,
+            26,
+            0
+          ],
+          [
+            "shelf_snacks_main",
+            "shelf_snacks",
+            9,
+            21,
+            0
+          ],
+          [
+            "shelf_stationery_main",
+            "shelf_stationery",
+            47,
+            26,
+            0
+          ]
+        ],
+        "accessibilityOk": true,
+        "accessibilityIssues": [],
+        "interiorDescriptions": [
+          {
+            "instanceId": "deco_flower_stand_1",
+            "catalogId": "deco_flower_stand",
+            "displayName": "花架",
+            "tags": [
+              "flower",
+              "nature"
+            ],
+            "effects": [
+              {
+                "kind": "local_purchase_weight",
+                "targetTags": [
+                  "drink",
+                  "snack"
+                ],
+                "radiusCells": 3,
+                "valueBps": 1000,
+                "capBps": 2000,
+                "inRangeShelfInstanceIds": [
+                  "shelf_daily_main"
+                ],
+                "inRangeShelfContainerIds": [
+                  "shop_shelf_daily"
+                ]
+              }
+            ]
+          },
+          {
+            "instanceId": "deco_plant_1",
+            "catalogId": "deco_plant",
+            "displayName": "绿植",
+            "tags": [
+              "green",
+              "nature"
+            ],
+            "effects": [
+              {
+                "kind": "local_patience_bonus",
+                "targetTags": [
+                  "snack",
+                  "drink"
+                ],
+                "radiusCells": 3,
+                "valueBps": 1000,
+                "capBps": 2000,
+                "inRangeShelfInstanceIds": [
+                  "shelf_snacks_main"
+                ],
+                "inRangeShelfContainerIds": [
+                  "shop_shelf_snacks"
+                ]
+              }
+            ]
+          },
+          {
+            "instanceId": "deco_warm_lamp_1",
+            "catalogId": "deco_warm_lamp",
+            "displayName": "暖灯",
+            "tags": [
+              "light",
+              "warm"
+            ],
+            "effects": [
+              {
+                "kind": "local_price_multiplier",
+                "targetTags": [
+                  "drink"
+                ],
+                "radiusCells": 4,
+                "valueBps": 500,
+                "capBps": 1500,
+                "inRangeShelfInstanceIds": [
+                  "shelf_daily_main"
+                ],
+                "inRangeShelfContainerIds": [
+                  "shop_shelf_daily"
+                ]
+              }
+            ]
+          }
+        ],
+        "exteriorEffects": {
+          "attractionBonusBps": 1300,
+          "footfallWeightBonusBps": 600,
+          "shopAttractionBonusBps": 700,
+          "firstPurchaseIntentBonusBps": 0,
+          "contributions": [
+            {
+              "kind": "shop_attraction",
+              "sourceInstanceId": "ext_default_bench",
+              "sourceCatalogId": "ext_bench",
+              "sourceDisplayName": "木长椅",
+              "targetTags": [
+                "customer"
+              ],
+              "valueBps": 200,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": false
+            },
+            {
+              "kind": "shop_attraction",
+              "sourceInstanceId": "facade_door_mat",
+              "sourceCatalogId": "ext_door_mat",
+              "sourceDisplayName": "欢迎门垫",
+              "targetTags": [
+                "customer"
+              ],
+              "valueBps": 100,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": false
+            },
+            {
+              "kind": "shop_attraction",
+              "sourceInstanceId": "facade_doorlamp",
+              "sourceCatalogId": "ext_lamp_lantern",
+              "sourceDisplayName": "灯笼门灯",
+              "targetTags": [
+                "shop"
+              ],
+              "valueBps": 300,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": false
+            },
+            {
+              "kind": "shop_attraction",
+              "sourceInstanceId": "ext_default_plant",
+              "sourceCatalogId": "ext_pot_plant",
+              "sourceDisplayName": "盆栽绿植",
+              "targetTags": [
+                "customer"
+              ],
+              "valueBps": 100,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": false
+            },
+            {
+              "kind": "footfall_weight",
+              "sourceInstanceId": "ext_default_bike",
+              "sourceCatalogId": "ext_bike",
+              "sourceDisplayName": "自行车",
+              "targetTags": [
+                "shop"
+              ],
+              "valueBps": 100,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": false
+            },
+            {
+              "kind": "footfall_weight",
+              "sourceInstanceId": "facade_signboard",
+              "sourceCatalogId": "ext_sign_warm",
+              "sourceDisplayName": "暖色木招牌",
+              "targetTags": [
+                "shop"
+              ],
+              "valueBps": 500,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": false
+            }
+          ]
+        },
+        "effectivePrices": [
+          {
+            "itemId": "item_spicy_snack",
+            "shelfContainerId": "shop_shelf_snacks",
+            "basePriceCents": 100,
+            "effectivePriceCents": 100,
+            "bonuses": {
+              "priceBonusBps": 0,
+              "purchaseWeightBonusBps": 0,
+              "patienceBonusBps": 1000,
+              "contributions": [
+                {
+                  "kind": "local_patience_bonus",
+                  "sourceInstanceId": "deco_plant_1",
+                  "sourceCatalogId": "deco_plant",
+                  "sourceDisplayName": "绿植",
+                  "targetTags": [
+                    "snack",
+                    "drink"
+                  ],
+                  "valueBps": 1000,
+                  "capBps": 2000,
+                  "radiusCells": 3,
+                  "capped": false
+                }
+              ]
+            }
+          },
+          {
+            "itemId": "item_instant_noodle",
+            "shelfContainerId": "shop_shelf_snacks",
+            "basePriceCents": 250,
+            "effectivePriceCents": 250,
+            "bonuses": {
+              "priceBonusBps": 0,
+              "purchaseWeightBonusBps": 0,
+              "patienceBonusBps": 0,
+              "contributions": []
+            }
+          },
+          {
+            "itemId": "item_bottled_water",
+            "shelfContainerId": "shop_shelf_daily",
+            "basePriceCents": 150,
+            "effectivePriceCents": 158,
+            "bonuses": {
+              "priceBonusBps": 500,
+              "purchaseWeightBonusBps": 1000,
+              "patienceBonusBps": 0,
+              "contributions": [
+                {
+                  "kind": "local_price_multiplier",
+                  "sourceInstanceId": "deco_warm_lamp_1",
+                  "sourceCatalogId": "deco_warm_lamp",
+                  "sourceDisplayName": "暖灯",
+                  "targetTags": [
+                    "drink"
+                  ],
+                  "valueBps": 500,
+                  "capBps": 1500,
+                  "radiusCells": 4,
+                  "capped": false
+                },
+                {
+                  "kind": "local_purchase_weight",
+                  "sourceInstanceId": "deco_flower_stand_1",
+                  "sourceCatalogId": "deco_flower_stand",
+                  "sourceDisplayName": "花架",
+                  "targetTags": [
+                    "drink",
+                    "snack"
+                  ],
+                  "valueBps": 1000,
+                  "capBps": 2000,
+                  "radiusCells": 3,
+                  "capped": false
+                }
+              ]
+            }
+          },
+          {
+            "itemId": "item_gel_pen",
+            "shelfContainerId": "shop_shelf_stationery",
+            "basePriceCents": 150,
+            "effectivePriceCents": 150,
+            "bonuses": {
+              "priceBonusBps": 0,
+              "purchaseWeightBonusBps": 0,
+              "patienceBonusBps": 0,
+              "contributions": []
+            }
+          }
+        ],
+        "shelfInteractions": [
+          {
+            "id": "shop_shelf_daily",
+            "x": 592,
+            "y": 390,
+            "radius": 70
+          },
+          {
+            "id": "shop_shelf_snacks",
+            "x": 248,
+            "y": 310,
+            "radius": 70
+          },
+          {
+            "id": "shop_shelf_stationery",
+            "x": 832,
+            "y": 390,
+            "radius": 70
+          }
+        ],
+        "shopShelfObstacles": [
+          {
+            "id": "shelf_daily_main",
+            "x": 480,
+            "y": 416,
+            "width": 224,
+            "height": 64,
+            "displayName": "日用品货架"
+          },
+          {
+            "id": "shelf_snacks_main",
+            "x": 144,
+            "y": 336,
+            "width": 208,
+            "height": 64,
+            "displayName": "零食货架"
+          },
+          {
+            "id": "shelf_stationery_main",
+            "x": 752,
+            "y": 416,
+            "width": 160,
+            "height": 64,
+            "displayName": "文具货架"
+          }
+        ],
+        "routeAccess": [
+          {
+            "containerId": "shop_shelf_snacks",
+            "pointId": "shelf_access_snacks",
+            "browsePointId": "customer_west"
+          },
+          {
+            "containerId": "shop_shelf_daily",
+            "pointId": "shelf_access_daily",
+            "browsePointId": "customer_east"
+          },
+          {
+            "containerId": "shop_shelf_stationery",
+            "pointId": "shelf_access_stationery",
+            "browsePointId": "customer_east"
+          }
+        ],
+        "saveDiag": {
+          "outcome": "saved",
+          "stage": "storage_main",
+          "errorCode": "SAVE_OK",
+          "message": "主存档已写入，上一份有效存档已保留为备份。",
+          "savedAt": "2026-12-24T19:26:37.969Z",
+          "saveId": "save-2026-12-24T19:26:37.969Z",
+          "backupUpdated": true
+        }
+      },
+      "labels": [
+        "收银台",
+        "库存区",
+        "你",
+        "店员·收银·在台",
+        "日用品货架",
+        "零食货架",
+        "文具货架",
+        "E  回到老街"
+      ],
+      "saveDiag": {
+        "outcome": "saved",
+        "stage": "storage_main",
+        "errorCode": "SAVE_OK",
+        "message": "主存档已写入，上一份有效存档已保留为备份。",
+        "savedAt": "2026-12-24T19:26:37.969Z",
+        "saveId": "save-2026-12-24T19:26:37.969Z",
+        "backupUpdated": true
+      }
+    },
+    {
+      "name": "shelf-restock-modal",
+      "at": "2026-12-24T19:26:40.946Z",
+      "active": "shelf",
+      "tab": "restock",
+      "labels": [
+        "补货",
+        "一键补货 · 参考价",
+        "可补货",
+        "参考价 ¥1.50 · 装饰后 ¥1.58",
+        "补货数量 0 瓶",
+        "补货上架",
+        "补货只移动库存，不改售价；要修改零售价请切到“定价”页。一键补货按顶部所选策略应用到全店。"
+      ],
+      "detail": {
+        "actualPriceCents": 150,
+        "layoutPriceBonusBps": 500,
+        "layoutEffectivePriceCents": 158,
+        "layoutPriceSources": [
+          "暖灯"
+        ]
+      }
+    },
+    {
+      "name": "shelf-price-modal",
+      "at": "2026-12-24T19:26:40.946Z",
+      "active": "shelf",
+      "tab": "price",
+      "labels": [
+        "补货",
+        "一键补货 · 参考价",
+        "可补货",
+        "当前售价 ¥1.50 · 装饰后 ¥1.58（+5%：暖灯） · 货架 4/40 · 可售 4",
+        "参考价",
+        "参考价+20%"
+      ],
+      "detail": {
+        "actualPriceCents": 150,
+        "layoutPriceBonusBps": 500,
+        "layoutEffectivePriceCents": 158,
+        "layoutPriceSources": [
+          "暖灯"
+        ]
+      }
+    },
+    {
+      "name": "reload-persisted",
+      "at": "2026-12-24T19:26:49.795Z",
+      "summary": {
+        "region": "scene_shop",
+        "pos": {
+          "x": 480,
+          "y": 150
+        },
+        "paused": false,
+        "committedInterior": [
+          [
+            "deco_flower_stand_1",
+            "deco_flower_stand",
+            34,
+            23,
+            0
+          ],
+          [
+            "deco_plant_1",
+            "deco_plant",
+            6,
+            23,
+            0
+          ],
+          [
+            "deco_warm_lamp_1",
+            "deco_warm_lamp",
+            39,
+            23,
+            0
+          ],
+          [
+            "shelf_daily_main",
+            "shelf_daily",
+            30,
+            26,
+            0
+          ],
+          [
+            "shelf_snacks_main",
+            "shelf_snacks",
+            9,
+            21,
+            0
+          ],
+          [
+            "shelf_stationery_main",
+            "shelf_stationery",
+            47,
+            26,
+            0
+          ]
+        ],
+        "accessibilityOk": true,
+        "accessibilityIssues": [],
+        "interiorDescriptions": [
+          {
+            "instanceId": "deco_flower_stand_1",
+            "catalogId": "deco_flower_stand",
+            "displayName": "花架",
+            "tags": [
+              "flower",
+              "nature"
+            ],
+            "effects": [
+              {
+                "kind": "local_purchase_weight",
+                "targetTags": [
+                  "drink",
+                  "snack"
+                ],
+                "radiusCells": 3,
+                "valueBps": 1000,
+                "capBps": 2000,
+                "inRangeShelfInstanceIds": [
+                  "shelf_daily_main"
+                ],
+                "inRangeShelfContainerIds": [
+                  "shop_shelf_daily"
+                ]
+              }
+            ]
+          },
+          {
+            "instanceId": "deco_plant_1",
+            "catalogId": "deco_plant",
+            "displayName": "绿植",
+            "tags": [
+              "green",
+              "nature"
+            ],
+            "effects": [
+              {
+                "kind": "local_patience_bonus",
+                "targetTags": [
+                  "snack",
+                  "drink"
+                ],
+                "radiusCells": 3,
+                "valueBps": 1000,
+                "capBps": 2000,
+                "inRangeShelfInstanceIds": [
+                  "shelf_snacks_main"
+                ],
+                "inRangeShelfContainerIds": [
+                  "shop_shelf_snacks"
+                ]
+              }
+            ]
+          },
+          {
+            "instanceId": "deco_warm_lamp_1",
+            "catalogId": "deco_warm_lamp",
+            "displayName": "暖灯",
+            "tags": [
+              "light",
+              "warm"
+            ],
+            "effects": [
+              {
+                "kind": "local_price_multiplier",
+                "targetTags": [
+                  "drink"
+                ],
+                "radiusCells": 4,
+                "valueBps": 500,
+                "capBps": 1500,
+                "inRangeShelfInstanceIds": [
+                  "shelf_daily_main"
+                ],
+                "inRangeShelfContainerIds": [
+                  "shop_shelf_daily"
+                ]
+              }
+            ]
+          }
+        ],
+        "exteriorEffects": {
+          "attractionBonusBps": 1300,
+          "footfallWeightBonusBps": 600,
+          "shopAttractionBonusBps": 700,
+          "firstPurchaseIntentBonusBps": 0,
+          "contributions": [
+            {
+              "kind": "shop_attraction",
+              "sourceInstanceId": "ext_default_bench",
+              "sourceCatalogId": "ext_bench",
+              "sourceDisplayName": "木长椅",
+              "targetTags": [
+                "customer"
+              ],
+              "valueBps": 200,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": false
+            },
+            {
+              "kind": "shop_attraction",
+              "sourceInstanceId": "facade_door_mat",
+              "sourceCatalogId": "ext_door_mat",
+              "sourceDisplayName": "欢迎门垫",
+              "targetTags": [
+                "customer"
+              ],
+              "valueBps": 100,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": false
+            },
+            {
+              "kind": "shop_attraction",
+              "sourceInstanceId": "facade_doorlamp",
+              "sourceCatalogId": "ext_lamp_lantern",
+              "sourceDisplayName": "灯笼门灯",
+              "targetTags": [
+                "shop"
+              ],
+              "valueBps": 300,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": false
+            },
+            {
+              "kind": "shop_attraction",
+              "sourceInstanceId": "ext_default_plant",
+              "sourceCatalogId": "ext_pot_plant",
+              "sourceDisplayName": "盆栽绿植",
+              "targetTags": [
+                "customer"
+              ],
+              "valueBps": 100,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": false
+            },
+            {
+              "kind": "footfall_weight",
+              "sourceInstanceId": "ext_default_bike",
+              "sourceCatalogId": "ext_bike",
+              "sourceDisplayName": "自行车",
+              "targetTags": [
+                "shop"
+              ],
+              "valueBps": 100,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": false
+            },
+            {
+              "kind": "footfall_weight",
+              "sourceInstanceId": "facade_signboard",
+              "sourceCatalogId": "ext_sign_warm",
+              "sourceDisplayName": "暖色木招牌",
+              "targetTags": [
+                "shop"
+              ],
+              "valueBps": 500,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": false
+            }
+          ]
+        },
+        "effectivePrices": [
+          {
+            "itemId": "item_spicy_snack",
+            "shelfContainerId": "shop_shelf_snacks",
+            "basePriceCents": 100,
+            "effectivePriceCents": 100,
+            "bonuses": {
+              "priceBonusBps": 0,
+              "purchaseWeightBonusBps": 0,
+              "patienceBonusBps": 1000,
+              "contributions": [
+                {
+                  "kind": "local_patience_bonus",
+                  "sourceInstanceId": "deco_plant_1",
+                  "sourceCatalogId": "deco_plant",
+                  "sourceDisplayName": "绿植",
+                  "targetTags": [
+                    "snack",
+                    "drink"
+                  ],
+                  "valueBps": 1000,
+                  "capBps": 2000,
+                  "radiusCells": 3,
+                  "capped": false
+                }
+              ]
+            }
+          },
+          {
+            "itemId": "item_instant_noodle",
+            "shelfContainerId": "shop_shelf_snacks",
+            "basePriceCents": 250,
+            "effectivePriceCents": 250,
+            "bonuses": {
+              "priceBonusBps": 0,
+              "purchaseWeightBonusBps": 0,
+              "patienceBonusBps": 0,
+              "contributions": []
+            }
+          },
+          {
+            "itemId": "item_bottled_water",
+            "shelfContainerId": "shop_shelf_daily",
+            "basePriceCents": 150,
+            "effectivePriceCents": 158,
+            "bonuses": {
+              "priceBonusBps": 500,
+              "purchaseWeightBonusBps": 1000,
+              "patienceBonusBps": 0,
+              "contributions": [
+                {
+                  "kind": "local_price_multiplier",
+                  "sourceInstanceId": "deco_warm_lamp_1",
+                  "sourceCatalogId": "deco_warm_lamp",
+                  "sourceDisplayName": "暖灯",
+                  "targetTags": [
+                    "drink"
+                  ],
+                  "valueBps": 500,
+                  "capBps": 1500,
+                  "radiusCells": 4,
+                  "capped": false
+                },
+                {
+                  "kind": "local_purchase_weight",
+                  "sourceInstanceId": "deco_flower_stand_1",
+                  "sourceCatalogId": "deco_flower_stand",
+                  "sourceDisplayName": "花架",
+                  "targetTags": [
+                    "drink",
+                    "snack"
+                  ],
+                  "valueBps": 1000,
+                  "capBps": 2000,
+                  "radiusCells": 3,
+                  "capped": false
+                }
+              ]
+            }
+          },
+          {
+            "itemId": "item_gel_pen",
+            "shelfContainerId": "shop_shelf_stationery",
+            "basePriceCents": 150,
+            "effectivePriceCents": 150,
+            "bonuses": {
+              "priceBonusBps": 0,
+              "purchaseWeightBonusBps": 0,
+              "patienceBonusBps": 0,
+              "contributions": []
+            }
+          }
+        ],
+        "shelfInteractions": [
+          {
+            "id": "shop_shelf_daily",
+            "x": 592,
+            "y": 390,
+            "radius": 70
+          },
+          {
+            "id": "shop_shelf_snacks",
+            "x": 248,
+            "y": 310,
+            "radius": 70
+          },
+          {
+            "id": "shop_shelf_stationery",
+            "x": 832,
+            "y": 390,
+            "radius": 70
+          }
+        ],
+        "shopShelfObstacles": [
+          {
+            "id": "shelf_daily_main",
+            "x": 480,
+            "y": 416,
+            "width": 224,
+            "height": 64,
+            "displayName": "日用品货架"
+          },
+          {
+            "id": "shelf_snacks_main",
+            "x": 144,
+            "y": 336,
+            "width": 208,
+            "height": 64,
+            "displayName": "零食货架"
+          },
+          {
+            "id": "shelf_stationery_main",
+            "x": 752,
+            "y": 416,
+            "width": 160,
+            "height": 64,
+            "displayName": "文具货架"
+          }
+        ],
+        "routeAccess": [
+          {
+            "containerId": "shop_shelf_snacks",
+            "pointId": "shelf_access_snacks",
+            "browsePointId": "customer_west"
+          },
+          {
+            "containerId": "shop_shelf_daily",
+            "pointId": "shelf_access_daily",
+            "browsePointId": "customer_east"
+          },
+          {
+            "containerId": "shop_shelf_stationery",
+            "pointId": "shelf_access_stationery",
+            "browsePointId": "customer_east"
+          }
+        ],
+        "saveDiag": {
+          "outcome": "saved",
+          "stage": "storage_main",
+          "errorCode": "SAVE_OK",
+          "message": "主存档已写入，上一份有效存档已保留为备份。",
+          "savedAt": "2026-12-24T19:26:46.790Z",
+          "saveId": "save-2026-12-24T19:26:46.790Z",
+          "backupUpdated": true
+        }
+      },
+      "labels": [
+        "收银台",
+        "库存区",
+        "你",
+        "店员·收银·在台",
+        "日用品货架",
+        "零食货架",
+        "文具货架",
+        "E  回到老街"
+      ]
+    },
+    {
+      "name": "exterior-draft",
+      "at": "2026-12-24T19:26:57.145Z",
+      "exteriorEffects": {
+        "lines": [
+          "到店 +15% ← 木长椅、欢迎门垫、灯笼门灯、菜单牌、盆栽绿植、自行车、暖色木招牌",
+          "首购意愿 +5% ← 饮料桶、盆栽鲜花"
+        ],
+        "text": "到店 +15% ← 木长椅、欢迎门垫、灯笼门灯、菜单牌、盆栽绿植、自行车、暖色木招牌 · 首购意愿 +5% ← 饮料桶、盆栽鲜花",
+        "ok": true
+      },
+      "committedExtDuringDraft": {
+        "attractionBonusBps": 1300,
+        "footfallWeightBonusBps": 600,
+        "shopAttractionBonusBps": 700,
+        "firstPurchaseIntentBonusBps": 0,
+        "contributions": [
+          {
+            "kind": "shop_attraction",
+            "sourceInstanceId": "ext_default_bench",
+            "sourceCatalogId": "ext_bench",
+            "sourceDisplayName": "木长椅",
+            "targetTags": [
+              "customer"
+            ],
+            "valueBps": 200,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": false
+          },
+          {
+            "kind": "shop_attraction",
+            "sourceInstanceId": "facade_door_mat",
+            "sourceCatalogId": "ext_door_mat",
+            "sourceDisplayName": "欢迎门垫",
+            "targetTags": [
+              "customer"
+            ],
+            "valueBps": 100,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": false
+          },
+          {
+            "kind": "shop_attraction",
+            "sourceInstanceId": "facade_doorlamp",
+            "sourceCatalogId": "ext_lamp_lantern",
+            "sourceDisplayName": "灯笼门灯",
+            "targetTags": [
+              "shop"
+            ],
+            "valueBps": 300,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": false
+          },
+          {
+            "kind": "shop_attraction",
+            "sourceInstanceId": "ext_default_plant",
+            "sourceCatalogId": "ext_pot_plant",
+            "sourceDisplayName": "盆栽绿植",
+            "targetTags": [
+              "customer"
+            ],
+            "valueBps": 100,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": false
+          },
+          {
+            "kind": "footfall_weight",
+            "sourceInstanceId": "ext_default_bike",
+            "sourceCatalogId": "ext_bike",
+            "sourceDisplayName": "自行车",
+            "targetTags": [
+              "shop"
+            ],
+            "valueBps": 100,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": false
+          },
+          {
+            "kind": "footfall_weight",
+            "sourceInstanceId": "facade_signboard",
+            "sourceCatalogId": "ext_sign_warm",
+            "sourceDisplayName": "暖色木招牌",
+            "targetTags": [
+              "shop"
+            ],
+            "valueBps": 500,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": false
+          }
+        ]
+      },
+      "frontage": [
+        [
+          "ext_default_bench",
+          "ext_bench",
+          1,
+          0
+        ],
+        [
+          "ext_default_bike",
+          "ext_bike",
+          20,
+          2
+        ],
+        [
+          "ext_default_plant",
+          "ext_pot_plant",
+          1,
+          3
+        ],
+        [
+          "ext_drink_barrel_1",
+          "ext_drink_barrel",
+          7,
+          3
+        ],
+        [
+          "ext_menu_board_1",
+          "ext_menu_board",
+          15,
+          0
+        ],
+        [
+          "ext_pot_flower_1",
+          "ext_pot_flower",
+          7,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "exterior-committed",
+      "at": "2026-12-24T19:26:58.858Z",
+      "summary": {
+        "region": "scene_old_street",
+        "pos": {
+          "x": 704,
+          "y": 856
+        },
+        "paused": false,
+        "committedInterior": [
+          [
+            "deco_flower_stand_1",
+            "deco_flower_stand",
+            34,
+            23,
+            0
+          ],
+          [
+            "deco_plant_1",
+            "deco_plant",
+            6,
+            23,
+            0
+          ],
+          [
+            "deco_warm_lamp_1",
+            "deco_warm_lamp",
+            39,
+            23,
+            0
+          ],
+          [
+            "shelf_daily_main",
+            "shelf_daily",
+            30,
+            26,
+            0
+          ],
+          [
+            "shelf_snacks_main",
+            "shelf_snacks",
+            9,
+            21,
+            0
+          ],
+          [
+            "shelf_stationery_main",
+            "shelf_stationery",
+            47,
+            26,
+            0
+          ]
+        ],
+        "accessibilityOk": true,
+        "accessibilityIssues": [],
+        "interiorDescriptions": [
+          {
+            "instanceId": "deco_flower_stand_1",
+            "catalogId": "deco_flower_stand",
+            "displayName": "花架",
+            "tags": [
+              "flower",
+              "nature"
+            ],
+            "effects": [
+              {
+                "kind": "local_purchase_weight",
+                "targetTags": [
+                  "drink",
+                  "snack"
+                ],
+                "radiusCells": 3,
+                "valueBps": 1000,
+                "capBps": 2000,
+                "inRangeShelfInstanceIds": [
+                  "shelf_daily_main"
+                ],
+                "inRangeShelfContainerIds": [
+                  "shop_shelf_daily"
+                ]
+              }
+            ]
+          },
+          {
+            "instanceId": "deco_plant_1",
+            "catalogId": "deco_plant",
+            "displayName": "绿植",
+            "tags": [
+              "green",
+              "nature"
+            ],
+            "effects": [
+              {
+                "kind": "local_patience_bonus",
+                "targetTags": [
+                  "snack",
+                  "drink"
+                ],
+                "radiusCells": 3,
+                "valueBps": 1000,
+                "capBps": 2000,
+                "inRangeShelfInstanceIds": [
+                  "shelf_snacks_main"
+                ],
+                "inRangeShelfContainerIds": [
+                  "shop_shelf_snacks"
+                ]
+              }
+            ]
+          },
+          {
+            "instanceId": "deco_warm_lamp_1",
+            "catalogId": "deco_warm_lamp",
+            "displayName": "暖灯",
+            "tags": [
+              "light",
+              "warm"
+            ],
+            "effects": [
+              {
+                "kind": "local_price_multiplier",
+                "targetTags": [
+                  "drink"
+                ],
+                "radiusCells": 4,
+                "valueBps": 500,
+                "capBps": 1500,
+                "inRangeShelfInstanceIds": [
+                  "shelf_daily_main"
+                ],
+                "inRangeShelfContainerIds": [
+                  "shop_shelf_daily"
+                ]
+              }
+            ]
+          }
+        ],
+        "exteriorEffects": {
+          "attractionBonusBps": 1500,
+          "footfallWeightBonusBps": 600,
+          "shopAttractionBonusBps": 1100,
+          "firstPurchaseIntentBonusBps": 500,
+          "contributions": [
+            {
+              "kind": "shop_attraction",
+              "sourceInstanceId": "ext_default_bench",
+              "sourceCatalogId": "ext_bench",
+              "sourceDisplayName": "木长椅",
+              "targetTags": [
+                "customer"
+              ],
+              "valueBps": 200,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": true
+            },
+            {
+              "kind": "shop_attraction",
+              "sourceInstanceId": "facade_door_mat",
+              "sourceCatalogId": "ext_door_mat",
+              "sourceDisplayName": "欢迎门垫",
+              "targetTags": [
+                "customer"
+              ],
+              "valueBps": 100,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": true
+            },
+            {
+              "kind": "shop_attraction",
+              "sourceInstanceId": "facade_doorlamp",
+              "sourceCatalogId": "ext_lamp_lantern",
+              "sourceDisplayName": "灯笼门灯",
+              "targetTags": [
+                "shop"
+              ],
+              "valueBps": 300,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": true
+            },
+            {
+              "kind": "shop_attraction",
+              "sourceInstanceId": "ext_menu_board_1",
+              "sourceCatalogId": "ext_menu_board",
+              "sourceDisplayName": "菜单牌",
+              "targetTags": [
+                "customer"
+              ],
+              "valueBps": 400,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": true
+            },
+            {
+              "kind": "shop_attraction",
+              "sourceInstanceId": "ext_default_plant",
+              "sourceCatalogId": "ext_pot_plant",
+              "sourceDisplayName": "盆栽绿植",
+              "targetTags": [
+                "customer"
+              ],
+              "valueBps": 100,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": true
+            },
+            {
+              "kind": "footfall_weight",
+              "sourceInstanceId": "ext_default_bike",
+              "sourceCatalogId": "ext_bike",
+              "sourceDisplayName": "自行车",
+              "targetTags": [
+                "shop"
+              ],
+              "valueBps": 100,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": true
+            },
+            {
+              "kind": "footfall_weight",
+              "sourceInstanceId": "facade_signboard",
+              "sourceCatalogId": "ext_sign_warm",
+              "sourceDisplayName": "暖色木招牌",
+              "targetTags": [
+                "shop"
+              ],
+              "valueBps": 500,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": true
+            },
+            {
+              "kind": "first_purchase_intent",
+              "sourceInstanceId": "ext_drink_barrel_1",
+              "sourceCatalogId": "ext_drink_barrel",
+              "sourceDisplayName": "饮料桶",
+              "targetTags": [
+                "customer"
+              ],
+              "valueBps": 400,
+              "capBps": 500,
+              "radiusCells": 8,
+              "capped": true
+            },
+            {
+              "kind": "first_purchase_intent",
+              "sourceInstanceId": "ext_pot_flower_1",
+              "sourceCatalogId": "ext_pot_flower",
+              "sourceDisplayName": "盆栽鲜花",
+              "targetTags": [
+                "customer"
+              ],
+              "valueBps": 200,
+              "capBps": 500,
+              "radiusCells": 8,
+              "capped": true
+            }
+          ]
+        },
+        "effectivePrices": [
+          {
+            "itemId": "item_spicy_snack",
+            "shelfContainerId": "shop_shelf_snacks",
+            "basePriceCents": 100,
+            "effectivePriceCents": 100,
+            "bonuses": {
+              "priceBonusBps": 0,
+              "purchaseWeightBonusBps": 0,
+              "patienceBonusBps": 1000,
+              "contributions": [
+                {
+                  "kind": "local_patience_bonus",
+                  "sourceInstanceId": "deco_plant_1",
+                  "sourceCatalogId": "deco_plant",
+                  "sourceDisplayName": "绿植",
+                  "targetTags": [
+                    "snack",
+                    "drink"
+                  ],
+                  "valueBps": 1000,
+                  "capBps": 2000,
+                  "radiusCells": 3,
+                  "capped": false
+                }
+              ]
+            }
+          },
+          {
+            "itemId": "item_instant_noodle",
+            "shelfContainerId": "shop_shelf_snacks",
+            "basePriceCents": 250,
+            "effectivePriceCents": 250,
+            "bonuses": {
+              "priceBonusBps": 0,
+              "purchaseWeightBonusBps": 0,
+              "patienceBonusBps": 0,
+              "contributions": []
+            }
+          },
+          {
+            "itemId": "item_bottled_water",
+            "shelfContainerId": "shop_shelf_daily",
+            "basePriceCents": 150,
+            "effectivePriceCents": 158,
+            "bonuses": {
+              "priceBonusBps": 500,
+              "purchaseWeightBonusBps": 1000,
+              "patienceBonusBps": 0,
+              "contributions": [
+                {
+                  "kind": "local_price_multiplier",
+                  "sourceInstanceId": "deco_warm_lamp_1",
+                  "sourceCatalogId": "deco_warm_lamp",
+                  "sourceDisplayName": "暖灯",
+                  "targetTags": [
+                    "drink"
+                  ],
+                  "valueBps": 500,
+                  "capBps": 1500,
+                  "radiusCells": 4,
+                  "capped": false
+                },
+                {
+                  "kind": "local_purchase_weight",
+                  "sourceInstanceId": "deco_flower_stand_1",
+                  "sourceCatalogId": "deco_flower_stand",
+                  "sourceDisplayName": "花架",
+                  "targetTags": [
+                    "drink",
+                    "snack"
+                  ],
+                  "valueBps": 1000,
+                  "capBps": 2000,
+                  "radiusCells": 3,
+                  "capped": false
+                }
+              ]
+            }
+          },
+          {
+            "itemId": "item_gel_pen",
+            "shelfContainerId": "shop_shelf_stationery",
+            "basePriceCents": 150,
+            "effectivePriceCents": 150,
+            "bonuses": {
+              "priceBonusBps": 0,
+              "purchaseWeightBonusBps": 0,
+              "patienceBonusBps": 0,
+              "contributions": []
+            }
+          }
+        ],
+        "shelfInteractions": [],
+        "shopShelfObstacles": [],
+        "routeAccess": [
+          {
+            "containerId": "shop_shelf_snacks",
+            "pointId": "shelf_access_snacks",
+            "browsePointId": "customer_west"
+          },
+          {
+            "containerId": "shop_shelf_daily",
+            "pointId": "shelf_access_daily",
+            "browsePointId": "customer_east"
+          },
+          {
+            "containerId": "shop_shelf_stationery",
+            "pointId": "shelf_access_stationery",
+            "browsePointId": "customer_east"
+          }
+        ],
+        "saveDiag": {
+          "outcome": "saved",
+          "stage": "storage_main",
+          "errorCode": "SAVE_OK",
+          "message": "主存档已写入，上一份有效存档已保留为备份。",
+          "savedAt": "2026-12-24T19:26:57.229Z",
+          "saveId": "save-2026-12-24T19:26:57.229Z",
+          "backupUpdated": true
+        }
+      }
+    },
+    {
+      "name": "reload-exterior-persisted",
+      "at": "2026-12-24T19:27:07.438Z",
+      "summary": {
+        "region": "scene_old_street",
+        "pos": {
+          "x": 704,
+          "y": 856
+        },
+        "paused": false,
+        "committedInterior": [
+          [
+            "deco_flower_stand_1",
+            "deco_flower_stand",
+            34,
+            23,
+            0
+          ],
+          [
+            "deco_plant_1",
+            "deco_plant",
+            6,
+            23,
+            0
+          ],
+          [
+            "deco_warm_lamp_1",
+            "deco_warm_lamp",
+            39,
+            23,
+            0
+          ],
+          [
+            "shelf_daily_main",
+            "shelf_daily",
+            30,
+            26,
+            0
+          ],
+          [
+            "shelf_snacks_main",
+            "shelf_snacks",
+            9,
+            21,
+            0
+          ],
+          [
+            "shelf_stationery_main",
+            "shelf_stationery",
+            47,
+            26,
+            0
+          ]
+        ],
+        "accessibilityOk": true,
+        "accessibilityIssues": [],
+        "interiorDescriptions": [
+          {
+            "instanceId": "deco_flower_stand_1",
+            "catalogId": "deco_flower_stand",
+            "displayName": "花架",
+            "tags": [
+              "flower",
+              "nature"
+            ],
+            "effects": [
+              {
+                "kind": "local_purchase_weight",
+                "targetTags": [
+                  "drink",
+                  "snack"
+                ],
+                "radiusCells": 3,
+                "valueBps": 1000,
+                "capBps": 2000,
+                "inRangeShelfInstanceIds": [
+                  "shelf_daily_main"
+                ],
+                "inRangeShelfContainerIds": [
+                  "shop_shelf_daily"
+                ]
+              }
+            ]
+          },
+          {
+            "instanceId": "deco_plant_1",
+            "catalogId": "deco_plant",
+            "displayName": "绿植",
+            "tags": [
+              "green",
+              "nature"
+            ],
+            "effects": [
+              {
+                "kind": "local_patience_bonus",
+                "targetTags": [
+                  "snack",
+                  "drink"
+                ],
+                "radiusCells": 3,
+                "valueBps": 1000,
+                "capBps": 2000,
+                "inRangeShelfInstanceIds": [
+                  "shelf_snacks_main"
+                ],
+                "inRangeShelfContainerIds": [
+                  "shop_shelf_snacks"
+                ]
+              }
+            ]
+          },
+          {
+            "instanceId": "deco_warm_lamp_1",
+            "catalogId": "deco_warm_lamp",
+            "displayName": "暖灯",
+            "tags": [
+              "light",
+              "warm"
+            ],
+            "effects": [
+              {
+                "kind": "local_price_multiplier",
+                "targetTags": [
+                  "drink"
+                ],
+                "radiusCells": 4,
+                "valueBps": 500,
+                "capBps": 1500,
+                "inRangeShelfInstanceIds": [
+                  "shelf_daily_main"
+                ],
+                "inRangeShelfContainerIds": [
+                  "shop_shelf_daily"
+                ]
+              }
+            ]
+          }
+        ],
+        "exteriorEffects": {
+          "attractionBonusBps": 1500,
+          "footfallWeightBonusBps": 600,
+          "shopAttractionBonusBps": 1100,
+          "firstPurchaseIntentBonusBps": 500,
+          "contributions": [
+            {
+              "kind": "shop_attraction",
+              "sourceInstanceId": "ext_default_bench",
+              "sourceCatalogId": "ext_bench",
+              "sourceDisplayName": "木长椅",
+              "targetTags": [
+                "customer"
+              ],
+              "valueBps": 200,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": true
+            },
+            {
+              "kind": "shop_attraction",
+              "sourceInstanceId": "facade_door_mat",
+              "sourceCatalogId": "ext_door_mat",
+              "sourceDisplayName": "欢迎门垫",
+              "targetTags": [
+                "customer"
+              ],
+              "valueBps": 100,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": true
+            },
+            {
+              "kind": "shop_attraction",
+              "sourceInstanceId": "facade_doorlamp",
+              "sourceCatalogId": "ext_lamp_lantern",
+              "sourceDisplayName": "灯笼门灯",
+              "targetTags": [
+                "shop"
+              ],
+              "valueBps": 300,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": true
+            },
+            {
+              "kind": "shop_attraction",
+              "sourceInstanceId": "ext_menu_board_1",
+              "sourceCatalogId": "ext_menu_board",
+              "sourceDisplayName": "菜单牌",
+              "targetTags": [
+                "customer"
+              ],
+              "valueBps": 400,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": true
+            },
+            {
+              "kind": "shop_attraction",
+              "sourceInstanceId": "ext_default_plant",
+              "sourceCatalogId": "ext_pot_plant",
+              "sourceDisplayName": "盆栽绿植",
+              "targetTags": [
+                "customer"
+              ],
+              "valueBps": 100,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": true
+            },
+            {
+              "kind": "footfall_weight",
+              "sourceInstanceId": "ext_default_bike",
+              "sourceCatalogId": "ext_bike",
+              "sourceDisplayName": "自行车",
+              "targetTags": [
+                "shop"
+              ],
+              "valueBps": 100,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": true
+            },
+            {
+              "kind": "footfall_weight",
+              "sourceInstanceId": "facade_signboard",
+              "sourceCatalogId": "ext_sign_warm",
+              "sourceDisplayName": "暖色木招牌",
+              "targetTags": [
+                "shop"
+              ],
+              "valueBps": 500,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": true
+            },
+            {
+              "kind": "first_purchase_intent",
+              "sourceInstanceId": "ext_drink_barrel_1",
+              "sourceCatalogId": "ext_drink_barrel",
+              "sourceDisplayName": "饮料桶",
+              "targetTags": [
+                "customer"
+              ],
+              "valueBps": 400,
+              "capBps": 500,
+              "radiusCells": 8,
+              "capped": true
+            },
+            {
+              "kind": "first_purchase_intent",
+              "sourceInstanceId": "ext_pot_flower_1",
+              "sourceCatalogId": "ext_pot_flower",
+              "sourceDisplayName": "盆栽鲜花",
+              "targetTags": [
+                "customer"
+              ],
+              "valueBps": 200,
+              "capBps": 500,
+              "radiusCells": 8,
+              "capped": true
+            }
+          ]
+        },
+        "effectivePrices": [
+          {
+            "itemId": "item_spicy_snack",
+            "shelfContainerId": "shop_shelf_snacks",
+            "basePriceCents": 100,
+            "effectivePriceCents": 100,
+            "bonuses": {
+              "priceBonusBps": 0,
+              "purchaseWeightBonusBps": 0,
+              "patienceBonusBps": 1000,
+              "contributions": [
+                {
+                  "kind": "local_patience_bonus",
+                  "sourceInstanceId": "deco_plant_1",
+                  "sourceCatalogId": "deco_plant",
+                  "sourceDisplayName": "绿植",
+                  "targetTags": [
+                    "snack",
+                    "drink"
+                  ],
+                  "valueBps": 1000,
+                  "capBps": 2000,
+                  "radiusCells": 3,
+                  "capped": false
+                }
+              ]
+            }
+          },
+          {
+            "itemId": "item_instant_noodle",
+            "shelfContainerId": "shop_shelf_snacks",
+            "basePriceCents": 250,
+            "effectivePriceCents": 250,
+            "bonuses": {
+              "priceBonusBps": 0,
+              "purchaseWeightBonusBps": 0,
+              "patienceBonusBps": 0,
+              "contributions": []
+            }
+          },
+          {
+            "itemId": "item_bottled_water",
+            "shelfContainerId": "shop_shelf_daily",
+            "basePriceCents": 150,
+            "effectivePriceCents": 158,
+            "bonuses": {
+              "priceBonusBps": 500,
+              "purchaseWeightBonusBps": 1000,
+              "patienceBonusBps": 0,
+              "contributions": [
+                {
+                  "kind": "local_price_multiplier",
+                  "sourceInstanceId": "deco_warm_lamp_1",
+                  "sourceCatalogId": "deco_warm_lamp",
+                  "sourceDisplayName": "暖灯",
+                  "targetTags": [
+                    "drink"
+                  ],
+                  "valueBps": 500,
+                  "capBps": 1500,
+                  "radiusCells": 4,
+                  "capped": false
+                },
+                {
+                  "kind": "local_purchase_weight",
+                  "sourceInstanceId": "deco_flower_stand_1",
+                  "sourceCatalogId": "deco_flower_stand",
+                  "sourceDisplayName": "花架",
+                  "targetTags": [
+                    "drink",
+                    "snack"
+                  ],
+                  "valueBps": 1000,
+                  "capBps": 2000,
+                  "radiusCells": 3,
+                  "capped": false
+                }
+              ]
+            }
+          },
+          {
+            "itemId": "item_gel_pen",
+            "shelfContainerId": "shop_shelf_stationery",
+            "basePriceCents": 150,
+            "effectivePriceCents": 150,
+            "bonuses": {
+              "priceBonusBps": 0,
+              "purchaseWeightBonusBps": 0,
+              "patienceBonusBps": 0,
+              "contributions": []
+            }
+          }
+        ],
+        "shelfInteractions": [],
+        "shopShelfObstacles": [],
+        "routeAccess": [
+          {
+            "containerId": "shop_shelf_snacks",
+            "pointId": "shelf_access_snacks",
+            "browsePointId": "customer_west"
+          },
+          {
+            "containerId": "shop_shelf_daily",
+            "pointId": "shelf_access_daily",
+            "browsePointId": "customer_east"
+          },
+          {
+            "containerId": "shop_shelf_stationery",
+            "pointId": "shelf_access_stationery",
+            "browsePointId": "customer_east"
+          }
+        ],
+        "saveDiag": {
+          "outcome": "saved",
+          "stage": "storage_main",
+          "errorCode": "SAVE_OK",
+          "message": "主存档已写入，上一份有效存档已保留为备份。",
+          "savedAt": "2026-12-24T19:27:04.427Z",
+          "saveId": "save-2026-12-24T19:27:04.427Z",
+          "backupUpdated": true
+        }
+      },
+      "labels": [
+        "供销社",
+        "邮电所",
+        "老街理发店",
+        "早点铺",
+        "老照相馆",
+        "五金杂货铺",
+        "居民楼A",
+        "裁缝铺",
+        "居民楼B",
+        "老街公告栏",
+        "你",
+        "E  进入小城杂货店"
+      ]
+    },
+    {
+      "name": "customers-before-live-move",
+      "at": "2026-12-24T19:27:12.304Z",
+      "time": {
+        "dayIndex": 0,
+        "minuteOfDay": 523
+      },
+      "active": [
+        {
+          "id": "customer_000001",
+          "status": "walking_to_shelf",
+          "position": {
+            "x": 662.1369944559216,
+            "y": 341.24302618642196
+          },
+          "orderId": null,
+          "journeyPoints": 3,
+          "routeId": null
+        }
+      ],
+      "stats": {
+        "arrivals": 1,
+        "active": 1,
+        "served": 0,
+        "waiting": 0,
+        "leftByReason": {
+          "out_of_stock": 0,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 0,
+          "queue_timeout": 0,
+          "service_interrupted": 0
+        }
+      },
+      "routePointCount": 1352
+    },
+    {
+      "name": "customers-after-live-move",
+      "at": "2026-12-24T19:27:16.614Z",
+      "active": [
+        {
+          "id": "customer_000001",
+          "status": "walking_to_shelf",
+          "position": {
+            "x": 831.9382230137094,
+            "y": 389.89189027399135
+          },
+          "orderId": null,
+          "journeyPoints": 9
+        },
+        {
+          "id": "customer_000002",
+          "status": "walking_to_browse",
+          "position": {
+            "x": 478.0614958949908,
+            "y": 127.97063546530441
+          },
+          "orderId": null,
+          "journeyPoints": 3
+        }
+      ],
+      "stats": {
+        "arrivals": 2,
+        "active": 2,
+        "served": 0,
+        "waiting": 0,
+        "leftByReason": {
+          "out_of_stock": 0,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 0,
+          "queue_timeout": 0,
+          "service_interrupted": 0
+        }
+      },
+      "routePointCount": 1341,
+      "shelfAccess": [
+        {
+          "containerId": "shop_shelf_snacks",
+          "pointId": "shelf_access_snacks",
+          "browsePointId": "customer_west"
+        },
+        {
+          "containerId": "shop_shelf_daily",
+          "pointId": "shelf_access_daily",
+          "browsePointId": "customer_east"
+        },
+        {
+          "containerId": "shop_shelf_stationery",
+          "pointId": "shelf_access_stationery",
+          "browsePointId": "customer_east"
+        }
+      ],
+      "routeShelfAccess": [
+        {
+          "containerId": "shop_shelf_snacks",
+          "pointId": "shelf_access_snacks",
+          "browsePointId": "customer_west"
+        },
+        {
+          "containerId": "shop_shelf_daily",
+          "pointId": "shelf_access_daily",
+          "browsePointId": "customer_east"
+        },
+        {
+          "containerId": "shop_shelf_stationery",
+          "pointId": "shelf_access_stationery",
+          "browsePointId": "customer_east"
+        }
+      ]
+    },
+    {
+      "name": "customers-later",
+      "at": "2026-12-24T19:27:18.596Z",
+      "active": [
+        {
+          "id": "customer_000001",
+          "status": "walking_to_queue",
+          "orderId": "store_order_shop_main_customer_000001_1"
+        },
+        {
+          "id": "customer_000002",
+          "status": "browsing",
+          "orderId": null
+        }
+      ],
+      "stats": {
+        "arrivals": 2,
+        "active": 2,
+        "served": 0,
+        "waiting": 1,
+        "leftByReason": {
+          "out_of_stock": 0,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 0,
+          "queue_timeout": 0,
+          "service_interrupted": 0
+        }
+      },
+      "wallet": 97760
+    }
+  ],
+  "errors": [],
+  "checks": [
+    {
+      "name": "new-game-in-shop-default-layout",
+      "ok": true,
+      "detail": {
+        "region": "scene_shop",
+        "acc": true,
+        "points": 1396
+      }
+    },
+    {
+      "name": "default-exterior-13pct",
+      "ok": true,
+      "detail": {
+        "attractionBonusBps": 1300,
+        "footfallWeightBonusBps": 600,
+        "shopAttractionBonusBps": 700,
+        "firstPurchaseIntentBonusBps": 0,
+        "contributions": [
+          {
+            "kind": "shop_attraction",
+            "sourceInstanceId": "ext_default_bench",
+            "sourceCatalogId": "ext_bench",
+            "sourceDisplayName": "木长椅",
+            "targetTags": [
+              "customer"
+            ],
+            "valueBps": 200,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": false
+          },
+          {
+            "kind": "shop_attraction",
+            "sourceInstanceId": "facade_door_mat",
+            "sourceCatalogId": "ext_door_mat",
+            "sourceDisplayName": "欢迎门垫",
+            "targetTags": [
+              "customer"
+            ],
+            "valueBps": 100,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": false
+          },
+          {
+            "kind": "shop_attraction",
+            "sourceInstanceId": "facade_doorlamp",
+            "sourceCatalogId": "ext_lamp_lantern",
+            "sourceDisplayName": "灯笼门灯",
+            "targetTags": [
+              "shop"
+            ],
+            "valueBps": 300,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": false
+          },
+          {
+            "kind": "shop_attraction",
+            "sourceInstanceId": "ext_default_plant",
+            "sourceCatalogId": "ext_pot_plant",
+            "sourceDisplayName": "盆栽绿植",
+            "targetTags": [
+              "customer"
+            ],
+            "valueBps": 100,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": false
+          },
+          {
+            "kind": "footfall_weight",
+            "sourceInstanceId": "ext_default_bike",
+            "sourceCatalogId": "ext_bike",
+            "sourceDisplayName": "自行车",
+            "targetTags": [
+              "shop"
+            ],
+            "valueBps": 100,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": false
+          },
+          {
+            "kind": "footfall_weight",
+            "sourceInstanceId": "facade_signboard",
+            "sourceCatalogId": "ext_sign_warm",
+            "sourceDisplayName": "暖色木招牌",
+            "targetTags": [
+              "shop"
+            ],
+            "valueBps": 500,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "stock-purchased-and-restocked",
+      "ok": true,
+      "detail": {
+        "open1": true,
+        "sel1": true,
+        "sub1": true,
+        "fb1": "采购成功：支出 ¥8.80，商品已入仓库。",
+        "open2": true,
+        "sel2": true,
+        "restock1": true,
+        "fb2": "已补货 4 瓶（550ml） 到日用品货架。",
+        "open3": true,
+        "sub3": true,
+        "open4": true,
+        "restock2": true,
+        "open5": true,
+        "sub5": true,
+        "open6": true,
+        "restock3": true,
+        "open7": true,
+        "sub7": true,
+        "open8": true,
+        "restock4": true,
+        "pen": 4,
+        "noodle": 4,
+        "wallet": 97760,
+        "water": 4,
+        "spicy": 4
+      }
+    },
+    {
+      "name": "exterior-tab-opens-unified-editor",
+      "ok": true,
+      "detail": {
+        "mode": "exterior",
+        "panel": {
+          "x": 898,
+          "y": 129,
+          "width": 372,
+          "height": 470
+        }
+      }
+    },
+    {
+      "name": "interior-tab-active",
+      "ok": true,
+      "detail": {
+        "mode": "interior",
+        "acc": {
+          "ok": true,
+          "issues": []
+        }
+      }
+    },
+    {
+      "name": "three-decorations-added",
+      "ok": true,
+      "detail": [
+        [
+          "deco_flower_stand_1",
+          34,
+          23
+        ],
+        [
+          "deco_plant_1",
+          6,
+          23
+        ],
+        [
+          "deco_warm_lamp_1",
+          39,
+          23
+        ],
+        [
+          "shelf_daily_main",
+          30,
+          26
+        ],
+        [
+          "shelf_snacks_main",
+          9,
+          26
+        ],
+        [
+          "shelf_stationery_main",
+          47,
+          26
+        ]
+      ]
+    },
+    {
+      "name": "draft-effect-summary",
+      "ok": true,
+      "detail": {
+        "lines": [
+          "售价 +5% ← 暖灯",
+          "购买权重 +10% ← 花架",
+          "耐心 +10% ← 绿植"
+        ],
+        "ok": true
+      }
+    },
+    {
+      "name": "invalid-drop-red-preview",
+      "ok": true,
+      "detail": {
+        "preview": true,
+        "issues": [
+          {
+            "code": "LAYOUT_OVERLAPS_FIXED_REGION",
+            "message": "模块 deco_plant_preview 与固定区域 checkout_counter（收银台）重叠；固定设施不可移动或占用。",
+            "instanceId": "deco_plant_preview"
+          }
+        ],
+        "previewNode": true
+      }
+    },
+    {
+      "name": "confirm-blocked-during-red-preview",
+      "ok": true,
+      "detail": "无法确认：当前红框位置非法（模块 deco_plant_preview 与固定区域 checkout_counter（收银台）重叠；固定设施不可移动或占用。）"
+    },
+    {
+      "name": "red-preview-not-committed",
+      "ok": true,
+      "detail": [
+        "shelf_daily_main",
+        "shelf_snacks_main",
+        "shelf_stationery_main"
+      ]
+    },
+    {
+      "name": "undo-clears-red-preview-keeps-valid-draft",
+      "ok": true,
+      "detail": {
+        "preview": false,
+        "notice": "已取消红框预览；布局未改动",
+        "modules": [
+          "deco_flower_stand_1",
+          "deco_plant_1",
+          "deco_warm_lamp_1",
+          "shelf_daily_main",
+          "shelf_snacks_main",
+          "shelf_stationery_main"
+        ]
+      }
+    },
+    {
+      "name": "drag-moves-shelf-draft",
+      "ok": true,
+      "detail": {
+        "id": "shelf_snacks_main",
+        "catalogId": "shelf_snacks",
+        "displayName": "零食货架",
+        "kind": "shelf",
+        "gridX": 9,
+        "gridY": 21,
+        "rotation": 0,
+        "rect": {
+          "x": 144,
+          "y": 336,
+          "width": 208,
+          "height": 64
+        }
+      }
+    },
+    {
+      "name": "drag-shelf-keeps-accessibility",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "issues": []
+      }
+    },
+    {
+      "name": "interior-commit-closes-editor-unpauses",
+      "ok": true,
+      "detail": {
+        "editor": null,
+        "paused": false
+      }
+    },
+    {
+      "name": "interior-commit-persisted",
+      "ok": true,
+      "detail": [
+        [
+          "deco_flower_stand_1",
+          34,
+          23
+        ],
+        [
+          "deco_plant_1",
+          6,
+          23
+        ],
+        [
+          "deco_warm_lamp_1",
+          39,
+          23
+        ],
+        [
+          "shelf_daily_main",
+          30,
+          26
+        ],
+        [
+          "shelf_snacks_main",
+          9,
+          21
+        ],
+        [
+          "shelf_stationery_main",
+          47,
+          26
+        ]
+      ]
+    },
+    {
+      "name": "interior-commit-effective-price-158",
+      "ok": true,
+      "detail": [
+        {
+          "itemId": "item_spicy_snack",
+          "shelfContainerId": "shop_shelf_snacks",
+          "basePriceCents": 100,
+          "effectivePriceCents": 100,
+          "bonuses": {
+            "priceBonusBps": 0,
+            "purchaseWeightBonusBps": 0,
+            "patienceBonusBps": 1000,
+            "contributions": [
+              {
+                "kind": "local_patience_bonus",
+                "sourceInstanceId": "deco_plant_1",
+                "sourceCatalogId": "deco_plant",
+                "sourceDisplayName": "绿植",
+                "targetTags": [
+                  "snack",
+                  "drink"
+                ],
+                "valueBps": 1000,
+                "capBps": 2000,
+                "radiusCells": 3,
+                "capped": false
+              }
+            ]
+          }
+        },
+        {
+          "itemId": "item_instant_noodle",
+          "shelfContainerId": "shop_shelf_snacks",
+          "basePriceCents": 250,
+          "effectivePriceCents": 250,
+          "bonuses": {
+            "priceBonusBps": 0,
+            "purchaseWeightBonusBps": 0,
+            "patienceBonusBps": 0,
+            "contributions": []
+          }
+        },
+        {
+          "itemId": "item_bottled_water",
+          "shelfContainerId": "shop_shelf_daily",
+          "basePriceCents": 150,
+          "effectivePriceCents": 158,
+          "bonuses": {
+            "priceBonusBps": 500,
+            "purchaseWeightBonusBps": 1000,
+            "patienceBonusBps": 0,
+            "contributions": [
+              {
+                "kind": "local_price_multiplier",
+                "sourceInstanceId": "deco_warm_lamp_1",
+                "sourceCatalogId": "deco_warm_lamp",
+                "sourceDisplayName": "暖灯",
+                "targetTags": [
+                  "drink"
+                ],
+                "valueBps": 500,
+                "capBps": 1500,
+                "radiusCells": 4,
+                "capped": false
+              },
+              {
+                "kind": "local_purchase_weight",
+                "sourceInstanceId": "deco_flower_stand_1",
+                "sourceCatalogId": "deco_flower_stand",
+                "sourceDisplayName": "花架",
+                "targetTags": [
+                  "drink",
+                  "snack"
+                ],
+                "valueBps": 1000,
+                "capBps": 2000,
+                "radiusCells": 3,
+                "capped": false
+              }
+            ]
+          }
+        },
+        {
+          "itemId": "item_gel_pen",
+          "shelfContainerId": "shop_shelf_stationery",
+          "basePriceCents": 150,
+          "effectivePriceCents": 150,
+          "bonuses": {
+            "priceBonusBps": 0,
+            "purchaseWeightBonusBps": 0,
+            "patienceBonusBps": 0,
+            "contributions": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "interior-commit-star-effect-other-item",
+      "ok": true,
+      "detail": [
+        {
+          "itemId": "item_spicy_snack",
+          "shelfContainerId": "shop_shelf_snacks",
+          "basePriceCents": 100,
+          "effectivePriceCents": 100,
+          "bonuses": {
+            "priceBonusBps": 0,
+            "purchaseWeightBonusBps": 0,
+            "patienceBonusBps": 1000,
+            "contributions": [
+              {
+                "kind": "local_patience_bonus",
+                "sourceInstanceId": "deco_plant_1",
+                "sourceCatalogId": "deco_plant",
+                "sourceDisplayName": "绿植",
+                "targetTags": [
+                  "snack",
+                  "drink"
+                ],
+                "valueBps": 1000,
+                "capBps": 2000,
+                "radiusCells": 3,
+                "capped": false
+              }
+            ]
+          }
+        },
+        {
+          "itemId": "item_instant_noodle",
+          "shelfContainerId": "shop_shelf_snacks",
+          "basePriceCents": 250,
+          "effectivePriceCents": 250,
+          "bonuses": {
+            "priceBonusBps": 0,
+            "purchaseWeightBonusBps": 0,
+            "patienceBonusBps": 0,
+            "contributions": []
+          }
+        },
+        {
+          "itemId": "item_bottled_water",
+          "shelfContainerId": "shop_shelf_daily",
+          "basePriceCents": 150,
+          "effectivePriceCents": 158,
+          "bonuses": {
+            "priceBonusBps": 500,
+            "purchaseWeightBonusBps": 1000,
+            "patienceBonusBps": 0,
+            "contributions": [
+              {
+                "kind": "local_price_multiplier",
+                "sourceInstanceId": "deco_warm_lamp_1",
+                "sourceCatalogId": "deco_warm_lamp",
+                "sourceDisplayName": "暖灯",
+                "targetTags": [
+                  "drink"
+                ],
+                "valueBps": 500,
+                "capBps": 1500,
+                "radiusCells": 4,
+                "capped": false
+              },
+              {
+                "kind": "local_purchase_weight",
+                "sourceInstanceId": "deco_flower_stand_1",
+                "sourceCatalogId": "deco_flower_stand",
+                "sourceDisplayName": "花架",
+                "targetTags": [
+                  "drink",
+                  "snack"
+                ],
+                "valueBps": 1000,
+                "capBps": 2000,
+                "radiusCells": 3,
+                "capped": false
+              }
+            ]
+          }
+        },
+        {
+          "itemId": "item_gel_pen",
+          "shelfContainerId": "shop_shelf_stationery",
+          "basePriceCents": 150,
+          "effectivePriceCents": 150,
+          "bonuses": {
+            "priceBonusBps": 0,
+            "purchaseWeightBonusBps": 0,
+            "patienceBonusBps": 0,
+            "contributions": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "commit-rebuilds-shelf-interaction",
+      "ok": true,
+      "detail": {
+        "snackInter": {
+          "id": "shop_shelf_snacks",
+          "x": 248,
+          "y": 310,
+          "radius": 70
+        },
+        "snackAccess": {
+          "containerId": "shop_shelf_snacks",
+          "pointId": "shelf_access_snacks",
+          "browsePointId": "customer_west"
+        },
+        "snackAccessPoint": {
+          "id": "shelf_access_snacks",
+          "x": 248,
+          "y": 310
+        }
+      }
+    },
+    {
+      "name": "commit-keeps-accessibility-ok",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "issues": [],
+        "entranceReachCell": {
+          "gx": 29,
+          "gy": 3,
+          "x": 472,
+          "y": 56
+        },
+        "shelves": [
+          {
+            "instanceId": "shelf_daily_main",
+            "catalogId": "shelf_daily",
+            "containerId": "shop_shelf_daily",
+            "displayName": "日用品货架",
+            "interactionPoint": {
+              "x": 592,
+              "y": 390,
+              "radius": 70
+            },
+            "reachCell": {
+              "gx": 37,
+              "gy": 21,
+              "x": 600,
+              "y": 344
+            }
+          },
+          {
+            "instanceId": "shelf_snacks_main",
+            "catalogId": "shelf_snacks",
+            "containerId": "shop_shelf_snacks",
+            "displayName": "零食货架",
+            "interactionPoint": {
+              "x": 248,
+              "y": 310,
+              "radius": 70
+            },
+            "reachCell": {
+              "gx": 15,
+              "gy": 18,
+              "x": 248,
+              "y": 296
+            }
+          },
+          {
+            "instanceId": "shelf_stationery_main",
+            "catalogId": "shelf_stationery",
+            "containerId": "shop_shelf_stationery",
+            "displayName": "文具货架",
+            "interactionPoint": {
+              "x": 832,
+              "y": 390,
+              "radius": 70
+            },
+            "reachCell": {
+              "gx": 51,
+              "gy": 23,
+              "x": 824,
+              "y": 376
+            }
+          }
+        ],
+        "queueCells": [
+          {
+            "gx": 45,
+            "gy": 4,
+            "x": 728,
+            "y": 72
+          },
+          {
+            "gx": 47,
+            "gy": 4,
+            "x": 760,
+            "y": 72
+          },
+          {
+            "gx": 49,
+            "gy": 4,
+            "x": 792,
+            "y": 72
+          }
+        ],
+        "storageReachCell": {
+          "gx": 13,
+          "gy": 5,
+          "x": 216,
+          "y": 88
+        },
+        "checkoutReachCell": {
+          "gx": 47,
+          "gy": 4,
+          "x": 760,
+          "y": 72
+        },
+        "reachableCellCount": 1347
+      }
+    },
+    {
+      "name": "commit-wall-labels-not-rendered",
+      "ok": true,
+      "detail": [
+        "收银台",
+        "库存区",
+        "你",
+        "店员·收银·在台",
+        "日用品货架",
+        "零食货架",
+        "文具货架",
+        "E  回到老街"
+      ]
+    },
+    {
+      "name": "shelf-restock-reference-shows-decorated-price",
+      "ok": true,
+      "detail": {
+        "active": "shelf",
+        "tab": "restock",
+        "labels": [
+          "补货",
+          "一键补货 · 参考价",
+          "可补货",
+          "参考价 ¥1.50 · 装饰后 ¥1.58",
+          "补货数量 0 瓶",
+          "补货上架",
+          "补货只移动库存，不改售价；要修改零售价请切到“定价”页。一键补货按顶部所选策略应用到全店。"
+        ],
+        "detail": {
+          "actualPriceCents": 150,
+          "layoutPriceBonusBps": 500,
+          "layoutEffectivePriceCents": 158,
+          "layoutPriceSources": [
+            "暖灯"
+          ]
+        }
+      }
+    },
+    {
+      "name": "shelf-price-modal-shows-decorated-price",
+      "ok": true,
+      "detail": {
+        "active": "shelf",
+        "tab": "price",
+        "labels": [
+          "补货",
+          "一键补货 · 参考价",
+          "可补货",
+          "当前售价 ¥1.50 · 装饰后 ¥1.58（+5%：暖灯） · 货架 4/40 · 可售 4",
+          "参考价",
+          "参考价+20%"
+        ],
+        "detail": {
+          "actualPriceCents": 150,
+          "layoutPriceBonusBps": 500,
+          "layoutEffectivePriceCents": 158,
+          "layoutPriceSources": [
+            "暖灯"
+          ]
+        }
+      }
+    },
+    {
+      "name": "reload-continue-shop",
+      "ok": true,
+      "detail": {
+        "region": "scene_shop",
+        "paused": false
+      }
+    },
+    {
+      "name": "reload-restores-interior-layout",
+      "ok": true,
+      "detail": [
+        [
+          "deco_flower_stand_1",
+          34,
+          23
+        ],
+        [
+          "deco_plant_1",
+          6,
+          23
+        ],
+        [
+          "deco_warm_lamp_1",
+          39,
+          23
+        ],
+        [
+          "shelf_daily_main",
+          30,
+          26
+        ],
+        [
+          "shelf_snacks_main",
+          9,
+          21
+        ],
+        [
+          "shelf_stationery_main",
+          47,
+          26
+        ]
+      ]
+    },
+    {
+      "name": "reload-renders-moved-shelf-new-position",
+      "ok": true,
+      "detail": {
+        "nodes": [
+          "TownProp_shelf_daily_main",
+          "TownProp_shelf_stationery_main",
+          "TownProp_deco_flower_stand_1",
+          "TownProp_deco_plant_1",
+          "TownProp_deco_warm_lamp_1",
+          "TownProp_shelf_snacks_main"
+        ],
+        "obstacle": {
+          "id": "shelf_snacks_main",
+          "x": 144,
+          "y": 336,
+          "width": 208,
+          "height": 64,
+          "displayName": "零食货架"
+        },
+        "access": {
+          "containerId": "shop_shelf_snacks",
+          "pointId": "shelf_access_snacks",
+          "browsePointId": "customer_west"
+        },
+        "point": {
+          "id": "shelf_access_snacks",
+          "x": 248,
+          "y": 310
+        }
+      }
+    },
+    {
+      "name": "reload-restores-effects-and-price",
+      "ok": true,
+      "detail": {
+        "prices": [
+          {
+            "itemId": "item_spicy_snack",
+            "shelfContainerId": "shop_shelf_snacks",
+            "basePriceCents": 100,
+            "effectivePriceCents": 100,
+            "bonuses": {
+              "priceBonusBps": 0,
+              "purchaseWeightBonusBps": 0,
+              "patienceBonusBps": 1000,
+              "contributions": [
+                {
+                  "kind": "local_patience_bonus",
+                  "sourceInstanceId": "deco_plant_1",
+                  "sourceCatalogId": "deco_plant",
+                  "sourceDisplayName": "绿植",
+                  "targetTags": [
+                    "snack",
+                    "drink"
+                  ],
+                  "valueBps": 1000,
+                  "capBps": 2000,
+                  "radiusCells": 3,
+                  "capped": false
+                }
+              ]
+            }
+          },
+          {
+            "itemId": "item_instant_noodle",
+            "shelfContainerId": "shop_shelf_snacks",
+            "basePriceCents": 250,
+            "effectivePriceCents": 250,
+            "bonuses": {
+              "priceBonusBps": 0,
+              "purchaseWeightBonusBps": 0,
+              "patienceBonusBps": 0,
+              "contributions": []
+            }
+          },
+          {
+            "itemId": "item_bottled_water",
+            "shelfContainerId": "shop_shelf_daily",
+            "basePriceCents": 150,
+            "effectivePriceCents": 158,
+            "bonuses": {
+              "priceBonusBps": 500,
+              "purchaseWeightBonusBps": 1000,
+              "patienceBonusBps": 0,
+              "contributions": [
+                {
+                  "kind": "local_price_multiplier",
+                  "sourceInstanceId": "deco_warm_lamp_1",
+                  "sourceCatalogId": "deco_warm_lamp",
+                  "sourceDisplayName": "暖灯",
+                  "targetTags": [
+                    "drink"
+                  ],
+                  "valueBps": 500,
+                  "capBps": 1500,
+                  "radiusCells": 4,
+                  "capped": false
+                },
+                {
+                  "kind": "local_purchase_weight",
+                  "sourceInstanceId": "deco_flower_stand_1",
+                  "sourceCatalogId": "deco_flower_stand",
+                  "sourceDisplayName": "花架",
+                  "targetTags": [
+                    "drink",
+                    "snack"
+                  ],
+                  "valueBps": 1000,
+                  "capBps": 2000,
+                  "radiusCells": 3,
+                  "capped": false
+                }
+              ]
+            }
+          },
+          {
+            "itemId": "item_gel_pen",
+            "shelfContainerId": "shop_shelf_stationery",
+            "basePriceCents": 150,
+            "effectivePriceCents": 150,
+            "bonuses": {
+              "priceBonusBps": 0,
+              "purchaseWeightBonusBps": 0,
+              "patienceBonusBps": 0,
+              "contributions": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "reload-no-wall-labels",
+      "ok": true,
+      "detail": [
+        "收银台",
+        "库存区",
+        "你",
+        "店员·收银·在台",
+        "日用品货架",
+        "零食货架",
+        "文具货架",
+        "E  回到老街"
+      ]
+    },
+    {
+      "name": "walked-to-street",
+      "ok": true,
+      "detail": "scene_old_street"
+    },
+    {
+      "name": "exterior-mode-in-street",
+      "ok": true,
+      "detail": {
+        "mode": "exterior",
+        "ext": {
+          "lines": [
+            "到店 +13% ← 木长椅、欢迎门垫、灯笼门灯、盆栽绿植、自行车、暖色木招牌"
+          ],
+          "text": "到店 +13% ← 木长椅、欢迎门垫、灯笼门灯、盆栽绿植、自行车、暖色木招牌",
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "exterior-draft-frontage-added",
+      "ok": true,
+      "detail": [
+        {
+          "id": "ext_default_bench",
+          "catalogId": "ext_bench",
+          "gridX": 1,
+          "gridY": 0,
+          "rotation": 0
+        },
+        {
+          "id": "ext_default_bike",
+          "catalogId": "ext_bike",
+          "gridX": 20,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "ext_default_plant",
+          "catalogId": "ext_pot_plant",
+          "gridX": 1,
+          "gridY": 3,
+          "rotation": 0
+        },
+        {
+          "id": "ext_drink_barrel_1",
+          "catalogId": "ext_drink_barrel",
+          "gridX": 7,
+          "gridY": 3,
+          "rotation": 0
+        },
+        {
+          "id": "ext_menu_board_1",
+          "catalogId": "ext_menu_board",
+          "gridX": 15,
+          "gridY": 0,
+          "rotation": 0
+        },
+        {
+          "id": "ext_pot_flower_1",
+          "catalogId": "ext_pot_flower",
+          "gridX": 7,
+          "gridY": 0,
+          "rotation": 0
+        }
+      ]
+    },
+    {
+      "name": "exterior-preview-has-capped-lines",
+      "ok": true,
+      "detail": {
+        "lines": [
+          "到店 +15% ← 木长椅、欢迎门垫、灯笼门灯、菜单牌、盆栽绿植、自行车、暖色木招牌",
+          "首购意愿 +5% ← 饮料桶、盆栽鲜花"
+        ],
+        "text": "到店 +15% ← 木长椅、欢迎门垫、灯笼门灯、菜单牌、盆栽绿植、自行车、暖色木招牌 · 首购意愿 +5% ← 饮料桶、盆栽鲜花",
+        "ok": true
+      }
+    },
+    {
+      "name": "draft-not-applied-to-runtime-effects-before-confirm",
+      "ok": true,
+      "detail": {
+        "attractionBonusBps": 1300,
+        "footfallWeightBonusBps": 600,
+        "shopAttractionBonusBps": 700,
+        "firstPurchaseIntentBonusBps": 0,
+        "contributions": [
+          {
+            "kind": "shop_attraction",
+            "sourceInstanceId": "ext_default_bench",
+            "sourceCatalogId": "ext_bench",
+            "sourceDisplayName": "木长椅",
+            "targetTags": [
+              "customer"
+            ],
+            "valueBps": 200,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": false
+          },
+          {
+            "kind": "shop_attraction",
+            "sourceInstanceId": "facade_door_mat",
+            "sourceCatalogId": "ext_door_mat",
+            "sourceDisplayName": "欢迎门垫",
+            "targetTags": [
+              "customer"
+            ],
+            "valueBps": 100,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": false
+          },
+          {
+            "kind": "shop_attraction",
+            "sourceInstanceId": "facade_doorlamp",
+            "sourceCatalogId": "ext_lamp_lantern",
+            "sourceDisplayName": "灯笼门灯",
+            "targetTags": [
+              "shop"
+            ],
+            "valueBps": 300,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": false
+          },
+          {
+            "kind": "shop_attraction",
+            "sourceInstanceId": "ext_default_plant",
+            "sourceCatalogId": "ext_pot_plant",
+            "sourceDisplayName": "盆栽绿植",
+            "targetTags": [
+              "customer"
+            ],
+            "valueBps": 100,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": false
+          },
+          {
+            "kind": "footfall_weight",
+            "sourceInstanceId": "ext_default_bike",
+            "sourceCatalogId": "ext_bike",
+            "sourceDisplayName": "自行车",
+            "targetTags": [
+              "shop"
+            ],
+            "valueBps": 100,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": false
+          },
+          {
+            "kind": "footfall_weight",
+            "sourceInstanceId": "facade_signboard",
+            "sourceCatalogId": "ext_sign_warm",
+            "sourceDisplayName": "暖色木招牌",
+            "targetTags": [
+              "shop"
+            ],
+            "valueBps": 500,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "exterior-commit-effects-committed",
+      "ok": true,
+      "detail": {
+        "attractionBonusBps": 1500,
+        "footfallWeightBonusBps": 600,
+        "shopAttractionBonusBps": 1100,
+        "firstPurchaseIntentBonusBps": 500,
+        "contributions": [
+          {
+            "kind": "shop_attraction",
+            "sourceInstanceId": "ext_default_bench",
+            "sourceCatalogId": "ext_bench",
+            "sourceDisplayName": "木长椅",
+            "targetTags": [
+              "customer"
+            ],
+            "valueBps": 200,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": true
+          },
+          {
+            "kind": "shop_attraction",
+            "sourceInstanceId": "facade_door_mat",
+            "sourceCatalogId": "ext_door_mat",
+            "sourceDisplayName": "欢迎门垫",
+            "targetTags": [
+              "customer"
+            ],
+            "valueBps": 100,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": true
+          },
+          {
+            "kind": "shop_attraction",
+            "sourceInstanceId": "facade_doorlamp",
+            "sourceCatalogId": "ext_lamp_lantern",
+            "sourceDisplayName": "灯笼门灯",
+            "targetTags": [
+              "shop"
+            ],
+            "valueBps": 300,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": true
+          },
+          {
+            "kind": "shop_attraction",
+            "sourceInstanceId": "ext_menu_board_1",
+            "sourceCatalogId": "ext_menu_board",
+            "sourceDisplayName": "菜单牌",
+            "targetTags": [
+              "customer"
+            ],
+            "valueBps": 400,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": true
+          },
+          {
+            "kind": "shop_attraction",
+            "sourceInstanceId": "ext_default_plant",
+            "sourceCatalogId": "ext_pot_plant",
+            "sourceDisplayName": "盆栽绿植",
+            "targetTags": [
+              "customer"
+            ],
+            "valueBps": 100,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": true
+          },
+          {
+            "kind": "footfall_weight",
+            "sourceInstanceId": "ext_default_bike",
+            "sourceCatalogId": "ext_bike",
+            "sourceDisplayName": "自行车",
+            "targetTags": [
+              "shop"
+            ],
+            "valueBps": 100,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": true
+          },
+          {
+            "kind": "footfall_weight",
+            "sourceInstanceId": "facade_signboard",
+            "sourceCatalogId": "ext_sign_warm",
+            "sourceDisplayName": "暖色木招牌",
+            "targetTags": [
+              "shop"
+            ],
+            "valueBps": 500,
+            "capBps": 1500,
+            "radiusCells": 8,
+            "capped": true
+          },
+          {
+            "kind": "first_purchase_intent",
+            "sourceInstanceId": "ext_drink_barrel_1",
+            "sourceCatalogId": "ext_drink_barrel",
+            "sourceDisplayName": "饮料桶",
+            "targetTags": [
+              "customer"
+            ],
+            "valueBps": 400,
+            "capBps": 500,
+            "radiusCells": 8,
+            "capped": true
+          },
+          {
+            "kind": "first_purchase_intent",
+            "sourceInstanceId": "ext_pot_flower_1",
+            "sourceCatalogId": "ext_pot_flower",
+            "sourceDisplayName": "盆栽鲜花",
+            "targetTags": [
+              "customer"
+            ],
+            "valueBps": 200,
+            "capBps": 500,
+            "radiusCells": 8,
+            "capped": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "reload-restores-exterior-effects",
+      "ok": true,
+      "detail": {
+        "region": "scene_old_street",
+        "ext": {
+          "attractionBonusBps": 1500,
+          "footfallWeightBonusBps": 600,
+          "shopAttractionBonusBps": 1100,
+          "firstPurchaseIntentBonusBps": 500,
+          "contributions": [
+            {
+              "kind": "shop_attraction",
+              "sourceInstanceId": "ext_default_bench",
+              "sourceCatalogId": "ext_bench",
+              "sourceDisplayName": "木长椅",
+              "targetTags": [
+                "customer"
+              ],
+              "valueBps": 200,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": true
+            },
+            {
+              "kind": "shop_attraction",
+              "sourceInstanceId": "facade_door_mat",
+              "sourceCatalogId": "ext_door_mat",
+              "sourceDisplayName": "欢迎门垫",
+              "targetTags": [
+                "customer"
+              ],
+              "valueBps": 100,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": true
+            },
+            {
+              "kind": "shop_attraction",
+              "sourceInstanceId": "facade_doorlamp",
+              "sourceCatalogId": "ext_lamp_lantern",
+              "sourceDisplayName": "灯笼门灯",
+              "targetTags": [
+                "shop"
+              ],
+              "valueBps": 300,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": true
+            },
+            {
+              "kind": "shop_attraction",
+              "sourceInstanceId": "ext_menu_board_1",
+              "sourceCatalogId": "ext_menu_board",
+              "sourceDisplayName": "菜单牌",
+              "targetTags": [
+                "customer"
+              ],
+              "valueBps": 400,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": true
+            },
+            {
+              "kind": "shop_attraction",
+              "sourceInstanceId": "ext_default_plant",
+              "sourceCatalogId": "ext_pot_plant",
+              "sourceDisplayName": "盆栽绿植",
+              "targetTags": [
+                "customer"
+              ],
+              "valueBps": 100,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": true
+            },
+            {
+              "kind": "footfall_weight",
+              "sourceInstanceId": "ext_default_bike",
+              "sourceCatalogId": "ext_bike",
+              "sourceDisplayName": "自行车",
+              "targetTags": [
+                "shop"
+              ],
+              "valueBps": 100,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": true
+            },
+            {
+              "kind": "footfall_weight",
+              "sourceInstanceId": "facade_signboard",
+              "sourceCatalogId": "ext_sign_warm",
+              "sourceDisplayName": "暖色木招牌",
+              "targetTags": [
+                "shop"
+              ],
+              "valueBps": 500,
+              "capBps": 1500,
+              "radiusCells": 8,
+              "capped": true
+            },
+            {
+              "kind": "first_purchase_intent",
+              "sourceInstanceId": "ext_drink_barrel_1",
+              "sourceCatalogId": "ext_drink_barrel",
+              "sourceDisplayName": "饮料桶",
+              "targetTags": [
+                "customer"
+              ],
+              "valueBps": 400,
+              "capBps": 500,
+              "radiusCells": 8,
+              "capped": true
+            },
+            {
+              "kind": "first_purchase_intent",
+              "sourceInstanceId": "ext_pot_flower_1",
+              "sourceCatalogId": "ext_pot_flower",
+              "sourceDisplayName": "盆栽鲜花",
+              "targetTags": [
+                "customer"
+              ],
+              "valueBps": 200,
+              "capBps": 500,
+              "radiusCells": 8,
+              "capped": true
+            }
+          ]
+        },
+        "frontage": [
+          [
+            "ext_default_bench",
+            "ext_bench",
+            1,
+            0
+          ],
+          [
+            "ext_default_bike",
+            "ext_bike",
+            20,
+            2
+          ],
+          [
+            "ext_default_plant",
+            "ext_pot_plant",
+            1,
+            3
+          ],
+          [
+            "ext_drink_barrel_1",
+            "ext_drink_barrel",
+            7,
+            3
+          ],
+          [
+            "ext_menu_board_1",
+            "ext_menu_board",
+            15,
+            0
+          ],
+          [
+            "ext_pot_flower_1",
+            "ext_pot_flower",
+            7,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "name": "reload-street-renders-added-frontage",
+      "ok": true,
+      "detail": {
+        "nodes": [
+          "TownBase_ShopFacade",
+          "TownBase_window_left",
+          "TownBase_window_right",
+          "TownBase_ShopDoorMat",
+          "TownBase_Wholesale",
+          "TownProp_ext_default_plant",
+          "TownProp_ext_drink_barrel_1",
+          "TownProp_ext_default_bike",
+          "TownProp_ext_default_bench",
+          "TownProp_ext_menu_board_1",
+          "TownProp_ext_pot_flower_1",
+          "TownUpper_ShopDoor",
+          "TownUpper_ShopSign",
+          "TownUpper_ShopAwning",
+          "TownUpper_ShopLamp",
+          "TownUpper_DoorHighlight",
+          "TownUpper_DoorPrompt"
+        ]
+      }
+    },
+    {
+      "name": "back-inside-shop-after-exterior",
+      "ok": true,
+      "detail": "scene_shop"
+    },
+    {
+      "name": "drag-daily-shelf-draft",
+      "ok": true,
+      "detail": {
+        "dailyDraft": {
+          "id": "shelf_daily_main",
+          "catalogId": "shelf_daily",
+          "displayName": "日用品货架",
+          "kind": "shelf",
+          "gridX": 30,
+          "gridY": 27,
+          "rotation": 0,
+          "rect": {
+            "x": 480,
+            "y": 432,
+            "width": 224,
+            "height": 64
+          }
+        },
+        "issues": [],
+        "notice": "已移动",
+        "preview": false
+      }
+    },
+    {
+      "name": "daily-draft-accessibility-ok",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "issues": []
+      }
+    },
+    {
+      "name": "live-layout-change-retains-original-customers",
+      "ok": true,
+      "detail": {
+        "before": [
+          {
+            "id": "customer_000001",
+            "status": "walking_to_shelf",
+            "position": {
+              "x": 662.1369944559216,
+              "y": 341.24302618642196
+            },
+            "orderId": null,
+            "journeyPoints": 3,
+            "routeId": null
+          }
+        ],
+        "after": [
+          {
+            "id": "customer_000001",
+            "status": "walking_to_shelf",
+            "position": {
+              "x": 831.9382230137094,
+              "y": 389.89189027399135
+            },
+            "orderId": null,
+            "journeyPoints": 9
+          },
+          {
+            "id": "customer_000002",
+            "status": "walking_to_browse",
+            "position": {
+              "x": 478.0614958949908,
+              "y": 127.97063546530441
+            },
+            "orderId": null,
+            "journeyPoints": 3
+          }
+        ],
+        "statsBefore": {
+          "arrivals": 1,
+          "active": 1,
+          "served": 0,
+          "waiting": 0,
+          "leftByReason": {
+            "out_of_stock": 0,
+            "price_too_high": 0,
+            "budget_insufficient": 0,
+            "no_matching_items": 0,
+            "patience_exhausted": 0,
+            "queue_timeout": 0,
+            "service_interrupted": 0
+          }
+        },
+        "statsAfter": {
+          "arrivals": 2,
+          "active": 2,
+          "served": 0,
+          "waiting": 0,
+          "leftByReason": {
+            "out_of_stock": 0,
+            "price_too_high": 0,
+            "budget_insufficient": 0,
+            "no_matching_items": 0,
+            "patience_exhausted": 0,
+            "queue_timeout": 0,
+            "service_interrupted": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "live-move-rebuilds-route-interaction",
+      "ok": true,
+      "detail": {
+        "access": {
+          "containerId": "shop_shelf_daily",
+          "pointId": "shelf_access_daily",
+          "browsePointId": "customer_east"
+        },
+        "point": {
+          "id": "shelf_access_daily",
+          "x": 592,
+          "y": 406
+        },
+        "inter": [
+          {
+            "id": "shop_shelf_daily",
+            "x": 592,
+            "y": 406,
+            "radius": 70
+          },
+          {
+            "id": "shop_shelf_snacks",
+            "x": 248,
+            "y": 310,
+            "radius": 70
+          },
+          {
+            "id": "shop_shelf_stationery",
+            "x": 832,
+            "y": 390,
+            "radius": 70
+          }
+        ]
+      }
+    },
+    {
+      "name": "live-move-active-journeys-rebuilt",
+      "ok": true,
+      "detail": {
+        "before": [
+          {
+            "id": "customer_000001",
+            "status": "walking_to_shelf",
+            "position": {
+              "x": 662.1369944559216,
+              "y": 341.24302618642196
+            },
+            "orderId": null,
+            "journeyPoints": 3,
+            "routeId": null
+          }
+        ],
+        "after": [
+          {
+            "id": "customer_000001",
+            "status": "walking_to_shelf",
+            "position": {
+              "x": 831.9382230137094,
+              "y": 389.89189027399135
+            },
+            "orderId": null,
+            "journeyPoints": 9
+          },
+          {
+            "id": "customer_000002",
+            "status": "walking_to_browse",
+            "position": {
+              "x": 478.0614958949908,
+              "y": 127.97063546530441
+            },
+            "orderId": null,
+            "journeyPoints": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "cancel-rolls-back-layout",
+      "ok": true,
+      "detail": {
+        "before": [
+          [
+            "deco_flower_stand_1",
+            34,
+            23
+          ],
+          [
+            "deco_plant_1",
+            6,
+            23
+          ],
+          [
+            "deco_warm_lamp_1",
+            39,
+            23
+          ],
+          [
+            "shelf_daily_main",
+            30,
+            27
+          ],
+          [
+            "shelf_snacks_main",
+            9,
+            21
+          ],
+          [
+            "shelf_stationery_main",
+            47,
+            26
+          ]
+        ],
+        "after": [
+          [
+            "deco_flower_stand_1",
+            34,
+            23
+          ],
+          [
+            "deco_plant_1",
+            6,
+            23
+          ],
+          [
+            "deco_warm_lamp_1",
+            39,
+            23
+          ],
+          [
+            "shelf_daily_main",
+            30,
+            27
+          ],
+          [
+            "shelf_snacks_main",
+            9,
+            21
+          ],
+          [
+            "shelf_stationery_main",
+            47,
+            26
+          ]
+        ]
+      }
+    },
+    {
+      "name": "h5-no-console-errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "passed": true,
+  "h5Errors": [],
+  "finishedAt": "2026-12-24T19:27:22.040Z"
+}

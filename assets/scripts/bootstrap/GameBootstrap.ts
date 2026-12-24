@@ -474,9 +474,10 @@ export class GameBootstrap extends Component {
     }
     this.layoutTitle(viewport.height);
 
+    // TASK-011C：使用导航的有效视图（scene_shop 含动态布局障碍/交互点，其余场景等同注册表区域）。
     const worldView = new WorldView(
       this.node,
-      region,
+      runtime.navigation.getCurrentRegion(),
       runtime.navigation.getLocationSnapshot(),
       PixelArtLibrary.getCurrent(),
     );
@@ -574,6 +575,27 @@ export class GameBootstrap extends Component {
     this.shopUi = new ShopUiController(runtime.session, runtime.economy, runtime.config, runtime.checkoutService, runtime.operatingFinance, (supplierId) => runtime.worldEvents.isSupplierAvailable(supplierId));
     // TASK-014C：经营面板专用事件（采购完成/补货完成/阻止/弹窗开合）→ 统一 AudioManager。
     this.shopUi.audioSink = (event) => this.emitSpecialAudio(event);
+    // TASK-011D/012E：试营业订单与顾客共享同一有效售价（店内区域装饰加成→上下限裁剪）。
+    {
+      const effects = runtime.storeLayoutEffects;
+      const shopBounds = runtime.config.getShop(runtime.economy.shopId);
+      this.shopUi.effectiveUnitPriceCents = (containerId, itemId, basePriceCents) =>
+        effects.effectivePriceCents(containerId, itemId, basePriceCents, {
+          minCents: shopBounds.retailPriceMinCents,
+          maxCents: shopBounds.retailPriceMaxCents,
+        });
+      this.shopUi.shelfLayoutPriceInfo = (containerId, itemId, basePriceCents) => {
+        const local = effects.resolveInterior(containerId, itemId);
+        return {
+          priceBonusBps: local.priceBonusBps,
+          effectivePriceCents: effects.effectivePriceCents(containerId, itemId, basePriceCents, {
+            minCents: shopBounds.retailPriceMinCents,
+            maxCents: shopBounds.retailPriceMaxCents,
+          }),
+          sourceNames: local.contributions.filter((item) => item.kind === "local_price_multiplier").map((item) => item.sourceDisplayName),
+        };
+      };
+    }
     // TASK-008E-FOLLOWUP：场景切换时同一 runtime 的账本/AI/天气保持，但 ShopUiController 重建；
     // 必须恢复 UI 已消耗的序号高水位（读档快照或跨场景 live），否则下一次自动保存会 INVALID_UI_SEQUENCES。
     const sceneUiBaseline = runtime.resolveUiSequenceBaseline();
@@ -837,6 +859,71 @@ export class GameBootstrap extends Component {
     return this.audioManager?.getDebugState() ?? null;
   }
 
+  /** TASK-011B/C/D/012E：只读布局/路线/增益调试状态（H5 证据读取，不写状态）。 */
+  public getStoreLayoutDebugState(): unknown {
+    const runtime = this.runtime;
+    if (runtime === null) return null;
+    const layout = runtime.storeLayout;
+    const effects = runtime.storeLayoutEffects;
+    const region = runtime.navigation.getCurrentRegion();
+    const route = runtime.customerSimulation.getRoute();
+    const shop = runtime.config.getShop(runtime.economy.shopId);
+    const effectivePrices: unknown[] = [];
+    for (const shelfId of shop.shelfContainerIds) {
+      for (const item of runtime.config.getItems()) {
+        if (runtime.economy.getInventoryRecord(shelfId, item.id) === null) continue;
+        const base = runtime.economy.getRetailPrice(item.id);
+        effectivePrices.push({
+          itemId: item.id,
+          shelfContainerId: shelfId,
+          basePriceCents: base,
+          effectivePriceCents: effects.effectivePriceCents(shelfId, item.id, base, { minCents: shop.retailPriceMinCents, maxCents: shop.retailPriceMaxCents }),
+          bonuses: effects.resolveInterior(shelfId, item.id),
+        });
+      }
+    }
+    return {
+      committed: layout.exportSnapshot(),
+      renderable: layout.getRenderableSnapshot(),
+      renderableIssues: layout.getRenderableIssues().map((issue) => ({ code: issue.code, message: issue.message, instanceId: issue.instanceId })),
+      accessibility: layout.getInteriorAccessibilityReport(),
+      exteriorEffects: effects.resolveExterior(),
+      interiorDescriptions: effects.describeInteriorEffects(),
+      effectivePrices,
+      shopRegion: {
+        obstacleCount: region.obstacles.length,
+        shelfObstacles: region.obstacles.filter((item) => item.kind === "shelf").map((item) => ({ id: item.id, x: item.x, y: item.y, width: item.width, height: item.height, displayName: item.displayName })),
+        shelfInteractions: region.interactions.filter((item) => item.type === "shelf").map((item) => ({ id: item.id, x: item.position.x, y: item.position.y, radius: item.interactionRadius })),
+        storageInteraction: region.interactions.find((item) => item.type === "storage") ?? null,
+        checkoutInteraction: region.interactions.find((item) => item.type === "checkout") ?? null,
+      },
+      route: {
+        pointCount: route.points.length,
+        edgeCount: route.edges.length,
+        entrancePointId: route.entrancePointId,
+        exitPointId: route.exitPointId,
+        waitingPointIds: route.waitingPointIds,
+        queuePointIds: route.queuePointIds,
+        shelfAccessPoints: route.shelfAccessPoints,
+        canonicalPoints: route.points.filter((point) => !point.id.startsWith("nav_")).map((point) => ({ id: point.id, x: point.position.x, y: point.position.y })),
+      },
+      customers: runtime.customerSimulation.getActiveCustomers().map((customer) => ({
+        id: customer.id,
+        status: customer.status,
+        orderId: customer.orderId,
+        pathHead: customer.journey.path[0] ?? null,
+        pathTail: customer.journey.path[customer.journey.path.length - 1] ?? null,
+        position: runtime.customerSimulation.getCustomerLocation(customer.id),
+      })),
+      player: runtime.navigation.getLocationSnapshot(),
+    };
+  }
+
+  /** 当前装修面板只读调试状态（含模式/选中/预览/问题）；未打开时 null。 */
+  public getStoreEditorDebugState(): unknown {
+    return this.exteriorEditor?.getDebugState() ?? null;
+  }
+
   // ---------------------------------------------------------------------------
   // TASK-012D：店面改造（外部基础自定义）
   // ---------------------------------------------------------------------------
@@ -863,7 +950,7 @@ export class GameBootstrap extends Component {
       () => (this.worldRoot === null ? null : { x: this.worldRoot.position.x, y: this.worldRoot.position.y }),
       runtime.storeLayout as unknown as ConstructorParameters<typeof ExteriorEditorView>[3],
       {
-        onCommit: () => this.closeShopExteriorEditor(true),
+        onCommit: () => this.closeShopExteriorEditor(true, this.exteriorEditor?.getMode() ?? "exterior"),
         onCancel: () => this.closeShopExteriorEditor(false),
         onUiEvent: (event) => this.emitSpecialAudio(event),
       },
@@ -874,7 +961,7 @@ export class GameBootstrap extends Component {
     this.refreshHud();
   }
 
-  private closeShopExteriorEditor(committed: boolean): void {
+  private closeShopExteriorEditor(committed: boolean, mode: "interior" | "exterior" = "exterior"): void {
     const editor = this.exteriorEditor;
     this.exteriorEditor = null;
     if (editor !== null) {
@@ -882,22 +969,51 @@ export class GameBootstrap extends Component {
       try { (editor as unknown as { destroy?: () => void }).destroy?.(); } catch { /* ignore */ }
     }
     const runtime = this.runtime;
+    let reconcileError: string | null = null;
+    if (committed && mode === "interior" && runtime !== null) {
+      // TASK-011C：室内布局提交后统一对账（动态碰撞/交互点 + 顾客路线/行程 + 玩家安全站位）。
+      try {
+        runtime.reconcileStoreLayoutAfterCommit();
+        this.playerController?.snapToCurrentLocation();
+        this.rebuildCustomerWorldView();
+      } catch (error: unknown) {
+        reconcileError = error instanceof Error ? error.message : String(error);
+        console.error("[TASK-011C] layout reconcile failed", error);
+      }
+    }
     if (this.exteriorEditorPauseToken !== null && runtime !== null) {
       runtime.session.releasePause(this.exteriorEditorPauseToken);
       this.exteriorEditorPauseToken = null;
     }
     this.clearInput();
     this.debugView?.setWorldControlsVisible(true);
+    this.syncTownPresentation();
     this.refreshHud();
     if (committed) {
-      this.rememberUiSequences();
-      this.autoSaveIfSafe(true);
-      this.debugView?.showMessage("店面改造已保存。");
-      this.syncTownPresentation();
+      if (reconcileError !== null) {
+        this.debugView?.showMessage(`布局已保存，但导航刷新失败：${reconcileError}`);
+      } else {
+        this.rememberUiSequences();
+        this.autoSaveIfSafe(true);
+        this.debugView?.showMessage(mode === "interior" ? "店内装修已保存。" : "店面改造已保存。");
+      }
     } else if (runtime !== null) {
-      this.debugView?.showMessage("已取消店面改造，布局未改动。");
-      this.syncTownPresentation();
+      this.debugView?.showMessage("已取消装修，布局未改动。");
     }
+    this.syncTownPresentation();
+  }
+
+  /** TASK-011C：布局路线更新后重建顾客表现层（缓存 routePoints 需刷新；不改变模拟状态）。 */
+  private rebuildCustomerWorldView(): void {
+    const runtime = this.runtime;
+    const worldRoot = this.worldRoot;
+    if (runtime === null || worldRoot === null) return;
+    this.customerWorldView?.destroy();
+    this.customerWorldView = null;
+    const shopRegionId = runtime.config.getCustomerRoute(runtime.economy.shopId).regionId;
+    if (runtime.navigation.getCurrentRegion().id !== shopRegionId) return;
+    this.customerWorldView = new CustomerWorldView(worldRoot, runtime.customerSimulation, PixelArtLibrary.getCurrent());
+    this.customerWorldView.sync();
   }
 
   private handleEditorPointerStart(event: EventTouch): void {

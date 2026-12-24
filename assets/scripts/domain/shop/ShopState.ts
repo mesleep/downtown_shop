@@ -172,6 +172,11 @@ export interface ReserveSaleOrderLineCommand {
   readonly itemId: string;
   readonly containerId: string;
   readonly quantity: number;
+  /**
+   * TASK-011D/012E：可选锁定单价（分）。由顾客定价适配器按“基础零售价 → 店内区域装饰修正 → 上下限裁剪”
+   * 计算后传入；未提供时沿用 ShopEconomy.getRetailPrice(itemId)（旧调用/旧测试语义不变）。
+   */
+  readonly unitPriceCents?: number;
 }
 
 export interface ReserveSaleOrderCommand {

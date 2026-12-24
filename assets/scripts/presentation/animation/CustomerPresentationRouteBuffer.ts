@@ -82,6 +82,9 @@ export class CustomerPresentationRouteBuffer {
   private currentY: number;
   private queue: CustomerRouteBufferPoint[] = [];
   private journeyKey: string | null = null;
+  /** TASK-011C：动态路线可达千级航点，缓存同一 routePoints 引用 → Map，避免每帧逐顾客重建。 */
+  private routePointsRef: readonly CustomerRouteBufferPoint[] | null = null;
+  private routePointsById: Map<string, CustomerRouteBufferPoint> = new Map();
   private readonly speed: number;
   private readonly snapDistance: number;
   private readonly catchUpThreshold: number;
@@ -148,8 +151,12 @@ export class CustomerPresentationRouteBuffer {
       this.resetTo(logical.x, logical.y);
       return this.result(logical.x, logical.y, true, false);
     }
-    const pointsById = new Map<string, CustomerRouteBufferPoint>();
-    for (const point of input.routePoints) pointsById.set(point.id, point);
+    if (this.routePointsRef !== input.routePoints) {
+      this.routePointsRef = input.routePoints;
+      this.routePointsById = new Map();
+      for (const point of input.routePoints) this.routePointsById.set(point.id, point);
+    }
+    const pointsById = this.routePointsById;
 
     const snapJump = Math.hypot(logical.x - this.currentX, logical.y - this.currentY);
     if (snapJump > this.snapDistance) {

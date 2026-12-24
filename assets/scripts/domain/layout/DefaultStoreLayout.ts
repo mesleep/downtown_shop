@@ -25,6 +25,11 @@
  *   ext_default_bench ext_bench 4×2 gx=1,gy=0 → x528..592,y768..800；
  *   ext_default_bike ext_bike 4×3 gx=20,gy=2 → x832..896,y800..848。
  * - 前坪 6 种 catalog 均允许 0/90/180/270（90/270 占格互换）；facade 槽位不旋转。
+ * - 店外装饰效果（TASK-012E；由纯解析器 StoreLayoutEffects.resolveExterior 消费，不改变下方几何）：
+ *   招牌三类 footfall_weight 500；门灯两类 shop_attraction 300；门垫/盆栽 shop_attraction 100；长椅 200；
+ *   菜单牌 shop_attraction 400；花箱 first_purchase_intent 200；饮料桶 first_purchase_intent 400；
+ *   自行车 footfall_weight 100；雨棚（红/米色）与橱窗（杂货/花艺）保持 effects=[] 纯外观。
+ *   所有店外效果 radiusCells=8；attraction 系 capBps=1500，first_purchase_intent capBps=500。
  */
 import type { StoreLayoutDefinition } from "./StoreLayoutTypes";
 import { validateStoreLayoutResource } from "./StoreLayoutRules";
@@ -510,7 +515,17 @@ export const BUILTIN_STORE_LAYOUT_RESOURCE: unknown = {
         "frontage",
         "plant"
       ],
-      "effects": []
+      "effects": [
+        {
+          "kind": "shop_attraction",
+          "targetTags": [
+            "customer"
+          ],
+          "radiusCells": 8,
+          "valueBps": 100,
+          "capBps": 1500
+        }
+      ]
     },
     {
       "id": "ext_pot_flower",
@@ -529,7 +544,17 @@ export const BUILTIN_STORE_LAYOUT_RESOURCE: unknown = {
         "frontage",
         "flower"
       ],
-      "effects": []
+      "effects": [
+        {
+          "kind": "first_purchase_intent",
+          "targetTags": [
+            "customer"
+          ],
+          "radiusCells": 8,
+          "valueBps": 200,
+          "capBps": 500
+        }
+      ]
     },
     {
       "id": "ext_bench",
@@ -548,7 +573,17 @@ export const BUILTIN_STORE_LAYOUT_RESOURCE: unknown = {
         "frontage",
         "bench"
       ],
-      "effects": []
+      "effects": [
+        {
+          "kind": "shop_attraction",
+          "targetTags": [
+            "customer"
+          ],
+          "radiusCells": 8,
+          "valueBps": 200,
+          "capBps": 1500
+        }
+      ]
     },
     {
       "id": "ext_bike",
@@ -567,7 +602,17 @@ export const BUILTIN_STORE_LAYOUT_RESOURCE: unknown = {
         "frontage",
         "bike"
       ],
-      "effects": []
+      "effects": [
+        {
+          "kind": "footfall_weight",
+          "targetTags": [
+            "shop"
+          ],
+          "radiusCells": 8,
+          "valueBps": 100,
+          "capBps": 1500
+        }
+      ]
     },
     {
       "id": "ext_menu_board",
@@ -586,7 +631,17 @@ export const BUILTIN_STORE_LAYOUT_RESOURCE: unknown = {
         "frontage",
         "menu_board"
       ],
-      "effects": []
+      "effects": [
+        {
+          "kind": "shop_attraction",
+          "targetTags": [
+            "customer"
+          ],
+          "radiusCells": 8,
+          "valueBps": 400,
+          "capBps": 1500
+        }
+      ]
     },
     {
       "id": "ext_drink_barrel",
@@ -605,7 +660,17 @@ export const BUILTIN_STORE_LAYOUT_RESOURCE: unknown = {
         "frontage",
         "drink_barrel"
       ],
-      "effects": []
+      "effects": [
+        {
+          "kind": "first_purchase_intent",
+          "targetTags": [
+            "customer"
+          ],
+          "radiusCells": 8,
+          "valueBps": 400,
+          "capBps": 500
+        }
+      ]
     },
     {
       "id": "ext_sign_warm",
@@ -627,7 +692,17 @@ export const BUILTIN_STORE_LAYOUT_RESOURCE: unknown = {
         "signboard",
         "warm"
       ],
-      "effects": []
+      "effects": [
+        {
+          "kind": "footfall_weight",
+          "targetTags": [
+            "shop"
+          ],
+          "radiusCells": 8,
+          "valueBps": 500,
+          "capBps": 1500
+        }
+      ]
     },
     {
       "id": "ext_sign_lightbox",
@@ -649,7 +724,17 @@ export const BUILTIN_STORE_LAYOUT_RESOURCE: unknown = {
         "signboard",
         "lightbox"
       ],
-      "effects": []
+      "effects": [
+        {
+          "kind": "footfall_weight",
+          "targetTags": [
+            "shop"
+          ],
+          "radiusCells": 8,
+          "valueBps": 500,
+          "capBps": 1500
+        }
+      ]
     },
     {
       "id": "ext_sign_cloth",
@@ -671,7 +756,17 @@ export const BUILTIN_STORE_LAYOUT_RESOURCE: unknown = {
         "signboard",
         "cloth"
       ],
-      "effects": []
+      "effects": [
+        {
+          "kind": "footfall_weight",
+          "targetTags": [
+            "shop"
+          ],
+          "radiusCells": 8,
+          "valueBps": 500,
+          "capBps": 1500
+        }
+      ]
     },
     {
       "id": "ext_awning_red",
@@ -737,7 +832,17 @@ export const BUILTIN_STORE_LAYOUT_RESOURCE: unknown = {
         "doorlamp",
         "lantern"
       ],
-      "effects": []
+      "effects": [
+        {
+          "kind": "shop_attraction",
+          "targetTags": [
+            "shop"
+          ],
+          "radiusCells": 8,
+          "valueBps": 300,
+          "capBps": 1500
+        }
+      ]
     },
     {
       "id": "ext_lamp_sconce",
@@ -759,7 +864,17 @@ export const BUILTIN_STORE_LAYOUT_RESOURCE: unknown = {
         "doorlamp",
         "sconce"
       ],
-      "effects": []
+      "effects": [
+        {
+          "kind": "shop_attraction",
+          "targetTags": [
+            "shop"
+          ],
+          "radiusCells": 8,
+          "valueBps": 300,
+          "capBps": 1500
+        }
+      ]
     },
     {
       "id": "ext_window_goods",
@@ -826,7 +941,17 @@ export const BUILTIN_STORE_LAYOUT_RESOURCE: unknown = {
         "facade",
         "door_mat"
       ],
-      "effects": []
+      "effects": [
+        {
+          "kind": "shop_attraction",
+          "targetTags": [
+            "customer"
+          ],
+          "radiusCells": 8,
+          "valueBps": 100,
+          "capBps": 1500
+        }
+      ]
     }
   ],
   "defaultLayout": {

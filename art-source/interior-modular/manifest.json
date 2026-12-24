@@ -1,0 +1,472 @@
+{
+  "task": "TASK-011E",
+  "generatedBy": "art-source/interior-modular/build_interior_assets.py",
+  "documentation": "art-source/interior-modular/README.md",
+  "qaReport": "art-source/interior-modular/qa-report.json",
+  "style": {
+    "pixelBlock": 2,
+    "gridPx": 16,
+    "mode": "RGBA",
+    "theme": "cozy warm honey-wood / deep teal / gold / brick / leaf green"
+  },
+  "runtime": {
+    "base": {
+      "assetId": "art/coarse/environment/scene_shop_clean",
+      "path": "assets/resources/art/coarse/environment/scene_shop_clean.png",
+      "dimensions": [
+        960,
+        704
+      ],
+      "world": [
+        0,
+        0,
+        960,
+        704
+      ],
+      "notes": "same world coordinates as scene_shop.png; drop-in replacement while layout modules are drawn on top"
+    },
+    "moduleDir": "assets/resources/art/coarse/shop_modules",
+    "modulePathPattern": "assets/resources/art/coarse/shop_modules/<catalogId>.png"
+  },
+  "cleanBase": {
+    "dimensions": [
+      960,
+      704
+    ],
+    "removedRacks": [
+      {
+        "id": "shelf_snacks",
+        "worldRect": {
+          "x": 140,
+          "y": 420,
+          "width": 220,
+          "height": 60
+        },
+        "imageRect": {
+          "x": 140,
+          "y": 224,
+          "width": 220,
+          "height": 60
+        },
+        "imageRectNote": "image_y = 704 - (world_y + height)",
+        "removalImageRect": {
+          "x": 132,
+          "y": 222,
+          "width": 238,
+          "height": 76
+        }
+      },
+      {
+        "id": "shelf_daily",
+        "worldRect": {
+          "x": 480,
+          "y": 420,
+          "width": 220,
+          "height": 60
+        },
+        "imageRect": {
+          "x": 480,
+          "y": 224,
+          "width": 220,
+          "height": 60
+        },
+        "imageRectNote": "image_y = 704 - (world_y + height)",
+        "removalImageRect": {
+          "x": 472,
+          "y": 222,
+          "width": 238,
+          "height": 76
+        }
+      },
+      {
+        "id": "shelf_stationery",
+        "worldRect": {
+          "x": 760,
+          "y": 420,
+          "width": 150,
+          "height": 60
+        },
+        "imageRect": {
+          "x": 760,
+          "y": 224,
+          "width": 150,
+          "height": 60
+        },
+        "imageRectNote": "image_y = 704 - (world_y + height)",
+        "removalImageRect": {
+          "x": 752,
+          "y": 222,
+          "width": 168,
+          "height": 76
+        }
+      }
+    ],
+    "method": "shelf-less deterministic source replay (same seed/RNG stream) + premultiplied 2×2 downsample; only removal rects copied into existing coarse scene",
+    "changedPixels": 41632,
+    "outsideRemovalRectsChanged": 0,
+    "referenceStrayDiffPixelsNotApplied": 20,
+    "sha256": "e7a654d829cf29d847cfc0e5808752ef73cd0e7d94dd90d2c3a0dbad614dee58"
+  },
+  "modules": [
+    {
+      "id": "shelf_snacks",
+      "kind": "shelf",
+      "file": "shelf_snacks.png",
+      "runtimePath": "assets/resources/art/coarse/shop_modules/shelf_snacks.png",
+      "dimensions": [
+        208,
+        64
+      ],
+      "footprintCells": [
+        13,
+        4
+      ],
+      "bytes": 4742,
+      "sha256": "7311c6a4423dde6946a0fa9311b4239ccdd92afcbb313c58848e8e3c4e1b7619",
+      "alpha": {
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "allOpaque": false,
+        "transparentPixels": 264,
+        "semiTransparentPixels": 848,
+        "visiblePixels": 13048,
+        "nontransparentPixels": 13048,
+        "transparentRatio": 0.0198,
+        "visibleRatio": 0.9802,
+        "meanAlpha": 237.349,
+        "alphaZeroNonZeroRgb": 0
+      },
+      "block2Uniform": true,
+      "extraction": {
+        "sourceBakedRectImage": {
+          "x": 140,
+          "y": 224,
+          "width": 220,
+          "height": 60
+        },
+        "sourceBakedRectWorld": {
+          "x": 140,
+          "y": 420,
+          "width": 220,
+          "height": 60
+        },
+        "alphaMatte": "rounded-corner coverage measured on the original detailed 2×2 sub-pixels; foreground un-mixed as F = (O − (1−a)B)/a using the recovered clean floor B",
+        "bodyFit": "horizontal nearest-neighbour 110->102 coarse px (center sampled)",
+        "targetBodyCoarse": {
+          "x": 1,
+          "y": 0,
+          "width": 102,
+          "height": 30
+        },
+        "contactShadowRowsCoarse": 2,
+        "resemblesOriginal": "opaque shelf body is the original baked rack pixel data"
+      }
+    },
+    {
+      "id": "shelf_daily",
+      "kind": "shelf",
+      "file": "shelf_daily.png",
+      "runtimePath": "assets/resources/art/coarse/shop_modules/shelf_daily.png",
+      "dimensions": [
+        224,
+        64
+      ],
+      "footprintCells": [
+        14,
+        4
+      ],
+      "bytes": 4847,
+      "sha256": "a26d6146bcbf44465c3f249850e8db0df6c54476a31c85390a57ace64a33cbda",
+      "alpha": {
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "allOpaque": false,
+        "transparentPixels": 264,
+        "semiTransparentPixels": 912,
+        "visiblePixels": 14072,
+        "nontransparentPixels": 14072,
+        "transparentRatio": 0.0184,
+        "visibleRatio": 0.9816,
+        "meanAlpha": 237.704,
+        "alphaZeroNonZeroRgb": 0
+      },
+      "block2Uniform": true,
+      "extraction": {
+        "sourceBakedRectImage": {
+          "x": 480,
+          "y": 224,
+          "width": 220,
+          "height": 60
+        },
+        "sourceBakedRectWorld": {
+          "x": 480,
+          "y": 420,
+          "width": 220,
+          "height": 60
+        },
+        "alphaMatte": "rounded-corner coverage measured on the original detailed 2×2 sub-pixels; foreground un-mixed as F = (O − (1−a)B)/a using the recovered clean floor B",
+        "bodyFit": "none (native coarse pixels)",
+        "targetBodyCoarse": {
+          "x": 1,
+          "y": 0,
+          "width": 110,
+          "height": 30
+        },
+        "contactShadowRowsCoarse": 2,
+        "resemblesOriginal": "opaque shelf body is the original baked rack pixel data"
+      }
+    },
+    {
+      "id": "shelf_stationery",
+      "kind": "shelf",
+      "file": "shelf_stationery.png",
+      "runtimePath": "assets/resources/art/coarse/shop_modules/shelf_stationery.png",
+      "dimensions": [
+        160,
+        64
+      ],
+      "footprintCells": [
+        10,
+        4
+      ],
+      "bytes": 3806,
+      "sha256": "71a9766945f9091516e8b362cac25e8dad0244835be8fa16d57ae1cbc83dff4d",
+      "alpha": {
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "allOpaque": false,
+        "transparentPixels": 624,
+        "semiTransparentPixels": 656,
+        "visiblePixels": 9616,
+        "nontransparentPixels": 9616,
+        "transparentRatio": 0.0609,
+        "visibleRatio": 0.9391,
+        "meanAlpha": 226.92,
+        "alphaZeroNonZeroRgb": 0
+      },
+      "block2Uniform": true,
+      "extraction": {
+        "sourceBakedRectImage": {
+          "x": 760,
+          "y": 224,
+          "width": 150,
+          "height": 60
+        },
+        "sourceBakedRectWorld": {
+          "x": 760,
+          "y": 420,
+          "width": 150,
+          "height": 60
+        },
+        "alphaMatte": "rounded-corner coverage measured on the original detailed 2×2 sub-pixels; foreground un-mixed as F = (O − (1−a)B)/a using the recovered clean floor B",
+        "bodyFit": "none (native coarse pixels)",
+        "targetBodyCoarse": {
+          "x": 2,
+          "y": 0,
+          "width": 75,
+          "height": 30
+        },
+        "contactShadowRowsCoarse": 2,
+        "resemblesOriginal": "opaque shelf body is the original baked rack pixel data"
+      }
+    },
+    {
+      "id": "deco_plant",
+      "kind": "decoration",
+      "file": "deco_plant.png",
+      "runtimePath": "assets/resources/art/coarse/shop_modules/deco_plant.png",
+      "dimensions": [
+        32,
+        32
+      ],
+      "footprintCells": [
+        2,
+        2
+      ],
+      "bytes": 527,
+      "sha256": "f86922dd38c83f87c8c3744f969cf8b07199a46bd4e0f6be28a20f42cfc180b3",
+      "alpha": {
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "allOpaque": false,
+        "transparentPixels": 324,
+        "semiTransparentPixels": 16,
+        "visiblePixels": 700,
+        "nontransparentPixels": 700,
+        "transparentRatio": 0.3164,
+        "visibleRatio": 0.6836,
+        "meanAlpha": 171.832,
+        "alphaZeroNonZeroRgb": 0
+      },
+      "block2Uniform": true,
+      "rotationInRuntime": "single canonical orientation; runtime may rotate the rendered frame 90° steps (not baked here)"
+    },
+    {
+      "id": "deco_warm_lamp",
+      "kind": "decoration",
+      "file": "deco_warm_lamp.png",
+      "runtimePath": "assets/resources/art/coarse/shop_modules/deco_warm_lamp.png",
+      "dimensions": [
+        16,
+        16
+      ],
+      "footprintCells": [
+        1,
+        1
+      ],
+      "bytes": 270,
+      "sha256": "0140fbe57454e4f0c50b6d14d3cf8aa9248f8628f7221c07dc1fbdb43afa82d6",
+      "alpha": {
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "allOpaque": false,
+        "transparentPixels": 96,
+        "semiTransparentPixels": 40,
+        "visiblePixels": 160,
+        "nontransparentPixels": 160,
+        "transparentRatio": 0.375,
+        "visibleRatio": 0.625,
+        "meanAlpha": 134.594,
+        "alphaZeroNonZeroRgb": 0
+      },
+      "block2Uniform": true,
+      "rotationInRuntime": "single canonical orientation; runtime may rotate the rendered frame 90° steps (not baked here)"
+    },
+    {
+      "id": "deco_flower_stand",
+      "kind": "decoration",
+      "file": "deco_flower_stand.png",
+      "runtimePath": "assets/resources/art/coarse/shop_modules/deco_flower_stand.png",
+      "dimensions": [
+        32,
+        32
+      ],
+      "footprintCells": [
+        2,
+        2
+      ],
+      "bytes": 601,
+      "sha256": "3e5c8db79fda578744888bdda20ef1bea20bff51cb06d98aebfbead4c2db384f",
+      "alpha": {
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "allOpaque": false,
+        "transparentPixels": 324,
+        "semiTransparentPixels": 8,
+        "visiblePixels": 700,
+        "nontransparentPixels": 700,
+        "transparentRatio": 0.3164,
+        "visibleRatio": 0.6836,
+        "meanAlpha": 172.762,
+        "alphaZeroNonZeroRgb": 0
+      },
+      "block2Uniform": true,
+      "rotationInRuntime": "single canonical orientation; runtime may rotate the rendered frame 90° steps (not baked here)"
+    },
+    {
+      "id": "deco_signboard",
+      "kind": "decoration",
+      "file": "deco_signboard.png",
+      "runtimePath": "assets/resources/art/coarse/shop_modules/deco_signboard.png",
+      "dimensions": [
+        64,
+        16
+      ],
+      "footprintCells": [
+        4,
+        1
+      ],
+      "bytes": 449,
+      "sha256": "15d9ebd173b55e591a67adb1a341f6715d9f4d5573f3a3a09d0e6813a1f51b54",
+      "alpha": {
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "allOpaque": false,
+        "transparentPixels": 80,
+        "semiTransparentPixels": 0,
+        "visiblePixels": 944,
+        "nontransparentPixels": 944,
+        "transparentRatio": 0.0781,
+        "visibleRatio": 0.9219,
+        "meanAlpha": 235.078,
+        "alphaZeroNonZeroRgb": 0
+      },
+      "block2Uniform": true,
+      "rotationInRuntime": "single canonical orientation; runtime may rotate the rendered frame 90° steps (not baked here)"
+    },
+    {
+      "id": "deco_rug",
+      "kind": "decoration",
+      "file": "deco_rug.png",
+      "runtimePath": "assets/resources/art/coarse/shop_modules/deco_rug.png",
+      "dimensions": [
+        64,
+        48
+      ],
+      "footprintCells": [
+        4,
+        3
+      ],
+      "bytes": 898,
+      "sha256": "89721046b0dd0fc596c1e3c00b81b3f167e6d7e729fa1b847047189b1eedbf72",
+      "alpha": {
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "allOpaque": false,
+        "transparentPixels": 392,
+        "semiTransparentPixels": 16,
+        "visiblePixels": 2680,
+        "nontransparentPixels": 2680,
+        "transparentRatio": 0.1276,
+        "visibleRatio": 0.8724,
+        "meanAlpha": 221.81,
+        "alphaZeroNonZeroRgb": 0
+      },
+      "block2Uniform": true,
+      "rotationInRuntime": "single canonical orientation; runtime may rotate the rendered frame 90° steps (not baked here)"
+    },
+    {
+      "id": "deco_drink_display",
+      "kind": "decoration",
+      "file": "deco_drink_display.png",
+      "runtimePath": "assets/resources/art/coarse/shop_modules/deco_drink_display.png",
+      "dimensions": [
+        32,
+        48
+      ],
+      "footprintCells": [
+        2,
+        3
+      ],
+      "bytes": 928,
+      "sha256": "33693fb7ce10db8678bd280575198948442a35c7674de23ea46960254a3b23aa",
+      "alpha": {
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "allOpaque": false,
+        "transparentPixels": 80,
+        "semiTransparentPixels": 0,
+        "visiblePixels": 1456,
+        "nontransparentPixels": 1456,
+        "transparentRatio": 0.0521,
+        "visibleRatio": 0.9479,
+        "meanAlpha": 241.719,
+        "alphaZeroNonZeroRgb": 0
+      },
+      "block2Uniform": true,
+      "rotationInRuntime": "single canonical orientation; runtime may rotate the rendered frame 90° steps (not baked here)"
+    }
+  ],
+  "previews": [
+    "clean-base-comparison.png",
+    "clean-base.png",
+    "contact-sheet.png",
+    "deco-on-floor-4x.png",
+    "default-layout-composite.png",
+    "sample-decorated-shop.png"
+  ],
+  "meta": {
+    "created": false,
+    "note": "Creator/Lead creates .meta files on import; this pack writes PNGs only"
+  }
+}

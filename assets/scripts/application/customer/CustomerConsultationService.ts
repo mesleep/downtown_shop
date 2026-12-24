@@ -41,7 +41,9 @@ export class CustomerConsultationService {
   private seenCustomers = new Set<string>();
   private requests: CustomerConsultationRequest[] = [];
   public constructor(private readonly economy: ShopEconomy, private readonly config: GameConfigRegistry,
-    private readonly simulation: CustomerStoreSimulation, private readonly shopId: string, startMinute: number) {
+    private readonly simulation: CustomerStoreSimulation, private readonly shopId: string, startMinute: number,
+    /** TASK-011D/012E：可选有效售价解析（价格咨询/货架报价与顾客看到的一致）；缺省实际零售价。 */
+    private readonly effectivePriceCents?: (containerId: string, itemId: string, basePriceCents: number) => number) {
     if (!Number.isSafeInteger(startMinute) || startMinute < 0) throw new Error("CONSULTATION_INVALID_START");
     this.lastMinute = startMinute;
     if (config.getCustomerRoutes().routes.every((route) => route.shopId !== shopId)) throw new Error("CONSULTATION_SHOP_ROUTE_MISSING");
@@ -73,9 +75,11 @@ export class CustomerConsultationService {
   }
   private answerFor(request: CustomerConsultationRequest): string {
     const item = this.config.getItem(request.itemId);
-    const offers = readCustomerShelfOffers(this.economy, this.config, this.shopId).filter((offer) => offer.itemId === request.itemId);
+    const offers = readCustomerShelfOffers(this.economy, this.config, this.shopId, this.effectivePriceCents).filter((offer) => offer.itemId === request.itemId);
     const available = offers.reduce((sum, offer) => sum + offer.availableQuantity, 0);
-    const price = this.economy.getRetailPrice(request.itemId);
+    const basePrice = this.economy.getRetailPrice(request.itemId);
+    const offerPrices = offers.filter((offer) => offer.availableQuantity > 0).map((offer) => offer.actualPriceCents);
+    const price = offerPrices.length > 0 ? Math.min(...offerPrices) : (this.effectivePriceCents === undefined ? basePrice : Math.min(...this.config.getShop(this.shopId).shelfContainerIds.map((shelfId) => this.effectivePriceCents!(shelfId, request.itemId, basePrice))));
     const yuan = (cents: number): string => `¥${(cents / 100).toFixed(2)}`;
     if (request.kind === "price") return `${item.name}当前售价${yuan(price)}（参考价${yuan(item.referenceRetailPriceCents)}）。`;
     if (request.kind === "availability") return available > 0 ? `还有${item.name}，货架可售${available}件，${yuan(price)}。` : `抱歉，${item.name}暂时售罄，可向店主询问补货。`;

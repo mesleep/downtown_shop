@@ -194,12 +194,14 @@ describe("TASK-008D D08 高/参考/低价对照模拟", () => {
     expect(revenue(low)).toBeLessThan(revenue(reference));
     expect(gross(low)).toBeLessThan(gross(reference));
     expect(net(low)).toBeLessThan(net(reference));
-    // 对照数据（12种子14日均值；价格倍率为参考价百分比）：
-    // 120% -> 1.4单/日、净-15.6元/日; 110% -> 10.3单/日、净-2.6元/日; 100% -> 27.5单/日、净+13.6元/日; 80% -> 27.4单/日、净-8.4元/日。
+    // 对照数据（12种子14日均值；价格倍率为参考价百分比；TASK-012E 起含默认外部布局吸引力 +13% 的到店客量）：
+    // 120% -> 1.5单/日; 110% -> 10.3单/日量级; 100% -> 28.3单/日、净+11.2元/日; 80% -> 28.3单/日量级。
+    // 相对关系（高价显著压低成交/营收/毛利/净收益，低价以量换收入但单位毛利更低）保持不变；
+    // 绝对客量/净值随默认外部装饰吸引力上修，故同步更新基准值（见 TASK-012E 文档）。
     const rounded = (v: number): number => Math.round(v * 10) / 10;
-    expect(rounded(served(high))).toBe(1.4);
-    expect(rounded(served(reference))).toBe(27.5);
-    expect(rounded(served(low))).toBe(27.4);
-    expect(rounded(net(reference))).toBe(13.6);
+    expect(rounded(served(high))).toBe(1.5);
+    expect(rounded(served(reference))).toBe(28.3);
+    expect(rounded(served(low))).toBe(28.3);
+    expect(rounded(net(reference))).toBe(11.2);
   }, 60_000);
 });

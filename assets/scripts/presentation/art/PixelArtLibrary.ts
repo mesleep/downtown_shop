@@ -62,6 +62,18 @@ export const PIXEL_ART_TOWN_KEYS = [
 export type PixelArtTownKey = (typeof PIXEL_ART_TOWN_KEYS)[number];
 export const PIXEL_ART_TOWN_PATH_PREFIX = "art/coarse/town/";
 
+/**
+ * TASK-011E 室内模块化美术（coarse 2px，独立文件）：
+ * - `scene_shop_clean`：移除烘焙三货架的干净室内底图（960×704）；
+ * - `shop_modules/<catalogId>`：3 货架 + 6 室内装饰；catalogId 即美术 key。
+ */
+export const PIXEL_ART_SHOP_MODULE_KEYS = [
+  "shelf_snacks", "shelf_daily", "shelf_stationery",
+  "deco_plant", "deco_warm_lamp", "deco_flower_stand", "deco_signboard", "deco_rug", "deco_drink_display",
+] as const;
+export const PIXEL_ART_SHOP_MODULE_PATH_PREFIX = "art/coarse/shop_modules/";
+export const PIXEL_ART_SHOP_CLEAN_BASE_PATH = "art/coarse/environment/scene_shop_clean";
+
 function allSpriteFramesForStyle(style: PixelArtStyle): readonly string[] {
   const world = (detailedPath: string): string => resolveArtPathForStyle(detailedPath, style);
   return [
@@ -74,6 +86,8 @@ function allSpriteFramesForStyle(style: PixelArtStyle): readonly string[] {
     "art/characters/portraits/employee",
     world(PRODUCT_ICON_ATLAS.path),
     ...PIXEL_ART_TOWN_KEYS.map((key) => `${PIXEL_ART_TOWN_PATH_PREFIX}${key}`),
+    PIXEL_ART_SHOP_CLEAN_BASE_PATH,
+    ...PIXEL_ART_SHOP_MODULE_KEYS.map((key) => `${PIXEL_ART_SHOP_MODULE_PATH_PREFIX}${key}`),
   ];
 }
 
@@ -203,6 +217,16 @@ export class PixelArtLibrary {
   public getScene(regionId: string): SpriteFrame | null {
     const path = PIXEL_ART_ENVIRONMENT_PATHS[regionId];
     return path === undefined ? null : this.get(this.worldPath(path));
+  }
+
+  /** TASK-011E：室内干净底图（无烘焙货架）；缺图返回 null，由表现层继续用旧底图兜底。 */
+  public getCleanShopBase(): SpriteFrame | null {
+    return this.frames.get(PIXEL_ART_SHOP_CLEAN_BASE_PATH) ?? null;
+  }
+
+  /** TASK-011E：室内模块 sprite（3 货架/6 装饰）；缺图返回 null，表现层回退程序化占位绘制。 */
+  public getShopModuleSprite(artKey: string): SpriteFrame | null {
+    return this.frames.get(`${PIXEL_ART_SHOP_MODULE_PATH_PREFIX}${artKey}`) ?? null;
   }
 
   public getUi(name: (typeof PIXEL_ART_UI_NAMES)[number] | string): SpriteFrame | null {
