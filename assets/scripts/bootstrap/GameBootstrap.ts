@@ -34,6 +34,8 @@ import { WorldEventBannerView } from "../presentation/events/WorldEventBannerVie
 import { EnvironmentVisualView } from "../presentation/environment/EnvironmentVisualView";
 import { resolveWorldEnvironment } from "../presentation/environment/WorldEnvironment";
 import { ClockDebugView } from "../presentation/debug/ClockDebugView";
+import { getSharedAudioManager, type AudioManager } from "../audio/AudioManager";
+import type { AudioEventName } from "../audio/AudioManifest";
 import { CustomerDebugView } from "../presentation/debug/CustomerDebugView";
 import { ConfigStatusView } from "../presentation/config/ConfigStatusView";
 import { KeyboardInput } from "../presentation/input/KeyboardInput";
@@ -132,6 +134,10 @@ export class GameBootstrap extends Component {
   /** TASK-012D：外部基础自定义面板（草稿+实时预览；确认保存/取消回滚）。 */
   private exteriorEditor: ExteriorEditorView | null = null;
   private exteriorEditorPauseToken: string | null = null;
+  /** TASK-014A/B/C：常驻音频管理器（BGM 跨场景；纯表现层，不进存档/随机/经营状态）。 */
+  private audioManager: AudioManager | null = null;
+  /** 最近一次由 ShopUiController/编辑器发出的专用音频事件时刻，避免同一动作再叠一次普通点击音。 */
+  private lastSpecialAudioAt = -1;
   /** TASK-009H：HUD 金额处一次性收款反馈（+¥金额/金币/光晕/金额轻弹）。 */
   private checkoutCashFeedbackView: CheckoutCashFeedbackView | null = null;
   private eventBanner: WorldEventBannerView | null = null;
@@ -239,6 +245,8 @@ export class GameBootstrap extends Component {
       if (this.destroyed || !this.node.isValid) {
         return;
       }
+      // TASK-014A：资源包就绪后预加载音频并注册首次手势解锁（切场景时复用同一常驻管理器）。
+      this.ensureAudioManager();
       this.statusView?.destroy();
       this.statusView = null;
       this.saveSlotStore = new SaveSlotStore(new CocosSaveStorage(), runtime.config, { weatherRulesRaw: this.weatherRulesRaw });
@@ -275,6 +283,8 @@ export class GameBootstrap extends Component {
     if (runtime === null) {
       return;
     }
+    // TASK-014A：手动暂停、经营弹窗、改造/存档菜单等统一由 session.isPaused 驱动 BGM 暂停/恢复。
+    this.audioManager?.setRuntimePaused(runtime.session.isPaused());
     const session = runtime.session;
     // FINAL-03：上一帧/操作队列请求的自动保存在此合并、冷却后统一落盘（暂停态也可写，不推进游戏时间）。
     this.flushAutoSave();
@@ -420,6 +430,8 @@ export class GameBootstrap extends Component {
     this.townView?.destroy();
     this.townView = null;
     this.worldRoot = null;
+    // TASK-014A：常驻 PersistentAudioRoot 不随场景销毁；仅解除本场景 GameBootstrap 引用（BGM 跨场景继续）。
+    this.audioManager = null;
     this.employeeWorldView?.destroy();
     this.employeeWorldView = null;
     this.employeeControlView?.destroy();
@@ -448,6 +460,8 @@ export class GameBootstrap extends Component {
     }
     const region: RegionDefinition = mappedRegion;
     this.runtime = runtime;
+    this.ensureAudioManager();
+    this.audioManager?.setRuntimePaused(runtime.session.isPaused());
     const visibleSize = view.getVisibleSize();
     const viewport =
       visibleSize.width > 0 && visibleSize.height > 0
@@ -558,6 +572,8 @@ export class GameBootstrap extends Component {
     });
     debugView.bindWorld(region.displayName, joystickState);
     this.shopUi = new ShopUiController(runtime.session, runtime.economy, runtime.config, runtime.checkoutService, runtime.operatingFinance, (supplierId) => runtime.worldEvents.isSupplierAvailable(supplierId));
+    // TASK-014C：经营面板专用事件（采购完成/补货完成/阻止/弹窗开合）→ 统一 AudioManager。
+    this.shopUi.audioSink = (event) => this.emitSpecialAudio(event);
     // TASK-008E-FOLLOWUP：场景切换时同一 runtime 的账本/AI/天气保持，但 ShopUiController 重建；
     // 必须恢复 UI 已消耗的序号高水位（读档快照或跨场景 live），否则下一次自动保存会 INVALID_UI_SEQUENCES。
     const sceneUiBaseline = runtime.resolveUiSequenceBaseline();
@@ -573,6 +589,8 @@ export class GameBootstrap extends Component {
         this.debugView?.refresh();
         // TASK-008E-FOLLOWUP：先同步 UI 序号高水位（跨场景保留），再请求自动保存。
         this.rememberUiSequences();
+        // TASK-014C：ShopView 的操作回调是普通点击音的统一入口；若控制器刚发出采购/补货/阻止等专用音则跳过。
+        if (Date.now() - this.lastSpecialAudioAt > 45) this.emitAudioEvent("ui.click");
         // FINAL-03：重大经营操作（采购/上架/改价/升级等）成功后请求自动保存；短时间请求合并。
         this.autoSaveIfSafe(true);
       },
@@ -582,6 +600,8 @@ export class GameBootstrap extends Component {
     debugView.setContentInfo(runtime.config.getContentVersion(), runtime.config.getItemCount());
     debugView.bindSaveMenu(() => { this.openInGameSaveMenu(); });
     debugView.bindShopExterior(() => { this.openShopExteriorEditor(); });
+    debugView.bindSoundToggle(() => { this.toggleAudioEnabled(); });
+    debugView.setSoundEnabled(this.audioManager?.getSettings().enabled ?? true);
     // TASK-009M：H5 开发预览暴露“事件工坊”入口；微信小游戏/非 H5 隐藏，不尝试 localhost。
     const studioEntry = resolveEventStudioEntry(detectEventStudioEnvironment());
     debugView.bindEventStudio(() => { this.openEventStudioFromUi(); }, studioEntry.available);
@@ -721,6 +741,7 @@ export class GameBootstrap extends Component {
     const target = candidate.target;
     this.hideCustomerIntent();
     if (target.type === "scene_exit") {
+      this.emitSpecialAudio("door.enter");
       this.debugView?.showMessage(`正在前往${target.displayName}…`);
       // 切场景前先记住 UI 序号高水位（新场景的 ShopUiController 会从 runtime 恢复）。
       this.rememberUiSequences();
@@ -748,6 +769,7 @@ export class GameBootstrap extends Component {
     else if (target.type === "shelf") opened = ui.openShelf(target.id);
     else if (target.type === "checkout") opened = ui.openCheckout();
     if (!opened) {
+      this.emitSpecialAudio("ui.blocked");
       this.debugView?.showMessage(ui.getFeedback()?.message ?? getInteractionPlaceholderMessage(target));
       return;
     }
@@ -766,6 +788,53 @@ export class GameBootstrap extends Component {
     this.shopView?.render();
     this.refreshHud();
     this.autoSaveIfSafe(true);
+  }
+
+  // ---------------------------------------------------------------------------
+  // TASK-014A/B/C：音频（只作为表现层订阅者；失败静默，不改业务/存档/随机）
+  // ---------------------------------------------------------------------------
+
+  private ensureAudioManager(): AudioManager | null {
+    if (this.audioManager === null) {
+      this.audioManager = getSharedAudioManager();
+    }
+    try {
+      this.audioManager.attach();
+    } catch (error: unknown) {
+      console.warn("[Audio] 音频管理器初始化失败（静默继续）", error);
+    }
+    return this.audioManager;
+  }
+
+  /** 普通音频事件（不抑制同动作的 ShopView 通用点击音）。 */
+  private emitAudioEvent(event: AudioEventName): void {
+    try { this.audioManager?.playEvent(event); } catch { /* 表现失败不影响游戏 */ }
+  }
+
+  /** 专用/关键事件：记录时刻，ShopView onChanged 随后不再叠普通 ui.click。 */
+  private emitSpecialAudio(event: AudioEventName): void {
+    this.lastSpecialAudioAt = Date.now();
+    this.emitAudioEvent(event);
+  }
+
+  private toggleAudioEnabled(): void {
+    const audio = this.audioManager;
+    if (audio === null) return;
+    const wasEnabled = audio.getSettings().enabled;
+    if (wasEnabled) {
+      audio.playEvent("ui.cancel");
+      audio.setEnabled(false);
+    } else {
+      audio.setEnabled(true);
+      audio.playEvent("ui.confirm");
+    }
+    this.debugView?.setSoundEnabled(audio.getSettings().enabled);
+    this.debugView?.refresh();
+  }
+
+  /** 只读音频调试状态（H5 证据/验收读取，不写状态）。 */
+  public getAudioDebugState(): ReturnType<AudioManager["getDebugState"]> | null {
+    return this.audioManager?.getDebugState() ?? null;
   }
 
   // ---------------------------------------------------------------------------
@@ -796,8 +865,10 @@ export class GameBootstrap extends Component {
       {
         onCommit: () => this.closeShopExteriorEditor(true),
         onCancel: () => this.closeShopExteriorEditor(false),
+        onUiEvent: (event) => this.emitSpecialAudio(event),
       },
     );
+    this.emitAudioEvent("ui.click");
     this.debugView?.setWorldControlsVisible(false);
     this.debugView?.showMessage(null);
     this.refreshHud();
@@ -1003,6 +1074,7 @@ export class GameBootstrap extends Component {
   private triggerDoorTransition(doorId: string, prompt: string): void {
     const runtime = this.runtime;
     if (runtime === null || runtime.session.isPaused()) return;
+    this.emitSpecialAudio("door.enter");
     this.hideCustomerIntent();
     this.debugView?.showMessage(`正在前往${prompt.replace(/^(进入|回到)/, "")}…`);
     this.rememberUiSequences();
@@ -1280,6 +1352,7 @@ export class GameBootstrap extends Component {
   }
 
   private handleManualSaveBlocked(decision: SaveSafetyDecision): void {
+    this.emitAudioEvent("ui.blocked");
     this.saveMenuConfirmSave = false;
     this.saveMenuStatus = null;
     this.recordBlockedSave(decision);
@@ -1369,6 +1442,7 @@ export class GameBootstrap extends Component {
     if (this.saveMenuPauseToken === null) this.saveMenuPauseToken = runtime.session.acquirePause("save-menu");
     this.showSaveMenuState(this.buildInGameSaveState());
     this.recordBlockedSave(evaluateSaveSafety(this.buildSaveSafetyContext(runtime), "manual"));
+    this.emitAudioEvent("ui.click");
     this.debugView?.refresh();
   }
 
@@ -1380,10 +1454,12 @@ export class GameBootstrap extends Component {
     } else if (action === "confirm-new") {
       this.startNewGame();
     } else if (action === "cancel-new") {
+      this.emitAudioEvent("ui.cancel");
       this.saveMenuConfirmNew = false;
       this.startMenuError = null;
       this.showSaveMenuState(this.buildStartMenuState());
     } else if (action === "save" && this.saveMenuKind === "in-game") {
+      this.emitAudioEvent("ui.click");
       this.requestManualSave();
     } else if (action === "confirm-save" && this.saveMenuKind === "in-game") {
       // 只有仍处于覆盖确认态才提交；过期/重复的确认点击不得直接覆盖存档。
@@ -1399,6 +1475,7 @@ export class GameBootstrap extends Component {
   private requestNewGame(): void {
     const inspection = this.saveSlotStore?.inspect();
     if (inspection?.activeMetadata != null && !this.saveMenuConfirmNew) {
+      this.emitAudioEvent("ui.click");
       this.saveMenuConfirmNew = true;
       this.startMenuError = null;
       this.showSaveMenuState(this.buildStartMenuState());
@@ -1410,6 +1487,7 @@ export class GameBootstrap extends Component {
   private startNewGame(): void {
     const base = GameRuntime.peek();
     if (base === null) return;
+    this.emitAudioEvent("ui.confirm");
     this.saveMenuConfirmNew = false;
     this.startMenuError = null;
     try {
@@ -1441,6 +1519,7 @@ export class GameBootstrap extends Component {
       // 新游戏的第一份存档由 initializeScene 末尾的安全自动保存落盘；已有存档前已明确确认覆盖并保留备份。
       this.initializeScene(fresh);
     } catch (error: unknown) {
+      this.emitAudioEvent("ui.blocked");
       this.startMenuError = `开始新游戏失败：${error instanceof Error ? error.message : String(error)}`;
       this.saveMenuKind = "start";
       this.showSaveMenuState(this.buildStartMenuState());
@@ -1451,8 +1530,10 @@ export class GameBootstrap extends Component {
     const base = GameRuntime.peek();
     const store = this.saveSlotStore;
     if (base === null || store === null) return;
+    this.emitAudioEvent("ui.confirm");
     const loaded = store.tryLoad();
     if (!loaded.ok) {
+      this.emitAudioEvent("ui.blocked");
       this.startMenuError = `无法读取存档：${this.describeSaveError(loaded.code)}`;
       this.showSaveMenuState(this.buildStartMenuState());
       return;
@@ -1487,6 +1568,7 @@ export class GameBootstrap extends Component {
         this.showSaveMenuState(this.buildStartMenuState());
       }
     } catch (error: unknown) {
+      this.emitAudioEvent("ui.blocked");
       this.startMenuError = `无法读取存档：${error instanceof Error ? error.message : String(error)}`;
       this.saveMenuKind = "start";
       this.showSaveMenuState(this.buildStartMenuState());
@@ -1525,12 +1607,14 @@ export class GameBootstrap extends Component {
       return;
     }
     if (this.saveNow()) {
+      this.emitAudioEvent("ui.confirm");
       const saved = this.lastSaveDiagnostic;
       const savedAt = saved !== null && saved.outcome === "saved" && saved.savedAt !== undefined
         ? saved.savedAt
         : this.saveSlotStore?.inspect().activeMetadata?.savedAt ?? new Date().toISOString();
       this.saveMenuStatus = `已保存：${this.formatSavedAt(savedAt)}。刷新或重新打开游戏后可在开始菜单继续。`;
     } else {
+      this.emitAudioEvent("ui.blocked");
       const failed = this.lastSaveDiagnostic;
       const diagnostic: SaveDiagnostic = failed !== null && failed.outcome === "failed"
         ? failed
@@ -1543,6 +1627,8 @@ export class GameBootstrap extends Component {
 
   private closeSaveMenu(): void {
     const runtime = this.runtime;
+    const wasOpen = this.saveMenuView?.isOpen() === true;
+    if (wasOpen) this.emitAudioEvent("ui.cancel");
     if (this.saveMenuPauseToken !== null && runtime !== null) {
       runtime.session.releasePause(this.saveMenuPauseToken);
       this.saveMenuPauseToken = null;
@@ -1594,6 +1680,8 @@ export class GameBootstrap extends Component {
     if (!paused) {
       const completion = this.checkoutPresentationTracker?.observe(view, runtime.checkoutService.getLastResult()) ?? null;
       if (completion !== null) this.checkoutCashFeedbackView?.play(completion.revenueCents);
+      // TASK-014C：每笔收银完成只触发一次金币/收款音（由同一 completion 追踪保证）；不改变原收款表现条件。
+      if (completion !== null) this.emitSpecialAudio("checkout.complete");
     }
     this.checkoutCashFeedbackView?.sync(paused ? 0 : deltaSeconds);
   }
@@ -1689,6 +1777,7 @@ export class GameBootstrap extends Component {
       return;
     }
     runtime.toggleManualPause();
+    this.emitAudioEvent("ui.click");
     this.fractionalMilliseconds = 0;
     this.clearInput();
     this.debugView?.refresh();
@@ -1703,6 +1792,7 @@ export class GameBootstrap extends Component {
   };
 
   private handleAppHide(): void {
+    this.audioManager?.setAppHidden(true);
     const runtime = this.runtime;
     if (runtime === null) {
       return;
@@ -1718,6 +1808,7 @@ export class GameBootstrap extends Component {
   }
 
   private handleAppShow(): void {
+    this.audioManager?.setAppHidden(false);
     const runtime = this.runtime;
     if (runtime === null) {
       return;

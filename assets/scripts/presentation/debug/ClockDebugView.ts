@@ -65,10 +65,12 @@ export class ClockDebugView extends Component {
   private customerDebugButtonLabel: Label | null = null;
   private saveButtonLabel: Label | null = null;
   private shopExteriorButtonLabel: Label | null = null;
+  private soundButtonLabel: Label | null = null;
   private eventStudioButtonLabel: Label | null = null;
   private onToggleCustomerDebug: (() => void) | null = null;
   private onOpenSaveMenu: (() => void) | null = null;
   private onOpenShopExterior: (() => void) | null = null;
+  private onToggleSound: (() => void) | null = null;
   private onOpenEventStudio: (() => void) | null = null;
   private eventStudioAvailable = false;
   private debugExpanded = false;
@@ -162,6 +164,22 @@ export class ClockDebugView extends Component {
   private handleShopExteriorTouch(event: EventTouch): void {
     event.propagationStopped = true;
     this.onOpenShopExterior?.();
+  }
+
+  /** TASK-014A/C：HUD 声音开关（一键静音/恢复，语音/音量细调留待后续设置面板）。 */
+  public bindSoundToggle(onToggle: () => void): void {
+    this.onToggleSound = onToggle;
+  }
+
+  public setSoundEnabled(enabled: boolean): void {
+    if (this.soundButtonLabel === null) return;
+    this.soundButtonLabel.string = enabled ? "♪ 开" : "♪ 关";
+    this.soundButtonLabel.color = enabled ? new Color(255, 222, 150, 255) : MUTED_COLOR;
+  }
+
+  private handleSoundTouch(event: EventTouch): void {
+    event.propagationStopped = true;
+    this.onToggleSound?.();
   }
 
   /** TASK-009M：H5 开发预览时在“调试 ▾”面板内露出“事件工坊”；微信小游戏/非 H5 隐藏。 */
@@ -264,7 +282,10 @@ export class ClockDebugView extends Component {
     if (saveNode !== null && saveNode.isValid) saveNode.off(Node.EventType.TOUCH_END, this.handleSaveTouch, this);
     const eventStudioNode = this.eventStudioButtonLabel?.node ?? null;
     if (eventStudioNode !== null && eventStudioNode.isValid) eventStudioNode.off(Node.EventType.TOUCH_END, this.handleEventStudioTouch, this);
+    const soundNode = this.soundButtonLabel?.node ?? null;
+    if (soundNode !== null && soundNode.isValid) soundNode.off(Node.EventType.TOUCH_END, this.handleSoundTouch, this);
     this.onToggleCustomerDebug = null;
+    this.onToggleSound = null;
     this.onOpenSaveMenu = null;
     this.onOpenEventStudio = null;
     this.session = null;
@@ -322,6 +343,8 @@ export class ClockDebugView extends Component {
     this.saveButtonLabel.node.on(Node.EventType.TOUCH_END, this.handleSaveTouch, this);
     this.shopExteriorButtonLabel = this.createLabel("HudShopExteriorToggle", "店面", 17, 0, 0, BUTTON_COLOR, 64, 34);
     this.shopExteriorButtonLabel.node.on(Node.EventType.TOUCH_END, this.handleShopExteriorTouch, this);
+    this.soundButtonLabel = this.createLabel("HudSoundToggle", "♪ 开", 17, 0, 0, new Color(255, 222, 150, 255), 60, 34);
+    this.soundButtonLabel.node.on(Node.EventType.TOUCH_END, this.handleSoundTouch, this);
     // TASK-009M：仅调试面板展开且恒为 H5 开发预览时显示（微信小游戏/非 H5 永远隐藏）。
     this.eventStudioButtonLabel = this.createLabel("HudEventStudioToggle", "事件工坊", 16, 0, 0, BUTTON_COLOR, 120, 36);
     this.eventStudioButtonLabel.node.on(Node.EventType.TOUCH_END, this.handleEventStudioTouch, this);
@@ -420,6 +443,7 @@ export class ClockDebugView extends Component {
     place(this.debugButtonLabel, halfWidth - 370, barCenter, true);
     place(this.saveButtonLabel, halfWidth - 500, barCenter, true);
     place(this.shopExteriorButtonLabel, halfWidth - 576, barCenter, true);
+    place(this.soundButtonLabel, halfWidth - 118, barCenter, true);
     place(this.customerDebugButtonLabel, -halfWidth + 296, barTop - barHeight - 246, this.debugExpanded);
     place(this.eventStudioButtonLabel, -halfWidth + 72, barTop - barHeight - 246, this.debugExpanded && this.eventStudioAvailable);
     // 调试面板关闭时不渲染技术信息、区域内部ID、RNG/倍率/版本等；可触摸“调试”展开。
@@ -443,6 +467,10 @@ export class ClockDebugView extends Component {
     if (this.shopExteriorButtonLabel !== null) {
       this.shopExteriorButtonLabel.fontSize = 18;
       this.shopExteriorButtonLabel.node.getComponent(UITransform)?.setContentSize(64, 34);
+    }
+    if (this.soundButtonLabel !== null) {
+      this.soundButtonLabel.fontSize = 17;
+      this.soundButtonLabel.node.getComponent(UITransform)?.setContentSize(60, 34);
     }
     this.placeHudIcons(left, barCenter);
     this.interactionPromptLabel?.node.setPosition(0, -(halfHeight - 110), 0);
@@ -488,7 +516,7 @@ export class ClockDebugView extends Component {
     this.outlineApplied = true;
     for (const label of [
       this.dateLabel, this.timeLabel, this.economyLabel, this.statusLabel, this.pauseButtonLabel,
-      this.debugButtonLabel, this.saveButtonLabel, this.shopExteriorButtonLabel, this.guidanceLabel, this.messageLabel, this.promptLabelForOutline(),
+      this.debugButtonLabel, this.saveButtonLabel, this.shopExteriorButtonLabel, this.soundButtonLabel, this.guidanceLabel, this.messageLabel, this.promptLabelForOutline(),
     ]) {
       if (label === null) continue;
       label.enableOutline = true;

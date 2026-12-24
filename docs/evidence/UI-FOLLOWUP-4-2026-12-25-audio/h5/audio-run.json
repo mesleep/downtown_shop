@@ -1,0 +1,608 @@
+{
+  "startedAt": "2026-12-24T18:23:32.493Z",
+  "steps": [
+    {
+      "name": "title-before-gesture",
+      "at": "2026-12-24T18:23:37.993Z",
+      "audio": {
+        "ready": true,
+        "unlocked": false,
+        "enabled": true,
+        "bgmIntendedPlaying": false,
+        "bgmActualPlaying": false,
+        "bgmCurrentTime": 0,
+        "bgmStartCount": 0,
+        "loadedClipCount": 9,
+        "missingClipPaths": [],
+        "rootInScene": true,
+        "rootChildCount": 9
+      }
+    },
+    {
+      "name": "after-start-new-game",
+      "at": "2026-12-24T18:23:43.513Z",
+      "region": "scene_shop",
+      "player": {
+        "x": 480,
+        "y": 150
+      },
+      "paused": false,
+      "rootInScene": true,
+      "rootChildCount": 9,
+      "localStorageAudio": "{\"enabled\":true,\"musicVolume\":0.4,\"sfxVolume\":0.7}",
+      "audio": {
+        "ready": true,
+        "unlocked": true,
+        "enabled": true,
+        "bgmIntendedPlaying": true,
+        "bgmActualPlaying": true,
+        "bgmCurrentTime": 5.485,
+        "bgmStartCount": 1,
+        "bgmResumeCount": 0,
+        "bgmPauseCount": 0,
+        "sfxPlayCount": 2,
+        "loadedClipCount": 9,
+        "missingClipPaths": [],
+        "runtimePaused": false,
+        "documentHidden": false,
+        "lastEvent": {
+          "event": "ui.confirm",
+          "sfxId": "ui_confirm",
+          "accepted": true,
+          "reason": "accepted",
+          "atMs": 1798136619584,
+          "slot": 0
+        }
+      }
+    },
+    {
+      "name": "bgm-advancing-1",
+      "at": "2026-12-24T18:23:44.266Z",
+      "region": "scene_shop",
+      "player": {
+        "x": 480,
+        "y": 150
+      },
+      "paused": false,
+      "rootInScene": true,
+      "rootChildCount": 9,
+      "localStorageAudio": "{\"enabled\":true,\"musicVolume\":0.4,\"sfxVolume\":0.7}",
+      "audio": {
+        "ready": true,
+        "unlocked": true,
+        "enabled": true,
+        "bgmIntendedPlaying": true,
+        "bgmActualPlaying": true,
+        "bgmCurrentTime": 6.239,
+        "bgmStartCount": 1,
+        "bgmResumeCount": 0,
+        "bgmPauseCount": 0,
+        "sfxPlayCount": 2,
+        "loadedClipCount": 9,
+        "missingClipPaths": [],
+        "runtimePaused": false,
+        "documentHidden": false,
+        "lastEvent": {
+          "event": "ui.confirm",
+          "sfxId": "ui_confirm",
+          "accepted": true,
+          "reason": "accepted",
+          "atMs": 1798136619584,
+          "slot": 0
+        }
+      }
+    },
+    {
+      "name": "hud-sound-button-720",
+      "at": "2026-12-24T18:23:44.351Z",
+      "vp": {
+        "width": 1280,
+        "height": 673
+      },
+      "sound": {
+        "x": 1132,
+        "y": 626,
+        "w": 60,
+        "h": 34
+      },
+      "pause": {
+        "x": 955,
+        "y": 622,
+        "w": 170,
+        "h": 42
+      },
+      "label": "♪ 开"
+    },
+    {
+      "name": "hud-editor-open-ui-click",
+      "at": "2026-12-24T18:23:45.284Z",
+      "lastEvent": {
+        "event": "ui.click",
+        "sfxId": "ui_click",
+        "accepted": true,
+        "reason": "accepted",
+        "atMs": 1798136624440,
+        "slot": 0
+      },
+      "sfxPlayCount": 3,
+      "bgmActualPlaying": false,
+      "paused": true
+    },
+    {
+      "name": "editor-remove-none-ui-blocked",
+      "at": "2026-12-24T18:23:45.823Z",
+      "lastEvent": {
+        "event": "ui.blocked",
+        "sfxId": "ui_error",
+        "accepted": true,
+        "reason": "accepted",
+        "atMs": 1798136625367,
+        "slot": 0
+      },
+      "pawn": {
+        "x": 480,
+        "y": 150
+      }
+    },
+    {
+      "name": "hud-editor-cancel-ui-cancel",
+      "at": "2026-12-24T18:23:46.556Z",
+      "lastEvent": {
+        "event": "ui.cancel",
+        "sfxId": "ui_cancel",
+        "accepted": true,
+        "reason": "accepted",
+        "atMs": 1798136625901,
+        "slot": 0
+      },
+      "paused": false,
+      "bgmActualPlaying": true
+    },
+    {
+      "name": "door-enter-and-scene-continuity",
+      "at": "2026-12-24T18:23:49.622Z",
+      "region": "scene_old_street",
+      "player": {
+        "x": 704,
+        "y": 856
+      },
+      "rootInScene": true,
+      "rootChildCount": 9,
+      "beforeStartCount": 1,
+      "startCount": 1,
+      "beforeTime": 7.488,
+      "afterTime": 9.987,
+      "bgmActualPlaying": true,
+      "lastEvent": {
+        "event": "door.enter",
+        "sfxId": "door_enter",
+        "accepted": true,
+        "reason": "accepted",
+        "atMs": 1798136626993,
+        "slot": 0
+      }
+    },
+    {
+      "name": "market-continuity",
+      "at": "2026-12-24T18:23:59.659Z",
+      "region": "scene_market",
+      "player": {
+        "x": 136,
+        "y": 416
+      },
+      "startCount": 1,
+      "beforeTime": 17.377,
+      "afterTime": 19.954,
+      "bgmActualPlaying": true,
+      "rootInScene": true,
+      "rootChildCount": 9,
+      "recentEvents": [
+        {
+          "event": "ui.cancel",
+          "sfxId": "ui_cancel",
+          "accepted": true,
+          "reason": "accepted",
+          "atMs": 1798136625901,
+          "slot": 0
+        },
+        {
+          "event": "door.enter",
+          "sfxId": "door_enter",
+          "accepted": true,
+          "reason": "accepted",
+          "atMs": 1798136626993,
+          "slot": 0
+        },
+        {
+          "event": "door.enter",
+          "sfxId": "door_enter",
+          "accepted": true,
+          "reason": "accepted",
+          "atMs": 1798136637001,
+          "slot": 0
+        }
+      ]
+    },
+    {
+      "name": "purchase-modal-paused-bgm",
+      "at": "2026-12-24T18:23:59.914Z",
+      "purchase": {
+        "opened": true,
+        "selected": true,
+        "qty": true,
+        "submitted": true,
+        "feedback": "采购成功：支出 ¥1.10，商品已入仓库。",
+        "paused": true
+      },
+      "paused": true,
+      "bgmActualPlaying": false,
+      "bgmStartCount": 1,
+      "bgmPauseCount": 4,
+      "lastEvent": {
+        "event": "purchase.complete",
+        "sfxId": "purchase_done",
+        "accepted": true,
+        "reason": "accepted",
+        "atMs": 1798136639661,
+        "slot": 1
+      }
+    },
+    {
+      "name": "purchase-modal-close-resumed",
+      "at": "2026-12-24T18:24:00.907Z",
+      "paused": false,
+      "bgmActualPlaying": true,
+      "bgmStartCount": 1,
+      "bgmPauseCount": 4,
+      "currentTime": 20.959,
+      "lastEvent": {
+        "event": "ui.cancel",
+        "sfxId": "ui_cancel",
+        "accepted": true,
+        "reason": "accepted",
+        "atMs": 1798136640008,
+        "slot": 0
+      }
+    },
+    {
+      "name": "restock-complete-sfx",
+      "at": "2026-12-24T18:24:01.711Z",
+      "restock": {
+        "opened": true,
+        "selected": true,
+        "qty": true,
+        "submitted": true,
+        "fb": "已补货 1 瓶（550ml） 到零食货架。",
+        "paused": false
+      },
+      "bgmActualPlaying": true,
+      "startCount": 1,
+      "lastEvent": {
+        "event": "ui.cancel",
+        "sfxId": "ui_cancel",
+        "accepted": true,
+        "reason": "accepted",
+        "atMs": 1798136640907,
+        "slot": 2
+      },
+      "recentEvents": [
+        {
+          "event": "ui.cancel",
+          "sfxId": "ui_cancel",
+          "accepted": true,
+          "reason": "accepted",
+          "atMs": 1798136640008,
+          "slot": 0
+        },
+        {
+          "event": "ui.click",
+          "sfxId": "ui_click",
+          "accepted": true,
+          "reason": "accepted",
+          "atMs": 1798136640907,
+          "slot": 0
+        },
+        {
+          "event": "restock.complete",
+          "sfxId": "restock_done",
+          "accepted": true,
+          "reason": "accepted",
+          "atMs": 1798136640907,
+          "slot": 1
+        },
+        {
+          "event": "ui.cancel",
+          "sfxId": "ui_cancel",
+          "accepted": true,
+          "reason": "accepted",
+          "atMs": 1798136640907,
+          "slot": 2
+        }
+      ]
+    },
+    {
+      "name": "checkout-complete-cash-coin",
+      "at": "2026-12-24T18:24:01.865Z",
+      "coinResp": {
+        "before": 13,
+        "after": 14,
+        "lastEvent": {
+          "event": "checkout.complete",
+          "sfxId": "cash_coin",
+          "accepted": true,
+          "reason": "accepted",
+          "atMs": 1798136641712,
+          "slot": 0
+        },
+        "playing": []
+      },
+      "lastEvent": {
+        "event": "checkout.complete",
+        "sfxId": "cash_coin",
+        "accepted": true,
+        "reason": "accepted",
+        "atMs": 1798136641712,
+        "slot": 0
+      }
+    },
+    {
+      "name": "manual-pause-bgm",
+      "at": "2026-12-24T18:24:02.917Z",
+      "paused": true,
+      "bgmActualPlaying": false,
+      "t1": 21.929,
+      "t2": 21.929,
+      "startCount": 1
+    },
+    {
+      "name": "manual-resume-bgm",
+      "at": "2026-12-24T18:24:03.614Z",
+      "paused": false,
+      "bgmActualPlaying": true,
+      "beforePauseTime": 21.918,
+      "resumedTime": 22.617,
+      "startCount": 1
+    },
+    {
+      "name": "page-hidden-visible",
+      "at": "2026-12-24T18:24:04.720Z",
+      "hiddenSt": {
+        "documentHidden": true,
+        "bgmActualPlaying": false,
+        "pauseCount": 6
+      },
+      "visibleSt": {
+        "documentHidden": false,
+        "bgmActualPlaying": true,
+        "currentTime": 23.27,
+        "startCount": 1
+      }
+    },
+    {
+      "name": "hud-toggle-mute",
+      "at": "2026-12-24T18:24:05.489Z",
+      "before": {
+        "enabled": true,
+        "bgmActualPlaying": true,
+        "sfxPlayCount": 16
+      },
+      "after": {
+        "enabled": false,
+        "bgmActualPlaying": false,
+        "bgmPauseCount": 7,
+        "sfxPlayCount": 17,
+        "lastEvent": {
+          "event": "ui.cancel",
+          "sfxId": "ui_cancel",
+          "accepted": true,
+          "reason": "accepted",
+          "atMs": 1798136644802,
+          "slot": 0
+        },
+        "localStorageAudio": "{\"enabled\":false,\"musicVolume\":0.4,\"sfxVolume\":0.7}",
+        "label": "♪ 关"
+      }
+    },
+    {
+      "name": "muted-blocks-sfx",
+      "at": "2026-12-24T18:24:06.871Z",
+      "sfxBefore": 17,
+      "sfxAfter": 17,
+      "enabled": false,
+      "localStorageAudio": "{\"enabled\":false,\"musicVolume\":0.4,\"sfxVolume\":0.7}"
+    },
+    {
+      "name": "reload-muted-persisted",
+      "at": "2026-12-24T18:24:15.270Z",
+      "region": "scene_market",
+      "player": {
+        "x": 136,
+        "y": 416
+      },
+      "enabled": false,
+      "bgmActualPlaying": false,
+      "bgmIntendedPlaying": false,
+      "unlocked": true,
+      "loadedClipCount": 9,
+      "label": "♪ 关",
+      "localStorageAudio": "{\"enabled\":false,\"musicVolume\":0.4,\"sfxVolume\":0.7}",
+      "startCount": 0
+    },
+    {
+      "name": "unmute-resumes",
+      "at": "2026-12-24T18:24:16.940Z",
+      "enabled": true,
+      "bgmActualPlaying": true,
+      "bgmStartCount": 1,
+      "t1": 0.792,
+      "t2": 1.579,
+      "label": "♪ 开",
+      "localStorageAudio": "{\"enabled\":true,\"musicVolume\":0.4,\"sfxVolume\":0.7}",
+      "lastEvent": {
+        "event": "ui.confirm",
+        "sfxId": "ui_confirm",
+        "accepted": true,
+        "reason": "accepted",
+        "atMs": 1798136655349,
+        "slot": 0
+      }
+    },
+    {
+      "name": "compact-559-hud",
+      "at": "2026-12-24T18:24:25.399Z",
+      "viewport": {
+        "width": 1280,
+        "height": 521
+      },
+      "sound": {
+        "x": 1132,
+        "y": 476,
+        "w": 60,
+        "h": 34
+      },
+      "pause": {
+        "x": 955,
+        "y": 472,
+        "w": 170,
+        "h": 42
+      },
+      "label": "♪ 开",
+      "enabled": true,
+      "bgmActualPlaying": true,
+      "region": "scene_market"
+    },
+    {
+      "name": "all-events-covered",
+      "at": "2026-12-24T18:24:25.399Z",
+      "events": [
+        "ui.click",
+        "ui.confirm",
+        "ui.blocked",
+        "ui.cancel",
+        "door.enter",
+        "purchase.complete",
+        "restock.complete",
+        "checkout.complete"
+      ]
+    }
+  ],
+  "errors": [],
+  "eventsSeen": [
+    {
+      "event": "ui.click",
+      "sfxId": "ui_click",
+      "atMs": 1798136618088,
+      "slot": 0
+    },
+    {
+      "event": "ui.confirm",
+      "sfxId": "ui_confirm",
+      "atMs": 1798136619584,
+      "slot": 0
+    },
+    {
+      "event": "ui.click",
+      "sfxId": "ui_click",
+      "atMs": 1798136624440,
+      "slot": 0
+    },
+    {
+      "event": "ui.blocked",
+      "sfxId": "ui_error",
+      "atMs": 1798136625367,
+      "slot": 0
+    },
+    {
+      "event": "ui.cancel",
+      "sfxId": "ui_cancel",
+      "atMs": 1798136625901,
+      "slot": 0
+    },
+    {
+      "event": "door.enter",
+      "sfxId": "door_enter",
+      "atMs": 1798136626993,
+      "slot": 0
+    },
+    {
+      "event": "door.enter",
+      "sfxId": "door_enter",
+      "atMs": 1798136637001,
+      "slot": 0
+    },
+    {
+      "event": "ui.click",
+      "sfxId": "ui_click",
+      "atMs": 1798136639660,
+      "slot": 0
+    },
+    {
+      "event": "purchase.complete",
+      "sfxId": "purchase_done",
+      "atMs": 1798136639661,
+      "slot": 1
+    },
+    {
+      "event": "ui.cancel",
+      "sfxId": "ui_cancel",
+      "atMs": 1798136640008,
+      "slot": 0
+    },
+    {
+      "event": "ui.click",
+      "sfxId": "ui_click",
+      "atMs": 1798136640907,
+      "slot": 0
+    },
+    {
+      "event": "restock.complete",
+      "sfxId": "restock_done",
+      "atMs": 1798136640907,
+      "slot": 1
+    },
+    {
+      "event": "ui.cancel",
+      "sfxId": "ui_cancel",
+      "atMs": 1798136640907,
+      "slot": 2
+    },
+    {
+      "event": "checkout.complete",
+      "sfxId": "cash_coin",
+      "atMs": 1798136641712,
+      "slot": 0
+    },
+    {
+      "event": "ui.click",
+      "sfxId": "ui_click",
+      "atMs": 1798136641866,
+      "slot": 1
+    },
+    {
+      "event": "ui.click",
+      "sfxId": "ui_click",
+      "atMs": 1798136642918,
+      "slot": 0
+    },
+    {
+      "event": "ui.cancel",
+      "sfxId": "ui_cancel",
+      "atMs": 1798136644802,
+      "slot": 0
+    },
+    {
+      "event": "ui.confirm",
+      "sfxId": "ui_confirm",
+      "atMs": 1798136655349,
+      "slot": 0
+    },
+    {
+      "event": "ui.confirm",
+      "sfxId": "ui_confirm",
+      "atMs": 1798136662402,
+      "slot": 0
+    }
+  ],
+  "ok": true,
+  "finishedAt": "2026-12-24T18:24:25.400Z"
+}

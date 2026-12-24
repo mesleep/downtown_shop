@@ -1,4 +1,5 @@
 import { Color, EventTouch, Graphics, Label, Node, UITransform } from "cc";
+import type { AudioEventName } from "../../audio/AudioManifest";
 import {
   TOWN_FACADE_SLOTS,
   TOWN_FRONTAGE_CATALOG,
@@ -43,6 +44,8 @@ interface LooseLayoutService {
 export interface ExteriorEditorCallbacks {
   readonly onCommit: () => void;
   readonly onCancel: () => void;
+  /** TASK-014C：面板按钮/放置反馈音（表现层只发事件，由 AudioManager 统一播放）。 */
+  readonly onUiEvent?: (event: AudioEventName) => void;
 }
 
 function issueText(result: { issues?: readonly { message?: string; code?: string }[] } | null | undefined): string {
@@ -254,6 +257,7 @@ export class ExteriorEditorView {
         this.selectedModuleId = null;
         this.placementRotation = 0;
         this.setNotice("已选「" + item.displayName + "」：点前坪空地放置，或拖已有装饰", false);
+        this.emitUiEvent("ui.click");
         this.refresh();
       }, 13, this.selectedPaletteCatalogId === item.catalogId);
     }
@@ -277,6 +281,10 @@ export class ExteriorEditorView {
     addButton("ExteriorCancel", "取消", 84, footerY, 150, 38, BUTTON, () => this.cancel(), 16);
   }
 
+  private emitUiEvent(event: AudioEventName): void {
+    try { this.callbacks.onUiEvent?.(event); } catch { /* ignore */ }
+  }
+
   private setNotice(text: string, isError: boolean): void {
     this.notice = text;
     this.noticeIsError = isError;
@@ -285,8 +293,8 @@ export class ExteriorEditorView {
   private applyFacade(slotId: string, catalogId: string | null): void {
     let result: { ok: boolean; issues?: readonly { message?: string; code?: string }[] } | undefined;
     try { result = this.service.setFacadeSlot?.(slotId, catalogId); } catch { result = undefined; }
-    if (result?.ok === true) this.setNotice("", false);
-    else this.setNotice(issueText(result), true);
+    if (result?.ok === true) { this.setNotice("", false); this.emitUiEvent("ui.click"); }
+    else { this.setNotice(issueText(result), true); this.emitUiEvent("ui.blocked"); }
     this.refresh();
   }
 
@@ -299,33 +307,35 @@ export class ExteriorEditorView {
       const rotation = (((Number(mod.rotation) || 0) + 90) % 360) as 0 | 90 | 180 | 270;
       let result: { ok: boolean; issues?: readonly { message?: string; code?: string }[] } | undefined;
       try { result = this.service.rotateDraftModule?.(this.selectedModuleId, rotation); } catch { result = undefined; }
-      if (result?.ok === true) this.setNotice("", false);
-      else this.setNotice(issueText(result), true);
+      if (result?.ok === true) { this.setNotice("", false); this.emitUiEvent("ui.click"); }
+      else { this.setNotice(issueText(result), true); this.emitUiEvent("ui.blocked"); }
     } else {
       this.placementRotation = (this.placementRotation + 90) % 360;
       this.setNotice("放置方向：" + this.placementRotation + "°；点前坪放置", false);
+      this.emitUiEvent("ui.click");
     }
     this.refresh();
   }
 
   private removeSelected(): void {
     if (this.selectedModuleId === null) {
-      this.setNotice("先点选前坪上要移除的装饰", true);
+      this.setNotice("先点选前坪要移除的装饰", true);
+      this.emitUiEvent("ui.blocked");
       this.refresh();
       return;
     }
     let result: { ok: boolean; issues?: readonly { message?: string; code?: string }[] } | undefined;
     try { result = this.service.deleteDraftModule?.(this.selectedModuleId); } catch { result = undefined; }
-    if (result?.ok === true) { this.selectedModuleId = null; this.setNotice("已移除", false); }
-    else this.setNotice(issueText(result), true);
+    if (result?.ok === true) { this.selectedModuleId = null; this.setNotice("已移除", false); this.emitUiEvent("ui.click"); }
+    else { this.setNotice(issueText(result), true); this.emitUiEvent("ui.blocked"); }
     this.refresh();
   }
 
   private undo(): void {
     let result: { ok: boolean; issues?: readonly { message?: string; code?: string }[] } | undefined;
     try { result = this.service.undoDraftOperation?.(); } catch { result = undefined; }
-    if (result?.ok === true) this.setNotice("已撤销上一步", false);
-    else this.setNotice(result?.issues?.[0]?.message ?? "没有可撤销的操作", result !== undefined);
+    if (result?.ok === true) { this.setNotice("已撤销上一步", false); this.emitUiEvent("ui.click"); }
+    else { this.setNotice(result?.issues?.[0]?.message ?? "没有可撤销的操作", result !== undefined); this.emitUiEvent("ui.blocked"); }
     this.selectedModuleId = null;
     this.refresh();
   }
@@ -334,17 +344,20 @@ export class ExteriorEditorView {
     let result: { ok: boolean; issues?: readonly { message?: string; code?: string }[] } | undefined;
     try { result = this.service.commitDraft?.(); } catch { result = undefined; }
     if (result?.ok === true) {
+      this.emitUiEvent("ui.confirm");
       this.closed = true;
       this.destroyRoot();
       this.callbacks.onCommit();
       return;
     }
+    this.emitUiEvent("ui.blocked");
     this.setNotice(issueText(result), true);
     this.refresh();
   }
 
   public cancel(): void {
     if (this.closed) return;
+    this.emitUiEvent("ui.cancel");
     try { this.service.clearDraftPreview?.(); } catch { /* ignore */ }
     try { this.service.cancelDraft?.(); } catch { /* ignore */ }
     this.closed = true;
@@ -487,8 +500,10 @@ export class ExteriorEditorView {
     try { this.service.clearDraftPreview?.(); } catch { /* ignore */ }
     if (result?.ok === true) {
       this.setNotice(drag.mode === "add" ? "已放置；可继续点空地添加，或拖它移动" : "已移动", false);
+      this.emitUiEvent("ui.click");
     } else {
       this.setNotice(issueText(result), true);
+      this.emitUiEvent("ui.blocked");
     }
     this.refresh();
   }

@@ -17,6 +17,7 @@ import type { ShopDefinition } from "../../domain/config/ConfigTypes";
 import { multiplyCents, subtractCents, sumCents, type MoneyCents } from "../../domain/economy/Money";
 import type { ShopEconomy } from "../../domain/shop/ShopEconomy";
 import type { PurchaseStockResult, ReserveSaleOrderCommand } from "../../domain/shop/ShopState";
+import type { AudioEventName } from "../../audio/AudioManifest";
 import { describeEconomyError } from "../ui/EconomyFeedback";
 import { formatYuan } from "../ui/MoneyFormat";
 import { buildOperatingSummaryRows, type OperatingSummaryRow } from "./OperatingSummaryView";
@@ -259,6 +260,11 @@ const FINANCE_STATUS_LABEL: Readonly<Record<FinanceBillViewStatus, string>> = {
  * 统一持有弹窗暂停令牌、草稿、试营业订单编号与反馈；Cocos ShopView 只渲染并转发操作。
  */
 export class ShopUiController {
+  /** TASK-014C：纯表现层音频事件出口（由 GameBootstrap 注入 AudioManager）；不改经营/UI 逻辑。 */
+  public audioSink: ((event: AudioEventName) => void) | null = null;
+  private emitAudio(event: AudioEventName): void {
+    try { this.audioSink?.(event); } catch { /* 音频表现失败不影响经营 UI */ }
+  }
   private modal: ShopModalKind | null = null;
   private pauseToken: string | null = null;
   private feedback: UiFeedback | null = null;
@@ -428,10 +434,12 @@ export class ShopUiController {
       this.config.getSupplier(supplierId);
     } catch (error: unknown) {
       this.feedback = { kind: "error", message: describeEconomyError(error) };
+      this.emitAudio("ui.blocked");
       return false;
     }
     if (this.isSupplierAvailable !== null && !this.isSupplierAvailable(supplierId)) {
       this.feedback = { kind: "error", message: "当前世界事件影响：该供应商暂停供货，暂时无法采购；事件结束后恢复。" };
+      this.emitAudio("ui.blocked");
       return false;
     }
     this.beginModal("purchase");
@@ -442,17 +450,20 @@ export class ShopUiController {
     this.purchaseRequestId = null;
     this.purchaseLastCompleted = false;
     this.lastPurchaseResult = null;
+    this.emitAudio("ui.click");
     return true;
   }
 
   public openInventory(): boolean {
     this.beginModal("inventory");
+    this.emitAudio("ui.click");
     return true;
   }
 
   public openShelf(shelfId: string): boolean {
     if (!this.shop.shelfContainerIds.includes(shelfId)) {
       this.feedback = { kind: "error", message: "该交互点不是本门店的货架。" };
+      this.emitAudio("ui.blocked");
       return false;
     }
     this.beginModal("shelf");
@@ -465,18 +476,21 @@ export class ShopUiController {
     this.shelfCategoryFilter = null;
     this.autoRestockPricingMode = "reference";
     this.selectedShelfItemId = this.findDefaultShelfItem();
+    this.emitAudio("ui.click");
     return true;
   }
 
   public openCheckout(): boolean {
     if (this.checkoutService === null) {
       this.beginModal("checkout");
+      this.emitAudio("ui.click");
       return true;
     }
     this.beginModal("checkout", false);
     this.checkoutReportTab = "checkout";
     const t = this.session.getTime();
     this.checkoutService.enterStation(t.dayIndex * 1440 + t.minuteOfDay);
+    this.emitAudio("ui.click");
     return true;
   }
 
@@ -580,6 +594,7 @@ export class ShopUiController {
       const t = this.session.getTime();
       const result = new UpgradeShop(this.economy).execute({ upgradeId: `shop_upgrade_level_${quote.nextLevel}`, shopId: this.economy.shopId }, t);
       this.feedback = { kind: "success", message: `升级完成：${quote.nextName}，资金已扣 ${formatYuan(result.costCents)}；已解锁设备与扩容。` };
+      this.emitAudio("ui.confirm");
       return true;
     } catch (error: unknown) {
       this.feedback = { kind: "error", message: `升级未完成：${describeEconomyError(error)}` };
@@ -624,6 +639,7 @@ export class ShopUiController {
     if (token !== null) {
       this.session.releasePause(token);
     }
+    this.emitAudio("ui.cancel");
   }
 
   /** D05：只保留当前阶段的一句引导；首次真实成交后消失，不再常驻地图底部。 */
@@ -807,6 +823,7 @@ export class ShopUiController {
     // 事件可能在采购弹窗停留期间改变供货状态：提交前再读一次同一效果来源。
     if (this.isSupplierAvailable !== null && !this.isSupplierAvailable(this.purchaseSupplierId)) {
       this.feedback = { kind: "error", message: "当前世界事件影响：该供应商暂停供货，无法提交采购；请关闭弹窗等候事件结束。" };
+      this.emitAudio("ui.blocked");
       return false;
     }
     const lines = this.config.getItems()
@@ -815,6 +832,7 @@ export class ShopUiController {
     if (lines.length === 0) {
       if (this.purchaseLastCompleted) return true;
       this.feedback = { kind: "error", message: "请先选择要采购的商品数量。" };
+      this.emitAudio("ui.blocked");
       return false;
     }
     if (this.purchaseRequestId === null) {
@@ -834,9 +852,11 @@ export class ShopUiController {
       this.purchaseRequestId = null;
       this.purchaseLastCompleted = true;
       this.feedback = { kind: "success", message: `采购成功：支出 ${formatYuan(result.totalCostCents)}，商品已入仓库。` };
+      this.emitAudio("purchase.complete");
       return true;
     } catch (error: unknown) {
       this.feedback = { kind: "error", message: `采购失败：${describeEconomyError(error)}` };
+      this.emitAudio("ui.blocked");
       return false;
     }
   }
@@ -1128,6 +1148,7 @@ export class ShopUiController {
     if (this.modal !== "shelf" || this.shelfId === null || this.selectedShelfItemId === null) return false;
     if (this.restockDraftQuantity <= 0) {
       this.feedback = { kind: "error", message: "请先选择补货数量。" };
+      this.emitAudio("ui.blocked");
       return false;
     }
     const itemId = this.selectedShelfItemId;
@@ -1145,9 +1166,11 @@ export class ShopUiController {
       this.restockDraftQuantity = 0;
       const unit = this.config.getItem(itemId).unit;
       this.feedback = { kind: "success", message: `已补货 ${quantity} ${unit} 到${this.shelfDisplayName(this.shelfId)}。` };
+      this.emitAudio("restock.complete");
       return true;
     } catch (error: unknown) {
       this.feedback = { kind: "error", message: `补货失败：${describeEconomyError(error)}` };
+      this.emitAudio("ui.blocked");
       return false;
     }
   }

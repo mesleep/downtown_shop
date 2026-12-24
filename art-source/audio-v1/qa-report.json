@@ -1,0 +1,332 @@
+{
+  "task": "TASK-014B",
+  "generatedAt": "2026-12-24T18:08:11.558066+00:00",
+  "source": "ChatGPT 6.2 Sol audio generation (user requested); raw WAVs in gpt-downloads/",
+  "runtimeSampleRate": 22050,
+  "runtimeChannels": 1,
+  "runtimeBits": 16,
+  "items": [
+    {
+      "kind": "bgm",
+      "id": "bgm_town_shop",
+      "source": "bgm_town_shop_v2.wav",
+      "sourceSha256": "0bee87bf84a13a15ac7a2f85e34b35ec534cba30cf77f972ecac334611b2614d",
+      "sourceInfo": {
+        "sampleRate": 48000,
+        "channels": 2,
+        "bits": 16,
+        "frames": 1536000
+      },
+      "sourceLevel": {
+        "peakDbfs": -6.62,
+        "rmsDbfs": -21.19,
+        "peak": 0.4664459228515625,
+        "rms": 0.08721534623189174
+      },
+      "runtime": "audio/bgm/bgm_town_shop_v1.wav",
+      "runtimeSha256": "827e5cd309d7b33e30b6575ee6fce04252489d70b5fa261088f5f907c9785915",
+      "runtimeInfo": {
+        "sampleRate": 22050,
+        "channels": 1,
+        "bits": 16,
+        "frames": 698985
+      },
+      "runtimeBytes": 1398014,
+      "runtimeLevel": {
+        "peakDbfs": -2.63,
+        "rmsDbfs": -17.24
+      },
+      "gainDb": 4.0,
+      "loop": {
+        "applied": true,
+        "xfadeSeconds": 0.3,
+        "originalSeamJump": 0.027013,
+        "newSeamJump": 0.003651,
+        "typicalAdjacentStep": 0.008394,
+        "newSeamOk": true,
+        "originalLengthFrames": 705600,
+        "newLengthFrames": 698985,
+        "outputSeamJump": 0.003662,
+        "outputTypicalAdjacentStep": 0.00708,
+        "outputSeamOk": true
+      },
+      "normalizedPeakDbfs": -1.0
+    },
+    {
+      "kind": "sfx",
+      "id": "ui_click",
+      "source": "sfx_ui_click_v1.wav",
+      "sourceSha256": "08ac446235c9302dd4896c558ac87aa5edc6e6c33ae9dbf547e484f4de73da7e",
+      "sourceInfo": {
+        "sampleRate": 48000,
+        "channels": 2,
+        "bits": 16,
+        "frames": 9600
+      },
+      "sourceLevel": {
+        "peakDbfs": -8.52,
+        "rmsDbfs": -22.2,
+        "peak": 0.375091552734375,
+        "rms": 0.07765289601985081
+      },
+      "runtime": "audio/sfx/sfx_ui_click_v1.wav",
+      "runtimeSha256": "ba3e415c5431722e7216c30049f9b53afd194c3ac2b5a7c57cde7e702c16b6ed",
+      "runtimeInfo": {
+        "sampleRate": 22050,
+        "channels": 1,
+        "bits": 16,
+        "frames": 4410
+      },
+      "runtimeBytes": 8864,
+      "runtimeLevel": {
+        "peakDbfs": -7.0,
+        "rmsDbfs": -20.62
+      },
+      "gainDb": 1.59
+    },
+    {
+      "kind": "sfx",
+      "id": "ui_confirm",
+      "source": "sfx_ui_confirm_v1.wav",
+      "sourceSha256": "8c11b0b552fe632fd56bc414d5cd55b725384b0ff3c3e45bfd0cc8331cf88fa8",
+      "sourceInfo": {
+        "sampleRate": 48000,
+        "channels": 2,
+        "bits": 16,
+        "frames": 14400
+      },
+      "sourceLevel": {
+        "peakDbfs": -7.01,
+        "rmsDbfs": -18.15,
+        "peak": 0.44622802734375,
+        "rms": 0.12380244256841443
+      },
+      "runtime": "audio/sfx/sfx_ui_confirm_v1.wav",
+      "runtimeSha256": "72297450070de1544d1e9ff7ef7adc1554fb1dd257dee67939278868feafa9d4",
+      "runtimeInfo": {
+        "sampleRate": 22050,
+        "channels": 1,
+        "bits": 16,
+        "frames": 6615
+      },
+      "runtimeBytes": 13274,
+      "runtimeLevel": {
+        "peakDbfs": -7.0,
+        "rmsDbfs": -18.14
+      },
+      "gainDb": 0.05
+    },
+    {
+      "kind": "sfx",
+      "id": "ui_cancel",
+      "source": "sfx_ui_cancel_v1.wav",
+      "sourceSha256": "1bf875465ac2db7357cfac6cff1af8baaa18d0779c9c77d35002cc5448b91085",
+      "sourceInfo": {
+        "sampleRate": 48000,
+        "channels": 2,
+        "bits": 16,
+        "frames": 14400
+      },
+      "sourceLevel": {
+        "peakDbfs": -6.82,
+        "rmsDbfs": -20.68,
+        "peak": 0.455810546875,
+        "rms": 0.09244313672577742
+      },
+      "runtime": "audio/sfx/sfx_ui_cancel_v1.wav",
+      "runtimeSha256": "884f406f23ff789b532db21137daac3a67833d8d7f13ab04249144aad528fd85",
+      "runtimeInfo": {
+        "sampleRate": 22050,
+        "channels": 1,
+        "bits": 16,
+        "frames": 6615
+      },
+      "runtimeBytes": 13274,
+      "runtimeLevel": {
+        "peakDbfs": -7.0,
+        "rmsDbfs": -20.32
+      },
+      "gainDb": 0.38
+    },
+    {
+      "kind": "sfx",
+      "id": "door_enter",
+      "source": "sfx_door_enter_v1.wav",
+      "sourceSha256": "a7a0b8e052e3db263c87d9f8e1465f268c19d34e0b8209a333ee8a5ba4f5c3c0",
+      "sourceInfo": {
+        "sampleRate": 48000,
+        "channels": 2,
+        "bits": 16,
+        "frames": 29760
+      },
+      "sourceLevel": {
+        "peakDbfs": -8.3,
+        "rmsDbfs": -21.6,
+        "peak": 0.3847198486328125,
+        "rms": 0.08318221157882953
+      },
+      "runtime": "audio/sfx/sfx_door_enter_v1.wav",
+      "runtimeSha256": "e49be528f5b27c5ee7d2942e2c4dc3cacc26cb1336d0ea3b52082cd52e510171",
+      "runtimeInfo": {
+        "sampleRate": 22050,
+        "channels": 1,
+        "bits": 16,
+        "frames": 13671
+      },
+      "runtimeBytes": 27386,
+      "runtimeLevel": {
+        "peakDbfs": -7.0,
+        "rmsDbfs": -20.23
+      },
+      "gainDb": 1.38
+    },
+    {
+      "kind": "sfx",
+      "id": "cash_coin",
+      "source": "sfx_cash_coin_v2.wav",
+      "sourceSha256": "9ba3b5768b8594ed4d906d9891e8e49853de428914cd408e2620b7de50c8c210",
+      "sourceInfo": {
+        "sampleRate": 48000,
+        "channels": 2,
+        "bits": 16,
+        "frames": 38400
+      },
+      "sourceLevel": {
+        "peakDbfs": -12.15,
+        "rmsDbfs": -29.87,
+        "peak": 0.24700927734375,
+        "rms": 0.03209948883143276
+      },
+      "runtime": "audio/sfx/sfx_cash_coin_v1.wav",
+      "runtimeSha256": "19ece215f43a43126c1229b89543b836d19aaf32ca3b9b9b63026ea2f62d5ad4",
+      "runtimeInfo": {
+        "sampleRate": 22050,
+        "channels": 1,
+        "bits": 16,
+        "frames": 17640
+      },
+      "runtimeBytes": 35324,
+      "runtimeLevel": {
+        "peakDbfs": -7.0,
+        "rmsDbfs": -24.7
+      },
+      "gainDb": 5.2
+    },
+    {
+      "kind": "sfx",
+      "id": "purchase_done",
+      "source": "sfx_purchase_done_v1.wav",
+      "sourceSha256": "f54e08666e1a75115dd87c770133c3e185cb267307bdd1855ac8d2507f4f33b9",
+      "sourceInfo": {
+        "sampleRate": 48000,
+        "channels": 2,
+        "bits": 16,
+        "frames": 21600
+      },
+      "sourceLevel": {
+        "peakDbfs": -8.63,
+        "rmsDbfs": -20.19,
+        "peak": 0.370330810546875,
+        "rms": 0.0977891893316402
+      },
+      "runtime": "audio/sfx/sfx_purchase_done_v1.wav",
+      "runtimeSha256": "f573bf7b610fef65efe34d935e478624d3b9e76cb84aa2510362d437a882a82c",
+      "runtimeInfo": {
+        "sampleRate": 22050,
+        "channels": 1,
+        "bits": 16,
+        "frames": 9922
+      },
+      "runtimeBytes": 19888,
+      "runtimeLevel": {
+        "peakDbfs": -7.0,
+        "rmsDbfs": -18.53
+      },
+      "gainDb": 1.67
+    },
+    {
+      "kind": "sfx",
+      "id": "restock_done",
+      "source": "sfx_restock_done_v1.wav",
+      "sourceSha256": "89f0358fcab2d9265d7db497774a0d74c5a7fac0aa04d046a52a62a97bbcc937",
+      "sourceInfo": {
+        "sampleRate": 48000,
+        "channels": 2,
+        "bits": 16,
+        "frames": 24000
+      },
+      "sourceLevel": {
+        "peakDbfs": -8.85,
+        "rmsDbfs": -21.25,
+        "peak": 0.3610687255859375,
+        "rms": 0.08655535102067848
+      },
+      "runtime": "audio/sfx/sfx_restock_done_v1.wav",
+      "runtimeSha256": "aa4e93228cf293734ee0170edcb716a9e3ef995bea39591a2cbfb46fba3e14c2",
+      "runtimeInfo": {
+        "sampleRate": 22050,
+        "channels": 1,
+        "bits": 16,
+        "frames": 11025
+      },
+      "runtimeBytes": 22094,
+      "runtimeLevel": {
+        "peakDbfs": -7.0,
+        "rmsDbfs": -19.39
+      },
+      "gainDb": 1.86
+    },
+    {
+      "kind": "sfx",
+      "id": "ui_error",
+      "source": "sfx_ui_error_v1.wav",
+      "sourceSha256": "d8d68c57106becbc4ed7dc4e7d2cc799cc1524b233ef859546ce6ebf34c06a7b",
+      "sourceInfo": {
+        "sampleRate": 48000,
+        "channels": 2,
+        "bits": 16,
+        "frames": 14400
+      },
+      "sourceLevel": {
+        "peakDbfs": -7.01,
+        "rmsDbfs": -18.45,
+        "peak": 0.4461517333984375,
+        "rms": 0.11953814404573049
+      },
+      "runtime": "audio/sfx/sfx_ui_error_v1.wav",
+      "runtimeSha256": "dfba3bbcd54c43560262e37ee2c12e9522c106fb28499168edb229dd9de7ddd2",
+      "runtimeInfo": {
+        "sampleRate": 22050,
+        "channels": 1,
+        "bits": 16,
+        "frames": 6615
+      },
+      "runtimeBytes": 13274,
+      "runtimeLevel": {
+        "peakDbfs": -7.0,
+        "rmsDbfs": -18.42
+      },
+      "gainDb": 0.04
+    }
+  ],
+  "runtimeTotalBytes": 1551392,
+  "runtimeTotalMB": 1.48,
+  "checks": {
+    "all8SfxPresent": true,
+    "bgmDuration31to32s": true,
+    "bgmSeamOk": true,
+    "noClipping": true,
+    "runtimeUnder2MB": true,
+    "sfxDurations": {
+      "ui_click": 0.2,
+      "ui_confirm": 0.3,
+      "ui_cancel": 0.3,
+      "door_enter": 0.62,
+      "cash_coin": 0.8,
+      "purchase_done": 0.45,
+      "restock_done": 0.5,
+      "ui_error": 0.3
+    },
+    "allOk": true
+  }
+}

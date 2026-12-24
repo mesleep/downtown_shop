@@ -133,3 +133,13 @@ DONE 需要达到验收，单纯生成代码不等于完成。测试通过与真
 - **TASK-012C 自店/批发部外立面与内外门视觉**：IMPLEMENTED_PENDING_REVIEW（新底图+21 sprites、运行时立面/门/前坪装饰、室内回街门、QA 152/152；详见 [TASK-012C](tasks/TASK-012C.md)）。
 - **TASK-012D 店外自定义 + 存档 v5**：IMPLEMENTED_PENDING_REVIEW（6 立面槽位+前坪自由模块/拖拽/旋转/红预览/取消回滚/确认保存；layout v2、存档 v5 迁移与诊断；详见 [TASK-012D](tasks/TASK-012D.md)）。
 - 验证：全量 105 文件/706 项、typecheck 0、validate 3/3、H5 `town/ext/touch` errs=[]；证据 [UI-FOLLOWUP-3](evidence/UI-FOLLOWUP-3-2026-12-25/README.md)。未 push。
+
+### 2026-12-25 音频系列（架构师 ChatGPT 6.2 Sol 极高；TASK-014A–E，IMPLEMENTED_PENDING_REVIEW / P1 pending）
+
+- 背景：用户 01:39“告诉 gpt，让 gpt 帮你适当做一些简单的音效，还有音乐。”；已向架构师发送两轮请求，GPT 实际生成并交付源 WAV；详见 [UI-FOLLOWUP-4](evidence/UI-FOLLOWUP-4-2026-12-25-audio/README.md)。
+- **TASK-014A 音频基础设施**：IMPLEMENTED_PENDING_REVIEW（Manifest/Settings/SfxVoicePolicy/AudioManager；常驻根节点、首次手势解锁、8 槽 SFX 池最多 6 并发、冷却/抢占、localStorage 设置不进存档、资源失败静默；详见 [TASK-014A](tasks/TASK-014A.md)）。
+- **TASK-014B 主 BGM 与核心 SFX**：IMPLEMENTED_PENDING_REVIEW（GPT 生成 1 BGM + 8 SFX；48k stereo→22.05k mono 16-bit 离线规范化、BGM 0.30s 交叉淡化循环、峰值/RMS/接缝 QA，runtime 总 1.48MB；详见 [TASK-014B](tasks/TASK-014B.md)）。
+- **TASK-014C 游戏事件接入**：IMPLEMENTED_PENDING_REVIEW（HUD 声音开关 `♪ 开/♪ 关`；门/收银/采购/补货/阻止/确认/取消/点击/存档/编辑器/暂停/后台；音频纯表现层；详见 [TASK-014C](tasks/TASK-014C.md)）。
+- **TASK-014D 场景变体与环境声**：P1 PENDING（未实现；详见 [TASK-014D](tasks/TASK-014D.md)）。
+- **TASK-014E 音频 QA 与平台回归**：P1 PENDING（微信真机/真耳听感/细调音量 UI 等未做；详见 [TASK-014E](tasks/TASK-014E.md)）。
+- 验证（2026-12-25 02:24）：全量 `vitest` **109 文件 / 725 项**、typecheck 0、`validate:content` 3/3；H5 `audio-run.json` ok:true/errors:[]/22 步，8 事件覆盖、切场景 BGM 不重启、静音持久化、暂停/隐藏冻结恢复、compact HUD 不遮挡；证据 [UI-FOLLOWUP-4](evidence/UI-FOLLOWUP-4-2026-12-25-audio/README.md)。未 push。

@@ -880,3 +880,11 @@ WeatherDefinition：id（clear/rain，未来hot/snow等）、出现权重/季节
 - 自动化：105 测试文件 / 706 项（705→本轮 docs 哈希同步后 706 全绿）；布局/存档 v5（layout 45 + SaveV5 17 + 相关迁移/validator/SaveSlotStore/天气/事件）、街区/门（TownDistrictMap 8 + DoorPortal 14 + 更新 world/config）、表现几何/排序；typecheck 0；`validate:content` 3/3。
 - H5（Creator 3.8.8 预览，1280×720/1280×559 设备视口；实际 canvas 1280×673 / 1280×521 含预览工具条裁切）：街区行走、十字路口、两扇外门点击/E/触摸、室内回街门点击/E、市场柜台点击打开采购、立面槽位替换、前坪添加/拖动/旋转/非法净空拒绝(红预览)/取消回滚/确认保存/刷新继续、compact 面板；`errs=[]`；详见 [证据 README](evidence/UI-FOLLOWUP-3-2026-12-25/README.md)。
 - 未做（P1）：011B 室内装修 UI、011C 可达性/动态导航、011D 室内装饰增益、011E 室内模块化美术/分层、012E 外设吸引力/客流增益。外设数值 `exteriorEffect` 仅展示文案，未进入经济/顾客乘区。无微信真机；无跨真实旧 v4 指纹迁移。
+
+### 2026-12-25 TASK-014A/B/C — 音频设置（非存档，仅 localStorage）
+
+- **统一存档 schema 不变：仍为 v5 / layout v2**；`assets/scripts/application/save/GameSaveSnapshot.ts` 无音频字段；音频不修改经济、顾客、事件、随机或配置指纹。
+- 运行时音频（`assets/resources/audio/`）：`bgm/bgm_town_shop_v1.wav`（22050Hz/mono/16-bit，31.70s 循环）与 `sfx/sfx_{ui_click,ui_confirm,ui_cancel,door_enter,cash_coin,purchase_done,restock_done,ui_error}_v1.wav`（22050Hz/mono/16-bit）；总 1.48MB；源文件与转换脚本/QA 在 `art-source/audio-v1/`（不参与游戏加载）。
+- **音频设置**（`assets/scripts/audio/AudioSettings.ts`）：`AudioSettings { enabled: boolean; musicVolume: 0..1; sfxVolume: 0..1 }`；localStorage key **`xiaocheng_audio_settings_v1`**；默认 `{"enabled":true,"musicVolume":0.4,"sfxVolume":0.7}`。损坏 JSON/非对象/缺字段回退默认；音量裁剪 0..1；`enabled` 非布尔回退默认；写失败静默（不影响玩法）。HUD `HudSoundToggle` 只切 `enabled`（总开关）；`musicVolume/sfxVolume` 暂时保留 API/常量默认，无细调 UI。
+- 表现层事件契约（不持久化）：`ui.click, ui.confirm, ui.cancel, door.enter, checkout.complete, purchase.complete, restock.complete, ui.blocked` → 8 SFX；SFX 池 8 槽/最多 6 并发，冷却与优先级见 `AudioManifest.ts`。`AudioManager.getDebugState()` 为只读调试口径。
+- 限制：微信真机/真耳听感/完整收银 H5 音效实机/环境声变体（TASK-014D/E P1）未做。
