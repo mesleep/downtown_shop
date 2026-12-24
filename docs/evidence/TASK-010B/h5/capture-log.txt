@@ -1,0 +1,27 @@
+start {"menu":false,"modal":null,"paused":false,"time":{"dayIndex":0,"minuteOfDay":657},"date":{"year":1,"seasonId":"spring","dayOfSeason":1,"hour":10,"minute":57},"season":"spring","weather":{"kind":"sunny","label":"晴","remainingMinutes":206,"source":"natural"},"forecast":{"generatedAt":657,"entries":[{"kind":"light_rain","start":863,"end":1059},{"kind":"sunny","start":1059,"end":1512},{"kind":"sunny","start":1512,"end":1828}]},"overlayNode":true,"world":"scene_shop"}
+ready {"menu":false,"modal":null,"paused":false,"time":{"dayIndex":0,"minuteOfDay":658},"date":{"year":1,"seasonId":"spring","dayOfSeason":1,"hour":10,"minute":58},"season":"spring","weather":{"kind":"sunny","label":"晴","remainingMinutes":205,"source":"natural"},"forecast":{"generatedAt":658,"entries":[{"kind":"light_rain","start":863,"end":1059},{"kind":"sunny","start":1059,"end":1512},{"kind":"sunny","start":1512,"end":1828}]},"overlayNode":true,"world":"scene_shop"}
+shot 01-spring-morning-game
+inventory {"ok":true,"modal":"inventory","labels":["库存区","资金 ¥1000.00 · 库存 0 件","库存管理 · 仓库存货","仓库库存价值 ¥0.00","瓶装矿泉水","辣条","袋装方便面","橡皮","口香糖","本页为只读仓库存货总览；补货、下架与定价请前往对应货架交互点。"]}
+shot 02-inventory-product-icons
+advance {"ok":true,"delta":421,"target":1080,"time":{"dayIndex":0,"minuteOfDay":1080},"weather":"sunny"}
+shot 03-spring-dusk-1800
+advance {"ok":true,"delta":208,"target":1290,"time":{"dayIndex":0,"minuteOfDay":1290},"weather":"sunny"}
+shot 04-spring-night-2130
+advance {"ok":true,"delta":479,"target":1770,"time":{"dayIndex":1,"minuteOfDay":330},"weather":"sunny"}
+shot 05-spring-dawn-0530
+advance {"ok":true,"delta":268,"target":2040,"time":{"dayIndex":1,"minuteOfDay":600},"weather":"cloudy"}
+influence high_heat {"res":"applied","now":2041,"visible":1,"current":"high_heat"}
+shot 06-weather-high-heat
+influence light_rain {"res":"applied","now":2043,"visible":1,"current":"light_rain"}
+shot 07-weather-light-rain
+influence heavy_rain {"res":"applied","now":2045,"visible":1,"current":"heavy_rain"}
+shot 08-weather-heavy-rain
+influence snow {"res":"applied","now":2047,"visible":1,"current":"snow"}
+shot 09-weather-snow
+advance {"ok":true,"delta":38872,"target":40920,"time":{"dayIndex":28,"minuteOfDay":600},"weather":"light_rain"}
+shot 10-summer-1000
+advance {"ok":true,"delta":40318,"target":81240,"time":{"dayIndex":56,"minuteOfDay":600},"weather":"sunny"}
+shot 11-autumn-1000
+advance {"ok":true,"delta":40317,"target":121560,"time":{"dayIndex":84,"minuteOfDay":600},"weather":"cloudy"}
+shot 12-winter-1000
+end {"menu":false,"modal":null,"paused":false,"time":{"dayIndex":84,"minuteOfDay":601},"date":{"year":1,"seasonId":"winter","dayOfSeason":1,"hour":10,"minute":1},"season":"winter","weather":{"kind":"cloudy","label":"多云","remainingMinutes":170,"source":"natural"},"forecast":{"generatedAt":121561,"entries":[{"kind":"light_rain","start":121731,"end":121945},{"kind":"snow","start":121945,"end":122353},{"kind":"cloudy","start":122353,"end":122583}]},"overlayNode":true,"world":"scene_shop"}

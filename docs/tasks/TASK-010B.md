@@ -1,7 +1,7 @@
 # TASK-010B 四季与昼夜视觉变化（P1，Codex 架构师授权）
 
 - **任务 ID**：TASK-010B（紧随 TASK-010A 天气系统；复用既有 28 日/季日历与天气权威状态）
-- **状态**：**IMPLEMENTED_PENDING_H5_REVIEW — 素材/纯解析/渲染接入/单测与接线测试完成；Creator 实际导入与 H5 实图待桌面解锁补**（未标 DONE；不中途交用户验收）
+- **状态**：**H5 实机视觉已补（2026-12-24 19:30 解锁后）+ 素材/纯解析/渲染接入/单测/接线测试完成；待最终评审**（不要求用户验收）
 - **设计边界**：纯表现层。季节读取 `GameSession.getDate().seasonId`（既有日历权威），天气读取 `GameRuntime.getCurrentWeather().kind`（TASK-010A 天气权威）；不建第二份季节/天气/时间状态；不写存档/随机/玩法；不重画地图，仅在既有底图上叠加可复用补丁、光照与粒子。
 - **相关**：[TASK-010A](TASK-010A.md)（天气权威）、[TASK-010C](TASK-010C.md)（经营联动）、[TASK-009F](TASK-009F.md)（世界层排序兼容装饰层）、素材说明 [docs/evidence/TASK-010B/art/README.md](../evidence/TASK-010B/art/README.md)、证据 [docs/evidence/TASK-010B/README.md](../evidence/TASK-010B/README.md)
 
@@ -57,3 +57,14 @@
 - 底图单张烘焙无前景遮挡层，角色在建筑后仍不被遮挡（009F 已登记）；季节 patch 为地面装饰不改变碰撞。
 - 粒子为 Graphics 硬边像素近似（与 pixel-v3 单帧粒子同调色板/概念但不逐像素复用图片）；可选后续切换为粒子 Sprite 池。
 - 天气/季节只影响观感；经营联动在 TASK-010C。
+
+
+## 6. 解锁后的 H5 复验（2026-12-24 19:30）
+
+- Creator 3.8.8 正常启动项目并导入新素材/手写 metas（Creator 更新了 6 张动画 sheet 与 7 张 seasons PNG 的 trim/尺寸 import 元数据；`importer:"*"` 0 个）；Preview 启动正常，真实加载 pixel-v3 patch。
+- CDP 9223 + `/tmp/visual-capture2.mjs` 采集 11 张 1280×720 实图并保存至 [docs/evidence/TASK-010B/h5/](../evidence/TASK-010B/h5/)：春晨/黄昏/夜/黎明、六种天气（high_heat/light_rain/heavy_rain/snow 经合法 `applyInfluence`；sunny/cloudy 自然）、夏/秋/冬。
+- 结果：四季 patch 与 tint 明显不同；夜晚深蓝压暗、黄昏暖橙、黎明暖粉可见；小雨/暴雨强度差异、高温暖橙+热浪、雪粒均可见；环境层与 HUD/角色/标签/事件横幅共存；无缺图回退迹象。运行时推进到冬季 dayIndex84，天气/预报有效。
+- 未做/限制：H5 手动存档→刷新恢复视觉一致性的专项复验；微信真机/多分辨率；`heat_shimmer` 暖木亮底偏淡、雪粒较稀；详见 evidence README §5。
+
+
+**补充（19:33）**：H5 实测冬季 day84 自然 `snow` 存档（真实 SaveSlotStore）→ 刷新 → 继续游戏 → 时间实时推进 3 分钟、当前仍 `snow`、forecast 按新分钟重算，截图 `docs/evidence/TASK-010B/h5/13-save-reload-continue-winter.png`；此前“H5 手动存档→刷新恢复”专项已部分补齐；手动 UI 保存按钮/旧 v1/v2 H5 夹具迁移/微信真机仍未测。

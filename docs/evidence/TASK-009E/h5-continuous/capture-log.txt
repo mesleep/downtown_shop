@@ -1,0 +1,6 @@
+started {"menu":false,"abs":482,"player":{"col":0,"row":0},"active":[]}
+prep {"mode":"two-plus","steps":43,"abs":525,"active":[{"id":"customer_000001","type":"customer_student","st":"leaving"},{"id":"customer_000002","type":"customer_frugal_resident","st":"walking_to_browse"}],"t":{"dayIndex":0,"minuteOfDay":525}}
+capture done frames 303 spanMs 5088 samples 38
+tape 311ms idle-before:0:0 | 1122ms D-right:6:0 | 1556ms D+S-diagonal:7:4 | 1922ms S-down:0:0 | 2489ms stopped-idle:0:0 | 3256ms A-left:2:3 | 3789ms stopped-idle-2:2:0 | 4406ms W-up:4:1 | 4872ms final-idle:4:0
+end {"abs":534,"player":{"col":4,"row":0},"active":[{"id":"customer_000002","type":"customer_frugal_resident","st":"browsing","pos":{"x":620,"y":330}}],"cust":[{"id":"Customer_customer_000002","r":{"x":288,"y":0},"pos":{"x":620,"y":330,"z":0}}]}
+observed player rows [ 0, 1, 2, 3, 4 ] customer moving rows [ 1, 2, 3, 4 ] customers with walk rows [ 'customer_000001', 'customer_000002' ]

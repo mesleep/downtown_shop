@@ -1,6 +1,6 @@
 # TASK-010A 世界天气系统（独立确定性随机流 / 精确预报 / 合法事件影响 / 统一存档 v3）
 
-- **状态**：代码 + 纯逻辑自动化完成；**NEEDS_REVIEW / H5 未验证**（桌面锁屏，未运行 Creator GUI / CLI 构建 / 浏览器 / 真机）。人工验收与 H5 截图留待解锁后回填。
+- **状态**：代码 + 纯逻辑自动化 + **解锁后 H5 实机补证（Creator 3.8.8 Preview 运行、六天气/85 天自然推进、环境视觉）**；**H5 存档往返/旧档迁移专项与微信真机仍待补**。
 - **日期**：2026-12-24
 - **基线**：HEAD `e4e6ba69`（TASK-009E 已含 009C 世界事件与 v2 存档）；本任务未提交 git。
 - **相关**：[ARCHITECTURE](../ARCHITECTURE.md)、[DATA_SCHEMA](../DATA_SCHEMA.md) 末节、[EVENT-SYSTEM-DESIGN](../events/EVENT-SYSTEM-DESIGN.md)、[TASK-009C](TASK-009C.md)、证据 [docs/evidence/TASK-010A/README.md](../evidence/TASK-010A/README.md)。
@@ -265,3 +265,13 @@ interface WeatherInfluence {
 1. 解锁后由 root/010B 接线 `runtime.getCurrentWeather()/getCurrentWeather().kind` 到 `EnvironmentVisualView`，H5 验收（视觉、旧档、暂停、自动保存、切场景、刷新恢复），回填本任务 H5 证据与 DATA_SCHEMA 末节。
 2. 010C：事件 pack 增加合法天气效果 + `EventWeatherInfluenceAdapter.sync` 接线 + 顾客/经营读取天气倍率（由架构师另行授权/规格）。
 3. 冻结或版本化 `weather_rules.json`（如未来要调 TUNING，先设计规则版本迁移）。
+
+
+## H5 / Creator 实机补证（2026-12-24 19:30 解锁后）
+
+- Creator 3.8.8 正常启动项目并导入天气规则与手写 metas；`127.0.0.1:7456` Preview 可运行，运行时从资源读取天气规则；`runtime.getCurrentWeather()/getWeatherForecast()` 正常。
+- 连续运行并自然推进到冬季 dayIndex84（85 游戏日）：当前 `cloudy`，`remainingMinutes 170`，预报 `light_rain → snow → cloudy`；无运行时错误导致中断。六种天气均被权威读取并驱动 010B 环境视觉；证据见 `docs/evidence/TASK-010B/h5/` 11 张 1280×720 实图和 `h5/info.json`。
+- **仍未完成**：H5 手动存档→刷新→继续的 v3 往返、旧 v1/v2 H5 夹具迁移、暂停/后台冻结的页面级专项；Node 自动化（10 文件 94 项 + 010C 扩展）覆盖；不宣称 H5 全部通过。
+
+
+**补充（19:33）**：H5 实测冬季 day84 自然 snow → `autoSaveIfSafe(true)`（SaveSlotStore v3 快照含 weather）→ `Page.reload` → 继续游戏 → snow 天气/窗口/预报继续且时间正常推进；证据 `docs/evidence/TASK-010B/h5/save-reload-continue-log.txt` + 13 号截图。H5 存档恢复已实测（UI 手动保存按钮、旧 v1/v2 H5 迁移、微信真机未测）。

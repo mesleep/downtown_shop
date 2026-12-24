@@ -1,7 +1,7 @@
 # TASK-009F 像素美术一致性与可读性收尾（P1）
 
 - **任务 ID**：TASK-009F（Codex 架构师范围；TASK-009E 之后、010A 并行期间实施）
-- **状态**：**IMPLEMENTED_PENDING_H5_REVIEW — 代码/纯 TS 单测/图集与接线测试完成；H5 实机截图与最终回归待桌面解锁后补**（不宣称用户验收通过）
+- **状态**：**IMPLEMENTED_PENDING_H5_REVIEW — 代码/单测/图集与接线测试完成；解锁后已补 H5 库存10图标与像素摇杆/键帽实图；采购/货架图标状态随 TASK-009G 改版复验**（不宣称用户验收通过）
 - **授权/范围**：根任务 `task-1`（写作用域见该任务）；只做必要打磨，不做大重构，不改玩法/存档/随机/订单/配置/`settings/`/`library/`/TASK-009E 动画语义
 - **相关**：[TASK-009E](TASK-009E.md)（动画）、[证据 README](../evidence/TASK-009F/README.md)、[ART-STYLE-GUIDE](../art/ART-STYLE-GUIDE.md)、[ROADMAP](../ROADMAP.md)（由 root 集成时同步状态，本任务未改）
 
@@ -130,3 +130,11 @@
 **文档/证据**：`docs/tasks/TASK-009F.md`、`docs/evidence/TASK-009F/README.md` 与 3 张离线示意 PNG（见证据 README；**非 H5 截图**）。
 
 **未改**：`assets/scripts/presentation/animation/*`、`ShopUiController.ts`、domain/application/infrastructure、存档/随机/经济/订单、`GameBootstrap.ts`、`ClockDebugView.ts`、`settings/`、`library/`、`CharacterAnimationSheets.test.ts`、`assets/resources/art/**`（含 `products.png` 及其 `.meta`）、`assets/resources/configs/**`。未运行任何 git 写操作。
+
+
+## 7. 解锁后的 H5 补证（2026-12-24 19:30，TASK-009G 之前）
+
+- `docs/evidence/TASK-009F/h5/02-inventory-product-icons.png`：库存管理 H5 实机，10 个商品全部显示 32×32 真实图集图标（8 专属+2 复用），无重叠；暖木底板。
+- `docs/evidence/TASK-010B/h5/01-spring-morning-game.png`：H5 新游戏实图显示 009F 暖木/金/墨像素摇杆与“交互 E”键帽；与 009E 动画、010B 季节环境共存。
+- 采购/补货/定价页当前旧 navy 行与暖木底板冲突，用户反馈 UI 不好，已按架构师 TASK-009G 改版（见 [TASK-009G](TASK-009G.md)）；改后复验截图在 `docs/evidence/TASK-009G/after/`。
+- 仍未专项验证：触摸拖动摇杆、窄屏按钮回退、世界层遮挡目检；微信真机未测。

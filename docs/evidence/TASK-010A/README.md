@@ -84,3 +84,11 @@ ELECTRON_RUN_AS_NODE=1 "/Applications/DeepSeek Harness.app/Contents/MacOS/DeepSe
 - 010B 画面：`EnvironmentVisualView` 消费 `runtime.getCurrentWeather().kind`（及 `label`/`getWeatherForecast()`）的实际视觉、粒子、可读性；本次未改 presentation，H5 截图/帧率/观感均未验证。
 - 010C 经营联动与事件 pack 天气效果接线：未实现、未验证（见任务文档 §11–12）。
 - 本任务不声称 H5/真机/最终验收通过；状态 **NEEDS_REVIEW**。
+
+
+## H5 / Creator 实机补证（2026-12-24 解锁后）
+
+- Creator 3.8.8 已正常打开项目并导入 `weather_rules.json`/手写 metas（`importer:"*"` 0）；H5 Preview `127.0.0.1:7456` 可运行，`GameBootstrap` 运行时从 resources 读取天气规则（未出现 weather 规则回退/错误）；`GameRuntime.weather` 查询在页面正常返回 `getCurrentWeather()/getWeatherForecast()`。
+- 实机推进证据：`docs/evidence/TASK-010B/h5/` 的 11 张 1280×720 截图来自同一 H5 会话；`h5/info.json` 记录冬季 dayIndex84 10:01 当前 `weather:{kind:"cloudy",label:"多云",remainingMinutes:170,source:"natural"}`，预报 `light_rain → snow → cloudy`（generatedAt 121561）；运行时自然推进 85 天无异常。
+- 天气种类视觉：sunny/cloudy/light_rain/heavy_rain/high_heat/snow 均在 H5 被权威读取并驱动环境（详见 TASK-010B evidence §5）。
+- **仍未 H5 验证**：手动存档→刷新/读档的 v3 往返、旧 v1/v2 真机夹具迁移、暂停/后台冻结的页面级专项；Node 自动化（10 文件 94 项 + 010C 扩展）已覆盖。后续补测前不称 H5 全部通过。

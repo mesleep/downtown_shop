@@ -1,0 +1,930 @@
+[
+  {
+    "ts": 146,
+    "player": {
+      "col": 0,
+      "row": 0
+    },
+    "active": [
+      {
+        "id": "customer_000001",
+        "type": "customer_student",
+        "st": "leaving"
+      },
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "walking_to_browse"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000001",
+        "col": 0,
+        "row": 4
+      },
+      {
+        "id": "customer_000002",
+        "col": 4,
+        "row": 3
+      }
+    ]
+  },
+  {
+    "ts": 278,
+    "player": {
+      "col": 0,
+      "row": 0
+    },
+    "active": [
+      {
+        "id": "customer_000001",
+        "type": "customer_student",
+        "st": "leaving"
+      },
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "walking_to_browse"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000001",
+        "col": 0,
+        "row": 1
+      },
+      {
+        "id": "customer_000002",
+        "col": 4,
+        "row": 4
+      }
+    ]
+  },
+  {
+    "ts": 406,
+    "player": {
+      "col": 6,
+      "row": 1
+    },
+    "active": [
+      {
+        "id": "customer_000001",
+        "type": "customer_student",
+        "st": "leaving"
+      },
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "walking_to_browse"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000001",
+        "col": 0,
+        "row": 2
+      },
+      {
+        "id": "customer_000002",
+        "col": 4,
+        "row": 1
+      }
+    ]
+  },
+  {
+    "ts": 539,
+    "player": {
+      "col": 6,
+      "row": 2
+    },
+    "active": [
+      {
+        "id": "customer_000001",
+        "type": "customer_student",
+        "st": "leaving"
+      },
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "walking_to_browse"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000001",
+        "col": 0,
+        "row": 3
+      },
+      {
+        "id": "customer_000002",
+        "col": 4,
+        "row": 2
+      }
+    ]
+  },
+  {
+    "ts": 655,
+    "player": {
+      "col": 6,
+      "row": 3
+    },
+    "active": [
+      {
+        "id": "customer_000001",
+        "type": "customer_student",
+        "st": "leaving"
+      },
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "walking_to_browse"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000001",
+        "col": 0,
+        "row": 4
+      },
+      {
+        "id": "customer_000002",
+        "col": 4,
+        "row": 3
+      }
+    ]
+  },
+  {
+    "ts": 789,
+    "player": {
+      "col": 6,
+      "row": 4
+    },
+    "active": [
+      {
+        "id": "customer_000001",
+        "type": "customer_student",
+        "st": "leaving"
+      },
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "walking_to_browse"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000001",
+        "col": 0,
+        "row": 1
+      },
+      {
+        "id": "customer_000002",
+        "col": 4,
+        "row": 4
+      }
+    ]
+  },
+  {
+    "ts": 922,
+    "player": {
+      "col": 6,
+      "row": 1
+    },
+    "active": [
+      {
+        "id": "customer_000001",
+        "type": "customer_student",
+        "st": "leaving"
+      },
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "walking_to_browse"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 4,
+        "row": 1
+      },
+      {
+        "id": "customer_000001",
+        "col": 0,
+        "row": 2
+      }
+    ]
+  },
+  {
+    "ts": 1056,
+    "player": {
+      "col": 6,
+      "row": 2
+    },
+    "active": [
+      {
+        "id": "customer_000001",
+        "type": "customer_student",
+        "st": "leaving"
+      },
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "walking_to_browse"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 4,
+        "row": 2
+      },
+      {
+        "id": "customer_000001",
+        "col": 0,
+        "row": 3
+      }
+    ]
+  },
+  {
+    "ts": 1189,
+    "player": {
+      "col": 7,
+      "row": 1
+    },
+    "active": [
+      {
+        "id": "customer_000001",
+        "type": "customer_student",
+        "st": "leaving"
+      },
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "walking_to_browse"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 4,
+        "row": 3
+      },
+      {
+        "id": "customer_000001",
+        "col": 0,
+        "row": 4
+      }
+    ]
+  },
+  {
+    "ts": 1322,
+    "player": {
+      "col": 7,
+      "row": 2
+    },
+    "active": [
+      {
+        "id": "customer_000001",
+        "type": "customer_student",
+        "st": "leaving"
+      },
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "walking_to_browse"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 4,
+        "row": 4
+      },
+      {
+        "id": "customer_000001",
+        "col": 0,
+        "row": 1
+      }
+    ]
+  },
+  {
+    "ts": 1439,
+    "player": {
+      "col": 7,
+      "row": 3
+    },
+    "active": [
+      {
+        "id": "customer_000001",
+        "type": "customer_student",
+        "st": "leaving"
+      },
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "walking_to_browse"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 4,
+        "row": 1
+      },
+      {
+        "id": "customer_000001",
+        "col": 0,
+        "row": 2
+      }
+    ]
+  },
+  {
+    "ts": 1574,
+    "player": {
+      "col": 0,
+      "row": 4
+    },
+    "active": [
+      {
+        "id": "customer_000001",
+        "type": "customer_student",
+        "st": "leaving"
+      },
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "walking_to_browse"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 4,
+        "row": 2
+      },
+      {
+        "id": "customer_000001",
+        "col": 0,
+        "row": 3
+      }
+    ]
+  },
+  {
+    "ts": 1706,
+    "player": {
+      "col": 0,
+      "row": 1
+    },
+    "active": [
+      {
+        "id": "customer_000001",
+        "type": "customer_student",
+        "st": "leaving"
+      },
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "walking_to_browse"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 4,
+        "row": 3
+      },
+      {
+        "id": "customer_000001",
+        "col": 0,
+        "row": 4
+      }
+    ]
+  },
+  {
+    "ts": 1839,
+    "player": {
+      "col": 0,
+      "row": 2
+    },
+    "active": [
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "walking_to_browse"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 4,
+        "row": 4
+      }
+    ]
+  },
+  {
+    "ts": 1972,
+    "player": {
+      "col": 0,
+      "row": 0
+    },
+    "active": [
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "walking_to_browse"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 4,
+        "row": 1
+      }
+    ]
+  },
+  {
+    "ts": 2106,
+    "player": {
+      "col": 0,
+      "row": 0
+    },
+    "active": [
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "walking_to_browse"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 4,
+        "row": 2
+      }
+    ]
+  },
+  {
+    "ts": 2222,
+    "player": {
+      "col": 0,
+      "row": 0
+    },
+    "active": [
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "walking_to_browse"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 4,
+        "row": 3
+      }
+    ]
+  },
+  {
+    "ts": 2356,
+    "player": {
+      "col": 0,
+      "row": 0
+    },
+    "active": [
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "walking_to_browse"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 4,
+        "row": 4
+      }
+    ]
+  },
+  {
+    "ts": 2489,
+    "player": {
+      "col": 0,
+      "row": 0
+    },
+    "active": [
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "walking_to_browse"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 6,
+        "row": 1
+      }
+    ]
+  },
+  {
+    "ts": 2622,
+    "player": {
+      "col": 2,
+      "row": 2
+    },
+    "active": [
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "walking_to_browse"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 6,
+        "row": 2
+      }
+    ]
+  },
+  {
+    "ts": 2755,
+    "player": {
+      "col": 2,
+      "row": 3
+    },
+    "active": [
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "walking_to_browse"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 6,
+        "row": 4
+      }
+    ]
+  },
+  {
+    "ts": 2889,
+    "player": {
+      "col": 2,
+      "row": 4
+    },
+    "active": [
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "walking_to_browse"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 6,
+        "row": 4
+      }
+    ]
+  },
+  {
+    "ts": 3005,
+    "player": {
+      "col": 2,
+      "row": 1
+    },
+    "active": [
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "walking_to_browse"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 6,
+        "row": 2
+      }
+    ]
+  },
+  {
+    "ts": 3139,
+    "player": {
+      "col": 2,
+      "row": 2
+    },
+    "active": [
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "walking_to_browse"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 6,
+        "row": 3
+      }
+    ]
+  },
+  {
+    "ts": 3272,
+    "player": {
+      "col": 2,
+      "row": 0
+    },
+    "active": [
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "walking_to_browse"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 6,
+        "row": 4
+      }
+    ]
+  },
+  {
+    "ts": 3406,
+    "player": {
+      "col": 2,
+      "row": 0
+    },
+    "active": [
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "walking_to_browse"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 6,
+        "row": 1
+      }
+    ]
+  },
+  {
+    "ts": 3539,
+    "player": {
+      "col": 2,
+      "row": 0
+    },
+    "active": [
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "walking_to_browse"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 6,
+        "row": 2
+      }
+    ]
+  },
+  {
+    "ts": 3672,
+    "player": {
+      "col": 2,
+      "row": 0
+    },
+    "active": [
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "walking_to_browse"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 6,
+        "row": 3
+      }
+    ]
+  },
+  {
+    "ts": 3789,
+    "player": {
+      "col": 2,
+      "row": 0
+    },
+    "active": [
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "browsing"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 6,
+        "row": 4
+      }
+    ]
+  },
+  {
+    "ts": 3925,
+    "player": {
+      "col": 4,
+      "row": 2
+    },
+    "active": [
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "browsing"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 6,
+        "row": 1
+      }
+    ]
+  },
+  {
+    "ts": 4056,
+    "player": {
+      "col": 4,
+      "row": 3
+    },
+    "active": [
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "browsing"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 6,
+        "row": 2
+      }
+    ]
+  },
+  {
+    "ts": 4189,
+    "player": {
+      "col": 4,
+      "row": 4
+    },
+    "active": [
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "browsing"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 6,
+        "row": 3
+      }
+    ]
+  },
+  {
+    "ts": 4322,
+    "player": {
+      "col": 4,
+      "row": 1
+    },
+    "active": [
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "browsing"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 6,
+        "row": 4
+      }
+    ]
+  },
+  {
+    "ts": 4439,
+    "player": {
+      "col": 4,
+      "row": 0
+    },
+    "active": [
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "browsing"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 6,
+        "row": 1
+      }
+    ]
+  },
+  {
+    "ts": 4572,
+    "player": {
+      "col": 4,
+      "row": 0
+    },
+    "active": [
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "browsing"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 6,
+        "row": 0
+      }
+    ]
+  },
+  {
+    "ts": 4705,
+    "player": {
+      "col": 4,
+      "row": 0
+    },
+    "active": [
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "browsing"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 6,
+        "row": 0
+      }
+    ]
+  },
+  {
+    "ts": 4839,
+    "player": {
+      "col": 4,
+      "row": 0
+    },
+    "active": [
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "browsing"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 6,
+        "row": 0
+      }
+    ]
+  },
+  {
+    "ts": 4972,
+    "player": {
+      "col": 4,
+      "row": 0
+    },
+    "active": [
+      {
+        "id": "customer_000002",
+        "type": "customer_frugal_resident",
+        "st": "browsing"
+      }
+    ],
+    "cust": [
+      {
+        "id": "customer_000002",
+        "col": 6,
+        "row": 0
+      }
+    ]
+  }
+]

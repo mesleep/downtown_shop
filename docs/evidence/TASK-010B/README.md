@@ -1,7 +1,7 @@
 # TASK-010B 证据索引（四季与昼夜视觉）
 
 - 任务记录：[TASK-010B](../../tasks/TASK-010B.md)；素材说明：[art/README.md](art/README.md)；素材源/清单：`art-source/pixel-v3/`。
-- 状态：**IMPLEMENTED_PENDING_H5_REVIEW**。素材/纯解析/渲染接入/自动测试完成；**H5 与 Creator 实际导入截图未完成**（2026-12-24 00:00 起 macOS 桌面锁屏，禁止桌面 UI/禁用 Creator 运行）。以下只列已落盘真实产物，不把离线预览当作 H5 截图。
+- 状态：**H5 实机视觉已补（2026-12-24 19:30 解锁后，Creator 3.8.8 Preview）**；素材/纯解析/渲染接入/自动测试/H5 实图完成；仍待最终评审。以下区分离线预览与真实 H5 截图。
 
 ## 1. 已落盘
 
@@ -33,3 +33,32 @@
 ## 4. 仅美术范围的限制（详见 art/README.md）
 
 - 每季单 patch 变体（flipX/密度/粒子变化）；粒子单帧；shop 室内草地 patch 宜稀疏靠边（运行时预算已设 4）；无前景遮挡层；底图 old_street 自带少量半透明 alpha 未改；`heat_shimmer` 在亮底偏淡。
+
+
+## 5. 解锁后的 H5 实机证据（2026-12-24 19:30–19:31）
+
+环境：Creator 3.8.8 正常启动项目并导入新 assets/metas → Preview `127.0.0.1:7456`（无缺图告警，季节 patch 真实加载；控制台/截图可见无回退小点被用作主体）→ headless Chrome CDP 9223；`/tmp/visual-capture2.mjs` 在新局/统一服务推进后截图；日志 [h5/capture-log.txt](h5/capture-log.txt)，状态 [h5/info.json](h5/info.json)。
+
+| 文件（`h5/`） | 时间/天气/季节（运行时实际） | 可见结果 |
+|---|---|---|
+| `01-spring-morning-game.png` | 春 1 日 10:58，自然晴 | 春季绿植/粉花 patch、飘瓣、暖色春 tint |
+| `03-spring-dusk-1800.png` | 春 1 日 18:00 | 黄昏暖橙光照（室内整体偏暖暗） |
+| `04-spring-night-2130.png` | 春 1 日 21:31 | 夜晚深蓝压暗，店员“收银·下班”、HUD/标签仍可读 |
+| `05-spring-dawn-0530.png` | 春 2 日 05:30 | 黎明暖粉光照 |
+| `06-weather-high-heat.png` | 春 2 日 10:02，`high_heat`（合法 `applyInfluence` evidence:heat） | 暖橙高温色罩+横向热浪 shimmer、春 patch；HUD 正常 |
+| `07-weather-light-rain.png` | 春 2 日，`light_rain`（evidence:lightrain） | 细雨丝、轻蓝灰压暗 |
+| `08-weather-heavy-rain.png` | 春 2 日，`heavy_rain`（evidence:heavyrain） | 更密更长雨丝 + 深蓝暴雨压暗，明显强于小雨 |
+| `09-weather-snow.png` | 春 2 日，`snow`（evidence:snow） | 雪粒 overlay（非冬季自然雪；仅用于视觉检查） |
+| `10-summer-1000.png` | 夏季 1 日（dayIndex28）10:02，自然 `light_rain` + 运行时自然事件“持续高温 剩2天21时” | 夏季浓绿/金花 patch、夏季 tint；HUD 事件横幅与天气叠加共存 |
+| `11-autumn-1000.png` | 秋季 1 日（dayIndex56）10:03，自然晴 | 秋季金橙落叶 patch + 暖琥珀 tint |
+| `12-winter-1000.png` | 冬季 1 日（dayIndex84）10:01，自然 `cloudy` | 冬季雪堆/枯枝 patch + 冷蓝 tint；多云压暗 |
+
+- **六种天气全部在实际 H5 中被读取并驱动视觉**：sunny（01/11）、cloudy（12）、light_rain（07/10）、heavy_rain（08）、high_heat（06）、snow（09）；四季与四时刻均截图。
+- 推进方式：统一服务（session/worldEvents/weather/syncEventWeatherInfluences/customer/consultation/employee/checkout/finance）一次推进到目标分钟，非只改显示时间；夜晚店员状态与事件横幅自然出现；无存档写入测试用数据；季节推进后正常运行。
+- `EnvironmentVisualView` 真实加载 pixel-v3 patch（非 Graphics 回退）；`WorldEnvironmentOverlay` 节点存在（info `overlayNode:true`）；Spring/Summer/Autumn/Winter、dusk/night/dawn、rain/snow/high_heat 与截图对应。
+- **未完成**：未做 H5 手动存档→刷新→恢复（天气/季节/视觉一致性）的专项复验（Node 测试已覆盖存档 v3/迁移）；未测高楼/移动端分辨率与微信真机；`heat_shimmer` 在亮木底较淡、`snow` 雪粒较稀（已登记为已知视觉限制）。
+
+### 5.1 H5 存档→刷新→继续（2026-12-24 19:33）
+
+- `h5/save-reload-continue-log.txt`、`h5/save-reload-continue-script.mjs`、`h5/13-save-reload-continue-winter.png`：冬季 day84 自然 `snow` 时调用 `GameBootstrap.autoSaveIfSafe(true)`（真实 SaveSlotStore）→ `tryLoad()` 成功且 weather section 完整（lastProcessedMinute 122163、windowSequence 387）→ `Page.reload(ignoreCache:true)` → 开始菜单真实点击“继续游戏” → 时间 day84 1203→1206 实时继续、当前天气仍 `snow`、预报按新分钟重算；20:34 截图仍为 winter + snow。**H5 v3 天气存档往返已实测**。
+- 尚未 H5 实测：手动 UI “存档→立即保存”确认覆盖流程、旧 v1/v2 H5 夹具迁移、暂停冻结专项；Node 自动化已覆盖。

@@ -1,0 +1,92 @@
+{
+  "base": {
+    "menu": false,
+    "modal": null,
+    "paused": false,
+    "time": {
+      "dayIndex": 1,
+      "minuteOfDay": 601
+    },
+    "date": {
+      "year": 1,
+      "seasonId": "spring",
+      "dayOfSeason": 2,
+      "hour": 10,
+      "minute": 1
+    },
+    "season": "spring",
+    "weather": {
+      "kind": "cloudy",
+      "label": "多云",
+      "remainingMinutes": 147,
+      "source": "natural"
+    },
+    "forecast": {
+      "generatedAt": 2041,
+      "entries": [
+        {
+          "kind": "sunny",
+          "start": 2188,
+          "end": 2535
+        },
+        {
+          "kind": "light_rain",
+          "start": 2535,
+          "end": 2786
+        },
+        {
+          "kind": "light_rain",
+          "start": 2786,
+          "end": 2949
+        }
+      ]
+    },
+    "overlayNode": true,
+    "world": "scene_shop"
+  },
+  "end": {
+    "menu": false,
+    "modal": null,
+    "paused": false,
+    "time": {
+      "dayIndex": 84,
+      "minuteOfDay": 601
+    },
+    "date": {
+      "year": 1,
+      "seasonId": "winter",
+      "dayOfSeason": 1,
+      "hour": 10,
+      "minute": 1
+    },
+    "season": "winter",
+    "weather": {
+      "kind": "cloudy",
+      "label": "多云",
+      "remainingMinutes": 170,
+      "source": "natural"
+    },
+    "forecast": {
+      "generatedAt": 121561,
+      "entries": [
+        {
+          "kind": "light_rain",
+          "start": 121731,
+          "end": 121945
+        },
+        {
+          "kind": "snow",
+          "start": 121945,
+          "end": 122353
+        },
+        {
+          "kind": "cloudy",
+          "start": 122353,
+          "end": 122583
+        }
+      ]
+    },
+    "overlayNode": true,
+    "world": "scene_shop"
+  }
+}

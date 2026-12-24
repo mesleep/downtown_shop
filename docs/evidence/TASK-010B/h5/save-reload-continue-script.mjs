@@ -1,0 +1,19 @@
+import { connect, sleep } from '/tmp/cdp-lib.mjs';
+const {send,close}=await connect(9223,'127.0.0.1:7456'); await send('Runtime.enable'); await send('Page.enable');
+const ev=async e=>{const r=await send('Runtime.evaluate',{expression:e,returnByValue:true,awaitPromise:true}); if(r.exceptionDetails) throw new Error((r.exceptionDetails.exception?.description||r.exceptionDetails.text||'').slice(0,1500)); return r.result.value;};
+const info=async()=>JSON.parse(await ev(`(()=>{const b=cc.director.getScene()?.getChildByName('Canvas')?.getComponent('GameBootstrap');const r=b?.runtime;if(!r)return JSON.stringify({runtime:false,menu:!!b?.saveMenuView?.isOpen?.()});const w=r.getCurrentWeather?.(),f=r.getWeatherForecast?.();return JSON.stringify({runtime:true,menu:!!b?.saveMenuView?.isOpen?.(),time:r.session.getTime(),date:r.session.getDate(),weather:w,fcast:{at:f?.generatedAtMinute,entries:f?.entries?.map(e=>[e.kind,e.startsAtMinute,e.endsAtMinute])},weatherSnapshot:r.getWeatherSnapshot?.(),influences:r.weather?.getInfluences?.().length});})()`));
+let before=await info(); console.log('before',JSON.stringify({time:before.time,weather:before.weather?.kind,fcastAt:before.fcast?.at,infl:before.influences}).slice(0,500));
+if(!before.runtime){ console.log('NO_RUNTIME'); close(); process.exit(1); }
+const saved=JSON.parse(await ev(`(()=>{const b=cc.director.getScene().getChildByName('Canvas').getComponent('GameBootstrap');b.autoSaveIfSafe(true);const load=b.saveSlotStore.tryLoad();return JSON.stringify({ok:!!load?.ok,code:load?.code??null,doc:load?.snapshot?{time:load.snapshot.session?.time??load.snapshot.time,weather:load.snapshot.weather}:null,diag:b.getLastSaveDiagnostic?.()??null});})()`));
+console.log('saved',JSON.stringify({ok:saved.ok,code:saved.code,hasWeather:!!saved.doc?.weather,doc:JSON.stringify(saved.doc?.weather??null).slice(0,220)}).slice(0,500));
+await sleep(600);
+await send('Page.reload',{ignoreCache:true}); await sleep(3200);
+let m=JSON.parse(await ev(`(()=>{const s=cc.director.getScene();const b=s?.getChildByName('Canvas')?.getComponent('GameBootstrap');return JSON.stringify({boot:!!b,menu:!!b?.saveMenuView?.isOpen?.(),runtime:!!b?.runtime,labels:s?.getComponentsInChildren('cc.Label').filter(l=>l.node.activeInHierarchy).map(l=>l.string)});})()`));
+console.log('after reload menu',m.menu,'boot',m.boot,'runtime',m.runtime,'has继续',m.labels.includes('继续游戏'));
+if(m.menu&&m.labels.includes('继续游戏')){
+ const j=await ev(`(()=>{const c=document.querySelector('canvas').getBoundingClientRect();const l=cc.director.getScene().getComponentsInChildren('cc.Label').find(l=>l.node.activeInHierarchy&&l.string==='继续游戏');if(!l)return null;const b=l.node.getComponent('cc.UITransform').getBoundingBoxToWorld();return JSON.stringify({x:c.x+(b.x+b.width/2)/1280*c.width,y:c.y+c.height-(b.y+b.height/2)/1280*c.width});})()`);
+ const p=JSON.parse(j); await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:p.x,y:p.y}); await send('Input.dispatchMouseEvent',{type:'mousePressed',x:p.x,y:p.y,button:'left',clickCount:1}); await sleep(60); await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:p.x,y:p.y,button:'left',clickCount:1}); await sleep(2200);
+}
+let after=await info(); console.log('after',JSON.stringify({time:after.time,weather:after.weather?.kind,fcastAt:after.fcast?.at,menu:after.menu}).slice(0,500));
+console.log('compare',JSON.stringify({timeEqual:JSON.stringify(before.time)===JSON.stringify(after.time),weatherEqual:before.weather?.kind===after.weather?.kind,fcastEqual:JSON.stringify(before.fcast)===JSON.stringify(after.fcast),snapshotWeatherEqual:JSON.stringify(before.weatherSnapshot)===JSON.stringify(after.weatherSnapshot)}));
+await send('Page.captureScreenshot',{format:'png'}).then(x=>process.stdout.write('')).catch(()=>{}); close(); process.exit(0);

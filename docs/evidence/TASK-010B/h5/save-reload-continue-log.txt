@@ -1,0 +1,11 @@
+before {"time":{"dayIndex":84,"minuteOfDay":1203},"weather":"snow","fcastAt":122163,"infl":0}
+saved {"ok":true,"code":null,"hasWeather":true,"doc":"{\"schemaVersion\":1,\"lastProcessedMinute\":122163,\"windowSequence\":387,\"current\":{\"kind\":\"snow\",\"startsAtMinute\":121945,\"endsAtMinute\":122353},\"naturalWindow\":{\"kind\":\"snow\",\"startsAtMinute\":121945,\"endsAtMinute\":122353},\""}
+after reload menu true boot true runtime false has继续 true
+after {"time":{"dayIndex":84,"minuteOfDay":1206},"weather":"snow","fcastAt":122166,"menu":false}
+compare {"timeEqual":false,"weatherEqual":true,"fcastEqual":false,"snapshotWeatherEqual":false}
+
+[补充结果说明]
+- 上面日志为 2026-12-24 19:33 左右：冬季 dayIndex84，当前自然 weather=snow（122163 分钟档）。
+- `b.autoSaveIfSafe(true)` 走真实 SaveSlotStore → `tryLoad()` 返回 ok=true 且含 weather section（schemaVersion1,lastProcessedMinute 122163,windowSequence 387,current/naturalWindow=snow 121945..122353）。
+- Page.reload(ignoreCache:true) 后开始菜单出现“继续游戏”；真实鼠标点击后 runtime 恢复，时间 day84 1203→1206（恢复后实时继续），当前天气仍为 snow；forecast 按新当前分钟重算（122166）；对比节并非要求存档分钟冻结（正常实时推进）。
+- 随后截图 `13-save-reload-continue-winter.png`：冬季 day84 20:34，weather=snow；forecastAt 122194，首段 cloudy 122353..122583、后续 snow 122583..122964。证明 **H5 页面刷新→继续游戏后 schema v3 weather section 恢复并继续推进**（此前“H5存档往返待补”已补；未测的是手动 UI 存档按钮/旧 v1/v2 H5 夹具）。
