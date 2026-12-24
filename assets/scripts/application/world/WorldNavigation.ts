@@ -1,7 +1,8 @@
 import type { GameSession } from "../session/GameSession";
-import type {
-  RegionDefinition,
-  RegionRegistry,
+import {
+  isWalkablePosition,
+  type RegionDefinition,
+  type RegionRegistry,
 } from "../../domain/world/RegionDefinition";
 import {
   copyWorldPosition,
@@ -76,6 +77,7 @@ export interface SceneLoader {
 export type WorldNavigationErrorCode =
   | "INVALID_DELTA_SECONDS"
   | "UNKNOWN_EXIT"
+  | "DOOR_DISABLED"
   | "INVALID_TRANSITION_TARGET"
   | "SCENE_LOAD_FAILED";
 
@@ -183,27 +185,67 @@ export class WorldNavigation {
     };
   }
 
+  /**
+   * 规划一次门/出口传送：按 door id（兼容旧 exit id）查找；禁用门拒绝；
+   * 目标区域/出生点缺失、出生点被障碍/边界占用均在移动前抛 INVALID_TRANSITION_TARGET，
+   * 不改变当前位置、不申请暂停令牌。只有目标安全时才返回计划。
+   */
   public planTransition(exitId: string): SceneTransitionPlan {
     const region = this.getCurrentRegion();
-    const exit = region.exits.find((candidate) => candidate.id === exitId);
+    const resolvePlan = (
+      planExitId: string,
+      targetRegionId: string,
+      targetSpawnId: string,
+      label: string,
+    ): SceneTransitionPlan => {
+      let targetRegion: RegionDefinition;
+      try {
+        targetRegion = this.registry.get(targetRegionId);
+      } catch {
+        throw new WorldNavigationError(
+          "INVALID_TRANSITION_TARGET",
+          `${label} references unknown region ${targetRegionId}.`,
+        );
+      }
+      const targetSpawn = targetRegion.spawns.find((candidate) => candidate.id === targetSpawnId);
+      if (targetSpawn === undefined) {
+        throw new WorldNavigationError(
+          "INVALID_TRANSITION_TARGET",
+          `${label} references unknown spawn ${targetRegionId}.${targetSpawnId}.`,
+        );
+      }
+      if (!isWalkablePosition(targetRegion, targetSpawn.position)) {
+        throw new WorldNavigationError(
+          "INVALID_TRANSITION_TARGET",
+          `${label} target spawn ${targetRegionId}.${targetSpawnId} is not walkable.`,
+        );
+      }
+      return {
+        exitId: planExitId,
+        targetRegionId: targetRegion.id,
+        targetSceneName: targetRegion.sceneName,
+        targetSpawnId: targetSpawn.id,
+        targetPosition: copyWorldPosition(targetSpawn.position),
+      };
+    };
+
+    const door = region.doors?.find((candidate) => candidate.id === exitId);
+    if (door !== undefined) {
+      if (!door.enabled) {
+        throw new WorldNavigationError("DOOR_DISABLED", `Door ${exitId} in ${region.id} is disabled.`);
+      }
+      return resolvePlan(door.id, door.targetRegionId, door.targetSpawnId, `Door ${region.id}.${door.id}`);
+    }
+
+    // 兼容手工构造、仅有 exits 的区域（RegionRegistry 正常路径会把旧 exits 规范化为 doors）。
+    const exit = region.exits?.find((candidate) => candidate.id === exitId);
     if (exit === undefined) {
       throw new WorldNavigationError("UNKNOWN_EXIT", `Unknown exit ${exitId} in ${region.id}.`);
     }
-    const targetRegion = this.registry.get(exit.targetRegionId);
-    const targetSpawn = targetRegion.spawns.find((candidate) => candidate.id === exit.targetSpawnId);
-    if (targetSpawn === undefined) {
-      throw new WorldNavigationError(
-        "INVALID_TRANSITION_TARGET",
-        `Exit ${exit.id} references unknown spawn ${exit.targetRegionId}.${exit.targetSpawnId}.`,
-      );
+    if (exit.door !== undefined && !exit.door.enabled) {
+      throw new WorldNavigationError("DOOR_DISABLED", `Door ${exitId} in ${region.id} is disabled.`);
     }
-    return {
-      exitId: exit.id,
-      targetRegionId: targetRegion.id,
-      targetSceneName: targetRegion.sceneName,
-      targetSpawnId: targetSpawn.id,
-      targetPosition: copyWorldPosition(targetSpawn.position),
-    };
+    return resolvePlan(exit.id, exit.targetRegionId, exit.targetSpawnId, `Exit ${region.id}.${exit.id}`);
   }
 
   /**

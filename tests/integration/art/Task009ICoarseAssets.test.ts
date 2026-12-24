@@ -17,14 +17,16 @@ const PAIRS: Array<{ detailed: string; coarse: string }> = [
   ...["spring", "summer", "autumn", "winter"].map((key) => ({
     detailed: `art/environment/seasons/season_${key}_patch.png`, coarse: `${RUNTIME}/environment/seasons/season_${key}_patch.png`,
   })),
-  ...["shop", "market", "old_street"].map((key) => ({
+  // TASK-012A：老街由 2048×1024 直线街扩建为 2048×1536 真正街区底图；旧 detailed/coarse 老街保留为历史版本，
+  // 不再参与 009I 同尺寸 2px 配对（新街区粗像素底图与外部装饰由 TASK-012 美术测试单独验收）。
+  ...["shop", "market"].map((key) => ({
     detailed: `art/environment/scene_${key}.png`, coarse: `${RUNTIME}/environment/scene_${key}.png`,
   })),
 ];
 
-describe("TASK-009I 2px 粗像素变体（14 张世界美术，画布/布局不变、原素材保留）", () => {
-  it("coarse 与 detailed 配对 14/14：尺寸相同、RGBA、每个 2×2 块颜色一致、与细像素原图不同", () => {
-    expect(PAIRS).toHaveLength(14);
+describe("TASK-009I 2px 粗像素变体（13 张世界美术，画布/布局不变、原素材保留；老街已由 TASK-012 重建）", () => {
+  it("coarse 与 detailed 配对 13/13：尺寸相同、RGBA、每个 2×2 块颜色一致、与细像素原图不同", () => {
+    expect(PAIRS).toHaveLength(13);
     for (const { detailed, coarse } of PAIRS) {
       const srcFile = resolve(ROOT, "assets/resources", detailed);
       const dstFile = resolve(ROOT, "assets/resources", coarse);
@@ -84,6 +86,8 @@ describe("TASK-009I 2px 粗像素变体（14 张世界美术，画布/布局不�
       const rel = asset.variant?.path ?? "";
       if (!rel.startsWith("art-source/pixel-v2/coarse/")) continue;
       const normalized = rel.slice("art-source/pixel-v2/coarse/".length);
+      // 老街粗像素原图历史保留在 pixel-v2 staging；运行时已由 TASK-012 街区底图替换。
+      if (normalized === "environment/scene_old_street.png") continue;
       const stagingFile = resolve(ROOT, STAGING, normalized);
       const runtimeFile = resolve(ROOT, "assets/resources", RUNTIME, normalized);
       expect(existsSync(stagingFile), normalized).toBe(true);
@@ -91,7 +95,7 @@ describe("TASK-009I 2px 粗像素变体（14 张世界美术，画布/布局不�
       expect(readFileSync(stagingFile).equals(readFileSync(runtimeFile)), normalized).toBe(true);
       checked += 1;
     }
-    expect(checked).toBe(14);
+    expect(checked).toBe(13);
   });
 
   it("PixelArtLibrary/GameBootstrap/EnvironmentVisualView：默认 coarse、?pixelStyle=detailed 回退、世界美术随风格、UI/状态图标不粗化", () => {

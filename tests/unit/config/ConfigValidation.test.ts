@@ -37,6 +37,43 @@ function locationsOf(bundle: RawBundle): Array<Record<string, unknown>> {
   return (bundle.collections.get("locations") as { locations: Array<Record<string, unknown>> }).locations;
 }
 
+/** 旧版 exits 形状（无 doors）：位置为门前站位锚点、displayName 为提示语；用于验证兼容迁移。 */
+const LEGACY_EXITS: Record<string, Array<Record<string, unknown>>> = {
+  scene_shop: [
+    {
+      id: "shop_to_street", position: { x: 480, y: 104 }, interactionRadius: 56, displayName: "回到老街",
+      targetRegionId: "scene_old_street", targetSpawnId: "street_from_shop",
+    },
+  ],
+  scene_old_street: [
+    {
+      id: "street_to_shop", position: { x: 704, y: 880 }, interactionRadius: 52, displayName: "进入小城杂货店",
+      targetRegionId: "scene_shop", targetSpawnId: "shop_from_street",
+    },
+    {
+      id: "street_to_market", position: { x: 1344, y: 400 }, interactionRadius: 52, displayName: "进入农贸批发部",
+      targetRegionId: "scene_market", targetSpawnId: "market_from_street",
+    },
+  ],
+  scene_market: [
+    {
+      id: "market_to_street", position: { x: 104, y: 416 }, interactionRadius: 56, displayName: "回到老街",
+      targetRegionId: "scene_old_street", targetSpawnId: "street_from_market",
+    },
+  ],
+};
+
+function convertToLegacyExits(bundle: RawBundle): void {
+  for (const location of locationsOf(bundle)) {
+    const regionId = String(location.id);
+    delete location.doors;
+    location.exits = (LEGACY_EXITS[regionId] ?? []).map((exit) => ({
+      ...exit,
+      position: { ...(exit.position as Record<string, number>) },
+    }));
+  }
+}
+
 function expectConfigError(action: () => unknown, code: string, collection?: string): ConfigValidationError {
   try {
     action();
@@ -155,13 +192,139 @@ describe("TASK-004 配置校验与错误处理", () => {
     expectConfigError(() => buildGameConfigRegistry(level.manifest, level.collections), "UNKNOWN_SHOP_LEVEL_REFERENCE", "items");
   });
 
-  it("C10 复用 RegionRegistry 校验地图出口目标与区域引用", () => {
+  it("C10 复用 RegionRegistry 校验门目标区域/出生点与互指配对", () => {
     const bundle = cloneProductionBundle();
     const shop = locationsOf(bundle)[0]!;
-    const exits = shop.exits as Array<Record<string, unknown>>;
-    exits[0]!.targetRegionId = "scene_missing";
+    const doors = shop.doors as Array<Record<string, unknown>>;
+    doors[0]!.targetRegionId = "scene_missing";
     const error = expectConfigError(() => buildGameConfigRegistry(bundle.manifest, bundle.collections), "INVALID_REGION_REGISTRY", "locations");
     expect(error.message).toContain("scene_missing");
+
+    const unpaired = cloneProductionBundle();
+    (locationsOf(unpaired)[0]!.doors as Array<Record<string, unknown>>)[0]!.targetDoorId = "missing_door";
+    expectConfigError(() => buildGameConfigRegistry(unpaired.manifest, unpaired.collections), "INVALID_REGION_REGISTRY", "locations");
+  });
+
+  it("C10b 旧版 exits（无 doors）规范化为真实门：默认几何/朝向/美术/启用，自动配对并派生 exits", () => {
+    const bundle = cloneProductionBundle();
+    convertToLegacyExits(bundle);
+    const legacy = buildGameConfigRegistry(bundle.manifest, bundle.collections);
+    const expectedPairs: Record<string, string> = {
+      shop_to_street: "street_to_shop",
+      street_to_shop: "shop_to_street",
+      street_to_market: "market_to_street",
+      market_to_street: "street_to_market",
+    };
+    // roads 与旧版 exits 互不影响：街道道路保留，自店/市场本就没有 roads。
+    expect(legacy.getRegion("scene_old_street").roads).toEqual(TEST_GAME_CONFIG.getRegion("scene_old_street").roads);
+    expect(legacy.getRegion("scene_shop").roads ?? []).toEqual([]);
+    expect(legacy.getRegion("scene_market").roads ?? []).toEqual([]);
+    for (const region of legacy.getRegions()) {
+      expect(region.doors).toHaveLength(LEGACY_EXITS[region.id]!.length);
+      for (const door of region.doors) {
+        // 旧版没有的字段使用可调整默认值。
+        expect(door).toMatchObject({
+          width: 64, height: 64, facing: "up", artId: "door.legacy.outside", enabled: true,
+        });
+        const legacyExit = LEGACY_EXITS[region.id]!.find((exit) => exit.id === door.id)!;
+        expect(door.prompt).toBe(legacyExit.displayName);
+        expect(door.x).toBe((legacyExit.position as { x: number }).x);
+        expect(door.y).toBe((legacyExit.position as { y: number }).y);
+        expect(door.interactionRadius).toBe(legacyExit.interactionRadius);
+        expect(door.targetDoorId).toBe(expectedPairs[door.id]);
+      }
+      expect(region.exits).toHaveLength(region.doors.length);
+      for (const exit of region.exits) {
+        expect(exit.door?.id).toBe(exit.id);
+        expect(exit.position).toEqual({ x: exit.door!.x, y: exit.door!.y });
+        expect(exit.interactionRadius).toBe(exit.door!.interactionRadius);
+        // displayName = 目标区域展示名；旧版 displayName 作为门 prompt 保留在 door.prompt。
+        expect(exit.displayName).toBe(legacy.getRegion(exit.targetRegionId).displayName);
+        expect(exit.door!.prompt).toBe(
+          LEGACY_EXITS[region.id]!.find((legacy) => legacy.id === exit.id)!.displayName,
+        );
+      }
+    }
+    expect(legacy.getRegion("scene_market").doors[0]).toMatchObject({
+      id: "market_to_street", x: 104, y: 416, interactionRadius: 56,
+      targetRegionId: "scene_old_street", targetSpawnId: "street_from_market", targetDoorId: "street_to_market",
+    });
+
+    // 单向/缺反向的旧版出口不能静默生成单程门：比如批发部回街的 exit 找不到老街反向出口时整张配置被拒绝。
+    const oneWay = cloneProductionBundle();
+    convertToLegacyExits(oneWay);
+    const street = locationsOf(oneWay)[1]!;
+    street.exits = (street.exits as Array<Record<string, unknown>>).filter((exit) => exit.id !== "street_to_market");
+    const error = expectConfigError(() => buildGameConfigRegistry(oneWay.manifest, oneWay.collections), "INVALID_LEGACY_EXIT_PAIRING", "locations");
+    expect(error.message).toContain("market_to_street");
+  });
+
+  it("C10c 拒绝非法 doors/roads 字段：混用 exits、未知字段、非法门字段与越界/越界道路", () => {
+    const mixed = cloneProductionBundle();
+    locationsOf(mixed)[0]!.exits = [LEGACY_EXITS.scene_shop![0]!];
+    expectConfigError(() => buildGameConfigRegistry(mixed.manifest, mixed.collections), "CONFLICTING_PORTAL_SOURCE", "locations");
+
+    // 既没有 doors 也没有旧版 exits：区域没有出入口来源，拒绝（而不是静默生成空门列表）。
+    const noPortals = cloneProductionBundle();
+    delete locationsOf(noPortals)[0]!.doors;
+    expectConfigError(() => buildGameConfigRegistry(noPortals.manifest, noPortals.collections), "INVALID_COLLECTION", "locations");
+
+    const unknownDoorField = cloneProductionBundle();
+    (locationsOf(unknownDoorField)[0]!.doors as Array<Record<string, unknown>>)[0]!.clickable = true;
+    expectConfigError(() => buildGameConfigRegistry(unknownDoorField.manifest, unknownDoorField.collections), "UNKNOWN_FIELD", "locations");
+
+    const invalidDoorFields: ReadonlyArray<readonly [string, unknown, string]> = [
+      ["facing", "north", "INVALID_ENUM"],
+      ["width", 64.5, "INVALID_SIZE"],
+      ["height", 0, "INVALID_SIZE"],
+      ["interactionRadius", 0, "INVALID_RADIUS"],
+      ["enabled", "true", "INVALID_TYPE"],
+      ["x", -1, "INVALID_POSITION"],
+      ["targetDoorId", "Bad-ID", "INVALID_ID"],
+    ];
+    for (const [field, value, code] of invalidDoorFields) {
+      const bundle = cloneProductionBundle();
+      (locationsOf(bundle)[0]!.doors as Array<Record<string, unknown>>)[0]![field] = value;
+      expectConfigError(() => buildGameConfigRegistry(bundle.manifest, bundle.collections), code, "locations");
+    }
+
+    // 门点击热区越出世界：锚点 x=10 时向左 32px 的接近区为负。
+    const doorOut = cloneProductionBundle();
+    (locationsOf(doorOut)[1]!.doors as Array<Record<string, unknown>>)[0]!.x = 10;
+    expectConfigError(() => buildGameConfigRegistry(doorOut.manifest, doorOut.collections), "DOOR_OUT_OF_BOUNDS", "locations");
+
+    // 门前站位落在建筑障碍内：由 RegionRegistry 拒绝。
+    const anchorBlocked = cloneProductionBundle();
+    const blockedDoor = (locationsOf(anchorBlocked)[1]!.doors as Array<Record<string, unknown>>)[0]!;
+    blockedDoor.x = 704;
+    blockedDoor.y = 920;
+    expectConfigError(() => buildGameConfigRegistry(anchorBlocked.manifest, anchorBlocked.collections), "INVALID_REGION_REGISTRY", "locations");
+
+    const unknownRoadField = cloneProductionBundle();
+    (locationsOf(unknownRoadField)[1]!.roads as Array<Record<string, unknown>>)[0]!.collision = false;
+    expectConfigError(() => buildGameConfigRegistry(unknownRoadField.manifest, unknownRoadField.collections), "UNKNOWN_FIELD", "locations");
+
+    const invalidRoadFields: ReadonlyArray<readonly [string, unknown, string]> = [
+      ["x", -1, "INVALID_POSITION"],
+      ["y", 1.5, "INVALID_POSITION"],
+      ["width", 0, "INVALID_SIZE"],
+      ["height", "128", "INVALID_SIZE"],
+    ];
+    for (const [field, value, code] of invalidRoadFields) {
+      const bundle = cloneProductionBundle();
+      (locationsOf(bundle)[1]!.roads as Array<Record<string, unknown>>)[0]![field] = value;
+      expectConfigError(() => buildGameConfigRegistry(bundle.manifest, bundle.collections), code, "locations");
+    }
+
+    const roadOut = cloneProductionBundle();
+    const road = (locationsOf(roadOut)[1]!.roads as Array<Record<string, unknown>>)[0]!;
+    road.x = 2000;
+    road.width = 100;
+    expectConfigError(() => buildGameConfigRegistry(roadOut.manifest, roadOut.collections), "ROAD_OUT_OF_BOUNDS", "locations");
+
+    const badRoads = cloneProductionBundle();
+    locationsOf(badRoads)[1]!.roads = {};
+    expectConfigError(() => buildGameConfigRegistry(badRoads.manifest, badRoads.collections), "INVALID_COLLECTION", "locations");
   });
 
   it("C11 拒绝位于障碍内或边界外的出生点", () => {

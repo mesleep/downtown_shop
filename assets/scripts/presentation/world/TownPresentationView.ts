@@ -1,0 +1,423 @@
+import { Color, Graphics, Label, Node, Sprite, UITransform } from "cc";
+import type { RegionDefinition } from "../../domain/world/RegionDefinition";
+import type { PixelArtLibrary } from "../art/PixelArtLibrary";
+import {
+  TOWN_ART,
+  TOWN_FACADE_SLOTS,
+  TOWN_FRONTAGE_CATALOG,
+  doorVisualRect,
+  facadeSlotArtKey,
+  frontageCatalogEntry,
+  frontageModuleRect,
+  resolveTownExteriorRenderState,
+  townExteriorRenderSignature,
+  type TownExteriorRenderState,
+  type TownRect,
+} from "./TownArtLayout";
+import { applyWorldDepthOrder } from "./WorldDepthOrder";
+
+const TOWN_BASE_PREFIX = "TownBase_";
+const TOWN_UPPER_PREFIX = "TownUpper_";
+const TOWN_PROP_PREFIX = "TownProp_";
+const INK = new Color(23, 48, 68, 255);
+const GOLD = new Color(241, 201, 109, 255);
+const CREAM = new Color(244, 231, 199, 255);
+const BRICK = new Color(155, 88, 62, 255);
+const WOOD = new Color(112, 71, 37, 255);
+const DARK_WOOD = new Color(73, 47, 32, 255);
+const TEAL = new Color(35, 92, 94, 255);
+const LEAF = new Color(80, 141, 88, 255);
+
+interface TownDoorLite {
+  readonly id: string;
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+  readonly facing: "up" | "down" | "left" | "right";
+  readonly artId?: string;
+  readonly prompt?: string;
+  readonly displayName?: string;
+  readonly targetRegionId?: string;
+  readonly targetSpawnId?: string;
+  readonly interactionRadius?: number;
+}
+
+/**
+ * TASK-012C/D — runtime town rendering overlay (presentation only, world-space under WorldView.root).
+ * - Street: self-shop facade base + customizable facade overlays + wholesale storefront + frontage props
+ *   (TownProp_* sorted with characters) + real door highlight/small context prompt.
+ * - Interiors: real return door overlay at the door position (shop / market).
+ * - Never reads/writes gameplay state; layout snapshot only decides which exterior sprite to show.
+ * - Missing sprites fall back to programmatic pixel blocks/labels so the map remains playable.
+ */
+export class TownPresentationView {
+  private readonly nodes: Node[] = [];
+  private readonly highlightNode: Node;
+  private readonly highlightGraphics: Graphics;
+  private readonly promptNode: Node;
+  private readonly promptGraphics: Graphics;
+  private readonly promptLabel: Label;
+  private currentRegion: RegionDefinition | null = null;
+  private currentSignature = "";
+  private currentNearbyDoor: string | null = null;
+  private destroyed = false;
+
+  public constructor(
+    private readonly parent: Node,
+    private readonly art: PixelArtLibrary | null = null,
+  ) {
+    this.highlightNode = new Node(`${TOWN_UPPER_PREFIX}DoorHighlight`);
+    this.highlightNode.layer = parent.layer;
+    this.highlightNode.parent = parent;
+    this.highlightNode.addComponent(UITransform);
+    this.highlightGraphics = this.highlightNode.addComponent(Graphics);
+    this.highlightNode.active = false;
+
+    this.promptNode = new Node(`${TOWN_UPPER_PREFIX}DoorPrompt`);
+    this.promptNode.layer = parent.layer;
+    this.promptNode.parent = parent;
+    this.promptNode.addComponent(UITransform).setContentSize(260, 34);
+    this.promptGraphics = this.promptNode.addComponent(Graphics);
+    const labelNode = new Node("TownDoorPromptLabel");
+    labelNode.layer = parent.layer;
+    labelNode.parent = this.promptNode;
+    labelNode.addComponent(UITransform).setContentSize(250, 26);
+    this.promptLabel = labelNode.addComponent(Label);
+    this.promptLabel.fontSize = 17;
+    this.promptLabel.lineHeight = 24;
+    this.promptLabel.useSystemFont = true;
+    this.promptLabel.fontFamily = "Arial";
+    this.promptLabel.color = new Color(255, 249, 236, 255);
+    this.promptLabel.horizontalAlign = Label.HorizontalAlign.CENTER;
+    this.promptLabel.verticalAlign = Label.VerticalAlign.CENTER;
+    this.promptLabel.overflow = Label.Overflow.SHRINK;
+    this.promptLabel.enableOutline = false;
+    this.promptNode.active = false;
+  }
+
+  /**
+   * @param nearbyDoorId door currently within interaction range (for highlight/small prompt)
+   * @param layoutSnapshot runtime.storeLayout renderable snapshot (committed or draft preview)
+   */
+  public sync(
+    region: RegionDefinition,
+    nearbyDoorId: string | null,
+    layoutSnapshot: unknown,
+    invalidInstanceIds: ReadonlySet<string> = new Set<string>(),
+  ): void {
+    if (this.destroyed || !this.parent.isValid) return;
+    const state = resolveTownExteriorRenderState(layoutSnapshot);
+    const invalidSignature = [...invalidInstanceIds].sort().join(",");
+    const signature = `${region.id}|${townExteriorRenderSignature(state)}|${invalidSignature}`;
+    if (this.currentRegion?.id !== region.id || signature !== this.currentSignature) {
+      this.rebuild(region, state, invalidInstanceIds);
+      this.currentRegion = region;
+      this.currentSignature = signature;
+    }
+    this.currentNearbyDoor = nearbyDoorId;
+    this.updateDoorGuidance(region, nearbyDoorId);
+    applyWorldDepthOrder(this.parent.children);
+  }
+
+  public get nearbyDoorId(): string | null {
+    return this.currentNearbyDoor;
+  }
+
+  public destroy(): void {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    for (const node of this.nodes) if (node.isValid) node.destroy();
+    this.nodes.length = 0;
+    if (this.highlightNode.isValid) this.highlightNode.destroy();
+    if (this.promptNode.isValid) this.promptNode.destroy();
+  }
+
+  private doorsOf(region: RegionDefinition): readonly TownDoorLite[] {
+    return ((region as unknown as { doors?: readonly TownDoorLite[] }).doors ?? []) as readonly TownDoorLite[];
+  }
+
+  private addNode(node: Node): Node {
+    this.nodes.push(node);
+    return node;
+  }
+
+  private addSprite(name: string, artKey: string, rect: TownRect, fallback: (g: Graphics, rect: TownRect, labelNode: Node) => void, parent: Node = this.parent, offsetToCenter = true): Node {
+    const node = this.addNode(new Node(name));
+    node.layer = this.parent.layer;
+    node.parent = parent;
+    node.addComponent(UITransform).setContentSize(rect.width, rect.height);
+    if (offsetToCenter) node.setPosition(rect.x + rect.width / 2, rect.y + rect.height / 2, 0);
+    const frame = this.art?.getTownSprite(artKey) ?? null;
+    if (frame !== null) {
+      const sprite = node.addComponent(Sprite);
+      sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+      sprite.type = Sprite.Type.SIMPLE;
+      sprite.spriteFrame = frame;
+      return node;
+    }
+    const g = node.addComponent(Graphics);
+    fallback(g, rect, node);
+    return node;
+  }
+
+  private rebuild(region: RegionDefinition, state: TownExteriorRenderState, invalidInstanceIds: ReadonlySet<string> = new Set<string>()): void {
+    for (const node of this.nodes) if (node.isValid) node.destroy();
+    this.nodes.length = 0;
+    if (region.id === "scene_old_street") this.buildStreet(region, state, invalidInstanceIds);
+    else if (region.id === "scene_shop") this.buildInteriorDoor(region, "shop_to_street", TOWN_ART.returnShop, "wood");
+    else if (region.id === "scene_market") this.buildInteriorDoor(region, "market_to_street", TOWN_ART.returnMarket, "shutter");
+    // Keep overlay guidance nodes last so they render above the rebuilt layers.
+    this.highlightNode.setSiblingIndex(this.parent.children.length - 1);
+    this.promptNode.setSiblingIndex(this.parent.children.length - 1);
+    applyWorldDepthOrder(this.parent.children);
+  }
+
+  private buildStreet(region: RegionDefinition, state: TownExteriorRenderState, invalidInstanceIds: ReadonlySet<string> = new Set<string>()): void {
+    // --- storefront bases (background layer, behind characters) ---
+    this.addSprite(`${TOWN_BASE_PREFIX}ShopFacade`, TOWN_ART.shopBase, { x: 544, y: 896, width: 320, height: 192 }, (g, r) => {
+      g.fillColor = CREAM; g.rect(r.x, r.y, r.width, r.height); g.fill();
+      g.fillColor = WOOD; g.rect(r.x, r.y + r.height - 28, r.width, 28); g.fill();
+      g.fillColor = TEAL; g.rect(r.x + 16, r.y + 82, 64, 64); g.fill(); g.rect(r.x + 240, r.y + 82, 64, 64); g.fill();
+      g.fillColor = DARK_WOOD; g.rect(r.x + 136, r.y, 48, 80); g.fill();
+      g.fillColor = WOOD; g.rect(r.x, r.y, r.width, 8); g.fill();
+    });
+    for (const slotId of ["window_left", "window_right"] as const) {
+      const slot = TOWN_FACADE_SLOTS.find((item) => item.slotId === slotId)!;
+      const artKey = facadeSlotArtKey(slotId, state.facadeSelections[slotId]);
+      if (artKey === null) continue;
+      this.addSprite(`${TOWN_BASE_PREFIX}${slotId}`, artKey, slot.rect, (g, r) => {
+        g.fillColor = new Color(165, 205, 205, 255); g.rect(r.x + 4, r.y + 4, r.width - 8, r.height - 8); g.fill();
+      });
+    }
+    {
+      const matSlot = TOWN_FACADE_SLOTS.find((item) => item.slotId === "door_mat")!;
+      const matKey = facadeSlotArtKey("door_mat", state.facadeSelections.door_mat);
+      if (matKey !== null) {
+        this.addSprite(`${TOWN_BASE_PREFIX}ShopDoorMat`, matKey, matSlot.rect, (g, r) => {
+          g.fillColor = TEAL; g.rect(r.x, r.y, r.width, r.height); g.fill();
+          g.strokeColor = GOLD; g.lineWidth = 1; g.rect(r.x + 1, r.y + 1, r.width - 2, r.height - 2); g.stroke();
+        });
+      }
+    }
+    // Wholesale storefront (whole facade baked in its sprite; door is part of the art).
+    this.addSprite(`${TOWN_BASE_PREFIX}Wholesale`, TOWN_ART.wholesale, { x: 1184, y: 416, width: 384, height: 224 }, (g, r) => {
+      g.fillColor = new Color(126, 108, 92, 255); g.rect(r.x, r.y, r.width, r.height); g.fill();
+      g.fillColor = new Color(86, 68, 58, 255); g.rect(r.x, r.y + r.height - 20, r.width, 20); g.fill();
+      g.fillColor = DARK_WOOD; g.rect(r.x + 132, r.y, 64, 80); g.fill();
+      g.fillColor = WOOD; g.rect(r.x + 116, r.y + r.height - 58, 160, 30); g.fill();
+    });
+
+    // --- facade upper overlays (above characters: door frame, sign, awning, lamp) ---
+    this.addSprite(`${TOWN_UPPER_PREFIX}ShopDoor`, TOWN_ART.shopDoor, { x: 680, y: 896, width: 48, height: 80 }, (g, r) => {
+      g.fillColor = DARK_WOOD; g.rect(r.x, r.y, r.width, r.height); g.fill();
+      g.fillColor = new Color(140, 196, 196, 255); g.rect(r.x + 7, r.y + 34, r.width - 14, r.height - 40); g.fill();
+      g.fillColor = GOLD; g.circle(r.x + r.width - 9, r.y + 28, 2.5); g.fill();
+    });
+    {
+      const slot = TOWN_FACADE_SLOTS.find((item) => item.slotId === "signboard")!;
+      const artKey = facadeSlotArtKey("signboard", state.facadeSelections.signboard);
+      if (artKey !== null) {
+        const node = this.addSprite(`${TOWN_UPPER_PREFIX}ShopSign`, artKey, slot.rect, (g, r) => {
+          g.fillColor = INK; g.rect(r.x, r.y, r.width, r.height); g.fill();
+          g.strokeColor = GOLD; g.lineWidth = 2; g.rect(r.x + 1, r.y + 1, r.width - 2, r.height - 2); g.stroke();
+        });
+        if (this.art?.getTownSprite(artKey) === null) this.addFallbackLabel(node, "小城杂货店", 22, GOLD, slot.rect.width - 8);
+      }
+    }
+    {
+      const slot = TOWN_FACADE_SLOTS.find((item) => item.slotId === "awning")!;
+      const artKey = facadeSlotArtKey("awning", state.facadeSelections.awning);
+      if (artKey !== null) {
+        this.addSprite(`${TOWN_UPPER_PREFIX}ShopAwning`, artKey, slot.rect, (g, r) => {
+          const stripe = 16;
+          for (let i = 0; i < Math.ceil(r.width / stripe); i += 1) {
+            g.fillColor = i % 2 === 0 ? new Color(165, 72, 58, 255) : CREAM;
+            g.rect(r.x + i * stripe, r.y, Math.min(stripe, r.width - i * stripe), r.height); g.fill();
+          }
+          g.fillColor = new Color(112, 44, 38, 255); g.rect(r.x, r.y + r.height - 6, r.width, 6); g.fill();
+        });
+      }
+    }
+    {
+      const slot = TOWN_FACADE_SLOTS.find((item) => item.slotId === "doorlamp")!;
+      const artKey = facadeSlotArtKey("doorlamp", state.facadeSelections.doorlamp);
+      if (artKey !== null) {
+        this.addSprite(`${TOWN_UPPER_PREFIX}ShopLamp`, artKey, slot.rect, (g, r) => {
+          g.fillColor = new Color(255, 214, 128, 255); g.circle(r.x + r.width / 2, r.y + r.height / 2, 11); g.fill();
+          g.fillColor = new Color(165, 72, 58, 255); g.rect(r.x + r.width / 2 - 7, r.y + r.height - 10, 14, 5); g.fill();
+        });
+      }
+    }
+
+    // --- customizable forecourt props (sorted with characters by y) ---
+    for (const module of state.frontageModules) {
+      const entry = frontageCatalogEntry(module.catalogId);
+      const rect = frontageModuleRect(module);
+      if (entry === null || rect === null) continue;
+      const propNode = this.addNode(new Node(`${TOWN_PROP_PREFIX}${module.id}`));
+      propNode.layer = this.parent.layer;
+      propNode.parent = this.parent;
+      propNode.addComponent(UITransform).setContentSize(rect.width, rect.height);
+      // Sort anchor = footprint bottom-center (same y convention as character foot positions).
+      propNode.setPosition(rect.x + rect.width / 2, rect.y, 0);
+      const frame = this.art?.getTownSprite(entry.artKey) ?? null;
+      if (frame !== null) {
+        const child = new Node("Sprite");
+        child.layer = this.parent.layer;
+        child.parent = propNode;
+        child.addComponent(UITransform).setContentSize(rect.width, rect.height);
+        child.setPosition(0, rect.height / 2, 0);
+        const sprite = child.addComponent(Sprite);
+        sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+        sprite.type = Sprite.Type.SIMPLE;
+        sprite.spriteFrame = frame;
+      } else {
+        const child = new Node("Fallback");
+        child.layer = this.parent.layer;
+        child.parent = propNode;
+        child.addComponent(UITransform).setContentSize(rect.width, rect.height);
+        child.setPosition(0, rect.height / 2, 0);
+        const g = child.addComponent(Graphics);
+        this.drawFallbackProp(g, rect.width, rect.height, module.catalogId);
+      }
+      if (invalidInstanceIds.has(module.id)) {
+        // TASK-012D：非法预览（挡门净空/越界/重叠）用红色覆盖/描边提示，不落盘。
+        const invalidNode = new Node("InvalidPreview");
+        invalidNode.layer = this.parent.layer;
+        invalidNode.parent = propNode;
+        invalidNode.addComponent(UITransform).setContentSize(rect.width, rect.height);
+        invalidNode.setPosition(0, rect.height / 2, 0);
+        const ig = invalidNode.addComponent(Graphics);
+        ig.fillColor = new Color(226, 72, 61, 90);
+        ig.strokeColor = new Color(255, 108, 92, 255);
+        ig.lineWidth = 2.5;
+        ig.roundRect(-rect.width / 2 - 2, -rect.height / 2 - 2, rect.width + 4, rect.height + 4, 5);
+        ig.fill();
+        ig.stroke();
+        ig.strokeColor = new Color(255, 198, 188, 220);
+        ig.lineWidth = 1.5;
+        ig.moveTo(-rect.width / 2, -rect.height / 2); ig.lineTo(rect.width / 2, rect.height / 2);
+        ig.moveTo(-rect.width / 2, rect.height / 2); ig.lineTo(rect.width / 2, -rect.height / 2);
+        ig.stroke();
+      }
+    }
+  }
+
+  private addFallbackLabel(node: Node, text: string, size: number, color: Color, width: number): void {
+    const labelNode = new Node("FallbackLabel");
+    labelNode.layer = this.parent.layer;
+    labelNode.parent = node;
+    labelNode.addComponent(UITransform).setContentSize(width, size + 8);
+    const label = labelNode.addComponent(Label);
+    label.string = text;
+    label.fontSize = size;
+    label.lineHeight = size + 4;
+    label.useSystemFont = true;
+    label.fontFamily = "Arial";
+    label.color = color;
+    label.horizontalAlign = Label.HorizontalAlign.CENTER;
+    label.verticalAlign = Label.VerticalAlign.CENTER;
+    label.overflow = Label.Overflow.SHRINK;
+  }
+
+  private drawFallbackProp(g: Graphics, width: number, height: number, catalogId: string): void {
+    const left = -width / 2;
+    if (catalogId === "ext_bench") {
+      g.fillColor = WOOD; g.rect(left, 4, width, 8); g.fill();
+      g.fillColor = DARK_WOOD; g.rect(left + 4, 0, 5, 8); g.fill(); g.rect(left + width - 9, 0, 5, 8); g.fill();
+      g.fillColor = new Color(170, 112, 68, 255); g.rect(left, 16, width, 7); g.fill();
+      return;
+    }
+    if (catalogId === "ext_bike") {
+      g.strokeColor = INK; g.lineWidth = 2.5;
+      g.circle(left + 12, 10, 9); g.stroke(); g.circle(left + width - 12, 10, 9); g.stroke();
+      g.lineWidth = 2; g.moveTo(left + 12, 10); g.lineTo(left + 24, 24); g.lineTo(left + width - 20, 24); g.lineTo(left + width - 12, 10); g.stroke();
+      return;
+    }
+    if (catalogId === "ext_drink_barrel") {
+      g.fillColor = new Color(77, 133, 155, 255); g.roundRect(left + 2, 0, width - 4, height - 4, 5); g.fill();
+      g.fillColor = GOLD; g.rect(left + 2, height - 17, width - 4, 5); g.fill();
+      return;
+    }
+    if (catalogId === "ext_menu_board") {
+      g.fillColor = DARK_WOOD; g.rect(left + 4, 0, width - 8, height - 2); g.fill();
+      g.fillColor = INK; g.rect(left + 7, 12, width - 14, height - 22); g.fill();
+      g.fillColor = GOLD; g.rect(left + 10, height - 22, width - 20, 2); g.fill();
+      return;
+    }
+    // potted plant / flower
+    g.fillColor = new Color(155, 88, 62, 255); g.roundRect(left + 5, 0, width - 10, 16, 3); g.fill();
+    g.fillColor = LEAF; g.circle(left + width / 2 - 5, 24, 10); g.fill(); g.circle(left + width / 2 + 5, 30, 11); g.fill(); g.circle(left + width / 2, 38, 9); g.fill();
+    if (catalogId === "ext_pot_flower") {
+      g.fillColor = new Color(255, 190, 196, 255); g.circle(left + width / 2 - 4, 36, 4); g.fill(); g.circle(left + width / 2 + 6, 32, 4); g.fill();
+    }
+  }
+
+  private buildInteriorDoor(region: RegionDefinition, doorId: string, artKey: string, fallback: "wood" | "shutter"): void {
+    const door = this.doorsOf(region).find((candidate) => candidate.id === doorId);
+    if (door === undefined) return;
+    const rect = doorVisualRect(door);
+    // Return door art is 64×80; anchor bottom at the visual rect bottom, centered horizontally.
+    const drawRect: TownRect = { x: rect.x, y: rect.y, width: rect.width, height: Math.max(rect.height, 80) };
+    this.addSprite(`${TOWN_UPPER_PREFIX}InteriorDoor_${doorId}`, artKey, drawRect, (g, r) => {
+      if (fallback === "shutter") {
+        g.fillColor = new Color(119, 129, 135, 255); g.rect(r.x, r.y, r.width, r.height); g.fill();
+        g.strokeColor = new Color(72, 84, 92, 255); g.lineWidth = 2;
+        for (let y = r.y + 6; y < r.y + r.height - 4; y += 8) { g.moveTo(r.x + 4, y); g.lineTo(r.x + r.width - 4, y); }
+        g.stroke();
+      } else {
+        g.fillColor = WOOD; g.rect(r.x, r.y, r.width, r.height); g.fill();
+        g.fillColor = new Color(140, 196, 196, 255); g.rect(r.x + 8, r.y + 36, r.width - 16, r.height - 44); g.fill();
+        g.strokeColor = DARK_WOOD; g.lineWidth = 3; g.rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4); g.stroke();
+        g.fillColor = GOLD; g.circle(r.x + r.width - 10, r.y + 30, 3); g.fill();
+      }
+    });
+  }
+
+  private updateDoorGuidance(region: RegionDefinition, nearbyDoorId: string | null): void {
+    const doors = this.doorsOf(region);
+    const door = nearbyDoorId === null ? undefined : doors.find((candidate) => candidate.id === nearbyDoorId);
+    if (door === undefined) {
+      this.highlightNode.active = false;
+      this.promptNode.active = false;
+      return;
+    }
+    const rect = doorVisualRect(door);
+    this.highlightNode.active = true;
+    const g = this.highlightGraphics;
+    g.clear();
+    g.fillColor = new Color(255, 221, 130, 34);
+    g.strokeColor = GOLD;
+    g.lineWidth = 3;
+    g.roundRect(rect.x - 5, rect.y - 5, rect.width + 10, rect.height + 10, 6);
+    g.fill(); g.stroke();
+    // little approach chevron on the standing point
+    g.fillColor = new Color(255, 221, 130, 210);
+    g.circle(door.x, door.y, 5); g.fill();
+    g.strokeColor = INK; g.lineWidth = 1.5; g.circle(door.x, door.y, 8); g.stroke();
+
+    const promptText = `E  ${door.prompt ?? `进入${door.displayName ?? "店铺"}`}`;
+    this.promptLabel.string = promptText;
+    const chars = [...promptText].reduce((sum, ch) => sum + (ch.charCodeAt(0) > 0x2e7f ? 17 : 10), 0);
+    const width = Math.max(120, Math.min(300, chars + 34));
+    const height = 32;
+    // Prompt sits on the player/approach side of the threshold (never over the signboard/facade art).
+    let px = door.x;
+    let py = rect.y + rect.height + 28;
+    if (door.facing === "up") { px = door.x; py = door.y - 46; }
+    else if (door.facing === "down") { px = door.x; py = door.y + 46; }
+    else if (door.facing === "left") { px = door.x + 62; py = door.y; }
+    else if (door.facing === "right") { px = door.x - 62; py = door.y; }
+    this.promptNode.active = true;
+    this.promptNode.setPosition(px, py, 0);
+    const pg = this.promptGraphics;
+    pg.clear();
+    pg.fillColor = new Color(23, 48, 68, 240);
+    pg.strokeColor = GOLD;
+    pg.lineWidth = 2;
+    pg.roundRect(-width / 2, -height / 2, width, height, 10);
+    pg.fill(); pg.stroke();
+    this.promptLabel.node.getComponent(UITransform)?.setContentSize(width - 14, 26);
+  }
+}

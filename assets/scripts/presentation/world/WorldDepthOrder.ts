@@ -28,6 +28,10 @@ export const WORLD_SCENE_LABEL_SUFFIX = "_label";
 export const WORLD_PLAYER_LABEL_NODE_NAME = "PlayerLabel";
 export const WORLD_EMPLOYEE_LABEL_NODE_NAME = "EmployeeLabel";
 export const WORLD_CUSTOMER_LABEL_PREFIX = "CustomerLabel_";
+/** TASK-012C：街区运行时店面/门/外部装饰（base=地面层/立面底座，prop=按 y 与角色互遮挡，upper=门框/雨棚/招牌叠在角色之上）。 */
+export const WORLD_TOWN_BASE_NODE_PREFIX = "TownBase_";
+export const WORLD_TOWN_PROP_NODE_PREFIX = "TownProp_";
+export const WORLD_TOWN_UPPER_NODE_PREFIX = "TownUpper_";
 
 export interface WorldDepthEntry {
   readonly name: string;
@@ -49,6 +53,8 @@ export function classifyWorldNodeName(name: string): WorldDepthKind {
   if (name.endsWith(WORLD_SCENE_LABEL_SUFFIX)) return "label";
   if (name === WORLD_PLAYER_LABEL_NODE_NAME || name === WORLD_EMPLOYEE_LABEL_NODE_NAME) return "label";
   if (name.startsWith(WORLD_CUSTOMER_LABEL_PREFIX)) return "label";
+  if (name.startsWith(WORLD_TOWN_BASE_NODE_PREFIX)) return "background";
+  if (name.startsWith(WORLD_TOWN_PROP_NODE_PREFIX)) return "character";
   return "other";
 }
 

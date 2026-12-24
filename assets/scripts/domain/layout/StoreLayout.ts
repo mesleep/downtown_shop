@@ -1,10 +1,16 @@
 /**
- * TASK-011A — StoreLayout 草稿/提交纯函数（无状态、无 RNG、无时间）。
+ * TASK-011A / TASK-012D — StoreLayout 草稿/提交纯函数（无状态、无 RNG、无时间）。
  *
  * StoreLayoutDraft 只在内存中：{ base: 进入装修时的正式布局, working: 当前草稿, undoStack: 撤销历史 }。
  * 对草稿的每个操作都返回**新** draft（入参不被修改）；失败时原样返回旧 draft + issues。
- * 提交（commit）只在整份 working 通过 validateStoreLayoutSnapshot 后产出一个新的正式快照；
- * 取消（cancel）直接返回 base 的副本。草稿与撤销历史从不进入存档。
+ * 操作统一适用于 interior + exterior：
+ * - add / move / rotate / delete：interior 与 frontage 自由模块；facade 槽位不可移动/旋转。
+ * - set_facade_slot：替换/置空 facade 固定槽位（只能选 allowedCatalogIds 里的目录模块）。
+ * 每次成功操作都会用 validateStoreLayoutSnapshot 校验整份 working（含“至少保留 1 个 exterior 实例”），
+ * 因此草稿始终合法；commit 只产出通过严格校验的规范排序新快照；cancel 返回 base 副本。
+ *
+ * previewStoreLayoutDraftOperation 是纯预览（不修改 draft）：结构化套用候选修改（即使非法）并
+ * 返回规范化快照 + issues，供 UI 显示红色非法预览；它永远不会进入存档。
  */
 
 import type {
@@ -18,11 +24,12 @@ import type {
 import {
   canonicalizeStoreLayoutSnapshot,
   cloneStoreLayoutSnapshot,
+  findStoreFacadeSlotDefinition,
+  findStoreModuleCatalogEntry,
   validateStoreLayoutSnapshot,
-  validateStoreModulePlacement,
 } from "./StoreLayoutRules";
 
-/** 装修中的草稿布局（不存档）。 */
+/** 装修中的草稿布局（不存档；interior + exterior 共用同一份）。 */
 export interface StoreLayoutDraft {
   /** 进入草稿时的已提交布局（规范排序副本）。cancel 的返回值。 */
   readonly base: StoreLayoutSnapshot;
@@ -30,7 +37,7 @@ export interface StoreLayoutDraft {
   readonly working: StoreLayoutSnapshot;
   /** 成功应用的操作数（用于 UI 判断 dirty / 重绘）。 */
   readonly revision: number;
-  /** 每次成功操作前的 working 快照栈（011B 的“撤销当前操作”）。 */
+  /** 每次成功操作前的 working 快照栈（011B/012D 的“撤销当前操作”）。 */
   readonly undoStack: readonly StoreLayoutSnapshot[];
 }
 
@@ -38,7 +45,8 @@ export type StoreLayoutDraftOperation =
   | { readonly type: "add"; readonly instance: StoreModuleInstance }
   | { readonly type: "move"; readonly instanceId: string; readonly gridX: number; readonly gridY: number }
   | { readonly type: "rotate"; readonly instanceId: string; readonly rotation: StoreModuleRotation }
-  | { readonly type: "delete"; readonly instanceId: string };
+  | { readonly type: "delete"; readonly instanceId: string }
+  | { readonly type: "set_facade_slot"; readonly slotId: string; readonly catalogId: string | null };
 
 export type StoreLayoutDraftOutcome =
   | { readonly ok: true; readonly draft: StoreLayoutDraft; readonly issues: readonly [] }
@@ -47,6 +55,13 @@ export type StoreLayoutDraftOutcome =
 export type StoreLayoutCommitOutcome =
   | { readonly ok: true; readonly snapshot: StoreLayoutSnapshot; readonly issues: readonly [] }
   | { readonly ok: false; readonly snapshot: null; readonly issues: readonly StoreLayoutIssue[] };
+
+/** 纯预览结果：snapshot 含候选修改（即使非法），issues 为整份校验/结构问题。 */
+export interface StoreLayoutPreview {
+  readonly ok: boolean;
+  readonly snapshot: StoreLayoutSnapshot;
+  readonly issues: readonly StoreLayoutIssue[];
+}
 
 function draftIssue(code: StoreLayoutIssueCode, path: string, message: string, instanceId?: string): StoreLayoutIssue {
   return instanceId === undefined ? { code, path, message } : { code, path, message, instanceId };
@@ -82,72 +97,147 @@ export function isStoreLayoutDraftDirty(draft: StoreLayoutDraft): boolean {
   return JSON.stringify(canonicalizeStoreLayoutSnapshot(draft.working)) !== JSON.stringify(draft.base);
 }
 
+/** 草稿中 facade 槽位当前实例（无则 null）。 */
+export function findFacadeSlotInstance(
+  snapshot: StoreLayoutSnapshot,
+  slotId: string,
+): StoreModuleInstance | undefined {
+  return snapshot.instances.find((instance) => instance.spaceId === "shop_facade" && instance.slotId === slotId);
+}
+
+interface StructuralResult {
+  readonly working: StoreLayoutSnapshot;
+  readonly issues: readonly StoreLayoutIssue[];
+}
+
 /**
- * 应用一个草稿操作。失败时（目录非法、越界、压固定区域、与其它模块重叠、未知实例 id 等）
- * 返回原 draft 不变 + issues，绝不产生部分写入。
+ * 只做结构套用（不校验几何合法性）：供 apply 与 preview 共用。
+ * 对“未知实例/未知槽位/不可移动 facade”这类无法表达候选修改的情况直接返回 issue 与原 working。
+ */
+function applyOperationStructurally(
+  working: StoreLayoutSnapshot,
+  definition: StoreLayoutDefinition,
+  operation: StoreLayoutDraftOperation,
+): StructuralResult {
+  const instances = working.instances;
+  switch (operation.type) {
+    case "add": {
+      return { working: { schemaVersion: working.schemaVersion, instances: [...instances, operation.instance] }, issues: [] };
+    }
+    case "move": {
+      const index = instances.findIndex((candidate) => candidate.id === operation.instanceId);
+      if (index < 0) {
+        return { working, issues: [draftIssue("LAYOUT_UNKNOWN_INSTANCE_ID", "$.instances", `草稿中不存在模块实例 "${operation.instanceId}"。`, operation.instanceId)] };
+      }
+      const current = instances[index]!;
+      if (current.spaceId === "shop_facade") {
+        return { working, issues: [draftIssue("LAYOUT_FACADE_SLOT_IMMOVABLE", `$.instances[${index}]`, `facade 槽位实例 ${current.id} 不可移动；请用 setFacadeSlot 替换。`, current.id)] };
+      }
+      const next = instances.slice();
+      next[index] = { ...current, gridX: operation.gridX, gridY: operation.gridY };
+      return { working: { schemaVersion: working.schemaVersion, instances: next }, issues: [] };
+    }
+    case "rotate": {
+      const index = instances.findIndex((candidate) => candidate.id === operation.instanceId);
+      if (index < 0) {
+        return { working, issues: [draftIssue("LAYOUT_UNKNOWN_INSTANCE_ID", "$.instances", `草稿中不存在模块实例 "${operation.instanceId}"。`, operation.instanceId)] };
+      }
+      const current = instances[index]!;
+      if (current.spaceId === "shop_facade") {
+        return { working, issues: [draftIssue("LAYOUT_FACADE_SLOT_IMMOVABLE", `$.instances[${index}]`, `facade 槽位实例 ${current.id} 不可旋转；槽位固定朝向。`, current.id)] };
+      }
+      const next = instances.slice();
+      next[index] = { ...current, rotation: operation.rotation };
+      return { working: { schemaVersion: working.schemaVersion, instances: next }, issues: [] };
+    }
+    case "delete": {
+      const index = instances.findIndex((candidate) => candidate.id === operation.instanceId);
+      if (index < 0) {
+        return { working, issues: [draftIssue("LAYOUT_UNKNOWN_INSTANCE_ID", "$.instances", `草稿中不存在模块实例 "${operation.instanceId}"。`, operation.instanceId)] };
+      }
+      return {
+        working: { schemaVersion: working.schemaVersion, instances: instances.filter((_item, candidateIndex) => candidateIndex !== index) },
+        issues: [],
+      };
+    }
+    case "set_facade_slot": {
+      const slot = findStoreFacadeSlotDefinition(definition, operation.slotId);
+      if (slot === undefined) {
+        return { working, issues: [draftIssue("LAYOUT_UNKNOWN_FACADE_SLOT", "$.operation.slotId", `未知的 facade 槽位 "${operation.slotId}"。`)] };
+      }
+      const existingIndex = instances.findIndex((candidate) => candidate.spaceId === "shop_facade" && candidate.slotId === slot.id);
+      const existing = existingIndex >= 0 ? instances[existingIndex] : undefined;
+      if (operation.catalogId === null) {
+        if (existingIndex < 0) return { working, issues: [] };
+        return {
+          working: { schemaVersion: working.schemaVersion, instances: instances.filter((_item, candidateIndex) => candidateIndex !== existingIndex) },
+          issues: [],
+        };
+      }
+      const entry = findStoreModuleCatalogEntry(definition, operation.catalogId);
+      if (entry === undefined) {
+        return { working, issues: [draftIssue("LAYOUT_UNKNOWN_CATALOG_ID", "$.operation.catalogId", `catalogId "${operation.catalogId}" 不在模块目录中。`)] };
+      }
+      const candidate: StoreModuleInstance = {
+        id: existing?.id ?? `facade_${slot.id}`,
+        catalogId: entry.id,
+        kind: entry.kind,
+        area: "exterior",
+        spaceId: "shop_facade",
+        slotId: slot.id,
+        gridX: slot.gridX,
+        gridY: slot.gridY,
+        rotation: 0,
+        level: existing?.level ?? 1,
+      };
+      if (existingIndex >= 0) {
+        const next = instances.slice();
+        next[existingIndex] = candidate;
+        return { working: { schemaVersion: working.schemaVersion, instances: next }, issues: [] };
+      }
+      return { working: { schemaVersion: working.schemaVersion, instances: [...instances, candidate] }, issues: [] };
+    }
+    default: {
+      const exhaustive: never = operation;
+      return { working, issues: [draftIssue("LAYOUT_UNKNOWN_INSTANCE_ID", "$.operation", `未知的草稿操作：${JSON.stringify(exhaustive)}。`)] };
+    }
+  }
+}
+
+/**
+ * 应用一个草稿操作。失败时（目录非法、越界、压固定区域/门净空、与其它模块重叠、未知实例 id、
+ * 槽位候选不符、清空全部 exterior 等）返回原 draft 不变 + issues，绝不产生部分写入。
+ * 成功后 draft.working 始终通过严格校验（含 interior + exterior）。
  */
 export function applyStoreLayoutDraftOperation(
   draft: StoreLayoutDraft,
   definition: StoreLayoutDefinition,
   operation: StoreLayoutDraftOperation,
 ): StoreLayoutDraftOutcome {
-  const working = draft.working;
-  switch (operation.type) {
-    case "add": {
-      const instance = operation.instance;
-      const issues: StoreLayoutIssue[] = [];
-      if (working.instances.some((candidate) => candidate.id === instance.id)) {
-        issues.push(draftIssue("LAYOUT_DUPLICATE_ID", "$.instances", `模块实例 id "${instance.id}" 已存在；不能重复添加。`, instance.id));
-      }
-      issues.push(...validateStoreModulePlacement(instance, definition, working.instances, { path: "$.instances" }));
-      if (issues.length > 0) return failed(draft, issues);
-      return applied(draft, {
-        schemaVersion: working.schemaVersion,
-        instances: [...working.instances, instance],
-      });
-    }
-    case "move": {
-      const index = working.instances.findIndex((candidate) => candidate.id === operation.instanceId);
-      if (index < 0) {
-        return failed(draft, [draftIssue("LAYOUT_UNKNOWN_INSTANCE_ID", "$.instances", `草稿中不存在模块实例 "${operation.instanceId}"。`, operation.instanceId)]);
-      }
-      const current = working.instances[index]!;
-      const candidate: StoreModuleInstance = { ...current, gridX: operation.gridX, gridY: operation.gridY };
-      const others = working.instances.filter((_item, candidateIndex) => candidateIndex !== index);
-      const issues = validateStoreModulePlacement(candidate, definition, others, { path: `$.instances[${index}]` });
-      if (issues.length > 0) return failed(draft, issues);
-      const instances = working.instances.slice();
-      instances[index] = candidate;
-      return applied(draft, { schemaVersion: working.schemaVersion, instances });
-    }
-    case "rotate": {
-      const index = working.instances.findIndex((candidate) => candidate.id === operation.instanceId);
-      if (index < 0) {
-        return failed(draft, [draftIssue("LAYOUT_UNKNOWN_INSTANCE_ID", "$.instances", `草稿中不存在模块实例 "${operation.instanceId}"。`, operation.instanceId)]);
-      }
-      const current = working.instances[index]!;
-      const candidate: StoreModuleInstance = { ...current, rotation: operation.rotation };
-      const others = working.instances.filter((_item, candidateIndex) => candidateIndex !== index);
-      const issues = validateStoreModulePlacement(candidate, definition, others, { path: `$.instances[${index}]` });
-      if (issues.length > 0) return failed(draft, issues);
-      const instances = working.instances.slice();
-      instances[index] = candidate;
-      return applied(draft, { schemaVersion: working.schemaVersion, instances });
-    }
-    case "delete": {
-      const index = working.instances.findIndex((candidate) => candidate.id === operation.instanceId);
-      if (index < 0) {
-        return failed(draft, [draftIssue("LAYOUT_UNKNOWN_INSTANCE_ID", "$.instances", `草稿中不存在模块实例 "${operation.instanceId}"。`, operation.instanceId)]);
-      }
-      const instances = working.instances.filter((_item, candidateIndex) => candidateIndex !== index);
-      return applied(draft, { schemaVersion: working.schemaVersion, instances });
-    }
-    default: {
-      // 防御未知/畸形操作（运行期来自 UI 的数据不可信）：不修改草稿。
-      const exhaustive: never = operation;
-      return failed(draft, [draftIssue("LAYOUT_UNKNOWN_INSTANCE_ID", "$.operation", `未知的草稿操作：${JSON.stringify(exhaustive)}。`)]);
-    }
-  }
+  const structural = applyOperationStructurally(draft.working, definition, operation);
+  if (structural.issues.length > 0) return failed(draft, structural.issues);
+  const validation = validateStoreLayoutSnapshot(structural.working, definition);
+  if (!validation.ok) return failed(draft, validation.issues);
+  return applied(draft, structural.working);
+}
+
+/**
+ * 纯预览：套用候选修改（即使非法也包含在返回快照里），并给出完整 issues。
+ * 不修改 draft / 服务状态，不进入存档；供 UI 做红色非法预览（配合 StoreLayoutService.preview*）。
+ */
+export function previewStoreLayoutDraftOperation(
+  draft: StoreLayoutDraft,
+  definition: StoreLayoutDefinition,
+  operation: StoreLayoutDraftOperation,
+): StoreLayoutPreview {
+  const structural = applyOperationStructurally(draft.working, definition, operation);
+  const validation = validateStoreLayoutSnapshot(structural.working, definition);
+  const issues: StoreLayoutIssue[] = [...structural.issues, ...(validation.ok ? [] : validation.issues)];
+  return {
+    ok: issues.length === 0,
+    snapshot: canonicalizeStoreLayoutSnapshot(structural.working),
+    issues,
+  };
 }
 
 /** 撤销最近一次成功操作；无历史时返回原 draft + LAYOUT_NOTHING_TO_UNDO。 */

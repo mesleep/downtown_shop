@@ -239,7 +239,10 @@ export class WorldView {
   }
 
   private createLabels(region: RegionDefinition): void {
+    const doorIds = new Set(((region as unknown as { doors?: readonly { id: string }[] }).doors ?? []).map((door) => door.id));
     for (const obstacle of region.obstacles) {
+      // TASK-012C：自店/批发部用街景运行时立面与招牌表达，不再叠一个悬空建筑名标签。
+      if (obstacle.id === "shop_building" || obstacle.id === "wholesale_building") continue;
       if (obstacle.displayName !== undefined) {
         const artLoaded = this.art !== null && this.art.getScene(region.id) !== null;
         // 像素场景下标签放在物体上方；收银台例外放在柜台前沿下方，避免被身后的员工名牌压住。
@@ -252,10 +255,15 @@ export class WorldView {
       }
     }
     for (const exit of region.exits) {
+      // TASK-012B：真实门对象替代屏幕边缘“→ 目的地”文字；门附近由 TownPresentationView 显示小提示/高亮。
+      if (doorIds.has(exit.id)) continue;
       this.createLabel(`${exit.id}_label`, `→ ${exit.displayName}`, exit.position.x, exit.position.y + 32, 20);
     }
     for (const interaction of region.interactions) {
       if (interaction.type === "notice_board") {
+        // TASK-012A：公告栏同时是固定障碍物（notice_board_label 已贴在木框上方）；
+        // 不再为交互点另画一份“老街公告栏”，避免同屏出现两块同名标签。
+        if (region.obstacles.some((obstacle) => obstacle.kind === "notice_board")) continue;
         const boardLabelY = this.art !== null && this.art.getScene(region.id) !== null
           ? interaction.position.y - 48
           : interaction.position.y + 26;

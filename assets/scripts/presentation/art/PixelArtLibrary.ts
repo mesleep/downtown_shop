@@ -47,6 +47,21 @@ export const PIXEL_ART_CUSTOMER_STATUS_SHEET_PATH = "art/ui/customer_status_icon
 export const CUSTOMER_STATUS_ICON_CELL_SIZE = 24;
 export const CUSTOMER_STATUS_ICON_COLUMNS = 8;
 
+/**
+ * TASK-012 街区运行时美术（coarse 2px，透明 RGBA）：新街区底图仍走 environment/scene_old_street；
+ * 自店/批发部立面、门、可自定义外部装饰按 key 从 art/coarse/town/<key> 读取；缺图由表现层回退绘制。
+ */
+export const PIXEL_ART_TOWN_KEYS = [
+  "shop_base", "shop_door", "wholesale_storefront", "door_return_shop", "door_return_market",
+  "shop_sign_warm", "shop_sign_lightbox", "shop_sign_cloth",
+  "shop_awning_red", "shop_awning_cream",
+  "shop_lamp_lantern", "shop_lamp_sconce",
+  "shop_window_goods", "shop_window_flowers", "shop_door_mat",
+  "deco_pot_plant", "deco_pot_flower", "deco_bench", "deco_bike", "deco_menu_board", "deco_drink_barrel",
+] as const;
+export type PixelArtTownKey = (typeof PIXEL_ART_TOWN_KEYS)[number];
+export const PIXEL_ART_TOWN_PATH_PREFIX = "art/coarse/town/";
+
 function allSpriteFramesForStyle(style: PixelArtStyle): readonly string[] {
   const world = (detailedPath: string): string => resolveArtPathForStyle(detailedPath, style);
   return [
@@ -58,6 +73,7 @@ function allSpriteFramesForStyle(style: PixelArtStyle): readonly string[] {
     "art/characters/portraits/player",
     "art/characters/portraits/employee",
     world(PRODUCT_ICON_ATLAS.path),
+    ...PIXEL_ART_TOWN_KEYS.map((key) => `${PIXEL_ART_TOWN_PATH_PREFIX}${key}`),
   ];
 }
 
@@ -177,6 +193,11 @@ export class PixelArtLibrary {
 
   public get(path: string): SpriteFrame | null {
     return this.frames.get(path) ?? null;
+  }
+
+  /** TASK-012：街区运行时 sprite（coarse 2px）；缺图返回 null，调用方回退程序化绘制。 */
+  public getTownSprite(key: PixelArtTownKey | string): SpriteFrame | null {
+    return this.frames.get(`${PIXEL_ART_TOWN_PATH_PREFIX}${key}`) ?? null;
   }
 
   public getScene(regionId: string): SpriteFrame | null {

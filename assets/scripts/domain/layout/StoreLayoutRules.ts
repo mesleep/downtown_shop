@@ -1,11 +1,20 @@
 /**
- * TASK-011A — StoreLayout 纯规则：占地/旋转/交互点几何、放置合法性、快照校验、
- * default-store-layout.json 资源校验。
+ * TASK-011A / TASK-012D — StoreLayout 纯规则：占地/旋转/交互点几何、放置合法性、快照校验、
+ * default-store-layout.json（schemaVersion 2）资源校验。
  *
  * 本模块不 import cc / DOM / Node API，不读时间、不取随机；所有输出只由入参决定。
- * 011A 的放置合法性覆盖：结构/目录引用、旋转合法性、世界边界、与固定区域重叠、模块之间重叠。
- * TASK-011C 的完整可达性（入口→货架交互点→收银队列→收银台→出口、玩家可达库存区）在
- * validateStoreModulePlacement 之上另行实现：固定区域/交互点/货架容器元数据已在此提供。
+ *
+ * 空间：
+ * - shop_floor（area=interior）：沿用 011A 规则（世界 960×704、固定区域、模块重叠、旋转）。
+ * - shop_facade（area=exterior）：固定槽位；由 slotId 决定 rect；只能选用槽位 allowedCatalogIds
+ *   里的目录模块；gridX/gridY 必须等于槽位 anchor（floor(rect/16)）；rotation 必须为 0；同槽唯一。
+ * - shop_frontage（area=exterior）：前坪自由网格（origin=(512,768)，24×8 格）；footprint 可旋转
+ *   （90/270 占格互换）；必须在前坪内、不得压门净空（96×128 整列）、不得压 facade 槽位、
+ *   不得与其它前坪模块重叠。前坪南侧紧邻主路 y=640..768 → 前坪边界自身保证不进入主路。
+ *
+ * 011A 的放置合法性覆盖结构/目录引用/旋转/边界/固定区域/模块重叠；TASK-011C 的完整可达性
+ * 仍在其上另行实现（固定区域 accessPoint、货架 interactionPoint、shelfContainerId 已提供）。
+ * TASK-012D 的 exterior 校验为确定性几何校验，不含随机/时间。
  */
 
 import {
@@ -14,9 +23,15 @@ import {
   STORE_LAYOUT_DEFINITION_SCHEMA_VERSION,
   STORE_LAYOUT_GRID_SIZE,
   STORE_LAYOUT_SCHEMA_VERSION,
+  STORE_LAYOUT_SCHEMA_VERSION_V1,
+  STORE_MODULE_AREAS,
   STORE_MODULE_KINDS,
   STORE_MODULE_ROTATIONS,
+  STORE_MODULE_SPACE_IDS,
+  getStoreModuleAreaForSpace,
   type StoreDecorationEffect,
+  type StoreExteriorDefinition,
+  type StoreFacadeSlotDefinition,
   type StoreFixedRegion,
   type StoreFootprint,
   type StoreInteractionPoint,
@@ -25,11 +40,14 @@ import {
   type StoreLayoutIssueCode,
   type StoreLayoutResourceValidationResult,
   type StoreLayoutSnapshot,
+  type StoreLayoutSnapshotV1,
   type StoreLayoutValidationResult,
+  type StoreModuleArea,
   type StoreModuleCatalogEntry,
   type StoreModuleInstance,
   type StoreModuleKind,
   type StoreModuleRotation,
+  type StoreModuleSpaceId,
   type StoreRect,
 } from "./StoreLayoutTypes";
 
@@ -39,6 +57,9 @@ export const STORE_MODULE_INSTANCE_FIELDS = [
   "id",
   "catalogId",
   "kind",
+  "area",
+  "spaceId",
+  "slotId",
   "gridX",
   "gridY",
   "rotation",
@@ -52,33 +73,45 @@ const LAYOUT_RESOURCE_FIELDS: ReadonlySet<string> = new Set([
   "gridSize",
   "world",
   "fixedRegions",
+  "exterior",
   "modules",
   "defaultLayout",
 ]);
-const FIXED_REGION_FIELDS: ReadonlySet<string> = new Set(["id", "kind", "displayName", "rect", "accessPoint"]);
-const SHELF_MODULE_FIELDS: ReadonlySet<string> = new Set([
+const EXTERIOR_FIELDS: ReadonlySet<string> = new Set([
+  "world",
+  "storefront",
+  "frontage",
+  "doorApproach",
+  "doorClearance",
+  "facadeSlots",
+]);
+const FACADE_SLOT_FIELDS: ReadonlySet<string> = new Set([
   "id",
-  "kind",
   "displayName",
-  "footprint",
-  "spriteAssetId",
-  "rotatable",
+  "rect",
+  "gridX",
+  "gridY",
+  "defaultCatalogId",
+  "allowedCatalogIds",
+]);
+const FIXED_REGION_FIELDS: ReadonlySet<string> = new Set(["id", "kind", "displayName", "rect", "accessPoint"]);
+const MODULE_COMMON_FIELDS = ["id", "kind", "displayName", "footprint", "spriteAssetId", "rotatable", "area", "spaceId"] as const;
+const SHELF_MODULE_FIELDS: ReadonlySet<string> = new Set([
+  ...MODULE_COMMON_FIELDS,
   "productCategories",
   "shelfContainerId",
   "interactionPoint",
 ]);
-const DECORATION_MODULE_FIELDS: ReadonlySet<string> = new Set([
-  "id",
-  "kind",
-  "displayName",
-  "footprint",
-  "spriteAssetId",
-  "rotatable",
+const DECORATION_MODULE_FIELDS: ReadonlySet<string> = new Set([...MODULE_COMMON_FIELDS, "tags", "effects"]);
+const FACADE_DECORATION_MODULE_FIELDS: ReadonlySet<string> = new Set([
+  ...MODULE_COMMON_FIELDS,
   "tags",
   "effects",
+  "slotIds",
 ]);
 const FOOTPRINT_FIELDS: ReadonlySet<string> = new Set(["cellsX", "cellsY"]);
 const RECT_FIELDS: ReadonlySet<string> = new Set(["x", "y", "width", "height"]);
+const POINT_FIELDS: ReadonlySet<string> = new Set(["x", "y"]);
 const INTERACTION_POINT_FIELDS: ReadonlySet<string> = new Set(["x", "y", "radius"]);
 const EFFECT_FIELDS: ReadonlySet<string> = new Set(["kind", "targetTags", "radiusCells", "valueBps", "capBps"]);
 const WORLD_FIELDS: ReadonlySet<string> = new Set(["width", "height"]);
@@ -97,7 +130,7 @@ export interface StoreLayoutResourceReferences {
 
 export interface StoreModulePlacementOptions {
   readonly path?: string;
-  /** 移动/旋转已存在实例时忽略自身（以及同 id 项）。 */
+  /** 移动/旋转已存在实例时忽略同 id 项（调用方通常已把它从 others 中剔除）。 */
   readonly ignoreInstanceId?: string;
 }
 
@@ -129,6 +162,22 @@ export function isStoreModuleKind(value: unknown): value is StoreModuleKind {
   return typeof value === "string" && (STORE_MODULE_KINDS as readonly string[]).includes(value);
 }
 
+function isStoreModuleArea(value: unknown): value is StoreModuleArea {
+  return typeof value === "string" && (STORE_MODULE_AREAS as readonly string[]).includes(value);
+}
+
+function isStoreModuleSpaceId(value: unknown): value is StoreModuleSpaceId {
+  return typeof value === "string" && (STORE_MODULE_SPACE_IDS as readonly string[]).includes(value);
+}
+
+function isStringArray(value: unknown, minLength: number, maxLength: number = TAG_MAX_LENGTH): value is readonly string[] {
+  return (
+    Array.isArray(value) &&
+    value.length >= minLength &&
+    value.every((item) => typeof item === "string" && item.trim() !== "" && item.length <= maxLength)
+  );
+}
+
 function issue(code: StoreLayoutIssueCode, path: string, message: string, instanceId?: string): StoreLayoutIssue {
   return instanceId === undefined ? { code, path, message } : { code, path, message, instanceId };
 }
@@ -148,28 +197,55 @@ export function getModuleFootprintCells(footprint: StoreFootprint, rotation: Sto
   return { cellsX: footprint.cellsX, cellsY: footprint.cellsY };
 }
 
-/** 模块旋转后的世界占地矩形（px）。调用方保证 catalog 已找到且 rotation 合法。 */
+/**
+ * 模块旋转后的矩形（px）。
+ * - 不传 definition（或 spaceId=shop_floor）：沿用 011A 语义 = `gridX*16, gridY*16`（室内世界坐标）。
+ * - 传 definition 且 spaceId=shop_frontage：前坪 origin + grid*16。
+ * - 传 definition 且 spaceId=shop_facade：槽位固定 rect（由 slotId 解析）；槽位缺失时退回 grid 计算。
+ */
 export function getStoreModuleRect(
   entry: StoreModuleCatalogEntry,
-  instance: Pick<StoreModuleInstance, "gridX" | "gridY" | "rotation">,
+  instance: Pick<StoreModuleInstance, "gridX" | "gridY" | "rotation"> & Partial<Pick<StoreModuleInstance, "spaceId" | "slotId">>,
+  definition?: StoreLayoutDefinition,
 ): StoreRect {
   const cells = getModuleFootprintCells(entry.footprint, instance.rotation);
+  if (definition !== undefined && instance.spaceId === "shop_facade") {
+    const slot = definition.exterior.facadeSlots.find((candidate) => candidate.id === instance.slotId);
+    if (slot !== undefined) return { ...slot.rect };
+  }
+  let originX = instance.gridX * GRID;
+  let originY = instance.gridY * GRID;
+  if (definition !== undefined && instance.spaceId === "shop_frontage") {
+    originX += definition.exterior.frontage.x;
+    originY += definition.exterior.frontage.y;
+  }
   return {
-    x: instance.gridX * GRID,
-    y: instance.gridY * GRID,
+    x: originX,
+    y: originY,
     width: cells.cellsX * GRID,
     height: cells.cellsY * GRID,
   };
+}
+
+/** 世界坐标矩形（所有空间统一入口；等价于 getStoreModuleRect(entry, instance, definition)）。 */
+export function getStoreModuleWorldRect(
+  entry: StoreModuleCatalogEntry,
+  instance: Pick<StoreModuleInstance, "gridX" | "gridY" | "rotation"> & Partial<Pick<StoreModuleInstance, "spaceId" | "slotId">>,
+  definition: StoreLayoutDefinition,
+): StoreRect {
+  return getStoreModuleRect(entry, instance, definition);
 }
 
 /**
  * 模块交互点的世界坐标（011C 可达性/011B 预览用）。
  * 交互点先相对 rotation=0 的占地左下角定义，再绕占地中心顺时针旋转；90/270 时外接矩形互换。
  * 例：shelf_snacks（13×4 格，交互点 (104,-26)）在 gridX=9, gridY=26 → 世界 (248, 390)。
+ * 传入 definition 时，shop_frontage 的基准 origin 加上前坪原点（店外装饰目前无交互点，返回 null）。
  */
 export function getStoreModuleInteractionPoint(
   entry: StoreModuleCatalogEntry,
-  instance: Pick<StoreModuleInstance, "gridX" | "gridY" | "rotation">,
+  instance: Pick<StoreModuleInstance, "gridX" | "gridY" | "rotation"> & Partial<Pick<StoreModuleInstance, "spaceId">>,
+  definition?: StoreLayoutDefinition,
 ): StoreInteractionPoint | null {
   const local = entry.interactionPoint;
   if (local === null) return null;
@@ -190,9 +266,15 @@ export function getStoreModuleInteractionPoint(
     ry = dx;
   }
   const rotated = getModuleFootprintCells(entry.footprint, instance.rotation);
+  let originX = instance.gridX * GRID;
+  let originY = instance.gridY * GRID;
+  if (definition !== undefined && instance.spaceId === "shop_frontage") {
+    originX += definition.exterior.frontage.x;
+    originY += definition.exterior.frontage.y;
+  }
   return {
-    x: instance.gridX * GRID + (rotated.cellsX * GRID) / 2 + rx,
-    y: instance.gridY * GRID + (rotated.cellsY * GRID) / 2 + ry,
+    x: originX + (rotated.cellsX * GRID) / 2 + rx,
+    y: originY + (rotated.cellsY * GRID) / 2 + ry,
     radius: local.radius,
   };
 }
@@ -209,7 +291,29 @@ export function findStoreModuleCatalogEntry(
   return definition.modules.find((entry) => entry.id === catalogId);
 }
 
-/** 点击/落点查询：返回覆盖指定世界点的模块实例（从上到下按实例 id 排序，确定性）。 */
+export function findStoreFacadeSlotDefinition(
+  definition: StoreLayoutDefinition,
+  slotId: string,
+): StoreFacadeSlotDefinition | undefined {
+  return definition.exterior.facadeSlots.find((slot) => slot.id === slotId);
+}
+
+/** 前坪模块的规范世界矩形（来自前坪 origin + grid）；不做校验。 */
+export function getFrontageModuleWorldRect(
+  definition: StoreLayoutDefinition,
+  entry: StoreModuleCatalogEntry,
+  instance: Pick<StoreModuleInstance, "gridX" | "gridY" | "rotation">,
+): StoreRect {
+  const cells = getModuleFootprintCells(entry.footprint, instance.rotation);
+  return {
+    x: definition.exterior.frontage.x + instance.gridX * GRID,
+    y: definition.exterior.frontage.y + instance.gridY * GRID,
+    width: cells.cellsX * GRID,
+    height: cells.cellsY * GRID,
+  };
+}
+
+/** 点击/落点查询：返回覆盖指定世界点的模块实例（室内 + 店外，按实例 id 排序，确定性）。 */
 export function findStoreModulesAtWorldPoint(
   definition: StoreLayoutDefinition,
   snapshot: StoreLayoutSnapshot,
@@ -220,7 +324,7 @@ export function findStoreModulesAtWorldPoint(
     .filter((instance) => {
       const entry = findStoreModuleCatalogEntry(definition, instance.catalogId);
       if (entry === undefined) return false;
-      const rect = getStoreModuleRect(entry, instance);
+      const rect = getStoreModuleRect(entry, instance, definition);
       return worldX >= rect.x && worldX < rect.x + rect.width && worldY >= rect.y && worldY < rect.y + rect.height;
     })
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
@@ -238,6 +342,9 @@ export function cloneStoreLayoutSnapshot(snapshot: StoreLayoutSnapshot): StoreLa
       id: instance.id,
       catalogId: instance.catalogId,
       kind: instance.kind,
+      area: instance.area,
+      spaceId: instance.spaceId,
+      slotId: instance.slotId,
       gridX: instance.gridX,
       gridY: instance.gridY,
       rotation: instance.rotation,
@@ -255,6 +362,9 @@ export function canonicalizeStoreLayoutSnapshot(snapshot: StoreLayoutSnapshot): 
         id: instance.id,
         catalogId: instance.catalogId,
         kind: instance.kind,
+        area: instance.area,
+        spaceId: instance.spaceId,
+        slotId: instance.slotId,
         gridX: instance.gridX,
         gridY: instance.gridY,
         rotation: instance.rotation,
@@ -272,18 +382,50 @@ export function nextStoreModuleRotation(rotation: StoreModuleRotation): StoreMod
   return ((rotation + 90) % 360) as StoreModuleRotation;
 }
 
+/**
+ * v2 → v1 快照投影（仅 interior 实例，剥离 area/spaceId/slotId）：只用于构造 v4 时代迁移的
+ * 默认 layout 参数，以及 v4→v5 迁移测试。不用于读档（v5 只接受 v2）。
+ */
+export function toStoreLayoutSnapshotV1(snapshot: StoreLayoutSnapshot): StoreLayoutSnapshotV1 {
+  return {
+    schemaVersion: STORE_LAYOUT_SCHEMA_VERSION_V1,
+    instances: snapshot.instances
+      .filter((instance) => instance.area === "interior")
+      .map((instance) => ({
+        id: instance.id,
+        catalogId: instance.catalogId,
+        kind: instance.kind,
+        gridX: instance.gridX,
+        gridY: instance.gridY,
+        rotation: instance.rotation,
+        level: instance.level,
+      }))
+      .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
+  };
+}
+
+/** 默认 exterior 实例（定义里 defaultLayout 的 exterior 部分；用于回退与迁移）。 */
+export function getDefaultExteriorInstances(definition: StoreLayoutDefinition): readonly StoreModuleInstance[] {
+  return definition.defaultLayout.instances.filter((instance) => instance.area === "exterior");
+}
+
+/** 默认 interior 实例。 */
+export function getDefaultInteriorInstances(definition: StoreLayoutDefinition): readonly StoreModuleInstance[] {
+  return definition.defaultLayout.instances.filter((instance) => instance.area === "interior");
+}
+
 // ---------------------------------------------------------------------------------------------
-// 单实例字段校验（快照校验与草稿放置校验共用）
+// 单实例字段校验（快照校验、放置校验、草稿 op 共用）
 // ---------------------------------------------------------------------------------------------
 
 interface Candidate {
   readonly index: number;
-  readonly instance: StoreModuleInstance;
-  readonly entry: StoreModuleCatalogEntry;
   readonly path: string;
+  readonly entry: StoreModuleCatalogEntry;
+  readonly instance: StoreModuleInstance;
 }
 
-function readCandidate(
+function readInstance(
   raw: unknown,
   definition: StoreLayoutDefinition,
   path: string,
@@ -294,8 +436,8 @@ function readCandidate(
     issues.push(issue("LAYOUT_INVALID_INSTANCE", path, "模块实例必须是 JSON 对象。"));
     return null;
   }
-  const id = typeof raw.id === "string" ? raw.id : null;
-  const issueId = id === null || id.trim() === "" ? undefined : id;
+  const rawId = typeof raw.id === "string" ? raw.id : null;
+  const issueId = rawId === null || rawId.trim() === "" ? undefined : rawId;
   for (const key of Object.keys(raw)) {
     if (!INSTANCE_FIELD_SET.has(key)) {
       issues.push(issue("LAYOUT_UNKNOWN_FIELD", `${path}.${key}`, `模块实例不允许未知字段 "${key}"；拒绝静默丢弃。`, issueId));
@@ -306,7 +448,7 @@ function readCandidate(
       issues.push(issue("LAYOUT_MISSING_FIELD", `${path}.${key}`, `模块实例缺少必填字段 "${key}"。`, issueId));
     }
   }
-  if (id === null || id.trim() === "" || id !== id.trim() || id.length > MODULE_ID_MAX_LENGTH) {
+  if (rawId === null || rawId.trim() === "" || rawId !== rawId.trim() || rawId.length > MODULE_ID_MAX_LENGTH) {
     issues.push(issue("LAYOUT_INVALID_ID", `${path}.id`, `id 必须是 1..${MODULE_ID_MAX_LENGTH} 个字符、无首尾空白的非空字符串。`));
   }
   const catalogId = typeof raw.catalogId === "string" && raw.catalogId.trim() !== "" ? raw.catalogId : null;
@@ -316,6 +458,20 @@ function readCandidate(
   const kind = isStoreModuleKind(raw.kind) ? raw.kind : null;
   if (kind === null) {
     issues.push(issue("LAYOUT_KIND_MISMATCH", `${path}.kind`, `kind 必须是 ${STORE_MODULE_KINDS.join(" / ")}。`, issueId));
+  }
+  const area = isStoreModuleArea(raw.area) ? raw.area : null;
+  if (area === null) {
+    issues.push(issue("LAYOUT_INVALID_SPACE", `${path}.area`, `area 必须是 ${STORE_MODULE_AREAS.join(" / ")}。`, issueId));
+  }
+  const spaceId = isStoreModuleSpaceId(raw.spaceId) ? raw.spaceId : null;
+  if (spaceId === null) {
+    issues.push(issue("LAYOUT_INVALID_SPACE", `${path}.spaceId`, `spaceId 必须是 ${STORE_MODULE_SPACE_IDS.join(" / ")}。`, issueId));
+  }
+  const rawSlotId = raw.slotId;
+  let slotId: string | null = null;
+  if (rawSlotId !== null && rawSlotId !== undefined) {
+    if (typeof rawSlotId === "string" && rawSlotId.trim() !== "") slotId = rawSlotId;
+    else issues.push(issue("LAYOUT_FACADE_SLOT_MISMATCH", `${path}.slotId`, "slotId 必须是 facade 槽位 id 或 null。", issueId));
   }
   const gridX = isNonNegativeInt(raw.gridX) ? raw.gridX : null;
   if (gridX === null) {
@@ -333,7 +489,11 @@ function readCandidate(
   if (level === null) {
     issues.push(issue("LAYOUT_INVALID_LEVEL", `${path}.level`, "level 必须是从 1 开始的正安全整数。", issueId));
   }
-  if (catalogId === null || kind === null || gridX === null || gridY === null || rotation === null || level === null) {
+  if (catalogId === null || kind === null || area === null || spaceId === null || gridX === null || gridY === null || rotation === null || level === null) {
+    return null;
+  }
+  if (getStoreModuleAreaForSpace(spaceId) !== area) {
+    issues.push(issue("LAYOUT_SPACE_CATALOG_MISMATCH", `${path}.area`, `area "${area}" 与 spaceId "${spaceId}" 不匹配（shop_floor ↔ interior；shop_facade/shop_frontage ↔ exterior）。`, issueId));
     return null;
   }
   const entry = findStoreModuleCatalogEntry(definition, catalogId);
@@ -345,28 +505,70 @@ function readCandidate(
     issues.push(issue("LAYOUT_KIND_MISMATCH", `${path}.kind`, `kind "${kind}" 与目录 ${entry.id} 的类型 "${entry.kind}" 不一致。`, issueId));
     return null;
   }
-  if (rotation !== 0 && !entry.rotatable) {
-    issues.push(issue("LAYOUT_NOT_ROTATABLE", `${path}.rotation`, `目录模块 ${entry.id} 不可旋转（仅允许 rotation=0）。`, issueId));
+  if (entry.area !== area || entry.spaceId !== spaceId) {
+    issues.push(issue(
+      "LAYOUT_SPACE_CATALOG_MISMATCH",
+      `${path}.catalogId`,
+      `目录 ${entry.id} 属于 ${entry.spaceId}/${entry.area}，不能用于 ${spaceId}/${area}；室内外模块不可混放。`,
+      issueId,
+    ));
     return null;
   }
-  if (id === null || id.trim() === "" || id !== id.trim() || id.length > MODULE_ID_MAX_LENGTH) {
+  if (spaceId === "shop_facade") {
+    if (slotId === null) {
+      issues.push(issue("LAYOUT_FACADE_SLOT_MISMATCH", `${path}.slotId`, "shop_facade 实例必须带 slotId。", issueId));
+      return null;
+    }
+    const slot = findStoreFacadeSlotDefinition(definition, slotId);
+    if (slot === undefined) {
+      issues.push(issue("LAYOUT_UNKNOWN_FACADE_SLOT", `${path}.slotId`, `未知的 facade 槽位 "${slotId}"。`, issueId));
+      return null;
+    }
+    if (!slot.allowedCatalogIds.includes(catalogId)) {
+      issues.push(issue("LAYOUT_FACADE_CATALOG_NOT_ALLOWED", `${path}.catalogId`, `目录 ${entry.id} 不在槽位 ${slotId} 的候选列表（${slot.allowedCatalogIds.join(" / ")}）中。`, issueId));
+      return null;
+    }
+    if (!entry.slotIds.includes(slotId)) {
+      issues.push(issue("LAYOUT_FACADE_SLOT_MISMATCH", `${path}.slotId`, `目录 ${entry.id} 只能用于槽位 ${entry.slotIds.join(" / ")}，不能用于 ${slotId}。`, issueId));
+      return null;
+    }
+    if (gridX !== slot.gridX || gridY !== slot.gridY) {
+      issues.push(issue("LAYOUT_FACADE_SLOT_MISMATCH", `${path}.gridX`, `facade 槽位 ${slotId} 的锚点是 (${slot.gridX}, ${slot.gridY})；实例不可自由移动。`, issueId));
+      return null;
+    }
+    if (rotation !== 0) {
+      issues.push(issue("LAYOUT_FACADE_SLOT_IMMOVABLE", `${path}.rotation`, `facade 槽位 ${slotId} 不可旋转（rotation 必须为 0）。`, issueId));
+      return null;
+    }
+  } else {
+    if (slotId !== null) {
+      issues.push(issue("LAYOUT_FACADE_SLOT_MISMATCH", `${path}.slotId`, `只有 shop_facade 实例允许 slotId；${spaceId} 实例的 slotId 必须为 null。`, issueId));
+      return null;
+    }
+    if (rotation !== 0 && !entry.rotatable) {
+      issues.push(issue("LAYOUT_NOT_ROTATABLE", `${path}.rotation`, `目录模块 ${entry.id} 不可旋转（仅允许 rotation=0）。`, issueId));
+      return null;
+    }
+  }
+  if (rawId === null || rawId.trim() === "" || rawId !== rawId.trim() || rawId.length > MODULE_ID_MAX_LENGTH) {
     return null;
   }
   return {
     index,
     path,
     entry,
-    instance: { id, catalogId, kind, gridX, gridY, rotation, level },
+    instance: { id: rawId, catalogId, kind, area, spaceId, slotId, gridX, gridY, rotation, level },
   };
 }
 
-function appendBoundsAndFixedIssues(
+function appendInteriorGeometry(
   candidate: Candidate,
   definition: StoreLayoutDefinition,
   issues: StoreLayoutIssue[],
+  others: readonly StoreModuleInstance[],
 ): void {
   const { instance, entry, path } = candidate;
-  const rect = getStoreModuleRect(entry, instance);
+  const rect = getStoreModuleRect(entry, instance, definition);
   if (
     rect.x < 0 ||
     rect.y < 0 ||
@@ -376,7 +578,7 @@ function appendBoundsAndFixedIssues(
     issues.push(issue(
       "LAYOUT_OUT_OF_BOUNDS",
       path,
-      `模块 ${instance.id} 占地 (x=${rect.x}, y=${rect.y}, ${rect.width}×${rect.height}) 超出世界 ${definition.world.width}×${definition.world.height}；gridX=${instance.gridX}, gridY=${instance.gridY}。`,
+      `模块 ${instance.id} 占地 (x=${rect.x}, y=${rect.y}, ${rect.width}×${rect.height}) 超出室内世界 ${definition.world.width}×${definition.world.height}；gridX=${instance.gridX}, gridY=${instance.gridY}。`,
       instance.id,
     ));
   }
@@ -391,67 +593,125 @@ function appendBoundsAndFixedIssues(
       break;
     }
   }
-}
-
-function appendOverlapWithOthers(
-  candidate: Candidate,
-  definition: StoreLayoutDefinition,
-  others: readonly StoreModuleInstance[],
-  issues: StoreLayoutIssue[],
-  ignoreInstanceId?: string,
-): void {
-  const rect = getStoreModuleRect(candidate.entry, candidate.instance);
   for (const other of others) {
-    if (other.id === candidate.instance.id) continue;
-    if (ignoreInstanceId !== undefined && other.id === ignoreInstanceId) continue;
+    if (other.id === instance.id) continue;
     const otherEntry = findStoreModuleCatalogEntry(definition, other.catalogId);
     if (otherEntry === undefined) continue;
-    if (storeRectsOverlap(rect, getStoreModuleRect(otherEntry, other))) {
+    if (storeRectsOverlap(rect, getStoreModuleRect(otherEntry, other, definition))) {
+      issues.push(issue("LAYOUT_OVERLAPS_MODULE", path, `模块 ${instance.id} 与模块 ${other.id} 占地重叠。`, instance.id));
+    }
+  }
+}
+
+function appendFrontageGeometry(
+  candidate: Candidate,
+  definition: StoreLayoutDefinition,
+  issues: StoreLayoutIssue[],
+  others: readonly StoreModuleInstance[],
+): void {
+  const { instance, entry, path } = candidate;
+  const exterior = definition.exterior;
+  const rect = getFrontageModuleWorldRect(definition, entry, instance);
+  const frontage = exterior.frontage;
+  if (
+    rect.x < frontage.x ||
+    rect.y < frontage.y ||
+    rect.x + rect.width > frontage.x + frontage.width ||
+    rect.y + rect.height > frontage.y + frontage.height
+  ) {
+    issues.push(issue(
+      "LAYOUT_FRONTAGE_OUT_OF_BOUNDS",
+      path,
+      `模块 ${instance.id} 占地 (x=${rect.x}, y=${rect.y}, ${rect.width}×${rect.height}) 超出前坪 x=${frontage.x}..${frontage.x + frontage.width}, y=${frontage.y}..${frontage.y + frontage.height}；gridX=${instance.gridX}, gridY=${instance.gridY}。`,
+      instance.id,
+    ));
+  }
+  if (storeRectsOverlap(rect, exterior.doorClearance)) {
+    issues.push(issue(
+      "LAYOUT_FRONTAGE_DOOR_CLEARANCE",
+      path,
+      `模块 ${instance.id} 侵入门前净空 x=${exterior.doorClearance.x}..${exterior.doorClearance.x + exterior.doorClearance.width}, y=${exterior.doorClearance.y}..${exterior.doorClearance.y + exterior.doorClearance.height}（96×128 整列，门锚点 ${exterior.doorApproach.x},${exterior.doorApproach.y}）；禁止堵门。`,
+      instance.id,
+    ));
+  }
+  for (const slot of exterior.facadeSlots) {
+    if (storeRectsOverlap(rect, slot.rect)) {
       issues.push(issue(
-        "LAYOUT_OVERLAPS_MODULE",
-        candidate.path,
-        `模块 ${candidate.instance.id} 与模块 ${other.id} 占地重叠。`,
-        candidate.instance.id,
+        "LAYOUT_OVERLAPS_FACADE_SLOT",
+        path,
+        `模块 ${instance.id} 与 facade 槽位 ${slot.id}（${slot.displayName}，${slot.rect.x},${slot.rect.y},${slot.rect.width}×${slot.rect.height}）重叠。`,
+        instance.id,
       ));
+      break;
+    }
+  }
+  for (const other of others) {
+    if (other.id === instance.id) continue;
+    const otherEntry = findStoreModuleCatalogEntry(definition, other.catalogId);
+    if (otherEntry === undefined) continue;
+    if (storeRectsOverlap(rect, getFrontageModuleWorldRect(definition, otherEntry, other))) {
+      issues.push(issue("LAYOUT_OVERLAPS_MODULE", path, `模块 ${instance.id} 与模块 ${other.id} 在前坪重叠。`, instance.id));
     }
   }
 }
 
 // ---------------------------------------------------------------------------------------------
-// 布局快照校验（存档 layout section / 草稿提交前）
+// 布局快照校验（strict v2：interior + exterior 都要合法；草稿提交前 / 读档规范化后）
 // ---------------------------------------------------------------------------------------------
 
 /**
- * 严格校验一个布局快照。通过时返回按 id 规范化排序的副本（不丢数据，只固定顺序）。
- * 校验内容：根字段白名单/schemaVersion、实例字段白名单与类型、catalog/kind/rotatable、
- * 唯一 id、世界边界、固定区域重叠、模块两两重叠。任何问题都会使 ok=false。
+ * 分区校验结果（TASK-012D 读档回退用）：
+ * - envelopeIssues：根结构/实例字段/重复 id/未知 space 等整份布局级问题 → 整套默认布局回退；
+ * - interiorIssues：室内 011A 规则问题 → 整套默认布局回退；
+ * - exteriorIssues：店外问题（可含 LAYOUT_MISSING_EXTERIOR） → 只回退默认 exterior（interior 保留）。
+ * strict `validateStoreLayoutSnapshot` 只是把三类问题合并后判断。
  */
-export function validateStoreLayoutSnapshot(
+export interface StoreLayoutPartitionValidation {
+  readonly envelopeIssues: readonly StoreLayoutIssue[];
+  readonly interiorIssues: readonly StoreLayoutIssue[];
+  readonly exteriorIssues: readonly StoreLayoutIssue[];
+  readonly interiorInstances: readonly StoreModuleInstance[];
+  readonly exteriorInstances: readonly StoreModuleInstance[];
+  /** 原始 instances 里 spaceId 为 shop_facade/shop_frontage 的条数（即使解码失败也计入）。 */
+  readonly exteriorRawCount: number;
+}
+
+/**
+ * 按空间分区校验 v2 布局快照，但**不**做回退：返回三类 issues 与分区内的已解码实例。
+ * 根/实例字段问题按该实例声明的 spaceId 归类：exterior 空间的问题归 exteriorIssues；
+ * 其余（含未知 spaceId/缺字段）归 envelopeIssues。重复 id 归 envelopeIssues。
+ */
+export function validateStoreLayoutPartitions(
   raw: unknown,
   definition: StoreLayoutDefinition,
-): StoreLayoutValidationResult {
-  const issues: StoreLayoutIssue[] = [];
+): StoreLayoutPartitionValidation {
+  const envelopeIssues: StoreLayoutIssue[] = [];
+  const interiorIssues: StoreLayoutIssue[] = [];
+  const exteriorIssues: StoreLayoutIssue[] = [];
+  const empty: StoreLayoutPartitionValidation = {
+    envelopeIssues, interiorIssues, exteriorIssues, interiorInstances: [], exteriorInstances: [], exteriorRawCount: 0,
+  };
   if (!isRecord(raw)) {
-    issues.push(issue("LAYOUT_INVALID_ROOT", "$", "布局快照必须是 JSON 对象。"));
-    return { ok: false, snapshot: null, issues };
+    envelopeIssues.push(issue("LAYOUT_INVALID_ROOT", "$", "布局快照必须是 JSON 对象。"));
+    return empty;
   }
   for (const key of Object.keys(raw)) {
     if (!LAYOUT_SNAPSHOT_FIELDS.has(key)) {
-      issues.push(issue("LAYOUT_UNKNOWN_FIELD", `$.${key}`, `布局快照不允许未知字段 "${key}"；拒绝静默丢弃。`));
+      envelopeIssues.push(issue("LAYOUT_UNKNOWN_FIELD", `$.${key}`, `布局快照不允许未知字段 "${key}"；拒绝静默丢弃。`));
     }
   }
   if (!hasOwn(raw, "schemaVersion")) {
-    issues.push(issue("LAYOUT_MISSING_FIELD", "$.schemaVersion", "布局快照缺少 schemaVersion。"));
+    envelopeIssues.push(issue("LAYOUT_MISSING_FIELD", "$.schemaVersion", "布局快照缺少 schemaVersion。"));
   } else if (raw.schemaVersion !== STORE_LAYOUT_SCHEMA_VERSION) {
-    issues.push(issue("LAYOUT_UNSUPPORTED_SCHEMA", "$.schemaVersion", `布局快照 schemaVersion 必须是 ${STORE_LAYOUT_SCHEMA_VERSION}；got ${JSON.stringify(raw.schemaVersion)}。`));
+    envelopeIssues.push(issue("LAYOUT_UNSUPPORTED_SCHEMA", "$.schemaVersion", `布局快照 schemaVersion 必须是 ${STORE_LAYOUT_SCHEMA_VERSION}（v2：area/spaceId/slotId + exterior）；got ${JSON.stringify(raw.schemaVersion)}。`));
   }
   if (!hasOwn(raw, "instances")) {
-    issues.push(issue("LAYOUT_MISSING_FIELD", "$.instances", "布局快照缺少 instances 数组。"));
-    return { ok: false, snapshot: null, issues };
+    envelopeIssues.push(issue("LAYOUT_MISSING_FIELD", "$.instances", "布局快照缺少 instances 数组。"));
+    return empty;
   }
   if (!Array.isArray(raw.instances)) {
-    issues.push(issue("LAYOUT_INVALID_INSTANCES", "$.instances", "instances 必须是数组。"));
-    return { ok: false, snapshot: null, issues };
+    envelopeIssues.push(issue("LAYOUT_INVALID_INSTANCES", "$.instances", "instances 必须是数组。"));
+    return empty;
   }
 
   const rawInstances: readonly unknown[] = raw.instances;
@@ -460,42 +720,92 @@ export function validateStoreLayoutSnapshot(
     const record = rawInstances[index];
     if (!isRecord(record) || typeof record.id !== "string" || record.id.trim() === "") continue;
     if (seenIds.has(record.id)) {
-      issues.push(issue("LAYOUT_DUPLICATE_ID", `$.instances[${index}].id`, `模块实例 id "${record.id}" 重复；id 必须唯一。`, record.id));
+      envelopeIssues.push(issue("LAYOUT_DUPLICATE_ID", `$.instances[${index}].id`, `模块实例 id "${record.id}" 重复；id 必须唯一。`, record.id));
     } else {
       seenIds.add(record.id);
     }
   }
 
-  const candidates: Candidate[] = [];
+  const interior: Candidate[] = [];
+  const frontage: Candidate[] = [];
+  const facade: Candidate[] = [];
+  let exteriorRawCount = 0;
   for (let index = 0; index < rawInstances.length; index += 1) {
-    const candidate = readCandidate(rawInstances[index], definition, `$.instances[${index}]`, issues, index);
-    if (candidate !== null) candidates.push(candidate);
-  }
-  for (const candidate of candidates) appendBoundsAndFixedIssues(candidate, definition, issues);
-  for (let left = 0; left < candidates.length; left += 1) {
-    const a = candidates[left]!;
-    const aRect = getStoreModuleRect(a.entry, a.instance);
-    for (let right = left + 1; right < candidates.length; right += 1) {
-      const b = candidates[right]!;
-      const bRect = getStoreModuleRect(b.entry, b.instance);
-      if (storeRectsOverlap(aRect, bRect)) {
-        issues.push(issue("LAYOUT_OVERLAPS_MODULE", b.path, `模块 ${a.instance.id} 与模块 ${b.instance.id} 占地重叠。`, b.instance.id));
-      }
-    }
+    const rawInstance = rawInstances[index];
+    const declaredExteriorSpace = isRecord(rawInstance)
+      && (rawInstance.spaceId === "shop_facade" || rawInstance.spaceId === "shop_frontage");
+    if (declaredExteriorSpace) exteriorRawCount += 1;
+    const scratch: StoreLayoutIssue[] = [];
+    const candidate = readInstance(rawInstance, definition, `$.instances[${index}]`, scratch, index);
+    const bucket = declaredExteriorSpace ? exteriorIssues : envelopeIssues;
+    bucket.push(...scratch);
+    if (candidate === null) continue;
+    if (candidate.instance.spaceId === "shop_floor") interior.push(candidate);
+    else if (candidate.instance.spaceId === "shop_frontage") frontage.push(candidate);
+    else facade.push(candidate);
   }
 
+  for (const candidate of interior) {
+    appendInteriorGeometry(candidate, definition, interiorIssues, interior.map((item) => item.instance));
+  }
+  for (const candidate of frontage) {
+    appendFrontageGeometry(candidate, definition, exteriorIssues, frontage.map((item) => item.instance));
+  }
+  const seenFacadeSlots = new Set<string>();
+  for (const candidate of facade) {
+    const slotId = candidate.instance.slotId;
+    if (slotId === null) continue;
+    if (seenFacadeSlots.has(slotId)) {
+      exteriorIssues.push(issue("LAYOUT_DUPLICATE_FACADE_SLOT", candidate.path, `facade 槽位 ${slotId} 只能有一个实例；发现重复（${candidate.instance.id}）。`, candidate.instance.id));
+    } else {
+      seenFacadeSlots.add(slotId);
+    }
+  }
+  if (exteriorRawCount === 0) {
+    exteriorIssues.push(issue("LAYOUT_MISSING_EXTERIOR", "$.instances", "布局快照没有任何 exterior 实例（shop_facade / shop_frontage）；首版至少保留一个外立面槽位或前坪模块（全空视为缺 exterior，读档回退默认 exterior）。"));
+  }
+
+  return {
+    envelopeIssues,
+    interiorIssues,
+    exteriorIssues,
+    interiorInstances: interior.map((candidate) => candidate.instance),
+    exteriorInstances: [...facade, ...frontage].map((candidate) => candidate.instance),
+    exteriorRawCount,
+  };
+}
+
+/**
+ * 严格校验 v2 布局快照（interior + exterior 实例同一数组；按 spaceId 分区校验）。
+ * - interior：011A 规则（边界/固定区域/重叠/目录/旋转）。
+ * - facade：目录须为对应槽位候选、slotId 匹配、anchor 格一致、rotation=0、同槽唯一。
+ * - frontage：前坪内、不压门净空、不压 facade 槽位、互不重叠、可旋转占格互换。
+ * - 至少存在 1 个 exterior 实例（全空 = LAYOUT_MISSING_EXTERIOR；读档回退默认 exterior，commit 拒绝）。
+ * 通过时返回按 id 排序的规范化副本；任何问题 → ok=false。
+ */
+export function validateStoreLayoutSnapshot(
+  raw: unknown,
+  definition: StoreLayoutDefinition,
+): StoreLayoutValidationResult {
+  const partition = validateStoreLayoutPartitions(raw, definition);
+  const issues: StoreLayoutIssue[] = [
+    ...partition.envelopeIssues,
+    ...partition.interiorIssues,
+    ...partition.exteriorIssues,
+  ];
   if (issues.length > 0) return { ok: false, snapshot: null, issues };
+  const instances = [...partition.interiorInstances, ...partition.exteriorInstances];
   const snapshot = canonicalizeStoreLayoutSnapshot({
     schemaVersion: STORE_LAYOUT_SCHEMA_VERSION,
-    instances: candidates.map((candidate) => candidate.instance),
+    instances,
   });
   return { ok: true, snapshot, issues: [] };
 }
 
 /**
- * 校验把一个模块放到（或移动到）当前布局的合法性（草稿操作使用）。
- * `otherInstances` 是除被移动/旋转实例以外的当前实例；添加时传全部现有实例。
- * 与 validateStoreLayoutSnapshot 共用同一套规则，但只返回与这个模块相关的问题。
+ * 校验把一个模块放到（或移动到）当前布局的合法性（草稿操作 / 011B 拖动预览使用）。
+ * `otherInstances` 是当前布局里除被移动/旋转实例以外的实例（可传全量；函数按空间过滤）；
+ * `options.ignoreInstanceId` 可显式忽略某个 id。返回与这个候选相关的问题。
  */
 export function validateStoreModulePlacement(
   instance: StoreModuleInstance,
@@ -505,20 +815,38 @@ export function validateStoreModulePlacement(
 ): StoreLayoutIssue[] {
   const path = options.path ?? "$";
   const issues: StoreLayoutIssue[] = [];
-  const candidate = readCandidate(instance, definition, path, issues, 0);
+  const candidate = readInstance(instance, definition, path, issues, 0);
   if (candidate === null) return issues;
-  appendBoundsAndFixedIssues(candidate, definition, issues);
-  appendOverlapWithOthers(candidate, definition, otherInstances, issues, options.ignoreInstanceId);
+  const others = otherInstances.filter(
+    (other) => other.id !== candidate.instance.id && (options.ignoreInstanceId === undefined || other.id !== options.ignoreInstanceId),
+  );
+  if (candidate.instance.spaceId === "shop_floor") {
+    appendInteriorGeometry(candidate, definition, issues, others.filter((other) => other.spaceId === "shop_floor"));
+  } else if (candidate.instance.spaceId === "shop_frontage") {
+    appendFrontageGeometry(candidate, definition, issues, others.filter((other) => other.spaceId === "shop_frontage"));
+  } else {
+    for (const other of others) {
+      if (other.spaceId === "shop_facade" && other.slotId === candidate.instance.slotId) {
+        issues.push(issue("LAYOUT_DUPLICATE_FACADE_SLOT", path, `facade 槽位 ${String(candidate.instance.slotId)} 已被 ${other.id} 占用；请用 setFacadeSlot 替换。`, candidate.instance.id));
+        break;
+      }
+    }
+  }
   return issues;
 }
 
 // ---------------------------------------------------------------------------------------------
-// default-store-layout.json 资源校验
+// default-store-layout.json（schemaVersion 2）资源校验
 // ---------------------------------------------------------------------------------------------
 
-function readRect(raw: unknown, path: string, issues: StoreLayoutIssue[]): StoreRect | null {
+function readRect(
+  raw: unknown,
+  path: string,
+  issues: StoreLayoutIssue[],
+  code: StoreLayoutIssueCode,
+): StoreRect | null {
   if (!isRecord(raw)) {
-    issues.push(issue("LAYOUT_DEFINITION_INVALID_FIXED_REGION", path, "rect 必须是对象。"));
+    issues.push(issue(code, path, "rect 必须是对象 { x, y, width, height }。"));
     return null;
   }
   let ok = true;
@@ -534,10 +862,25 @@ function readRect(raw: unknown, path: string, issues: StoreLayoutIssue[]): Store
     }
   }
   if (!ok || !isInt(raw.x) || !isInt(raw.y) || !isPositiveInt(raw.width) || !isPositiveInt(raw.height)) {
-    if (ok) issues.push(issue("LAYOUT_DEFINITION_INVALID_FIXED_REGION", path, "rect 的 x/y 必须是整数，width/height 必须是正整数。"));
+    if (ok) issues.push(issue(code, path, "rect 的 x/y 必须是整数，width/height 必须是正整数。"));
     return null;
   }
   return { x: raw.x, y: raw.y, width: raw.width, height: raw.height };
+}
+
+function readPoint(raw: unknown, path: string, issues: StoreLayoutIssue[], code: StoreLayoutIssueCode): { x: number; y: number } | null {
+  if (!isRecord(raw)) {
+    issues.push(issue(code, path, "坐标必须是对象 { x, y }。"));
+    return null;
+  }
+  for (const key of Object.keys(raw)) {
+    if (!POINT_FIELDS.has(key)) issues.push(issue("LAYOUT_UNKNOWN_FIELD", `${path}.${key}`, `坐标不允许未知字段 "${key}"。`));
+  }
+  if (!isInt(raw.x) || !isInt(raw.y)) {
+    issues.push(issue(code, path, "坐标需要整数 x/y。"));
+    return null;
+  }
+  return { x: raw.x, y: raw.y };
 }
 
 function readInteractionPoint(
@@ -577,14 +920,6 @@ function readFootprint(raw: unknown, path: string, issues: StoreLayoutIssue[]): 
     return null;
   }
   return { cellsX: raw.cellsX, cellsY: raw.cellsY };
-}
-
-function isStringArray(value: unknown, minLength: number, maxLength: number = TAG_MAX_LENGTH): value is readonly string[] {
-  return (
-    Array.isArray(value) &&
-    value.length >= minLength &&
-    value.every((item) => typeof item === "string" && item.trim() !== "" && item.length <= maxLength)
-  );
 }
 
 function readEffect(raw: unknown, path: string, issues: StoreLayoutIssue[]): StoreDecorationEffect | null {
@@ -638,6 +973,184 @@ function readEffect(raw: unknown, path: string, issues: StoreLayoutIssue[]): Sto
   };
 }
 
+function isWorldSize(raw: unknown, requireMultipleOfGrid: boolean): { width: number; height: number } | null {
+  if (!isRecord(raw)) return null;
+  if (Object.keys(raw).some((key) => !WORLD_FIELDS.has(key))) return null;
+  if (!isPositiveInt(raw.width) || !isPositiveInt(raw.height)) return null;
+  if (requireMultipleOfGrid && (raw.width % GRID !== 0 || raw.height % GRID !== 0)) return null;
+  return { width: raw.width, height: raw.height };
+}
+
+/**
+ * 校验并规范化 `exterior` 块。issues 为空时返回可用的 StoreExteriorDefinition。
+ * 允许 facade 槽位互相重叠（雨棚/门灯/橱窗是分层美术；槽位固定不与前坪模块重叠校验分开）。
+ */
+function validateExteriorBlock(
+  raw: unknown,
+  issues: StoreLayoutIssue[],
+): StoreExteriorDefinition | null {
+  const before = issues.length;
+  if (!isRecord(raw)) {
+    issues.push(issue("LAYOUT_DEFINITION_INVALID_EXTERIOR", "$.exterior", "exterior 必须是对象（店外世界/外立面/前坪/门净空/槽位）。"));
+    return null;
+  }
+  for (const key of Object.keys(raw)) {
+    if (!EXTERIOR_FIELDS.has(key)) {
+      issues.push(issue("LAYOUT_UNKNOWN_FIELD", `$.exterior.${key}`, `exterior 不允许未知字段 "${key}"。`));
+    }
+  }
+  for (const key of EXTERIOR_FIELDS) {
+    if (!hasOwn(raw, key)) {
+      issues.push(issue("LAYOUT_MISSING_FIELD", `$.exterior.${key}`, `exterior 缺少必填字段 "${key}"。`));
+    }
+  }
+  const world = isWorldSize(raw.world, true);
+  if (world === null) {
+    issues.push(issue("LAYOUT_DEFINITION_INVALID_EXTERIOR", "$.exterior.world", `exterior.world 必须是 ${GRID} 的正整数倍 { width, height }（2048×1536）。`));
+  }
+  const storefront = readRect(raw.storefront, "$.exterior.storefront", issues, "LAYOUT_DEFINITION_INVALID_EXTERIOR");
+  const frontage = readRect(raw.frontage, "$.exterior.frontage", issues, "LAYOUT_DEFINITION_INVALID_EXTERIOR");
+  const doorClearance = readRect(raw.doorClearance, "$.exterior.doorClearance", issues, "LAYOUT_DEFINITION_INVALID_EXTERIOR");
+  const doorApproach = readPoint(raw.doorApproach, "$.exterior.doorApproach", issues, "LAYOUT_DEFINITION_INVALID_EXTERIOR");
+
+  if (storefront !== null && world !== null) {
+    if (storefront.width % GRID !== 0 || storefront.height % GRID !== 0) {
+      issues.push(issue("LAYOUT_DEFINITION_INVALID_EXTERIOR", "$.exterior.storefront", `storefront 的宽高必须为 ${GRID} 的整数倍（320×192）。`));
+    }
+    if (storefront.x < 0 || storefront.y < 0 || storefront.x + storefront.width > world.width || storefront.y + storefront.height > world.height) {
+      issues.push(issue("LAYOUT_DEFINITION_INVALID_EXTERIOR", "$.exterior.storefront", `storefront 超出 exterior.world ${world.width}×${world.height}。`));
+    }
+  }
+  if (frontage !== null && world !== null) {
+    if (frontage.width % GRID !== 0 || frontage.height % GRID !== 0) {
+      issues.push(issue("LAYOUT_DEFINITION_INVALID_EXTERIOR", "$.exterior.frontage", `frontage 的宽高必须为 ${GRID} 的整数倍（384×128 = 24×8 格）。`));
+    }
+    if (frontage.x < 0 || frontage.y < 0 || frontage.x + frontage.width > world.width || frontage.y + frontage.height > world.height) {
+      issues.push(issue("LAYOUT_DEFINITION_INVALID_EXTERIOR", "$.exterior.frontage", `frontage 超出 exterior.world ${world.width}×${world.height}。`));
+    }
+  }
+  if (frontage !== null && storefront !== null && storefront.y < frontage.y + frontage.height) {
+    issues.push(issue("LAYOUT_DEFINITION_INVALID_EXTERIOR", "$.exterior.storefront", "storefront 不得与前坪重叠（storefront.y 必须 >= frontage 上沿；前坪南侧紧邻主路）。"));
+  }
+  if (doorClearance !== null && frontage !== null) {
+    if (doorClearance.width % GRID !== 0 || doorClearance.height % GRID !== 0) {
+      issues.push(issue("LAYOUT_DEFINITION_INVALID_EXTERIOR", "$.exterior.doorClearance", `doorClearance 的宽高必须为 ${GRID} 的整数倍（96×128）。`));
+    }
+    if (
+      doorClearance.x < frontage.x ||
+      doorClearance.y < frontage.y ||
+      doorClearance.x + doorClearance.width > frontage.x + frontage.width ||
+      doorClearance.y + doorClearance.height > frontage.y + frontage.height
+    ) {
+      issues.push(issue("LAYOUT_DEFINITION_INVALID_EXTERIOR", "$.exterior.doorClearance", "doorClearance 必须完全位于 frontage 内。"));
+    }
+    if (doorClearance.width * doorClearance.height < 96 * 96) {
+      issues.push(issue("LAYOUT_DEFINITION_INVALID_EXTERIOR", "$.exterior.doorClearance", "doorClearance 至少 96×96（门净空）。"));
+    }
+  }
+  if (doorApproach !== null && frontage !== null) {
+    if (doorApproach.x < frontage.x || doorApproach.x > frontage.x + frontage.width || doorApproach.y < frontage.y || doorApproach.y > frontage.y + frontage.height) {
+      issues.push(issue("LAYOUT_DEFINITION_INVALID_EXTERIOR", "$.exterior.doorApproach", "doorApproach 必须位于 frontage 内（门外站位）。"));
+    }
+  }
+  if (doorApproach !== null && doorClearance !== null) {
+    if (
+      doorApproach.x < doorClearance.x ||
+      doorApproach.x > doorClearance.x + doorClearance.width ||
+      doorApproach.y < doorClearance.y ||
+      doorApproach.y > doorClearance.y + doorClearance.height
+    ) {
+      issues.push(issue("LAYOUT_DEFINITION_INVALID_EXTERIOR", "$.exterior.doorApproach", "doorApproach（门外站位）必须落在 doorClearance 净空内。"));
+    }
+  }
+
+  const facadeSlots: StoreFacadeSlotDefinition[] = [];
+  if (!Array.isArray(raw.facadeSlots) || raw.facadeSlots.length === 0) {
+    issues.push(issue("LAYOUT_DEFINITION_INVALID_FACADE_SLOT", "$.exterior.facadeSlots", "facadeSlots 必须是非空数组（signboard/awning/doorlamp/window_left/window_right/door_mat）。"));
+  } else {
+    const seenSlotIds = new Set<string>();
+    for (let index = 0; index < raw.facadeSlots.length; index += 1) {
+      const path = `$.exterior.facadeSlots[${index}]`;
+      const record = raw.facadeSlots[index];
+      if (!isRecord(record)) {
+        issues.push(issue("LAYOUT_DEFINITION_INVALID_FACADE_SLOT", path, "facade 槽位必须是对象。"));
+        continue;
+      }
+      for (const key of Object.keys(record)) {
+        if (!FACADE_SLOT_FIELDS.has(key)) issues.push(issue("LAYOUT_UNKNOWN_FIELD", `${path}.${key}`, `facade 槽位不允许未知字段 "${key}"。`));
+      }
+      for (const key of FACADE_SLOT_FIELDS) {
+        if (!hasOwn(record, key)) issues.push(issue("LAYOUT_MISSING_FIELD", `${path}.${key}`, `facade 槽位缺少必填字段 "${key}"。`));
+      }
+      let ok = true;
+      const id = typeof record.id === "string" ? record.id : null;
+      if (id === null || id.trim() === "" || id !== id.trim() || id.length > MODULE_ID_MAX_LENGTH) {
+        issues.push(issue("LAYOUT_INVALID_ID", `${path}.id`, "facade 槽位 id 必须是非空、无首尾空白的字符串。"));
+        ok = false;
+      } else if (seenSlotIds.has(id)) {
+        issues.push(issue("LAYOUT_DEFINITION_INVALID_FACADE_SLOT", `${path}.id`, `facade 槽位 id "${id}" 重复。`));
+        ok = false;
+      } else {
+        seenSlotIds.add(id);
+      }
+      if (typeof record.displayName !== "string" || record.displayName.trim() === "" || record.displayName.length > DISPLAY_NAME_MAX_LENGTH) {
+        issues.push(issue("LAYOUT_DEFINITION_INVALID_FACADE_SLOT", `${path}.displayName`, "facade 槽位 displayName 必须是非空字符串。"));
+        ok = false;
+      }
+      const rect = readRect(record.rect, `${path}.rect`, issues, "LAYOUT_DEFINITION_INVALID_FACADE_SLOT");
+      if (rect === null) ok = false;
+      if (rect !== null) {
+        if (rect.width % GRID !== 0 || rect.height % GRID !== 0) {
+          issues.push(issue("LAYOUT_DEFINITION_INVALID_FACADE_SLOT", `${path}.rect`, "facade 槽位 rect 宽高必须为 16 的整数倍（footprint 由 rect/16 得出）。"));
+          ok = false;
+        }
+        if (world !== null && (rect.x < 0 || rect.y < 0 || rect.x + rect.width > world.width || rect.y + rect.height > world.height)) {
+          issues.push(issue("LAYOUT_DEFINITION_INVALID_FACADE_SLOT", `${path}.rect`, `facade 槽位 ${String(record.id)} 超出 exterior.world。`));
+          ok = false;
+        }
+      }
+      if (!isNonNegativeInt(record.gridX) || !isNonNegativeInt(record.gridY)) {
+        issues.push(issue("LAYOUT_DEFINITION_INVALID_FACADE_SLOT", `${path}.gridX`, "facade 槽位 gridX/gridY 必须是非负整数锚点。"));
+        ok = false;
+      } else if (rect !== null && (record.gridX !== Math.floor(rect.x / GRID) || record.gridY !== Math.floor(rect.y / GRID))) {
+        issues.push(issue("LAYOUT_DEFINITION_INVALID_FACADE_SLOT", `${path}.gridX`, `facade 槽位 ${String(record.id)} 的锚点应为 floor(rect.x/16)=${Math.floor(rect.x / GRID)}, floor(rect.y/16)=${Math.floor(rect.y / GRID)}。`));
+        ok = false;
+      }
+      let allowedCatalogIds: string[] | null = null;
+      if (!isStringArray(record.allowedCatalogIds, 1) || new Set(record.allowedCatalogIds).size !== record.allowedCatalogIds.length) {
+        issues.push(issue("LAYOUT_DEFINITION_INVALID_FACADE_SLOT", `${path}.allowedCatalogIds`, "allowedCatalogIds 必须是非空、不重复的 catalogId 字符串数组。"));
+        ok = false;
+      } else {
+        allowedCatalogIds = [...record.allowedCatalogIds];
+      }
+      const defaultCatalogId = record.defaultCatalogId;
+      if (defaultCatalogId !== null && (typeof defaultCatalogId !== "string" || defaultCatalogId.trim() === "")) {
+        issues.push(issue("LAYOUT_DEFINITION_INVALID_FACADE_SLOT", `${path}.defaultCatalogId`, "defaultCatalogId 必须是 catalogId 或 null。"));
+        ok = false;
+      } else if (typeof defaultCatalogId === "string" && allowedCatalogIds !== null && !allowedCatalogIds.includes(defaultCatalogId)) {
+        issues.push(issue("LAYOUT_DEFINITION_INVALID_FACADE_SLOT", `${path}.defaultCatalogId`, `defaultCatalogId "${defaultCatalogId}" 必须在 allowedCatalogIds 中。`));
+        ok = false;
+      }
+      if (ok && rect !== null && id !== null && allowedCatalogIds !== null) {
+        facadeSlots.push({
+          id,
+          displayName: record.displayName as string,
+          rect,
+          gridX: record.gridX as number,
+          gridY: record.gridY as number,
+          defaultCatalogId: (defaultCatalogId as string | null) ?? null,
+          allowedCatalogIds,
+        });
+      }
+    }
+  }
+
+  if (issues.length > before || world === null || storefront === null || frontage === null || doorClearance === null || doorApproach === null) {
+    return null;
+  }
+  return { world, storefront, frontage, doorApproach, doorClearance, facadeSlots };
+}
+
 function validateDefaultLayoutBlock(
   raw: unknown,
   definition: StoreLayoutDefinition,
@@ -657,7 +1170,7 @@ function validateDefaultLayoutBlock(
 }
 
 /**
- * 解析并校验 default-store-layout.json（或内置镜像）。issues 为空时返回规范化 definition。
+ * 解析并校验 default-store-layout.json（schemaVersion 2；或内置镜像）。issues 为空时返回规范化 definition。
  * 引用校验可选：config 层提供 categoryIds / shelfContainerIds 时检查货架目录引用；
  * 未提供（纯领域/内置镜像引导）时跳过引用检查。
  */
@@ -681,33 +1194,24 @@ export function validateStoreLayoutResource(
     }
   }
   if (raw.schemaVersion !== STORE_LAYOUT_DEFINITION_SCHEMA_VERSION) {
-    issues.push(issue("LAYOUT_DEFINITION_UNSUPPORTED_SCHEMA", "$.schemaVersion", `default-store-layout.json schemaVersion 必须是 ${STORE_LAYOUT_DEFINITION_SCHEMA_VERSION}。`));
+    issues.push(issue("LAYOUT_DEFINITION_UNSUPPORTED_SCHEMA", "$.schemaVersion", `default-store-layout.json schemaVersion 必须是 ${STORE_LAYOUT_DEFINITION_SCHEMA_VERSION}（v2：area/spaceId + exterior）；got ${JSON.stringify(raw.schemaVersion)}。`));
   }
-  const gridSizeOk = raw.gridSize === GRID;
-  if (!gridSizeOk) {
+  if (raw.gridSize !== GRID) {
     issues.push(issue("LAYOUT_DEFINITION_GRID_MISMATCH", "$.gridSize", `布局网格固定为 ${GRID}px；got ${JSON.stringify(raw.gridSize)}。`));
   }
 
   let world: { width: number; height: number } | null = null;
-  if (!isRecord(raw.world)) {
-    issues.push(issue("LAYOUT_DEFINITION_INVALID_WORLD", "$.world", "world 必须是 { width, height } 对象。"));
+  if (!isRecord(raw.world) || isWorldSize(raw.world, true) === null) {
+    issues.push(issue("LAYOUT_DEFINITION_INVALID_WORLD", "$.world", `world 必须是 ${GRID} 的正整数倍 { width, height }（室内 960×704）。`));
   } else {
     const w = raw.world;
     for (const key of Object.keys(w)) {
       if (!WORLD_FIELDS.has(key)) issues.push(issue("LAYOUT_UNKNOWN_FIELD", `$.world.${key}`, `world 不允许未知字段 "${key}"。`));
     }
-    if (
-      !isPositiveInt(w.width) ||
-      !isPositiveInt(w.height) ||
-      w.width % GRID !== 0 ||
-      w.height % GRID !== 0
-    ) {
-      issues.push(issue("LAYOUT_DEFINITION_INVALID_WORLD", "$.world", `world.width/height 必须是 ${GRID} 的正整数倍。`));
-    } else {
-      world = { width: w.width, height: w.height };
-    }
+    world = { width: w.width as number, height: w.height as number };
   }
 
+  // ---- 固定区域（室内，沿用 011A 校验） ---------------------------------------------------
   const fixedRegions: StoreFixedRegion[] = [];
   if (!Array.isArray(raw.fixedRegions) || raw.fixedRegions.length === 0) {
     issues.push(issue("LAYOUT_DEFINITION_INVALID_FIXED_REGIONS", "$.fixedRegions", "fixedRegions 必须是非空数组（墙、入口、收银台、库存区固定不可移动）。"));
@@ -741,7 +1245,7 @@ export function validateStoreLayoutResource(
         issues.push(issue("LAYOUT_DEFINITION_INVALID_FIXED_REGION", `${path}.displayName`, "固定区域 displayName 必须是非空字符串。"));
         ok = false;
       }
-      const rect = readRect(record.rect, `${path}.rect`, issues);
+      const rect = readRect(record.rect, `${path}.rect`, issues, "LAYOUT_DEFINITION_INVALID_FIXED_REGION");
       if (rect === null) ok = false;
       let accessPoint: StoreInteractionPoint | null = null;
       if (hasOwn(record, "accessPoint")) {
@@ -750,7 +1254,7 @@ export function validateStoreLayoutResource(
         else accessPoint = point;
       }
       if (rect !== null && world !== null && (rect.x < 0 || rect.y < 0 || rect.x + rect.width > world.width || rect.y + rect.height > world.height)) {
-        issues.push(issue("LAYOUT_DEFINITION_INVALID_FIXED_REGION", `${path}.rect`, `固定区域 ${String(record.id)} 超出世界 ${world.width}×${world.height}。`));
+        issues.push(issue("LAYOUT_DEFINITION_INVALID_FIXED_REGION", `${path}.rect`, `固定区域 ${String(record.id)} 超出室内世界 ${world.width}×${world.height}。`));
         ok = false;
       }
       if (accessPoint !== null && world !== null && (accessPoint.x < 0 || accessPoint.y < 0 || accessPoint.x > world.width || accessPoint.y > world.height)) {
@@ -769,6 +1273,11 @@ export function validateStoreLayoutResource(
     }
   }
 
+  // ---- exterior（TASK-012D） -------------------------------------------------------------
+  const exterior = validateExteriorBlock(raw.exterior, issues);
+  const facadeSlots = exterior === null ? [] : exterior.facadeSlots;
+
+  // ---- 模块目录 --------------------------------------------------------------------------
   const modules: StoreModuleCatalogEntry[] = [];
   if (!Array.isArray(raw.modules) || raw.modules.length === 0) {
     issues.push(issue("LAYOUT_DEFINITION_INVALID_MODULES", "$.modules", "modules 必须是非空模块目录数组。"));
@@ -797,7 +1306,30 @@ export function validateStoreLayoutResource(
         issues.push(issue("LAYOUT_DEFINITION_INVALID_MODULE", `${path}.kind`, `目录模块 kind 必须是 ${STORE_MODULE_KINDS.join(" / ")}。`));
         ok = false;
       }
-      const allowedForKind = kind === "shelf" ? SHELF_MODULE_FIELDS : kind === "decoration" ? DECORATION_MODULE_FIELDS : null;
+      const area = isStoreModuleArea(record.area) ? record.area : null;
+      if (area === null) {
+        issues.push(issue("LAYOUT_DEFINITION_INVALID_MODULE", `${path}.area`, `目录模块 area 必须是 ${STORE_MODULE_AREAS.join(" / ")}。`));
+        ok = false;
+      }
+      const spaceId = isStoreModuleSpaceId(record.spaceId) ? record.spaceId : null;
+      if (spaceId === null) {
+        issues.push(issue("LAYOUT_DEFINITION_INVALID_MODULE", `${path}.spaceId`, `目录模块 spaceId 必须是 ${STORE_MODULE_SPACE_IDS.join(" / ")}。`));
+        ok = false;
+      }
+      if (area !== null && spaceId !== null && getStoreModuleAreaForSpace(spaceId) !== area) {
+        issues.push(issue("LAYOUT_DEFINITION_INVALID_MODULE", `${path}.area`, `目录模块 area "${area}" 与 spaceId "${spaceId}" 不一致。`));
+        ok = false;
+      }
+      if (kind === "shelf" && spaceId !== null && spaceId !== "shop_floor") {
+        issues.push(issue("LAYOUT_DEFINITION_INVALID_MODULE", `${path}.kind`, "店外空间（shop_facade / shop_frontage）只允许 decoration，不允许 shelf。"));
+        ok = false;
+      }
+      const isFacade = spaceId === "shop_facade";
+      const allowedForKind = kind === "shelf"
+        ? SHELF_MODULE_FIELDS
+        : kind === "decoration"
+          ? (isFacade ? FACADE_DECORATION_MODULE_FIELDS : DECORATION_MODULE_FIELDS)
+          : null;
       if (allowedForKind !== null) {
         for (const key of Object.keys(record)) {
           if (!allowedForKind.has(key)) {
@@ -816,19 +1348,55 @@ export function validateStoreLayoutResource(
         ok = false;
       }
       const footprint = readFootprint(record.footprint, `${path}.footprint`, issues);
-      if (footprint === null) {
-        ok = false;
-      } else if (world !== null && (footprint.cellsX * GRID > world.width || footprint.cellsY * GRID > world.height)) {
-        issues.push(issue("LAYOUT_DEFINITION_INVALID_FOOTPRINT", `${path}.footprint`, "footprint 超过世界尺寸，永远无法放置。"));
-        ok = false;
-      }
+      if (footprint === null) ok = false;
       if (typeof record.spriteAssetId !== "string" || record.spriteAssetId.trim() === "") {
-        issues.push(issue("LAYOUT_DEFINITION_INVALID_MODULE", `${path}.spriteAssetId`, "spriteAssetId 必须是非空资源 ID 字符串（011E 前允许占位）。"));
+        issues.push(issue("LAYOUT_DEFINITION_INVALID_MODULE", `${path}.spriteAssetId`, "spriteAssetId 必须是非空资源 key（011E 前允许占位）。"));
         ok = false;
       }
       if (typeof record.rotatable !== "boolean") {
         issues.push(issue("LAYOUT_DEFINITION_INVALID_MODULE", `${path}.rotatable`, "rotatable 必须是布尔值。"));
         ok = false;
+      }
+      let slotIds: string[] = [];
+      if (isFacade) {
+        if (!isStringArray(record.slotIds, 1) || new Set(record.slotIds).size !== record.slotIds.length) {
+          issues.push(issue("LAYOUT_DEFINITION_INVALID_MODULE", `${path}.slotIds`, "facade 候选需要非空、不重复的 slotIds 数组。"));
+          ok = false;
+        } else {
+          slotIds = [...record.slotIds];
+          for (const slotId of slotIds) {
+            const slot = facadeSlots.find((candidate) => candidate.id === slotId);
+            if (slot === undefined) {
+              if (exterior !== null) {
+                issues.push(issue("LAYOUT_DEFINITION_INVALID_MODULE", `${path}.slotIds`, `目录模块 ${String(record.id)} 引用了不存在的 facade 槽位 ${slotId}。`));
+              }
+              ok = false;
+              continue;
+            }
+            if (!slot.allowedCatalogIds.includes(id ?? "")) {
+              issues.push(issue("LAYOUT_DEFINITION_INVALID_MODULE", `${path}.slotIds`, `facade 槽位 ${slotId} 的 allowedCatalogIds 未包含 ${String(record.id)}。`));
+              ok = false;
+            }
+            if (footprint !== null && (footprint.cellsX * GRID !== slot.rect.width || footprint.cellsY * GRID !== slot.rect.height)) {
+              issues.push(issue("LAYOUT_DEFINITION_INVALID_FOOTPRINT", `${path}.footprint`, `facade 候选 ${String(record.id)} 的 footprint 必须等于槽位 ${slotId} 的 rect/16（${slot.rect.width / GRID}×${slot.rect.height / GRID} 格）。`));
+              ok = false;
+            }
+          }
+        }
+        if (record.rotatable === true) {
+          issues.push(issue("LAYOUT_DEFINITION_INVALID_MODULE", `${path}.rotatable`, "facade 槽位固定不可旋转；候选 rotatable 必须为 false。"));
+          ok = false;
+        }
+      } else if (footprint !== null && spaceId === "shop_floor" && world !== null) {
+        if (footprint.cellsX * GRID > world.width || footprint.cellsY * GRID > world.height) {
+          issues.push(issue("LAYOUT_DEFINITION_INVALID_FOOTPRINT", `${path}.footprint`, "footprint 超过室内世界尺寸，永远无法放置。"));
+          ok = false;
+        }
+      } else if (footprint !== null && spaceId === "shop_frontage" && exterior !== null) {
+        if (footprint.cellsX * GRID > exterior.frontage.width || footprint.cellsY * GRID > exterior.frontage.height) {
+          issues.push(issue("LAYOUT_DEFINITION_INVALID_FOOTPRINT", `${path}.footprint`, "frontage footprint 超过前坪尺寸，永远无法放置。"));
+          ok = false;
+        }
       }
 
       if (kind === "shelf") {
@@ -860,9 +1428,9 @@ export function validateStoreLayoutResource(
         }
         const point = readInteractionPoint(record.interactionPoint, `${path}.interactionPoint`, issues, "LAYOUT_DEFINITION_INVALID_MODULE");
         if (point === null) ok = false;
-        if (ok && id !== null && kind !== null && footprint !== null && categories !== null && shelfContainerId !== null && point !== null && typeof record.displayName === "string" && typeof record.spriteAssetId === "string" && typeof record.rotatable === "boolean") {
+        if (ok && id !== null && kind !== null && area !== null && spaceId !== null && footprint !== null && categories !== null && shelfContainerId !== null && point !== null && typeof record.displayName === "string" && typeof record.spriteAssetId === "string" && typeof record.rotatable === "boolean") {
           modules.push({
-            id, kind, displayName: record.displayName, footprint, spriteAssetId: record.spriteAssetId, rotatable: record.rotatable,
+            id, kind, area, spaceId, slotIds: [], displayName: record.displayName, footprint, spriteAssetId: record.spriteAssetId, rotatable: record.rotatable,
             productCategories: categories, shelfContainerId, interactionPoint: point, tags: [], effects: [],
           });
         }
@@ -885,9 +1453,9 @@ export function validateStoreLayoutResource(
             else effects.push(effect);
           }
         }
-        if (ok && id !== null && kind !== null && footprint !== null && tags !== null && typeof record.displayName === "string" && typeof record.spriteAssetId === "string" && typeof record.rotatable === "boolean") {
+        if (ok && id !== null && kind !== null && area !== null && spaceId !== null && footprint !== null && tags !== null && typeof record.displayName === "string" && typeof record.spriteAssetId === "string" && typeof record.rotatable === "boolean") {
           modules.push({
-            id, kind, displayName: record.displayName, footprint, spriteAssetId: record.spriteAssetId, rotatable: record.rotatable,
+            id, kind, area, spaceId, slotIds, displayName: record.displayName, footprint, spriteAssetId: record.spriteAssetId, rotatable: record.rotatable,
             productCategories: [], shelfContainerId: null, interactionPoint: null, tags, effects,
           });
         }
@@ -895,22 +1463,55 @@ export function validateStoreLayoutResource(
     }
   }
 
+  // 槽位 ↔ 目录 的互相引用（避免 allowedCatalogIds 落空 / facade 候选无槽位可去）。
+  if (exterior !== null && modules.length > 0) {
+    for (const slot of exterior.facadeSlots) {
+      for (const catalogId of slot.allowedCatalogIds) {
+        const entry = modules.find((candidate) => candidate.id === catalogId);
+        if (entry === undefined || entry.spaceId !== "shop_facade" || !entry.slotIds.includes(slot.id)) {
+          issues.push(issue("LAYOUT_DEFINITION_INVALID_FACADE_SLOT", `$.exterior.facadeSlots[${slot.id}].allowedCatalogIds`, `槽位 ${slot.id} 的候选 ${catalogId} 必须是 slotIds 含该槽位的 facade 目录模块。`));
+        }
+      }
+      if (slot.defaultCatalogId !== null && !slot.allowedCatalogIds.includes(slot.defaultCatalogId)) {
+        issues.push(issue("LAYOUT_DEFINITION_INVALID_FACADE_SLOT", `$.exterior.facadeSlots[${slot.id}].defaultCatalogId`, `槽位 ${slot.id} 的 defaultCatalogId 必须在 allowedCatalogIds 中。`));
+      }
+    }
+  }
+
   let defaultLayout: StoreLayoutSnapshot | null = null;
-  if (issues.length === 0 && world !== null) {
+  if (issues.length === 0 && world !== null && exterior !== null) {
     const definitionWithoutDefault: StoreLayoutDefinition = {
       schemaVersion: STORE_LAYOUT_DEFINITION_SCHEMA_VERSION,
       gridSize: GRID,
       world,
       fixedRegions,
       modules,
+      exterior,
       defaultLayout: { schemaVersion: STORE_LAYOUT_SCHEMA_VERSION, instances: [] },
     };
     defaultLayout = validateDefaultLayoutBlock(raw.defaultLayout, definitionWithoutDefault, issues);
-  } else if (hasOwn(raw, "defaultLayout")) {
+    if (defaultLayout !== null) {
+      // 默认 facade 选择必须与各槽位 defaultCatalogId 一致（默认全选；null 表示默认空槽）。
+      const facadeBySlot = new Map<string, StoreModuleInstance>();
+      for (const instance of defaultLayout.instances) {
+        if (instance.spaceId === "shop_facade" && instance.slotId !== null) facadeBySlot.set(instance.slotId, instance);
+      }
+      for (const slot of exterior.facadeSlots) {
+        const selected = facadeBySlot.get(slot.id);
+        if (slot.defaultCatalogId === null) {
+          if (selected !== undefined) {
+            issues.push(issue("LAYOUT_DEFINITION_INVALID_DEFAULT_LAYOUT", "$.defaultLayout.instances", `槽位 ${slot.id} 的 defaultCatalogId 为 null，但默认布局仍包含 ${selected.catalogId}。`));
+          }
+        } else if (selected === undefined || selected.catalogId !== slot.defaultCatalogId) {
+          issues.push(issue("LAYOUT_DEFINITION_INVALID_DEFAULT_LAYOUT", "$.defaultLayout.instances", `槽位 ${slot.id} 的默认选择必须是 ${slot.defaultCatalogId}（当前：${selected === undefined ? "无" : selected.catalogId}）。`));
+        }
+      }
+    }
+  } else if (hasOwn(raw, "defaultLayout") && issues.length > 0) {
     issues.push(issue("LAYOUT_DEFINITION_INVALID_DEFAULT_LAYOUT", "$.defaultLayout", "布局资源其它部分存在错误，未继续校验 defaultLayout。"));
   }
 
-  if (issues.length > 0 || world === null || defaultLayout === null) {
+  if (issues.length > 0 || world === null || exterior === null || defaultLayout === null) {
     return { definition: null, issues };
   }
   return {
@@ -920,6 +1521,7 @@ export function validateStoreLayoutResource(
       world,
       fixedRegions,
       modules,
+      exterior,
       defaultLayout,
     },
     issues: [],

@@ -21,16 +21,23 @@
       ],
       "spawns": [
         {"id": "shop_start", "position": {"x": 480, "y": 150}},
-        {"id": "shop_from_street", "position": {"x": 480, "y": 90}}
+        {"id": "shop_from_street", "position": {"x": 480, "y": 128}}
       ],
-      "exits": [
+      "doors": [
         {
           "id": "shop_to_street",
-          "position": {"x": 480, "y": 32},
-          "interactionRadius": 55,
-          "displayName": "老城街道",
+          "x": 480,
+          "y": 104,
+          "width": 64,
+          "height": 64,
+          "facing": "down",
+          "artId": "door.shop.inside",
+          "prompt": "回到老街",
           "targetRegionId": "scene_old_street",
-          "targetSpawnId": "street_from_shop"
+          "targetSpawnId": "street_from_shop",
+          "targetDoorId": "street_to_shop",
+          "interactionRadius": 56,
+          "enabled": true
         }
       ],
       "interactions": [
@@ -43,44 +50,69 @@
     },
     {
       "id": "scene_old_street",
-      "displayName": "老城街道",
+      "displayName": "老城街区",
       "sceneName": "OldStreet",
       "gridWidth": 64,
-      "gridHeight": 32,
+      "gridHeight": 48,
+      "roads": [
+        {"id": "main_ew", "displayName": "东西主街", "x": 0, "y": 640, "width": 2048, "height": 128},
+        {"id": "main_ns", "displayName": "南北主街", "x": 960, "y": 0, "width": 128, "height": 1536},
+        {"id": "north_lane", "displayName": "北侧横街", "x": 256, "y": 1088, "width": 1280, "height": 128},
+        {"id": "south_lane", "displayName": "南侧横街", "x": 256, "y": 224, "width": 1536, "height": 128},
+        {"id": "west_lane", "displayName": "西侧支路", "x": 320, "y": 288, "width": 192, "height": 928}
+      ],
       "obstacles": [
-        {"id": "building_n1", "x": 200, "y": 760, "width": 300, "height": 240, "kind": "building", "displayName": "供销社旧址"},
-        {"id": "building_n2", "x": 620, "y": 760, "width": 280, "height": 240, "kind": "building", "displayName": "老街理发店"},
-        {"id": "building_n3", "x": 1040, "y": 760, "width": 280, "height": 240, "kind": "building", "displayName": "早点铺"},
-        {"id": "building_n4", "x": 1460, "y": 760, "width": 320, "height": 240, "kind": "building", "displayName": "五金杂货"},
-        {"id": "building_s1", "x": 200, "y": 0, "width": 280, "height": 240, "kind": "building", "displayName": "居民楼"},
-        {"id": "building_s2", "x": 600, "y": 0, "width": 300, "height": 240, "kind": "building", "displayName": "邮电所"},
-        {"id": "building_s3", "x": 1040, "y": 0, "width": 300, "height": 240, "kind": "building", "displayName": "裁缝铺"},
-        {"id": "building_s4", "x": 1460, "y": 0, "width": 300, "height": 240, "kind": "building", "displayName": "老照相馆"}
+        {"id": "shop_building", "x": 544, "y": 896, "width": 320, "height": 192, "kind": "building", "displayName": "小城杂货店"},
+        {"id": "wholesale_building", "x": 1184, "y": 416, "width": 384, "height": 224, "kind": "building", "displayName": "农贸批发部"},
+        {"id": "building_coop", "x": 72, "y": 832, "width": 224, "height": 224, "kind": "building", "displayName": "供销社"},
+        {"id": "building_post", "x": 576, "y": 1232, "width": 248, "height": 192, "kind": "building", "displayName": "邮电所"},
+        {"id": "building_barber", "x": 1120, "y": 800, "width": 248, "height": 240, "kind": "building", "displayName": "老街理发店"},
+        {"id": "building_breakfast", "x": 72, "y": 440, "width": 216, "height": 168, "kind": "building", "displayName": "早点铺"},
+        {"id": "building_photo", "x": 1180, "y": 32, "width": 228, "height": 168, "kind": "building", "displayName": "老照相馆"},
+        {"id": "building_hardware", "x": 1680, "y": 800, "width": 250, "height": 224, "kind": "building", "displayName": "五金杂货铺"},
+        {"id": "building_residence_a", "x": 584, "y": 440, "width": 240, "height": 168, "kind": "building", "displayName": "居民楼A"},
+        {"id": "building_tailor", "x": 1680, "y": 440, "width": 224, "height": 168, "kind": "building", "displayName": "裁缝铺"},
+        {"id": "building_residence_b", "x": 1440, "y": 32, "width": 220, "height": 168, "kind": "building", "displayName": "居民楼B"},
+        {"id": "notice_board", "x": 892, "y": 808, "width": 44, "height": 56, "kind": "notice_board", "displayName": "老街公告栏"}
       ],
       "spawns": [
-        {"id": "street_from_shop", "position": {"x": 370, "y": 520}},
-        {"id": "street_from_market", "position": {"x": 1374, "y": 520}}
+        {"id": "street_from_shop", "position": {"x": 704, "y": 856}},
+        {"id": "street_from_market", "position": {"x": 1344, "y": 372}}
       ],
-      "exits": [
+      "doors": [
         {
           "id": "street_to_shop",
-          "position": {"x": 330, "y": 520},
-          "interactionRadius": 65,
-          "displayName": "杂货店",
+          "x": 704,
+          "y": 880,
+          "width": 64,
+          "height": 80,
+          "facing": "up",
+          "artId": "door.shop.outside",
+          "prompt": "进入小城杂货店",
           "targetRegionId": "scene_shop",
-          "targetSpawnId": "shop_from_street"
+          "targetSpawnId": "shop_from_street",
+          "targetDoorId": "shop_to_street",
+          "interactionRadius": 52,
+          "enabled": true
         },
         {
           "id": "street_to_market",
-          "position": {"x": 1414, "y": 520},
-          "interactionRadius": 65,
-          "displayName": "农贸市场",
+          "x": 1344,
+          "y": 400,
+          "width": 64,
+          "height": 80,
+          "facing": "up",
+          "artId": "door.wholesale.outside",
+          "prompt": "进入农贸批发部",
           "targetRegionId": "scene_market",
-          "targetSpawnId": "market_from_street"
+          "targetSpawnId": "market_from_street",
+          "targetDoorId": "market_to_street",
+          "interactionRadius": 52,
+          "enabled": true
         }
       ],
       "interactions": [
-        {"id": "street_notice", "type": "notice_board", "position": {"x": 1024, "y": 300}, "interactionRadius": 70, "displayName": "老街公告栏"}
+        {"id": "street_notice", "type": "notice_board", "position": {"x": 914, "y": 790}, "interactionRadius": 70, "displayName": "老街公告栏"}
       ]
     },
     {
@@ -103,23 +135,30 @@
         {"id": "stall_seasoning", "x": 500, "y": 540, "width": 160, "height": 70, "kind": "stall", "displayName": "调料摊"},
         {"id": "stall_meat", "x": 780, "y": 540, "width": 160, "height": 70, "kind": "stall", "displayName": "肉摊"},
         {"id": "stall_household", "x": 1060, "y": 540, "width": 160, "height": 70, "kind": "stall", "displayName": "日杂摊"},
-        {"id": "procurement_desk", "x": 590, "y": 370, "width": 160, "height": 60, "kind": "supplier", "displayName": "采购点"}
+        {"id": "procurement_desk", "x": 590, "y": 370, "width": 160, "height": 60, "kind": "supplier", "displayName": "批发采购柜台"}
       ],
       "spawns": [
-        {"id": "market_from_street", "position": {"x": 145, "y": 416}}
+        {"id": "market_from_street", "position": {"x": 136, "y": 416}}
       ],
-      "exits": [
+      "doors": [
         {
           "id": "market_to_street",
-          "position": {"x": 55, "y": 416},
-          "interactionRadius": 60,
-          "displayName": "老城街道",
+          "x": 104,
+          "y": 416,
+          "width": 64,
+          "height": 64,
+          "facing": "left",
+          "artId": "door.wholesale.inside",
+          "prompt": "回到老街",
           "targetRegionId": "scene_old_street",
-          "targetSpawnId": "street_from_market"
+          "targetSpawnId": "street_from_market",
+          "targetDoorId": "street_to_market",
+          "interactionRadius": 56,
+          "enabled": true
         }
       ],
       "interactions": [
-        {"id": "supplier_market", "type": "supplier", "position": {"x": 670, "y": 345}, "interactionRadius": 75, "displayName": "市场采购点"}
+        {"id": "supplier_market", "type": "supplier", "position": {"x": 670, "y": 345}, "interactionRadius": 75, "displayName": "批发采购柜台"}
       ]
     }
   ]

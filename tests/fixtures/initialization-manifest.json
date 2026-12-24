@@ -30,13 +30,13 @@
       "source": "DATA_SCHEMA.md",
       "destination": "docs/DATA_SCHEMA.md",
       "sourceSha256": "8b675178f010488875689f4dce01e57c40dbc9b737e74452aa2baa42dd6ef904",
-      "repositorySha256": "a3f01391850dece3df8a0a386fb325c936bd46987a5f34e0911910ac194bee5a"
+      "repositorySha256": "6b6a374314c55876fc7afb7d5cca08a1f5c1148da8be2d336ca634bd945535f4"
     },
     {
       "source": "ROADMAP.md",
       "destination": "docs/ROADMAP.md",
       "sourceSha256": "44c7642de1b1d4595ff9fc3f96551312ea007eec8a66538e72cdb3aab68b9bad",
-      "repositorySha256": "a681fac3e2dd52a087505dcc3f0b2fdae4f35b8f27ca56b20773f6b737a89421"
+      "repositorySha256": "ab8d378d0d8cee46e1059a6f04ebb70c84228b6fc7a3eda710b5517cbaaf1766"
     }
   ],
   "requiredFiles": [

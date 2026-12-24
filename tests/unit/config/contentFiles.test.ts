@@ -92,8 +92,23 @@ describe("TASK-004 正式内容文件校验", () => {
       initialSpawnId: "shop_start",
     });
     expect(TEST_GAME_CONFIG.getRegion("scene_shop")).toMatchObject({ gridWidth: 30, gridHeight: 22 });
-    expect(TEST_GAME_CONFIG.getRegion("scene_old_street")).toMatchObject({ gridWidth: 64, gridHeight: 32 });
+    expect(TEST_GAME_CONFIG.getRegion("scene_old_street")).toMatchObject({
+      displayName: "老城街区",
+      gridWidth: 64,
+      gridHeight: 48,
+    });
     expect(TEST_GAME_CONFIG.getRegion("scene_market")).toMatchObject({ gridWidth: 42, gridHeight: 26 });
+    expect(TEST_GAME_CONFIG.getRegion("scene_old_street").doors.map((door) => door.id)).toEqual([
+      "street_to_shop",
+      "street_to_market",
+    ]);
+    expect(TEST_GAME_CONFIG.getRegion("scene_old_street").roads?.map((road) => road.id)).toEqual([
+      "main_ew",
+      "main_ns",
+      "north_lane",
+      "south_lane",
+      "west_lane",
+    ]);
     expect(TEST_GAME_CONFIG.getSupplier("supplier_market")).toMatchObject({
       name: "农贸市场批发商",
       regionId: "scene_market",

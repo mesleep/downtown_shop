@@ -41,6 +41,9 @@ import { CameraController } from "../presentation/world/CameraController";
 import { PlayerController } from "../presentation/world/PlayerController";
 import { SceneTransitionController } from "../presentation/world/SceneTransitionController";
 import { WorldView } from "../presentation/world/WorldView";
+import { TownPresentationView } from "../presentation/world/TownPresentationView";
+import { ExteriorEditorView } from "../presentation/tools/ExteriorEditorView";
+import { doorClickRect, pointInTownRect, worldToUi } from "../presentation/world/TownArtLayout";
 import { CustomerWorldView } from "../presentation/customer/CustomerWorldView";
 import { buildCustomerIntentModel, pointInsideIntentRect, resolveCustomerIntentPlacement, type CustomerIntentModel } from "../presentation/customer/CustomerIntentCard";
 import { CustomerIntentView } from "../presentation/customer/CustomerIntentView";
@@ -123,6 +126,12 @@ export class GameBootstrap extends Component {
   private checkoutProgressView: CheckoutProgressView | null = null;
   /** TASK-009H：每笔新成交只处理一次；以场景进入时的 completedCount 为 baseline。 */
   private checkoutPresentationTracker: CheckoutPresentationTracker | null = null;
+  /** TASK-012C/D：街区/店面/真实门/外部装饰表现（挂在 WorldView.root；按 y 与角色排序）。 */
+  private townView: TownPresentationView | null = null;
+  private worldRoot: Node | null = null;
+  /** TASK-012D：外部基础自定义面板（草稿+实时预览；确认保存/取消回滚）。 */
+  private exteriorEditor: ExteriorEditorView | null = null;
+  private exteriorEditorPauseToken: string | null = null;
   /** TASK-009H：HUD 金额处一次性收款反馈（+¥金额/金币/光晕/金额轻弹）。 */
   private checkoutCashFeedbackView: CheckoutCashFeedbackView | null = null;
   private eventBanner: WorldEventBannerView | null = null;
@@ -354,6 +363,17 @@ export class GameBootstrap extends Component {
     game.off(Game.EVENT_SHOW, this.handleAppShow, this);
     input.off(Input.EventType.KEY_DOWN, this.handleKeyDown, this);
     input.off(Input.EventType.TOUCH_END, this.handleWorldPointerEnd, this);
+    input.off(Input.EventType.TOUCH_START, this.handleEditorPointerStart, this);
+    input.off(Input.EventType.TOUCH_MOVE, this.handleEditorPointerMove, this);
+    // TASK-012D：场景销毁时只释放面板/暂停令牌，绝不能 refreshHud（旧场景 HUD/员工视图正在销毁会抛错阻断 loadScene）。
+    if (this.exteriorEditor !== null) {
+      try { this.exteriorEditor.destroy(); } catch { /* ignore */ }
+      this.exteriorEditor = null;
+    }
+    if (this.exteriorEditorPauseToken !== null && this.runtime !== null) {
+      this.runtime.session.releasePause(this.exteriorEditorPauseToken);
+      this.exteriorEditorPauseToken = null;
+    }
     if (typeof window !== "undefined" && typeof window.removeEventListener === "function") {
       window.removeEventListener("blur", this.handleWindowBlur);
       window.removeEventListener("beforeunload", this.handleBeforeUnload);
@@ -397,6 +417,9 @@ export class GameBootstrap extends Component {
     this.checkoutProgressView?.destroy();
     this.checkoutProgressView = null;
     this.checkoutPresentationTracker = null;
+    this.townView?.destroy();
+    this.townView = null;
+    this.worldRoot = null;
     this.employeeWorldView?.destroy();
     this.employeeWorldView = null;
     this.employeeControlView?.destroy();
@@ -444,6 +467,9 @@ export class GameBootstrap extends Component {
       PixelArtLibrary.getCurrent(),
     );
     worldView.root.setSiblingIndex(0);
+    this.worldRoot = worldView.root;
+    this.townView?.destroy();
+    this.townView = new TownPresentationView(worldView.root, PixelArtLibrary.getCurrent());
     this.customerWorldView?.destroy();
     this.customerWorldView = null;
     this.employeeWorldView?.destroy();
@@ -555,6 +581,7 @@ export class GameBootstrap extends Component {
     );
     debugView.setContentInfo(runtime.config.getContentVersion(), runtime.config.getItemCount());
     debugView.bindSaveMenu(() => { this.openInGameSaveMenu(); });
+    debugView.bindShopExterior(() => { this.openShopExteriorEditor(); });
     // TASK-009M：H5 开发预览暴露“事件工坊”入口；微信小游戏/非 H5 隐藏，不尝试 localhost。
     const studioEntry = resolveEventStudioEntry(detectEventStudioEnvironment());
     debugView.bindEventStudio(() => { this.openEventStudioFromUi(); }, studioEntry.available);
@@ -597,6 +624,8 @@ export class GameBootstrap extends Component {
     // TASK-009K：顾客点击/触摸统一走 TOUCH_END；Cocos web 会把鼠标左键模拟为 TOUCH_END（evt 日志实测），
     // 不再同时监听 MOUSE_UP（同一物理点击会触发两次 touchend+mouseup，导致刚开卡又被切换关闭）。
     input.on(Input.EventType.TOUCH_END, this.handleWorldPointerEnd, this);
+    input.on(Input.EventType.TOUCH_START, this.handleEditorPointerStart, this);
+    input.on(Input.EventType.TOUCH_MOVE, this.handleEditorPointerMove, this);
     if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
       window.addEventListener("blur", this.handleWindowBlur);
       window.addEventListener("beforeunload", this.handleBeforeUnload);
@@ -660,10 +689,15 @@ export class GameBootstrap extends Component {
       debugView.setInteractionPrompt(null);
     } else {
       const candidate = runtime.navigation.getNearbyInteraction();
+      // TASK-012B：真实门用门边小上下文提示 + 门高亮，不再叠屏幕中央大号 [E] 前往…。
+      const region = runtime.navigation.getCurrentRegion();
+      const doors = ((region as unknown as { doors?: readonly { id: string; enabled?: boolean }[] }).doors ?? []);
+      const isDoor = candidate !== null && doors.some((door) => door.id === candidate.target.id && door.enabled !== false);
       debugView.setInteractionPrompt(
-        candidate === null ? null : getInteractionPrompt(candidate.target),
+        candidate === null || isDoor ? null : getInteractionPrompt(candidate.target),
       );
     }
+    this.syncTownPresentation();
     debugView.setGuidance(this.shopUi?.getGuidance() ?? "");
     this.customerDebugView?.refresh(runtime.customerSimulation);
     this.eventBanner?.refresh(runtime.worldEvents.getActiveEventViews());
@@ -734,7 +768,89 @@ export class GameBootstrap extends Component {
     this.autoSaveIfSafe(true);
   }
 
+  // ---------------------------------------------------------------------------
+  // TASK-012D：店面改造（外部基础自定义）
+  // ---------------------------------------------------------------------------
+
+  private openShopExteriorEditor(): void {
+    const runtime = this.runtime;
+    if (runtime === null || this.exteriorEditor !== null) return;
+    if (this.saveMenuView?.isOpen() === true || this.shopUi?.isOpen() === true) return;
+    const checkoutView = runtime.checkoutService.getView();
+    if (checkoutView.busy) {
+      this.debugView?.showMessage("收银进行中，结束后再改造店面。");
+      return;
+    }
+    this.rememberUiSequences();
+    this.autoSaveIfSafe(true);
+    this.hideCustomerIntent();
+    this.clearInput();
+    if (this.exteriorEditorPauseToken === null) {
+      this.exteriorEditorPauseToken = runtime.session.acquirePause("store-exterior-editor");
+    }
+    this.exteriorEditor = new ExteriorEditorView(
+      this.node,
+      this.getViewportSize(),
+      () => (this.worldRoot === null ? null : { x: this.worldRoot.position.x, y: this.worldRoot.position.y }),
+      runtime.storeLayout as unknown as ConstructorParameters<typeof ExteriorEditorView>[3],
+      {
+        onCommit: () => this.closeShopExteriorEditor(true),
+        onCancel: () => this.closeShopExteriorEditor(false),
+      },
+    );
+    this.debugView?.setWorldControlsVisible(false);
+    this.debugView?.showMessage(null);
+    this.refreshHud();
+  }
+
+  private closeShopExteriorEditor(committed: boolean): void {
+    const editor = this.exteriorEditor;
+    this.exteriorEditor = null;
+    if (editor !== null) {
+      // On commit/cancel callbacks the editor already released its root; destroy is idempotent.
+      try { (editor as unknown as { destroy?: () => void }).destroy?.(); } catch { /* ignore */ }
+    }
+    const runtime = this.runtime;
+    if (this.exteriorEditorPauseToken !== null && runtime !== null) {
+      runtime.session.releasePause(this.exteriorEditorPauseToken);
+      this.exteriorEditorPauseToken = null;
+    }
+    this.clearInput();
+    this.debugView?.setWorldControlsVisible(true);
+    this.refreshHud();
+    if (committed) {
+      this.rememberUiSequences();
+      this.autoSaveIfSafe(true);
+      this.debugView?.showMessage("店面改造已保存。");
+      this.syncTownPresentation();
+    } else if (runtime !== null) {
+      this.debugView?.showMessage("已取消店面改造，布局未改动。");
+      this.syncTownPresentation();
+    }
+  }
+
+  private handleEditorPointerStart(event: EventTouch): void {
+    const editor = this.exteriorEditor;
+    if (editor === null || !editor.isOpen) return;
+    const location = event.getUILocation();
+    if (editor.handlePointerStart(location.x, location.y)) {
+      event.propagationStopped = true;
+    }
+  }
+
+  private handleEditorPointerMove(event: EventTouch): void {
+    const editor = this.exteriorEditor;
+    if (editor === null || !editor.isOpen) return;
+    const location = event.getUILocation();
+    editor.handlePointerMove(location.x, location.y);
+  }
+
   private handleKeyDown(event: EventKeyboard): void {
+    if (this.exteriorEditor?.isOpen === true) {
+      if (event.keyCode === KeyCode.ESCAPE) this.closeShopExteriorEditor(false);
+      else this.exteriorEditor.handleKey(event.keyCode);
+      return;
+    }
     if (event.keyCode === KeyCode.ESCAPE && this.eventStudioFallbackView !== null) {
       this.eventStudioFallbackView.destroy();
       this.eventStudioFallbackView = null;
@@ -791,6 +907,119 @@ export class GameBootstrap extends Component {
   }
 
   /** Unpaused sync (dt>0) also ticks the one-time hint; paused dt=0 only repositions. */
+  // ---------------------------------------------------------------------------
+  // TASK-012B/C/D：街区/店面/真实门 + 外部装修数据读取（只读表现层）
+  // ---------------------------------------------------------------------------
+
+  private readRenderableLayoutSnapshot(): unknown {
+    const layout = this.runtime?.storeLayout as unknown as
+      | { getRenderableSnapshot?: () => unknown; exportSnapshot?: () => unknown }
+      | undefined;
+    if (layout === undefined || layout === null) return null;
+    try {
+      if (typeof layout.getRenderableSnapshot === "function") return layout.getRenderableSnapshot();
+      if (typeof layout.exportSnapshot === "function") return layout.exportSnapshot();
+    } catch {
+      // Presentation fallback to default exterior art; never block gameplay on layout preview.
+    }
+    return null;
+  }
+
+  private syncTownPresentation(): void {
+    const runtime = this.runtime;
+    const townView = this.townView;
+    if (runtime === null || townView === null) return;
+    const region = runtime.navigation.getCurrentRegion();
+    const doors = ((region as unknown as { doors?: readonly { id: string; enabled?: boolean }[] }).doors ?? []);
+    let nearbyDoorId: string | null = null;
+    if (!runtime.session.isPaused()) {
+      const candidate = runtime.navigation.getNearbyInteraction();
+      if (candidate !== null && doors.some((door) => door.id === candidate.target.id && door.enabled !== false)) {
+        nearbyDoorId = candidate.target.id;
+      }
+    }
+    const invalidIds = this.readRenderableLayoutInvalidIds();
+    townView.sync(region, nearbyDoorId, this.readRenderableLayoutSnapshot(), invalidIds);
+  }
+
+  /** TASK-012D：把 layout 服务当前 preview/草稿的非法实例 id 交给表现层做红色预览。 */
+  private readRenderableLayoutInvalidIds(): Set<string> {
+    const ids = new Set<string>();
+    const layout = this.runtime?.storeLayout as unknown as
+      | { getRenderableIssues?: () => readonly { instanceId?: string }[] }
+      | undefined;
+    if (layout === undefined || layout === null || typeof layout.getRenderableIssues !== "function") return ids;
+    try {
+      for (const issue of layout.getRenderableIssues()) {
+        if (typeof issue.instanceId === "string" && issue.instanceId !== "") ids.add(issue.instanceId);
+      }
+    } catch {
+      // Presentation only; never block gameplay on invalid preview diagnostics.
+    }
+    return ids;
+  }
+
+  /** Direct click/tap on a real door (requires standing near it, same reach as E). */
+  private handleDoorPointer(runtime: GameRuntime, location: { x: number; y: number }): boolean {
+    if (runtime.session.isPaused() || this.worldRoot === null) return false;
+    const region = runtime.navigation.getCurrentRegion();
+    const doors = ((region as unknown as { doors?: readonly { id: string; x: number; y: number; width: number; height: number; facing: "up" | "down" | "left" | "right"; enabled?: boolean; interactionRadius?: number; prompt?: string }[] }).doors ?? []);
+    if (doors.length === 0) return false;
+    const root = this.worldRoot.position;
+    const vp = this.getViewportSize();
+    const player = runtime.navigation.getLocationSnapshot().position;
+    for (const door of doors) {
+      if (door.enabled === false) continue;
+      const rect = doorClickRect(door);
+      const ui = worldToUi(rect.x, rect.y, root.x, root.y, vp.width, vp.height);
+      if (!pointInTownRect({ x: ui.x, y: ui.y, width: rect.width, height: rect.height }, location.x, location.y)) continue;
+      const reach = (door.interactionRadius ?? 56) + 12;
+      if (Math.hypot(player.x - door.x, player.y - door.y) > reach) {
+        this.debugView?.showMessage(`走近门口再交互：${door.prompt ?? "进入"}`);
+        return true;
+      }
+      this.triggerDoorTransition(door.id, door.prompt ?? "进入");
+      return true;
+    }
+    return false;
+  }
+
+  /** Click/tap on the in-market wholesale counter opens the existing procurement UI. */
+  private handleWholesaleCounterPointer(runtime: GameRuntime, location: { x: number; y: number }): boolean {
+    if (runtime.session.isPaused() || this.worldRoot === null) return false;
+    const candidate = runtime.navigation.getNearbyInteraction();
+    if (candidate === null || candidate.target.type !== "supplier") return false;
+    const target = candidate.target;
+    const vp = this.getViewportSize();
+    const root = this.worldRoot.position;
+    // Generous counter footprint around the interaction point (covers wooden desk/window/crates art).
+    const worldRect = { x: target.position.x - 100, y: target.position.y - 55, width: 200, height: 118 };
+    const ui = worldToUi(worldRect.x, worldRect.y, root.x, root.y, vp.width, vp.height);
+    if (!pointInTownRect({ x: ui.x, y: ui.y, width: worldRect.width, height: worldRect.height }, location.x, location.y)) return false;
+    this.openShopInteraction(target);
+    return true;
+  }
+
+  private triggerDoorTransition(doorId: string, prompt: string): void {
+    const runtime = this.runtime;
+    if (runtime === null || runtime.session.isPaused()) return;
+    this.hideCustomerIntent();
+    this.debugView?.showMessage(`正在前往${prompt.replace(/^(进入|回到)/, "")}…`);
+    this.rememberUiSequences();
+    this.autoSaveIfSafe(true);
+    const transition = this.sceneTransitionController?.transitionToExit(doorId);
+    if (transition !== undefined) {
+      this.fractionalMilliseconds = 0;
+      this.clearInput();
+      void transition.then((ok) => {
+        if (!ok) {
+          this.sceneTransitionPending = false;
+          GameBootstrap.skipStartMenuOnNextScene = false;
+        }
+      });
+    }
+  }
+
   private syncCustomerIntent(deltaSeconds: number): void {
     const view = this.customerIntentView;
     const runtime = this.runtime;
@@ -827,13 +1056,22 @@ export class GameBootstrap extends Component {
   }
 
   private handleWorldPointerEnd(event: EventTouch): void {
+    const location = event.getUILocation();
+    if (this.exteriorEditor?.isOpen === true) {
+      this.exteriorEditor.handlePointerEnd(location.x, location.y);
+      return;
+    }
     const runtime = this.runtime;
     const view = this.customerIntentView;
-    const worldView = this.customerWorldView;
-    if (runtime === null || view === null || worldView === null) return;
+    if (runtime === null || view === null) return;
     if (this.eventStudioFallbackView !== null) return;
     if (this.saveMenuView?.isOpen() === true || this.shopUi?.isOpen() === true) return;
-    const location = event.getUILocation();
+    // TASK-012B：真实门点击优先于世界其它交互；门不在店内时也能用鼠标/触摸直接进入。
+    if (this.handleDoorPointer(runtime, location)) return;
+    // TASK-012B：室内批发柜台直接点击/触摸打开采购 UI（与走到柜台按 E 同一 action）。
+    if (this.handleWholesaleCounterPointer(runtime, location)) return;
+    const worldView = this.customerWorldView;
+    if (worldView === null) return;
     const cardRect = view.getCardRect();
     if (view.isOpen && cardRect !== null && pointInsideIntentRect(cardRect, location.x, location.y)) {
       // Clicking the card itself keeps it open (not a blank click, not another customer).
@@ -1120,6 +1358,8 @@ export class GameBootstrap extends Component {
     const runtime = this.runtime;
     if (runtime === null || this.saveSlotStore === null) return;
     if (this.saveMenuView?.isOpen() === true) return;
+    // TASK-012D：店面改造草稿未确认前不叠开手动存档菜单（草稿不落盘）。
+    if (this.exteriorEditor?.isOpen === true) return;
     this.saveMenuKind = "in-game";
     this.saveMenuConfirmSave = false;
     this.saveMenuStatus = null;

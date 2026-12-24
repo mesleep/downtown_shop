@@ -176,7 +176,7 @@ describe("TASK-009C 世界事件调度/效果/恢复", () => {
     expect(wired.policy.categoryDemandMultiplierBps?.("shop_main", "category_drinks")).toBe(Math.round(13000 * weatherDrinksBps / 10000));
     advanceSaveRuntimeBy(runtime, 3);
     const before = runtime.exportSaveSnapshot({ savedAt: "2026-12-23T12:00:00.000Z", saveId: "event-save-roundtrip-001", uiSequences: SAVE_UI_SEQUENCES });
-    expect(before.schemaVersion).toBe(4);
+    expect(before.schemaVersion).toBe(5);
     expect(before.worldEvents.activeEvents).toHaveLength(1);
     expect(before.worldEvents.lastProcessedMinute).toBe(currentAbsMinute(runtime));
     const validated = validateGameSaveSnapshot(JSON.parse(JSON.stringify(before)), PRODUCTION_GAME_CONFIG);

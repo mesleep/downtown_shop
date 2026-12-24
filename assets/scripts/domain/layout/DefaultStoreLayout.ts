@@ -1,26 +1,37 @@
 /**
- * TASK-011A — default-store-layout.json 的内置 TS 镜像（fallback）。
+ * TASK-011A / TASK-012D — default-store-layout.json（schemaVersion 2）的内置 TS 镜像（fallback）。
  *
  * 唯一内容来源仍是 resources/configs/default-store-layout.json；本镜像只在资源未随配置加载
  * （旧构建/纯 Node 单测）时回退，并由 tests/unit/layout/StoreLayoutDefaults.test.ts 断言与 JSON 完全一致。
  *
- * 默认布局坐标推导（16px 网格；gridX/gridY 为占地外接矩形左下角格；world 960×704 = 60×44 格）：
- * - 现有 baked 货架 y=420..480（高 60）。取 4 行 = 64px、gridY=26 → 世界 y=416..480，
- *   保留底边贴齐 420→480 区间；交互点 y = 416 - 26 = 390，与 locations.json 的烘焙交互点 y=390 相同。
- * - 零食货架 baked x=140..360（宽 220，中心 250）→ 13 列=208px、gridX=9 → x=144..352，中心 248。
- * - 日用品货架 baked x=480..700（宽 220，中心 590）→ 14 列=224px、gridX=30 → x=480..704，中心 592。
- * - 文具货架 baked x=760..910（宽 150，中心 835）→ 10 列=160px、gridX=47 → x=752..912，中心 832。
- *   三组默认摆放的占地中心与烘焙中心偏差均 ≤3px、边缘偏差 ≤12px，且彼此/与固定区域不重叠。
- * - 墙、收银台、库存区矩形逐值复制 locations.json；入口 rect 取南墙门洞 x=400..560（宽 10 格）
- *   向店内延伸 6 格（y=0..96，覆盖出口交互半径 55 的最远端 y=87），入口 accessPoint = 出口位置 (480,32)。
- * - 默认 rotation 全为 0、level 全为 1；6 种装饰只进目录，不预置到新局。
+ * 室内（area=interior, spaceId=shop_floor）默认坐标沿用 TASK-011A（16px 网格；world 960×704 = 60×44 格）：
+ * - 现有 baked 货架 y=420..480（高 60）。取 4 行 = 64px、gridY=26 → 世界 y=416..480；
+ *   交互点 y = 416 - 26 = 390，与 locations.json 的烘焙交互点 y=390 相同。
+ * - 零食货架 13×4、gridX=9 → x=144..352（烘焙 140..360）；日用品 14×4、gridX=30 → x=480..704（烘焙 480..700）；
+ *   文具 10×4、gridX=47 → x=752..912（烘焙 760..910）。默认 rotation=0、level=1。
+ * - 墙、收银台、库存区矩形逐值复制 locations.json；入口 rect 取南墙门洞 x=400..560 向店内延伸 6 格；
+ *   entrance.accessPoint 对齐 TASK-012B 室内门锚点 (480,104,r56)（圆心在 rect 外 8px，交互圆覆盖门口）。
+ *
+ * 店外（TASK-012D，schemaVersion 2；世界 2048×1536，y 向上，16px 网格）：
+ * - 自店外立面 base 320×192：x=544..864, y=896..1088；前坪 384×128：x=512..896, y=768..896（24×8 格，origin (512,768)）；
+ *   主路 y=640..768 紧邻前坪南侧 → 前坪边界本身保证模块不进入主路。门锚点/站位 (704,880)。
+ * - 门净空（禁止前坪模块占用）：x=656..752, y=768..896 整列 96×128（含门锚点，覆盖门前 96×96 净空）。
+ * - facade 固定槽位（世界 rect；facade 实例 gridX/gridY = floor(rect.x/16), floor(rect.y/16) 作为规范锚点，rotation 恒 0）：
+ *   signboard (640,1024,128,32)；awning (624,936,160,64)；doorlamp (648,936,32,32)；
+ *   window_left (560,936,64,64)；window_right (784,936,64,64)；door_mat (680,880,48,16)。
+ *   window_left / window_right 共享候选 ext_window_goods / ext_window_flowers（catalog.slotIds 同时列两槽）。
+ * - 前坪默认模块（gridX/gridY 相对 origin (512,768)；均在净空列 x=656..752 之外）：
+ *   ext_default_plant ext_pot_plant 2×3 gx=1,gy=3 → x528..560,y816..864；
+ *   ext_default_bench ext_bench 4×2 gx=1,gy=0 → x528..592,y768..800；
+ *   ext_default_bike ext_bike 4×3 gx=20,gy=2 → x832..896,y800..848。
+ * - 前坪 6 种 catalog 均允许 0/90/180/270（90/270 占格互换）；facade 槽位不旋转。
  */
 import type { StoreLayoutDefinition } from "./StoreLayoutTypes";
 import { validateStoreLayoutResource } from "./StoreLayoutRules";
 
 /** 与 default-store-layout.json 逐字段一致的原始镜像（未校验的 JSON 数据）。 */
 export const BUILTIN_STORE_LAYOUT_RESOURCE: unknown = {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "gridSize": 16,
   "world": {
     "width": 960,
@@ -94,8 +105,8 @@ export const BUILTIN_STORE_LAYOUT_RESOURCE: unknown = {
       },
       "accessPoint": {
         "x": 480,
-        "y": 32,
-        "radius": 55
+        "y": 104,
+        "radius": 56
       }
     },
     {
@@ -131,6 +142,138 @@ export const BUILTIN_STORE_LAYOUT_RESOURCE: unknown = {
       }
     }
   ],
+  "exterior": {
+    "world": {
+      "width": 2048,
+      "height": 1536
+    },
+    "storefront": {
+      "x": 544,
+      "y": 896,
+      "width": 320,
+      "height": 192
+    },
+    "frontage": {
+      "x": 512,
+      "y": 768,
+      "width": 384,
+      "height": 128
+    },
+    "doorApproach": {
+      "x": 704,
+      "y": 880
+    },
+    "doorClearance": {
+      "x": 656,
+      "y": 768,
+      "width": 96,
+      "height": 128
+    },
+    "facadeSlots": [
+      {
+        "id": "signboard",
+        "displayName": "招牌",
+        "rect": {
+          "x": 640,
+          "y": 1024,
+          "width": 128,
+          "height": 32
+        },
+        "defaultCatalogId": "ext_sign_warm",
+        "allowedCatalogIds": [
+          "ext_sign_warm",
+          "ext_sign_lightbox",
+          "ext_sign_cloth"
+        ],
+        "gridX": 40,
+        "gridY": 64
+      },
+      {
+        "id": "awning",
+        "displayName": "雨棚",
+        "rect": {
+          "x": 624,
+          "y": 936,
+          "width": 160,
+          "height": 64
+        },
+        "defaultCatalogId": "ext_awning_red",
+        "allowedCatalogIds": [
+          "ext_awning_red",
+          "ext_awning_cream"
+        ],
+        "gridX": 39,
+        "gridY": 58
+      },
+      {
+        "id": "doorlamp",
+        "displayName": "门灯",
+        "rect": {
+          "x": 648,
+          "y": 936,
+          "width": 32,
+          "height": 32
+        },
+        "defaultCatalogId": "ext_lamp_lantern",
+        "allowedCatalogIds": [
+          "ext_lamp_lantern",
+          "ext_lamp_sconce"
+        ],
+        "gridX": 40,
+        "gridY": 58
+      },
+      {
+        "id": "window_left",
+        "displayName": "左橱窗",
+        "rect": {
+          "x": 560,
+          "y": 936,
+          "width": 64,
+          "height": 64
+        },
+        "defaultCatalogId": "ext_window_goods",
+        "allowedCatalogIds": [
+          "ext_window_goods",
+          "ext_window_flowers"
+        ],
+        "gridX": 35,
+        "gridY": 58
+      },
+      {
+        "id": "window_right",
+        "displayName": "右橱窗",
+        "rect": {
+          "x": 784,
+          "y": 936,
+          "width": 64,
+          "height": 64
+        },
+        "defaultCatalogId": "ext_window_goods",
+        "allowedCatalogIds": [
+          "ext_window_goods",
+          "ext_window_flowers"
+        ],
+        "gridX": 49,
+        "gridY": 58
+      },
+      {
+        "id": "door_mat",
+        "displayName": "门垫",
+        "rect": {
+          "x": 680,
+          "y": 880,
+          "width": 48,
+          "height": 16
+        },
+        "defaultCatalogId": "ext_door_mat",
+        "allowedCatalogIds": [
+          "ext_door_mat"
+        ],
+        "gridX": 42,
+        "gridY": 55
+      }
+    ]
+  },
   "modules": [
     {
       "id": "shelf_snacks",
@@ -150,7 +293,9 @@ export const BUILTIN_STORE_LAYOUT_RESOURCE: unknown = {
         "x": 104,
         "y": -26,
         "radius": 70
-      }
+      },
+      "area": "interior",
+      "spaceId": "shop_floor"
     },
     {
       "id": "shelf_daily",
@@ -171,7 +316,9 @@ export const BUILTIN_STORE_LAYOUT_RESOURCE: unknown = {
         "x": 112,
         "y": -26,
         "radius": 70
-      }
+      },
+      "area": "interior",
+      "spaceId": "shop_floor"
     },
     {
       "id": "shelf_stationery",
@@ -191,7 +338,9 @@ export const BUILTIN_STORE_LAYOUT_RESOURCE: unknown = {
         "x": 80,
         "y": -26,
         "radius": 70
-      }
+      },
+      "area": "interior",
+      "spaceId": "shop_floor"
     },
     {
       "id": "deco_plant",
@@ -218,7 +367,9 @@ export const BUILTIN_STORE_LAYOUT_RESOURCE: unknown = {
           "valueBps": 1000,
           "capBps": 2000
         }
-      ]
+      ],
+      "area": "interior",
+      "spaceId": "shop_floor"
     },
     {
       "id": "deco_warm_lamp",
@@ -244,7 +395,9 @@ export const BUILTIN_STORE_LAYOUT_RESOURCE: unknown = {
           "valueBps": 500,
           "capBps": 1500
         }
-      ]
+      ],
+      "area": "interior",
+      "spaceId": "shop_floor"
     },
     {
       "id": "deco_flower_stand",
@@ -271,7 +424,9 @@ export const BUILTIN_STORE_LAYOUT_RESOURCE: unknown = {
           "valueBps": 1000,
           "capBps": 2000
         }
-      ]
+      ],
+      "area": "interior",
+      "spaceId": "shop_floor"
     },
     {
       "id": "deco_signboard",
@@ -287,7 +442,9 @@ export const BUILTIN_STORE_LAYOUT_RESOURCE: unknown = {
         "sign",
         "brand"
       ],
-      "effects": []
+      "effects": [],
+      "area": "interior",
+      "spaceId": "shop_floor"
     },
     {
       "id": "deco_rug",
@@ -304,7 +461,9 @@ export const BUILTIN_STORE_LAYOUT_RESOURCE: unknown = {
         "floor",
         "cozy"
       ],
-      "effects": []
+      "effects": [],
+      "area": "interior",
+      "spaceId": "shop_floor"
     },
     {
       "id": "deco_drink_display",
@@ -330,16 +489,464 @@ export const BUILTIN_STORE_LAYOUT_RESOURCE: unknown = {
           "valueBps": 1000,
           "capBps": 2000
         }
-      ]
+      ],
+      "area": "interior",
+      "spaceId": "shop_floor"
+    },
+    {
+      "id": "ext_pot_plant",
+      "kind": "decoration",
+      "displayName": "盆栽绿植",
+      "footprint": {
+        "cellsX": 2,
+        "cellsY": 3
+      },
+      "spriteAssetId": "deco_pot_plant",
+      "rotatable": true,
+      "area": "exterior",
+      "spaceId": "shop_frontage",
+      "tags": [
+        "exterior",
+        "frontage",
+        "plant"
+      ],
+      "effects": []
+    },
+    {
+      "id": "ext_pot_flower",
+      "kind": "decoration",
+      "displayName": "盆栽鲜花",
+      "footprint": {
+        "cellsX": 2,
+        "cellsY": 3
+      },
+      "spriteAssetId": "deco_pot_flower",
+      "rotatable": true,
+      "area": "exterior",
+      "spaceId": "shop_frontage",
+      "tags": [
+        "exterior",
+        "frontage",
+        "flower"
+      ],
+      "effects": []
+    },
+    {
+      "id": "ext_bench",
+      "kind": "decoration",
+      "displayName": "木长椅",
+      "footprint": {
+        "cellsX": 4,
+        "cellsY": 2
+      },
+      "spriteAssetId": "deco_bench",
+      "rotatable": true,
+      "area": "exterior",
+      "spaceId": "shop_frontage",
+      "tags": [
+        "exterior",
+        "frontage",
+        "bench"
+      ],
+      "effects": []
+    },
+    {
+      "id": "ext_bike",
+      "kind": "decoration",
+      "displayName": "自行车",
+      "footprint": {
+        "cellsX": 4,
+        "cellsY": 3
+      },
+      "spriteAssetId": "deco_bike",
+      "rotatable": true,
+      "area": "exterior",
+      "spaceId": "shop_frontage",
+      "tags": [
+        "exterior",
+        "frontage",
+        "bike"
+      ],
+      "effects": []
+    },
+    {
+      "id": "ext_menu_board",
+      "kind": "decoration",
+      "displayName": "菜单牌",
+      "footprint": {
+        "cellsX": 2,
+        "cellsY": 3
+      },
+      "spriteAssetId": "deco_menu_board",
+      "rotatable": true,
+      "area": "exterior",
+      "spaceId": "shop_frontage",
+      "tags": [
+        "exterior",
+        "frontage",
+        "menu_board"
+      ],
+      "effects": []
+    },
+    {
+      "id": "ext_drink_barrel",
+      "kind": "decoration",
+      "displayName": "饮料桶",
+      "footprint": {
+        "cellsX": 2,
+        "cellsY": 3
+      },
+      "spriteAssetId": "deco_drink_barrel",
+      "rotatable": true,
+      "area": "exterior",
+      "spaceId": "shop_frontage",
+      "tags": [
+        "exterior",
+        "frontage",
+        "drink_barrel"
+      ],
+      "effects": []
+    },
+    {
+      "id": "ext_sign_warm",
+      "kind": "decoration",
+      "displayName": "暖色木招牌",
+      "footprint": {
+        "cellsX": 8,
+        "cellsY": 2
+      },
+      "spriteAssetId": "shop_sign_warm",
+      "rotatable": false,
+      "area": "exterior",
+      "spaceId": "shop_facade",
+      "slotIds": [
+        "signboard"
+      ],
+      "tags": [
+        "facade",
+        "signboard",
+        "warm"
+      ],
+      "effects": []
+    },
+    {
+      "id": "ext_sign_lightbox",
+      "kind": "decoration",
+      "displayName": "灯箱招牌",
+      "footprint": {
+        "cellsX": 8,
+        "cellsY": 2
+      },
+      "spriteAssetId": "shop_sign_lightbox",
+      "rotatable": false,
+      "area": "exterior",
+      "spaceId": "shop_facade",
+      "slotIds": [
+        "signboard"
+      ],
+      "tags": [
+        "facade",
+        "signboard",
+        "lightbox"
+      ],
+      "effects": []
+    },
+    {
+      "id": "ext_sign_cloth",
+      "kind": "decoration",
+      "displayName": "布艺招牌",
+      "footprint": {
+        "cellsX": 8,
+        "cellsY": 2
+      },
+      "spriteAssetId": "shop_sign_cloth",
+      "rotatable": false,
+      "area": "exterior",
+      "spaceId": "shop_facade",
+      "slotIds": [
+        "signboard"
+      ],
+      "tags": [
+        "facade",
+        "signboard",
+        "cloth"
+      ],
+      "effects": []
+    },
+    {
+      "id": "ext_awning_red",
+      "kind": "decoration",
+      "displayName": "红色雨棚",
+      "footprint": {
+        "cellsX": 10,
+        "cellsY": 4
+      },
+      "spriteAssetId": "shop_awning_red",
+      "rotatable": false,
+      "area": "exterior",
+      "spaceId": "shop_facade",
+      "slotIds": [
+        "awning"
+      ],
+      "tags": [
+        "facade",
+        "awning",
+        "red"
+      ],
+      "effects": []
+    },
+    {
+      "id": "ext_awning_cream",
+      "kind": "decoration",
+      "displayName": "米色雨棚",
+      "footprint": {
+        "cellsX": 10,
+        "cellsY": 4
+      },
+      "spriteAssetId": "shop_awning_cream",
+      "rotatable": false,
+      "area": "exterior",
+      "spaceId": "shop_facade",
+      "slotIds": [
+        "awning"
+      ],
+      "tags": [
+        "facade",
+        "awning",
+        "cream"
+      ],
+      "effects": []
+    },
+    {
+      "id": "ext_lamp_lantern",
+      "kind": "decoration",
+      "displayName": "灯笼门灯",
+      "footprint": {
+        "cellsX": 2,
+        "cellsY": 2
+      },
+      "spriteAssetId": "shop_lamp_lantern",
+      "rotatable": false,
+      "area": "exterior",
+      "spaceId": "shop_facade",
+      "slotIds": [
+        "doorlamp"
+      ],
+      "tags": [
+        "facade",
+        "doorlamp",
+        "lantern"
+      ],
+      "effects": []
+    },
+    {
+      "id": "ext_lamp_sconce",
+      "kind": "decoration",
+      "displayName": "壁式门灯",
+      "footprint": {
+        "cellsX": 2,
+        "cellsY": 2
+      },
+      "spriteAssetId": "shop_lamp_sconce",
+      "rotatable": false,
+      "area": "exterior",
+      "spaceId": "shop_facade",
+      "slotIds": [
+        "doorlamp"
+      ],
+      "tags": [
+        "facade",
+        "doorlamp",
+        "sconce"
+      ],
+      "effects": []
+    },
+    {
+      "id": "ext_window_goods",
+      "kind": "decoration",
+      "displayName": "杂货橱窗",
+      "footprint": {
+        "cellsX": 4,
+        "cellsY": 4
+      },
+      "spriteAssetId": "shop_window_goods",
+      "rotatable": false,
+      "area": "exterior",
+      "spaceId": "shop_facade",
+      "slotIds": [
+        "window_left",
+        "window_right"
+      ],
+      "tags": [
+        "facade",
+        "showcase",
+        "goods"
+      ],
+      "effects": []
+    },
+    {
+      "id": "ext_window_flowers",
+      "kind": "decoration",
+      "displayName": "花艺橱窗",
+      "footprint": {
+        "cellsX": 4,
+        "cellsY": 4
+      },
+      "spriteAssetId": "shop_window_flowers",
+      "rotatable": false,
+      "area": "exterior",
+      "spaceId": "shop_facade",
+      "slotIds": [
+        "window_left",
+        "window_right"
+      ],
+      "tags": [
+        "facade",
+        "showcase",
+        "flowers"
+      ],
+      "effects": []
+    },
+    {
+      "id": "ext_door_mat",
+      "kind": "decoration",
+      "displayName": "欢迎门垫",
+      "footprint": {
+        "cellsX": 3,
+        "cellsY": 1
+      },
+      "spriteAssetId": "shop_door_mat",
+      "rotatable": false,
+      "area": "exterior",
+      "spaceId": "shop_facade",
+      "slotIds": [
+        "door_mat"
+      ],
+      "tags": [
+        "facade",
+        "door_mat"
+      ],
+      "effects": []
     }
   ],
   "defaultLayout": {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "instances": [
+      {
+        "id": "ext_default_bench",
+        "catalogId": "ext_bench",
+        "kind": "decoration",
+        "area": "exterior",
+        "spaceId": "shop_frontage",
+        "slotId": null,
+        "gridX": 1,
+        "gridY": 0,
+        "rotation": 0,
+        "level": 1
+      },
+      {
+        "id": "ext_default_bike",
+        "catalogId": "ext_bike",
+        "kind": "decoration",
+        "area": "exterior",
+        "spaceId": "shop_frontage",
+        "slotId": null,
+        "gridX": 20,
+        "gridY": 2,
+        "rotation": 0,
+        "level": 1
+      },
+      {
+        "id": "ext_default_plant",
+        "catalogId": "ext_pot_plant",
+        "kind": "decoration",
+        "area": "exterior",
+        "spaceId": "shop_frontage",
+        "slotId": null,
+        "gridX": 1,
+        "gridY": 3,
+        "rotation": 0,
+        "level": 1
+      },
+      {
+        "id": "facade_awning",
+        "catalogId": "ext_awning_red",
+        "kind": "decoration",
+        "area": "exterior",
+        "spaceId": "shop_facade",
+        "slotId": "awning",
+        "gridX": 39,
+        "gridY": 58,
+        "rotation": 0,
+        "level": 1
+      },
+      {
+        "id": "facade_door_mat",
+        "catalogId": "ext_door_mat",
+        "kind": "decoration",
+        "area": "exterior",
+        "spaceId": "shop_facade",
+        "slotId": "door_mat",
+        "gridX": 42,
+        "gridY": 55,
+        "rotation": 0,
+        "level": 1
+      },
+      {
+        "id": "facade_doorlamp",
+        "catalogId": "ext_lamp_lantern",
+        "kind": "decoration",
+        "area": "exterior",
+        "spaceId": "shop_facade",
+        "slotId": "doorlamp",
+        "gridX": 40,
+        "gridY": 58,
+        "rotation": 0,
+        "level": 1
+      },
+      {
+        "id": "facade_signboard",
+        "catalogId": "ext_sign_warm",
+        "kind": "decoration",
+        "area": "exterior",
+        "spaceId": "shop_facade",
+        "slotId": "signboard",
+        "gridX": 40,
+        "gridY": 64,
+        "rotation": 0,
+        "level": 1
+      },
+      {
+        "id": "facade_window_left",
+        "catalogId": "ext_window_goods",
+        "kind": "decoration",
+        "area": "exterior",
+        "spaceId": "shop_facade",
+        "slotId": "window_left",
+        "gridX": 35,
+        "gridY": 58,
+        "rotation": 0,
+        "level": 1
+      },
+      {
+        "id": "facade_window_right",
+        "catalogId": "ext_window_goods",
+        "kind": "decoration",
+        "area": "exterior",
+        "spaceId": "shop_facade",
+        "slotId": "window_right",
+        "gridX": 49,
+        "gridY": 58,
+        "rotation": 0,
+        "level": 1
+      },
       {
         "id": "shelf_daily_main",
         "catalogId": "shelf_daily",
         "kind": "shelf",
+        "area": "interior",
+        "spaceId": "shop_floor",
+        "slotId": null,
         "gridX": 30,
         "gridY": 26,
         "rotation": 0,
@@ -349,6 +956,9 @@ export const BUILTIN_STORE_LAYOUT_RESOURCE: unknown = {
         "id": "shelf_snacks_main",
         "catalogId": "shelf_snacks",
         "kind": "shelf",
+        "area": "interior",
+        "spaceId": "shop_floor",
+        "slotId": null,
         "gridX": 9,
         "gridY": 26,
         "rotation": 0,
@@ -358,6 +968,9 @@ export const BUILTIN_STORE_LAYOUT_RESOURCE: unknown = {
         "id": "shelf_stationery_main",
         "catalogId": "shelf_stationery",
         "kind": "shelf",
+        "area": "interior",
+        "spaceId": "shop_floor",
+        "slotId": null,
         "gridX": 47,
         "gridY": 26,
         "rotation": 0,

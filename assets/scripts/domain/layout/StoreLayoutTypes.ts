@@ -1,32 +1,54 @@
 /**
- * TASK-011A — 商店布局（StoreLayout）纯数据契约。
+ * TASK-011A / TASK-012D — 商店布局（StoreLayout）纯数据契约（snapshot schemaVersion 2）。
  *
- * 坐标约定（016px 网格，整数存档，无浮点）：
- * - 世界坐标与现有 locations.json / Cocos 场景一致：x 向右、y 向上，单位 px。
- * - 网格单元 (gridX, gridY) 覆盖世界矩形 [gridX*16, gridX*16+16) × [gridY*16, gridY*16+16)。
- * - StoreModuleInstance 的 gridX/gridY 是**旋转后**占地外接矩形的左下角格；rotation=90/270 时
- *   非方形 footprint 的 cellsX/cellsY 互换（见 StoreLayoutRules.getModuleFootprintCells）。
- * - rotation 采用 0|90|180|270 四档（顺时针）；交互点与占地一起绕外接矩形中心旋转。
- * - level 为 1 起始的正整数，预留给 TASK-011B 的升级/替换玩法；011A 只持久化并校验。
+ * 坐标约定（16px 网格，整数存档，无浮点）：
+ * - 世界坐标与 locations.json / Cocos 场景一致：x 向右、y 向上，单位 px。
+ * - **室内**（area="interior", spaceId="shop_floor"）：世界 960×704；grid 单元覆盖
+ *   [gridX*16, gridX*16+16) × [gridY*16, gridY*16+16)；gridX/gridY 是旋转后占地外接矩形左下角格。
+ * - **店外前坪**（area="exterior", spaceId="shop_frontage"）：世界 2048×1536；gridX/gridY 相对
+ *   前坪 origin (exterior.frontage.x, exterior.frontage.y) = (512,768)；16px 网格（24×8 格）。
+ * - **店外立面槽位**（area="exterior", spaceId="shop_facade"）：位置固定，由 slotId 决定；
+ *   gridX/gridY 恒等于该槽 anchor（floor(rect.x/16), floor(rect.y/16)），rotation 恒为 0；
+ *   世界 rect 以 definition.exterior.facadeSlots[slotId].rect 为准（catalog 条目不再各带 rect）。
+ * - rotation 采用 0|90|180|270 四档（顺时针）；90/270 时非方形 footprint 的 cellsX/cellsY 互换；
+ *   交互点随外接矩形中心旋转（室内货架；店外装饰无交互点）。
+ * - level 为 1 起始的正整数（预留 011B 升级）；011A/012D 只持久化并校验。
  *
- * 存档只保存 `StoreLayoutSnapshot`（已提交布局）；草稿 StoreLayoutDraft 永远不进存档。
+ * 存档只保存已提交的 `StoreLayoutSnapshot`（interior + exterior 全量实例）；草稿 StoreLayoutDraft
+ * 永远不进存档。`slotId` 仅 facade 实例非 null；其余空间为 null。
  */
 
 /** `default-store-layout.json` 在 resources/configs 下的资源名（文件名带连字符，沿用架构师要求）。 */
 export const STORE_LAYOUT_RESOURCE_NAME = "default-store-layout";
 export const STORE_LAYOUT_RESOURCE_FILE = "default-store-layout.json";
 
-/** 布局快照（存档 layout section）的 schema 版本。 */
-export const STORE_LAYOUT_SCHEMA_VERSION = 1 as const;
+/** 布局快照（存档 layout section）的 schema 版本：v2 = 新增 area/spaceId/slotId + exterior 空间。 */
+export const STORE_LAYOUT_SCHEMA_VERSION = 2 as const;
+/** v1 快照（纯 interior，无 area/spaceId）；仅用于 v4→v5 迁移。 */
+export const STORE_LAYOUT_SCHEMA_VERSION_V1 = 1 as const;
 
-/** 布局资源（default-store-layout.json）的 schema 版本。 */
-export const STORE_LAYOUT_DEFINITION_SCHEMA_VERSION = 1 as const;
+/** 布局资源（default-store-layout.json）的 schema 版本：v2 = 增加 exterior（facadeSlots + 前坪目录 + 默认 exterior）。 */
+export const STORE_LAYOUT_DEFINITION_SCHEMA_VERSION = 2 as const;
 
 /** 放置网格边长（px）。 */
 export const STORE_LAYOUT_GRID_SIZE = 16 as const;
 
 export const STORE_MODULE_KINDS = ["shelf", "decoration"] as const;
 export type StoreModuleKind = (typeof STORE_MODULE_KINDS)[number];
+
+export const STORE_MODULE_AREAS = ["interior", "exterior"] as const;
+export type StoreModuleArea = (typeof STORE_MODULE_AREAS)[number];
+
+export const STORE_MODULE_SPACE_IDS = ["shop_floor", "shop_facade", "shop_frontage"] as const;
+export type StoreModuleSpaceId = (typeof STORE_MODULE_SPACE_IDS)[number];
+
+/** 店外空间（facade + frontage）。 */
+export const STORE_EXTERIOR_SPACE_IDS: readonly StoreModuleSpaceId[] = ["shop_facade", "shop_frontage"];
+
+/** spaceId → area 的唯一映射。 */
+export function getStoreModuleAreaForSpace(spaceId: StoreModuleSpaceId): StoreModuleArea {
+  return spaceId === "shop_floor" ? "interior" : "exterior";
+}
 
 export const STORE_MODULE_ROTATIONS = [0, 90, 180, 270] as const;
 export type StoreModuleRotation = (typeof STORE_MODULE_ROTATIONS)[number];
@@ -41,21 +63,35 @@ export const STORE_DECORATION_EFFECT_KINDS = [
 ] as const;
 export type StoreDecorationEffectKind = (typeof STORE_DECORATION_EFFECT_KINDS)[number];
 
-/** 存档里的单个可移动模块实例。所有字段都是整数/字符串/枚举，不含像素浮点。 */
+/**
+ * 存档里的单个可移动/可替换模块实例（schemaVersion 2）。
+ * 所有数值字段都是整数；不含像素浮点、不含草稿/UI 状态。
+ */
 export interface StoreModuleInstance {
   readonly id: string;
   readonly catalogId: string;
   readonly kind: StoreModuleKind;
+  /** interior ↔ shop_floor；exterior ↔ shop_facade | shop_frontage。 */
+  readonly area: StoreModuleArea;
+  readonly spaceId: StoreModuleSpaceId;
+  /** facade 槽位 id（signboard/awning/doorlamp/window_left/window_right/door_mat）；其它空间恒为 null。 */
+  readonly slotId: string | null;
   readonly gridX: number;
   readonly gridY: number;
   readonly rotation: StoreModuleRotation;
   readonly level: number;
 }
 
-/** 已提交布局（StoreLayoutCommitted）：唯一允许进入存档的布局状态。 */
+/** 已提交布局（StoreLayoutCommitted）v2：interior + exterior 全量实例；唯一允许进入存档的布局状态。 */
 export interface StoreLayoutSnapshot {
   readonly schemaVersion: typeof STORE_LAYOUT_SCHEMA_VERSION;
   readonly instances: readonly StoreModuleInstance[];
+}
+
+/** 旧版 v1 快照（TASK-011A 存档 v4；仅 interior，无 area/spaceId/slotId）。只在迁移代码中使用。 */
+export interface StoreLayoutSnapshotV1 {
+  readonly schemaVersion: typeof STORE_LAYOUT_SCHEMA_VERSION_V1;
+  readonly instances: readonly Omit<StoreModuleInstance, "area" | "spaceId" | "slotId">[];
 }
 
 /** 以网格单元计的未旋转 footprint。 */
@@ -82,7 +118,7 @@ export interface StoreInteractionPoint {
   readonly radius: number;
 }
 
-/** TASK-011D 预留：装饰区域增益元数据。011A 只解析/校验，不应用任何效果。 */
+/** TASK-011D 预留：装饰区域增益元数据。011A/012D 只解析/校验，不应用任何效果。 */
 export interface StoreDecorationEffect {
   readonly kind: StoreDecorationEffectKind;
   /** 作用对象的商品标签（item.tags，例如 drink/snack/stationery）。 */
@@ -96,9 +132,13 @@ export interface StoreDecorationEffect {
 export interface StoreModuleCatalogEntry {
   readonly id: string;
   readonly kind: StoreModuleKind;
+  readonly area: StoreModuleArea;
+  readonly spaceId: StoreModuleSpaceId;
+  /** facade 候选可用的槽位 id 列表；非 facade 为 []。window_left/window_right 共享同一候选 id。 */
+  readonly slotIds: readonly string[];
   readonly displayName: string;
   readonly footprint: StoreFootprint;
-  /** 占位可用的美术资源 ID；011E 落地真实资源前允许指向尚不存在的路径。 */
+  /** 美术资源 key；011A 室内为占位路径，012D 店外对齐 PIXEL_ART_TOWN_KEYS（shop_sign_warm/deco_pot_plant…）。 */
   readonly spriteAssetId: string;
   readonly rotatable: boolean;
   /** 货架：可售商品类别（config categories 的 leaf category id）。装饰为 []。 */
@@ -113,7 +153,7 @@ export interface StoreModuleCatalogEntry {
   readonly effects: readonly StoreDecorationEffect[];
 }
 
-/** 固定不可移动元素（墙、入口、收银台、库存区）。布局编辑只能避开，不能移动/删除。 */
+/** 固定不可移动元素（室内墙、入口、收银台、库存区）。布局编辑只能避开，不能移动/删除。 */
 export interface StoreFixedRegion {
   readonly id: string;
   readonly kind: StoreFixedRegionKind;
@@ -123,14 +163,45 @@ export interface StoreFixedRegion {
   readonly accessPoint: StoreInteractionPoint | null;
 }
 
+/** 店外立面固定槽位定义（不可拖动；只能 setFacadeSlot 替换/置空合法 catalogId）。 */
+export interface StoreFacadeSlotDefinition {
+  readonly id: string;
+  readonly displayName: string;
+  /** 槽位世界 rect（y 向上）；渲染与占位以它为准。 */
+  readonly rect: StoreRect;
+  /** 规范锚点格 = floor(rect.x/16), floor(rect.y/16)；facade 实例的 gridX/gridY 必须等于它。 */
+  readonly gridX: number;
+  readonly gridY: number;
+  /** 默认 catalogId（null = 默认无）；槽位允许被置空（null）→ 对应实例不存在。 */
+  readonly defaultCatalogId: string | null;
+  readonly allowedCatalogIds: readonly string[];
+}
+
+/** TASK-012D 店外几何：自店外立面 + 门前前坪 + 门净空 + 固定槽位。世界 2048×1536。 */
+export interface StoreExteriorDefinition {
+  /** 街区世界尺寸（2048×1536）。 */
+  readonly world: { readonly width: number; readonly height: number };
+  /** 自店外立面 base 320×192：x=544..864, y=896..1088。 */
+  readonly storefront: StoreRect;
+  /** 自店前坪 384×128：x=512..896, y=768..896（24×8 格，origin=(512,768)）；南侧紧邻主路 y=640..768。 */
+  readonly frontage: StoreRect;
+  /** 门外站位 / 门锚点 world (704,880)。 */
+  readonly doorApproach: { readonly x: number; readonly y: number };
+  /** 门净空（禁止前坪模块占用）：x=656..752, y=768..896 整列 96×128。 */
+  readonly doorClearance: StoreRect;
+  readonly facadeSlots: readonly StoreFacadeSlotDefinition[];
+}
+
 /** 校验后的默认布局定义（由 default-store-layout.json 解析；缺失时回退内置 TS 镜像）。 */
 export interface StoreLayoutDefinition {
   readonly schemaVersion: typeof STORE_LAYOUT_DEFINITION_SCHEMA_VERSION;
   readonly gridSize: typeof STORE_LAYOUT_GRID_SIZE;
+  /** 室内世界（shop_floor）尺寸：960×704。 */
   readonly world: { readonly width: number; readonly height: number };
   readonly fixedRegions: readonly StoreFixedRegion[];
   readonly modules: readonly StoreModuleCatalogEntry[];
-  /** 新局初始布局，也是 v3→v4 迁移唯一使用的默认布局。 */
+  readonly exterior: StoreExteriorDefinition;
+  /** 新局初始布局（interior + exterior），也是旧档迁移唯一使用的默认布局。 */
   readonly defaultLayout: StoreLayoutSnapshot;
 }
 
@@ -154,6 +225,20 @@ export type StoreLayoutIssueCode =
   | "LAYOUT_OUT_OF_BOUNDS"
   | "LAYOUT_OVERLAPS_FIXED_REGION"
   | "LAYOUT_OVERLAPS_MODULE"
+  // 空间（TASK-012D：interior / shop_facade / shop_frontage）
+  | "LAYOUT_INVALID_SPACE"
+  | "LAYOUT_SPACE_CATALOG_MISMATCH"
+  | "LAYOUT_MISSING_EXTERIOR"
+  // shop_facade 固定槽位
+  | "LAYOUT_UNKNOWN_FACADE_SLOT"
+  | "LAYOUT_FACADE_CATALOG_NOT_ALLOWED"
+  | "LAYOUT_FACADE_SLOT_MISMATCH"
+  | "LAYOUT_DUPLICATE_FACADE_SLOT"
+  | "LAYOUT_FACADE_SLOT_IMMOVABLE"
+  // shop_frontage 前坪
+  | "LAYOUT_FRONTAGE_OUT_OF_BOUNDS"
+  | "LAYOUT_FRONTAGE_DOOR_CLEARANCE"
+  | "LAYOUT_OVERLAPS_FACADE_SLOT"
   // 草稿操作
   | "LAYOUT_DRAFT_NOT_ACTIVE"
   | "LAYOUT_UNKNOWN_INSTANCE_ID"
@@ -163,6 +248,9 @@ export type StoreLayoutIssueCode =
   | "LAYOUT_DEFINITION_UNSUPPORTED_SCHEMA"
   | "LAYOUT_DEFINITION_GRID_MISMATCH"
   | "LAYOUT_DEFINITION_INVALID_WORLD"
+  | "LAYOUT_DEFINITION_INVALID_EXTERIOR"
+  | "LAYOUT_DEFINITION_INVALID_FACADE_SLOT"
+  | "LAYOUT_DEFINITION_INVALID_FRONTAGE"
   | "LAYOUT_DEFINITION_INVALID_FIXED_REGIONS"
   | "LAYOUT_DEFINITION_INVALID_FIXED_REGION"
   | "LAYOUT_DEFINITION_DUPLICATE_FIXED_REGION_ID"
@@ -174,6 +262,7 @@ export type StoreLayoutIssueCode =
   | "LAYOUT_DEFINITION_UNKNOWN_SHELF_CONTAINER_REFERENCE"
   | "LAYOUT_DEFINITION_INVALID_EFFECT"
   | "LAYOUT_DEFINITION_INVALID_DEFAULT_LAYOUT"
+  | "LAYOUT_DEFINITION_MISSING_EXTERIOR_DEFAULT"
   | "LAYOUT_WORLD_MISMATCH_REGION";
 
 export interface StoreLayoutIssue {
@@ -185,17 +274,21 @@ export interface StoreLayoutIssue {
 }
 
 /**
- * 读档/迁移回退诊断：布局缺失或非法时**不拒绝整个存档**，而是回退默认布局并留下可查询的诊断。
+ * 读档/迁移回退诊断：布局缺失或非法时**不拒绝整个存档**，而是回退默认并留下可查询的诊断。
  * - LAYOUT_RESOURCE_MISSING_BUILTIN_FALLBACK：default-store-layout.json 未加载，使用内置 TS 镜像。
- * - LAYOUT_MIGRATED_DEFAULT_APPLIED：v1/v2/v3 旧档按 default-store-layout.json 确定性补齐默认布局。
- * - LAYOUT_MISSING_DEFAULT_APPLIED：v4 存档没有 layout section，回退默认布局。
- * - LAYOUT_INVALID_DEFAULT_APPLIED：layout section 非法，回退默认布局（issues 记录具体原因）。
+ * - LAYOUT_MIGRATED_DEFAULT_APPLIED：v1/v2/v3 旧档整体迁移；或 v4 旧档的 interior 保留 + 默认 exterior 补齐。
+ * - LAYOUT_MISSING_DEFAULT_APPLIED：v5 存档没有 layout section，回退默认布局。
+ * - LAYOUT_INVALID_DEFAULT_APPLIED：layout section 结构/interior 非法，回退整套默认布局（issues 记录原因）。
+ * - LAYOUT_MISSING_EXTERIOR_DEFAULT_APPLIED：v5 布局没有任何 exterior 实例，回退默认 exterior（interior 保留）。
+ * - LAYOUT_INVALID_EXTERIOR_DEFAULT_APPLIED：v5 exterior 非法，回退默认 exterior（interior 保留，issues 记录原因）。
  */
 export type StoreLayoutDiagnosticCode =
   | "LAYOUT_RESOURCE_MISSING_BUILTIN_FALLBACK"
   | "LAYOUT_MIGRATED_DEFAULT_APPLIED"
   | "LAYOUT_MISSING_DEFAULT_APPLIED"
-  | "LAYOUT_INVALID_DEFAULT_APPLIED";
+  | "LAYOUT_INVALID_DEFAULT_APPLIED"
+  | "LAYOUT_MISSING_EXTERIOR_DEFAULT_APPLIED"
+  | "LAYOUT_INVALID_EXTERIOR_DEFAULT_APPLIED";
 
 export interface StoreLayoutDiagnostic {
   readonly code: StoreLayoutDiagnosticCode;

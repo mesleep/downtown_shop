@@ -147,7 +147,10 @@ describe("TASK-003 移动、碰撞、镜头、交互与场景切换", () => {
     expect(getInteractionPrompt(target)).toBe("查看货架");
     expect(getInteractionPlaceholderMessage(target)).toContain("日用品货架");
     expect(getInteractionPrompt({ ...target, type: "scene_exit", displayName: "老城街道" })).toBe("前往：老城街道");
-    expect(getInteractionPrompt({ ...target, type: "supplier", displayName: "采购点" })).toBe("查看采购点");
+    // TASK-012B：有门提示语时直接返回门上的短句（表现层统一补 “[E] ”）；无 prompt 的旧出口保留兼容文案。
+    expect(getInteractionPrompt({ ...target, type: "scene_exit", displayName: "老城街道", prompt: "进入小城杂货店" })).toBe("进入小城杂货店");
+    expect(getInteractionPrompt({ ...target, type: "scene_exit", displayName: "老城街道", prompt: "回到老街" })).toBe("回到老街");
+    expect(getInteractionPrompt({ ...target, type: "supplier", displayName: "批发采购柜台" })).toBe("在批发柜台采购");
   });
 
   it("M11 未知出口被拒绝，位置/暂停令牌/会话均不改变", async () => {
@@ -177,14 +180,14 @@ describe("TASK-003 移动、碰撞、镜头、交互与场景切换", () => {
 
     expect(navigation.getCurrentRegion().id).toBe("scene_shop");
     await navigation.transitionToExit("shop_to_street", loader);
-    expect(navigation.getLocationSnapshot()).toMatchObject({ regionId: "scene_old_street", position: { x: 370, y: 520 } });
+    expect(navigation.getLocationSnapshot()).toMatchObject({ regionId: "scene_old_street", position: { x: 704, y: 856 } });
     await navigation.transitionToExit("street_to_market", loader);
-    expect(navigation.getLocationSnapshot()).toMatchObject({ regionId: "scene_market", position: { x: 145, y: 416 } });
+    expect(navigation.getLocationSnapshot()).toMatchObject({ regionId: "scene_market", position: { x: 136, y: 416 } });
     await navigation.transitionToExit("market_to_street", loader);
     await navigation.transitionToExit("street_to_shop", loader);
 
     expect(loader.scenes).toEqual(["OldStreet", "Market", "OldStreet", "scene"]);
-    expect(navigation.getLocationSnapshot()).toMatchObject({ regionId: "scene_shop", position: { x: 480, y: 90 } });
+    expect(navigation.getLocationSnapshot()).toMatchObject({ regionId: "scene_shop", position: { x: 480, y: 128 } });
     expect(navigation.getSession()).toBe(session);
     expect(session.getSnapshot()).toEqual(before);
     expect(session.getPauseCount()).toBe(0);
@@ -246,7 +249,8 @@ describe("TASK-003 移动、碰撞、镜头、交互与场景切换", () => {
     expect(computeCameraCenter(shop, { x: 10, y: 10 })).toEqual({ x: 480, y: 352 });
     expect(computeCameraCenter(street, { x: 170, y: 520 })).toEqual({ x: 640, y: 520 });
     expect(computeCameraCenter(street, { x: 1000, y: 500 })).toEqual({ x: 1000, y: 500 });
-    expect(computeCameraCenter(street, { x: 1880, y: 1000 })).toEqual({ x: 1408, y: 664 });
+    // TASK-012A：老街世界高 1536（64×48）；纵向可滚动到 1536-360=1176，不再在 664 处提前夹边。
+    expect(computeCameraCenter(street, { x: 1880, y: 1000 })).toEqual({ x: 1408, y: 1000 });
     expect(computeCameraCenter(market, { x: 145, y: 416 })).toEqual({ x: 640, y: 416 });
     expect(computeCameraCenter(market, { x: 1200, y: 800 })).toEqual({ x: 704, y: 472 });
     // FIXED_WIDTH 长屏横屏手机可见高度更矮：镜头纵向夹边必须按真实视口计算。
@@ -263,8 +267,8 @@ describe("TASK-003 移动、碰撞、镜头、交互与场景切换", () => {
     const loader = { async loadScene() {} };
     await navigation.transitionToExit("shop_to_street", loader);
     expect(computeCameraCenter(navigation.getCurrentRegion(), navigation.getLocationSnapshot().position)).toEqual({
-      x: 640,
-      y: 520,
+      x: 704,
+      y: 856,
     });
     expect(session.getPauseCount()).toBe(0);
   });

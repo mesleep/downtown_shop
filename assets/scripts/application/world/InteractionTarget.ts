@@ -1,4 +1,4 @@
-import type { RegionDefinition } from "../../domain/world/RegionDefinition";
+import type { DoorDefinition, RegionDefinition } from "../../domain/world/RegionDefinition";
 import {
   copyWorldPosition,
   distanceSquaredBetween,
@@ -12,6 +12,13 @@ export interface InteractionTarget {
   readonly displayName: string;
   readonly interactionRadius: number;
   readonly position: WorldPosition;
+  /**
+   * TASK-012B：真实门/旧版出口的短提示语（如 “进入小城杂货店”“回到老街”）。
+   * 表现层统一加 “[E] ” 前缀后显示；旧版无 prompt 的退出目标仍回退到 “前往：displayName”。
+   */
+  readonly prompt?: string;
+  /** 门/出口 id；scene_exit 目标用于点击、传送与门贴图命中回查。 */
+  readonly doorId?: string;
 }
 
 export interface InteractionCandidate {
@@ -19,25 +26,65 @@ export interface InteractionCandidate {
   readonly distance: number;
 }
 
+/**
+ * 交互候选：门（真实门 + 由 doors 派生的旧版 exits）在前，普通交互点在后。
+ * 禁用门（enabled=false）不进入候选；旧版 exit 没有 door 引用时仍作为 scene_exit 可用，提示语回退。
+ */
 export function getInteractionTargets(region: RegionDefinition): InteractionTarget[] {
-  return [
-    ...region.exits.map((exit) => ({
+  const targetList: InteractionTarget[] = [];
+  const doors = region.doors ?? [];
+  const doorById = new Map<string, DoorDefinition>(doors.map((door) => [door.id, door]));
+  const coveredDoorIds = new Set<string>();
+
+  for (const exit of region.exits ?? []) {
+    coveredDoorIds.add(exit.id);
+    const door = exit.door ?? doorById.get(exit.id);
+    if (door !== undefined && !door.enabled) {
+      continue;
+    }
+    const prompt = door?.prompt ?? exit.displayName;
+    // 目的地文案用目标区域展示名（杂货店/农贸市场/老城街区）；门上的短提示语放在 prompt。
+    targetList.push({
       id: exit.id,
       regionId: region.id,
       type: "scene_exit",
       displayName: exit.displayName,
       interactionRadius: exit.interactionRadius,
       position: copyWorldPosition(exit.position),
-    })),
-    ...region.interactions.map((interaction) => ({
+      prompt,
+      doorId: door?.id ?? exit.id,
+    });
+  }
+
+  // 手动构造/只填 doors 的区域也能交互；已由 exits 覆盖的门不重复添加。
+  for (const door of doors) {
+    if (coveredDoorIds.has(door.id) || !door.enabled) {
+      continue;
+    }
+    targetList.push({
+      id: door.id,
+      regionId: region.id,
+      type: "scene_exit",
+      // 手动构造、无派生 exits 的区域拿不到目标区域展示名，回退门提示语；注册表规范化区域始终走上面的 exits。
+      displayName: door.prompt,
+      interactionRadius: door.interactionRadius,
+      position: { x: door.x, y: door.y },
+      prompt: door.prompt,
+      doorId: door.id,
+    });
+  }
+
+  for (const interaction of region.interactions) {
+    targetList.push({
       id: interaction.id,
       regionId: region.id,
       type: interaction.type,
       displayName: interaction.displayName,
       interactionRadius: interaction.interactionRadius,
       position: copyWorldPosition(interaction.position),
-    })),
-  ];
+    });
+  }
+  return targetList;
 }
 
 /**
@@ -67,7 +114,8 @@ export function findNearestInteractionTarget(
 export function getInteractionPrompt(target: InteractionTarget): string {
   switch (target.type) {
     case "scene_exit":
-      return `前往：${target.displayName}`;
+      // 真实门直接使用门上的短提示语（表现层补 “[E] ”），旧版出口保持 “前往：…” 兼容文案。
+      return target.prompt ?? `前往：${target.displayName}`;
     case "shelf":
       return "查看货架";
     case "checkout":
@@ -75,7 +123,7 @@ export function getInteractionPrompt(target: InteractionTarget): string {
     case "storage":
       return "查看库存区";
     case "supplier":
-      return "查看采购点";
+      return "在批发柜台采购";
     case "notice_board":
       return "查看公告栏";
     default:
@@ -96,7 +144,7 @@ export function getInteractionPlaceholderMessage(target: InteractionTarget): str
     case "notice_board":
       return `「${target.displayName}」：老街公告栏占位，暂无内容。`;
     case "scene_exit":
-      return `前往${target.displayName}`;
+      return target.prompt ?? `前往${target.displayName}`;
     default:
       return `「${target.displayName}」暂为占位交互。`;
   }

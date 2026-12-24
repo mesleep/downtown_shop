@@ -205,3 +205,29 @@ describe("TASK-009F 世界层 z-order 纯排序（背景 < 角色按 y < 标签 
     expect(new Map(children.map((node) => [node.name, node.position.y] as const))).toEqual(new Map(before));
   });
 });
+
+describe("TASK-012C 街区运行时立面/前坪装饰层级", () => {
+  it("TownBase_ 作背景层、TownProp_ 与角色按 y 排序、TownUpper_ 在角色/标签之后", () => {
+    expect(classifyWorldNodeName("TownBase_ShopFacade")).toBe("background");
+    expect(classifyWorldNodeName("TownBase_Wholesale")).toBe("background");
+    expect(classifyWorldNodeName("TownProp_ext_default_plant")).toBe("character");
+    expect(classifyWorldNodeName("TownUpper_ShopDoor")).toBe("other");
+    expect(classifyWorldNodeName("TownUpper_DoorHighlight")).toBe("other");
+    const ordered = buildWorldDepthOrder([
+      { name: "TownBase_ShopFacade", y: 992, order: 0 },
+      { name: "Player", y: 800, order: 1 },
+      { name: "TownProp_ext_default_bike", y: 800, order: 2 },
+      { name: "TownProp_ext_default_plant", y: 816, order: 3 },
+      { name: "TownUpper_ShopSign", y: 1040, order: 4 },
+      { name: "TownUpper_DoorPrompt", y: 840, order: 5 },
+    ]);
+    expect(ordered.map((entry) => entry.name)).toEqual([
+      "TownBase_ShopFacade",
+      "TownProp_ext_default_plant", // y 816 higher → further back before Player y 800
+      "Player",
+      "TownProp_ext_default_bike", // same y 800, stable order: Player index1 before prop index2
+      "TownUpper_ShopSign",
+      "TownUpper_DoorPrompt",
+    ]);
+  });
+});

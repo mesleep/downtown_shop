@@ -2,13 +2,19 @@ import type { GameConfigRegistry } from "../../domain/config/ConfigRegistry";
 import type { StoreLayoutDiagnostic } from "../../domain/layout/StoreLayoutTypes";
 import { resolveStoreLayoutSectionForSave } from "../layout/StoreLayoutService";
 import { canonicalJson, computeConfigFingerprint } from "./ConfigFingerprint";
-import { migrateGameSaveV1ToV4, migrateGameSaveV2ToV4, migrateGameSaveV3ToV4 } from "./GameSaveMigrations";
+import {
+  migrateGameSaveV1ToV5,
+  migrateGameSaveV2ToV5,
+  migrateGameSaveV3ToV5,
+  migrateGameSaveV4ToV5,
+} from "./GameSaveMigrations";
 import { GameSaveValidationError } from "./GameSaveErrors";
 import {
   describeValue,
   GAME_SAVE_SCHEMA_VERSION,
   GAME_SAVE_SCHEMA_VERSION_V2,
   GAME_SAVE_SCHEMA_VERSION_V3,
+  GAME_SAVE_SCHEMA_VERSION_V4,
   LEGACY_GAME_SAVE_SCHEMA_VERSION,
   isPlainRecord,
   isValidIsoUtcTimestamp,
@@ -46,7 +52,7 @@ const SECTION_KEYS = [
 ] as const;
 type SectionKey = (typeof SECTION_KEYS)[number];
 const LAYOUT_SECTION_KEY = "layout" as const;
-/** v4 必填根字段：除 layout 外的全部 section + 元数据。layout 缺失/非法走默认布局回退 + 诊断。 */
+/** v5 必填根字段：除 layout 外的全部 section + 元数据。layout 缺失/非法走默认布局回退 + 诊断。 */
 const ROOT_REQUIRED_KEYS: readonly string[] = [
   "schemaVersion", "saveId", "contentVersion", "configFingerprint", "savedAt",
   ...SECTION_KEYS.filter((key) => key !== LAYOUT_SECTION_KEY),
@@ -488,11 +494,15 @@ export interface ValidateGameSaveOptions {
  * expense ledger, weather/clock alignment, UI counters) and (5) refuses incompatible Alpha
  * or unknown fields.
  *
- * TASK-011A v4: `layout` is additive. A missing or illegal layout section is NOT fatal: the
- * snapshot is normalized to the default layout from default-store-layout.json and a
- * StoreLayoutDiagnostic is reported via `options.onLayoutDiagnostic` (and the normalized
- * default is what the returned snapshot / restored runtime contains). All other sections
- * stay strictly validated. v3 saves are migrated v3→v4 by inserting that same default layout.
+ * TASK-011A v4 / TASK-012D v5: `layout` is additive. A missing or illegal layout section is
+ * NOT fatal: the snapshot is normalized to the default layout from default-store-layout.json
+ * and a StoreLayoutDiagnostic is reported via `options.onLayoutDiagnostic` (and the normalized
+ * snapshot is what the returned snapshot / restored runtime contains). All other sections
+ * stay strictly validated. Since v5 (layout schemaVersion 2) the fallback is partitioned:
+ * a missing/illegal *exterior* only replaces the exterior with the default exterior (the
+ * interior layout is kept); envelope/interior corruption falls back to the whole default layout.
+ * v4 saves are migrated v4→v5 by keeping the v4 interior layout and adding the default exterior;
+ * v1/v2/v3 chain through v4→v5.
  *
  * `weatherRulesRaw` optionally supplies the weather rules resource (default: builtin mirror,
  * identical to the resource). It must be the same rule set the runtime was created with,
@@ -506,48 +516,55 @@ export function validateGameSaveSnapshot(
 ): GameSaveSnapshot {
   if (!isPlainRecord(raw)) fail("INVALID_SAVE_ROOT", "$", "Unified save snapshot must be a JSON object.");
 
-  // Schema v4 (TASK-011A) adds layout. V1 (V0.2 Alpha, no worldEvents), v2 (TASK-009C,
-  // worldEvents but no weather) and v3 (TASK-010A, weather but no layout) remain readable
-  // and are upgraded additively in memory:
+  // Schema v5 (TASK-012D) upgrades layout to schemaVersion 2 (area/spaceId/slotId + exterior).
+  // V1 (V0.2 Alpha, no worldEvents), v2 (TASK-009C, worldEvents but no weather), v3 (TASK-010A,
+  // weather but no layout) and v4 (TASK-011A, interior-only layout v1) remain readable and are
+  // upgraded additively in memory:
   //   v1 → v2: empty event scheduler pinned at the saved minute (no replay/re-roll)
   //   v2 → v3: deterministic weather bootstrap at the saved minute (no past weather replayed,
   //            no weather RNG roll retroactively; worldEvents is kept verbatim)
-  //   v3 → v4: default layout from default-store-layout.json (no random modules; all old
-  //            sections kept verbatim) + LAYOUT_MIGRATED_DEFAULT_APPLIED diagnostic
+  //   v3 → v4: default interior layout v1 from default-store-layout.json (no random modules)
+  //   v4 → v5: keep the v4 interior layout + backfill area/spaceId/slotId; add default exterior
+  //            (6 facade slot selections + 3 frontage modules) — no random modules
   // Incompatible legacy Alpha (state/rngState/gameVersion) and future versions are still
   // rejected rather than guessed.
   let source: Record<string, unknown>;
   let migratedFromVersion: number | null = null;
   if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION) {
     source = raw;
+  } else if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_V4) {
+    // v4 根字段：all sections except layout 必填；可选 uiSequences + layout（layout 本身可为 v1）。
+    assertRootFields(raw, ROOT_REQUIRED_KEYS, [...LEGACY_OPTIONAL_KEYS, "layout"], "schema v4");
+    source = migrateGameSaveV4ToV5(raw, config.getStoreLayout().defaultLayout);
+    migratedFromVersion = GAME_SAVE_SCHEMA_VERSION_V4;
   } else if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_V3) {
     assertRootFields(raw, ROOT_REQUIRED_KEYS, LEGACY_OPTIONAL_KEYS, "schema v3");
-    source = migrateGameSaveV3ToV4(raw, config.getStoreLayout().defaultLayout);
+    source = migrateGameSaveV3ToV5(raw, config.getStoreLayout().defaultLayout);
     migratedFromVersion = GAME_SAVE_SCHEMA_VERSION_V3;
   } else if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_V2) {
     const v2Required = ROOT_REQUIRED_KEYS.filter((key) => key !== "weather");
     assertRootFields(raw, v2Required, LEGACY_OPTIONAL_KEYS, "schema v2");
-    source = migrateGameSaveV2ToV4(raw, config.getStoreLayout().defaultLayout, weatherRulesRaw);
+    source = migrateGameSaveV2ToV5(raw, config.getStoreLayout().defaultLayout, weatherRulesRaw);
     migratedFromVersion = GAME_SAVE_SCHEMA_VERSION_V2;
   } else if (raw.schemaVersion === LEGACY_GAME_SAVE_SCHEMA_VERSION) {
     const v1Required = ROOT_REQUIRED_KEYS.filter((key) => key !== "worldEvents" && key !== "weather");
     assertRootFields(raw, v1Required, LEGACY_OPTIONAL_KEYS, "schema v1");
-    // 独立迁移函数：v1→v2（worldEvents）→v3（weather）→v4（默认 layout），确定性、纯数据、可重复执行；
-    // 随后仍走 v4 的全部严格校验。
-    source = migrateGameSaveV1ToV4(raw, config.getStoreLayout().defaultLayout, weatherRulesRaw);
+    // 独立迁移函数：v1→v2（worldEvents）→v3（weather）→v4（默认室内 layout）→v5（+默认 exterior），
+    // 确定性、纯数据、可重复执行；随后仍走 v5 的全部严格校验。
+    source = migrateGameSaveV1ToV5(raw, config.getStoreLayout().defaultLayout, weatherRulesRaw);
     migratedFromVersion = LEGACY_GAME_SAVE_SCHEMA_VERSION;
   } else {
     if (raw.schemaVersion === undefined && ("state" in raw || "rngState" in raw || "gameVersion" in raw)) {
       fail(
         "UNSUPPORTED_SAVE_SCHEMA_VERSION",
         "$.schemaVersion",
-        "This looks like the legacy Alpha save layout (state / rngState / gameVersion). It has no unified schemaVersion 1/2/3/4 and no migration is defined; refusing to guess or drop data.",
+        "This looks like the legacy Alpha save layout (state / rngState / gameVersion). It has no unified schemaVersion 1/2/3/4/5 and no migration is defined; refusing to guess or drop data.",
       );
     }
     fail(
       "UNSUPPORTED_SAVE_SCHEMA_VERSION",
       "$.schemaVersion",
-      `Unsupported save schemaVersion ${describeValue(raw.schemaVersion)}; expected ${GAME_SAVE_SCHEMA_VERSION} (v1/v2/v3 are accepted for automatic additive upgrade). No migration is defined for other versions.`,
+      `Unsupported save schemaVersion ${describeValue(raw.schemaVersion)}; expected ${GAME_SAVE_SCHEMA_VERSION} (v1/v2/v3/v4 are accepted for automatic additive upgrade). No migration is defined for other versions.`,
     );
   }
 
@@ -555,7 +572,7 @@ export function validateGameSaveSnapshot(
     source,
     ROOT_REQUIRED_KEYS,
     ROOT_OPTIONAL_KEYS,
-    migratedFromVersion === null ? "schema v4" : `migrated schema v${migratedFromVersion}→v4`,
+    migratedFromVersion === null ? "schema v5" : `migrated schema v${migratedFromVersion}→v5`,
   );
   if (!isValidSaveId(source.saveId)) fail("INVALID_SAVE_ROOT", "$.saveId", "saveId must be a non-empty string of at most 200 characters.");
   if (!isValidIsoUtcTimestamp(source.savedAt)) fail("INVALID_SAVE_TIMESTAMP", "$.savedAt", `savedAt must be a UTC ISO-8601 string such as 2026-12-20T12:00:00.000Z; got ${describeValue(source.savedAt)}.`);
@@ -571,8 +588,9 @@ export function validateGameSaveSnapshot(
     if (key === LAYOUT_SECTION_KEY) continue;
     if (!isPlainRecord(source[key])) fail("INVALID_SAVE_SECTION", `$.${key}`, `Section "${key}" must be an object.`);
   }
-  // TASK-011A：layout 是唯一允许“缺失/非法→默认+诊断”的 section（经营数据不受影响）。
-  // resolveStoreLayoutSectionForSave 返回规范化快照；缺失/非法/旧档迁移都会产生诊断并回调。
+  // TASK-011A/012D：layout 是唯一允许“缺失/非法→默认+诊断”的 section（经营数据不受影响）。
+  // resolveStoreLayoutSectionForSave 返回规范化 v2 快照（分区回退：exterior 独立回退）；
+  // 缺失/非法/旧档迁移都会产生诊断并回调。
   const layoutResolution = resolveStoreLayoutSectionForSave(source.layout, config.getStoreLayout(), { migratedFromVersion });
   for (const diagnostic of layoutResolution.diagnostics) options.onLayoutDiagnostic?.(diagnostic);
   source = { ...source, layout: layoutResolution.snapshot };

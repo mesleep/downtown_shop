@@ -1,0 +1,1841 @@
+{
+  "startedAt": "2026-12-24T17:33:49.243Z",
+  "steps": [
+    {
+      "name": "before-edit",
+      "at": "2026-12-24T17:34:01.397Z",
+      "region": "scene_old_street",
+      "player": {
+        "x": 704,
+        "y": 846.3424000005722
+      },
+      "exterior": [
+        {
+          "id": "ext_default_bench",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_bench",
+          "gridX": 1,
+          "gridY": 0,
+          "rotation": 0
+        },
+        {
+          "id": "ext_default_bike",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_bike",
+          "gridX": 20,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "ext_default_plant",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_pot_plant",
+          "gridX": 1,
+          "gridY": 3,
+          "rotation": 0
+        },
+        {
+          "id": "facade_awning",
+          "spaceId": "shop_facade",
+          "slotId": "awning",
+          "catalogId": "ext_awning_red",
+          "gridX": 39,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "facade_door_mat",
+          "spaceId": "shop_facade",
+          "slotId": "door_mat",
+          "catalogId": "ext_door_mat",
+          "gridX": 42,
+          "gridY": 55,
+          "rotation": 0
+        },
+        {
+          "id": "facade_doorlamp",
+          "spaceId": "shop_facade",
+          "slotId": "doorlamp",
+          "catalogId": "ext_lamp_lantern",
+          "gridX": 40,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "facade_signboard",
+          "spaceId": "shop_facade",
+          "slotId": "signboard",
+          "catalogId": "ext_sign_warm",
+          "gridX": 40,
+          "gridY": 64,
+          "rotation": 0
+        },
+        {
+          "id": "facade_window_left",
+          "spaceId": "shop_facade",
+          "slotId": "window_left",
+          "catalogId": "ext_window_goods",
+          "gridX": 35,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "facade_window_right",
+          "spaceId": "shop_facade",
+          "slotId": "window_right",
+          "catalogId": "ext_window_goods",
+          "gridX": 49,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "shelf_daily_main",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "catalogId": "shelf_daily",
+          "gridX": 30,
+          "gridY": 26,
+          "rotation": 0
+        },
+        {
+          "id": "shelf_snacks_main",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "catalogId": "shelf_snacks",
+          "gridX": 9,
+          "gridY": 26,
+          "rotation": 0
+        },
+        {
+          "id": "shelf_stationery_main",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "catalogId": "shelf_stationery",
+          "gridX": 47,
+          "gridY": 26,
+          "rotation": 0
+        }
+      ]
+    },
+    {
+      "name": "editor-opened",
+      "at": "2026-12-24T17:34:02.291Z",
+      "editor": {
+        "open": true,
+        "panelRect": {
+          "x": 898,
+          "y": 129,
+          "width": 372,
+          "height": 470
+        },
+        "selectedPaletteCatalogId": "ext_pot_plant",
+        "selectedModuleId": null,
+        "notice": "",
+        "noticeIsError": false,
+        "facade": [
+          {
+            "id": "signboard",
+            "selected": "ext_sign_warm",
+            "label": "招牌"
+          },
+          {
+            "id": "awning",
+            "selected": "ext_awning_red",
+            "label": "雨棚"
+          },
+          {
+            "id": "doorlamp",
+            "selected": "ext_lamp_lantern",
+            "label": "门灯"
+          },
+          {
+            "id": "window_left",
+            "selected": "ext_window_goods",
+            "label": "左橱窗"
+          },
+          {
+            "id": "window_right",
+            "selected": "ext_window_goods",
+            "label": "右橱窗"
+          },
+          {
+            "id": "door_mat",
+            "selected": "ext_door_mat",
+            "label": "门垫"
+          }
+        ],
+        "frontage": [
+          {
+            "id": "ext_default_bench",
+            "catalogId": "ext_bench",
+            "gridX": 1,
+            "gridY": 0,
+            "rotation": 0
+          },
+          {
+            "id": "ext_default_bike",
+            "catalogId": "ext_bike",
+            "gridX": 20,
+            "gridY": 2,
+            "rotation": 0
+          },
+          {
+            "id": "ext_default_plant",
+            "catalogId": "ext_pot_plant",
+            "gridX": 1,
+            "gridY": 3,
+            "rotation": 0
+          }
+        ],
+        "draftActive": true,
+        "dirty": false
+      },
+      "paused": true,
+      "hasRenderable": true,
+      "region": "scene_old_street"
+    },
+    {
+      "name": "facade-live-change",
+      "at": "2026-12-24T17:34:04.448Z",
+      "editor": {
+        "open": true,
+        "panelRect": {
+          "x": 898,
+          "y": 129,
+          "width": 372,
+          "height": 470
+        },
+        "selectedPaletteCatalogId": "ext_pot_plant",
+        "selectedModuleId": null,
+        "notice": "",
+        "noticeIsError": false,
+        "facade": [
+          {
+            "id": "signboard",
+            "selected": "ext_sign_lightbox",
+            "label": "招牌"
+          },
+          {
+            "id": "awning",
+            "selected": "ext_awning_cream",
+            "label": "雨棚"
+          },
+          {
+            "id": "doorlamp",
+            "selected": "ext_lamp_sconce",
+            "label": "门灯"
+          },
+          {
+            "id": "window_left",
+            "selected": "ext_window_flowers",
+            "label": "左橱窗"
+          },
+          {
+            "id": "window_right",
+            "selected": "ext_window_goods",
+            "label": "右橱窗"
+          },
+          {
+            "id": "door_mat",
+            "selected": "ext_door_mat",
+            "label": "门垫"
+          }
+        ],
+        "frontage": [
+          {
+            "id": "ext_default_bench",
+            "catalogId": "ext_bench",
+            "gridX": 1,
+            "gridY": 0,
+            "rotation": 0
+          },
+          {
+            "id": "ext_default_bike",
+            "catalogId": "ext_bike",
+            "gridX": 20,
+            "gridY": 2,
+            "rotation": 0
+          },
+          {
+            "id": "ext_default_plant",
+            "catalogId": "ext_pot_plant",
+            "gridX": 1,
+            "gridY": 3,
+            "rotation": 0
+          }
+        ],
+        "draftActive": true,
+        "dirty": true
+      },
+      "renderFacade": [
+        {
+          "id": "facade_awning",
+          "spaceId": "shop_facade",
+          "slotId": "awning",
+          "catalogId": "ext_awning_cream",
+          "gridX": 39,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "facade_door_mat",
+          "spaceId": "shop_facade",
+          "slotId": "door_mat",
+          "catalogId": "ext_door_mat",
+          "gridX": 42,
+          "gridY": 55,
+          "rotation": 0
+        },
+        {
+          "id": "facade_doorlamp",
+          "spaceId": "shop_facade",
+          "slotId": "doorlamp",
+          "catalogId": "ext_lamp_sconce",
+          "gridX": 40,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "facade_signboard",
+          "spaceId": "shop_facade",
+          "slotId": "signboard",
+          "catalogId": "ext_sign_lightbox",
+          "gridX": 40,
+          "gridY": 64,
+          "rotation": 0
+        },
+        {
+          "id": "facade_window_left",
+          "spaceId": "shop_facade",
+          "slotId": "window_left",
+          "catalogId": "ext_window_flowers",
+          "gridX": 35,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "facade_window_right",
+          "spaceId": "shop_facade",
+          "slotId": "window_right",
+          "catalogId": "ext_window_goods",
+          "gridX": 49,
+          "gridY": 58,
+          "rotation": 0
+        }
+      ]
+    },
+    {
+      "name": "frontage-add-flower",
+      "at": "2026-12-24T17:34:05.700Z",
+      "editor": {
+        "open": true,
+        "panelRect": {
+          "x": 898,
+          "y": 129,
+          "width": 372,
+          "height": 470
+        },
+        "selectedPaletteCatalogId": "ext_pot_flower",
+        "selectedModuleId": "ext_pot_flower_1",
+        "notice": "已放置；可继续点空地添加，或拖它移动",
+        "noticeIsError": false,
+        "facade": [
+          {
+            "id": "signboard",
+            "selected": "ext_sign_lightbox",
+            "label": "招牌"
+          },
+          {
+            "id": "awning",
+            "selected": "ext_awning_cream",
+            "label": "雨棚"
+          },
+          {
+            "id": "doorlamp",
+            "selected": "ext_lamp_sconce",
+            "label": "门灯"
+          },
+          {
+            "id": "window_left",
+            "selected": "ext_window_flowers",
+            "label": "左橱窗"
+          },
+          {
+            "id": "window_right",
+            "selected": "ext_window_goods",
+            "label": "右橱窗"
+          },
+          {
+            "id": "door_mat",
+            "selected": "ext_door_mat",
+            "label": "门垫"
+          }
+        ],
+        "frontage": [
+          {
+            "id": "ext_default_bench",
+            "catalogId": "ext_bench",
+            "gridX": 1,
+            "gridY": 0,
+            "rotation": 0
+          },
+          {
+            "id": "ext_default_bike",
+            "catalogId": "ext_bike",
+            "gridX": 20,
+            "gridY": 2,
+            "rotation": 0
+          },
+          {
+            "id": "ext_default_plant",
+            "catalogId": "ext_pot_plant",
+            "gridX": 1,
+            "gridY": 3,
+            "rotation": 0
+          },
+          {
+            "id": "ext_pot_flower_1",
+            "catalogId": "ext_pot_flower",
+            "gridX": 16,
+            "gridY": 2,
+            "rotation": 0
+          }
+        ],
+        "draftActive": true,
+        "dirty": true
+      },
+      "renderFrontage": [
+        {
+          "id": "ext_default_bench",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_bench",
+          "gridX": 1,
+          "gridY": 0,
+          "rotation": 0
+        },
+        {
+          "id": "ext_default_bike",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_bike",
+          "gridX": 20,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "ext_default_plant",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_pot_plant",
+          "gridX": 1,
+          "gridY": 3,
+          "rotation": 0
+        },
+        {
+          "id": "ext_pot_flower_1",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_pot_flower",
+          "gridX": 16,
+          "gridY": 2,
+          "rotation": 0
+        }
+      ],
+      "notice": "已放置；可继续点空地添加，或拖它移动"
+    },
+    {
+      "name": "frontage-drag-bench",
+      "at": "2026-12-24T17:34:07.098Z",
+      "drag": {
+        "from": {
+          "x": 496,
+          "y": 445.9442416053268
+        },
+        "to": {
+          "x": 560,
+          "y": 413.9561286781351
+        }
+      },
+      "editor": {
+        "open": true,
+        "panelRect": {
+          "x": 898,
+          "y": 129,
+          "width": 372,
+          "height": 470
+        },
+        "selectedPaletteCatalogId": null,
+        "selectedModuleId": "ext_default_bench",
+        "notice": "已移动",
+        "noticeIsError": false,
+        "facade": [
+          {
+            "id": "signboard",
+            "selected": "ext_sign_lightbox",
+            "label": "招牌"
+          },
+          {
+            "id": "awning",
+            "selected": "ext_awning_cream",
+            "label": "雨棚"
+          },
+          {
+            "id": "doorlamp",
+            "selected": "ext_lamp_sconce",
+            "label": "门灯"
+          },
+          {
+            "id": "window_left",
+            "selected": "ext_window_flowers",
+            "label": "左橱窗"
+          },
+          {
+            "id": "window_right",
+            "selected": "ext_window_goods",
+            "label": "右橱窗"
+          },
+          {
+            "id": "door_mat",
+            "selected": "ext_door_mat",
+            "label": "门垫"
+          }
+        ],
+        "frontage": [
+          {
+            "id": "ext_default_bench",
+            "catalogId": "ext_bench",
+            "gridX": 5,
+            "gridY": 2,
+            "rotation": 0
+          },
+          {
+            "id": "ext_default_bike",
+            "catalogId": "ext_bike",
+            "gridX": 20,
+            "gridY": 2,
+            "rotation": 0
+          },
+          {
+            "id": "ext_default_plant",
+            "catalogId": "ext_pot_plant",
+            "gridX": 1,
+            "gridY": 3,
+            "rotation": 0
+          },
+          {
+            "id": "ext_pot_flower_1",
+            "catalogId": "ext_pot_flower",
+            "gridX": 16,
+            "gridY": 2,
+            "rotation": 0
+          }
+        ],
+        "draftActive": true,
+        "dirty": true
+      },
+      "renderFrontage": [
+        {
+          "id": "ext_default_bench",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_bench",
+          "gridX": 5,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "ext_default_bike",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_bike",
+          "gridX": 20,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "ext_default_plant",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_pot_plant",
+          "gridX": 1,
+          "gridY": 3,
+          "rotation": 0
+        },
+        {
+          "id": "ext_pot_flower_1",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_pot_flower",
+          "gridX": 16,
+          "gridY": 2,
+          "rotation": 0
+        }
+      ],
+      "notice": "已移动"
+    },
+    {
+      "name": "frontage-rotate-selected",
+      "at": "2026-12-24T17:34:07.630Z",
+      "selectedId": "ext_default_bench",
+      "renderFrontage": [
+        {
+          "id": "ext_default_bench",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_bench",
+          "gridX": 5,
+          "gridY": 2,
+          "rotation": 90
+        },
+        {
+          "id": "ext_default_bike",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_bike",
+          "gridX": 20,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "ext_default_plant",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_pot_plant",
+          "gridX": 1,
+          "gridY": 3,
+          "rotation": 0
+        },
+        {
+          "id": "ext_pot_flower_1",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_pot_flower",
+          "gridX": 16,
+          "gridY": 2,
+          "rotation": 0
+        }
+      ],
+      "notice": ""
+    },
+    {
+      "name": "frontage-invalid-preview-red",
+      "at": "2026-12-24T17:34:10.153Z",
+      "renderFrontage": [
+        {
+          "id": "ext_default_bench",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_bench",
+          "gridX": 5,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "ext_default_bike",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_bike",
+          "gridX": 20,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "ext_default_plant",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_pot_plant",
+          "gridX": 1,
+          "gridY": 3,
+          "rotation": 0
+        },
+        {
+          "id": "ext_pot_flower_1",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_pot_flower",
+          "gridX": 16,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "ext_pot_plant_preview",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_pot_plant",
+          "gridX": 13,
+          "gridY": 4,
+          "rotation": 0
+        }
+      ],
+      "issues": [
+        {
+          "code": "LAYOUT_FRONTAGE_DOOR_CLEARANCE",
+          "path": "$.instances[13]",
+          "message": "模块 ext_pot_plant_preview 侵入门前净空 x=656..752, y=768..896（96×128 整列，门锚点 704,880）；禁止堵门。",
+          "instanceId": "ext_pot_plant_preview"
+        }
+      ],
+      "editorNotice": "已选「大叶盆栽」：点前坪空地放置，或拖已有装饰",
+      "townPropNodes": [
+        "TownProp_ext_default_bench",
+        "TownProp_ext_default_bike",
+        "TownProp_ext_default_plant",
+        "TownProp_ext_pot_flower_1",
+        "TownProp_ext_pot_plant_preview"
+      ]
+    },
+    {
+      "name": "frontage-invalid-door-clear",
+      "at": "2026-12-24T17:34:10.896Z",
+      "before": [
+        {
+          "id": "ext_default_bench",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_bench",
+          "gridX": 5,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "ext_default_bike",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_bike",
+          "gridX": 20,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "ext_default_plant",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_pot_plant",
+          "gridX": 1,
+          "gridY": 3,
+          "rotation": 0
+        },
+        {
+          "id": "ext_pot_flower_1",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_pot_flower",
+          "gridX": 16,
+          "gridY": 2,
+          "rotation": 0
+        }
+      ],
+      "after": [
+        {
+          "id": "ext_default_bench",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_bench",
+          "gridX": 5,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "ext_default_bike",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_bike",
+          "gridX": 20,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "ext_default_plant",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_pot_plant",
+          "gridX": 1,
+          "gridY": 3,
+          "rotation": 0
+        },
+        {
+          "id": "ext_pot_flower_1",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_pot_flower",
+          "gridX": 16,
+          "gridY": 2,
+          "rotation": 0
+        }
+      ],
+      "notice": "模块 ext_pot_plant_1 侵入门前净空 x=656..752, y=768..896（96×128 整列，门锚点 704,880）；禁止堵门。",
+      "noticeIsError": true,
+      "issues": [],
+      "townPropNodes": [
+        "TownProp_ext_default_bench",
+        "TownProp_ext_default_bike",
+        "TownProp_ext_default_plant",
+        "TownProp_ext_pot_flower_1"
+      ]
+    },
+    {
+      "name": "cancel-rollback",
+      "at": "2026-12-24T17:34:11.660Z",
+      "editor": null,
+      "paused": false,
+      "exterior": [
+        {
+          "id": "ext_default_bench",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_bench",
+          "gridX": 1,
+          "gridY": 0,
+          "rotation": 0
+        },
+        {
+          "id": "ext_default_bike",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_bike",
+          "gridX": 20,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "ext_default_plant",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_pot_plant",
+          "gridX": 1,
+          "gridY": 3,
+          "rotation": 0
+        },
+        {
+          "id": "facade_awning",
+          "spaceId": "shop_facade",
+          "slotId": "awning",
+          "catalogId": "ext_awning_red",
+          "gridX": 39,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "facade_door_mat",
+          "spaceId": "shop_facade",
+          "slotId": "door_mat",
+          "catalogId": "ext_door_mat",
+          "gridX": 42,
+          "gridY": 55,
+          "rotation": 0
+        },
+        {
+          "id": "facade_doorlamp",
+          "spaceId": "shop_facade",
+          "slotId": "doorlamp",
+          "catalogId": "ext_lamp_lantern",
+          "gridX": 40,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "facade_signboard",
+          "spaceId": "shop_facade",
+          "slotId": "signboard",
+          "catalogId": "ext_sign_warm",
+          "gridX": 40,
+          "gridY": 64,
+          "rotation": 0
+        },
+        {
+          "id": "facade_window_left",
+          "spaceId": "shop_facade",
+          "slotId": "window_left",
+          "catalogId": "ext_window_goods",
+          "gridX": 35,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "facade_window_right",
+          "spaceId": "shop_facade",
+          "slotId": "window_right",
+          "catalogId": "ext_window_goods",
+          "gridX": 49,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "shelf_daily_main",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "catalogId": "shelf_daily",
+          "gridX": 30,
+          "gridY": 26,
+          "rotation": 0
+        },
+        {
+          "id": "shelf_snacks_main",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "catalogId": "shelf_snacks",
+          "gridX": 9,
+          "gridY": 26,
+          "rotation": 0
+        },
+        {
+          "id": "shelf_stationery_main",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "catalogId": "shelf_stationery",
+          "gridX": 47,
+          "gridY": 26,
+          "rotation": 0
+        }
+      ],
+      "renderExterior": [
+        {
+          "id": "ext_default_bench",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_bench",
+          "gridX": 1,
+          "gridY": 0,
+          "rotation": 0
+        },
+        {
+          "id": "ext_default_bike",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_bike",
+          "gridX": 20,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "ext_default_plant",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_pot_plant",
+          "gridX": 1,
+          "gridY": 3,
+          "rotation": 0
+        },
+        {
+          "id": "facade_awning",
+          "spaceId": "shop_facade",
+          "slotId": "awning",
+          "catalogId": "ext_awning_red",
+          "gridX": 39,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "facade_door_mat",
+          "spaceId": "shop_facade",
+          "slotId": "door_mat",
+          "catalogId": "ext_door_mat",
+          "gridX": 42,
+          "gridY": 55,
+          "rotation": 0
+        },
+        {
+          "id": "facade_doorlamp",
+          "spaceId": "shop_facade",
+          "slotId": "doorlamp",
+          "catalogId": "ext_lamp_lantern",
+          "gridX": 40,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "facade_signboard",
+          "spaceId": "shop_facade",
+          "slotId": "signboard",
+          "catalogId": "ext_sign_warm",
+          "gridX": 40,
+          "gridY": 64,
+          "rotation": 0
+        },
+        {
+          "id": "facade_window_left",
+          "spaceId": "shop_facade",
+          "slotId": "window_left",
+          "catalogId": "ext_window_goods",
+          "gridX": 35,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "facade_window_right",
+          "spaceId": "shop_facade",
+          "slotId": "window_right",
+          "catalogId": "ext_window_goods",
+          "gridX": 49,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "shelf_daily_main",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "catalogId": "shelf_daily",
+          "gridX": 30,
+          "gridY": 26,
+          "rotation": 0
+        },
+        {
+          "id": "shelf_snacks_main",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "catalogId": "shelf_snacks",
+          "gridX": 9,
+          "gridY": 26,
+          "rotation": 0
+        },
+        {
+          "id": "shelf_stationery_main",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "catalogId": "shelf_stationery",
+          "gridX": 47,
+          "gridY": 26,
+          "rotation": 0
+        }
+      ]
+    },
+    {
+      "name": "before-confirm",
+      "at": "2026-12-24T17:34:17.147Z",
+      "editor": {
+        "open": true,
+        "panelRect": {
+          "x": 898,
+          "y": 129,
+          "width": 372,
+          "height": 470
+        },
+        "selectedPaletteCatalogId": "ext_pot_plant",
+        "selectedModuleId": null,
+        "notice": "模块 ext_pot_plant_1 侵入门前净空 x=656..752, y=768..896（96×128 整列，门锚点 704,880）；禁止堵门。",
+        "noticeIsError": true,
+        "facade": [
+          {
+            "id": "signboard",
+            "selected": "ext_sign_lightbox",
+            "label": "招牌"
+          },
+          {
+            "id": "awning",
+            "selected": "ext_awning_cream",
+            "label": "雨棚"
+          },
+          {
+            "id": "doorlamp",
+            "selected": "ext_lamp_lantern",
+            "label": "门灯"
+          },
+          {
+            "id": "window_left",
+            "selected": "ext_window_goods",
+            "label": "左橱窗"
+          },
+          {
+            "id": "window_right",
+            "selected": "ext_window_flowers",
+            "label": "右橱窗"
+          },
+          {
+            "id": "door_mat",
+            "selected": "ext_door_mat",
+            "label": "门垫"
+          }
+        ],
+        "frontage": [
+          {
+            "id": "ext_default_bench",
+            "catalogId": "ext_bench",
+            "gridX": 5,
+            "gridY": 2,
+            "rotation": 0
+          },
+          {
+            "id": "ext_default_bike",
+            "catalogId": "ext_bike",
+            "gridX": 20,
+            "gridY": 2,
+            "rotation": 0
+          },
+          {
+            "id": "ext_default_plant",
+            "catalogId": "ext_pot_plant",
+            "gridX": 1,
+            "gridY": 3,
+            "rotation": 0
+          },
+          {
+            "id": "ext_pot_flower_1",
+            "catalogId": "ext_pot_flower",
+            "gridX": 16,
+            "gridY": 2,
+            "rotation": 0
+          }
+        ],
+        "draftActive": true,
+        "dirty": true
+      },
+      "renderExterior": [
+        {
+          "id": "ext_default_bench",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_bench",
+          "gridX": 5,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "ext_default_bike",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_bike",
+          "gridX": 20,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "ext_default_plant",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_pot_plant",
+          "gridX": 1,
+          "gridY": 3,
+          "rotation": 0
+        },
+        {
+          "id": "ext_pot_flower_1",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_pot_flower",
+          "gridX": 16,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "facade_awning",
+          "spaceId": "shop_facade",
+          "slotId": "awning",
+          "catalogId": "ext_awning_cream",
+          "gridX": 39,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "facade_door_mat",
+          "spaceId": "shop_facade",
+          "slotId": "door_mat",
+          "catalogId": "ext_door_mat",
+          "gridX": 42,
+          "gridY": 55,
+          "rotation": 0
+        },
+        {
+          "id": "facade_doorlamp",
+          "spaceId": "shop_facade",
+          "slotId": "doorlamp",
+          "catalogId": "ext_lamp_lantern",
+          "gridX": 40,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "facade_signboard",
+          "spaceId": "shop_facade",
+          "slotId": "signboard",
+          "catalogId": "ext_sign_lightbox",
+          "gridX": 40,
+          "gridY": 64,
+          "rotation": 0
+        },
+        {
+          "id": "facade_window_left",
+          "spaceId": "shop_facade",
+          "slotId": "window_left",
+          "catalogId": "ext_window_goods",
+          "gridX": 35,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "facade_window_right",
+          "spaceId": "shop_facade",
+          "slotId": "window_right",
+          "catalogId": "ext_window_flowers",
+          "gridX": 49,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "shelf_daily_main",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "catalogId": "shelf_daily",
+          "gridX": 30,
+          "gridY": 26,
+          "rotation": 0
+        },
+        {
+          "id": "shelf_snacks_main",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "catalogId": "shelf_snacks",
+          "gridX": 9,
+          "gridY": 26,
+          "rotation": 0
+        },
+        {
+          "id": "shelf_stationery_main",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "catalogId": "shelf_stationery",
+          "gridX": 47,
+          "gridY": 26,
+          "rotation": 0
+        }
+      ]
+    },
+    {
+      "name": "commit-saved",
+      "at": "2026-12-24T17:34:19.628Z",
+      "editor": null,
+      "paused": false,
+      "exterior": [
+        {
+          "id": "ext_default_bench",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_bench",
+          "gridX": 5,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "ext_default_bike",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_bike",
+          "gridX": 20,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "ext_default_plant",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_pot_plant",
+          "gridX": 1,
+          "gridY": 3,
+          "rotation": 0
+        },
+        {
+          "id": "ext_pot_flower_1",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_pot_flower",
+          "gridX": 16,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "facade_awning",
+          "spaceId": "shop_facade",
+          "slotId": "awning",
+          "catalogId": "ext_awning_cream",
+          "gridX": 39,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "facade_door_mat",
+          "spaceId": "shop_facade",
+          "slotId": "door_mat",
+          "catalogId": "ext_door_mat",
+          "gridX": 42,
+          "gridY": 55,
+          "rotation": 0
+        },
+        {
+          "id": "facade_doorlamp",
+          "spaceId": "shop_facade",
+          "slotId": "doorlamp",
+          "catalogId": "ext_lamp_lantern",
+          "gridX": 40,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "facade_signboard",
+          "spaceId": "shop_facade",
+          "slotId": "signboard",
+          "catalogId": "ext_sign_lightbox",
+          "gridX": 40,
+          "gridY": 64,
+          "rotation": 0
+        },
+        {
+          "id": "facade_window_left",
+          "spaceId": "shop_facade",
+          "slotId": "window_left",
+          "catalogId": "ext_window_goods",
+          "gridX": 35,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "facade_window_right",
+          "spaceId": "shop_facade",
+          "slotId": "window_right",
+          "catalogId": "ext_window_flowers",
+          "gridX": 49,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "shelf_daily_main",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "catalogId": "shelf_daily",
+          "gridX": 30,
+          "gridY": 26,
+          "rotation": 0
+        },
+        {
+          "id": "shelf_snacks_main",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "catalogId": "shelf_snacks",
+          "gridX": 9,
+          "gridY": 26,
+          "rotation": 0
+        },
+        {
+          "id": "shelf_stationery_main",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "catalogId": "shelf_stationery",
+          "gridX": 47,
+          "gridY": 26,
+          "rotation": 0
+        }
+      ],
+      "renderExterior": [
+        {
+          "id": "ext_default_bench",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_bench",
+          "gridX": 5,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "ext_default_bike",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_bike",
+          "gridX": 20,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "ext_default_plant",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_pot_plant",
+          "gridX": 1,
+          "gridY": 3,
+          "rotation": 0
+        },
+        {
+          "id": "ext_pot_flower_1",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_pot_flower",
+          "gridX": 16,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "facade_awning",
+          "spaceId": "shop_facade",
+          "slotId": "awning",
+          "catalogId": "ext_awning_cream",
+          "gridX": 39,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "facade_door_mat",
+          "spaceId": "shop_facade",
+          "slotId": "door_mat",
+          "catalogId": "ext_door_mat",
+          "gridX": 42,
+          "gridY": 55,
+          "rotation": 0
+        },
+        {
+          "id": "facade_doorlamp",
+          "spaceId": "shop_facade",
+          "slotId": "doorlamp",
+          "catalogId": "ext_lamp_lantern",
+          "gridX": 40,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "facade_signboard",
+          "spaceId": "shop_facade",
+          "slotId": "signboard",
+          "catalogId": "ext_sign_lightbox",
+          "gridX": 40,
+          "gridY": 64,
+          "rotation": 0
+        },
+        {
+          "id": "facade_window_left",
+          "spaceId": "shop_facade",
+          "slotId": "window_left",
+          "catalogId": "ext_window_goods",
+          "gridX": 35,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "facade_window_right",
+          "spaceId": "shop_facade",
+          "slotId": "window_right",
+          "catalogId": "ext_window_flowers",
+          "gridX": 49,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "shelf_daily_main",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "catalogId": "shelf_daily",
+          "gridX": 30,
+          "gridY": 26,
+          "rotation": 0
+        },
+        {
+          "id": "shelf_snacks_main",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "catalogId": "shelf_snacks",
+          "gridX": 9,
+          "gridY": 26,
+          "rotation": 0
+        },
+        {
+          "id": "shelf_stationery_main",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "catalogId": "shelf_stationery",
+          "gridX": 47,
+          "gridY": 26,
+          "rotation": 0
+        }
+      ],
+      "save": {
+        "outcome": "saved",
+        "stage": "storage_main",
+        "errorCode": "SAVE_OK",
+        "message": "主存档已写入，上一份有效存档已保留为备份。",
+        "savedAt": "2026-12-24T17:34:17.225Z",
+        "saveId": "save-2026-12-24T17:34:17.225Z",
+        "backupUpdated": true
+      },
+      "diag": []
+    },
+    {
+      "name": "reload-continue-persisted",
+      "at": "2026-12-24T17:34:27.838Z",
+      "region": "scene_old_street",
+      "player": {
+        "x": 704,
+        "y": 846.3424000005722
+      },
+      "exterior": [
+        {
+          "id": "ext_default_bench",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_bench",
+          "gridX": 5,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "ext_default_bike",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_bike",
+          "gridX": 20,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "ext_default_plant",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_pot_plant",
+          "gridX": 1,
+          "gridY": 3,
+          "rotation": 0
+        },
+        {
+          "id": "ext_pot_flower_1",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_pot_flower",
+          "gridX": 16,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "facade_awning",
+          "spaceId": "shop_facade",
+          "slotId": "awning",
+          "catalogId": "ext_awning_cream",
+          "gridX": 39,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "facade_door_mat",
+          "spaceId": "shop_facade",
+          "slotId": "door_mat",
+          "catalogId": "ext_door_mat",
+          "gridX": 42,
+          "gridY": 55,
+          "rotation": 0
+        },
+        {
+          "id": "facade_doorlamp",
+          "spaceId": "shop_facade",
+          "slotId": "doorlamp",
+          "catalogId": "ext_lamp_lantern",
+          "gridX": 40,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "facade_signboard",
+          "spaceId": "shop_facade",
+          "slotId": "signboard",
+          "catalogId": "ext_sign_lightbox",
+          "gridX": 40,
+          "gridY": 64,
+          "rotation": 0
+        },
+        {
+          "id": "facade_window_left",
+          "spaceId": "shop_facade",
+          "slotId": "window_left",
+          "catalogId": "ext_window_goods",
+          "gridX": 35,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "facade_window_right",
+          "spaceId": "shop_facade",
+          "slotId": "window_right",
+          "catalogId": "ext_window_flowers",
+          "gridX": 49,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "shelf_daily_main",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "catalogId": "shelf_daily",
+          "gridX": 30,
+          "gridY": 26,
+          "rotation": 0
+        },
+        {
+          "id": "shelf_snacks_main",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "catalogId": "shelf_snacks",
+          "gridX": 9,
+          "gridY": 26,
+          "rotation": 0
+        },
+        {
+          "id": "shelf_stationery_main",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "catalogId": "shelf_stationery",
+          "gridX": 47,
+          "gridY": 26,
+          "rotation": 0
+        }
+      ],
+      "committed": [
+        {
+          "id": "ext_default_bench",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_bench",
+          "gridX": 5,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "ext_default_bike",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_bike",
+          "gridX": 20,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "ext_default_plant",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_pot_plant",
+          "gridX": 1,
+          "gridY": 3,
+          "rotation": 0
+        },
+        {
+          "id": "ext_pot_flower_1",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "catalogId": "ext_pot_flower",
+          "gridX": 16,
+          "gridY": 2,
+          "rotation": 0
+        },
+        {
+          "id": "facade_awning",
+          "spaceId": "shop_facade",
+          "slotId": "awning",
+          "catalogId": "ext_awning_cream",
+          "gridX": 39,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "facade_door_mat",
+          "spaceId": "shop_facade",
+          "slotId": "door_mat",
+          "catalogId": "ext_door_mat",
+          "gridX": 42,
+          "gridY": 55,
+          "rotation": 0
+        },
+        {
+          "id": "facade_doorlamp",
+          "spaceId": "shop_facade",
+          "slotId": "doorlamp",
+          "catalogId": "ext_lamp_lantern",
+          "gridX": 40,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "facade_signboard",
+          "spaceId": "shop_facade",
+          "slotId": "signboard",
+          "catalogId": "ext_sign_lightbox",
+          "gridX": 40,
+          "gridY": 64,
+          "rotation": 0
+        },
+        {
+          "id": "facade_window_left",
+          "spaceId": "shop_facade",
+          "slotId": "window_left",
+          "catalogId": "ext_window_goods",
+          "gridX": 35,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "facade_window_right",
+          "spaceId": "shop_facade",
+          "slotId": "window_right",
+          "catalogId": "ext_window_flowers",
+          "gridX": 49,
+          "gridY": 58,
+          "rotation": 0
+        },
+        {
+          "id": "shelf_daily_main",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "catalogId": "shelf_daily",
+          "gridX": 30,
+          "gridY": 26,
+          "rotation": 0
+        },
+        {
+          "id": "shelf_snacks_main",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "catalogId": "shelf_snacks",
+          "gridX": 9,
+          "gridY": 26,
+          "rotation": 0
+        },
+        {
+          "id": "shelf_stationery_main",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "catalogId": "shelf_stationery",
+          "gridX": 47,
+          "gridY": 26,
+          "rotation": 0
+        }
+      ],
+      "same": true,
+      "save": {
+        "outcome": "saved",
+        "stage": "storage_main",
+        "errorCode": "SAVE_OK",
+        "message": "主存档已写入，上一份有效存档已保留为备份。",
+        "savedAt": "2026-12-24T17:34:25.029Z",
+        "saveId": "save-2026-12-24T17:34:25.029Z",
+        "backupUpdated": true
+      },
+      "diag": []
+    },
+    {
+      "name": "compact-559-street",
+      "at": "2026-12-24T17:34:35.653Z",
+      "region": "scene_old_street",
+      "player": {
+        "x": 704,
+        "y": 846.3424000005722
+      },
+      "viewport": "{\"width\":1280,\"height\":521}"
+    },
+    {
+      "name": "compact-559-editor",
+      "at": "2026-12-24T17:34:37.116Z",
+      "editor": {
+        "open": true,
+        "panelRect": {
+          "x": 898,
+          "y": 8,
+          "width": 372,
+          "height": 439
+        },
+        "selectedPaletteCatalogId": "ext_pot_plant",
+        "selectedModuleId": null,
+        "notice": "",
+        "noticeIsError": false,
+        "facade": [
+          {
+            "id": "signboard",
+            "selected": "ext_sign_lightbox",
+            "label": "招牌"
+          },
+          {
+            "id": "awning",
+            "selected": "ext_awning_cream",
+            "label": "雨棚"
+          },
+          {
+            "id": "doorlamp",
+            "selected": "ext_lamp_lantern",
+            "label": "门灯"
+          },
+          {
+            "id": "window_left",
+            "selected": "ext_window_goods",
+            "label": "左橱窗"
+          },
+          {
+            "id": "window_right",
+            "selected": "ext_window_flowers",
+            "label": "右橱窗"
+          },
+          {
+            "id": "door_mat",
+            "selected": "ext_door_mat",
+            "label": "门垫"
+          }
+        ],
+        "frontage": [
+          {
+            "id": "ext_default_bench",
+            "catalogId": "ext_bench",
+            "gridX": 5,
+            "gridY": 2,
+            "rotation": 0
+          },
+          {
+            "id": "ext_default_bike",
+            "catalogId": "ext_bike",
+            "gridX": 20,
+            "gridY": 2,
+            "rotation": 0
+          },
+          {
+            "id": "ext_default_plant",
+            "catalogId": "ext_pot_plant",
+            "gridX": 1,
+            "gridY": 3,
+            "rotation": 0
+          },
+          {
+            "id": "ext_pot_flower_1",
+            "catalogId": "ext_pot_flower",
+            "gridX": 16,
+            "gridY": 2,
+            "rotation": 0
+          }
+        ],
+        "draftActive": true,
+        "dirty": false
+      },
+      "viewport": "{\"width\":1280,\"height\":521}",
+      "paused": true
+    },
+    {
+      "name": "done",
+      "at": "2026-12-24T17:34:37.696Z",
+      "errCount": 0,
+      "errs": []
+    }
+  ],
+  "errors": [],
+  "drag": {
+    "from": {
+      "x": 496,
+      "y": 445.9442416053268
+    },
+    "to": {
+      "x": 560,
+      "y": 413.9561286781351
+    }
+  },
+  "drag2": {
+    "from": {
+      "x": 496,
+      "y": 445.9442416053268
+    },
+    "to": {
+      "x": 560,
+      "y": 413.9561286781351
+    }
+  },
+  "ok": true,
+  "finishedAt": "2026-12-24T17:34:37.696Z"
+}

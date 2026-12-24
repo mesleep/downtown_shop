@@ -1,0 +1,38 @@
+{
+  "startedAt": "2026-12-24T17:34:37.770Z",
+  "steps": [
+    {
+      "name": "continued",
+      "at": "2026-12-24T17:34:45.302Z",
+      "region": "scene_old_street",
+      "player": {
+        "x": 704,
+        "y": 846.3424000005722
+      },
+      "doorId": "street_to_shop"
+    },
+    {
+      "name": "touch-door-click-to-shop",
+      "at": "2026-12-24T17:34:46.085Z",
+      "region": "scene_shop",
+      "player": {
+        "x": 480,
+        "y": 128
+      },
+      "doorId": "street_to_shop",
+      "prompt": "",
+      "point": {
+        "x": 640,
+        "y": 294.0007052011663
+      }
+    },
+    {
+      "name": "done",
+      "at": "2026-12-24T17:34:46.085Z",
+      "errCount": 0
+    }
+  ],
+  "errors": [],
+  "ok": true,
+  "finishedAt": "2026-12-24T17:34:46.085Z"
+}

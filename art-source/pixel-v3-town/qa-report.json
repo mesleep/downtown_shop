@@ -1,0 +1,837 @@
+{
+  "task": "TASK-012",
+  "title": "老城街区底图 + 自店/批发部外立面 + 外部装饰 (staging + runtime copies)",
+  "generatedAt": "2026-12-25T01:17:47+0800",
+  "passed": 152,
+  "failed": 0,
+  "totalChecks": 152,
+  "issues": [],
+  "checks": [
+    {
+      "check": "base:size-2048x1536",
+      "ok": true,
+      "detail": "2048x1536"
+    },
+    {
+      "check": "base:fully-opaque",
+      "ok": true,
+      "detail": "alpha unique [255]"
+    },
+    {
+      "check": "base:2px-blocks-uniform",
+      "ok": true,
+      "detail": "786432/786432 uniform"
+    },
+    {
+      "check": "base:staging-equals-runtime",
+      "ok": true,
+      "detail": "sha equal"
+    },
+    {
+      "check": "fixed-buildings:do-not-overlap-roads",
+      "ok": true,
+      "detail": "9 buildings; conflicts=[]"
+    },
+    {
+      "check": "fixed-buildings:inside-canvas",
+      "ok": true,
+      "detail": "9 within 2048x1536"
+    },
+    {
+      "check": "fixed-buildings:rects-match-final-config",
+      "ok": true,
+      "detail": "9/9 match lead v2 rects = locations.json obstacles (screen y=1536-worldY)"
+    },
+    {
+      "check": "notice-board:clear-of-NS-road",
+      "ok": true,
+      "detail": "rect=[892, 672, 44, 56]; NS road x960..1088"
+    },
+    {
+      "check": "notice-board:within-obstacle-rect",
+      "ok": true,
+      "detail": "rect=[892, 672, 44, 56] == world x892..936 y808..864 -> screen [892,672,44,56]"
+    },
+    {
+      "check": "lots:rects-match-final-spec",
+      "ok": true,
+      "detail": "shop=[544, 448, 320, 192] plaza=[512, 640, 384, 128] wholesale=[1184, 896, 384, 224]"
+    },
+    {
+      "check": "lots:no-road-overlap",
+      "ok": true,
+      "detail": "conflicts=[]; shop y448..640 vs north lane y320..448 & main y768..896; plaza y640..768 vs main y768..896; wholesale y896..1120 vs main y768..896 & south lane y1184..1312"
+    },
+    {
+      "check": "lots:no-building-overlap",
+      "ok": true,
+      "detail": "conflicts=[]"
+    },
+    {
+      "check": "frontage:clear-column-clean-in-base",
+      "ok": true,
+      "detail": "plaza x512..896,y640..768 contains only inlay tiles + border; base draw_props excludes it; clear column screen x656..752 (frontage clear rect world 656,768,96,128) has no props; runtime default modules plant [528,672], bench [528,736], bike [832,688] all outside x656..752"
+    },
+    {
+      "check": "previews:runtime-overlay-coords",
+      "ok": true,
+      "detail": "shop: facade 544,448; door 680,560; sign 640,480; awning 624,536; doorlamp 648,568; windows 560/784,536; mat 680,640; frontage plant 528,672 / bench 528,736 / bike 832,688; wholesale 1184,896 (matches TOWN_FACADE_SLOTS / TOWN_DEFAULT_FRONTAGE_MODULES)"
+    },
+    {
+      "check": "sprites:set-exact-21",
+      "ok": true,
+      "detail": "21 sprites"
+    },
+    {
+      "check": "sprite:shop_base:dimensions",
+      "ok": true,
+      "detail": "320x192 expected 320x192"
+    },
+    {
+      "check": "sprite:shop_base:2px-blocks-uniform",
+      "ok": true,
+      "detail": "15360/15360 uniform"
+    },
+    {
+      "check": "sprite:shop_base:alpha-binary-no-semi",
+      "ok": true,
+      "detail": "unique alpha=[255]; semi=0"
+    },
+    {
+      "check": "sprite:shop_base:transparent-rgb-zero",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "sprite:shop_base:no-black/white-fringe",
+      "ok": true,
+      "detail": "ring=1020, pureBlack=0, pureWhite=0, fringeBlackBg=0, fringeWhiteBg=0"
+    },
+    {
+      "check": "sprite:shop_base:runtime-equals-staging",
+      "ok": true,
+      "detail": "sha equal"
+    },
+    {
+      "check": "sprite:shop_door:dimensions",
+      "ok": true,
+      "detail": "48x80 expected 48x80"
+    },
+    {
+      "check": "sprite:shop_door:2px-blocks-uniform",
+      "ok": true,
+      "detail": "960/960 uniform"
+    },
+    {
+      "check": "sprite:shop_door:alpha-binary-no-semi",
+      "ok": true,
+      "detail": "unique alpha=[255]; semi=0"
+    },
+    {
+      "check": "sprite:shop_door:transparent-rgb-zero",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "sprite:shop_door:no-black/white-fringe",
+      "ok": true,
+      "detail": "ring=252, pureBlack=0, pureWhite=0, fringeBlackBg=0, fringeWhiteBg=0"
+    },
+    {
+      "check": "sprite:shop_door:runtime-equals-staging",
+      "ok": true,
+      "detail": "sha equal"
+    },
+    {
+      "check": "sprite:shop_sign_warm:dimensions",
+      "ok": true,
+      "detail": "128x32 expected 128x32"
+    },
+    {
+      "check": "sprite:shop_sign_warm:2px-blocks-uniform",
+      "ok": true,
+      "detail": "1024/1024 uniform"
+    },
+    {
+      "check": "sprite:shop_sign_warm:alpha-binary-no-semi",
+      "ok": true,
+      "detail": "unique alpha=[255]; semi=0"
+    },
+    {
+      "check": "sprite:shop_sign_warm:transparent-rgb-zero",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "sprite:shop_sign_warm:no-black/white-fringe",
+      "ok": true,
+      "detail": "ring=316, pureBlack=0, pureWhite=0, fringeBlackBg=0, fringeWhiteBg=0"
+    },
+    {
+      "check": "sprite:shop_sign_warm:runtime-equals-staging",
+      "ok": true,
+      "detail": "sha equal"
+    },
+    {
+      "check": "sprite:shop_sign_lightbox:dimensions",
+      "ok": true,
+      "detail": "128x32 expected 128x32"
+    },
+    {
+      "check": "sprite:shop_sign_lightbox:2px-blocks-uniform",
+      "ok": true,
+      "detail": "1024/1024 uniform"
+    },
+    {
+      "check": "sprite:shop_sign_lightbox:alpha-binary-no-semi",
+      "ok": true,
+      "detail": "unique alpha=[255]; semi=0"
+    },
+    {
+      "check": "sprite:shop_sign_lightbox:transparent-rgb-zero",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "sprite:shop_sign_lightbox:no-black/white-fringe",
+      "ok": true,
+      "detail": "ring=316, pureBlack=0, pureWhite=0, fringeBlackBg=0, fringeWhiteBg=0"
+    },
+    {
+      "check": "sprite:shop_sign_lightbox:runtime-equals-staging",
+      "ok": true,
+      "detail": "sha equal"
+    },
+    {
+      "check": "sprite:shop_sign_cloth:dimensions",
+      "ok": true,
+      "detail": "128x32 expected 128x32"
+    },
+    {
+      "check": "sprite:shop_sign_cloth:2px-blocks-uniform",
+      "ok": true,
+      "detail": "1024/1024 uniform"
+    },
+    {
+      "check": "sprite:shop_sign_cloth:alpha-binary-no-semi",
+      "ok": true,
+      "detail": "unique alpha=[255]; semi=0"
+    },
+    {
+      "check": "sprite:shop_sign_cloth:transparent-rgb-zero",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "sprite:shop_sign_cloth:no-black/white-fringe",
+      "ok": true,
+      "detail": "ring=316, pureBlack=0, pureWhite=0, fringeBlackBg=0, fringeWhiteBg=0"
+    },
+    {
+      "check": "sprite:shop_sign_cloth:runtime-equals-staging",
+      "ok": true,
+      "detail": "sha equal"
+    },
+    {
+      "check": "sprite:shop_awning_red:dimensions",
+      "ok": true,
+      "detail": "160x64 expected 160x64"
+    },
+    {
+      "check": "sprite:shop_awning_red:2px-blocks-uniform",
+      "ok": true,
+      "detail": "2560/2560 uniform"
+    },
+    {
+      "check": "sprite:shop_awning_red:alpha-binary-no-semi",
+      "ok": true,
+      "detail": "unique alpha=[0, 255]; semi=0"
+    },
+    {
+      "check": "sprite:shop_awning_red:transparent-rgb-zero",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "sprite:shop_awning_red:no-black/white-fringe",
+      "ok": true,
+      "detail": "ring=440, pureBlack=0, pureWhite=0, fringeBlackBg=0, fringeWhiteBg=0"
+    },
+    {
+      "check": "sprite:shop_awning_red:runtime-equals-staging",
+      "ok": true,
+      "detail": "sha equal"
+    },
+    {
+      "check": "sprite:shop_awning_cream:dimensions",
+      "ok": true,
+      "detail": "160x64 expected 160x64"
+    },
+    {
+      "check": "sprite:shop_awning_cream:2px-blocks-uniform",
+      "ok": true,
+      "detail": "2560/2560 uniform"
+    },
+    {
+      "check": "sprite:shop_awning_cream:alpha-binary-no-semi",
+      "ok": true,
+      "detail": "unique alpha=[0, 255]; semi=0"
+    },
+    {
+      "check": "sprite:shop_awning_cream:transparent-rgb-zero",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "sprite:shop_awning_cream:no-black/white-fringe",
+      "ok": true,
+      "detail": "ring=440, pureBlack=0, pureWhite=0, fringeBlackBg=0, fringeWhiteBg=0"
+    },
+    {
+      "check": "sprite:shop_awning_cream:runtime-equals-staging",
+      "ok": true,
+      "detail": "sha equal"
+    },
+    {
+      "check": "sprite:shop_lamp_lantern:dimensions",
+      "ok": true,
+      "detail": "32x32 expected 32x32"
+    },
+    {
+      "check": "sprite:shop_lamp_lantern:2px-blocks-uniform",
+      "ok": true,
+      "detail": "256/256 uniform"
+    },
+    {
+      "check": "sprite:shop_lamp_lantern:alpha-binary-no-semi",
+      "ok": true,
+      "detail": "unique alpha=[0, 255]; semi=0"
+    },
+    {
+      "check": "sprite:shop_lamp_lantern:transparent-rgb-zero",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "sprite:shop_lamp_lantern:no-black/white-fringe",
+      "ok": true,
+      "detail": "ring=96, pureBlack=0, pureWhite=0, fringeBlackBg=0, fringeWhiteBg=0"
+    },
+    {
+      "check": "sprite:shop_lamp_lantern:runtime-equals-staging",
+      "ok": true,
+      "detail": "sha equal"
+    },
+    {
+      "check": "sprite:shop_lamp_sconce:dimensions",
+      "ok": true,
+      "detail": "32x32 expected 32x32"
+    },
+    {
+      "check": "sprite:shop_lamp_sconce:2px-blocks-uniform",
+      "ok": true,
+      "detail": "256/256 uniform"
+    },
+    {
+      "check": "sprite:shop_lamp_sconce:alpha-binary-no-semi",
+      "ok": true,
+      "detail": "unique alpha=[0, 255]; semi=0"
+    },
+    {
+      "check": "sprite:shop_lamp_sconce:transparent-rgb-zero",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "sprite:shop_lamp_sconce:no-black/white-fringe",
+      "ok": true,
+      "detail": "ring=110, pureBlack=0, pureWhite=0, fringeBlackBg=0, fringeWhiteBg=0"
+    },
+    {
+      "check": "sprite:shop_lamp_sconce:runtime-equals-staging",
+      "ok": true,
+      "detail": "sha equal"
+    },
+    {
+      "check": "sprite:shop_window_goods:dimensions",
+      "ok": true,
+      "detail": "64x64 expected 64x64"
+    },
+    {
+      "check": "sprite:shop_window_goods:2px-blocks-uniform",
+      "ok": true,
+      "detail": "1024/1024 uniform"
+    },
+    {
+      "check": "sprite:shop_window_goods:alpha-binary-no-semi",
+      "ok": true,
+      "detail": "unique alpha=[255]; semi=0"
+    },
+    {
+      "check": "sprite:shop_window_goods:transparent-rgb-zero",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "sprite:shop_window_goods:no-black/white-fringe",
+      "ok": true,
+      "detail": "ring=252, pureBlack=0, pureWhite=0, fringeBlackBg=0, fringeWhiteBg=0"
+    },
+    {
+      "check": "sprite:shop_window_goods:runtime-equals-staging",
+      "ok": true,
+      "detail": "sha equal"
+    },
+    {
+      "check": "sprite:shop_window_flowers:dimensions",
+      "ok": true,
+      "detail": "64x64 expected 64x64"
+    },
+    {
+      "check": "sprite:shop_window_flowers:2px-blocks-uniform",
+      "ok": true,
+      "detail": "1024/1024 uniform"
+    },
+    {
+      "check": "sprite:shop_window_flowers:alpha-binary-no-semi",
+      "ok": true,
+      "detail": "unique alpha=[255]; semi=0"
+    },
+    {
+      "check": "sprite:shop_window_flowers:transparent-rgb-zero",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "sprite:shop_window_flowers:no-black/white-fringe",
+      "ok": true,
+      "detail": "ring=252, pureBlack=0, pureWhite=0, fringeBlackBg=0, fringeWhiteBg=0"
+    },
+    {
+      "check": "sprite:shop_window_flowers:runtime-equals-staging",
+      "ok": true,
+      "detail": "sha equal"
+    },
+    {
+      "check": "sprite:shop_door_mat:dimensions",
+      "ok": true,
+      "detail": "48x16 expected 48x16"
+    },
+    {
+      "check": "sprite:shop_door_mat:2px-blocks-uniform",
+      "ok": true,
+      "detail": "192/192 uniform"
+    },
+    {
+      "check": "sprite:shop_door_mat:alpha-binary-no-semi",
+      "ok": true,
+      "detail": "unique alpha=[0, 255]; semi=0"
+    },
+    {
+      "check": "sprite:shop_door_mat:transparent-rgb-zero",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "sprite:shop_door_mat:no-black/white-fringe",
+      "ok": true,
+      "detail": "ring=120, pureBlack=0, pureWhite=0, fringeBlackBg=0, fringeWhiteBg=0"
+    },
+    {
+      "check": "sprite:shop_door_mat:runtime-equals-staging",
+      "ok": true,
+      "detail": "sha equal"
+    },
+    {
+      "check": "sprite:wholesale_storefront:dimensions",
+      "ok": true,
+      "detail": "384x224 expected 384x224"
+    },
+    {
+      "check": "sprite:wholesale_storefront:2px-blocks-uniform",
+      "ok": true,
+      "detail": "21504/21504 uniform"
+    },
+    {
+      "check": "sprite:wholesale_storefront:alpha-binary-no-semi",
+      "ok": true,
+      "detail": "unique alpha=[255]; semi=0"
+    },
+    {
+      "check": "sprite:wholesale_storefront:transparent-rgb-zero",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "sprite:wholesale_storefront:no-black/white-fringe",
+      "ok": true,
+      "detail": "ring=1212, pureBlack=0, pureWhite=0, fringeBlackBg=0, fringeWhiteBg=0"
+    },
+    {
+      "check": "sprite:wholesale_storefront:runtime-equals-staging",
+      "ok": true,
+      "detail": "sha equal"
+    },
+    {
+      "check": "sprite:door_return_shop:dimensions",
+      "ok": true,
+      "detail": "64x80 expected 64x80"
+    },
+    {
+      "check": "sprite:door_return_shop:2px-blocks-uniform",
+      "ok": true,
+      "detail": "1280/1280 uniform"
+    },
+    {
+      "check": "sprite:door_return_shop:alpha-binary-no-semi",
+      "ok": true,
+      "detail": "unique alpha=[255]; semi=0"
+    },
+    {
+      "check": "sprite:door_return_shop:transparent-rgb-zero",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "sprite:door_return_shop:no-black/white-fringe",
+      "ok": true,
+      "detail": "ring=284, pureBlack=0, pureWhite=0, fringeBlackBg=0, fringeWhiteBg=0"
+    },
+    {
+      "check": "sprite:door_return_shop:runtime-equals-staging",
+      "ok": true,
+      "detail": "sha equal"
+    },
+    {
+      "check": "sprite:door_return_market:dimensions",
+      "ok": true,
+      "detail": "64x80 expected 64x80"
+    },
+    {
+      "check": "sprite:door_return_market:2px-blocks-uniform",
+      "ok": true,
+      "detail": "1280/1280 uniform"
+    },
+    {
+      "check": "sprite:door_return_market:alpha-binary-no-semi",
+      "ok": true,
+      "detail": "unique alpha=[255]; semi=0"
+    },
+    {
+      "check": "sprite:door_return_market:transparent-rgb-zero",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "sprite:door_return_market:no-black/white-fringe",
+      "ok": true,
+      "detail": "ring=284, pureBlack=0, pureWhite=0, fringeBlackBg=0, fringeWhiteBg=0"
+    },
+    {
+      "check": "sprite:door_return_market:runtime-equals-staging",
+      "ok": true,
+      "detail": "sha equal"
+    },
+    {
+      "check": "sprite:deco_pot_plant:dimensions",
+      "ok": true,
+      "detail": "32x48 expected 32x48"
+    },
+    {
+      "check": "sprite:deco_pot_plant:2px-blocks-uniform",
+      "ok": true,
+      "detail": "384/384 uniform"
+    },
+    {
+      "check": "sprite:deco_pot_plant:alpha-binary-no-semi",
+      "ok": true,
+      "detail": "unique alpha=[0, 255]; semi=0"
+    },
+    {
+      "check": "sprite:deco_pot_plant:transparent-rgb-zero",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "sprite:deco_pot_plant:no-black/white-fringe",
+      "ok": true,
+      "detail": "ring=148, pureBlack=0, pureWhite=0, fringeBlackBg=0, fringeWhiteBg=0"
+    },
+    {
+      "check": "sprite:deco_pot_plant:runtime-equals-staging",
+      "ok": true,
+      "detail": "sha equal"
+    },
+    {
+      "check": "sprite:deco_pot_flower:dimensions",
+      "ok": true,
+      "detail": "32x48 expected 32x48"
+    },
+    {
+      "check": "sprite:deco_pot_flower:2px-blocks-uniform",
+      "ok": true,
+      "detail": "384/384 uniform"
+    },
+    {
+      "check": "sprite:deco_pot_flower:alpha-binary-no-semi",
+      "ok": true,
+      "detail": "unique alpha=[0, 255]; semi=0"
+    },
+    {
+      "check": "sprite:deco_pot_flower:transparent-rgb-zero",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "sprite:deco_pot_flower:no-black/white-fringe",
+      "ok": true,
+      "detail": "ring=155, pureBlack=0, pureWhite=0, fringeBlackBg=0, fringeWhiteBg=0"
+    },
+    {
+      "check": "sprite:deco_pot_flower:runtime-equals-staging",
+      "ok": true,
+      "detail": "sha equal"
+    },
+    {
+      "check": "sprite:deco_bench:dimensions",
+      "ok": true,
+      "detail": "64x32 expected 64x32"
+    },
+    {
+      "check": "sprite:deco_bench:2px-blocks-uniform",
+      "ok": true,
+      "detail": "512/512 uniform"
+    },
+    {
+      "check": "sprite:deco_bench:alpha-binary-no-semi",
+      "ok": true,
+      "detail": "unique alpha=[0, 255]; semi=0"
+    },
+    {
+      "check": "sprite:deco_bench:transparent-rgb-zero",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "sprite:deco_bench:no-black/white-fringe",
+      "ok": true,
+      "detail": "ring=250, pureBlack=0, pureWhite=0, fringeBlackBg=0, fringeWhiteBg=0"
+    },
+    {
+      "check": "sprite:deco_bench:runtime-equals-staging",
+      "ok": true,
+      "detail": "sha equal"
+    },
+    {
+      "check": "sprite:deco_bike:dimensions",
+      "ok": true,
+      "detail": "64x48 expected 64x48"
+    },
+    {
+      "check": "sprite:deco_bike:2px-blocks-uniform",
+      "ok": true,
+      "detail": "768/768 uniform"
+    },
+    {
+      "check": "sprite:deco_bike:alpha-binary-no-semi",
+      "ok": true,
+      "detail": "unique alpha=[0, 255]; semi=0"
+    },
+    {
+      "check": "sprite:deco_bike:transparent-rgb-zero",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "sprite:deco_bike:no-black/white-fringe",
+      "ok": true,
+      "detail": "ring=273, pureBlack=0, pureWhite=0, fringeBlackBg=0, fringeWhiteBg=0"
+    },
+    {
+      "check": "sprite:deco_bike:runtime-equals-staging",
+      "ok": true,
+      "detail": "sha equal"
+    },
+    {
+      "check": "sprite:deco_menu_board:dimensions",
+      "ok": true,
+      "detail": "32x48 expected 32x48"
+    },
+    {
+      "check": "sprite:deco_menu_board:2px-blocks-uniform",
+      "ok": true,
+      "detail": "384/384 uniform"
+    },
+    {
+      "check": "sprite:deco_menu_board:alpha-binary-no-semi",
+      "ok": true,
+      "detail": "unique alpha=[0, 255]; semi=0"
+    },
+    {
+      "check": "sprite:deco_menu_board:transparent-rgb-zero",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "sprite:deco_menu_board:no-black/white-fringe",
+      "ok": true,
+      "detail": "ring=184, pureBlack=0, pureWhite=0, fringeBlackBg=0, fringeWhiteBg=0"
+    },
+    {
+      "check": "sprite:deco_menu_board:runtime-equals-staging",
+      "ok": true,
+      "detail": "sha equal"
+    },
+    {
+      "check": "sprite:deco_drink_barrel:dimensions",
+      "ok": true,
+      "detail": "32x48 expected 32x48"
+    },
+    {
+      "check": "sprite:deco_drink_barrel:2px-blocks-uniform",
+      "ok": true,
+      "detail": "384/384 uniform"
+    },
+    {
+      "check": "sprite:deco_drink_barrel:alpha-binary-no-semi",
+      "ok": true,
+      "detail": "unique alpha=[0, 255]; semi=0"
+    },
+    {
+      "check": "sprite:deco_drink_barrel:transparent-rgb-zero",
+      "ok": true,
+      "detail": "transparentNonZeroRgb=0"
+    },
+    {
+      "check": "sprite:deco_drink_barrel:no-black/white-fringe",
+      "ok": true,
+      "detail": "ring=132, pureBlack=0, pureWhite=0, fringeBlackBg=0, fringeWhiteBg=0"
+    },
+    {
+      "check": "sprite:deco_drink_barrel:runtime-equals-staging",
+      "ok": true,
+      "detail": "sha equal"
+    },
+    {
+      "check": "backup:legacy-coarse-old-street-saved",
+      "ok": true,
+      "detail": "backup scene_old_street_coarse_2048x1024.png sha=cf2ea927fad690ab…; meta saved"
+    },
+    {
+      "check": "runtime:town-dir-21-pngs",
+      "ok": true,
+      "detail": "21 pngs in assets/resources/art/coarse/town"
+    },
+    {
+      "check": "runtime:only-new-assets-expected",
+      "ok": true,
+      "detail": "wrote coarse/environment/scene_old_street.png (overwrite) + coarse/town/*.png; no TS/config/meta edits"
+    },
+    {
+      "check": "preview:base_map_2048x1536.png:exists+size",
+      "ok": true,
+      "detail": "2048x1536 opaque=True"
+    },
+    {
+      "check": "preview:base_map_overview_1024x768.png:exists+size",
+      "ok": true,
+      "detail": "1024x768 opaque=True"
+    },
+    {
+      "check": "preview:shop_composite_red.png:exists+size",
+      "ok": true,
+      "detail": "992x736 opaque=True"
+    },
+    {
+      "check": "preview:shop_composite_green.png:exists+size",
+      "ok": true,
+      "detail": "992x736 opaque=True"
+    },
+    {
+      "check": "preview:wholesale_composite.png:exists+size",
+      "ok": true,
+      "detail": "1040x712 opaque=True"
+    },
+    {
+      "check": "preview:deco_contact_sheet.png:exists+size",
+      "ok": true,
+      "detail": "940x600 opaque=True"
+    },
+    {
+      "check": "preview:door_returns_contact.png:exists+size",
+      "ok": true,
+      "detail": "750x546 opaque=True"
+    },
+    {
+      "check": "preview:shop_parts_contact.png:exists+size",
+      "ok": true,
+      "detail": "1732x838 opaque=True"
+    }
+  ],
+  "totals": {
+    "base": {
+      "width": 2048,
+      "height": 1536,
+      "mode": "RGBA",
+      "bytes": 330929,
+      "sha256": "0443acb18cbe62049b009c00e8ce57c6667d26b847eb7d19b260abcd176a3e3b",
+      "logical": [
+        1024,
+        768
+      ],
+      "alpha": {
+        "min": 255,
+        "max": 255,
+        "unique": [
+          255
+        ],
+        "binary": true,
+        "transparentPixels": 0,
+        "opaquePixels": 3145728,
+        "semiOpaquePixels": 0,
+        "transparentRatio": 0.0
+      },
+      "pixelBlocks2x2": {
+        "blocks": 786432,
+        "uniformBlocks": 786432,
+        "nonUniformBlocks": 0
+      },
+      "transparentNonZeroRgbPixels": 0,
+      "boundary": {
+        "pixels": 0,
+        "pureBlackPixels": 0,
+        "pureWhitePixels": 0,
+        "fringeOverBlackPixels": 0,
+        "fringeOverWhitePixels": 0
+      },
+      "fullyOpaque": true
+    },
+    "sprites": 21,
+    "sprite2x2Blocks": 54144,
+    "sprite2x2Uniform": 54144,
+    "base2x2Blocks": 786432,
+    "all2x2Blocks": 840576,
+    "previews": 8
+  },
+  "backup": {
+    "legacyRuntimePath": "assets/resources/art/coarse/environment/scene_old_street.png",
+    "backupPng": "backup/scene_old_street_coarse_2048x1024.png",
+    "backupMeta": "backup/scene_old_street_coarse_2048x1024.png.meta",
+    "legacySha256": "cf2ea927fad690ab15834089de3457e21fda157f4d50a82176022bcf9513c041",
+    "legacyBytes": 231681,
+    "legacySize": [
+      2048,
+      1024
+    ],
+    "legacyMetaSha256": "f17229385a112cab6a9f20e1fb7705e28c6e28e895185f8fd5a49891b355644b"
+  },
+  "sourcesNote": "All art is original procedural Pillow/numpy drawing (no external images, no downloaded/copied assets, no CJK font files); signs use hand-drawn 11x11 pixel glyphs rendered by code. Preview captions use Pillow default bitmap font; previews are not game assets.",
+  "notDone": [
+    "No TS/config/code edits (lead/root writes renderer); no registry wiring by this subagent.",
+    "No .meta generated by us: Creator reimport/restart should regenerate meta for overwritten scene_old_street.png and create metas for coarse/town/*.png.",
+    "No Creator/H5 runtime screenshot or in-engine verification performed by this subagent (desktop locked; lead/root owns renderer checks).",
+    "No collision data written: baseMap coordinates in manifest are the reference for core obstacles; notice board obstacle per lead rect.",
+    "No animated sprites / no extra AI customers outdoors / no new brands or external art; neighbor signs use icons + minimal hand-drawn pixel glyphs only where legible.",
+    "v2 revision: 21 sprite PNGs kept; only shop_base.png was realigned (blank sign board / window wells / door opening moved to TOWN_FACADE_SLOTS relative positions) so runtime overlays align; the other 20 sprites are byte-identical to v1 delivery. No TS/config edits."
+  ]
+}

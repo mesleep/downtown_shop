@@ -825,3 +825,58 @@ WeatherDefinition：id（clear/rain，未来hot/snow等）、出现权重/季节
 - 布局定义/目录来自 `assets/resources/configs/default-store-layout.json`（`LoadGameConfig` 额外读取；不在 manifest collections；Cocos 读取失败回退内置 TS 镜像并记录 `LAYOUT_RESOURCE_MISSING_BUILTIN_FALLBACK`）。`getStoreLayout`/`getStoreLayoutDiagnostics` 与天气规则资源同理**不参与 configFingerprint**：旧 v3 指纹仍匹配，布局/目录变化通过校验回退默认 + 诊断处理，而不是使旧档失效。
 - 诊断出口：`GameRuntime.getStoreLayoutDiagnostics()` / `runtime.storeLayout.getDiagnostics()`；`SaveSlotStore.load()/tryLoad()` 成功结果带 `layoutDiagnostics`；`validateGameSaveSnapshot(..., {onLayoutDiagnostic})`。
 - 当前边界：011B 装修 UI、011C 动态导航/可达性、011D 装饰增益应用、011E 模块化美术尚未实现；`runtime.storeLayout` 已持久化但 GameBootstrap 玩法/呈现仍使用原有烘焙场景与既有 `locations.json` 障碍，不改变经营状态。
+
+## TASK-012A/B/C/D 老城街区、真实门、店面与店外自定义（2026-12-25，统一存档 v5）
+
+> 口径：自本轮起统一存档当前为 **schemaVersion 5**、`StoreLayoutSnapshot` 为 **schemaVersion 2**；v4/v3 说明保留为历史。本段覆盖 TASK-012A（街区地图，[任务记录](tasks/TASK-012A-TOWN.md)）、012B（真实门/传送/批发柜台）、012C（自店/批发部外立面与室内外门视觉）、012D（外设槽位/前坪自定义）。011B–011E、012E 仍为 P1 未做。
+
+### A. 配置：地图 roads/doors 与旧 exits 兼容
+
+- `locations.json` 根仍 `{schemaVersion:1, locations:[...]}`；`scene_old_street` 扩为 **64×48×32 = 2048×1536**，`sceneName:"OldStreet"`、`displayName:"老城街区"`；`scene_shop`（30×22）与 `scene_market`（42×26）尺寸/既有交互/摊位不变。
+- `locations[].roads?`：`{id, displayName, x, y, width, height}`（world y-up 整数 px；仅作拓扑/表现/测试数据，不参与碰撞；全部在 `[0,2048]×[0,1536]` 内；id 唯一）。街区块 5 条、6 个交叉口（值见 `assets/resources/configs/locations.json` 与 TASK-012A）。
+- `locations[].doors`（新真实门）严格键：`id,x,y,width,height,facing("up"|"down"|"left"|"right"),artId,prompt,targetRegionId,targetSpawnId,targetDoorId,interactionRadius,enabled(boolean)`。
+  - `(x,y)` 是**门前站位/交互锚点**（世界 y-up），不是贴图中心；`width/height` 为门可视/点击基础尺寸；门可视矩形按 `facing` 由锚点向门所在方向偏移 `DOOR_APPROACH_GAP_PX=16`；点击热区至少 64×72 且包含锚点附近 64×40 接近区（`DoorPortal.ts`）。
+  - 四扇门：`street_to_shop`(704,880,64×80,up→scene_shop/shop_from_street/shop_to_street,r52)；`street_to_market`(1344,400,64×80,up→scene_market/market_from_street/market_to_street,r52)；`shop_to_street`(480,104,64×64,down→scene_old_street/street_from_shop/street_to_shop,r56)；`market_to_street`(104,416,64×64,left→scene_old_street/street_from_market/street_to_market,r56)。全为 enabled=true，目标门 id 双向互指。
+  - 跨引用：目标 region 存在、目标 spawn 存在且安全；`targetDoorId` 存在且其 `targetDoorId` 回指本门；门 id 全局/区域内唯一；锚点/门尺寸在 world 内；禁用门不进交互候选且 `WorldNavigation` 抛 `DOOR_DISABLED`。
+- **旧 `exits` 兼容**：配置解析允许 `doors` 或旧 `exits` 互斥提供（同时出现报 `CONFLICTING_PORTAL_SOURCE`；均缺 `INVALID_COLLECTION`）。仅旧 `exits` 时由 `normalizeLegacyRegionDoors` 推断/规范化成 doors（缺省 64×64/up/`door.legacy.outside`/enabled=true；不互指/缺反向报 `INVALID_LEGACY_EXIT_PAIRING`）；`RegionDefinition.exits` 始终由 doors 派生，`position=锚点`、`displayName=目标区域 displayName`、`prompt=门短提示`，保留旧 exit id 供 `WorldNavigation.transitionToExit(doorId|exitId)` 使用；表现层优先 `doors`。
+- 市场：`procurement_desk` 障碍与 `supplier_market`（supplier, (670,345), r75）展示名改“批发采购柜台”；供应商配置/采购领域/`ShopUiController` 未改。
+- 校验新增错误（`ConfigValidator`/`RegionRegistry`）：`UNKNOWN_FIELD`、`CONFLICTING_PORTAL_SOURCE`、`INVALID_COLLECTION`、`INVALID_ENUM`(facing)、`INVALID_SIZE`、`INVALID_RADIUS`、`INVALID_TYPE`(enabled 非 bool)、`DOOR_OUT_OF_BOUNDS`、`ROAD_OUT_OF_BOUNDS`、`INVALID_LEGACY_EXIT_PAIRING`、`INVALID_REGION_REGISTRY`。出生点/障碍/道路/门锚点关系由配置校验与 `TownDistrictMap.test.ts` 断言（所有 spawn/门锚点不压障碍且不越界）。
+
+### B. 布局：StoreLayout v2（interior + exterior）
+
+- `GAME_SAVE_SCHEMA_VERSION = 5`；`GameSaveSections.layout: StoreLayoutSnapshot` 为 `{schemaVersion:2, instances: StoreModuleInstance[]}`（按 id 升序规范化）。
+- `StoreModuleInstance`：`id, catalogId, kind("shelf"|"decoration"), area("interior"|"exterior"), spaceId("shop_floor"|"shop_facade"|"shop_frontage"), slotId(string|null), gridX, gridY, rotation(0|90|180|270), level(≥1)`（全部整数/枚举）。
+- `assets/resources/configs/default-store-layout.json`：`schemaVersion:2`；`world:{width:960,height:704}`（室内）；`exterior:{world:{2048,1536}, storefront:(544,896,320,192), frontage:(512,768,384,128), doorApproach:(704,880), doorClearance:(656,768,96,128), facadeSlots[6]}`；`modules` 共 25 项（3 室内货架 + 6 室内装饰 + 10 外立面候选 + 6 前坪装饰）；`defaultLayout` 共 12 实例=3 室内货架 + 6 facade 选择 + 3 前坪。
+  - facade 槽位与候选：`signboard`(640,1024,128,32)←ext_sign_warm/lightbox/cloth；`awning`(624,936,160,64)←ext_awning_red/cream；`doorlamp`(648,936,32,32)←ext_lamp_lantern/sconce；`window_left`(560,936,64,64)/`window_right`(784,936,64,64)←ext_window_goods/flowers；`door_mat`(680,880,48,16)←ext_door_mat（可空）。facade 实例 id=`facade_<slot>`，其 `gridX/gridY` 为槽位锚点 floor(rect.x/16),floor(rect.y/16)，不可移动/旋转；空槽=无该实例。
+  - 前坪：`gridX/gridY` 相对 origin(512,768)，24×8 格；模块 footprint（16px 格）：ext_pot_plant/ext_pot_flower 2×3、ext_bench 4×2、ext_bike 4×3、ext_menu_board 2×3、ext_drink_barrel 2×3；支持四向旋转（90/270 交换占格）；必须在前坪内、互不重叠、不侵入门净空 x656..752/y768..896；默认实例 `ext_default_plant`(ext_pot_plant,1,3)、`ext_default_bench`(ext_bench,1,0)、`ext_default_bike`(ext_bike,20,2)。
+  - 内置 TS 镜像与 JSON 保持逐字段等价（测试断言）；`definition.exterior.facadeSlots` 为 rect/allowed 的唯一来源（catalog 条目通过 `slotIds: string[]` 关联槽位）。
+- **草稿/预览/提交语义**：`startDraft()` 复制 committed 到草稿；所有编辑只改草稿或内存 preview；`preview*` 不进 draft/存档；成功操作/撤销/取消/提交清 preview；仅 `commitDraft()` 原子替换 committed（interior+exterior 一起），失败保留草稿与 committed；`cancelDraft()` 丢弃全部未提交改动。`getRenderableSnapshot()`=preview?.snapshot ?? draft working ?? committed；`getRenderableIssues()` 返回带 `instanceId` 的问题供表现层红显。
+- **稳定问题码（布局）**：`LAYOUT_FRONTAGE_OUT_OF_BOUNDS`、`LAYOUT_FRONTAGE_DOOR_CLEARANCE`、`LAYOUT_FRONTAGE_OVERLAP`、`LAYOUT_FACADE_SLOT_IMMOVABLE`、`LAYOUT_FACADE_SLOT_INVALID`、`LAYOUT_MISSING_EXTERIOR` 等（完整联合类型见 `StoreLayoutTypes.ts`）；问题含 `code/path/message`（可选 `instanceId`）。
+- **室内校验**：沿用 011A 的 fixedRegions/entrance/货架/装饰占用规则，默认 3 货架坐标/ID 不变；本任务不新增 011C 可达性确认。
+
+### C. 统一存档 v5 与迁移/回退/诊断
+
+- v5 新增/变化：`schemaVersion:5`；`layout` 为 layout v2；其余 section（`session/navigation/economy/customerSimulation/checkout/employee/finance/consultation/worldEvents/weather`）契约不变；指纹/配置范围沿用（layout 不进 `configFingerprint`，但 locations/manifest 变化会使 `configFingerprint` 变化）。
+- 迁移链：v1→v2→v3→v4→v5。
+  - **v4→v5**：保留 v4 `layout` 的 interior 实例并补 `area:"interior", spaceId:"shop_floor", slotId:null`，`schemaVersion` 升 2；若无 exterior 或旧 layout 为 v1，则追加当前默认 exterior（6 facade+3 frontage）；诊断 `LAYOUT_MIGRATED_DEFAULT_APPLIED`；幂等（重复迁移/已 v5 不再改）。v4 存档其它业务 section 保留；v1/v2/v3 经既有链到 v4 后同上到 v5。
+  - 旧 `migrate*ToV4` 等函数仍产出历史 schema4/layout v1 供测试链使用；对外当前统一 v5。
+- 读档分区回退（v5）：
+  - layout 缺失 → 默认整套 + `LAYOUT_MISSING_DEFAULT_APPLIED`；
+  - layout 结构/interior 非法 → 整套默认 + `LAYOUT_INVALID_DEFAULT_APPLIED`；
+  - exterior 缺失/实例为空 → 保留合法 interior，仅回退默认 exterior + `LAYOUT_MISSING_EXTERIOR_DEFAULT_APPLIED`；
+  - exterior 非法（槽位/越界/净空/重叠/错误 catalog 等） → 保留合法 interior，仅回退默认 exterior + `LAYOUT_INVALID_EXTERIOR_DEFAULT_APPLIED`；
+  - 回退不拒绝整档（其它 section 照常严格校验）；诊断经 `onLayoutDiagnostic` → `SaveSlotStore.layoutDiagnostics` → `runtime.getStoreLayoutDiagnostics()` 可读。
+- 严格保存/commit 校验：ext 实例全空视为缺 exterior；commit 拒绝 `LAYOUT_MISSING_EXTERIOR`（因此 UI 初始/取消回到 12 实例默认，不允许把外立面/前坪全部删除后提交；但可清空前坪/置空单个 facade 槽位且仍保留其它 exterior 实例）。
+- **旧真实档注意事项**：`configFingerprint` 因 locations（尺寸/doors/exits）变更由旧值变为当前 `fnv1a64:02f77c8c5dc976d6`；既有 011A 存档安全策略仍拒绝指纹不符的真实旧档（H5 中旧 profile 会提示 `SAVE_CONFIG_FINGERPRINT_MISMATCH` 并要求新游戏）。迁移/回退在 Node 夹具（含 `v02-alpha-save.json` 同步到新指纹/v5）测试；未放宽/绕过指纹校验。若需兼容真实旧 v4 档须另行决定（不在本轮 P0 自动放宽）。
+
+### D. 表现层约定（非存档 schema，但接口契约）
+
+- 门 hit-test：门点击用 `DoorPortal.getDoorClickRect`（`TownArtLayout.doorClickRect` 直接代理），鼠标/触摸 `TOUCH_END` 与 E 键统一 `triggerDoorTransition(doorId)`；点击需在门前 `interactionRadius+12` 内。
+- 外立面/前坪渲染：`TownPresentationView.sync(region, nearbyDoorId, layoutSnapshot, invalidInstanceIds)` 只读；节点前缀 `TownBase_`（背景层）、`TownProp_`（按世界 y 与角色排序）、`TownUpper_`（门/招牌/雨棚/灯/高亮/小提示，角色/标签之上）；缺 sprite 回退 Graphics/Label。门小提示仅在门附近且未暂停时显示，不再画全屏边缘箭头或中央大号“前往…”。
+- 室内外门 artId：`door.shop.outside`/`door.wholesale.outside`/`door.shop.inside`/`door.wholesale.inside`；街景运行时 sprite 路径 `assets/resources/art/coarse/town/<key>.png`（21 张，见 TASK-012C/证据）；`WorldDepthOrder` 新增 `TownBase_/TownProp_/TownUpper_` 分类。
+
+### E. 验证与限制（截至 2026-12-25）
+
+- 自动化：105 测试文件 / 706 项（705→本轮 docs 哈希同步后 706 全绿）；布局/存档 v5（layout 45 + SaveV5 17 + 相关迁移/validator/SaveSlotStore/天气/事件）、街区/门（TownDistrictMap 8 + DoorPortal 14 + 更新 world/config）、表现几何/排序；typecheck 0；`validate:content` 3/3。
+- H5（Creator 3.8.8 预览，1280×720/1280×559 设备视口；实际 canvas 1280×673 / 1280×521 含预览工具条裁切）：街区行走、十字路口、两扇外门点击/E/触摸、室内回街门点击/E、市场柜台点击打开采购、立面槽位替换、前坪添加/拖动/旋转/非法净空拒绝(红预览)/取消回滚/确认保存/刷新继续、compact 面板；`errs=[]`；详见 [证据 README](evidence/UI-FOLLOWUP-3-2026-12-25/README.md)。
+- 未做（P1）：011B 室内装修 UI、011C 可达性/动态导航、011D 室内装饰增益、011E 室内模块化美术/分层、012E 外设吸引力/客流增益。外设数值 `exteriorEffect` 仅展示文案，未进入经济/顾客乘区。无微信真机；无跨真实旧 v4 指纹迁移。

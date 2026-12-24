@@ -1,0 +1,448 @@
+{
+  "startedAt": "2026-12-24T17:33:04.020Z",
+  "steps": [
+    {
+      "name": "new-game-shop",
+      "at": "2026-12-24T17:33:14.024Z",
+      "region": "scene_shop",
+      "player": {
+        "x": 480,
+        "y": 150
+      },
+      "prompt": "",
+      "hudPrompt": "",
+      "doorId": "shop_to_street",
+      "labels": [
+        "E  回到老街"
+      ],
+      "sprites": [
+        {
+          "n": "TownUpper_InteriorDoor_shop_to_street",
+          "art": true
+        }
+      ]
+    },
+    {
+      "name": "shop-door-E-to-street",
+      "at": "2026-12-24T17:33:16.222Z",
+      "region": "scene_old_street",
+      "player": {
+        "x": 704,
+        "y": 856
+      },
+      "prompt": "",
+      "hudPrompt": "",
+      "doorId": "street_to_shop",
+      "labels": [
+        "E  进入小城杂货店"
+      ],
+      "nodeCount": 12,
+      "worldChildren": [
+        "PixelSceneBackground",
+        "SeasonDecorationLayer",
+        "TownBase_ShopFacade",
+        "TownBase_window_left",
+        "TownBase_window_right",
+        "TownBase_ShopDoorMat",
+        "TownBase_Wholesale",
+        "Player",
+        "TownProp_ext_default_plant",
+        "TownProp_ext_default_bike",
+        "TownProp_ext_default_bench",
+        "building_coop_label",
+        "building_post_label",
+        "building_barber_label",
+        "building_breakfast_label",
+        "building_photo_label",
+        "building_hardware_label",
+        "building_residence_a_label",
+        "building_tailor_label",
+        "building_residence_b_label",
+        "notice_board_label",
+        "PlayerLabel",
+        "CheckoutProgressView",
+        "TownUpper_ShopDoor",
+        "TownUpper_ShopSign",
+        "TownUpper_ShopAwning",
+        "TownUpper_ShopLamp",
+        "TownUpper_DoorHighlight",
+        "TownUpper_DoorPrompt"
+      ],
+      "sprites": [
+        {
+          "n": "TownBase_ShopFacade",
+          "art": true
+        },
+        {
+          "n": "TownBase_window_left",
+          "art": true
+        },
+        {
+          "n": "TownBase_window_right",
+          "art": true
+        },
+        {
+          "n": "TownBase_ShopDoorMat",
+          "art": true
+        },
+        {
+          "n": "TownBase_Wholesale",
+          "art": true
+        },
+        {
+          "n": "TownProp_ext_default_bench",
+          "art": false
+        },
+        {
+          "n": "TownProp_ext_default_bike",
+          "art": false
+        },
+        {
+          "n": "TownProp_ext_default_plant",
+          "art": false
+        }
+      ]
+    },
+    {
+      "name": "street-shop-door-click-to-shop",
+      "at": "2026-12-24T17:33:18.466Z",
+      "from": {
+        "x": 704,
+        "y": 856
+      },
+      "region": "scene_shop",
+      "player": {
+        "x": 480,
+        "y": 128
+      },
+      "prompt": "",
+      "doorId": "shop_to_street"
+    },
+    {
+      "name": "shop-door-E-back-street",
+      "at": "2026-12-24T17:33:20.413Z",
+      "region": "scene_old_street",
+      "player": {
+        "x": 704,
+        "y": 856
+      }
+    },
+    {
+      "name": "central-crossroads",
+      "at": "2026-12-24T17:33:23.380Z",
+      "player": {
+        "x": 1020.7807999982841,
+        "y": 718.3936000022885
+      },
+      "region": "scene_old_street",
+      "path": [
+        {
+          "target": [
+            704,
+            720
+          ],
+          "at": {
+            "x": 704,
+            "y": 718.3936000022885
+          },
+          "region": "scene_old_street"
+        },
+        {
+          "target": [
+            1024,
+            720
+          ],
+          "at": {
+            "x": 1020.7807999982841,
+            "y": 718.3936000022885
+          },
+          "region": "scene_old_street"
+        }
+      ]
+    },
+    {
+      "name": "wholesale-approach",
+      "at": "2026-12-24T17:33:28.629Z",
+      "player": {
+        "x": 1347.0847999982811,
+        "y": 395.21920000171554
+      },
+      "region": "scene_old_street",
+      "prompt": "",
+      "hudPrompt": "",
+      "doorId": "street_to_market",
+      "labels": [
+        "E  进入农贸批发部"
+      ],
+      "path": [
+        {
+          "target": [
+            1024,
+            300
+          ],
+          "at": {
+            "x": 1020.7807999982841,
+            "y": 302.36800000285973
+          },
+          "region": "scene_old_street"
+        },
+        {
+          "target": [
+            1344,
+            300
+          ],
+          "at": {
+            "x": 1347.0847999982811,
+            "y": 302.36800000285973
+          },
+          "region": "scene_old_street"
+        },
+        {
+          "target": [
+            1344,
+            392
+          ],
+          "at": {
+            "x": 1347.0847999982811,
+            "y": 395.21920000171554
+          },
+          "region": "scene_old_street"
+        }
+      ]
+    },
+    {
+      "name": "wholesale-door-click-to-market",
+      "at": "2026-12-24T17:33:30.871Z",
+      "region": "scene_market",
+      "player": {
+        "x": 136,
+        "y": 416
+      },
+      "prompt": "",
+      "doorId": "market_to_street",
+      "sprites": [
+        {
+          "n": "TownUpper_InteriorDoor_market_to_street",
+          "art": true
+        }
+      ]
+    },
+    {
+      "name": "counter-approach",
+      "at": "2026-12-24T17:33:34.762Z",
+      "player": {
+        "x": 654.4575999994289,
+        "y": 348.8576000022887
+      },
+      "prompt": "[E] 在批发柜台采购",
+      "hudPrompt": "[E] 在批发柜台采购",
+      "doorId": null,
+      "path": [
+        {
+          "target": [
+            550,
+            416
+          ],
+          "at": {
+            "x": 552.0448000011453,
+            "y": 416
+          },
+          "region": "scene_market"
+        },
+        {
+          "target": [
+            550,
+            345
+          ],
+          "at": {
+            "x": 552.0448000011453,
+            "y": 348.8576000022887
+          },
+          "region": "scene_market"
+        },
+        {
+          "target": [
+            660,
+            345
+          ],
+          "at": {
+            "x": 654.4575999994289,
+            "y": 348.8576000022887
+          },
+          "region": "scene_market"
+        }
+      ]
+    },
+    {
+      "name": "counter-click-opens-procurement",
+      "at": "2026-12-24T17:33:35.849Z",
+      "shopOpen": true,
+      "shopModal": "purchase",
+      "paused": true,
+      "player": {
+        "x": 654.4575999994289,
+        "y": 348.8576000022887
+      },
+      "prompt": ""
+    },
+    {
+      "name": "procurement-modal-labels",
+      "at": "2026-12-24T17:33:35.850Z",
+      "open": true,
+      "modal": "purchase",
+      "kind": null,
+      "labels": [
+        "批发采购柜台",
+        "尚未采购商品：去农贸市场采购。",
+        "农贸市场 · 批发采购",
+        "采购价 ¥1.10",
+        "采购价 ¥0.65",
+        "采购价 ¥1.85",
+        "采购价 ¥3.00",
+        "采购价 ¥2.10",
+        "采购价 ¥2.10",
+        "采购价 ¥1.00",
+        "采购数量 0 件 · 仓库占用 0/200",
+        "确认采购 · ¥0.00"
+      ]
+    },
+    {
+      "name": "procurement-closed",
+      "at": "2026-12-24T17:33:36.402Z",
+      "shopOpen": false
+    },
+    {
+      "name": "market-return-approach",
+      "at": "2026-12-24T17:33:39.763Z",
+      "player": {
+        "x": 148.90239999771126,
+        "y": 416.0384000005722
+      },
+      "prompt": "",
+      "doorId": "market_to_street",
+      "path": [
+        {
+          "target": [
+            550,
+            345
+          ],
+          "at": {
+            "x": 555.2511999988565,
+            "y": 348.8576000022887
+          },
+          "region": "scene_market"
+        },
+        {
+          "target": [
+            550,
+            416
+          ],
+          "at": {
+            "x": 555.2511999988565,
+            "y": 416.0384000005722
+          },
+          "region": "scene_market"
+        },
+        {
+          "target": [
+            152,
+            416
+          ],
+          "at": {
+            "x": 148.90239999771126,
+            "y": 416.0384000005722
+          },
+          "region": "scene_market"
+        }
+      ]
+    },
+    {
+      "name": "market-door-click-return-street",
+      "at": "2026-12-24T17:33:41.955Z",
+      "region": "scene_old_street",
+      "player": {
+        "x": 1344,
+        "y": 372
+      },
+      "nearDoor": "street_to_market",
+      "prompt": "",
+      "hudPrompt": ""
+    },
+    {
+      "name": "walk-back-to-shop-front",
+      "at": "2026-12-24T17:33:49.087Z",
+      "player": {
+        "x": 700.8768000011477,
+        "y": 845.5871999988567
+      },
+      "region": "scene_old_street",
+      "doorId": "street_to_shop",
+      "path": [
+        {
+          "target": [
+            1344,
+            300
+          ],
+          "at": {
+            "x": 1344,
+            "y": 304.742399997711
+          },
+          "region": "scene_old_street"
+        },
+        {
+          "target": [
+            1024,
+            300
+          ],
+          "at": {
+            "x": 1030.464000000004,
+            "y": 304.742399997711
+          },
+          "region": "scene_old_street"
+        },
+        {
+          "target": [
+            1024,
+            720
+          ],
+          "at": {
+            "x": 1030.464000000004,
+            "y": 720.7871999988564
+          },
+          "region": "scene_old_street"
+        },
+        {
+          "target": [
+            704,
+            720
+          ],
+          "at": {
+            "x": 700.8768000011477,
+            "y": 720.7871999988564
+          },
+          "region": "scene_old_street"
+        },
+        {
+          "target": [
+            704,
+            840
+          ],
+          "at": {
+            "x": 700.8768000011477,
+            "y": 845.5871999988567
+          },
+          "region": "scene_old_street"
+        }
+      ]
+    },
+    {
+      "name": "done",
+      "at": "2026-12-24T17:33:49.182Z",
+      "errs": [],
+      "errCount": 0
+    }
+  ],
+  "errors": [],
+  "ok": true,
+  "finishedAt": "2026-12-24T17:33:49.182Z"
+}

@@ -1,21 +1,26 @@
 /**
- * TASK-011A — StoreLayout 应用服务。
+ * TASK-011A / TASK-012D — StoreLayout 应用服务。
  *
- * 持有唯一权威的「已提交布局」+（装修中的）内存草稿。对外提供只读查询、草稿操作
- * （add/move/rotate/delete/undo）、提交/取消、校验、快照导出，以及读档回退诊断。
+ * 持有唯一权威的「已提交布局」+（装修中的）内存草稿 +（UI 预览用的）内存 preview。
+ * 对外提供只读查询、草稿操作（interior + exterior）、预览（非法候选红显）、提交/取消、校验、
+ * 快照导出、读档回退诊断，以及店外渲染/编辑视图（facade 槽位 + 前坪目录）。
  *
  * - 草稿 StoreLayoutDraft 只在内存；exportSnapshot() 永远只导出已提交布局。
+ * - getRenderableSnapshot() 是“可渲染快照”：preview（候选，可非法）> draft.working > committed。
+ * - preview 永不进入 draft/存档；成功 op / undo / commit / cancel 会清空 preview。
  * - 所有方法纯确定性：不读现实时间、不用 Math.random、不依赖存储。
- * - 非法/缺失布局的读档回退（默认布局 + 诊断）由 resolveStoreLayoutSectionForSave 完成，
- *   GameSaveSnapshotValidator 与 restoreOrFallback 共用同一逻辑。
+ * - 读档回退（TASK-012D）：exterior 缺失/非法 → 仅回退默认 exterior（interior 保留）；
+ *   结构/interior 非法 → 整套默认布局；v4→v5 为「保留 interior + 默认 exterior」+ 迁移诊断。
  */
 
 import {
+  type StoreFacadeSlotDefinition,
   type StoreFootprint,
   type StoreInteractionPoint,
   type StoreLayoutDefinition,
   type StoreLayoutDiagnostic,
   type StoreLayoutIssue,
+  type StoreLayoutIssueCode,
   type StoreLayoutSnapshot,
   type StoreLayoutValidationResult,
   type StoreModuleCatalogEntry,
@@ -28,9 +33,11 @@ import {
   cloneStoreLayoutSnapshot,
   findStoreModuleCatalogEntry,
   findStoreModulesAtWorldPoint,
+  getDefaultExteriorInstances,
   getModuleFootprintCells,
   getStoreModuleInteractionPoint,
   getStoreModuleRect,
+  validateStoreLayoutPartitions,
   validateStoreLayoutSnapshot,
   validateStoreModulePlacement,
 } from "../../domain/layout/StoreLayoutRules";
@@ -39,11 +46,12 @@ import {
   commitStoreLayoutDraft,
   createStoreLayoutDraft,
   isStoreLayoutDraftDirty,
+  previewStoreLayoutDraftOperation,
   undoStoreLayoutDraftOperation,
   type StoreLayoutCommitOutcome,
   type StoreLayoutDraft,
   type StoreLayoutDraftOperation,
-  type StoreLayoutDraftOutcome,
+  type StoreLayoutPreview,
 } from "../../domain/layout/StoreLayout";
 
 /** 严格恢复（restore）遇到非法布局时抛出；issues 给出具体字段与原因。 */
@@ -55,7 +63,7 @@ export class StoreLayoutValidationError extends Error {
 }
 
 export interface StoreLayoutSaveResolutionOptions {
-  /** 旧存档迁移来源版本（1/2/3）；非空时补默认布局会带 LAYOUT_MIGRATED_DEFAULT_APPLIED 诊断。 */
+  /** 旧存档迁移来源版本（1/2/3/4）；非空时按来源补齐默认/迁移诊断。 */
   readonly migratedFromVersion?: number | null;
 }
 
@@ -64,17 +72,30 @@ export interface StoreLayoutSaveResolution {
   readonly diagnostics: readonly StoreLayoutDiagnostic[];
 }
 
-function defaultFallbackSnapshot(definition: StoreLayoutDefinition): StoreLayoutSnapshot {
-  return cloneStoreLayoutSnapshot(definition.defaultLayout);
+/** 通过校验的分区实例拼成规范 v2 快照（按 id 排序）。 */
+function snapshotFromParts(
+  interior: readonly StoreModuleInstance[],
+  exterior: readonly StoreModuleInstance[],
+): StoreLayoutSnapshot {
+  return canonicalizeStoreLayoutSnapshot({
+    schemaVersion: 2,
+    instances: [...interior, ...exterior],
+  });
+}
+
+function firstIssueLabel(issues: readonly StoreLayoutIssue[]): string {
+  const first = issues[0];
+  return first === undefined ? "" : `，例如 ${first.code}@${first.path}`;
 }
 
 /**
- * 读档/迁移时解析 layout section：
- * - 有合法 layout → 规范化后使用（按 id 排序）；
- * - 缺失 → 默认布局 + LAYOUT_MISSING_DEFAULT_APPLIED（旧档迁移来源时为 LAYOUT_MIGRATED_DEFAULT_APPLIED）；
- * - 非法（结构/字段/目录/越界/重叠/浮点坐标/重复 id…）→ 默认布局 + LAYOUT_INVALID_DEFAULT_APPLIED，
- *   诊断 issues 保留全部具体原因。**绝不因为布局非法而拒绝整份存档**（经营数据照常恢复）。
- * 不修改入参；返回的 snapshot 是独立深拷贝。
+ * 读档/迁移时解析 layout section（v2 分区回退）：
+ * - 合法 v2 → 规范化使用（无诊断；旧档来源附 LAYOUT_MIGRATED_DEFAULT_APPLIED）；
+ * - 缺失：v1/v2/v3 来源 → 整套默认布局 + MIGRATED；v4/v5 来源 → 整套默认布局 + MISSING；
+ * - envelope / interior 非法 → 整套默认布局 + LAYOUT_INVALID_DEFAULT_APPLIED（issues 全量）；
+ * - exterior 缺失（没有任何 exterior 实例）→ interior 保留 + 默认 exterior + LAYOUT_MISSING_EXTERIOR_DEFAULT_APPLIED；
+ * - exterior 非法 → interior 保留 + 默认 exterior + LAYOUT_INVALID_EXTERIOR_DEFAULT_APPLIED（issues 为 exterior 问题）。
+ * 绝不因为布局问题拒绝整份存档；不修改入参；返回独立副本。
  */
 export function resolveStoreLayoutSectionForSave(
   rawLayout: unknown,
@@ -82,54 +103,81 @@ export function resolveStoreLayoutSectionForSave(
   options: StoreLayoutSaveResolutionOptions = {},
 ): StoreLayoutSaveResolution {
   const migratedFromVersion = options.migratedFromVersion ?? null;
+  const defaultSnapshot = canonicalizeStoreLayoutSnapshot(definition.defaultLayout);
+  const defaultExterior = getDefaultExteriorInstances(definition);
+
+  const migratedDiagnostic = (): StoreLayoutDiagnostic => ({
+    code: "LAYOUT_MIGRATED_DEFAULT_APPLIED",
+    message: migratedFromVersion === 4
+      ? "存档为 schema v4：保留 interior 布局并补齐默认 exterior（6 个外立面槽位 + 3 个前坪模块）；不随机生成任何模块。"
+      : `存档为 schema v${String(migratedFromVersion)}；已按 default-store-layout.json 确定性补齐默认布局（interior + exterior）；不随机生成任何模块。`,
+    issues: [],
+  });
+
   if (rawLayout === undefined) {
-    if (migratedFromVersion !== null) {
-      return {
-        snapshot: defaultFallbackSnapshot(definition),
-        diagnostics: [{
-          code: "LAYOUT_MIGRATED_DEFAULT_APPLIED",
-          message: `存档为 schema v${migratedFromVersion}，不含布局数据；已按 default-store-layout.json 确定性补齐默认货架布局（不随机生成模块）。`,
-          issues: [],
-        }],
-      };
+    if (migratedFromVersion !== null && migratedFromVersion <= 3) {
+      return { snapshot: defaultSnapshot, diagnostics: [migratedDiagnostic()] };
     }
     return {
-      snapshot: defaultFallbackSnapshot(definition),
+      snapshot: defaultSnapshot,
       diagnostics: [{
         code: "LAYOUT_MISSING_DEFAULT_APPLIED",
-        message: "存档缺少 layout section；已回退到 default-store-layout.json 的默认布局。",
+        message: "存档缺少 layout section；已回退到 default-store-layout.json 的默认布局（interior + exterior）。",
         issues: [],
       }],
     };
   }
-  const validation = validateStoreLayoutSnapshot(rawLayout, definition);
-  if (validation.ok) {
-    if (migratedFromVersion !== null) {
-      return {
-        snapshot: validation.snapshot,
-        diagnostics: [{
-          code: "LAYOUT_MIGRATED_DEFAULT_APPLIED",
-          message: `存档为 schema v${migratedFromVersion}；已按 default-store-layout.json 确定性补齐默认货架布局（不随机生成模块）。`,
-          issues: [],
-        }],
-      };
-    }
-    return { snapshot: validation.snapshot, diagnostics: [] };
+
+  const partition = validateStoreLayoutPartitions(rawLayout, definition);
+  if (partition.envelopeIssues.length > 0 || partition.interiorIssues.length > 0) {
+    const issues: StoreLayoutIssue[] = [
+      ...partition.envelopeIssues,
+      ...partition.interiorIssues,
+      ...partition.exteriorIssues,
+    ];
+    return {
+      snapshot: defaultSnapshot,
+      diagnostics: [{
+        code: "LAYOUT_INVALID_DEFAULT_APPLIED",
+        message: `存档 layout section 非法（${issues.length} 项${firstIssueLabel(issues)}）；已回退整套默认布局（interior + exterior），其余经营数据保留。`,
+        issues,
+      }],
+    };
   }
-  const first = validation.issues[0];
+
+  if (partition.exteriorRawCount === 0) {
+    return {
+      snapshot: snapshotFromParts(partition.interiorInstances, defaultExterior),
+      diagnostics: [{
+        code: "LAYOUT_MISSING_EXTERIOR_DEFAULT_APPLIED",
+        message: "存档 layout 没有任何 exterior 实例（shop_facade / shop_frontage）；已仅回退默认 exterior（6 槽位 + 3 前坪模块），interior 布局保留。",
+        issues: [],
+      }],
+    };
+  }
+
+  if (partition.exteriorIssues.length > 0) {
+    const issues = partition.exteriorIssues;
+    return {
+      snapshot: snapshotFromParts(partition.interiorInstances, defaultExterior),
+      diagnostics: [{
+        code: "LAYOUT_INVALID_EXTERIOR_DEFAULT_APPLIED",
+        message: `存档 exterior 布局非法（${issues.length} 项${firstIssueLabel(issues)}）；已仅回退默认 exterior，interior 布局保留。`,
+        issues,
+      }],
+    };
+  }
+
+  const snapshot = snapshotFromParts(partition.interiorInstances, partition.exteriorInstances);
   return {
-    snapshot: defaultFallbackSnapshot(definition),
-    diagnostics: [{
-      code: "LAYOUT_INVALID_DEFAULT_APPLIED",
-      message: `存档 layout section 非法（${validation.issues.length} 项${first === undefined ? "" : `，例如 ${first.code}@${first.path}`}）；已回退到 default-store-layout.json 的默认布局，其余经营数据保留。`,
-      issues: validation.issues,
-    }],
+    snapshot,
+    diagnostics: migratedFromVersion !== null ? [migratedDiagnostic()] : [],
   };
 }
 
 /** 服务层草稿操作结果：没有活动草稿时 draft 为 null，issues 为 LAYOUT_DRAFT_NOT_ACTIVE。 */
 export type StoreLayoutServiceDraftOutcome =
-  | { readonly ok: true; readonly draft: StoreLayoutDraft; readonly issues: readonly [] }
+  | { readonly ok: true; readonly draft: StoreLayoutDraft; readonly issues: readonly []; readonly instance?: StoreModuleInstance }
   | { readonly ok: false; readonly draft: StoreLayoutDraft | null; readonly issues: readonly StoreLayoutIssue[] };
 
 export interface StoreLayoutRestoreResult {
@@ -137,9 +185,77 @@ export interface StoreLayoutRestoreResult {
   readonly diagnostics: readonly StoreLayoutDiagnostic[];
 }
 
+// ---------------------------------------------------------------------------------------------
+// 店外渲染/编辑视图（getExteriorDraftView 返回值）
+// ---------------------------------------------------------------------------------------------
+
+export interface StoreFacadeSlotCandidateView {
+  readonly catalogId: string;
+  readonly displayName: string;
+  readonly spriteAssetId: string;
+  /** 该候选是否合法可用于本槽位（= 目录存在且 spaceId=shop_facade 且在 allowedCatalogIds 中）。 */
+  readonly allowed: boolean;
+  readonly selected: boolean;
+}
+
+export interface StoreFacadeSlotView {
+  readonly id: string;
+  readonly displayName: string;
+  readonly rect: StoreRect;
+  readonly gridX: number;
+  readonly gridY: number;
+  readonly allowedCatalogIds: readonly string[];
+  readonly defaultCatalogId: string | null;
+  readonly candidates: readonly StoreFacadeSlotCandidateView[];
+  readonly selectedCatalogId: string | null;
+  readonly selectedInstanceId: string | null;
+  readonly selectedSpriteAssetId: string | null;
+}
+
+export interface StoreFrontageSlotView {
+  readonly rect: StoreRect;
+  readonly origin: { readonly x: number; readonly y: number };
+  readonly gridWidth: number;
+  readonly gridHeight: number;
+  readonly doorClearance: StoreRect;
+  readonly doorApproach: { readonly x: number; readonly y: number };
+  /** 前坪可放置的目录模块（6 种 ext_* decoration；含 footprint/spriteAssetId/tags/effects）。 */
+  readonly catalog: readonly StoreModuleCatalogEntry[];
+  /** 当前（草稿/预览/已提交）前坪模块，已按 id 排序。 */
+  readonly modules: readonly StoreModuleInstance[];
+}
+
+/** getExteriorDraftView()：只读视图；有草稿/预览时反映草稿/候选，无草稿时为已提交布局。 */
+export interface StoreExteriorDraftView {
+  readonly draftActive: boolean;
+  readonly dirty: boolean;
+  readonly revision: number;
+  readonly previewActive: boolean;
+  readonly snapshot: StoreLayoutSnapshot;
+  readonly issues: readonly StoreLayoutIssue[];
+  readonly world: { readonly width: number; readonly height: number };
+  readonly storefront: StoreRect;
+  readonly facadeSlots: readonly StoreFacadeSlotView[];
+  readonly frontage: StoreFrontageSlotView;
+}
+
+/** getExteriorCatalog()：店外目录（facade 槽位定义 + 前坪目录 + 全部 exterior 目录）。 */
+export interface StoreExteriorCatalogView {
+  readonly facadeSlots: readonly StoreFacadeSlotDefinition[];
+  readonly frontage: readonly StoreModuleCatalogEntry[];
+  readonly modules: readonly StoreModuleCatalogEntry[];
+  readonly definition: StoreLayoutDefinition["exterior"];
+}
+
+function draftIssue(code: StoreLayoutIssueCode, path: string, message: string, instanceId?: string): StoreLayoutIssue {
+  return instanceId === undefined ? { code, path, message } : { code, path, message, instanceId };
+}
+
 export class StoreLayoutService {
   private committed: StoreLayoutSnapshot;
   private draft: StoreLayoutDraft | null = null;
+  /** UI 预览候选（可非法）：只在内存，不改变 draft、不进存档。 */
+  private preview: StoreLayoutPreview | null = null;
   private readonly diagnostics: readonly StoreLayoutDiagnostic[];
 
   private constructor(
@@ -151,24 +267,21 @@ export class StoreLayoutService {
     this.diagnostics = diagnostics;
   }
 
-  /** 新局：默认布局来自 default-store-layout.json（经 config registry 校验）。 */
+  /** 新局：默认布局（interior + exterior）来自 default-store-layout.json（经 config registry 校验）。 */
   public static createNew(definition: StoreLayoutDefinition): StoreLayoutService {
     const validation = validateStoreLayoutSnapshot(definition.defaultLayout, definition);
     if (!validation.ok) throw new StoreLayoutValidationError(validation.issues);
     return new StoreLayoutService(definition, validation.snapshot, []);
   }
 
-  /** 严格恢复：非法布局抛 StoreLayoutValidationError（validator 已保证传入的是合法快照）。 */
+  /** 严格恢复 v2 快照：非法抛 StoreLayoutValidationError（validator 已保证传入的是合法快照）。 */
   public static restore(snapshot: StoreLayoutSnapshot, definition: StoreLayoutDefinition): StoreLayoutService {
     const validation = validateStoreLayoutSnapshot(snapshot, definition);
     if (!validation.ok) throw new StoreLayoutValidationError(validation.issues);
     return new StoreLayoutService(definition, validation.snapshot, []);
   }
 
-  /**
-   * 带回退的恢复（独立于 validator 的入口）：缺失/非法 layout 回退默认布局并把诊断挂到服务上
-   * （getDiagnostics()）。TASK-011B 编辑器/调试工具可直接使用。
-   */
+  /** 带回退的恢复（独立于 validator 的入口）：缺失/非法 → 默认 + 分区回退诊断挂到服务上。 */
   public static restoreOrFallback(rawLayout: unknown, definition: StoreLayoutDefinition): StoreLayoutRestoreResult {
     const resolution = resolveStoreLayoutSectionForSave(rawLayout, definition);
     const service = new StoreLayoutService(definition, resolution.snapshot, resolution.diagnostics);
@@ -177,7 +290,7 @@ export class StoreLayoutService {
 
   // ---- 只读 API -------------------------------------------------------------------------
 
-  /** 定义是 config registry 深冻结对象；只读返回。 */
+  /** 定义是 config registry 深冻结对象；只读返回（含 exterior.facadeSlots / frontage / 全部 catalog）。 */
   public getDefinition(): StoreLayoutDefinition {
     return this.definition;
   }
@@ -187,9 +300,43 @@ export class StoreLayoutService {
     return canonicalizeStoreLayoutSnapshot(this.committed);
   }
 
-  /** 存档/导出入口：只包含已提交布局，绝不含草稿或撤销历史。 */
+  /** 存档/导出入口：只包含已提交布局，绝不含草稿、preview 或撤销历史。 */
   public exportSnapshot(): StoreLayoutSnapshot {
     return this.getSnapshot();
+  }
+
+  /**
+   * TASK-012D 渲染用只读快照（规范化、按 id 排序）：
+   * - 有 preview 候选 → 返回含候选修改的快照（**即使非法**，供红色预览）；
+   * - 否则有草稿 → 返回草稿 working 的规范快照；
+   * - 否则等同已提交 exportSnapshot()。
+   * 永远不会回退/清洗草稿或 preview；也不会进入存档。
+   */
+  public getRenderableSnapshot(): StoreLayoutSnapshot {
+    if (this.preview !== null) return canonicalizeStoreLayoutSnapshot(this.preview.snapshot);
+    if (this.draft !== null) return canonicalizeStoreLayoutSnapshot(this.draft.working);
+    return this.getSnapshot();
+  }
+
+  /** exportPreviewSnapshot 是 getRenderableSnapshot 的别名（方便调用方语义）。 */
+  public exportPreviewSnapshot(): StoreLayoutSnapshot {
+    return this.getRenderableSnapshot();
+  }
+
+  /** 当前可渲染快照的 issues：preview 的 issues；无 preview 时校验草稿（通常为空）；无草稿 → []。 */
+  public getRenderableIssues(): readonly StoreLayoutIssue[] {
+    if (this.preview !== null) {
+      return this.preview.issues.map((item) => ({ ...item }));
+    }
+    if (this.draft !== null) {
+      const validation = validateStoreLayoutSnapshot(this.draft.working, this.definition);
+      return validation.ok ? [] : validation.issues.map((item) => ({ ...item }));
+    }
+    return [];
+  }
+
+  public getDraftPreview(): StoreLayoutPreview | null {
+    return this.preview;
   }
 
   public getInstances(): readonly StoreModuleInstance[] {
@@ -205,6 +352,24 @@ export class StoreLayoutService {
     return findStoreModuleCatalogEntry(this.definition, catalogId) ?? null;
   }
 
+  public getFacadeSlotDefinitions(): readonly StoreFacadeSlotDefinition[] {
+    return this.definition.exterior.facadeSlots;
+  }
+
+  public getExteriorCatalog(): StoreExteriorCatalogView {
+    const modules = this.definition.modules.filter((entry) => entry.area === "exterior");
+    return {
+      facadeSlots: this.definition.exterior.facadeSlots,
+      frontage: modules.filter((entry) => entry.spaceId === "shop_frontage"),
+      modules,
+      definition: this.definition.exterior,
+    };
+  }
+
+  public getFrontageCatalog(): readonly StoreModuleCatalogEntry[] {
+    return this.definition.modules.filter((entry) => entry.spaceId === "shop_frontage");
+  }
+
   /** 实例旋转后的占地格数；实例不存在返回 null。 */
   public getFootprintCells(instanceId: string): StoreFootprint | null {
     const instance = this.committed.instances.find((candidate) => candidate.id === instanceId);
@@ -214,21 +379,22 @@ export class StoreLayoutService {
     return getModuleFootprintCells(entry.footprint, instance.rotation);
   }
 
+  /** 世界矩形（interior 世界 / 前坪 origin + grid / facade 槽位 rect；见 StoreLayoutRules.getStoreModuleRect）。 */
   public getWorldRect(instanceId: string): StoreRect | null {
     const instance = this.committed.instances.find((candidate) => candidate.id === instanceId);
     if (instance === undefined) return null;
     const entry = findStoreModuleCatalogEntry(this.definition, instance.catalogId);
     if (entry === undefined) return null;
-    return getStoreModuleRect(entry, instance);
+    return getStoreModuleRect(entry, instance, this.definition);
   }
 
-  /** 交互点世界坐标（011C 可达性）；装饰返回 null。 */
+  /** 交互点世界坐标（011C 可达性）；装饰/店外返回 null。 */
   public getInteractionPoint(instanceId: string): StoreInteractionPoint | null {
     const instance = this.committed.instances.find((candidate) => candidate.id === instanceId);
     if (instance === undefined) return null;
     const entry = findStoreModuleCatalogEntry(this.definition, instance.catalogId);
     if (entry === undefined) return null;
-    return getStoreModuleInteractionPoint(entry, instance);
+    return getStoreModuleInteractionPoint(entry, instance, this.definition);
   }
 
   public getModulesAtWorldPoint(worldX: number, worldY: number): readonly StoreModuleInstance[] {
@@ -247,7 +413,7 @@ export class StoreLayoutService {
     return validateStoreLayoutSnapshot(raw, this.definition);
   }
 
-  /** 011B 预览用：以已提交布局为背景校验一个候选实例（不修改状态）。 */
+  /** 011B 预览用：以已提交布局为背景校验一个候选实例（不修改状态；按空间自动套用规则）。 */
   public validatePlacement(instance: StoreModuleInstance, ignoreInstanceId?: string): readonly StoreLayoutIssue[] {
     const others = this.committed.instances.filter(
       (candidate) => candidate.id !== instance.id && (ignoreInstanceId === undefined || candidate.id !== ignoreInstanceId),
@@ -255,13 +421,129 @@ export class StoreLayoutService {
     return validateStoreModulePlacement(instance, this.definition, others);
   }
 
-  // ---- 草稿 API（不存档） ----------------------------------------------------------------
+  /**
+   * TASK-012D 前坪候选校验（不修改状态）：按目录生成候选，校验边界/门净空/facade 槽位/重叠。
+   * `ignoreInstanceId` 用于“移动已有前坪模块”时排除自身。
+   */
+  public validateFrontagePlacement(
+    catalogId: string,
+    gridX: number,
+    gridY: number,
+    rotation: StoreModuleRotation = 0,
+    ignoreInstanceId?: string,
+  ): readonly StoreLayoutIssue[] {
+    const entry = findStoreModuleCatalogEntry(this.definition, catalogId);
+    if (entry === undefined) {
+      return [draftIssue("LAYOUT_UNKNOWN_CATALOG_ID", "$.instances", `catalogId "${catalogId}" 不在 default-store-layout.json 的模块目录中。`)];
+    }
+    if (entry.spaceId !== "shop_frontage") {
+      return [draftIssue("LAYOUT_SPACE_CATALOG_MISMATCH", "$.instances.catalogId", `目录 ${entry.id} 属于 ${entry.spaceId}，不能放入前坪（shop_frontage）。`)];
+    }
+    const candidate: StoreModuleInstance = {
+      id: ignoreInstanceId ?? "frontage_preview",
+      catalogId,
+      kind: entry.kind,
+      area: entry.area,
+      spaceId: entry.spaceId,
+      slotId: null,
+      gridX,
+      gridY,
+      rotation,
+      level: 1,
+    };
+    const others = this.committed.instances.filter(
+      (item) => item.id !== candidate.id && (ignoreInstanceId === undefined || item.id !== ignoreInstanceId),
+    );
+    return validateStoreModulePlacement(candidate, this.definition, others);
+  }
 
-  /** 进入装修草稿；若已有草稿则返回同一草稿（幂等，不覆盖）。 */
+  /** TASK-012D facade 槽位候选校验（不修改状态）：null=置空；非法候选返回 issues。 */
+  public validateFacadeSelection(slotId: string, catalogId: string | null): readonly StoreLayoutIssue[] {
+    const draft = createStoreLayoutDraft(this.committed);
+    return previewStoreLayoutDraftOperation(draft, this.definition, { type: "set_facade_slot", slotId, catalogId }).issues;
+  }
+
+  /** TASK-012D：店外只读视图（facade 槽位候选/当前选择 + 前坪目录/当前模块 + 当前 issues/snapshot）。 */
+  public getExteriorDraftView(): StoreExteriorDraftView {
+    const snapshot = this.getRenderableSnapshot();
+    const issues = this.getRenderableIssues();
+    const exterior = this.definition.exterior;
+    const facadeInstances = snapshot.instances.filter((instance) => instance.spaceId === "shop_facade");
+    const frontageInstances = snapshot.instances.filter((instance) => instance.spaceId === "shop_frontage").slice().sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    const facadeBySlot = new Map<string, StoreModuleInstance>();
+    for (const instance of facadeInstances) {
+      if (instance.slotId !== null && !facadeBySlot.has(instance.slotId)) facadeBySlot.set(instance.slotId, instance);
+    }
+    const facadeSlots: StoreFacadeSlotView[] = exterior.facadeSlots.map((slot) => {
+      const selected = facadeBySlot.get(slot.id);
+      const selectedEntry = selected === undefined ? undefined : findStoreModuleCatalogEntry(this.definition, selected.catalogId);
+      const candidates: StoreFacadeSlotCandidateView[] = slot.allowedCatalogIds.map((catalogId) => {
+        const entry = findStoreModuleCatalogEntry(this.definition, catalogId);
+        const allowed = entry !== undefined && entry.area === "exterior" && entry.spaceId === "shop_facade" && slot.allowedCatalogIds.includes(catalogId) && entry.slotIds.includes(slot.id);
+        return {
+          catalogId,
+          displayName: entry?.displayName ?? catalogId,
+          spriteAssetId: entry?.spriteAssetId ?? "",
+          allowed,
+          selected: selected !== undefined && selected.catalogId === catalogId,
+        };
+      });
+      // 非法预览（例如把雨棚候选塞进招牌槽）：当前选中的候选不在 allowedCatalogIds 里，
+      // 仍追加一条 allowed:false / selected:true 的候选，便于 UI 红显“当前非法选择”。
+      if (selected !== undefined && !slot.allowedCatalogIds.includes(selected.catalogId)) {
+        candidates.push({
+          catalogId: selected.catalogId,
+          displayName: selectedEntry?.displayName ?? selected.catalogId,
+          spriteAssetId: selectedEntry?.spriteAssetId ?? "",
+          allowed: false,
+          selected: true,
+        });
+      }
+      return {
+        id: slot.id,
+        displayName: slot.displayName,
+        rect: { ...slot.rect },
+        gridX: slot.gridX,
+        gridY: slot.gridY,
+        allowedCatalogIds: [...slot.allowedCatalogIds],
+        defaultCatalogId: slot.defaultCatalogId,
+        candidates,
+        selectedCatalogId: selected?.catalogId ?? null,
+        selectedInstanceId: selected?.id ?? null,
+        selectedSpriteAssetId: selectedEntry?.spriteAssetId ?? null,
+      };
+    });
+    return {
+      draftActive: this.draft !== null,
+      dirty: this.draft !== null && isStoreLayoutDraftDirty(this.draft),
+      revision: this.draft?.revision ?? 0,
+      previewActive: this.preview !== null,
+      snapshot,
+      issues,
+      world: { ...exterior.world },
+      storefront: { ...exterior.storefront },
+      facadeSlots,
+      frontage: {
+        rect: { ...exterior.frontage },
+        origin: { x: exterior.frontage.x, y: exterior.frontage.y },
+        gridWidth: exterior.frontage.width / this.definition.gridSize,
+        gridHeight: exterior.frontage.height / this.definition.gridSize,
+        doorClearance: { ...exterior.doorClearance },
+        doorApproach: { ...exterior.doorApproach },
+        catalog: this.getFrontageCatalog(),
+        modules: frontageInstances.map((instance) => ({ ...instance })),
+      },
+    };
+  }
+
+  // ---- 草稿 API（不存档；interior + exterior 共用） -----------------------------------------
+
+  /** 进入装修草稿；若已有草稿则返回同一草稿（幂等，不覆盖）。会清空 UI preview。 */
   public startDraft(): StoreLayoutDraft {
     if (this.draft === null) {
       this.draft = createStoreLayoutDraft(this.committed);
     }
+    this.preview = null;
     return this.draft;
   }
 
@@ -273,16 +555,31 @@ export class StoreLayoutService {
     return this.draft !== null && isStoreLayoutDraftDirty(this.draft);
   }
 
-  private applyDraftOperation(operation: StoreLayoutDraftOperation): StoreLayoutServiceDraftOutcome {
+  public hasDraftPreview(): boolean {
+    return this.preview !== null;
+  }
+
+  public clearDraftPreview(): void {
+    this.preview = null;
+  }
+
+  /**
+   * 统一草稿操作入口（interior + exterior）：add / move / rotate / delete / set_facade_slot。
+   * 成功 → 更新 draft 并清空 preview；失败 → draft 不变（保留最近 preview 以便显示红显 + issues）。
+   */
+  public applyDraftOperation(operation: StoreLayoutDraftOperation): StoreLayoutServiceDraftOutcome {
     if (this.draft === null) {
       return {
         ok: false,
         draft: null,
-        issues: [{ code: "LAYOUT_DRAFT_NOT_ACTIVE", path: "$", message: "没有进行中的装修草稿；请先调用 startDraft()。" }],
+        issues: [draftIssue("LAYOUT_DRAFT_NOT_ACTIVE", "$", "没有进行中的装修草稿；请先调用 startDraft()。")],
       };
     }
-    const outcome: StoreLayoutDraftOutcome = applyStoreLayoutDraftOperation(this.draft, this.definition, operation);
-    if (outcome.ok) this.draft = outcome.draft;
+    const outcome = applyStoreLayoutDraftOperation(this.draft, this.definition, operation);
+    if (outcome.ok) {
+      this.draft = outcome.draft;
+      this.preview = null;
+    }
     return outcome;
   }
 
@@ -302,40 +599,166 @@ export class StoreLayoutService {
     return this.applyDraftOperation({ type: "delete", instanceId });
   }
 
+  /** facade 固定槽位替换/置空；只有 allowedCatalogIds 里的候选合法。 */
+  public setFacadeSlot(slotId: string, catalogId: string | null): StoreLayoutServiceDraftOutcome {
+    return this.applyDraftOperation({ type: "set_facade_slot", slotId, catalogId });
+  }
+
+  private nextFrontageInstanceId(catalogId: string): string {
+    const existing = new Set((this.draft?.working ?? this.committed).instances.map((instance) => instance.id));
+    for (let suffix = 1; suffix < 10000; suffix += 1) {
+      const candidate = `${catalogId}_${suffix}`;
+      if (!existing.has(candidate)) return candidate;
+    }
+    return `${catalogId}_overflow`;
+  }
+
+  /**
+   * 新增前坪模块（自动生成唯一 id `<catalogId>_<n>`，如 ext_pot_flower_1；也可传 instanceId 覆盖）。
+   * 返回 outcome 额外带 `instance`（成功时）便于 UI 立即选中刚添加的模块。
+   */
+  public addFrontageModule(
+    catalogId: string,
+    gridX: number,
+    gridY: number,
+    rotation: StoreModuleRotation = 0,
+    instanceId?: string,
+  ): StoreLayoutServiceDraftOutcome {
+    if (this.draft === null) {
+      return {
+        ok: false,
+        draft: null,
+        issues: [draftIssue("LAYOUT_DRAFT_NOT_ACTIVE", "$", "没有进行中的装修草稿；请先调用 startDraft()。")],
+      };
+    }
+    const entry = findStoreModuleCatalogEntry(this.definition, catalogId);
+    if (entry === undefined) {
+      return {
+        ok: false,
+        draft: this.draft,
+        issues: [draftIssue("LAYOUT_UNKNOWN_CATALOG_ID", "$.instances.catalogId", `catalogId "${catalogId}" 不在 default-store-layout.json 的模块目录中。`)],
+      };
+    }
+    const instance: StoreModuleInstance = {
+      id: instanceId ?? this.nextFrontageInstanceId(catalogId),
+      catalogId,
+      kind: entry.kind,
+      area: "exterior",
+      spaceId: "shop_frontage",
+      slotId: null,
+      gridX,
+      gridY,
+      rotation,
+      level: 1,
+    };
+    const outcome = this.applyDraftOperation({ type: "add", instance });
+    if (outcome.ok) {
+      return { ok: true, draft: outcome.draft, issues: [], instance: { ...instance } };
+    }
+    return outcome;
+  }
+
   public undoDraftOperation(): StoreLayoutServiceDraftOutcome {
     if (this.draft === null) {
       return {
         ok: false,
         draft: null,
-        issues: [{ code: "LAYOUT_DRAFT_NOT_ACTIVE", path: "$", message: "没有进行中的装修草稿；请先调用 startDraft()。" }],
+        issues: [draftIssue("LAYOUT_DRAFT_NOT_ACTIVE", "$", "没有进行中的装修草稿；请先调用 startDraft()。")],
       };
     }
     const outcome = undoStoreLayoutDraftOperation(this.draft);
-    if (outcome.ok) this.draft = outcome.draft;
+    if (outcome.ok) {
+      this.draft = outcome.draft;
+      this.preview = null;
+    }
     return outcome;
   }
 
   /**
-   * 确认提交：只有整份草稿通过校验才更新正式布局并结束草稿；失败时正式布局与草稿都保持不变。
-   * 未进入草稿时返回失败（LAYOUT_DRAFT_NOT_ACTIVE），不做事后提交。
+   * 确认提交：只有整份草稿通过严格校验（interior + exterior）才更新正式布局并结束草稿；
+   * 失败时正式布局与草稿都保持不变。未进入草稿时返回失败（LAYOUT_DRAFT_NOT_ACTIVE）。
    */
   public commitDraft(): StoreLayoutCommitOutcome {
     if (this.draft === null) {
       return {
         ok: false,
         snapshot: null,
-        issues: [{ code: "LAYOUT_DRAFT_NOT_ACTIVE", path: "$", message: "没有进行中的装修草稿可提交。" }],
+        issues: [draftIssue("LAYOUT_DRAFT_NOT_ACTIVE", "$", "没有进行中的装修草稿可提交。")],
       };
     }
     const outcome = commitStoreLayoutDraft(this.draft, this.definition);
     if (!outcome.ok) return outcome;
     this.committed = outcome.snapshot;
     this.draft = null;
+    this.preview = null;
     return outcome;
   }
 
-  /** 取消：丢弃草稿，正式布局保持进入草稿前的状态（完全回滚）。 */
+  /** 取消：丢弃草稿与 preview，正式布局保持进入草稿前的状态（完全回滚）。 */
   public cancelDraft(): void {
     this.draft = null;
+    this.preview = null;
+  }
+
+  // ---- 预览 API（UI 红显；不修改 draft / 不进存档） -----------------------------------------
+
+  private previewOperation(operation: StoreLayoutDraftOperation): StoreLayoutPreview {
+    if (this.draft === null) {
+      return {
+        ok: false,
+        snapshot: this.getRenderableSnapshot(),
+        issues: [draftIssue("LAYOUT_DRAFT_NOT_ACTIVE", "$", "没有进行中的装修草稿；请先调用 startDraft()。")],
+      };
+    }
+    const preview = previewStoreLayoutDraftOperation(this.draft, this.definition, operation);
+    this.preview = preview;
+    return { ...preview, snapshot: cloneStoreLayoutSnapshot(preview.snapshot), issues: preview.issues.map((item) => ({ ...item })) };
+  }
+
+  /**
+   * 预览任意草稿操作（候选修改即使非法也会进入 getRenderableSnapshot / getExteriorDraftView().snapshot，
+   * 并以 getRenderableIssues() 返回问题；用于红色非法预览）。不修改 draft；不进入存档。
+   */
+  public previewDraftOperation(operation: StoreLayoutDraftOperation): StoreLayoutPreview {
+    return this.previewOperation(operation);
+  }
+
+  public previewAddFrontageModule(
+    catalogId: string,
+    gridX: number,
+    gridY: number,
+    rotation: StoreModuleRotation = 0,
+  ): StoreLayoutPreview {
+    if (this.draft === null) return this.previewOperation({ type: "add", instance: { id: "x", catalogId, kind: "decoration", area: "exterior", spaceId: "shop_frontage", slotId: null, gridX, gridY, rotation, level: 1 } });
+    const work = this.draft.working;
+    const existingIds = new Set(work.instances.map((instance) => instance.id));
+    let previewId = `${catalogId}_preview`;
+    for (let suffix = 1; existingIds.has(previewId); suffix += 1) previewId = `${catalogId}_preview_${suffix}`;
+    const entry = findStoreModuleCatalogEntry(this.definition, catalogId);
+    const instance: StoreModuleInstance = {
+      id: previewId,
+      catalogId,
+      kind: entry?.kind ?? "decoration",
+      area: "exterior",
+      spaceId: "shop_frontage",
+      slotId: null,
+      gridX,
+      gridY,
+      rotation,
+      level: 1,
+    };
+    return this.previewOperation({ type: "add", instance });
+  }
+
+  public previewMoveDraftModule(instanceId: string, gridX: number, gridY: number): StoreLayoutPreview {
+    return this.previewOperation({ type: "move", instanceId, gridX, gridY });
+  }
+
+  public previewRotateDraftModule(instanceId: string, rotation: StoreModuleRotation): StoreLayoutPreview {
+    return this.previewOperation({ type: "rotate", instanceId, rotation });
+  }
+
+  public previewSetFacadeSlot(slotId: string, catalogId: string | null): StoreLayoutPreview {
+    return this.previewOperation({ type: "set_facade_slot", slotId, catalogId });
   }
 }

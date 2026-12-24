@@ -21,9 +21,16 @@ import { GameSaveValidationError } from "./GameSaveErrors";
  *   integer gridX/gridY, no floats, no draft/UI state). v1/v2/v3 saves remain readable and are
  *   upgraded additively in memory; missing/illegal layouts fall back to the default layout
  *   from default-store-layout.json with a diagnostic instead of rejecting the whole save.
+ * - v5: TASK-012D `layout.schemaVersion` 2 — instances gain area/spaceId/slotId and the snapshot
+ *   now carries both interior (shop_floor) and exterior (fixed shop_facade slots + free-grid
+ *   shop_frontage) modules. v4→v5 keeps the v4 interior layout, backfills area/spaceId and adds
+ *   the default exterior; v1/v2/v3 chain through v4→v5. Exterior-only breakage falls back to the
+ *   default exterior while keeping the interior layout (diagnostic reported).
  */
-export const GAME_SAVE_SCHEMA_VERSION = 4 as const;
-/** TASK-010A schema (weather, no layout); accepted for additive v3→v4 upgrade. */
+export const GAME_SAVE_SCHEMA_VERSION = 5 as const;
+/** TASK-011A schema (layout schemaVersion 1, interior only); accepted for additive v4→v5 upgrade. */
+export const GAME_SAVE_SCHEMA_VERSION_V4 = 4 as const;
+/** TASK-010A schema (weather, no layout); accepted for additive v3→v4→v5 upgrade. */
 export const GAME_SAVE_SCHEMA_VERSION_V3 = 3 as const;
 /** TASK-009C schema (worldEvents, no weather); accepted only for additive v2→v3 upgrade. */
 export const GAME_SAVE_SCHEMA_VERSION_V2 = 2 as const;
@@ -68,7 +75,7 @@ export interface GameSaveSections {
   readonly worldEvents: WorldEventRuntimeSnapshot;
   /** TASK-010A 独立天气随机流/当前窗口/预报/合法影响；v1/v2 旧档加载时按存档分钟确定性引导。 */
   readonly weather: WeatherRuntimeSnapshot;
-  /** TASK-011A 已提交商店布局（仅 committed；不含草稿/UI 状态/浮点像素）；v1/v2/v3 旧档迁移时取默认布局。 */
+  /** TASK-011A/012D 已提交商店布局（v2：interior + exterior；仅 committed，不含草稿/preview/UI 状态/浮点像素）。 */
   readonly layout: StoreLayoutSnapshot;
 }
 

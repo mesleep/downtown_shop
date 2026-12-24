@@ -124,3 +124,12 @@ DONE 需要达到验收，单纯生成代码不等于完成。测试通过与真
 3. 改最小范围实现并补测试、运行实际可用检查，不为未来空造框架。
 4. 汇报差异、失败和阻塞、人工操作步骤；更新任务记录/ROADMAP，必要时 DECISIONS。
 5. 用户与 ChatGPT 审核代码及试玩；明确接受后进入下个任务。Git 提交按用户工作方式或授权执行，不擅自推送远程。
+
+### 2026-12-25 街区与店面系列（架构师 6.2 Sol 极高；TASK-012A–D，IMPLEMENTED_PENDING_REVIEW）
+
+- 编号说明：本轮按最新架构师回复使用 TASK-012A/B/C/D 表示“老城街区/真实门/店面建模/店外自定义”；与上表历史 `TASK-012A 最小统一存档` 同号不同批，历史记录保留不改。011B–011E 与 012E 仍为 P1 pending。
+- **TASK-012A 老城街区地图**：IMPLEMENTED_PENDING_REVIEW（2048×1536、5 路 6 路口、固定邻居/地块、多路径 BFS、H5 实走；详见 [TASK-012A-TOWN](tasks/TASK-012A-TOWN.md)）。
+- **TASK-012B 真实门/传送/批发柜台**：IMPLEMENTED_PENDING_REVIEW（4 互指门、点击/E/触摸、小上下文提示、柜台点击采购；详见 [TASK-012B](tasks/TASK-012B.md)）。
+- **TASK-012C 自店/批发部外立面与内外门视觉**：IMPLEMENTED_PENDING_REVIEW（新底图+21 sprites、运行时立面/门/前坪装饰、室内回街门、QA 152/152；详见 [TASK-012C](tasks/TASK-012C.md)）。
+- **TASK-012D 店外自定义 + 存档 v5**：IMPLEMENTED_PENDING_REVIEW（6 立面槽位+前坪自由模块/拖拽/旋转/红预览/取消回滚/确认保存；layout v2、存档 v5 迁移与诊断；详见 [TASK-012D](tasks/TASK-012D.md)）。
+- 验证：全量 105 文件/706 项、typecheck 0、validate 3/3、H5 `town/ext/touch` errs=[]；证据 [UI-FOLLOWUP-3](evidence/UI-FOLLOWUP-3-2026-12-25/README.md)。未 push。

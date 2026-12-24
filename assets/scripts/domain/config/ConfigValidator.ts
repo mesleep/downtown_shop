@@ -1,14 +1,22 @@
 import { parseCalendarConfig, type CalendarConfig } from "../time/GameCalendar";
 import type { GameTime } from "../time/GameTime";
 import {
+  deriveExitsFromDoors,
   RegionRegistry,
   type CollisionHalfExtents,
+  type DoorDefinition,
   type ExitDefinition,
   type InteractionPointDefinition,
   type ObstacleDefinition,
   type RegionDefinition,
+  type RoadDefinition,
   type SpawnPointDefinition,
 } from "../world/RegionDefinition";
+import {
+  getDoorClickRect,
+  isDoorFacing,
+  normalizeLegacyRegionDoors,
+} from "../world/DoorPortal";
 import type { WorldPosition } from "../world/WorldPosition";
 import { GameConfigRegistry } from "./ConfigRegistry";
 import {
@@ -682,10 +690,214 @@ function parseShops(raw: unknown): ShopDefinition[] {
   return records;
 }
 
+const DOOR_CONFIG_FIELDS: ReadonlySet<string> = new Set([
+  "id",
+  "x",
+  "y",
+  "width",
+  "height",
+  "facing",
+  "artId",
+  "prompt",
+  "targetRegionId",
+  "targetSpawnId",
+  "targetDoorId",
+  "interactionRadius",
+  "enabled",
+]);
+
+const ROAD_CONFIG_FIELDS: ReadonlySet<string> = new Set([
+  "id",
+  "displayName",
+  "x",
+  "y",
+  "width",
+  "height",
+]);
+
+/** TASK-012A/B：新增结构（roads/doors）字段集合严格，未知字段显式报错而不是静默忽略。 */
+function rejectUnknownFields(
+  context: CollectionContext,
+  record: Record<string, unknown>,
+  allowed: ReadonlySet<string>,
+  fieldPath: string,
+  recordId: string,
+): void {
+  for (const key of Object.keys(record)) {
+    if (!allowed.has(key)) {
+      addIssue(context, `${fieldPath}.${key}`, "UNKNOWN_FIELD", `不支持的字段 ${key}。`, recordId);
+    }
+  }
+}
+
+function parseRoadConfig(
+  context: CollectionContext,
+  raw: unknown,
+  index: number,
+  regionId: string,
+  worldWidth: number | undefined,
+  worldHeight: number | undefined,
+): RoadDefinition | undefined {
+  const path = `roads[${index}]`;
+  const record = requireRecord(context, raw, path, regionId);
+  if (record === undefined) return undefined;
+  rejectUnknownFields(context, record, ROAD_CONFIG_FIELDS, path, regionId);
+  const id = requireId(context, record, "id", regionId);
+  const displayName = requireString(context, record, "displayName", regionId);
+  const x = record.x;
+  const y = record.y;
+  const width = record.width;
+  const height = record.height;
+  if (!isNonNegativeSafeInteger(x)) {
+    addIssue(context, `${path}.x`, "INVALID_POSITION", "x 必须是非负安全整数。", regionId);
+  }
+  if (!isNonNegativeSafeInteger(y)) {
+    addIssue(context, `${path}.y`, "INVALID_POSITION", "y 必须是非负安全整数。", regionId);
+  }
+  if (!isPositiveSafeInteger(width)) {
+    addIssue(context, `${path}.width`, "INVALID_SIZE", "width 必须是正安全整数。", regionId);
+  }
+  if (!isPositiveSafeInteger(height)) {
+    addIssue(context, `${path}.height`, "INVALID_SIZE", "height 必须是正安全整数。", regionId);
+  }
+  if (
+    id === undefined ||
+    displayName === undefined ||
+    !isNonNegativeSafeInteger(x) ||
+    !isNonNegativeSafeInteger(y) ||
+    !isPositiveSafeInteger(width) ||
+    !isPositiveSafeInteger(height)
+  ) {
+    return undefined;
+  }
+  if (
+    worldWidth !== undefined &&
+    worldHeight !== undefined &&
+    (x + width > worldWidth || y + height > worldHeight)
+  ) {
+    addIssue(context, path, "ROAD_OUT_OF_BOUNDS", `道路 ${id} 超出地图范围。`, regionId);
+    return undefined;
+  }
+  return { id, displayName, x, y, width, height };
+}
+
+function parseDoorConfig(
+  context: CollectionContext,
+  raw: unknown,
+  index: number,
+  regionId: string,
+  worldWidth: number | undefined,
+  worldHeight: number | undefined,
+): DoorDefinition | undefined {
+  const path = `doors[${index}]`;
+  const record = requireRecord(context, raw, path, regionId);
+  if (record === undefined) return undefined;
+  rejectUnknownFields(context, record, DOOR_CONFIG_FIELDS, path, regionId);
+  const id = requireId(context, record, "id", regionId);
+  const x = record.x;
+  const y = record.y;
+  const width = record.width;
+  const height = record.height;
+  const facing = record.facing;
+  const artId = requireString(context, record, "artId", regionId);
+  const prompt = requireString(context, record, "prompt", regionId);
+  const targetRegionId = requireId(context, record, "targetRegionId", regionId);
+  const targetSpawnId = requireId(context, record, "targetSpawnId", regionId);
+  const targetDoorId = requireId(context, record, "targetDoorId", regionId);
+  const interactionRadius = record.interactionRadius;
+  const enabled = record.enabled;
+  if (!isNonNegativeFinite(x)) {
+    addIssue(context, `${path}.x`, "INVALID_POSITION", "x 必须是非负有限数。", regionId);
+  }
+  if (!isNonNegativeFinite(y)) {
+    addIssue(context, `${path}.y`, "INVALID_POSITION", "y 必须是非负有限数。", regionId);
+  }
+  if (!isPositiveSafeInteger(width)) {
+    addIssue(context, `${path}.width`, "INVALID_SIZE", "width 必须是正安全整数。", regionId);
+  }
+  if (!isPositiveSafeInteger(height)) {
+    addIssue(context, `${path}.height`, "INVALID_SIZE", "height 必须是正安全整数。", regionId);
+  }
+  if (!isDoorFacing(facing)) {
+    addIssue(context, `${path}.facing`, "INVALID_ENUM", "facing 必须是 up/down/left/right。", regionId);
+  }
+  if (!isPositiveSafeInteger(interactionRadius)) {
+    addIssue(context, `${path}.interactionRadius`, "INVALID_RADIUS", "interactionRadius 必须是正安全整数。", regionId);
+  }
+  if (typeof enabled !== "boolean") {
+    addIssue(context, `${path}.enabled`, "INVALID_TYPE", "enabled 必须是布尔值。", regionId);
+  }
+  if (
+    id === undefined ||
+    artId === undefined ||
+    prompt === undefined ||
+    targetRegionId === undefined ||
+    targetSpawnId === undefined ||
+    targetDoorId === undefined ||
+    !isNonNegativeFinite(x) ||
+    !isNonNegativeFinite(y) ||
+    !isPositiveSafeInteger(width) ||
+    !isPositiveSafeInteger(height) ||
+    !isDoorFacing(facing) ||
+    !isPositiveSafeInteger(interactionRadius) ||
+    typeof enabled !== "boolean"
+  ) {
+    return undefined;
+  }
+  const door: DoorDefinition = {
+    id,
+    x,
+    y,
+    width,
+    height,
+    facing,
+    artId,
+    prompt,
+    targetRegionId,
+    targetSpawnId,
+    targetDoorId,
+    interactionRadius,
+    enabled,
+  };
+  if (worldWidth !== undefined && worldHeight !== undefined) {
+    const clickRect = getDoorClickRect(door);
+    if (
+      clickRect.x < -1e-9 ||
+      clickRect.y < -1e-9 ||
+      clickRect.x + clickRect.width > worldWidth + 1e-9 ||
+      clickRect.y + clickRect.height > worldHeight + 1e-9
+    ) {
+      addIssue(context, path, "DOOR_OUT_OF_BOUNDS", `门 ${id} 的可点击区域超出地图范围。`, regionId);
+      return undefined;
+    }
+  }
+  return door;
+}
+
+interface RawRegionDraft {
+  readonly regionId: string;
+  readonly exits: readonly ExitDefinition[];
+  readonly doors?: readonly DoorDefinition[];
+  readonly spawns: readonly SpawnPointDefinition[];
+  /** 其余已通过结构校验的区域字段；仅在字段齐全时填入，用于配对完成后组装最终区域。 */
+  readonly base?: {
+    readonly id: string;
+    readonly displayName: string;
+    readonly sceneName: string;
+    readonly gridWidth: number;
+    readonly gridHeight: number;
+    readonly obstacles: ObstacleDefinition[];
+    readonly roads: RoadDefinition[];
+    readonly spawns: SpawnPointDefinition[];
+    readonly interactions: InteractionPointDefinition[];
+  };
+}
+
 function parseLocations(raw: unknown, balance: BalanceDefinition): RegionRegistry {
   const context: CollectionContext = { collection: "locations", issues: [] };
   const data = unwrapCollection(context, raw, "locations");
   const regions: RegionDefinition[] = [];
+  const drafts: RawRegionDraft[] = [];
   const collision: CollisionHalfExtents = {
     halfWidth: balance.collisionHalfWidth,
     halfHeight: balance.collisionHalfHeight,
@@ -708,6 +920,8 @@ function parseLocations(raw: unknown, balance: BalanceDefinition): RegionRegistr
         context, rawRegion, "gridHeight", isPositiveSafeInteger,
         "INVALID_MAP_SIZE", "gridHeight 必须是正整数。", recordId,
       );
+      const worldWidth = gridWidth === undefined ? undefined : gridWidth * balance.tileSize;
+      const worldHeight = gridHeight === undefined ? undefined : gridHeight * balance.tileSize;
       const obstacles: ObstacleDefinition[] = [];
       if (!Array.isArray(rawRegion.obstacles)) {
         addIssue(context, "obstacles", "INVALID_COLLECTION", "obstacles 必须是数组。", recordId);
@@ -742,6 +956,19 @@ function parseLocations(raw: unknown, balance: BalanceDefinition): RegionRegistr
           }
         }
       }
+      const roads: RoadDefinition[] = [];
+      if (rawRegion.roads !== undefined) {
+        if (!Array.isArray(rawRegion.roads)) {
+          addIssue(context, "roads", "INVALID_COLLECTION", "roads 必须是数组。", recordId);
+        } else {
+          for (let index = 0; index < rawRegion.roads.length; index += 1) {
+            const road = parseRoadConfig(
+              context, rawRegion.roads[index], index, recordId, worldWidth, worldHeight,
+            );
+            if (road !== undefined) roads.push(road);
+          }
+        }
+      }
       const spawns: SpawnPointDefinition[] = [];
       if (!Array.isArray(rawRegion.spawns) || rawRegion.spawns.length === 0) {
         addIssue(context, "spawns", "INVALID_SPAWNS", "spawns 必须是非空数组。", recordId);
@@ -754,33 +981,60 @@ function parseLocations(raw: unknown, balance: BalanceDefinition): RegionRegistr
           if (spawnId !== undefined && position !== undefined) spawns.push({ id: spawnId, position });
         }
       }
-      const exits: ExitDefinition[] = [];
-      if (!Array.isArray(rawRegion.exits)) {
-        addIssue(context, "exits", "INVALID_COLLECTION", "exits 必须是数组。", recordId);
-      } else {
-        for (let index = 0; index < rawRegion.exits.length; index += 1) {
-          const exit = requireRecord(context, rawRegion.exits[index], `exits[${index}]`, recordId);
-          if (exit === undefined) continue;
-          const path = `exits[${index}]`;
-          const exitId = requireId(context, exit, "id", recordId);
-          const position = requirePosition(context, exit.position, `${path}.position`, recordId);
-          const interactionRadius = exit.interactionRadius;
-          const exitDisplayName = requireString(context, exit, "displayName", recordId);
-          const targetRegionId = requireId(context, exit, "targetRegionId", recordId);
-          const targetSpawnId = requireId(context, exit, "targetSpawnId", recordId);
-          if (!isPositiveFinite(interactionRadius)) {
-            addIssue(context, `${path}.interactionRadius`, "INVALID_RADIUS", "interactionRadius 必须是正有限数。", recordId);
-          }
-          if (
-            exitId !== undefined && position !== undefined && isPositiveFinite(interactionRadius) &&
-            exitDisplayName !== undefined && targetRegionId !== undefined && targetSpawnId !== undefined
-          ) {
-            exits.push({
-              id: exitId, position, interactionRadius, displayName: exitDisplayName,
-              targetRegionId, targetSpawnId,
-            });
+      // TASK-012B：doors 是新结构；旧版 exits 仅在没有 doors 字段时兼容读取并规范化为 doors。
+      const hasDoorsField = rawRegion.doors !== undefined;
+      const hasExitsField = rawRegion.exits !== undefined;
+      let doorRecords: DoorDefinition[] | undefined;
+      let legacyExitRecords: ExitDefinition[] | undefined;
+      if (hasDoorsField && hasExitsField) {
+        addIssue(
+          context, "exits", "CONFLICTING_PORTAL_SOURCE",
+          "doors 与旧版 exits 不能同时声明；请只保留 doors。", recordId,
+        );
+      }
+      if (hasDoorsField) {
+        doorRecords = [];
+        if (!Array.isArray(rawRegion.doors)) {
+          addIssue(context, "doors", "INVALID_COLLECTION", "doors 必须是数组。", recordId);
+        } else {
+          for (let index = 0; index < rawRegion.doors.length; index += 1) {
+            const door = parseDoorConfig(
+              context, rawRegion.doors[index], index, recordId, worldWidth, worldHeight,
+            );
+            if (door !== undefined) doorRecords.push(door);
           }
         }
+      } else if (hasExitsField) {
+        legacyExitRecords = [];
+        if (!Array.isArray(rawRegion.exits)) {
+          addIssue(context, "exits", "INVALID_COLLECTION", "exits 必须是数组。", recordId);
+        } else {
+          for (let index = 0; index < rawRegion.exits.length; index += 1) {
+            const exit = requireRecord(context, rawRegion.exits[index], `exits[${index}]`, recordId);
+            if (exit === undefined) continue;
+            const path = `exits[${index}]`;
+            const exitId = requireId(context, exit, "id", recordId);
+            const position = requirePosition(context, exit.position, `${path}.position`, recordId);
+            const interactionRadius = exit.interactionRadius;
+            const exitDisplayName = requireString(context, exit, "displayName", recordId);
+            const targetRegionId = requireId(context, exit, "targetRegionId", recordId);
+            const targetSpawnId = requireId(context, exit, "targetSpawnId", recordId);
+            if (!isPositiveFinite(interactionRadius)) {
+              addIssue(context, `${path}.interactionRadius`, "INVALID_RADIUS", "interactionRadius 必须是正有限数。", recordId);
+            }
+            if (
+              exitId !== undefined && position !== undefined && isPositiveFinite(interactionRadius) &&
+              exitDisplayName !== undefined && targetRegionId !== undefined && targetSpawnId !== undefined
+            ) {
+              legacyExitRecords.push({
+                id: exitId, position, interactionRadius, displayName: exitDisplayName,
+                targetRegionId, targetSpawnId,
+              });
+            }
+          }
+        }
+      } else {
+        addIssue(context, "doors", "INVALID_COLLECTION", "必须提供 doors 数组（旧版地图可改用 exits）。", recordId);
       }
       const interactions: InteractionPointDefinition[] = [];
       if (!Array.isArray(rawRegion.interactions)) {
@@ -808,18 +1062,72 @@ function parseLocations(raw: unknown, balance: BalanceDefinition): RegionRegistr
           }
         }
       }
-      if (
-        id !== undefined && displayName !== undefined && sceneName !== undefined &&
-        gridWidth !== undefined && gridHeight !== undefined
-      ) {
-        regions.push({
-          id, displayName, sceneName, gridWidth, gridHeight, tileSize: balance.tileSize,
-          collision, obstacles, spawns, exits, interactions,
+      if (id !== undefined) {
+        drafts.push({
+          regionId: id,
+          exits: legacyExitRecords ?? [],
+          ...(doorRecords === undefined ? {} : { doors: doorRecords }),
+          spawns,
+          ...(displayName !== undefined && sceneName !== undefined &&
+              gridWidth !== undefined && gridHeight !== undefined
+            ? {
+                base: {
+                  id, displayName, sceneName, gridWidth, gridHeight,
+                  obstacles, roads, spawns, interactions,
+                },
+              }
+            : {}),
         });
       }
     }
   }
+  // 整张地图一起做旧版 exits 配对（跨区域反查），得到每个区域最终的 doors。
+  const draftNormalization = normalizeLegacyRegionDoors(
+    drafts.map((draft) => ({
+      id: draft.regionId,
+      exits: draft.exits,
+      ...(draft.doors === undefined ? {} : { doors: draft.doors }),
+      spawns: draft.spawns,
+    })),
+  );
+  if (!draftNormalization.ok) {
+    for (const issue of draftNormalization.issues) {
+      addIssue(
+        context,
+        issue.exitId === undefined ? "exits" : `exits.${issue.exitId}`,
+        "INVALID_LEGACY_EXIT_PAIRING",
+        issue.message,
+        issue.regionId,
+      );
+    }
+  }
+  const doorsByRegionId = draftNormalization.ok ? draftNormalization.doorsByRegionId : new Map<string, readonly DoorDefinition[]>();
   if (context.issues.length > 0) throw new ConfigValidationError(context.issues);
+  const regionDisplayNames = new Map<string, string>();
+  for (const draft of drafts) {
+    if (draft.base !== undefined) regionDisplayNames.set(draft.base.id, draft.base.displayName);
+  }
+  // 配对完成后再组装最终区域：doors 来自规范化结果，exits 是 doors 的兼容派生视图。
+  for (const draft of drafts) {
+    const base = draft.base;
+    if (base === undefined) continue;
+    const regionDoors = [...(doorsByRegionId.get(draft.regionId) ?? [])];
+    regions.push({
+      id: base.id,
+      displayName: base.displayName,
+      sceneName: base.sceneName,
+      gridWidth: base.gridWidth,
+      gridHeight: base.gridHeight,
+      tileSize: balance.tileSize,
+      collision,
+      obstacles: base.obstacles,
+      spawns: base.spawns,
+      doors: regionDoors,
+      exits: deriveExitsFromDoors(regionDoors, (targetRegionId) => regionDisplayNames.get(targetRegionId)),
+      roads: base.roads,
+      interactions: base.interactions,
+    });
+  }
   try {
     return new RegionRegistry(regions);
   } catch (error: unknown) {
