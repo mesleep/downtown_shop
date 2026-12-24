@@ -1,0 +1,765 @@
+{
+  "shots": [
+    {
+      "name": "01-purchase-default-1280x720",
+      "width": 1280,
+      "height": 720,
+      "frame": {
+        "width": 1280,
+        "height": 720
+      },
+      "visible": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    {
+      "name": "01b-purchase-all-1280x720",
+      "width": 1280,
+      "height": 720,
+      "frame": {
+        "width": 1280,
+        "height": 720
+      },
+      "visible": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    {
+      "name": "02-purchase-selected-drawer-cart-1280x720",
+      "width": 1280,
+      "height": 720,
+      "frame": {
+        "width": 1280,
+        "height": 720
+      },
+      "visible": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    {
+      "name": "04-shelf-restock-empty-1280x720",
+      "width": 1280,
+      "height": 720,
+      "frame": {
+        "width": 1280,
+        "height": 720
+      },
+      "visible": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    {
+      "name": "05-shelf-restock-populated-1280x720",
+      "width": 1280,
+      "height": 720,
+      "frame": {
+        "width": 1280,
+        "height": 720
+      },
+      "visible": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    {
+      "name": "07-shelf-price-populated-1280x720",
+      "width": 1280,
+      "height": 720,
+      "frame": {
+        "width": 1280,
+        "height": 720
+      },
+      "visible": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    {
+      "name": "06-shelf-restock-full-1280x720",
+      "width": 1280,
+      "height": 720,
+      "frame": {
+        "width": 1280,
+        "height": 720
+      },
+      "visible": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    {
+      "name": "07b-shelf-price-after-go-1280x720",
+      "width": 1280,
+      "height": 720,
+      "frame": {
+        "width": 1280,
+        "height": 720
+      },
+      "visible": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    {
+      "name": "03b-purchase-compact-default-1280x559",
+      "width": 1280,
+      "height": 559,
+      "frame": {
+        "width": 1280,
+        "height": 559
+      },
+      "visible": {
+        "width": 1280,
+        "height": 559
+      }
+    },
+    {
+      "name": "03-purchase-compact-selected-cart-1280x559",
+      "width": 1280,
+      "height": 559,
+      "frame": {
+        "width": 1280,
+        "height": 559
+      },
+      "visible": {
+        "width": 1280,
+        "height": 559
+      }
+    },
+    {
+      "name": "08-shelf-restock-compact-1280x559",
+      "width": 1280,
+      "height": 559,
+      "frame": {
+        "width": 1280,
+        "height": 559
+      },
+      "visible": {
+        "width": 1280,
+        "height": 559
+      }
+    },
+    {
+      "name": "09-shelf-price-compact-1280x559",
+      "width": 1280,
+      "height": 559,
+      "frame": {
+        "width": 1280,
+        "height": 559
+      },
+      "visible": {
+        "width": 1280,
+        "height": 559
+      }
+    }
+  ],
+  "checks": {
+    "gameStart": {
+      "runtime": true,
+      "menu": false,
+      "money": 100000,
+      "wh": 0
+    },
+    "purchaseDefault": {
+      "rows": 7,
+      "cat": "category_food_and_drinks",
+      "catName": "饮料",
+      "total": 0,
+      "wallet": 100000,
+      "labels": [
+        "农贸市场 · 可用资金 ¥1000.00",
+        "仓库余量 200 件",
+        "本次合计 ¥0.00 · 预计剩余 ¥1000.00",
+        "已选商品 · 0 种 · 0 件",
+        "清空清单",
+        "确认采购 · ¥0.00"
+      ]
+    },
+    "purchaseAll": {
+      "cat": null,
+      "visible": 10,
+      "rows": [
+        "瓶装矿泉水",
+        "辣条",
+        "袋装方便面",
+        "薯片",
+        "饼干",
+        "中性笔",
+        "作业本",
+        "盒装常温奶",
+        "橡皮",
+        "口香糖"
+      ]
+    },
+    "rowClick": {
+      "clickPoint": {
+        "x": 299,
+        "y": 322.5,
+        "wy": 469,
+        "W": 1280,
+        "H": 720
+      },
+      "selectedAfterClick": {
+        "selected": "item_spicy_snack"
+      }
+    },
+    "purchaseSelected": {
+      "rowsBefore": {
+        "PurchaseRow_item_bottled_water": {
+          "y": 511,
+          "h": 38
+        },
+        "PurchaseRow_item_spicy_snack": {
+          "y": 469,
+          "h": 38
+        },
+        "PurchaseRow_item_instant_noodle": {
+          "y": 427,
+          "h": 38
+        },
+        "PurchaseRow_item_potato_chips": {
+          "y": 385,
+          "h": 38
+        },
+        "PurchaseRow_item_biscuit": {
+          "y": 343,
+          "h": 38
+        },
+        "PurchaseRow_item_gel_pen": {
+          "y": 301,
+          "h": 38
+        },
+        "PurchaseRow_item_exercise_book": {
+          "y": 259,
+          "h": 38
+        },
+        "PurchaseRow_item_boxed_milk": {
+          "y": 217,
+          "h": 38
+        },
+        "PurchaseRow_item_eraser": {
+          "y": 175,
+          "h": 38
+        },
+        "PurchaseRow_item_chewing_gum": {
+          "y": 133,
+          "h": 38
+        }
+      },
+      "rowsAfter": {
+        "PurchaseRow_item_bottled_water": {
+          "y": 511,
+          "h": 38
+        },
+        "PurchaseRow_item_spicy_snack": {
+          "y": 469,
+          "h": 38
+        },
+        "PurchaseRow_item_instant_noodle": {
+          "y": 427,
+          "h": 38
+        },
+        "PurchaseRow_item_potato_chips": {
+          "y": 385,
+          "h": 38
+        },
+        "PurchaseRow_item_biscuit": {
+          "y": 343,
+          "h": 38
+        },
+        "PurchaseRow_item_gel_pen": {
+          "y": 301,
+          "h": 38
+        },
+        "PurchaseRow_item_exercise_book": {
+          "y": 259,
+          "h": 38
+        },
+        "PurchaseRow_item_boxed_milk": {
+          "y": 217,
+          "h": 38
+        },
+        "PurchaseRow_item_eraser": {
+          "y": 175,
+          "h": 38
+        },
+        "PurchaseRow_item_chewing_gum": {
+          "y": 133,
+          "h": 38
+        }
+      },
+      "rowShift": 0,
+      "rowCountBefore": 10,
+      "rowCountAfter": 10,
+      "summaryLabel": {
+        "text": "本次合计 ¥18.95 · 预计剩余 ¥981.05",
+        "x": 824,
+        "y": 582,
+        "w": 420,
+        "h": 26,
+        "cx": 1034,
+        "cy": 595
+      },
+      "cartPanel": {
+        "x": 756,
+        "y": 146,
+        "w": 488,
+        "h": 428,
+        "cx": 1000,
+        "cy": 360
+      },
+      "footerConfirm": {
+        "x": 944,
+        "y": 79,
+        "w": 300,
+        "h": 52,
+        "cx": 1094,
+        "cy": 105
+      },
+      "footerHint": {
+        "text": "采购数量 15 件 · 仓库占用 0/200",
+        "x": 182,
+        "y": 91,
+        "w": 748,
+        "h": 28,
+        "cx": 556,
+        "cy": 105
+      },
+      "drawer": {
+        "x": 36,
+        "y": 146,
+        "w": 700,
+        "h": 64,
+        "cx": 386,
+        "cy": 178
+      },
+      "scrollView": {
+        "x": 36,
+        "y": 112,
+        "w": 700,
+        "h": 420,
+        "cx": 386,
+        "cy": 322
+      },
+      "summaryOverlapsCart": false,
+      "summaryInContent": true,
+      "drawerTop": 210,
+      "footerConfirmY": 79,
+      "drawerAboveFooter": true,
+      "cartTop": 574,
+      "summaryBottom": 582,
+      "summaryAboveCart": true
+    },
+    "shelfEmpty": {
+      "view": {
+        "tab": "restock",
+        "filter": "restockable",
+        "visible": 0,
+        "isFull": false,
+        "used": 0,
+        "cap": 40,
+        "detail": true
+      },
+      "labels": [
+        "库存区",
+        "资金 ¥1000.00 · 库存 0 件",
+        "可补货",
+        "库存不足",
+        "当前筛选没有可补货商品",
+        "可切换“已上架”或“全部”查看商品",
+        "当前筛选没有可补货商品",
+        "请切换“已上架”或“全部”查看商品"
+      ],
+      "hasRestockConfirm": false,
+      "hasOneClickFill": false,
+      "hasInputQuantity": false,
+      "hasQuick10": false,
+      "hasQuick20": false
+    },
+    "purchase46": {
+      "money": 92050,
+      "wh": 46
+    },
+    "shelfPopulated": {
+      "tab": "restock",
+      "filter": "restockable",
+      "visible": 5,
+      "isFull": false,
+      "used": 0,
+      "cap": 40,
+      "detail": {
+        "name": "瓶装矿泉水",
+        "wh": 12,
+        "shelf": 0,
+        "reserved": 0,
+        "available": 0,
+        "draft": 8,
+        "max": 12
+      }
+    },
+    "priceTab": {
+      "tab": "price",
+      "visible": 10,
+      "selected": "瓶装矿泉水",
+      "priceDirty": false
+    },
+    "shelfFull": {
+      "used": 40,
+      "cap": 40,
+      "isFull": true,
+      "tab": "restock",
+      "filter": "restockable",
+      "visible": 0,
+      "detail": true,
+      "labels": [
+        "货架已满，暂无可补货位",
+        "货架已满",
+        "当前没有可补货空间",
+        "下架未预留商品后可释放货架位置",
+        "去定价页"
+      ],
+      "hasRestockConfirm": false,
+      "hasGoPrice": true
+    },
+    "goPrice": {
+      "modal": "shelf",
+      "tab": "price",
+      "visible": 10,
+      "selected": "薯片",
+      "isFull": true
+    },
+    "compactCanvas": {
+      "x": 60,
+      "y": 40.625,
+      "w": 1280,
+      "h": 559.375,
+      "cw": 1280,
+      "ch": 559.375,
+      "attr": [
+        1280,
+        559
+      ],
+      "inner": [
+        1400,
+        600
+      ],
+      "visible": {
+        "width": 1280,
+        "height": 559
+      },
+      "frame": {
+        "width": 1280,
+        "height": 559
+      }
+    },
+    "purchaseCompact": {
+      "labels": [
+        "本次合计 ¥18.95",
+        "采购数量 15 件 · 仓库占用 0/200",
+        "确认采购 · ¥18.95"
+      ],
+      "summary": {
+        "text": "本次合计 ¥18.95",
+        "x": 824,
+        "y": 421,
+        "w": 420,
+        "h": 26,
+        "cx": 1034,
+        "cy": 434
+      },
+      "cart": {
+        "x": 756,
+        "y": 136,
+        "w": 488,
+        "h": 277,
+        "cx": 1000,
+        "cy": 274.5
+      },
+      "drawer": {
+        "x": 36,
+        "y": 136,
+        "w": 700,
+        "h": 56,
+        "cx": 386,
+        "cy": 164
+      },
+      "confirm": {
+        "x": 984,
+        "y": 77,
+        "w": 260,
+        "h": 46,
+        "cx": 1114,
+        "cy": 100
+      },
+      "hint": {
+        "text": "采购数量 15 件 · 仓库占用 0/200",
+        "x": 162,
+        "y": 88,
+        "w": 808,
+        "h": 24,
+        "cx": 566,
+        "cy": 100
+      },
+      "summaryOverlapsCart": false,
+      "summaryAboveCart": true,
+      "hasProjected": false,
+      "drawerAboveFooter": true,
+      "rows": {
+        "PurchaseRow_item_bottled_water": {
+          "y": 357,
+          "h": 32
+        },
+        "PurchaseRow_item_spicy_snack": {
+          "y": 321,
+          "h": 32
+        },
+        "PurchaseRow_item_instant_noodle": {
+          "y": 285,
+          "h": 32
+        },
+        "PurchaseRow_item_potato_chips": {
+          "y": 249,
+          "h": 32
+        },
+        "PurchaseRow_item_biscuit": {
+          "y": 213,
+          "h": 32
+        },
+        "PurchaseRow_item_gel_pen": {
+          "y": 177,
+          "h": 32
+        },
+        "PurchaseRow_item_exercise_book": {
+          "y": 141,
+          "h": 32
+        },
+        "PurchaseRow_item_boxed_milk": {
+          "y": 105,
+          "h": 32
+        },
+        "PurchaseRow_item_eraser": {
+          "y": 69,
+          "h": 32
+        },
+        "PurchaseRow_item_chewing_gum": {
+          "y": 33,
+          "h": 32
+        }
+      }
+    },
+    "priceCompact": {
+      "modal": "shelf",
+      "tab": "price",
+      "visible": 10,
+      "selected": "瓶装矿泉水"
+    }
+  },
+  "labels": {
+    "purchaseSelected": [
+      "零食货架",
+      "日用品货架",
+      "文具货架",
+      "收银台",
+      "库存区",
+      "→ 老城街道",
+      "你",
+      "店员·收银·在台",
+      "春季 1日",
+      "08:04",
+      "已暂停",
+      "资金 ¥1000.00 · 库存 0 件",
+      "恢复（空格）",
+      "调试 ▾",
+      "存档",
+      "",
+      "",
+      "尚未采购商品：去农贸市场采购。",
+      "交互 E",
+      "店员：收银 · 收银台",
+      "农贸市场 · 批发采购",
+      "关闭",
+      "存档",
+      "农贸市场 · 可用资金 ¥1000.00",
+      "仓库余量 200 件",
+      "本次合计 ¥18.95 · 预计剩余 ¥981.05",
+      "全部",
+      "食品饮料",
+      "饮料",
+      "零食",
+      "食品",
+      "文教办公",
+      "文具",
+      "瓶装矿泉水",
+      "采购价 ¥1.10",
+      "缺货 0瓶",
+      "已选 6",
+      "辣条",
+      "采购价 ¥0.65",
+      "缺货 0袋",
+      "已选 4",
+      "袋装方便面",
+      "采购价 ¥1.85",
+      "缺货 0袋",
+      "已选 3",
+      "薯片",
+      "采购价 ¥3.00",
+      "缺货 0袋",
+      "已选 0",
+      "饼干",
+      "采购价 ¥2.10",
+      "缺货 0袋",
+      "已选 2",
+      "中性笔",
+      "采购价 ¥0.90",
+      "缺货 0支",
+      "已选 0",
+      "作业本",
+      "采购价 ¥0.60",
+      "缺货 0本",
+      "已选 0",
+      "盒装常温奶",
+      "采购价 ¥2.10",
+      "缺货 0盒",
+      "已选 0",
+      "橡皮",
+      "采购价 ¥0.60",
+      "缺货 0块",
+      "已选 0",
+      "口香糖",
+      "采购价 ¥1.00",
+      "缺货 0瓶",
+      "已选 0",
+      "辣条 · 已选 4 / 最多 189",
+      "−",
+      "4",
+      "+",
+      "10",
+      "50",
+      "满",
+      "清",
+      "微调",
+      "已选商品 · 4 种 · 15 件",
+      "瓶装矿泉水 ×6",
+      "¥6.60",
+      "−",
+      "+",
+      "移除",
+      "辣条 ×4",
+      "¥2.60",
+      "−",
+      "+",
+      "移除",
+      "袋装方便面 ×3",
+      "¥5.55",
+      "−",
+      "+",
+      "移除",
+      "饼干 ×2",
+      "¥4.20",
+      "−",
+      "+",
+      "移除",
+      "清空清单",
+      "采购数量 15 件 · 仓库占用 0/200",
+      "确认采购 · ¥18.95"
+    ],
+    "shelfPopulated": [
+      "零食货架",
+      "日用品货架",
+      "文具货架",
+      "收银台",
+      "库存区",
+      "→ 老城街道",
+      "你",
+      "店员·收银·在台",
+      "春季 1日",
+      "08:04",
+      "已暂停",
+      "资金 ¥920.50 · 库存 46 件",
+      "恢复（空格）",
+      "调试 ▾",
+      "存档",
+      "",
+      "",
+      "已采购但尚未上架：到货架补货上架。",
+      "交互 E",
+      "店员：收银 · 收银台",
+      "货架管理 · 陈列与定价",
+      "关闭",
+      "存档",
+      "补货",
+      "定价",
+      "一键补货 · 参考价",
+      "改：保持售价",
+      "可补货",
+      "已上架",
+      "库存不足",
+      "全部",
+      "全类",
+      "食品饮料",
+      "饮料",
+      "零食",
+      "食品",
+      "文教",
+      "文具",
+      "瓶装矿泉水",
+      "缺货",
+      "仓12 · 架0 · 预留0",
+      "辣条",
+      "缺货",
+      "仓8 · 架0 · 预留0",
+      "袋装方便面",
+      "缺货",
+      "仓10 · 架0 · 预留0",
+      "薯片",
+      "缺货",
+      "仓10 · 架0 · 预留0",
+      "饼干",
+      "缺货",
+      "仓6 · 架0 · 预留0",
+      "瓶装矿泉水",
+      "[缺货]",
+      "货架 0/40 · 预留 0 · 可用 0",
+      "参考价 ¥1.50/瓶",
+      "仓库 12 · 最多补 12 · 补后仓库 4",
+      "补货数量 8 瓶",
+      "预计货架 8/40",
+      "10件",
+      "20件",
+      "填满草稿",
+      "−",
+      "输入数量",
+      "+",
+      "一键补满",
+      "补货上架",
+      "补货只移动库存，不改售价；要修改零售价请切到“定价”页。一键补货按顶部所选策略应用到全店。"
+    ],
+    "shelfPrice": [
+      "已采购但尚未上架：到货架补货上架。",
+      "一键补货 · 参考价",
+      "当前售价 ¥1.50 · 货架 0/40 · 可售 0",
+      "拟设零售价 ¥1.50",
+      "预计单件毛利 ¥0.40 · 毛利率 26.7%",
+      "进货价",
+      "参考价",
+      "参考价+20%",
+      "下架未预留",
+      "确认定价"
+    ],
+    "shelfPriceCompact": [
+      "一键补货 · 参考价",
+      "当前售价 ¥1.50 · 货架 0/40 · 可售 0",
+      "拟设零售价 ¥1.50",
+      "预计单件毛利 ¥0.40 · 毛利率 26.7%",
+      "进货价",
+      "参考价",
+      "下架未预留",
+      "确认定价"
+    ]
+  },
+  "errors": []
+}

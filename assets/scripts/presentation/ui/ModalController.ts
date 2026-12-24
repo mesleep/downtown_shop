@@ -6,11 +6,12 @@ import {
   Node,
   Sprite,
   UITransform,
-  Vec3,
 } from "cc";
 import type { CameraViewport } from "../../application/world/WorldNavigation";
 import { PixelArtLibrary } from "../art/PixelArtLibrary";
 import { layoutProductIconButton, PRODUCT_ICON_SIZE } from "../art/ProductIconLayout";
+import { shopBox } from "../shop/ShopLayout";
+import { addShopSlider } from "./ShopSliderControl";
 
 const OVERLAY_COLOR = new Color(22, 16, 12, 168);
 const PANEL_FILL = new Color(44, 38, 33, 252);
@@ -179,6 +180,11 @@ export class ModalController {
     if (!this.destroyed) this.titleLabel.string = title;
   }
 
+  /** TASK-009G：ShopView 的像素风 helper 直接挂在当前 body 根节点上（clearBody 后需重新获取）。 */
+  public get bodyRoot(): Node {
+    return this.body;
+  }
+
   /** 重建内容区；标题/关闭按钮保留在最上层。 */
   public clearBody(): Node {
     if (!this.destroyed && this.body.isValid) this.body.destroy();
@@ -242,8 +248,9 @@ export class ModalController {
     const graphics = node.addComponent(Graphics);
     graphics.lineWidth = 2;
     const disabled = spec.disabled === true;
-    graphics.fillColor = disabled ? new Color(22, 35, 47, 180) : (spec.fill ?? DEFAULT_BUTTON_FILL);
-    graphics.strokeColor = disabled ? new Color(55, 76, 92, 220) : (spec.stroke ?? DEFAULT_BUTTON_STROKE);
+    // TASK-009G：禁用态改为暖木/深青中性色（不再用旧蓝青），与 Shop token 一致。
+    graphics.fillColor = disabled ? new Color(23, 44, 58, 200) : (spec.fill ?? DEFAULT_BUTTON_FILL);
+    graphics.strokeColor = disabled ? new Color(49, 80, 94, 220) : (spec.stroke ?? DEFAULT_BUTTON_STROKE);
     graphics.roundRect(-spec.width / 2, -spec.height / 2, spec.width, spec.height, Math.min(12, spec.height / 4));
     graphics.fill();
     graphics.stroke();
@@ -267,7 +274,7 @@ export class ModalController {
     const fontSize = spec.fontSize ?? 22;
     const label = this.createLabel(
       node, "ButtonLabel", spec.text, fontSize, hasIcon ? iconLayout.labelX : 0, 0,
-      disabled ? new Color(118, 138, 152, 255) : (spec.textColor ?? DEFAULT_TEXT),
+      disabled ? new Color(185, 200, 198, 200) : (spec.textColor ?? DEFAULT_TEXT),
       hasIcon ? iconLayout.labelWidth : spec.width - 8, spec.height - 4, Label.HorizontalAlign.CENTER,
     );
     label.verticalAlign = Label.VerticalAlign.CENTER;
@@ -323,54 +330,21 @@ export class ModalController {
   }
 
   /**
-   * 可触摸拖动滑条。拖动期间只更新控件自身轨道/滑块并回调草稿编辑；
-   * 释放后由 onCommit 统一重建内容以显示最新数值，避免在 TOUCH_MOVE 中销毁触摸目标。
+   * 兼容旧调用面的滑条入口（TASK-009G 换皮）：统一委托 ShopSliderControl。
+   * 触摸拖动/onInput/onCommit/disabled 语义逐项保留；轨道 12px + 暖白 28px 金边旋钮，
+   * 显式 fill/stroke 仍被尊重（旧调用可平滑迁移）；ShopView 新 UI 直接使用 addShopSlider。
    */
   public addSlider(name: string, spec: ModalSliderSpec): Node {
-    const node = new Node(name);
-    node.layer = this.body.layer;
-    node.parent = this.body;
-    const transform = node.addComponent(UITransform);
-    // 高度至少 56 设计像素，方便手机触摸；视觉轨道较细但命中区域覆盖整行。
-    const hitHeight = Math.max(56, spec.height);
-    transform.setContentSize(spec.width, hitHeight);
-    node.setPosition(spec.x, spec.y, 0);
-    const graphics = node.addComponent(Graphics);
-    const half = spec.width / 2;
-    const draw = (fraction: number): void => {
-      const clamped = Math.max(0, Math.min(1, fraction));
-      graphics.clear();
-      graphics.fillColor = new Color(18, 35, 48, 255);
-      graphics.roundRect(-half, -7, spec.width, 14, 7);
-      graphics.fill();
-      graphics.fillColor = spec.fill ?? new Color(90, 205, 190, 255);
-      graphics.roundRect(-half, -7, Math.max(14, spec.width * clamped), 14, 7);
-      graphics.fill();
-      const thumb = 22;
-      graphics.fillColor = spec.stroke ?? new Color(225, 248, 255, 255);
-      graphics.circle(-half + spec.width * clamped, 0, thumb);
-      graphics.fill();
-    };
-    draw(spec.value);
-    if (spec.disabled === true) return node;
-    const applyTouch = (event: EventTouch): void => {
-      event.propagationStopped = true;
-      const location = event.getUILocation();
-      const local = transform.convertToNodeSpaceAR(new Vec3(location.x, location.y, 0));
-      const fraction = Math.max(0, Math.min(1, (local.x + half) / spec.width));
-      draw(fraction);
-      spec.onInput(fraction);
-    };
-    node.on(Node.EventType.TOUCH_START, applyTouch);
-    node.on(Node.EventType.TOUCH_MOVE, applyTouch);
-    const finish = (event: EventTouch): void => {
-      event.propagationStopped = true;
-      applyTouch(event);
-      if (!this.destroyed) spec.onCommit?.();
-    };
-    node.on(Node.EventType.TOUCH_END, finish);
-    node.on(Node.EventType.TOUCH_CANCEL, finish);
-    return node;
+    return addShopSlider(this.body, {
+      name,
+      box: shopBox(spec.x, spec.y, spec.width, spec.height),
+      value: spec.value,
+      ...(spec.disabled === undefined ? {} : { disabled: spec.disabled }),
+      ...(spec.fill === undefined ? {} : { fill: spec.fill }),
+      ...(spec.stroke === undefined ? {} : { stroke: spec.stroke }),
+      onInput: spec.onInput,
+      ...(spec.onCommit === undefined ? {} : { onCommit: spec.onCommit }),
+    });
   }
 
   public destroy(): void {

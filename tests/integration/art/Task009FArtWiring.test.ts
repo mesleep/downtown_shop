@@ -53,23 +53,40 @@ describe("TASK-009F 商品图标真实接线（纯文字回退、切帧 Nearest�
     expect(modal).toContain("public addButton(spec: ModalButtonSpec): Node");
   });
 
-  it("ShopView 真实消费：采购行 + 货架行传 productItemId；库存行 addProductIcon + 名称右移；缺图回退旧位置", () => {
+  it("ShopView 真实消费（TASK-009G 组件化后语义不变）：采购行 + 货架行经 row helper 取图标；库存行 addProductIcon + 名称右移；缺图回退旧位置", () => {
     const view = code("assets/scripts/presentation/shop/ShopView.ts");
+    const rows = code("assets/scripts/presentation/shop/ShopProductRow.ts");
+    const primitives = code("assets/scripts/presentation/shop/ShopUiPrimitives.ts");
     expect(view).toContain('from "../art/ProductIconLayout"');
-    // 采购列表：每行（10 个商品）带 productItemId。
+    expect(view).toContain("addPurchaseProductRow");
+    expect(view).toContain("addShelfProductRow");
+    // TASK-009G：行 helper 接收真实 item/line（内部按 itemId 取 32×32 SpriteFrame），不再走旧按钮 productItemId。
     const purchaseBlock = view.slice(view.indexOf("private renderPurchase"), view.indexOf("private renderInventory"));
-    expect(purchaseBlock).toContain("productItemId: line.itemId");
-    // 货架补货/定价列表：每行带 productItemId。
+    expect(purchaseBlock).toContain("addPurchaseProductRow({");
+    expect(purchaseBlock).toContain("line, selected: line.itemId === view.selectedItemId, compact,");
     const shelfBlock = view.slice(view.indexOf("private renderShelf"), view.indexOf("private renderCheckout"));
-    expect(shelfBlock).toContain("productItemId: item.itemId");
-    // 库存两列 10 行：真实 Sprite + 名称布局。
+    expect(shelfBlock).toContain("addShelfProductRow({");
+    expect(shelfBlock).toContain("item, compact,");
+    expect(rows).toContain("shopProductIconAvailable(line.itemId)");
+    expect(rows).toContain("const layout = layoutPurchaseRow(rowWidth, hasIcon);");
+    expect(rows).toContain("if (hasIcon) addShopProductIcon(node, line.itemId, layout.iconX, 0, 32);");
+    expect(rows).toContain("shopProductIconAvailable(item.itemId)");
+    expect(rows).toContain("const layout = layoutShelfRow(rowWidth, hasIcon);");
+    expect(rows).toContain("if (hasIcon) addShopProductIcon(node, item.itemId, layout.iconX, 0, 32);");
+    // 图标获取仍唯一走 PixelArtLibrary.getProductIcon；缺失返回 null → 行内 hasIcon=false 回退（名称 x+14）。
+    expect(primitives).toContain("PixelArtLibrary.getCurrent()?.getProductIcon(itemId) ?? null");
+    expect(primitives).toContain("if (frame === null) return null;");
+    expect(primitives).toContain("return (PixelArtLibrary.getCurrent()?.getProductIcon(itemId) ?? null) !== null;");
+    expect(rows).toContain("const hasIcon = shopProductIconAvailable(");
+    // 库存两列 10 行：真实 Sprite + 名称布局（保持 TASK-009F 直接消费 ModalController.addProductIcon）。
     const inventoryBlock = view.slice(view.indexOf("private renderInventory"), view.indexOf("private renderShelf"));
     expect(inventoryBlock).toContain("modal.addProductIcon(`InventoryIcon_${line.itemId}`, line.itemId, iconLayout.iconX, iconLayout.iconY)");
     expect(inventoryBlock).toContain("const iconLayout = layoutInventoryProductIcon(left, cy);");
     expect(inventoryBlock).toContain("icon === null ? left + 120 : iconLayout.nameX");
-    // 不出现 emoji/文字假图标：图标只能由 addProductIcon / productItemId 提供。
+    // 不出现 emoji/文字假图标：图标只能由 addProductIcon / addShopProductIcon 提供。
     expect(inventoryBlock).not.toMatch(/\p{Extended_Pictographic}/u);
     expect(purchaseBlock).not.toMatch(/\p{Extended_Pictographic}/u);
+    expect(rows).not.toMatch(/\p{Extended_Pictographic}/u);
   });
 
   it("PixelArtLibrary 仍保留旧 API（角色切片/UI/图标/场景），未破坏 TASK-009E 调用面", () => {
