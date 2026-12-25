@@ -1,0 +1,4842 @@
+{
+ "joyInfo": {
+  "cx": 110,
+  "cy": 595.0464338781575,
+  "sx": 1,
+  "sy": 0.99962852897474
+ },
+ "continuous": {
+  "angleDeg": -15,
+  "samples": 38,
+  "mid": {
+   "inputX": 0.9558823529411765,
+   "inputY": -0.25,
+   "inputMagnitude": 0.9880339430729899,
+   "vx": 182.4891979639049,
+   "vy": -47.72794408286743,
+   "ratio": -0.2615384615384615,
+   "facing": "right"
+  },
+  "start": {
+   "x": 484.29981787858276,
+   "y": 148.87543224713988
+  },
+  "end": {
+   "x": 607.6159821038394,
+   "y": 116.62351237284209
+  },
+  "trace": [
+   {
+    "timestamp": 1798181318909,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 103.19562908598704,
+     "y": -26.989626068642764
+    },
+    "playerPosition": {
+     "x": 484.29981787858276,
+     "y": 148.87543224713988
+    },
+    "facing": "right",
+    "movedX": 1.7199271514331258,
+    "movedY": -0.4498271011440522,
+    "actualDisplacement": 1.7777777777777872,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "starting",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181318926,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 128.9945363574838,
+     "y": -33.737032585803455
+    },
+    "playerPosition": {
+     "x": 486.44972681787414,
+     "y": 148.31314837070983
+    },
+    "facing": "right",
+    "movedX": 2.149908939291379,
+    "movedY": -0.5622838764300582,
+    "actualDisplacement": 2.222222222222205,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "starting",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181318945,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 154.79344362898058,
+     "y": -40.484439102964146
+    },
+    "playerPosition": {
+     "x": 489.0296175450238,
+     "y": 147.63840771899376
+    },
+    "facing": "right",
+    "movedX": 2.5798907271496887,
+    "movedY": -0.6747406517160641,
+    "actualDisplacement": 2.6666666666666776,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "starting",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181318963,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 495.0809766927635,
+     "y": 146.05574455727722
+    },
+    "facing": "right",
+    "movedX": 3.0414866327317327,
+    "movedY": -0.7954657347144689,
+    "actualDisplacement": 3.143788585797499,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181318982,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 498.12246332549523,
+     "y": 145.26027882256275
+    },
+    "facing": "right",
+    "movedX": 3.0414866327317327,
+    "movedY": -0.7954657347144689,
+    "actualDisplacement": 3.143788585797499,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319001,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 501.16394995822697,
+     "y": 144.46481308784828
+    },
+    "facing": "right",
+    "movedX": 3.0414866327317327,
+    "movedY": -0.7954657347144689,
+    "actualDisplacement": 3.143788585797499,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319019,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 504.2054365909587,
+     "y": 143.66934735313382
+    },
+    "facing": "right",
+    "movedX": 3.0414866327317327,
+    "movedY": -0.7954657347144689,
+    "actualDisplacement": 3.143788585797499,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319037,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 507.24692322369043,
+     "y": 142.87388161841935
+    },
+    "facing": "right",
+    "movedX": 3.0414866327317327,
+    "movedY": -0.7954657347144689,
+    "actualDisplacement": 3.143788585797499,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319055,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 510.28840985642216,
+     "y": 142.07841588370488
+    },
+    "facing": "right",
+    "movedX": 3.0414866327317327,
+    "movedY": -0.7954657347144689,
+    "actualDisplacement": 3.143788585797499,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319074,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 513.329896489154,
+     "y": 141.2829501489904
+    },
+    "facing": "right",
+    "movedX": 3.0414866327317895,
+    "movedY": -0.7954657347144689,
+    "actualDisplacement": 3.1437885857975547,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 2,
+    "animationRow": 3,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319092,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 516.3713831218857,
+     "y": 140.48748441427594
+    },
+    "facing": "right",
+    "movedX": 3.0414866327317895,
+    "movedY": -0.7954657347144689,
+    "actualDisplacement": 3.1437885857975547,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 2,
+    "animationRow": 3,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319110,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 516.3713831218857,
+     "y": 140.48748441427594
+    },
+    "facing": "right",
+    "movedX": 3.0414866327317895,
+    "movedY": -0.7954657347144689,
+    "actualDisplacement": 3.1437885857975547,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 2,
+    "animationRow": 3,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319129,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 525.4958430200811,
+     "y": 138.10108721013253
+    },
+    "facing": "right",
+    "movedX": 3.0414866327317895,
+    "movedY": -0.7954657347144689,
+    "actualDisplacement": 3.1437885857975547,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 2,
+    "animationRow": 3,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319148,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 528.5373296528129,
+     "y": 137.30562147541806
+    },
+    "facing": "right",
+    "movedX": 3.0414866327317895,
+    "movedY": -0.7954657347144689,
+    "actualDisplacement": 3.1437885857975547,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 3,
+    "animationRow": 4,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319167,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 531.5788162855447,
+     "y": 136.5101557407036
+    },
+    "facing": "right",
+    "movedX": 3.0414866327317895,
+    "movedY": -0.7954657347144689,
+    "actualDisplacement": 3.1437885857975547,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 3,
+    "animationRow": 4,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319184,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 531.5788162855447,
+     "y": 136.5101557407036
+    },
+    "facing": "right",
+    "movedX": 3.0414866327317895,
+    "movedY": -0.7954657347144689,
+    "actualDisplacement": 3.1437885857975547,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 3,
+    "animationRow": 4,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319203,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 537.6617895510083,
+     "y": 134.91922427127466
+    },
+    "facing": "right",
+    "movedX": 6.082973265463579,
+    "movedY": -1.5909314694289378,
+    "actualDisplacement": 6.287577171595109,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 2,
+    "animationState": "walking",
+    "animationFrame": 3,
+    "animationRow": 4,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319221,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 537.6617895510083,
+     "y": 134.91922427127466
+    },
+    "facing": "right",
+    "movedX": 6.082973265463579,
+    "movedY": -1.5909314694289378,
+    "actualDisplacement": 6.287577171595109,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 2,
+    "animationState": "walking",
+    "animationFrame": 3,
+    "animationRow": 4,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319240,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 543.7447628164718,
+     "y": 133.32829280184572
+    },
+    "facing": "right",
+    "movedX": 6.082973265463579,
+    "movedY": -1.5909314694289378,
+    "actualDisplacement": 6.287577171595109,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 2,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319257,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 543.7447628164718,
+     "y": 133.32829280184572
+    },
+    "facing": "right",
+    "movedX": 0,
+    "movedY": 0,
+    "actualDisplacement": 0,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 0,
+    "animationState": "walking",
+    "animationFrame": -1,
+    "animationRow": 0,
+    "animationMoving": false,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319276,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 549.8277360819354,
+     "y": 131.73736133241678
+    },
+    "facing": "right",
+    "movedX": 6.082973265463579,
+    "movedY": -1.5909314694289378,
+    "actualDisplacement": 6.287577171595109,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 2,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319295,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 555.910709347399,
+     "y": 130.14642986298784
+    },
+    "facing": "right",
+    "movedX": 3.0414866327317895,
+    "movedY": -0.7954657347144689,
+    "actualDisplacement": 3.1437885857975547,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319314,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 558.9521959801308,
+     "y": 129.35096412827338
+    },
+    "facing": "right",
+    "movedX": 3.0414866327317895,
+    "movedY": -0.7954657347144689,
+    "actualDisplacement": 3.1437885857975547,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319332,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 558.9521959801308,
+     "y": 129.35096412827338
+    },
+    "facing": "right",
+    "movedX": 3.0414866327317895,
+    "movedY": -0.7954657347144689,
+    "actualDisplacement": 3.1437885857975547,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319350,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 561.9936826128626,
+     "y": 128.5554983935589
+    },
+    "facing": "right",
+    "movedX": 3.0414866327317895,
+    "movedY": -0.7954657347144689,
+    "actualDisplacement": 3.1437885857975547,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319369,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 568.0766558783262,
+     "y": 126.96456692413
+    },
+    "facing": "right",
+    "movedX": 6.082973265463579,
+    "movedY": -1.5909314694289094,
+    "actualDisplacement": 6.287577171595103,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 2,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319388,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 568.0766558783262,
+     "y": 126.96456692413
+    },
+    "facing": "right",
+    "movedX": 0,
+    "movedY": 0,
+    "actualDisplacement": 0,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 0,
+    "animationState": "walking",
+    "animationFrame": -1,
+    "animationRow": 0,
+    "animationMoving": false,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319406,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 574.1596291437897,
+     "y": 125.37363545470109
+    },
+    "facing": "right",
+    "movedX": 6.082973265463579,
+    "movedY": -1.5909314694289094,
+    "actualDisplacement": 6.287577171595103,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 2,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319425,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 577.2011157765215,
+     "y": 124.57816971998663
+    },
+    "facing": "right",
+    "movedX": 3.0414866327317895,
+    "movedY": -0.7954657347144547,
+    "actualDisplacement": 3.1437885857975516,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319444,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 580.2426024092533,
+     "y": 123.78270398527218
+    },
+    "facing": "right",
+    "movedX": 3.0414866327317895,
+    "movedY": -0.7954657347144547,
+    "actualDisplacement": 3.1437885857975516,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319463,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 586.3255756747169,
+     "y": 122.19177251584327
+    },
+    "facing": "right",
+    "movedX": 6.082973265463579,
+    "movedY": -1.5909314694289094,
+    "actualDisplacement": 6.287577171595103,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 2,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319482,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 586.3255756747169,
+     "y": 122.19177251584327
+    },
+    "facing": "right",
+    "movedX": 6.082973265463579,
+    "movedY": -1.5909314694289094,
+    "actualDisplacement": 6.287577171595103,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 2,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319501,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 592.4085489401805,
+     "y": 120.60084104641436
+    },
+    "facing": "right",
+    "movedX": 6.082973265463579,
+    "movedY": -1.5909314694289094,
+    "actualDisplacement": 6.287577171595103,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 2,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319520,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 595.4500355729123,
+     "y": 119.8053753116999
+    },
+    "facing": "right",
+    "movedX": 3.0414866327317895,
+    "movedY": -0.7954657347144547,
+    "actualDisplacement": 3.1437885857975516,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319537,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 598.4915222056441,
+     "y": 119.00990957698545
+    },
+    "facing": "right",
+    "movedX": 3.0414866327317895,
+    "movedY": -0.7954657347144547,
+    "actualDisplacement": 3.1437885857975516,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319556,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 601.5330088383758,
+     "y": 118.214443842271
+    },
+    "facing": "right",
+    "movedX": 3.0414866327317895,
+    "movedY": -0.7954657347144547,
+    "actualDisplacement": 3.1437885857975516,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 2,
+    "animationRow": 3,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319574,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 604.5744954711076,
+     "y": 117.41897810755654
+    },
+    "facing": "right",
+    "movedX": 3.0414866327317895,
+    "movedY": -0.7954657347144547,
+    "actualDisplacement": 3.1437885857975516,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 2,
+    "animationRow": 3,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181319593,
+    "inputX": 0.9558823529411765,
+    "inputY": -0.25,
+    "inputMagnitude": 0.9880339430729899,
+    "targetVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "actualVelocity": {
+     "x": 182.4891979639049,
+     "y": -47.72794408286743
+    },
+    "playerPosition": {
+     "x": 607.6159821038394,
+     "y": 116.62351237284209
+    },
+    "facing": "right",
+    "movedX": 3.0414866327317895,
+    "movedY": -0.7954657347144547,
+    "actualDisplacement": 3.1437885857975516,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 2,
+    "animationRow": 3,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   }
+  ]
+ },
+ "wall": {
+  "start": {
+   "x": 626,
+   "y": 111.56130771862794
+  },
+  "end": {
+   "x": 331.9555555555548,
+   "y": 111.56130771862794
+  },
+  "x": 331.9555555555548,
+  "blocked": false,
+  "collisionNormal": {
+   "x": 0,
+   "y": 0
+  },
+  "velocity": {
+   "x": -192,
+   "y": 0
+  },
+  "facing": "left",
+  "trace": [
+   {
+    "timestamp": 1798181320020,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": 0,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": 0,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 626,
+     "y": 111.56130771862794
+    },
+    "facing": "down_right",
+    "movedX": 0,
+    "movedY": 0,
+    "actualDisplacement": 0,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 2,
+    "animationState": "idle",
+    "animationFrame": -1,
+    "animationRow": 0,
+    "animationMoving": false,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320038,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -26.666666666666668,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 625.5555555555555,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -0.4444444444444571,
+    "movedY": 0,
+    "actualDisplacement": 0.4444444444444571,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "starting",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320057,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -53.333333333333336,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 624.6666666666666,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -0.8888888888889142,
+    "movedY": 0,
+    "actualDisplacement": 0.8888888888889142,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "starting",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320076,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -80,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 623.3333333333333,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -1.3333333333333712,
+    "movedY": 0,
+    "actualDisplacement": 1.3333333333333712,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "starting",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320095,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -106.66666666666667,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 621.5555555555554,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -1.7777777777778283,
+    "movedY": 0,
+    "actualDisplacement": 1.7777777777778283,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "starting",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320114,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -160,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 616.6666666666666,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -2.6666666666666288,
+    "movedY": 0,
+    "actualDisplacement": 2.6666666666666288,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "starting",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320133,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -160,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 616.6666666666666,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -2.6666666666666288,
+    "movedY": 0,
+    "actualDisplacement": 2.6666666666666288,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "starting",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320152,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 610.3555555555555,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -6.311111111111131,
+    "movedY": 0,
+    "actualDisplacement": 6.311111111111131,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 2,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320169,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 607.1555555555555,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.2000000000000455,
+    "movedY": 0,
+    "actualDisplacement": 3.2000000000000455,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320187,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 603.9555555555554,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.2000000000000455,
+    "movedY": 0,
+    "actualDisplacement": 3.2000000000000455,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320206,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 600.7555555555554,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.2000000000000455,
+    "movedY": 0,
+    "actualDisplacement": 3.2000000000000455,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320225,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 600.7555555555554,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.2000000000000455,
+    "movedY": 0,
+    "actualDisplacement": 3.2000000000000455,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320243,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 594.3555555555553,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -6.400000000000091,
+    "movedY": 0,
+    "actualDisplacement": 6.400000000000091,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 2,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320263,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 587.9555555555552,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.2000000000000455,
+    "movedY": 0,
+    "actualDisplacement": 3.2000000000000455,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 2,
+    "animationRow": 3,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320282,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 584.7555555555551,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.2000000000000455,
+    "movedY": 0,
+    "actualDisplacement": 3.2000000000000455,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 2,
+    "animationRow": 3,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320300,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 581.5555555555551,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.2000000000000455,
+    "movedY": 0,
+    "actualDisplacement": 3.2000000000000455,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 2,
+    "animationRow": 3,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320318,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 578.355555555555,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.2000000000000455,
+    "movedY": 0,
+    "actualDisplacement": 3.2000000000000455,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 2,
+    "animationRow": 3,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320336,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 575.155555555555,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.2000000000000455,
+    "movedY": 0,
+    "actualDisplacement": 3.2000000000000455,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 3,
+    "animationRow": 4,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320353,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 571.955555555555,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.2000000000000455,
+    "movedY": 0,
+    "actualDisplacement": 3.2000000000000455,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 3,
+    "animationRow": 4,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320371,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 568.7555555555549,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.2000000000000455,
+    "movedY": 0,
+    "actualDisplacement": 3.2000000000000455,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 3,
+    "animationRow": 4,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320388,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 565.5555555555549,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.2000000000000455,
+    "movedY": 0,
+    "actualDisplacement": 3.2000000000000455,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 3,
+    "animationRow": 4,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320405,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 562.3555555555548,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.2000000000000455,
+    "movedY": 0,
+    "actualDisplacement": 3.2000000000000455,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 3,
+    "animationRow": 4,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320424,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 559.1555555555548,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.2000000000000455,
+    "movedY": 0,
+    "actualDisplacement": 3.2000000000000455,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320441,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 555.9555555555547,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.2000000000000455,
+    "movedY": 0,
+    "actualDisplacement": 3.2000000000000455,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320459,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 555.9555555555547,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": 0,
+    "movedY": 0,
+    "actualDisplacement": 0,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 0,
+    "animationState": "walking",
+    "animationFrame": -1,
+    "animationRow": 0,
+    "animationMoving": false,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320478,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 549.5555555555546,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -6.400000000000091,
+    "movedY": 0,
+    "actualDisplacement": 6.400000000000091,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 2,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320497,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 543.1555555555545,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.2000000000000455,
+    "movedY": 0,
+    "actualDisplacement": 3.2000000000000455,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320516,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 539.9555555555545,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.2000000000000455,
+    "movedY": 0,
+    "actualDisplacement": 3.2000000000000455,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320534,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 539.9555555555545,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.2000000000000455,
+    "movedY": 0,
+    "actualDisplacement": 3.2000000000000455,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320552,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 533.5555555555544,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -6.400000000000091,
+    "movedY": 0,
+    "actualDisplacement": 6.400000000000091,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 2,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320570,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 530.3555555555544,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.2000000000000455,
+    "movedY": 0,
+    "actualDisplacement": 3.2000000000000455,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320589,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 530.3555555555544,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": 0,
+    "movedY": 0,
+    "actualDisplacement": 0,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 0,
+    "animationState": "walking",
+    "animationFrame": -1,
+    "animationRow": 0,
+    "animationMoving": false,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320606,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 523.9555555555543,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -6.400000000000091,
+    "movedY": 0,
+    "actualDisplacement": 6.400000000000091,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 2,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320625,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 520.7555555555542,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.2000000000000455,
+    "movedY": 0,
+    "actualDisplacement": 3.2000000000000455,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320642,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 517.5555555555542,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.2000000000000455,
+    "movedY": 0,
+    "actualDisplacement": 3.2000000000000455,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320660,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 514.3555555555541,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.2000000000000455,
+    "movedY": 0,
+    "actualDisplacement": 3.2000000000000455,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320679,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 511.15555555555414,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320698,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 504.75555555555417,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -6.399999999999977,
+    "movedY": 0,
+    "actualDisplacement": 6.399999999999977,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 2,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320717,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 501.5555555555542,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320734,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 498.3555555555542,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 2,
+    "animationRow": 3,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320751,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 495.1555555555542,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 2,
+    "animationRow": 3,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320770,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 491.9555555555542,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 2,
+    "animationRow": 3,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320789,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 488.7555555555542,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 2,
+    "animationRow": 3,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320806,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 485.55555555555424,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 2,
+    "animationRow": 3,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320825,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 482.35555555555425,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 3,
+    "animationRow": 4,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320844,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 479.15555555555426,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 3,
+    "animationRow": 4,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320861,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 475.95555555555427,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 3,
+    "animationRow": 4,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320880,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 469.5555555555543,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 3,
+    "animationRow": 4,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320897,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 466.3555555555543,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320916,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 463.1555555555543,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320935,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 463.1555555555543,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320952,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 459.9555555555543,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320969,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 456.75555555555434,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181320988,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 450.35555555555436,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -6.399999999999977,
+    "movedY": 0,
+    "actualDisplacement": 6.399999999999977,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 2,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321007,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 447.1555555555544,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321025,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 443.9555555555544,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321044,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 440.7555555555544,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321063,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 437.5555555555544,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321081,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 434.3555555555544,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321098,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 427.95555555555444,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -6.399999999999977,
+    "movedY": 0,
+    "actualDisplacement": 6.399999999999977,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 2,
+    "animationState": "walking",
+    "animationFrame": 2,
+    "animationRow": 3,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321117,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 427.95555555555444,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": 0,
+    "movedY": 0,
+    "actualDisplacement": 0,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 0,
+    "animationState": "walking",
+    "animationFrame": -1,
+    "animationRow": 0,
+    "animationMoving": false,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321135,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 421.55555555555446,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -6.399999999999977,
+    "movedY": 0,
+    "actualDisplacement": 6.399999999999977,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 2,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321154,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 418.3555555555545,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321173,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 415.1555555555545,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321190,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 411.9555555555545,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321208,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 411.9555555555545,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321225,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 405.5555555555545,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -6.399999999999977,
+    "movedY": 0,
+    "actualDisplacement": 6.399999999999977,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 2,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321244,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 402.35555555555453,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": 0,
+    "movedY": 0,
+    "actualDisplacement": 0,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 0,
+    "animationState": "walking",
+    "animationFrame": -1,
+    "animationRow": 0,
+    "animationMoving": false,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321264,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 395.95555555555455,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -6.399999999999977,
+    "movedY": 0,
+    "actualDisplacement": 6.399999999999977,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 2,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321281,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 392.75555555555457,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321298,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 389.5555555555546,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321316,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 386.3555555555546,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321335,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 383.1555555555546,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321354,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 379.9555555555546,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321373,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 376.7555555555546,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321392,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 373.55555555555463,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321412,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 367.15555555555466,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 2,
+    "animationRow": 3,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321431,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 363.95555555555467,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 2,
+    "animationRow": 3,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321449,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 363.95555555555467,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": 0,
+    "movedY": 0,
+    "actualDisplacement": 0,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 0,
+    "animationState": "walking",
+    "animationFrame": -1,
+    "animationRow": 0,
+    "animationMoving": false,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321468,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 357.5555555555547,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -6.399999999999977,
+    "movedY": 0,
+    "actualDisplacement": 6.399999999999977,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 2,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321486,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 354.3555555555547,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321505,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 351.1555555555547,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321524,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 347.9555555555547,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321543,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 344.75555555555474,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321562,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 341.55555555555475,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321581,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 335.15555555555477,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -6.399999999999977,
+    "movedY": 0,
+    "actualDisplacement": 6.399999999999977,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 2,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321598,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 331.9555555555548,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": -3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   {
+    "timestamp": 1798181321617,
+    "inputX": -1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": -192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 331.9555555555548,
+     "y": 111.56130771862794
+    },
+    "facing": "left",
+    "movedX": 0,
+    "movedY": 0,
+    "actualDisplacement": 0,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 0,
+    "animationState": "walking",
+    "animationFrame": -1,
+    "animationRow": 0,
+    "animationMoving": false,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   }
+  ]
+ }
+}

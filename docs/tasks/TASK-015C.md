@@ -14,4 +14,5 @@
 ## 验收
 - `tests/unit/world/CameraRig.test.ts`（5 项）：死区/平滑/小图居中、free ±96、layout 余量（小店/老街）、键盘/拖拽/F/recenter、视口变化与切场景无残留。
 - H5 `camera-015c-keyboard-drag.json`：follow center(480,352) → 拖拽 free (384,388) → L 键 280ms → x≈512 (+128px) → F 回 follow (480,352)；截图 `015c-free-after-drag.png`、`015c-follow-after-f.png`、`015d-07-interior-hand-camera.png`：layout 模式手形拖动 center 480,336.5→360,356.5，玩家坐标不变、编辑器仍 `interior`。
-- **未做/限制**：中键/右键拖拽未绑定（架构师列为可选）；1280×559 已补拍（`compact-559-015e.json`：layout (480,260.5)→(384,276.5)）；三场景逐一镜头实拍未补齐；free 自动回 follow 的“玩家移动”在单测覆盖、H5 仅验证 F/装修；装修确认后布局/镜头恢复的完整 H5 走查见 015E 限制。
+- **补录（015E 自动轮）**：三场景（店/老街/市场）镜头已实拍：`scenes-camera-015e.json`、`shots/015e-scene-01..06`（店 follow→free→F；老街 E 切场景立即 follow、死区后平滑跟随、free→F；真实步行+点击批发部门→市场 follow→free→F）；1280×559 已补拍。装修确认→保存→刷新→开门→新客新路线→真实收银的完整闭环见 `full-loop-015e.json`（刷新后镜头回 follow 并定位玩家）。
+- **未做/限制**：中键/右键拖拽未绑定（架构师列为可选）；1280×559 仅补 HUD/装修/手形，未在 559 下重放整条经营+收银闭环；第三方手柄未支持。

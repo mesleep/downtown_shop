@@ -19,4 +19,5 @@
 - `tests/unit/world/PlayerCollision.test.ts` 对应的扫描/滑动覆盖并入上述测试与既有 WorldNavigation 测试；旧帧时间测试按新物理更新（保留全部覆盖，不删测）。
 - 全量 `vitest` **117 文件 / 828 项全过**；`tsc -p tsconfig.core.json --noEmit` 0。
 - H5：`docs/evidence/UI-FOLLOWUP-6-2026-12-25-move-camera/h5/trace-015a-keyboard.json`、`trace-015a-reversal.json`：真实键盘 D 650ms→松手→A 560ms，最大速度 192、起步首帧 26.67→满速、松手滑行、反向无位置跳变；`animationFrame` 非空。实际录屏 `shots/015e-motion-after.gif`。
-- **未做**：旧版（提交 a9204fc）H5 在改动前未单独录“before”视频/GIF（旧预览已被新构建替换）；前后对比目前仅有旧代码常量/旧测试期望与本次 trace/动图；H5 摇杆轻/半/满推与连续方向、货架/墙角/狭窄实机录屏未拍（由单测覆盖）；015F（重画步态，仅 A/B 后仍滑步/变形才做）P1 pending；015G（转角辅助等）P1 pending。
+- **补录（015E 自动轮）**：git worktree `a9204fc` 旧运行态已重录，与 after 同输入时间线并排 `shots/015e-motion-before-after.gif`；H5 真实摇杆轻/半/满推与连续角、储物架贴墙滑动见 `joystick-015e.json`、`joystick-continuous-collision-015e.json`、`shots/015e-joystick-light-half-full.gif`（轻/半/满：23.6 / 87.4 / 192px/s；−15° 速度比 −0.2615；贴墙 blocked normal(1,0) 仅保留 vy=-47.89）。
+- **剩余**：四方向撞角对称/窄通道仅单测覆盖（H5 未单录）；015F（重画步态，仅 A/B 后仍滑步/变形才做）P1 pending；015G（转角辅助等）P1 pending。

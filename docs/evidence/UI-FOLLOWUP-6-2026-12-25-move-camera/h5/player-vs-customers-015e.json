@@ -1,0 +1,1276 @@
+{
+ "stock": {
+  "stock": 100
+ },
+ "customerCountAtCapture": 1,
+ "frames": [
+  {
+   "ts": 1798181588.573767,
+   "file": "frame-0000.jpg"
+  },
+  {
+   "ts": 1798181588.590434,
+   "file": "frame-0001.jpg"
+  },
+  {
+   "ts": 1798181588.607102,
+   "file": "frame-0002.jpg"
+  },
+  {
+   "ts": 1798181588.623769,
+   "file": "frame-0003.jpg"
+  },
+  {
+   "ts": 1798181588.640436,
+   "file": "frame-0004.jpg"
+  },
+  {
+   "ts": 1798181588.657105,
+   "file": "frame-0005.jpg"
+  },
+  {
+   "ts": 1798181588.673772,
+   "file": "frame-0006.jpg"
+  },
+  {
+   "ts": 1798181588.690439,
+   "file": "frame-0007.jpg"
+  },
+  {
+   "ts": 1798181588.707107,
+   "file": "frame-0008.jpg"
+  },
+  {
+   "ts": 1798181588.723775,
+   "file": "frame-0009.jpg"
+  },
+  {
+   "ts": 1798181588.740442,
+   "file": "frame-0010.jpg"
+  },
+  {
+   "ts": 1798181588.757109,
+   "file": "frame-0011.jpg"
+  },
+  {
+   "ts": 1798181588.773777,
+   "file": "frame-0012.jpg"
+  },
+  {
+   "ts": 1798181588.790444,
+   "file": "frame-0013.jpg"
+  },
+  {
+   "ts": 1798181588.807112,
+   "file": "frame-0014.jpg"
+  },
+  {
+   "ts": 1798181588.823779,
+   "file": "frame-0015.jpg"
+  },
+  {
+   "ts": 1798181588.840447,
+   "file": "frame-0016.jpg"
+  },
+  {
+   "ts": 1798181588.857114,
+   "file": "frame-0017.jpg"
+  },
+  {
+   "ts": 1798181588.873782,
+   "file": "frame-0018.jpg"
+  },
+  {
+   "ts": 1798181588.890449,
+   "file": "frame-0019.jpg"
+  },
+  {
+   "ts": 1798181588.907116,
+   "file": "frame-0020.jpg"
+  },
+  {
+   "ts": 1798181588.923784,
+   "file": "frame-0021.jpg"
+  },
+  {
+   "ts": 1798181588.940451,
+   "file": "frame-0022.jpg"
+  },
+  {
+   "ts": 1798181588.957119,
+   "file": "frame-0023.jpg"
+  },
+  {
+   "ts": 1798181588.973786,
+   "file": "frame-0024.jpg"
+  },
+  {
+   "ts": 1798181588.990455,
+   "file": "frame-0025.jpg"
+  },
+  {
+   "ts": 1798181589.007122,
+   "file": "frame-0026.jpg"
+  },
+  {
+   "ts": 1798181589.023789,
+   "file": "frame-0027.jpg"
+  },
+  {
+   "ts": 1798181589.040457,
+   "file": "frame-0028.jpg"
+  },
+  {
+   "ts": 1798181589.057124,
+   "file": "frame-0029.jpg"
+  },
+  {
+   "ts": 1798181589.073792,
+   "file": "frame-0030.jpg"
+  },
+  {
+   "ts": 1798181589.090459,
+   "file": "frame-0031.jpg"
+  },
+  {
+   "ts": 1798181589.107127,
+   "file": "frame-0032.jpg"
+  },
+  {
+   "ts": 1798181589.123794,
+   "file": "frame-0033.jpg"
+  },
+  {
+   "ts": 1798181589.140462,
+   "file": "frame-0034.jpg"
+  },
+  {
+   "ts": 1798181589.157129,
+   "file": "frame-0035.jpg"
+  },
+  {
+   "ts": 1798181589.173797,
+   "file": "frame-0036.jpg"
+  },
+  {
+   "ts": 1798181589.190464,
+   "file": "frame-0037.jpg"
+  },
+  {
+   "ts": 1798181589.207132,
+   "file": "frame-0038.jpg"
+  },
+  {
+   "ts": 1798181589.223799,
+   "file": "frame-0039.jpg"
+  },
+  {
+   "ts": 1798181589.240467,
+   "file": "frame-0040.jpg"
+  },
+  {
+   "ts": 1798181589.257134,
+   "file": "frame-0041.jpg"
+  },
+  {
+   "ts": 1798181589.273801,
+   "file": "frame-0042.jpg"
+  },
+  {
+   "ts": 1798181589.29047,
+   "file": "frame-0043.jpg"
+  },
+  {
+   "ts": 1798181589.307135,
+   "file": "frame-0044.jpg"
+  },
+  {
+   "ts": 1798181589.323804,
+   "file": "frame-0045.jpg"
+  },
+  {
+   "ts": 1798181589.340471,
+   "file": "frame-0046.jpg"
+  },
+  {
+   "ts": 1798181589.357139,
+   "file": "frame-0047.jpg"
+  },
+  {
+   "ts": 1798181589.373806,
+   "file": "frame-0048.jpg"
+  },
+  {
+   "ts": 1798181589.390474,
+   "file": "frame-0049.jpg"
+  },
+  {
+   "ts": 1798181589.407142,
+   "file": "frame-0050.jpg"
+  },
+  {
+   "ts": 1798181589.423809,
+   "file": "frame-0051.jpg"
+  },
+  {
+   "ts": 1798181589.440476,
+   "file": "frame-0052.jpg"
+  },
+  {
+   "ts": 1798181589.457144,
+   "file": "frame-0053.jpg"
+  },
+  {
+   "ts": 1798181589.473811,
+   "file": "frame-0054.jpg"
+  },
+  {
+   "ts": 1798181589.490479,
+   "file": "frame-0055.jpg"
+  },
+  {
+   "ts": 1798181589.507146,
+   "file": "frame-0056.jpg"
+  },
+  {
+   "ts": 1798181589.523814,
+   "file": "frame-0057.jpg"
+  },
+  {
+   "ts": 1798181589.540481,
+   "file": "frame-0058.jpg"
+  },
+  {
+   "ts": 1798181589.557149,
+   "file": "frame-0059.jpg"
+  },
+  {
+   "ts": 1798181589.573816,
+   "file": "frame-0060.jpg"
+  },
+  {
+   "ts": 1798181589.590484,
+   "file": "frame-0061.jpg"
+  },
+  {
+   "ts": 1798181589.60715,
+   "file": "frame-0062.jpg"
+  },
+  {
+   "ts": 1798181589.623818,
+   "file": "frame-0063.jpg"
+  },
+  {
+   "ts": 1798181589.640486,
+   "file": "frame-0064.jpg"
+  },
+  {
+   "ts": 1798181589.657153,
+   "file": "frame-0065.jpg"
+  },
+  {
+   "ts": 1798181589.673821,
+   "file": "frame-0066.jpg"
+  },
+  {
+   "ts": 1798181589.690488,
+   "file": "frame-0067.jpg"
+  },
+  {
+   "ts": 1798181589.707156,
+   "file": "frame-0068.jpg"
+  }
+ ],
+ "samples": [
+  {
+   "p": {
+    "timestamp": 1798181588547,
+    "inputX": 1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": 0,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": 0,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 480,
+     "y": 232.57777777777756
+    },
+    "facing": "up",
+    "movedX": 0,
+    "movedY": 0,
+    "actualDisplacement": 0,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "idle",
+    "animationFrame": -1,
+    "animationRow": 0,
+    "animationMoving": false,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   "cs": [
+    {
+     "id": "customer_000001",
+     "status": "walking_to_browse",
+     "orderId": null,
+     "pos": {
+      "x": 476.12299178998154,
+      "y": 191.94127093060882
+     }
+    }
+   ],
+   "time": {
+    "dayIndex": 0,
+    "minuteOfDay": 512
+   }
+  },
+  {
+   "p": {
+    "timestamp": 1798181588612,
+    "inputX": 1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": 192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": 106.66666666666667,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 484.44444444444446,
+     "y": 232.57777777777756
+    },
+    "facing": "right",
+    "movedX": 1.7777777777777715,
+    "movedY": 0,
+    "actualDisplacement": 1.7777777777777715,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "starting",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   "cs": [
+    {
+     "id": "customer_000001",
+     "status": "walking_to_browse",
+     "orderId": null,
+     "pos": {
+      "x": 476.12299178998154,
+      "y": 191.94127093060882
+     }
+    }
+   ],
+   "time": {
+    "dayIndex": 0,
+    "minuteOfDay": 512
+   }
+  },
+  {
+   "p": {
+    "timestamp": 1798181588673,
+    "inputX": 1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": 192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": 186.66666666666666,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 492.44444444444446,
+     "y": 232.57777777777756
+    },
+    "facing": "right",
+    "movedX": 3.111111111111086,
+    "movedY": 0,
+    "actualDisplacement": 3.111111111111086,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   "cs": [
+    {
+     "id": "customer_000001",
+     "status": "walking_to_browse",
+     "orderId": null,
+     "pos": {
+      "x": 476.12299178998154,
+      "y": 191.94127093060882
+     }
+    }
+   ],
+   "time": {
+    "dayIndex": 0,
+    "minuteOfDay": 512
+   }
+  },
+  {
+   "p": {
+    "timestamp": 1798181588738,
+    "inputX": 1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": 192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": 192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 505.2444444444444,
+     "y": 232.57777777777756
+    },
+    "facing": "right",
+    "movedX": 3.1999999999999886,
+    "movedY": 0,
+    "actualDisplacement": 3.1999999999999886,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   "cs": [
+    {
+     "id": "customer_000001",
+     "status": "walking_to_browse",
+     "orderId": null,
+     "pos": {
+      "x": 476.12299178998154,
+      "y": 191.94127093060882
+     }
+    }
+   ],
+   "time": {
+    "dayIndex": 0,
+    "minuteOfDay": 512
+   }
+  },
+  {
+   "p": {
+    "timestamp": 1798181588803,
+    "inputX": 1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": 192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": 192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 521.2444444444445,
+     "y": 232.57777777777756
+    },
+    "facing": "right",
+    "movedX": 6.400000000000091,
+    "movedY": 0,
+    "actualDisplacement": 6.400000000000091,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 2,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   "cs": [
+    {
+     "id": "customer_000001",
+     "status": "walking_to_browse",
+     "orderId": null,
+     "pos": {
+      "x": 476.12299178998154,
+      "y": 191.94127093060882
+     }
+    }
+   ],
+   "time": {
+    "dayIndex": 0,
+    "minuteOfDay": 512
+   }
+  },
+  {
+   "p": {
+    "timestamp": 1798181588872,
+    "inputX": 1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": 192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": 192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 530.8444444444447,
+     "y": 232.57777777777756
+    },
+    "facing": "right",
+    "movedX": 3.2000000000000455,
+    "movedY": 0,
+    "actualDisplacement": 3.2000000000000455,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   "cs": [
+    {
+     "id": "customer_000001",
+     "status": "walking_to_browse",
+     "orderId": null,
+     "pos": {
+      "x": 474.18448768497234,
+      "y": 255.91190639591323
+     }
+    }
+   ],
+   "time": {
+    "dayIndex": 0,
+    "minuteOfDay": 513
+   }
+  },
+  {
+   "p": {
+    "timestamp": 1798181588938,
+    "inputX": 1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": 192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": 192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 543.6444444444448,
+     "y": 232.57777777777756
+    },
+    "facing": "right",
+    "movedX": 3.2000000000000455,
+    "movedY": 0,
+    "actualDisplacement": 3.2000000000000455,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 1,
+    "animationRow": 2,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   "cs": [
+    {
+     "id": "customer_000001",
+     "status": "walking_to_browse",
+     "orderId": null,
+     "pos": {
+      "x": 474.18448768497234,
+      "y": 255.91190639591323
+     }
+    }
+   ],
+   "time": {
+    "dayIndex": 0,
+    "minuteOfDay": 513
+   }
+  },
+  {
+   "p": {
+    "timestamp": 1798181589005,
+    "inputX": 1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": 192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": 192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 556.444444444445,
+     "y": 232.57777777777756
+    },
+    "facing": "right",
+    "movedX": 3.2000000000000455,
+    "movedY": 0,
+    "actualDisplacement": 3.2000000000000455,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 2,
+    "animationRow": 3,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   "cs": [
+    {
+     "id": "customer_000001",
+     "status": "walking_to_browse",
+     "orderId": null,
+     "pos": {
+      "x": 474.18448768497234,
+      "y": 255.91190639591323
+     }
+    }
+   ],
+   "time": {
+    "dayIndex": 0,
+    "minuteOfDay": 513
+   }
+  },
+  {
+   "p": {
+    "timestamp": 1798181589069,
+    "inputX": 1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": 192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": 192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 569.2444444444452,
+     "y": 232.57777777777756
+    },
+    "facing": "right",
+    "movedX": 3.2000000000000455,
+    "movedY": 0,
+    "actualDisplacement": 3.2000000000000455,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 3,
+    "animationRow": 4,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   "cs": [
+    {
+     "id": "customer_000001",
+     "status": "walking_to_browse",
+     "orderId": null,
+     "pos": {
+      "x": 474.18448768497234,
+      "y": 255.91190639591323
+     }
+    }
+   ],
+   "time": {
+    "dayIndex": 0,
+    "minuteOfDay": 513
+   }
+  },
+  {
+   "p": {
+    "timestamp": 1798181589138,
+    "inputX": 1,
+    "inputY": 0,
+    "inputMagnitude": 1,
+    "targetVelocity": {
+     "x": 192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": 192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 582.0444444444454,
+     "y": 232.57777777777756
+    },
+    "facing": "right",
+    "movedX": 3.2000000000000455,
+    "movedY": 0,
+    "actualDisplacement": 3.2000000000000455,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 3,
+    "animationRow": 4,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   "cs": [
+    {
+     "id": "customer_000001",
+     "status": "walking_to_browse",
+     "orderId": null,
+     "pos": {
+      "x": 474.18448768497234,
+      "y": 255.91190639591323
+     }
+    }
+   ],
+   "time": {
+    "dayIndex": 0,
+    "minuteOfDay": 513
+   }
+  },
+  {
+   "p": {
+    "timestamp": 1798181589203,
+    "inputX": 0,
+    "inputY": 0,
+    "inputMagnitude": 0,
+    "targetVelocity": {
+     "x": 192,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": 192,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 594.8444444444456,
+     "y": 232.57777777777756
+    },
+    "facing": "right",
+    "movedX": 3.2000000000000455,
+    "movedY": 0,
+    "actualDisplacement": 3.2000000000000455,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "walking",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   "cs": [
+    {
+     "id": "customer_000001",
+     "status": "walking_to_browse",
+     "orderId": null,
+     "pos": {
+      "x": 474.18448768497234,
+      "y": 255.91190639591323
+     }
+    }
+   ],
+   "time": {
+    "dayIndex": 0,
+    "minuteOfDay": 513
+   }
+  },
+  {
+   "p": {
+    "timestamp": 1798181589268,
+    "inputX": 0,
+    "inputY": 0,
+    "inputMagnitude": 0,
+    "targetVelocity": {
+     "x": 0,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": 32,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 600.9777777777789,
+     "y": 232.57777777777756
+    },
+    "facing": "right",
+    "movedX": 0.533333333333303,
+    "movedY": 0,
+    "actualDisplacement": 0.533333333333303,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "stopping",
+    "animationFrame": 0,
+    "animationRow": 1,
+    "animationMoving": true,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   "cs": [
+    {
+     "id": "customer_000001",
+     "status": "walking_to_browse",
+     "orderId": null,
+     "pos": {
+      "x": 474.18448768497234,
+      "y": 255.91190639591323
+     }
+    }
+   ],
+   "time": {
+    "dayIndex": 0,
+    "minuteOfDay": 513
+   }
+  },
+  {
+   "p": {
+    "timestamp": 1798181589338,
+    "inputX": 0,
+    "inputY": 0,
+    "inputMagnitude": 0,
+    "targetVelocity": {
+     "x": 0,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": 0,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 600.9777777777789,
+     "y": 232.57777777777756
+    },
+    "facing": "right",
+    "movedX": 0,
+    "movedY": 0,
+    "actualDisplacement": 0,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "idle",
+    "animationFrame": -1,
+    "animationRow": 0,
+    "animationMoving": false,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   "cs": [
+    {
+     "id": "customer_000001",
+     "status": "walking_to_browse",
+     "orderId": null,
+     "pos": {
+      "x": 474.18448768497234,
+      "y": 255.91190639591323
+     }
+    }
+   ],
+   "time": {
+    "dayIndex": 0,
+    "minuteOfDay": 513
+   }
+  },
+  {
+   "p": {
+    "timestamp": 1798181589400,
+    "inputX": 0,
+    "inputY": 0,
+    "inputMagnitude": 0,
+    "targetVelocity": {
+     "x": 0,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": 0,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 600.9777777777789,
+     "y": 232.57777777777756
+    },
+    "facing": "right",
+    "movedX": 0,
+    "movedY": 0,
+    "actualDisplacement": 0,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "idle",
+    "animationFrame": -1,
+    "animationRow": 0,
+    "animationMoving": false,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   "cs": [
+    {
+     "id": "customer_000001",
+     "status": "walking_to_browse",
+     "orderId": null,
+     "pos": {
+      "x": 474.18448768497234,
+      "y": 255.91190639591323
+     }
+    }
+   ],
+   "time": {
+    "dayIndex": 0,
+    "minuteOfDay": 513
+   }
+  },
+  {
+   "p": {
+    "timestamp": 1798181589461,
+    "inputX": 0,
+    "inputY": 0,
+    "inputMagnitude": 0,
+    "targetVelocity": {
+     "x": 0,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": 0,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 600.9777777777789,
+     "y": 232.57777777777756
+    },
+    "facing": "right",
+    "movedX": 0,
+    "movedY": 0,
+    "actualDisplacement": 0,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "idle",
+    "animationFrame": -1,
+    "animationRow": 0,
+    "animationMoving": false,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   "cs": [
+    {
+     "id": "customer_000001",
+     "status": "walking_to_browse",
+     "orderId": null,
+     "pos": {
+      "x": 472.2459835799631,
+      "y": 319.88254186121765
+     }
+    }
+   ],
+   "time": {
+    "dayIndex": 0,
+    "minuteOfDay": 514
+   }
+  },
+  {
+   "p": {
+    "timestamp": 1798181589522,
+    "inputX": 0,
+    "inputY": 0,
+    "inputMagnitude": 0,
+    "targetVelocity": {
+     "x": 0,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": 0,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 600.9777777777789,
+     "y": 232.57777777777756
+    },
+    "facing": "right",
+    "movedX": 0,
+    "movedY": 0,
+    "actualDisplacement": 0,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "idle",
+    "animationFrame": -1,
+    "animationRow": 0,
+    "animationMoving": false,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   "cs": [
+    {
+     "id": "customer_000001",
+     "status": "walking_to_browse",
+     "orderId": null,
+     "pos": {
+      "x": 472.2459835799631,
+      "y": 319.88254186121765
+     }
+    }
+   ],
+   "time": {
+    "dayIndex": 0,
+    "minuteOfDay": 514
+   }
+  },
+  {
+   "p": {
+    "timestamp": 1798181589584,
+    "inputX": 0,
+    "inputY": 0,
+    "inputMagnitude": 0,
+    "targetVelocity": {
+     "x": 0,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": 0,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 600.9777777777789,
+     "y": 232.57777777777756
+    },
+    "facing": "right",
+    "movedX": 0,
+    "movedY": 0,
+    "actualDisplacement": 0,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 2,
+    "animationState": "idle",
+    "animationFrame": -1,
+    "animationRow": 0,
+    "animationMoving": false,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   "cs": [
+    {
+     "id": "customer_000001",
+     "status": "walking_to_browse",
+     "orderId": null,
+     "pos": {
+      "x": 472.2459835799631,
+      "y": 319.88254186121765
+     }
+    }
+   ],
+   "time": {
+    "dayIndex": 0,
+    "minuteOfDay": 514
+   }
+  },
+  {
+   "p": {
+    "timestamp": 1798181589644,
+    "inputX": 0,
+    "inputY": 0,
+    "inputMagnitude": 0,
+    "targetVelocity": {
+     "x": 0,
+     "y": 0
+    },
+    "actualVelocity": {
+     "x": 0,
+     "y": 0
+    },
+    "playerPosition": {
+     "x": 600.9777777777789,
+     "y": 232.57777777777756
+    },
+    "facing": "right",
+    "movedX": 0,
+    "movedY": 0,
+    "actualDisplacement": 0,
+    "blocked": false,
+    "collisionNormal": {
+     "x": 0,
+     "y": 0
+    },
+    "substeps": 1,
+    "animationState": "idle",
+    "animationFrame": -1,
+    "animationRow": 0,
+    "animationMoving": false,
+    "cameraCenter": {
+     "x": 480,
+     "y": 336.5
+    },
+    "cameraMode": "follow",
+    "regionId": "scene_shop"
+   },
+   "cs": [
+    {
+     "id": "customer_000001",
+     "status": "walking_to_browse",
+     "orderId": null,
+     "pos": {
+      "x": 472.2459835799631,
+      "y": 319.88254186121765
+     }
+    }
+   ],
+   "time": {
+    "dayIndex": 0,
+    "minuteOfDay": 514
+   }
+  }
+ ]
+}

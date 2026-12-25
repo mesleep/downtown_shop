@@ -1,0 +1,267 @@
+{
+ "log": [
+  {
+   "stage": "new-game",
+   "op": {
+    "state": "open",
+    "drain": {
+     "activeCustomers": 0,
+     "queueLength": 0,
+     "checkoutActive": false,
+     "stationOccupied": true,
+     "reservedOrders": 0,
+     "servingOrders": 0,
+     "pendingConsultations": 0
+    },
+    "interactionMode": "gameplay",
+    "editorOpen": false,
+    "editorMode": null,
+    "paused": false,
+    "pauseReasons": 0,
+    "pendingOpenEditorAfterClose": false,
+    "operationModalOpen": false
+   },
+   "wallet": 100000,
+   "prices": []
+  },
+  {
+   "stage": "stocked",
+   "wallet": 86100,
+   "stock": 100,
+   "paused": false
+  },
+  {
+   "stage": "closed-for-edit",
+   "state": "closed",
+   "paused": false,
+   "drain": {
+    "activeCustomers": 0,
+    "queueLength": 0,
+    "checkoutActive": false,
+    "stationOccupied": true,
+    "reservedOrders": 0,
+    "servingOrders": 0,
+    "pendingConsultations": 0
+   }
+  },
+  {
+   "stage": "edit-draft",
+   "lamp": {
+    "id": "deco_warm_lamp_1",
+    "gx": 39,
+    "gy": 23
+   },
+   "snack": {
+    "gx": 9,
+    "gy": 21
+   },
+   "acc": true,
+   "paused": false
+  },
+  {
+   "stage": "committed",
+   "editor": null,
+   "op": "closed",
+   "wallet": 86100,
+   "prices": {
+    "itemId": "item_bottled_water",
+    "shelfContainerId": "shop_shelf_daily",
+    "basePriceCents": 150,
+    "effectivePriceCents": 158,
+    "bonuses": {
+     "priceBonusBps": 500,
+     "purchaseWeightBonusBps": 0,
+     "patienceBonusBps": 0,
+     "contributions": [
+      {
+       "kind": "local_price_multiplier",
+       "sourceInstanceId": "deco_warm_lamp_1",
+       "sourceCatalogId": "deco_warm_lamp",
+       "sourceDisplayName": "暖灯",
+       "targetTags": [
+        "drink"
+       ],
+       "valueBps": 500,
+       "capBps": 1500,
+       "radiusCells": 4,
+       "capped": false
+      }
+     ]
+    }
+   },
+   "snackAccess": {
+    "containerId": "shop_shelf_snacks",
+    "pointId": "shelf_access_snacks",
+    "browsePointId": "customer_west"
+   },
+   "save": {
+    "outcome": "saved",
+    "stage": "storage_main",
+    "errorCode": "SAVE_OK",
+    "message": "主存档已写入，上一份有效存档已保留为备份。",
+    "savedAt": "2026-12-25T06:55:24.944Z",
+    "saveId": "save-2026-12-25T06:55:24.944Z",
+    "backupUpdated": true
+   },
+   "committedCount": 4
+  },
+  {
+   "stage": "autosave",
+   "saved": false,
+   "status": {
+    "outcome": "saved",
+    "stage": "storage_main",
+    "errorCode": "SAVE_OK",
+    "message": "主存档已写入，上一份有效存档已保留为备份。",
+    "savedAt": "2026-12-25T06:55:24.944Z",
+    "saveId": "save-2026-12-25T06:55:24.944Z",
+    "backupUpdated": true
+   }
+  },
+  {
+   "stage": "reloaded",
+   "region": "scene_shop",
+   "op": "closed",
+   "editor": null,
+   "mods": [
+    {
+     "id": "deco_warm_lamp_1",
+     "gx": 39,
+     "gy": 23
+    },
+    {
+     "id": "shelf_snacks_main",
+     "gx": 9,
+     "gy": 21
+    }
+   ],
+   "price": {
+    "itemId": "item_bottled_water",
+    "shelfContainerId": "shop_shelf_daily",
+    "basePriceCents": 150,
+    "effectivePriceCents": 158,
+    "bonuses": {
+     "priceBonusBps": 500,
+     "purchaseWeightBonusBps": 0,
+     "patienceBonusBps": 0,
+     "contributions": [
+      {
+       "kind": "local_price_multiplier",
+       "sourceInstanceId": "deco_warm_lamp_1",
+       "sourceCatalogId": "deco_warm_lamp",
+       "sourceDisplayName": "暖灯",
+       "targetTags": [
+        "drink"
+       ],
+       "valueBps": 500,
+       "capBps": 1500,
+       "radiusCells": 4,
+       "capped": false
+      }
+     ]
+    }
+   },
+   "snackAccess": {
+    "containerId": "shop_shelf_snacks",
+    "pointId": "shelf_access_snacks",
+    "browsePointId": "customer_west"
+   },
+   "retail": null
+  },
+  {
+   "stage": "reopened",
+   "op": "open",
+   "paused": false
+  },
+  {
+   "stage": "served-after-reload",
+   "elapsedMs": 45177,
+   "servedBefore": 0,
+   "servedAfter": 1,
+   "completedBefore": 0,
+   "completedAfter": 1,
+   "walletBefore": 86100,
+   "walletAfter": 87000,
+   "stockBefore": 100,
+   "stockAfter": 97,
+   "arrivalsBefore": 0,
+   "arrivalsAfter": 3,
+   "drain": {
+    "activeCustomers": 1,
+    "queueLength": 0,
+    "checkoutActive": false,
+    "stationOccupied": true,
+    "reservedOrders": 0,
+    "servingOrders": 0,
+    "pendingConsultations": 0
+   },
+   "journeySnackSeen": false,
+   "customersSeen": [
+    "customer_000001",
+    "customer_000002",
+    "customer_000003"
+   ],
+   "orders": [
+    {
+     "id": "store_order_shop_main_customer_000001_1",
+     "status": "cancelled"
+    },
+    {
+     "id": "store_order_shop_main_customer_000002_1",
+     "status": "completed"
+    }
+   ],
+   "op": "open",
+   "paused": false
+  },
+  {
+   "stage": "checks",
+   "servedIncreased": true,
+   "completedIncreased": true,
+   "walletIncreased": true,
+   "stockDecreased": true,
+   "noResidual": true,
+   "notPaused": true,
+   "closedPersisted": true,
+   "journeySnackSeen": false
+  }
+ ],
+ "checks": {
+  "servedIncreased": true,
+  "completedIncreased": true,
+  "walletIncreased": true,
+  "stockDecreased": true,
+  "noResidual": true,
+  "notPaused": true,
+  "closedPersisted": true,
+  "journeySnackSeen": false,
+  "snackOrderCompleted": true
+ },
+ "postCheck": {
+  "snackAccess": {
+   "containerId": "shop_shelf_snacks",
+   "pointId": "shelf_access_snacks"
+  },
+  "snackCanonicalPoint": {
+   "id": "shelf_access_snacks",
+   "x": 248,
+   "y": 310
+  },
+  "completedSnackOrder": {
+   "id": "store_order_shop_main_customer_000002_1",
+   "status": "completed",
+   "lines": [
+    {
+     "itemId": "item_biscuit",
+     "containerId": "shop_shelf_snacks",
+     "quantity": 3,
+     "unitPriceCents": 300
+    }
+   ]
+  },
+  "served": 1,
+  "wallet": 87000,
+  "stock": 97,
+  "note": "journeySnackSeen=false 是采样判定过严（路径节点名不含 shelf_snacks 字符串）；实际 reload 后第一笔 completed 订单为 moved snack shelf 的 item_biscuit×3，且 snack access canonical point = (248,310)（原 (248,440) 拖动到 gridY=21）。"
+ }
+}

@@ -3,7 +3,8 @@
 > **2026-12-25 14:30 TASK-015A/B/C/D 已实现 + 015E 部分实机 — 等待用户验收；未 push**
 > - 015A 固定 60Hz 子步/模拟输入/swept AABB 滑动；015B 实际位移步态/朝向迟滞/只读 trace；015C CameraRig follow/free/layout、空白拖拽/IJKL/F/手形镜头、小图与装修观察余量；015D open/closing/closed、停新客且订单/预留/收银继续、排空才 closed、**非暂停装修**（移除 editor 暂停令牌，interactionMode 屏蔽玩家而非世界）、HUD 营业管理与 OPEN 装修二选一、**存档 v6**（layout v2，旧档补 open，closed 未排空拒绝）。详见 [TASK-015A](tasks/TASK-015A.md)、[TASK-015B](tasks/TASK-015B.md)、[TASK-015C](tasks/TASK-015C.md)、[TASK-015D](tasks/TASK-015D.md)、[TASK-015E](tasks/TASK-015E.md)。
 > - **检查**：`vitest` **117 文件 / 828 项全过**；`tsc -p tsconfig.core.json --noEmit` 0；H5 真实键盘 trace+GIF、镜头拖拽/IJKL/F、营业管理→打烊→真实等待排空→装修中真实等待 10 游戏分钟（paused=false）→取消/开门/取消打烊、真实备货→员工收银 served 0→1、在途 reserved 订单打烊后仍完成收银 served 2→3 再 closed（wallet 86700→87150）；`errors=[]`。证据 [UI-FOLLOWUP-6](evidence/UI-FOLLOWUP-6-2026-12-25-move-camera/README.md)。
-> - **未做/限制**：015E 的 before 视频、摇杆三档/连续方向实机、墙角/狭窄与主角 vs 顾客同屏录屏、三场景镜头与装修确认→刷新→新路线→收银完整闭环、跨日真实等待工资/房租未做（1280×559 已补拍）；015F/015G P1 pending；无微信真机。**未 push**。
+> - **015E 补录（自动轮）**：旧版 a9204fc 同输入重录并排 GIF（before/after）；真实摇杆三档/连续角/贴墙滑动；主角 vs 顾客同屏 GIF；三场景+1280×559 镜头；完整闭环 closed→加灯+拖零食货架→确认（价 150→158、`SAVE_OK`）→刷新继续→开门→真实等待 served 0→1、钱包 86100→87000、库存 100→97，首笔成交为移动后零食货架 item_biscuit×3（access 248,310）。
+> - **未做/限制**：跨日真实等待工资/房租未做；四向撞角/窄通道 H5 未单录（单测覆盖）；1280×559 未重放整条经营闭环；015F/015G P1 pending；无微信真机。**未 push**。
 
 
 > **2026-12-25 03:45 TASK-011B/C/D/E + 012E — 已实现；H5 实测完成；等待用户验收；未 push**

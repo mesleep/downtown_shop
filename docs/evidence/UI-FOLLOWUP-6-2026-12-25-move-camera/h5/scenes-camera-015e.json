@@ -1,0 +1,426 @@
+[
+ {
+  "stage": "shop-start",
+  "cam": {
+   "mode": "follow",
+   "center": {
+    "x": 480,
+    "y": 336.5
+   },
+   "target": {
+    "x": 480,
+    "y": 336.5
+   },
+   "viewport": {
+    "width": 1280,
+    "height": 673
+   },
+   "world": {
+    "width": 960,
+    "height": 704
+   },
+   "worldRootPosition": {
+    "x": -480,
+    "y": -336.5
+   },
+   "deadZonePx": {
+    "width": 96,
+    "height": 64
+   }
+  },
+  "pos": {
+   "x": 480,
+   "y": 150
+  },
+  "region": "scene_shop"
+ },
+ {
+  "stage": "shop-free-drag",
+  "cam": {
+   "mode": "free",
+   "center": {
+    "x": 576,
+    "y": 336.5
+   },
+   "target": {
+    "x": 576,
+    "y": 336.5
+   },
+   "viewport": {
+    "width": 1280,
+    "height": 673
+   },
+   "world": {
+    "width": 960,
+    "height": 704
+   },
+   "worldRootPosition": {
+    "x": -576,
+    "y": -336.5
+   },
+   "deadZonePx": {
+    "width": 96,
+    "height": 64
+   }
+  },
+  "pos": {
+   "x": 480,
+   "y": 150
+  },
+  "region": "scene_shop"
+ },
+ {
+  "stage": "shop-F",
+  "cam": {
+   "mode": "follow",
+   "center": {
+    "x": 480,
+    "y": 336.5
+   },
+   "target": {
+    "x": 480,
+    "y": 336.5
+   },
+   "viewport": {
+    "width": 1280,
+    "height": 673
+   },
+   "world": {
+    "width": 960,
+    "height": 704
+   },
+   "worldRootPosition": {
+    "x": -480,
+    "y": -336.5
+   },
+   "deadZonePx": {
+    "width": 96,
+    "height": 64
+   }
+  },
+  "pos": {
+   "x": 480,
+   "y": 150
+  },
+  "region": "scene_shop"
+ },
+ {
+  "stage": "street-follow",
+  "cam": {
+   "mode": "follow",
+   "center": {
+    "x": 704,
+    "y": 856
+   },
+   "target": {
+    "x": 704,
+    "y": 856
+   },
+   "viewport": {
+    "width": 1280,
+    "height": 673
+   },
+   "world": {
+    "width": 2048,
+    "height": 1536
+   },
+   "worldRootPosition": {
+    "x": -704,
+    "y": -856
+   },
+   "deadZonePx": {
+    "width": 96,
+    "height": 64
+   }
+  },
+  "pos": {
+   "x": 704,
+   "y": 856
+  },
+  "region": "scene_old_street"
+ },
+ {
+  "stage": "street-inside-deadzone",
+  "cam": {
+   "mode": "follow",
+   "center": {
+    "x": 706.5777777777782,
+    "y": 856
+   },
+   "target": {
+    "x": 706.5777777777782,
+    "y": 856
+   },
+   "viewport": {
+    "width": 1280,
+    "height": 673
+   },
+   "world": {
+    "width": 2048,
+    "height": 1536
+   },
+   "worldRootPosition": {
+    "x": -706.5777777777782,
+    "y": -856
+   },
+   "deadZonePx": {
+    "width": 96,
+    "height": 64
+   }
+  },
+  "pos": {
+   "x": 754.5777777777782,
+   "y": 856
+  },
+  "region": "scene_old_street"
+ },
+ {
+  "stage": "street-follow-after-moving",
+  "cam": {
+   "mode": "follow",
+   "center": {
+    "x": 830,
+    "y": 856
+   },
+   "target": {
+    "x": 830,
+    "y": 856
+   },
+   "viewport": {
+    "width": 1280,
+    "height": 673
+   },
+   "world": {
+    "width": 2048,
+    "height": 1536
+   },
+   "worldRootPosition": {
+    "x": -830,
+    "y": -856
+   },
+   "deadZonePx": {
+    "width": 96,
+    "height": 64
+   }
+  },
+  "pos": {
+   "x": 878,
+   "y": 856
+  },
+  "region": "scene_old_street"
+ },
+ {
+  "stage": "street-free-drag",
+  "cam": {
+   "mode": "free",
+   "center": {
+    "x": 720,
+    "y": 896
+   },
+   "target": {
+    "x": 720,
+    "y": 896
+   },
+   "viewport": {
+    "width": 1280,
+    "height": 673
+   },
+   "world": {
+    "width": 2048,
+    "height": 1536
+   },
+   "worldRootPosition": {
+    "x": -720,
+    "y": -896
+   },
+   "deadZonePx": {
+    "width": 96,
+    "height": 64
+   }
+  },
+  "pos": {
+   "x": 878,
+   "y": 856
+  },
+  "region": "scene_old_street"
+ },
+ {
+  "stage": "street-F",
+  "cam": {
+   "mode": "follow",
+   "center": {
+    "x": 878,
+    "y": 856
+   },
+   "target": {
+    "x": 878,
+    "y": 856
+   },
+   "viewport": {
+    "width": 1280,
+    "height": 673
+   },
+   "world": {
+    "width": 2048,
+    "height": 1536
+   },
+   "worldRootPosition": {
+    "x": -878,
+    "y": -856
+   },
+   "deadZonePx": {
+    "width": 96,
+    "height": 64
+   }
+  },
+  "pos": {
+   "x": 878,
+   "y": 856
+  },
+  "region": "scene_old_street"
+ },
+ {
+  "stage": "street-route-end",
+  "player": {
+   "x": 1346.7485945910205,
+   "y": 395.69785256030394
+  },
+  "cam": {
+   "mode": "follow",
+   "center": {
+    "x": 1298.7485945910205,
+    "y": 356.7681780055458
+   },
+   "target": {
+    "x": 1298.7485945910205,
+    "y": 363.69785256030394
+   },
+   "viewport": {
+    "width": 1280,
+    "height": 673
+   },
+   "world": {
+    "width": 2048,
+    "height": 1536
+   },
+   "worldRootPosition": {
+    "x": -1298.7485945910205,
+    "y": -356.7681780055458
+   },
+   "deadZonePx": {
+    "width": 96,
+    "height": 64
+   }
+  },
+  "pos": {
+   "x": 1346.7485945910205,
+   "y": 395.69785256030394
+  },
+  "region": "scene_old_street"
+ },
+ {
+  "stage": "market-follow",
+  "cam": {
+   "mode": "follow",
+   "center": {
+    "x": 640,
+    "y": 416
+   },
+   "target": {
+    "x": 640,
+    "y": 416
+   },
+   "viewport": {
+    "width": 1280,
+    "height": 673
+   },
+   "world": {
+    "width": 1344,
+    "height": 832
+   },
+   "worldRootPosition": {
+    "x": -640,
+    "y": -416
+   },
+   "deadZonePx": {
+    "width": 96,
+    "height": 64
+   }
+  },
+  "pos": {
+   "x": 136,
+   "y": 416
+  },
+  "region": "scene_market"
+ },
+ {
+  "stage": "market-free-drag",
+  "cam": {
+   "mode": "free",
+   "center": {
+    "x": 704,
+    "y": 446
+   },
+   "target": {
+    "x": 704,
+    "y": 446
+   },
+   "viewport": {
+    "width": 1280,
+    "height": 673
+   },
+   "world": {
+    "width": 1344,
+    "height": 832
+   },
+   "worldRootPosition": {
+    "x": -704,
+    "y": -446
+   },
+   "deadZonePx": {
+    "width": 96,
+    "height": 64
+   }
+  },
+  "pos": {
+   "x": 136,
+   "y": 416
+  },
+  "region": "scene_market"
+ },
+ {
+  "stage": "market-F",
+  "cam": {
+   "mode": "follow",
+   "center": {
+    "x": 640,
+    "y": 416
+   },
+   "target": {
+    "x": 640,
+    "y": 416
+   },
+   "viewport": {
+    "width": 1280,
+    "height": 673
+   },
+   "world": {
+    "width": 1344,
+    "height": 832
+   },
+   "worldRootPosition": {
+    "x": -640,
+    "y": -416
+   },
+   "deadZonePx": {
+    "width": 96,
+    "height": 64
+   }
+  },
+  "pos": {
+   "x": 136,
+   "y": 416
+  },
+  "region": "scene_market"
+ }
+]

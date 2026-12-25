@@ -925,4 +925,4 @@ WeatherDefinition：id（clear/rain，未来hot/snow等）、出现权重/季节
 
 ### D. 验证
 - 全量 117 文件/828 项；`ShopOperationNonPaused.test.ts` 4 项（状态机/排空、真实运行时不暂停与 ≥10 分钟时钟、v6/v5/伪造 closed 拒绝、在途收银 closing 完成 served/金额/快照）；`PlayerMotion.test.ts` 10 项；`CameraRig.test.ts` 5 项。
-- H5 见 [UI-FOLLOWUP-6 README](evidence/UI-FOLLOWUP-6-2026-12-25-move-camera/README.md)：真实 10 游戏分钟装修、营业管理/取消/开门、真实备货收银 served 0→1、在途 reserved 打烊后 served 2→3 再 closed。未完成项如实列于 TASK-015E/README。
+- H5 见 [UI-FOLLOWUP-6 README](evidence/UI-FOLLOWUP-6-2026-12-25-move-camera/README.md)：真实 10 游戏分钟装修、营业管理/取消/开门、真实备货收银 served 0→1、在途 reserved 打烊后 served 2→3 再 closed；补录旧版 a9204fc 同输入 before/after 并排 GIF、摇杆三档/连续角/贴墙滑动、主角 vs 顾客同屏、三场景+1280×559 镜头，以及完整闭环（closed→加暖灯+拖零食货架→确认价 150→158+SAVE_OK→刷新继续→开门→真实等待 served 0→1、completed 0→1、钱包 86100→87000、库存 100→97，首笔 completed 为移动后零食货架 item_biscuit×3，snack access point 248,310）。未完成项如实列于 TASK-015E/README。
