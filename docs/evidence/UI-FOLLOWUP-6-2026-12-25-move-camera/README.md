@@ -26,13 +26,14 @@
 - `run-operation.mjs` → `operation-015d.json`、`shots/015d-01..12`：真实等待顾客 16s→营业管理→打烊后装修→真实等待 5.5s（顾客离店）→自动进入装修（`state:closed, paused:false, pauseReasons:0`）→**编辑器打开真实等待 6.0s = 10 游戏分钟**（HUD 08:41→08:51；closed 不变；`paused:false`）→切店内→点「移动视角」→空白拖动镜头 center 480,336.5→360,356.5、玩家位置不变、hand=true→Esc 取消→closed+gameplay→HUD「开门营业」→open→等新客 11s→打烊（仅停止营业）→立即取消打烊→open（顾客 000002 保留 leaving）。
 - `run-checkout-loop.mjs` → `checkout-015e.json`、`shots/015e-01-stocked.png`、`015e-02-after-first-served.png`：通过 `ShopUiController` 真实采购+补货入口（10 商品×10 件，货架库存 100）→真实等待员工自动收银：`served 0→1`、wallet 100000→86250、active checkout 存在。
 - `run-checkout-closing.mjs` → `closing-inflight-015e.json`、`shots/015e-03-closed-after-inflight.png`：在途 `reserved` 订单（customer_000007）下打烊：订单保留→员工继续服务→`served 2→3`、`completedCount 2→3`、订单 completed、wallet 86700→87150、arrivals 8 不变、paused 恒 false；真实等待 21s 排空后 `closed`；`leftByReason.store_closing=1`。
+- `run-compact-559.mjs` → `compact-559-015e.json`、`shots/015e-04-559-open.png`、`015e-05-559-menu.png`、`015e-06-559-editor.png`、`015e-07-559-hand.png`：**1280×559**（实际可视 1280×521）下 HUD/营业管理/打烊后编辑/店面面板 `panelRect {x:898,y:8,w:372,h:439}` 全在画面内；切店内→手形拖动 layout center (480,260.5)→(384,276.5)，玩家不动；`paused:false`。
 - 额外截图：`shots/015d-03-operation-menu.png`（标题修正后的营业管理菜单，较窄标题不再压关闭按钮）、`015d-05..12`。
 - 说明：H5 的 `getPlayerMotionDebugState` 仅诊断读取，`timestamp=Date.now()`；`shopUi` 备货走的是真实控制器（与按钮相同入口），非直接写库存。
 
 ## 未完成 / 诚实限制（与 015E 一致）
 1. **未录“before”视频/GIF**：015A 改动前未独立录制旧运行态；现只有旧代码/旧测试期望与 after 动图，无法并排播放 before/after。
 2. H5 未录：摇杆轻/半/满推与连续方向、货架/墙角/狭窄碰撞、主角与顾客同屏对照；这些由 Node 单测/集成覆盖（`PlayerMotion.test.ts`、`WorldNavigation.test.ts`、`ShopOperationNonPaused.test.ts`）。
-3. 未重拍 1280×559、三场景镜头逐项；未重做「装修拖家具→确认→保存→刷新继续→新路线→收银」完整 H5 闭环（既有 011B/C/D/E/012E H5 已覆盖布局/刷新/路线；本轮 015D/015E 重测了营业状态、非暂停维修、真实等待与收银/打烊在途）。
+3. 1280×559 已补拍 HUD/营业管理/装修/手形镜头（`run-compact-559.mjs`）；**三场景（店/老街/市场）镜头逐项未重拍**；未重做「装修拖家具→确认→保存→刷新继续→新路线→收银」完整 H5 闭环（既有 011B/C/D/E/012E H5 已覆盖布局/刷新/路线；本轮 015D/015E 重测了营业状态、非暂停装修、真实等待与收银/打烊在途）。
 4. 跨日真实等待工资/房租/不重扣未做；本轮只验证装修期间同一 update 的时间/天气/顾客/员工/收银/财务继续推进与 10 分钟真实时钟；Node 财务既有测试保持通过。
 5. 015F/015G（P1）未做；无微信真机；中键/右键镜头拖动未绑定（左键空白/单指/IJKL/F/手形工具已实现）。
 6. 旧 `UI-FOLLOWUP-5` 的 43/43 模块化流程未在本轮末尾再次重跑；其相关测试（828 项内）全过。所有提交仅本地，**未 push**。

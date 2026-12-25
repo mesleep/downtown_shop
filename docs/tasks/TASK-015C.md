@@ -14,4 +14,4 @@
 ## 验收
 - `tests/unit/world/CameraRig.test.ts`（5 项）：死区/平滑/小图居中、free ±96、layout 余量（小店/老街）、键盘/拖拽/F/recenter、视口变化与切场景无残留。
 - H5 `camera-015c-keyboard-drag.json`：follow center(480,352) → 拖拽 free (384,388) → L 键 280ms → x≈512 (+128px) → F 回 follow (480,352)；截图 `015c-free-after-drag.png`、`015c-follow-after-f.png`、`015d-07-interior-hand-camera.png`：layout 模式手形拖动 center 480,336.5→360,356.5，玩家坐标不变、编辑器仍 `interior`。
-- **未做/限制**：中键/右键拖拽未绑定（架构师列为可选）；1280×559 与三场景逐一镜头实拍未补齐；free 自动回 follow 的“玩家移动”在单测覆盖、H5 仅验证 F/装修；装修确认后布局/镜头恢复的完整 H5 走查见 015E 限制。
+- **未做/限制**：中键/右键拖拽未绑定（架构师列为可选）；1280×559 已补拍（`compact-559-015e.json`：layout (480,260.5)→(384,276.5)）；三场景逐一镜头实拍未补齐；free 自动回 follow 的“玩家移动”在单测覆盖、H5 仅验证 F/装修；装修确认后布局/镜头恢复的完整 H5 走查见 015E 限制。

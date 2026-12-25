@@ -1,0 +1,401 @@
+[
+ {
+  "stage": "559-initial",
+  "op": {
+   "state": "open",
+   "drain": {
+    "activeCustomers": 0,
+    "queueLength": 0,
+    "checkoutActive": false,
+    "stationOccupied": true,
+    "reservedOrders": 0,
+    "servingOrders": 0,
+    "pendingConsultations": 0
+   },
+   "interactionMode": "gameplay",
+   "editorOpen": false,
+   "editorMode": null,
+   "paused": false,
+   "pauseReasons": 0,
+   "pendingOpenEditorAfterClose": false,
+   "operationModalOpen": false
+  },
+  "cam": {
+   "mode": "follow",
+   "center": {
+    "x": 480,
+    "y": 260.5
+   },
+   "target": {
+    "x": 480,
+    "y": 260.5
+   },
+   "viewport": {
+    "width": 1280,
+    "height": 521
+   },
+   "world": {
+    "width": 960,
+    "height": 704
+   },
+   "worldRootPosition": {
+    "x": -480,
+    "y": -260.5
+   },
+   "deadZonePx": {
+    "width": 96,
+    "height": 64
+   }
+  },
+  "vp": {
+   "width": 1280,
+   "height": 521
+  },
+  "statusPos": {
+   "x": 0,
+   "y": 232.5,
+   "z": 0
+  },
+  "statusStr": "营业中 ▾",
+  "editor": null
+ },
+ {
+  "stage": "559-menu",
+  "op": {
+   "state": "open",
+   "drain": {
+    "activeCustomers": 0,
+    "queueLength": 0,
+    "checkoutActive": false,
+    "stationOccupied": true,
+    "reservedOrders": 0,
+    "servingOrders": 0,
+    "pendingConsultations": 0
+   },
+   "interactionMode": "gameplay",
+   "editorOpen": false,
+   "editorMode": null,
+   "paused": true,
+   "pauseReasons": 1,
+   "pendingOpenEditorAfterClose": false,
+   "operationModalOpen": true
+  },
+  "cam": {
+   "mode": "follow",
+   "center": {
+    "x": 480,
+    "y": 260.5
+   },
+   "target": {
+    "x": 480,
+    "y": 260.5
+   },
+   "viewport": {
+    "width": 1280,
+    "height": 521
+   },
+   "world": {
+    "width": 960,
+    "height": 704
+   },
+   "worldRootPosition": {
+    "x": -480,
+    "y": -260.5
+   },
+   "deadZonePx": {
+    "width": 96,
+    "height": 64
+   }
+  },
+  "vp": {
+   "width": 1280,
+   "height": 521
+  },
+  "statusPos": {
+   "x": 0,
+   "y": 232.5,
+   "z": 0
+  },
+  "statusStr": "已暂停",
+  "editor": null
+ },
+ {
+  "stage": "559-editor",
+  "elapsed": 0,
+  "op": {
+   "state": "closed",
+   "drain": {
+    "activeCustomers": 0,
+    "queueLength": 0,
+    "checkoutActive": false,
+    "stationOccupied": true,
+    "reservedOrders": 0,
+    "servingOrders": 0,
+    "pendingConsultations": 0
+   },
+   "interactionMode": "layoutEditor",
+   "editorOpen": true,
+   "editorMode": "exterior",
+   "paused": false,
+   "pauseReasons": 0,
+   "pendingOpenEditorAfterClose": false,
+   "operationModalOpen": false
+  },
+  "cam": {
+   "mode": "layout",
+   "center": {
+    "x": 480,
+    "y": 260.5
+   },
+   "target": {
+    "x": 480,
+    "y": 260.5
+   },
+   "viewport": {
+    "width": 1280,
+    "height": 521
+   },
+   "world": {
+    "width": 960,
+    "height": 704
+   },
+   "worldRootPosition": {
+    "x": -480,
+    "y": -260.5
+   },
+   "deadZonePx": {
+    "width": 96,
+    "height": 64
+   }
+  },
+  "vp": {
+   "width": 1280,
+   "height": 521
+  },
+  "statusPos": {
+   "x": 0,
+   "y": 232.5,
+   "z": 0
+  },
+  "statusStr": "已打烊 ▾",
+  "editor": {
+   "open": true,
+   "mode": "exterior",
+   "panelRect": {
+    "x": 898,
+    "y": 8,
+    "width": 372,
+    "height": 439
+   },
+   "selectedPaletteCatalogId": "ext_pot_plant",
+   "selectedModuleId": null,
+   "notice": "",
+   "noticeIsError": false,
+   "draftActive": true,
+   "dirty": false,
+   "previewActive": false,
+   "issues": [],
+   "exteriorEffects": {
+    "lines": [
+     "到店 +13% ← 木长椅、欢迎门垫、灯笼门灯、盆栽绿植、自行车、暖色木招牌"
+    ],
+    "text": "到店 +13% ← 木长椅、欢迎门垫、灯笼门灯、盆栽绿植、自行车、暖色木招牌",
+    "ok": true
+   },
+   "facade": [
+    {
+     "id": "signboard",
+     "selected": "ext_sign_warm",
+     "label": "招牌"
+    },
+    {
+     "id": "awning",
+     "selected": "ext_awning_red",
+     "label": "雨棚"
+    },
+    {
+     "id": "doorlamp",
+     "selected": "ext_lamp_lantern",
+     "label": "门灯"
+    },
+    {
+     "id": "window_left",
+     "selected": "ext_window_goods",
+     "label": "左橱窗"
+    },
+    {
+     "id": "window_right",
+     "selected": "ext_window_goods",
+     "label": "右橱窗"
+    },
+    {
+     "id": "door_mat",
+     "selected": "ext_door_mat",
+     "label": "门垫"
+    }
+   ],
+   "frontage": [
+    {
+     "id": "ext_default_bench",
+     "catalogId": "ext_bench",
+     "gridX": 1,
+     "gridY": 0,
+     "rotation": 0
+    },
+    {
+     "id": "ext_default_bike",
+     "catalogId": "ext_bike",
+     "gridX": 20,
+     "gridY": 2,
+     "rotation": 0
+    },
+    {
+     "id": "ext_default_plant",
+     "catalogId": "ext_pot_plant",
+     "gridX": 1,
+     "gridY": 3,
+     "rotation": 0
+    }
+   ]
+  }
+ },
+ {
+  "stage": "559-hand-pan",
+  "op": {
+   "state": "closed",
+   "drain": {
+    "activeCustomers": 0,
+    "queueLength": 0,
+    "checkoutActive": false,
+    "stationOccupied": true,
+    "reservedOrders": 0,
+    "servingOrders": 0,
+    "pendingConsultations": 0
+   },
+   "interactionMode": "layoutEditor",
+   "editorOpen": true,
+   "editorMode": "interior",
+   "paused": false,
+   "pauseReasons": 0,
+   "pendingOpenEditorAfterClose": false,
+   "operationModalOpen": false
+  },
+  "cam": {
+   "mode": "layout",
+   "center": {
+    "x": 384,
+    "y": 276.5
+   },
+   "target": {
+    "x": 384,
+    "y": 276.5
+   },
+   "viewport": {
+    "width": 1280,
+    "height": 521
+   },
+   "world": {
+    "width": 960,
+    "height": 704
+   },
+   "worldRootPosition": {
+    "x": -384,
+    "y": -276.5
+   },
+   "deadZonePx": {
+    "width": 96,
+    "height": 64
+   }
+  },
+  "vp": {
+   "width": 1280,
+   "height": 521
+  },
+  "statusPos": {
+   "x": 0,
+   "y": 232.5,
+   "z": 0
+  },
+  "statusStr": "已打烊 ▾",
+  "editor": {
+   "open": true,
+   "mode": "interior",
+   "panelRect": {
+    "x": 898,
+    "y": 8,
+    "width": 372,
+    "height": 439
+   },
+   "selectedPaletteCatalogId": "deco_plant",
+   "selectedModuleId": null,
+   "notice": "移动视角：拖动世界平移镜头；再点「视角 ✓」返回布置",
+   "noticeIsError": false,
+   "draftActive": true,
+   "dirty": false,
+   "previewActive": false,
+   "issues": [],
+   "exteriorEffects": {
+    "lines": [
+     "到店 +13% ← 木长椅、欢迎门垫、灯笼门灯、盆栽绿植、自行车、暖色木招牌"
+    ],
+    "text": "到店 +13% ← 木长椅、欢迎门垫、灯笼门灯、盆栽绿植、自行车、暖色木招牌",
+    "ok": true
+   },
+   "interiorModules": [
+    {
+     "id": "shelf_daily_main",
+     "catalogId": "shelf_daily",
+     "displayName": "日用品货架",
+     "kind": "shelf",
+     "gridX": 30,
+     "gridY": 26,
+     "rotation": 0,
+     "rect": {
+      "x": 480,
+      "y": 416,
+      "width": 224,
+      "height": 64
+     }
+    },
+    {
+     "id": "shelf_snacks_main",
+     "catalogId": "shelf_snacks",
+     "displayName": "零食货架",
+     "kind": "shelf",
+     "gridX": 9,
+     "gridY": 26,
+     "rotation": 0,
+     "rect": {
+      "x": 144,
+      "y": 416,
+      "width": 208,
+      "height": 64
+     }
+    },
+    {
+     "id": "shelf_stationery_main",
+     "catalogId": "shelf_stationery",
+     "displayName": "文具货架",
+     "kind": "shelf",
+     "gridX": 47,
+     "gridY": 26,
+     "rotation": 0,
+     "rect": {
+      "x": 752,
+      "y": 416,
+      "width": 160,
+      "height": 64
+     }
+    }
+   ],
+   "accessibility": {
+    "ok": true,
+    "issues": []
+   },
+   "effects": {
+    "lines": [],
+    "ok": false
+   }
+  }
+ }
+]
