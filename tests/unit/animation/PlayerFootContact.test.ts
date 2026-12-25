@@ -180,42 +180,47 @@ describe("TASK-015F-1 v2 脚部接触标记与步幅校准", () => {
     expect(dl[1]!.rightEstimated).toBe(true); expect(dl[4]!.leftEstimated).toBe(true);
   });
 
-  it("TASK-015F-3 右上/左上正式表（up-right-redraw-v2）：真实脚掌锚点，边界/横向/2D 漂移达标，左上为右上镜像+偏移4+换脚", () => {
+  it("TASK-015F-3 v2 右上/左上正式表（up-right-redraw-v2）：实际支撑=低位着地靴锚点，漂移达标，左上为右上镜像+偏移4+换脚", () => {
     const upRight = FOOT_CONTACT_BY_DIRECTION.up_right;
     const upLeft = FOOT_CONTACT_BY_DIRECTION.up_left;
     const supportSeq = ["both", "both", "left", "left", "left", "both", "right", "right", "right"];
     expect(upRight.map((f) => f.supportFoot)).toEqual(supportSeq);
     expect(upLeft.map((f) => f.supportFoot)).toEqual(supportSeq);
     expect(upRight).toHaveLength(9); expect(upLeft).toHaveLength(9);
-    // 右上：左脚 row1..5（前靴上缘→落低→蹬离；row5 离地过渡 estimated）；右脚 row5..8+下一周期 row1（前靴上缘→落低→后拖）。
+    // 右上：实际支撑脚=低位着地靴。左 rows1..4 低位大靴滚动（row5 离地过渡 estimated）；
+    // 右 rows5/6/7 低位大靴滚动（row7 即 064 的左下方右支撑靴）；row8/下一row1 为离地过渡估计。
     expect(upRight.map((f) => f.leftContact)).toEqual([
-      { x: 19.5, y: 68.5 }, { x: 20.0, y: 57.0 }, { x: 18.0, y: 60.0 }, { x: 15.0, y: 63.0 },
-      { x: 12.0, y: 65.0 }, { x: 9.0, y: 68.0 }, null, null, null,
+      { x: 19.5, y: 68.5 }, { x: 26.0, y: 61.0 }, { x: 23.0, y: 63.0 }, { x: 20.0, y: 66.0 },
+      { x: 18.0, y: 68.0 }, { x: 13.0, y: 69.0 }, null, null, null,
     ]);
     expect(upRight.map((f) => f.rightContact)).toEqual([
-      { x: 27.0, y: 68.5 }, { x: 21.0, y: 62.0 }, null, null, null,
-      { x: 33.0, y: 52.0 }, { x: 29.0, y: 54.0 }, { x: 26.0, y: 56.0 }, { x: 25.0, y: 62.0 },
+      { x: 27.0, y: 68.5 }, { x: 10.0, y: 69.0 }, null, null, null,
+      { x: 23.0, y: 61.0 }, { x: 19.0, y: 63.0 }, { x: 17.0, y: 67.0 }, { x: 15.0, y: 69.0 },
     ]);
-    // 唯一估计：idle 双脚 + row5 左脚（已进入离地过渡，非可见靴像素；其余 8 个接触锚点由 art 测试核对 alpha=255）。
+    // 估计标记：idle 双脚 + row5 左脚（离地→地面投影）+ row8/下一 row1 右脚（离地→地面投影）；
+    // 其余 7 个锚点落在着地低位靴像素上（alpha=255，由 art 测试核对）。
     expect(upRight[5]!.leftEstimated).toBe(true);
-    expect(upRight[5]!.leftContact).toEqual({ x: 9.0, y: 68.0 });
+    expect(upRight[5]!.leftContact).toEqual({ x: 13.0, y: 69.0 });
+    expect(upRight[1]!.rightEstimated).toBe(true);
+    expect(upRight[8]!.rightEstimated).toBe(true);
     expect(upRight[0]!.leftEstimated).toBe(true); expect(upRight[0]!.rightEstimated).toBe(true);
-    for (const f of [...upRight.slice(1, 5), ...upRight.slice(6)]) {
-      if (f.leftContact !== null) expect(f.leftEstimated).toBeUndefined();
-      if (f.rightContact !== null) expect(f.rightEstimated).toBeUndefined();
+    for (const f of upRight.slice(1)) {
+      if (f.leftContact !== null) expect(f.leftEstimated).toBe(f.frame === 5 ? true : undefined);
+      if (f.rightContact !== null) expect(f.rightEstimated).toBe(f.frame === 1 || f.frame === 8 ? true : undefined);
     }
-    expect(upRight[5]!.rightEstimated).toBeUndefined();
     // 左上 = 右上 水平镜像 + 偏移4行 + 换脚（与左/左下同一规则）。
     for (const [newRow, oldRow] of [[1, 5], [2, 6], [3, 7], [4, 8], [5, 1], [6, 2], [7, 3], [8, 4]] as const) {
       const oldR = upRight[oldRow]!; const nL = upLeft[newRow]!;
       expect(nL.leftContact).toEqual(oldR.rightContact === null ? null : { x: 47 - oldR.rightContact.x, y: oldR.rightContact.y });
       expect(nL.rightContact).toEqual(oldR.leftContact === null ? null : { x: 47 - oldR.leftContact.x, y: oldR.leftContact.y });
     }
-    expect(upLeft[1]!.leftContact).toEqual({ x: 14.0, y: 52.0 });
-    expect(upLeft[1]!.rightContact).toEqual({ x: 38.0, y: 68.0 });
+    expect(upLeft[1]!.leftContact).toEqual({ x: 24.0, y: 61.0 });
+    expect(upLeft[1]!.rightContact).toEqual({ x: 34.0, y: 69.0 });
     expect(upLeft[1]!.rightEstimated).toBe(true);
-    expect(upLeft[5]!.leftContact).toEqual({ x: 26.0, y: 62.0 });
-    expect(upLeft[5]!.rightContact).toEqual({ x: 27.0, y: 57.0 });
+    expect(upLeft[3]!.leftContact).toEqual({ x: 30.0, y: 67.0 }); // 镜像 row7 的低位支撑靴
+    expect(upLeft[5]!.leftContact).toEqual({ x: 37.0, y: 69.0 });
+    expect(upLeft[5]!.rightContact).toEqual({ x: 21.0, y: 61.0 });
+    expect(upLeft[5]!.leftEstimated).toBe(true);
     // 2D 漂移：沿 (1,1)/√2 每帧4px；左上沿 (-1,1)/√2。阈值：边界 along≤4、perp≤4、full2d≤6。
     const q = Math.SQRT1_2;
     const w = (dir: "up_right" | "up_left", frame: number, root: { x: number; y: number }, side: "left" | "right") => {
@@ -236,13 +241,14 @@ describe("TASK-015F-1 v2 脚部接触标记与步幅校准", () => {
         expect(s.perp, `${dir} perp`).toBeLessThanOrEqual(4);
         expect(s.full2d, `${dir} full2d`).toBeLessThanOrEqual(6);
       }
-      // 理想步进值（up_right）：左 0.69/0.71/0.85；右 1.17/3.54/3.66。镜像+相位偏移后左右互换、同量级。
-      if (dir === "up_right") { expect(r.perp).toBeGreaterThan(2.5); expect(r.full2d).toBeGreaterThan(3.2); expect(l.full2d).toBeLessThan(1.5); }
-      else { expect(l.perp).toBeGreaterThan(2.5); expect(l.full2d).toBeGreaterThan(3.2); expect(r.full2d).toBeLessThan(1.5); }
+      // 理想步进值（up_right）：左 1.39/3.54/3.72；右 1.64/3.54/3.90。镜像+相位偏移后左右互换、同量级。
+      for (const s of [l, r]) { expect(s.perp).toBeGreaterThan(2.5); expect(s.full2d).toBeGreaterThan(3.2); }
     }
-    // up_right 真实像素锚点与 art 实测一致：前靴上缘锚点位于较高位置（非 bbox y68 的低位后靴）。
-    expect(upRight[1]!.leftContact!.y).toBeLessThan(60);
-    expect(upRight[5]!.rightContact!.y).toBeLessThan(60);
-    expect(upRight[1]!.rightContact!.y).toBe(62); // row1 后/低位靴的可见像素
+    // 实际支撑脚判定（架构师 04:14 复核）：低位着地靴（非 073 的高位摆动靴），row7 用左下方低位靴。
+    expect(upRight[1]!.leftContact!.y).toBeGreaterThanOrEqual(61);
+    expect(upRight[5]!.rightContact!.y).toBeGreaterThanOrEqual(61);
+    expect(upRight[7]!.rightContact).toEqual({ x: 17.0, y: 67.0 });
+    expect(upRight[1]!.rightContact).toEqual({ x: 10.0, y: 69.0 });
+    expect(upRight[8]!.rightContact).toEqual({ x: 15.0, y: 69.0 });
   });
 });

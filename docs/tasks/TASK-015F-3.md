@@ -1,3 +1,14 @@
+## 0. v2 最小收尾（2026-12-26 04:40；架构师 04:14 v1 verdict 后）
+> **状态：TASK-015F-3 v2 收尾完成，送架构师最终复核**。v1 审核基 `e802bce`：**八方向工程集成通过，最终交付暂缓**；仅剩新斜向接触锚点复核 + 生产速度落地。本轮未重做/重生成美术、未重交37s审核片。
+- **接触锚点纠偏**：实际支撑脚=低位着地靴（v1 错误用了较高摆动靴/row7 高位 (26,56)）。新 up_right 表：左 `(26,61)→(23,63)→(20,66)→(18,68)→(13,69 est)`；右 `(23,61)→(19,63)→(17,67)→(15,69 est)→(10,69 est)`（row5/6/7 全部低位着地靴；row7=064 左下方右支撑靴 (17,67)）；row5左(13,69)、row8右(15,69)、row1右(10,69) 为离地过渡地面投影 estimated。up_left 镜像同步：row1 L(24,61)/R(34,69 est)、**row3 L(30,67)**、row5 L(37,69 est)/R(21,61)。
+- **v2 2D 全过**：边界最大 沿2.88/垂直3.59/2D3.73；全渲染最大 沿5.21/垂直3.54/2D5.61（阈值4/6）。up_right：边界2.19/3.54/3.72、全渲染5.00/3.54/5.61；up_left：边界1.15/3.59/3.73、全渲染4.35/3.54/5.61。证据 `attachments/015f3-v2-8dir-2d-drift-chart.jpg`、`015f3-v2-updiag-anchor-overlay.jpg`。
+- **生产默认落地**：`balance.json moveSpeedUnitsPerSecond=64`；`PlayerGaitProfile.ts` = 生产 `A-64-C32`（64px/s、C32、步16、16fps）+ 旧 `legacy-192-C64` 开发回退配置；`WorldView` 主角走 C32、`CharacterSpriteRegistry` player=32（employee64/customer56）；`DEFAULT_PLAYER_MOTION_TUNING.maxSpeed=64`；保存 fixture `configFingerprint` 同步为 `fnv1a64:467f9dc0cffc2118`。
+- **生产默认纯净录像**：`015f3-v2-pure-production.mp4` 14.566s/873帧/59.93fps；productionConfig={64,64,32,64}，**无运行时速度/周期覆盖**；无调试/PiP/覆盖层；正常HUD/镜头。
+- **v2 控制**：9 takes全60fps（59.82–60）；8向转向/180°/起停/四斜向/贴墙/正常跟随 zeroIdle0、backjumps0、colFacing0；**180°本轮无 up_left 瞬态**（v1 的1样本瞬态未复现）。
+- **v2 NPC/效率**：NPC同屏生产默认64/C32（60fps/4.95s/同顾客12.6s等待）；效率 64/C32→8.16s@x1400/4.00步秒；128/C64对照4.26s；192/C64旧默认仅回退对照3.00s。
+- **测试**：全量 **120文件/867项全过**；tsc0；validate3/3；定向46/46（015H 13含120/144Hz模拟）；见 `h5/015f3-v2-*`。
+- 限制：120/144Hz仍Node模拟+60fps H5；up_right/up_left各3个离地估计点；其余锚点为低位着地靴 alpha=255。详见 [evidence README §0](../evidence/UI-FOLLOWUP-12-2026-12-26-015f3/README.md)。
+
 # TASK-015F-3 — 主角完整八方向行走（P0；015F-2 v2B 通过后正式启动）
 
 状态（2026-12-26 04:05）：**TASK-015F-3 v1 已整理最终送审材料，等待架构师最终审核**。用户验收保持关闭；未 push；生产默认 192px/s 未改；015H 保留；015F-2 四方向冻结。015F-2 v2B 已于 02:29 正式通过（审核基线 commit `8935335`）。

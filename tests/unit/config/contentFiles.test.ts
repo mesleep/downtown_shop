@@ -84,7 +84,7 @@ describe("TASK-004 正式内容文件校验", () => {
       initialTime: { dayIndex: 0, minuteOfDay: 480 },
       realMillisecondsPerGameMinute: 625,
       initialFundsCents: 100000,
-      moveSpeedUnitsPerSecond: 192,
+      moveSpeedUnitsPerSecond: 64,
       tileSize: 32,
       collisionHalfWidth: 14,
       collisionHalfHeight: 10,

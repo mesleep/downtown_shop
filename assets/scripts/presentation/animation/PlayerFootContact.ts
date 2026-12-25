@@ -145,25 +145,32 @@ export function mirrorFootContactTableWithPhaseSwap(source: readonly FootContact
 export const LEFT_FOOT_CONTACT_FRAMES = mirrorFootContactTableWithPhaseSwap(RIGHT_FOOT_CONTACT_FRAMES);
 export const DOWN_LEFT_FOOT_CONTACT_FRAMES = mirrorFootContactTableWithPhaseSwap(DOWN_RIGHT_FOOT_CONTACT_FRAMES);
 /**
- * TASK-015F-3：右上↗ 正式美术 up-right-redraw-v2 的 2D 脚掌接触表（架构师 03:38 通过美术；不再使用 up 镜像占位）。
- * - 接触/承重语义沿用已审核标注：row1 左脚前伸接触 = 较高前靴；row5 右脚前伸接触 = 较高前靴；低位靴是后脚。
- * - 左锚点 rows1..5 沿“前靴上缘→落低→蹬离”滚动： (20,57)→(18,60)→(15,63)→(12,65)→(9,68)；
- *   row5 左脚已进入离地过渡（右接触），地面投影点 (9,68) 标 estimated=true（非可见靴像素；其余4点均 alpha=255 实测）。
- * - 右锚点 rows5..8+下一周期row1 沿“前靴上缘→落低→后拖”： (33,52)→(29,54)→(26,56)→(25,62)→(21,62)，全部为可见像素 alpha=255。
- * - 实际 trace（4px/帧、64px/s、C=32，见 015f3-8dir-final-2d-summary.json）：
- *   边界 左 along 1.49 / perp 0.71 / full2d 1.49，右 along 0.75 / perp 3.54 / full2d 3.60；
- *   全渲染 左 along 3.95 / perp 0.71 / full2d 4.02，右 along 3.95 / perp 3.54 / full2d 5.25；均达边界≤4、全渲染≤6。
+ * TASK-015F-3 v1 → v2：up-right-redraw-v2 **实际支撑脚（低位着地靴）**的 2D 接触表。
+ * v1 曾把 row5/6 放在“较高前靴”、row7 放在“较高腿脚 (26,56)”，与 064 标注的 row7 右支撑=左下方
+ * 低位靴矛盾（架构师 04:14 最终审核点名）。v2 按实际着地的低位靴重建全部接触锚点：
+ * - 左 rows1..5：低位大靴滚动 (26,61)→(23,63)→(20,66)→(18,68)→(13,69 est)。
+ *   row1-4 均在着地低位靴脚掌像素上（alpha=255）；row5 左脚已离地（右接触），(13,69) 为蹬离后的
+ *   地面投影 estimated=true（不是靴像素，紧邻右接触靴/后脚离地位置；仅此 1 个非 idle 左估计点）。
+ * - 右 rows5..8+下一周期row1：低位靴滚动 (23,61)→(19,63)→(17,67)→(15,69 est)→(10,69 est)。
+ *   row5/6/7 均在着地低位靴脚掌像素上（alpha=255）；row7 即 064 的“左下方低位支撑靴”。
+ *   row8 右腿为 pair0 左接触参考中的后抬脚（左腿向前），row8/下一row1 右脚处于离地过渡，
+ *   分别 (15,69)/(10,69) 为地面投影 estimated=true（共 2 个非 idle 右估计点）。
+ * - 实际 trace（4px/帧、64px/s、C=32；架构师 04:14 final 复核后重录）：
+ *   边界 左 along 2.19 / perp 3.54 / full2d 3.72，右 along 1.49 / perp 3.54 / full2d 3.72；
+ *   全渲染 左 along 4.34 / perp 3.54 / full2d 5.60，右 along 4.35 / perp 3.54 / full2d 5.61；均达边界≤4、全渲染≤6。
+ * - 注：alpha=255 只证明锚点落在可见靴像素上；本表的“支撑脚”判定还依据连续支撑轨迹与 064/072/073
+ *   逐帧支撑脚身份（低位着地靴，非抬起摆动靴）。up_left 由镜像+偏移4+换脚自动派生（row3 对应修正后的 row7）。
  */
 export const UP_RIGHT_FOOT_CONTACT_FRAMES: readonly FootContactFrame[] = Object.freeze([
   { frame: 0, supportFoot: "both", leftContact: { x: 19.5, y: 68.5 }, rightContact: { x: 27.0, y: 68.5 }, leftEstimated: true, rightEstimated: true },
-  { frame: 1, supportFoot: "both", leftContact: { x: 20.0, y: 57.0 }, rightContact: { x: 21.0, y: 62.0 } },
-  { frame: 2, supportFoot: "left", leftContact: { x: 18.0, y: 60.0 }, rightContact: null },
-  { frame: 3, supportFoot: "left", leftContact: { x: 15.0, y: 63.0 }, rightContact: null },
-  { frame: 4, supportFoot: "left", leftContact: { x: 12.0, y: 65.0 }, rightContact: null },
-  { frame: 5, supportFoot: "both", leftContact: { x: 9.0, y: 68.0 }, rightContact: { x: 33.0, y: 52.0 }, leftEstimated: true },
-  { frame: 6, supportFoot: "right", leftContact: null, rightContact: { x: 29.0, y: 54.0 } },
-  { frame: 7, supportFoot: "right", leftContact: null, rightContact: { x: 26.0, y: 56.0 } },
-  { frame: 8, supportFoot: "right", leftContact: null, rightContact: { x: 25.0, y: 62.0 } },
+  { frame: 1, supportFoot: "both", leftContact: { x: 26.0, y: 61.0 }, rightContact: { x: 10.0, y: 69.0 }, rightEstimated: true },
+  { frame: 2, supportFoot: "left", leftContact: { x: 23.0, y: 63.0 }, rightContact: null },
+  { frame: 3, supportFoot: "left", leftContact: { x: 20.0, y: 66.0 }, rightContact: null },
+  { frame: 4, supportFoot: "left", leftContact: { x: 18.0, y: 68.0 }, rightContact: null },
+  { frame: 5, supportFoot: "both", leftContact: { x: 13.0, y: 69.0 }, rightContact: { x: 23.0, y: 61.0 }, leftEstimated: true },
+  { frame: 6, supportFoot: "right", leftContact: null, rightContact: { x: 19.0, y: 63.0 } },
+  { frame: 7, supportFoot: "right", leftContact: null, rightContact: { x: 17.0, y: 67.0 } },
+  { frame: 8, supportFoot: "right", leftContact: null, rightContact: { x: 15.0, y: 69.0 }, rightEstimated: true },
 ]);
 /**
  * 左上↖ = 右上↗ v2 水平镜像 + 8帧循环偏移4行 + 解剖学左右脚互换（架构师 03:38 正式批准该相位修正镜像）。
