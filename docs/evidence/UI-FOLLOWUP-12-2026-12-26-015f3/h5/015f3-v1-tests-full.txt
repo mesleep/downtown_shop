@@ -1,0 +1,148 @@
+
+> town-shop@0.1.0-dev test:core
+> vitest run --config vitest.config.ts
+
+
+ RUN  v4.0.18 /Users/a1-6/aiworkplace/downtown_shop
+
+ ✓ tests/unit/save/SaveSlotStoreDiagnostics.test.ts (7 tests) 793ms
+ ✓ tests/integration/weather/WeatherSaveMigration.test.ts (8 tests) 874ms
+     ✓ v2→v5 经统一校验与恢复：活动事件/冷却/天气保留，默认布局（v2 interior+exterior）补齐，可继续推进并再次保存合法  391ms
+ ✓ tests/integration/weather/WeatherEventLinkage.test.ts (7 tests) 932ms
+     ✓ 事件进行中存档→恢复：weather.influences 随 v3 恢复；同 pack 对账为 no-op；继续推进与未中断一致；事件结束回退  320ms
+ ✓ tests/unit/save/GameSaveSnapshotValidator.test.ts (6 tests) 967ms
+ ✓ tests/unit/save/SaveSlotStore.test.ts (8 tests) 1394ms
+     ✓ round-trips, exposes metadata/summary, and only backs up a valid previous main  500ms
+ ✓ tests/integration/weather/WeatherRuntimeIntegration.test.ts (8 tests) 1384ms
+     ✓ 推进→统一存档→校验→恢复：天气/预报/独立 RNG 原样恢复；继续推进与未中断运行一致（无重抽）  526ms
+ ✓ tests/integration/events/WorldEventRuntime.test.ts (5 tests) 404ms
+     ✓ 统一存档 v3：活动事件/冷却/历史/剩余时间完整恢复，继续只结束一次且不重置或重复触发  388ms
+ ✓ tests/integration/save/UnifiedSaveRuntimeCases.test.ts (2 tests) 529ms
+     ✓ keeps paid/unpaid finance bills and never charges a restored paid bill twice  430ms
+ ✓ tests/integration/art/Task009ICoarseAssets.test.ts (4 tests) 714ms
+     ✓ coarse 与 detailed 配对 13/13：尺寸相同、RGBA、每个 2×2 块颜色一致、与细像素原图不同  670ms
+ ✓ tests/integration/save/UnifiedSavePlayerIdleCheckout.test.ts (5 tests) 595ms
+ ✓ tests/integration/art/CharacterAnimationSheets.test.ts (12 tests) 386ms
+ ✓ tests/unit/ui/PixelControlArt.test.ts (9 tests) 109ms
+ ✓ tests/integration/shop/ShopOperationNonPaused.test.ts (4 tests) 370ms
+ ✓ tests/integration/save/SceneTransitionUiSequences.test.ts (4 tests) 244ms
+ ✓ tests/unit/layout/DynamicCustomerRoute.test.ts (23 tests) 2180ms
+ ✓ tests/integration/save/UnifiedSaveActiveCheckout.test.ts (1 test) 215ms
+ ✓ tests/integration/save/UnifiedSaveRoundtrip.test.ts (1 test) 255ms
+ ✓ tests/integration/art/ProductIconAtlas.test.ts (6 tests) 130ms
+ ✓ tests/integration/save/V02AlphaSaveFixture.test.ts (1 test) 158ms
+stdout | tests/integration/simulation/MultiDayBusinessSimulation.test.ts > TASK-007D 多营业日确定性模拟（探索性TUNING，不作最终平衡） > 固定种子连续3营业日全链路可推进、现金不为负、账本/费用/订单/预留一致并输出观察数据
+TUNING_SIM_REPORT [{"seed":11,"completionMinutes":[540,556,581,603,625,645,658,680,696,749,781,801,853,866,944,967,990,1003,1048,1061,1081,1109,1122,1135,1163,1198,1973,2010,2026,2054,2066,2095,2115,2135,2158,2215,2264,2290,2303,2326,2370,2383,2403,2437,2484,2507,2554,2581,2594,3434,3582,3629,3661,3751,3782,3805,3922,3976,4001,4046],"endingWalletCents":95560,"restockQuantity":120,"summaries":[{"shopId":"shop_main","dayIndex":0,"purchaseSpendingCents":22240,"salesRevenueCents":8400,"costOfGoodsSoldCents":5940,"grossProfitCents":2460,"operatingExpenseCents":0,"netProfitCents":2460,"netCashChangeCents":-13840,"remainingInventoryValueCents":6885},{"shopId":"shop_main","dayIndex":1,"purchaseSpendingCents":0,"salesRevenueCents":10100,"costOfGoodsSoldCents":7145,"grossProfitCents":2955,"operatingExpenseCents":2000,"netProfitCents":955,"netCashChangeCents":8100,"remainingInventoryValueCents":6885},{"shopId":"shop_main","dayIndex":2,"purchaseSpendingCents":0,"salesRevenueCents":3300,"costOfGoodsSoldCents":2270,"grossProfitCents":1030,"operatingExpenseCents":2000,"netProfitCents":-970,"netCashChangeCents":1300,"remainingInventoryValueCents":6885}],"operating":{"arrivals":100,"active":1,"served":60,"waiting":0,"leftByReason":{"out_of_stock":28,"price_too_high":0,"budget_insufficient":0,"no_matching_items":0,"patience_exhausted":0,"queue_timeout":10,"service_interrupted":1,"store_closing":0}},"finance":{"wagesPaidCents":2000,"rentPaidCents":2000,"totalPaidCents":4000,"unpaidCents":0,"overdueCents":0,"pendingBills":0},"completedOrders":60,"expenseEntries":4,"shelfUnits":16,"warehouseUnits":40},{"seed":29,"completionMinutes":[535,557,569,598,611,631,644,657,683,696,709,721,741,781,794,807,855,895,915,957,1002,1018,1034,1070,1083,1096,1173,1186,2027,2066,2086,2126,2184,2220,2278,2326,2464,2525,2553,2566,2610,3429,3449,3584,3604,3624,3674,3733,3853,3869,3891,3917,3930,3954,3991],"endingWalletCents":91810,"restockQuantity":120,"summaries":[{"shopId":"shop_main","dayIndex":0,"purchaseSpendingCents":22240,"salesRevenueCents":10400,"costOfGoodsSoldCents":7320,"grossProfitCents":3080,"operatingExpenseCents":0,"netProfitCents":3080,"netCashChangeCents":-11840,"remainingInventoryValueCents":9790},{"shopId":"shop_main","dayIndex":1,"purchaseSpendingCents":0,"salesRevenueCents":4000,"costOfGoodsSoldCents":2690,"grossProfitCents":1310,"operatingExpenseCents":2000,"netProfitCents":-690,"netCashChangeCents":2000,"remainingInventoryValueCents":9790},{"shopId":"shop_main","dayIndex":2,"purchaseSpendingCents":0,"salesRevenueCents":3650,"costOfGoodsSoldCents":2440,"grossProfitCents":1210,"operatingExpenseCents":2000,"netProfitCents":-790,"netCashChangeCents":1650,"remainingInventoryValueCents":9790}],"operating":{"arrivals":109,"active":1,"served":55,"waiting":0,"leftByReason":{"out_of_stock":39,"price_too_high":0,"budget_insufficient":0,"no_matching_items":0,"patience_exhausted":0,"queue_timeout":13,"service_interrupted":1,"store_closing":0}},"finance":{"wagesPaidCents":2000,"rentPaidCents":2000,"totalPaidCents":4000,"unpaidCents":0,"overdueCents":0,"pendingBills":0},"completedOrders":55,"expenseEntries":4,"shelfUnits":27,"warehouseUnits":40},{"seed":47,"completionMinutes":[535,555,568,580,602,618,631,664,677,693,706,719,739,764,851,906,932,1064,1091,1135,1164,1177,1193,1958,1987,2009,2035,2055,2082,2134,2160,2188,2216,2367,2387,2403,2416,2432,2483,2639,3553,3579,3630,3662,3675,3695,3718,3730,3756,3769,3795,3807,3839,3901,3948,3991,4021],"endingWalletCents":92560,"restockQuantity":120,"summaries":[{"shopId":"shop_main","dayIndex":0,"purchaseSpendingCents":22240,"salesRevenueCents":9700,"costOfGoodsSoldCents":6930,"grossProfitCents":2770,"operatingExpenseCents":0,"netProfitCents":2770,"netCashChangeCents":-12540,"remainingInventoryValueCents":9160},{"shopId":"shop_main","dayIndex":1,"purchaseSpendingCents":0,"salesRevenueCents":5400,"costOfGoodsSoldCents":3670,"grossProfitCents":1730,"operatingExpenseCents":2000,"netProfitCents":-270,"netCashChangeCents":3400,"remainingInventoryValueCents":9160},{"shopId":"shop_main","dayIndex":2,"purchaseSpendingCents":0,"salesRevenueCents":3700,"costOfGoodsSoldCents":2480,"grossProfitCents":1220,"operatingExpenseCents":2000,"netProfitCents":-780,"netCashChangeCents":1700,"remainingInventoryValueCents":9160}],"operating":{"arrivals":99,"active":0,"served":57,"waiting":0,"leftByReason":{"out_of_stock":35,"price_too_high":0,"budget_insufficient":0,"no_matching_items":0,"patience_exhausted":0,"queue_timeout":7,"service_interrupted":0,"store_closing":0}},"finance":{"wagesPaidCents":2000,"rentPaidCents":2000,"totalPaidCents":4000,"unpaidCents":0,"overdueCents":0,"pendingBills":0},"completedOrders":57,"expenseEntries":4,"shelfUnits":27,"warehouseUnits":40}]
+
+ ✓ tests/integration/simulation/MultiDayBusinessSimulation.test.ts (1 test) 78ms
+ ✓ tests/unit/weather/WeatherSeasonCustomerDemandPolicy.test.ts (8 tests) 163ms
+ ✓ tests/unit/layout/StoreLayoutDefaults.test.ts (12 tests) 67ms
+ ✓ tests/unit/layout/StoreAccessibility.test.ts (26 tests) 68ms
+ ✓ tests/unit/initialization.test.ts (9 tests) 59ms
+ ✓ tests/integration/weather/WeatherLoaderIntegration.test.ts (3 tests) 166ms
+ ✓ tests/unit/weather/WeatherRuntime.test.ts (18 tests) 66ms
+ ✓ tests/unit/weather/WeatherAssets.test.ts (3 tests) 53ms
+ ✓ tests/unit/config/ConfigValidation.test.ts (15 tests) 53ms
+ ✓ tests/integration/customer/CustomerRuntime.test.ts (1 test) 66ms
+ ✓ tests/integration/economy/RuntimeEconomy.test.ts (1 test) 46ms
+ ✓ tests/unit/world/TownDistrictMap.test.ts (8 tests) 33ms
+ ✓ tests/integration/customer/CustomerConsultationLifecycle.test.ts (7 tests) 27ms
+ ✓ tests/unit/world/PlayerAnimationClock.test.ts (13 tests) 52ms
+ ✓ tests/unit/shop/ShopEconomy.test.ts (19 tests) 24ms
+ ✓ tests/unit/config/RuntimeConfig.test.ts (2 tests) 52ms
+ ✓ tests/unit/weather/WeatherRandom.test.ts (13 tests) 25ms
+ ✓ tests/unit/layout/StoreLayoutService.test.ts (12 tests) 32ms
+ ✓ tests/unit/config/ShopConfig.test.ts (4 tests) 26ms
+ ✓ tests/unit/shop/ShopExperience.test.ts (21 tests) 20ms
+ ✓ tests/unit/random/DeterministicRandom.test.ts (8 tests) 20ms
+ ✓ tests/unit/architecture/coreIndependence.test.ts (2 tests) 19ms
+ ✓ tests/unit/layout/StoreLayout.test.ts (21 tests) 18ms
+ ✓ tests/unit/shop/ShopUiController.test.ts (15 tests) 24ms
+ ✓ tests/integration/customer/CheckoutService.test.ts (9 tests) 25ms
+ ✓ tests/unit/checkout/PresentationClock.test.ts (7 tests) 14ms
+ ✓ tests/unit/config/CategoryHierarchy.test.ts (4 tests) 16ms
+ ✓ tests/unit/customer/CustomerSimulation.test.ts (11 tests) 20ms
+ ✓ tests/integration/save/StoreLayoutSaveV5.test.ts (17 tests) 3143ms
+     ✓ v1/v2/v3 → v5 串联：统一校验与直接迁移函数一致；旧中间版本函数仍停在 v4（layout v1）  374ms
+     ✓ v5 缺 layout → 整套默认 + MISSING；layout 非对象/未知字段/schemaVersion 1 → 整套默认 + INVALID  715ms
+     ✓ v5 exterior 非法 → 仅回退默认 exterior（自定义 interior 保留）+ INVALID_EXTERIOR；frontage/facade 各类非法都能被识别  597ms
+ ✓ tests/unit/inventory/InventoryCost.test.ts (6 tests) 22ms
+ ✓ tests/unit/layout/StoreLayoutEffects.test.ts (26 tests) 13ms
+ ✓ tests/integration/audio/AudioAssetQa.test.ts (4 tests) 16ms
+ ✓ tests/unit/shop/ShopSnapshot.test.ts (6 tests) 32ms
+ ✓ tests/unit/ui/ShopLayout.test.ts (24 tests) 12ms
+ ✓ tests/integration/art/Task009HArtWiring.test.ts (7 tests) 8ms
+ ✓ tests/integration/ui/ShopViewWiring.test.ts (8 tests) 9ms
+ ✓ tests/unit/world/PlayerMotion.test.ts (10 tests) 14ms
+ ✓ tests/unit/world/DoorPortal.test.ts (14 tests) 21ms
+ ✓ tests/unit/layout/StoreLayoutEffectsApplication.test.ts (5 tests) 9ms
+ ✓ tests/unit/customer/EventSpawnHooks.test.ts (2 tests) 11ms
+ ✓ tests/unit/shop/AutomaticRestock.test.ts (3 tests) 20ms
+ ✓ tests/integration/art/Task009FArtWiring.test.ts (12 tests) 7ms
+ ✓ tests/unit/world/WorldNavigation.test.ts (11 tests) 13ms
+ ✓ tests/unit/animation/CustomerPresentationRouteBuffer.test.ts (5 tests) 9ms
+ ✓ tests/integration/customer/CustomerLayoutPolicyAndRoute.test.ts (4 tests) 10ms
+ ✓ tests/unit/shop/OperatingFinanceUi.test.ts (2 tests) 7ms
+ ✓ tests/unit/save/GameSaveMigrations.test.ts (9 tests) 5ms
+ ✓ tests/unit/weather/WeatherBusinessRules.test.ts (9 tests) 9ms
+ ✓ tests/unit/animation/PlayerFootContact.test.ts (7 tests) 6ms
+ ✓ tests/unit/customer/DynamicDemand.test.ts (3 tests) 8ms
+ ✓ tests/unit/shop/ShelfUiFilter.test.ts (2 tests) 9ms
+ ✓ tests/unit/weather/WeatherSnapshotValidator.test.ts (10 tests) 12ms
+ ✓ tests/unit/weather/WeatherTimeline.test.ts (14 tests) 6ms
+ ✓ tests/unit/art/ProductIconRegistry.test.ts (6 tests) 12ms
+ ✓ tests/unit/world/RegionRegistry.test.ts (3 tests) 6ms
+ ✓ tests/unit/shop/ShopGrowth.test.ts (2 tests) 8ms
+ ✓ tests/unit/customer/CustomerRoutes.test.ts (2 tests) 5ms
+ ✓ tests/unit/shop/ShelfTabs.test.ts (2 tests) 4ms
+ ✓ tests/unit/session/GameSession.test.ts (8 tests) 3ms
+ ✓ tests/unit/shop/OperatingExpense.test.ts (2 tests) 7ms
+ ✓ tests/integration/customer/CustomerStoreFlow.test.ts (2 tests) 8ms
+ ✓ tests/unit/weather/WeatherRulesValidator.test.ts (9 tests) 8ms
+ ✓ tests/unit/time/WorldClock.test.ts (15 tests) 7ms
+ ✓ tests/unit/ui/ShopThemeTokens.test.ts (8 tests) 4ms
+ ✓ tests/integration/environment/EnvironmentWiring.test.ts (3 tests) 5ms
+ ✓ tests/unit/animation/EightFrameGait.test.ts (7 tests) 7ms
+ ✓ tests/unit/weather/WeatherInfluenceAdapter.test.ts (9 tests) 12ms
+ ✓ tests/unit/world/RouteDistance.test.ts (3 tests) 7ms
+ ✓ tests/unit/events/WorldEventValidator.test.ts (4 tests) 8ms
+ ✓ tests/unit/shop/PurchaseCartView.test.ts (3 tests) 5ms
+ ✓ tests/unit/customer/CustomerIntentCard.test.ts (7 tests) 5ms
+ ✓ tests/unit/shop/OperatingFinance.test.ts (3 tests) 9ms
+ ✓ tests/unit/art/WorldDepthOrder.test.ts (7 tests) 6ms
+ ✓ tests/unit/checkout/CheckoutProgressModel.test.ts (7 tests) 6ms
+ ✓ tests/unit/world/EightDirectionMovement.test.ts (3 tests) 8ms
+ ✓ tests/unit/checkout/CashFeedbackModel.test.ts (4 tests) 5ms
+ ✓ tests/unit/animation/CharacterAnimationController.test.ts (4 tests) 3ms
+ ✓ tests/unit/animation/CustomerVisualGlide.test.ts (7 tests) 4ms
+ ✓ tests/unit/animation/WalkCycle.test.ts (5 tests) 5ms
+ ✓ tests/unit/audio/SfxVoicePolicy.test.ts (6 tests) 4ms
+ ✓ tests/unit/world/PlayerInput.test.ts (4 tests) 4ms
+ ✓ tests/unit/art/TownExteriorLayout.test.ts (6 tests) 8ms
+ ✓ tests/unit/art/ProductIconLayout.test.ts (7 tests) 5ms
+ ✓ tests/unit/checkout/CheckoutPresentationTracker.test.ts (5 tests) 3ms
+ ✓ tests/unit/time/GameCalendar.test.ts (6 tests) 5ms
+ ✓ tests/unit/shop/SupplierAvailabilityEvent.test.ts (1 test) 4ms
+ ✓ tests/unit/customer/CustomerCheckoutQueue.test.ts (2 tests) 3ms
+ ✓ tests/unit/customer/CustomerMovement.test.ts (3 tests) 3ms
+ ✓ tests/unit/audio/AudioManifest.test.ts (4 tests) 5ms
+ ✓ tests/unit/save/SaveSafetyPolicy.test.ts (21 tests) 4ms
+ ✓ tests/unit/save/SaveDiagnostics.test.ts (12 tests) 7ms
+ ✓ tests/unit/environment/WorldEnvironment.test.ts (5 tests) 3ms
+ ✓ tests/unit/customer/CustomerStatusIconView.test.ts (6 tests) 5ms
+ ✓ tests/unit/config/contentFiles.test.ts (3 tests) 3ms
+ ✓ tests/unit/art/PixelStyleRegistry.test.ts (2 tests) 3ms
+ ✓ tests/unit/tools/EventStudioEntry.test.ts (5 tests) 3ms
+ ✓ tests/unit/economy/MoneyWallet.test.ts (4 tests) 4ms
+ ✓ tests/unit/world/CameraRig.test.ts (5 tests) 3ms
+ ✓ tests/unit/shop/UnifiedStockVisual.test.ts (2 tests) 1ms
+ ✓ tests/unit/audio/AudioSettings.test.ts (5 tests) 2ms
+ ✓ tests/integration/simulation/V02AlphaMultiDay.test.ts (2 tests) 9188ms
+     ✓ 14 个营业日、12 个确定性种子：员工上下班、真实交易、费用自动支付与账本一致，调参后可覆盖费用  4833ms
+     ✓ 12 种子 × 14 日：高价抑制成交与毛利/净收益，低价换量但单位毛利不足以弥补  4355ms
+
+ Test Files  120 passed (120)
+      Tests  865 passed (865)
+   Start at  04:07:20
+   Duration  9.58s (transform 3.36s, setup 0ms, import 10.06s, tests 26.83s, environment 8ms)
+

@@ -1,0 +1,17 @@
+{
+ "tag": "015f3-pure-final",
+ "startedAt": "2026-12-25T19:57:24.955Z",
+ "note": "015F-3 纯净正常游戏录像：无调试标记/无PiP/无说明覆盖层；仅隐藏预览.toolbar；正常HUD保留；真实键盘；正常跟随镜头；64px/s C=32（运行时override）",
+ "takes": [],
+ "errors": [],
+ "take": {
+  "frames": 914,
+  "spanSeconds": 15.249,
+  "avgFps": 59.87,
+  "durationSeconds": 15.266,
+  "firstFrameTs": 1798228660.04897,
+  "lastFrameTs": 1798228675.29841
+ },
+ "finishedAt": "2026-12-25T19:57:55.624Z",
+ "ok": true
+}

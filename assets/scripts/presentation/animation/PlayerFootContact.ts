@@ -144,10 +144,32 @@ export function mirrorFootContactTableWithPhaseSwap(source: readonly FootContact
 
 export const LEFT_FOOT_CONTACT_FRAMES = mirrorFootContactTableWithPhaseSwap(RIGHT_FOOT_CONTACT_FRAMES);
 export const DOWN_LEFT_FOOT_CONTACT_FRAMES = mirrorFootContactTableWithPhaseSwap(DOWN_RIGHT_FOOT_CONTACT_FRAMES);
-// TASK-015F-3 TEMP：实际 up_left/up_right 需背面 3/4 新素材；素材到位前仅用 up v2B 镜像做控制/相位工程测试，不当作最终美术。
-const UP_MIRROR_TEMP = mirrorFootContactTableWithPhaseSwap(UP_FOOT_CONTACT_FRAMES);
-export const UP_LEFT_FOOT_CONTACT_FRAMES = UP_MIRROR_TEMP;
-export const UP_RIGHT_FOOT_CONTACT_FRAMES = UP_MIRROR_TEMP;
+/**
+ * TASK-015F-3：右上↗ 正式美术 up-right-redraw-v2 的 2D 脚掌接触表（架构师 03:38 通过美术；不再使用 up 镜像占位）。
+ * - 接触/承重语义沿用已审核标注：row1 左脚前伸接触 = 较高前靴；row5 右脚前伸接触 = 较高前靴；低位靴是后脚。
+ * - 左锚点 rows1..5 沿“前靴上缘→落低→蹬离”滚动： (20,57)→(18,60)→(15,63)→(12,65)→(9,68)；
+ *   row5 左脚已进入离地过渡（右接触），地面投影点 (9,68) 标 estimated=true（非可见靴像素；其余4点均 alpha=255 实测）。
+ * - 右锚点 rows5..8+下一周期row1 沿“前靴上缘→落低→后拖”： (33,52)→(29,54)→(26,56)→(25,62)→(21,62)，全部为可见像素 alpha=255。
+ * - 实际 trace（4px/帧、64px/s、C=32，见 015f3-8dir-final-2d-summary.json）：
+ *   边界 左 along 1.49 / perp 0.71 / full2d 1.49，右 along 0.75 / perp 3.54 / full2d 3.60；
+ *   全渲染 左 along 3.95 / perp 0.71 / full2d 4.02，右 along 3.95 / perp 3.54 / full2d 5.25；均达边界≤4、全渲染≤6。
+ */
+export const UP_RIGHT_FOOT_CONTACT_FRAMES: readonly FootContactFrame[] = Object.freeze([
+  { frame: 0, supportFoot: "both", leftContact: { x: 19.5, y: 68.5 }, rightContact: { x: 27.0, y: 68.5 }, leftEstimated: true, rightEstimated: true },
+  { frame: 1, supportFoot: "both", leftContact: { x: 20.0, y: 57.0 }, rightContact: { x: 21.0, y: 62.0 } },
+  { frame: 2, supportFoot: "left", leftContact: { x: 18.0, y: 60.0 }, rightContact: null },
+  { frame: 3, supportFoot: "left", leftContact: { x: 15.0, y: 63.0 }, rightContact: null },
+  { frame: 4, supportFoot: "left", leftContact: { x: 12.0, y: 65.0 }, rightContact: null },
+  { frame: 5, supportFoot: "both", leftContact: { x: 9.0, y: 68.0 }, rightContact: { x: 33.0, y: 52.0 }, leftEstimated: true },
+  { frame: 6, supportFoot: "right", leftContact: null, rightContact: { x: 29.0, y: 54.0 } },
+  { frame: 7, supportFoot: "right", leftContact: null, rightContact: { x: 26.0, y: 56.0 } },
+  { frame: 8, supportFoot: "right", leftContact: null, rightContact: { x: 25.0, y: 62.0 } },
+]);
+/**
+ * 左上↖ = 右上↗ v2 水平镜像 + 8帧循环偏移4行 + 解剖学左右脚互换（架构师 03:38 正式批准该相位修正镜像）。
+ * 表由 up_right 表使用同一 mirrorFootContactTableWithPhaseSwap 自动派生，保证美术与接触点镜像一致。
+ */
+export const UP_LEFT_FOOT_CONTACT_FRAMES = mirrorFootContactTableWithPhaseSwap(UP_RIGHT_FOOT_CONTACT_FRAMES);
 
 export const FOOT_CONTACT_BY_DIRECTION: Record<PlayerFootContactDirection, readonly FootContactFrame[]> = Object.freeze({
   right: RIGHT_FOOT_CONTACT_FRAMES,
