@@ -11,6 +11,7 @@ import type { PlayerLocationSnapshot } from "../../application/world/PlayerLocat
 import type { RegionDefinition } from "../../domain/world/RegionDefinition";
 import type { Direction, WorldPosition } from "../../domain/world/WorldPosition";
 import { CharacterAnimationController } from "../animation/CharacterAnimationController";
+import { resolveFootContactFrame, type WorldFootContactFrame } from "../animation/PlayerFootContact";
 import { resolveWalkCycle } from "../animation/WalkCycle";
 import {
   PIXEL_ART_CELL_HEIGHT,
@@ -169,6 +170,17 @@ export class WorldView {
   /** TASK-015B：只读步态诊断（移动帧/相位/是否真实位移驱动；不写存档）。 */
   public getPlayerAnimationDebugState(): (ReturnType<CharacterAnimationController["update"]> & { cellKey: string }) | null {
     return this.lastPlayerPose === null ? null : { ...this.lastPlayerPose, cellKey: this.playerCellKey };
+  }
+
+  /**
+   * TASK-015F-1 v2：当前帧脚部接触调试（仅 015F 原型右向 col6 / prototype-mirror col2 有意义；
+   * 其它方向暂为占位，返回 null，避免把占位方向误当正式接触数据）。
+   */
+  public getPlayerFootContactDebugState(): WorldFootContactFrame | null {
+    if (this.lastPlayerPose === null) return null;
+    const column = this.lastPlayerPose.column;
+    if (column !== 6 && column !== 2) return null;
+    return resolveFootContactFrame(this.lastPlayerPose.row, { x: this.lastPlayerX, y: this.lastPlayerY }, column === 2);
   }
 
   public updatePlayer(position: WorldPosition, facing: Direction, deltaSeconds = 0): void {

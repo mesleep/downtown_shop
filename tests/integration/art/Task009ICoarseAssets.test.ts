@@ -119,9 +119,13 @@ describe("TASK-009I 2px 粗像素变体（13 张世界美术，画布/布局不�
     expect(env).toContain("resolveArtPathForStyle(detailedPath, this.pixelStyle)");
   });
 
-  it("原详细素材未被覆盖：6 角色 384×360 / 商品 128×64 / 场景原尺寸 / patch 128×64 仍存在且 importer 非 *", () => {
+  it("详细素材存在：主角 015F 原型 384×648 / 其余角色 384×360 / 商品 128×64 / 场景原尺寸 / patch 128×64；importer 非 *", () => {
     const src = decodeRgbaPng(resolve(ROOT, "assets/resources/art/characters/player/sheet.png"));
-    expect([src.width, src.height]).toEqual([384, 360]);
+    expect([src.width, src.height]).toEqual([384, 648]);
+    for (const key of ["employee", "customer_student", "customer_resident", "customer_office_worker", "customer_frugal_resident"]) {
+      const other = decodeRgbaPng(resolve(ROOT, "assets/resources/art/characters", key, "sheet.png"));
+      expect([other.width, other.height], key).toEqual([384, 360]);
+    }
     const prod = decodeRgbaPng(resolve(ROOT, "assets/resources/art/shop/products.png"));
     expect([prod.width, prod.height]).toEqual([128, 64]);
     for (const scene of ["shop", "market", "old_street"]) {

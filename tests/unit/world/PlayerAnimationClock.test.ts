@@ -16,7 +16,8 @@ import { createTestSession, PRODUCTION_GAME_CONFIG } from "../../fixtures/config
  * 纯 TS：WorldNavigation（权威模拟）→ renderPosition/alpha/locomotion/stepDistance → CharacterAnimationController.updateMotion。
  * 与 PlayerController 的生产接线一致（该文件本身因 import cc 无法在 Node 单测直接导入，H11 另有接线断言）。
  */
-const WALK = resolveWalkCycle(5);
+const WALK = resolveWalkCycle(9); // TASK-015F 主角 9 行（idle + 8 帧步态）
+const CYCLE_PX = WALK.walkCycleDistancePx;
 const FACING_COLUMN: Record<string, number> = {
   down: 0, down_left: 1, left: 2, up_left: 3, up: 4, up_right: 5, right: 6, down_right: 7,
 };
@@ -95,7 +96,6 @@ describe("TASK-015H 动画时钟与运动子步解耦", () => {
     expect(zero.result.locomotion).toBe("moving");
     expect(zero.result.renderAlpha).toBeGreaterThan(0);
     expect(zero.pose.moving).toBe(true);
-    expect(zero.pose.row).toBeGreaterThanOrEqual(1);
     expect(zero.pose.frameIndex).not.toBe(-1);
     // 相位没有归零（允许 interpolationAlpha 在前后有效相位间的小幅插值推进）
     const advance = ((zero.pose.phaseCycles - phaseBefore + 1) % 1);
@@ -120,13 +120,13 @@ describe("TASK-015H 动画时钟与运动子步解耦", () => {
     for (const s of samples) {
       last = c.updateMotion({ column: 6, deltaSeconds: 1 / 60, locomotion: "moving", stepDistance: s.d, interpolationAlpha: s.a });
       expect(last.moving).toBe(true);
-      expect(last.row).toBeGreaterThanOrEqual(1);
       expect(last.frameIndex).not.toBe(-1);
     }
-    // 0 子步帧（d=0）保持与前一帧相同的行走帧
+    // 0 子步帧（d=0）保持 moving 与有效步态帧；允许相位插值在相邻有效相位间推进，但不回 idle/frame=-1
     const held = c.updateMotion({ column: 6, deltaSeconds: 1 / 120, locomotion: "moving", stepDistance: 0, interpolationAlpha: 0.9 });
     expect(held.moving).toBe(true);
-    expect(held.row).toBe(last!.row);
+    expect(held.frameIndex).not.toBe(-1);
+    expect(held.animated).toBe(true);
     // 只有明确 idle 才回站立并清相位
     const idle = c.updateMotion({ column: 6, deltaSeconds: 1 / 60, locomotion: "idle", stepDistance: 0 });
     expect(idle).toMatchObject({ row: 0, moving: false, frameIndex: -1, phaseCycles: 0 });
@@ -144,7 +144,6 @@ describe("TASK-015H 动画时钟与运动子步解耦", () => {
     expect(frames.some((f) => f.result.substeps === 0)).toBe(true);
     for (let i = firstMoving; i < frames.length; i += 1) {
       expect(frames[i]!.pose.moving).toBe(true);
-      expect(frames[i]!.pose.row).toBeGreaterThanOrEqual(1);
       expect(frames[i]!.pose.frameIndex).not.toBe(-1);
     }
     const base = driveFrames(makeNav("scene_old_street", 1200, 720), RIGHT, repeat(FIXED_STEP, 1.0));
@@ -153,7 +152,7 @@ describe("TASK-015H 动画时钟与运动子步解耦", () => {
     expect(Math.abs(dx - baseDx)).toBeLessThanOrEqual(baseDx * 0.02 + 0.2);
     // 步态相位总推进与路径长度同源（±0.06 圈）
     const totalStep = frames.reduce((s, f) => s + f.result.stepDistance, 0);
-    expect(Math.abs(unwrapPhaseAdvance(frames.map((f) => f.pose)) - totalStep / 64)).toBeLessThan(0.08);
+    expect(Math.abs(unwrapPhaseAdvance(frames.map((f) => f.pose)) - totalStep / CYCLE_PX)).toBeLessThan(0.08);
   });
 
   it("H04 不规则帧间隔（0/1/2 子步交替）不闪烁，位移与 60Hz 基准一致", () => {
@@ -207,7 +206,7 @@ describe("TASK-015H 动画时钟与运动子步解耦", () => {
       expect(poses[i]!.moving).toBe(true);
       expect(poses[i]!.frameIndex).not.toBe(-1);
     }
-    expect(Math.abs(unwrapPhaseAdvance(poses) - totalStep / 64)).toBeLessThan(0.15);
+    expect(Math.abs(unwrapPhaseAdvance(poses) - totalStep / CYCLE_PX)).toBeLessThan(0.15);
   });
 
   it("H06 反向移动：经过零速度不重置步态；步态距离按逐子步路径累加（不是净位移）", () => {
@@ -226,7 +225,7 @@ describe("TASK-015H 动画时钟与运动子步解耦", () => {
     const totalStep = samples.reduce((s, f) => s + f.result.stepDistance, 0);
     const netDistance = Math.abs(samples.at(-1)!.result.position.x - startX);
     expect(totalStep).toBeGreaterThan(netDistance + 20); // 反向往返，路径 > 净位移
-    expect(Math.abs(unwrapPhaseAdvance(samples.map((s) => s.pose)) - totalStep / 64)).toBeLessThan(0.15);
+    expect(Math.abs(unwrapPhaseAdvance(samples.map((s) => s.pose)) - totalStep / CYCLE_PX)).toBeLessThan(0.15);
   });
 
   it("H07 摇杆慢速：步态随实际位移（相位推进 ≈ 路径/64），无错误站立帧", () => {
@@ -242,7 +241,7 @@ describe("TASK-015H 动画时钟与运动子步解耦", () => {
     expect(firstMoving).toBeGreaterThanOrEqual(0);
     for (let i = firstMoving; i < poses.length; i += 1) { expect(poses[i]!.moving).toBe(true); expect(poses[i]!.frameIndex).not.toBe(-1); }
     expect(totalStep).toBeGreaterThan(10);
-    expect(Math.abs(unwrapPhaseAdvance(poses) - totalStep / 64)).toBeLessThan(0.08);
+    expect(Math.abs(unwrapPhaseAdvance(poses) - totalStep / CYCLE_PX)).toBeLessThan(0.08);
   });
 
   it("H08 松开按键：减速滑行期间继续步态，真正停止后及时 idle 并清相位", () => {

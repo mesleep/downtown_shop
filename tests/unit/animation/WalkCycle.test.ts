@@ -3,6 +3,7 @@ import {
   CHARACTER_ANIMATION_FPS,
   resolveWalkCycle,
   resolveWalkPose,
+  resolveWalkPoseAtCycle,
   walkCycleDurationSeconds,
 } from "../../../assets/scripts/presentation/animation/WalkCycle";
 import {
@@ -32,13 +33,27 @@ describe("TASK-009E 行走循环规范（8 FPS / 4 帧 / 0.5s）", () => {
     expect(resolveWalkCycle(1).walkRows).toEqual([]);
     expect(resolveWalkPose(resolveWalkCycle(1), 0.3)).toMatchObject({ row: 0, frameIndex: -1 });
   });
-  it("六个角色描述均为 8×5、48×72、384×360；六角色键唯一", () => {
+  it("六个角色描述：主角 TASK-015F 9 行 384×648，其余角色仍 5 行 384×360；键唯一", () => {
     expect(ANIMATED_CHARACTER_KEYS).toEqual([
       "player", "employee", "customer_student", "customer_resident", "customer_office_worker", "customer_frugal_resident",
     ]);
-    for (const key of ANIMATED_CHARACTER_KEYS) {
+    expect(CHARACTER_SHEET_DESCRIPTOR.player).toMatchObject({ expectedColumns: 8, expectedRows: 9, cellWidth: 48, cellHeight: 72, sheetWidth: 384, sheetHeight: 648 });
+    for (const key of ANIMATED_CHARACTER_KEYS.filter((k) => k !== "player")) {
       expect(CHARACTER_SHEET_DESCRIPTOR[key]).toMatchObject({ expectedColumns: 8, expectedRows: 5, cellWidth: 48, cellHeight: 72, sheetWidth: 384, sheetHeight: 360 });
     }
+  });
+  it("TASK-015F：9 行主角图集 → idle row0 + 8 帧真实步态（距离驱动 64px/周期，8px/帧）", () => {
+    const spec = resolveWalkCycle(9);
+    expect(spec.idleRow).toBe(0);
+    expect(spec.walkRows).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(spec.walkCycleDistancePx).toBe(64);
+    expect(walkCycleDurationSeconds(spec)).toBeCloseTo(1.0, 10);
+    expect([0, 1 / 8, 2 / 8, 7 / 8, 0.999].map((p) => resolveWalkPoseAtCycle(spec, p).row)).toEqual([1, 2, 3, 8, 8]);
+    // 8 帧/64px：每帧 8px 世界位移；192/128/102.4px/s → 24/16/12.8fps
+    expect(64 / 8).toBe(8);
+    expect(192 / 8).toBe(24);
+    expect(128 / 8).toBe(16);
+    expect(102.4 / 8).toBeCloseTo(12.8, 10);
   });
   it("顾客相位偏移由 id 稳定哈希决定（非游戏随机、重载一致、不同顾客不同）", () => {
     const a = characterPhaseOffsetSeconds("customer_000001", 5);

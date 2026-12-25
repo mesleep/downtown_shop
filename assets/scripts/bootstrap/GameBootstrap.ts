@@ -942,6 +942,7 @@ export class GameBootstrap extends Component {
       animationRow: animation === null ? null : animation.row,
       animationMoving: animation === null ? null : animation.moving,
       animationPhaseCycles: animation === null ? null : (animation.phaseCycles ?? null),
+      footContact: this.worldView?.getPlayerFootContactDebugState?.() ?? null,
       cameraCenter: camera === null ? null : (camera as { center?: unknown }).center ?? null,
       cameraMode: camera === null ? null : (camera as { mode?: unknown }).mode ?? null,
       regionId: runtime.navigation.getCurrentRegion().id,

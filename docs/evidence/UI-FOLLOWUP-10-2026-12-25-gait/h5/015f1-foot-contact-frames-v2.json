@@ -1,0 +1,17 @@
+{
+  "task": "TASK-015F-1 v2",
+  "note": "局部接触点（单位=精灵格像素，48×72 格）：coarse 右向图集 col6 的 y=68 行、alpha≥128 鞋底轮廓中心（架构师 015F-1 二审同口径的近似接触点，不是精确脚掌接触点）。世界坐标：worldX=renderRoot.x+(localX+0.5-24)；worldY=renderRoot.y+67-localY；左向 prototype-mirror 取反X并交换左右。支撑相：row1..5 左脚承重（row1 接触、row5 双接触离地）；row5..8 右脚承重（row5 接触、row8 蹬离）。",
+  "idleRow": 0,
+  "walkRowOrder": ["左脚接触", "左脚承重", "右脚经过", "右脚向前", "右脚接触", "右脚承重", "左脚经过", "左脚向前"],
+  "frames": [
+    { "frame": 0, "supportFoot": "both", "leftContact": { "x": 19.5, "y": 68.5 }, "rightContact": { "x": 28.5, "y": 68.5 } },
+    { "frame": 1, "supportFoot": "left", "leftContact": { "x": 29.5, "y": 68.5 }, "rightContact": { "x": 15.5, "y": 68.5 }, "note": "右脚为后脚趾离地接触点（记录，不列支撑）" },
+    { "frame": 2, "supportFoot": "left", "leftContact": { "x": 24.5, "y": 68.5 }, "rightContact": null },
+    { "frame": 3, "supportFoot": "left", "leftContact": { "x": 22.5, "y": 68.5 }, "rightContact": null },
+    { "frame": 4, "supportFoot": "left", "leftContact": { "x": 16.5, "y": 68.5 }, "rightContact": null },
+    { "frame": 5, "supportFoot": "both", "leftContact": { "x": 14.5, "y": 68.5 }, "rightContact": { "x": 29.5, "y": 68.5 }, "note": "双接触：左脚离地，右脚新接触；左承重段含 row5，右承重段起于 row5" },
+    { "frame": 6, "supportFoot": "right", "leftContact": null, "rightContact": { "x": 26.5, "y": 68.5 } },
+    { "frame": 7, "supportFoot": "right", "leftContact": null, "rightContact": { "x": 20.5, "y": 68.5 } },
+    { "frame": 8, "supportFoot": "right", "leftContact": null, "rightContact": { "x": 14.5, "y": 68.5 } }
+  ]
+}

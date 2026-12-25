@@ -3,7 +3,9 @@
  *
  * Sheet contract (new animated assets): 8 columns × 5 rows, 48×72 per cell.
  *   columns: down, down_left, left, up_left, up, up_right, right, down_right
- *   row0 idle, row1 contact-left, row2 passing, row3 contact-right, row4 passing-opposite
+ *   row0 idle, row1..4 contact-left/passing/contact-right/passing-opposite（5 行旧图集）
+ *   TASK-015F：主角 9 行图集（384×648）= row0 idle + row1..8 八帧完整步态
+ *     （接触→承重下降→经过→上升 × 左/右两步）。
  *
  * TASK-009J: walking animation is **distance-driven**, not a wall-clock loop:
  *   phase += distanceMoved / walkCycleDistancePx;
@@ -17,6 +19,8 @@
 export const CHARACTER_ANIMATION_FPS = 8;
 export const CHARACTER_WALK_FRAME_COUNT = 4;
 export const CHARACTER_ANIMATION_ROW_COUNT = 5;
+/** TASK-015F：主角八帧步态的 9 行图集（row0 idle + row1..8 walk）。 */
+export const CHARACTER_EIGHT_FRAME_ROW_COUNT = 9;
 export const CHARACTER_IDLE_ROW = 0;
 /** TASK-009J tuning: one full 4-frame walk cycle per these world pixels. */
 export const CHARACTER_PLAYER_WALK_CYCLE_DISTANCE_PX = 64;
@@ -57,7 +61,7 @@ function validDistance(value: number | undefined): number {
     : CHARACTER_DEFAULT_WALK_CYCLE_DISTANCE_PX;
 }
 
-/** Resolve a sheet with `totalRows` rows to a cycle. New 5-row sheets get 4 walk frames. */
+/** Resolve a sheet with `totalRows` rows to a cycle. 9-row (player 015F) gets 8 walk frames; 5-row gets 4. */
 export function resolveWalkCycle(
   totalRows: number,
   phaseOffsetSeconds = 0,
@@ -71,6 +75,12 @@ export function resolveWalkCycle(
     phaseOffsetSeconds: safeOffset,
     walkCycleDistancePx: distance,
   };
+  if (rows >= CHARACTER_EIGHT_FRAME_ROW_COUNT) {
+    // TASK-015F：主角专用 9 行图集，8 张真实步态帧；距离驱动不变（64px/周期 = 8px/帧）。
+    const walkRows = [1, 2, 3, 4, 5, 6, 7, 8];
+    const duration = walkRows.length / CHARACTER_ANIMATION_FPS;
+    return { ...common, idleRow: CHARACTER_IDLE_ROW, walkRows, phaseOffsetCycles: normalizeClockwise(safeOffset / duration) };
+  }
   if (rows >= CHARACTER_ANIMATION_ROW_COUNT) {
     const walkRows = [1, 2, 3, 4];
     const duration = walkRows.length / CHARACTER_ANIMATION_FPS;

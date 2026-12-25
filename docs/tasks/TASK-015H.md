@@ -1,6 +1,8 @@
 # TASK-015H — 动画时钟与运动子步解耦 + 固定步渲染插值（P0，GPT 架构师 20:52 授权）
 
-状态：**IMPLEMENTED_PENDING_REVIEW（按架构师 20:52 授权完成代码/自动化/H5 对照；待用户亲自试玩确认）**。来源：[architect-reply-2052.md](../evidence/UI-FOLLOWUP-8-2026-12-25-motion-video/architect-reply-2052.md)（原文）/[易读版](../evidence/UI-FOLLOWUP-8-2026-12-25-motion-video/architect-reply-2052-condensed.md)；前置：[UI-FOLLOWUP-8 README](../evidence/UI-FOLLOWUP-8-2026-12-25-motion-video/README.md)、[TASK-015A](TASK-015A.md)/[015B](TASK-015B.md)。
+状态（2026-12-26 更新）：**015H 修复保留并已生效**——用户 22:29 确认“不抽搐了”；后续步态自然度改由 **TASK-015F** 接续（015I 不通过 → 015F-1 v3 已通过 → 015F-2 进行中，用户最终验收暂不开放）。以下 015H 代码/自动化/H5 对照记录保留，不再单独等用户验收。
+
+> 原始状态行（历史）：**IMPLEMENTED_PENDING_REVIEW（按架构师 20:52 授权完成代码/自动化/H5 对照；待用户亲自试玩确认）**。来源：[architect-reply-2052.md](../evidence/UI-FOLLOWUP-8-2026-12-25-motion-video/architect-reply-2052.md)（原文）/[易读版](../evidence/UI-FOLLOWUP-8-2026-12-25-motion-video/architect-reply-2052-condensed.md)；前置：[UI-FOLLOWUP-8 README](../evidence/UI-FOLLOWUP-8-2026-12-25-motion-video/README.md)、[TASK-015A](TASK-015A.md)/[015B](TASK-015B.md)。
 
 ## 根因（已由架构师逐帧确认）
 - 录像 3.43–3.57s（第一段向右移动）：主角仍向右移动，却两次从行走帧切回站立帧（3.467s、3.517s idle），相邻帧 +6px → 0px；与既有 trace `substeps=0 → animationFrame=-1` 吻合。

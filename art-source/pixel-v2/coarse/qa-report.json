@@ -1,7 +1,7 @@
 {
   "task": "TASK-009I",
   "pack": "pixel-v2-coarse",
-  "generatedAt": "2026-12-24T22:14:55+0800",
+  "generatedAt": "2026-12-26T00:40:00+0800",
   "totalChecks": 164,
   "passed": 164,
   "failed": 0,
@@ -10,7 +10,7 @@
     {
       "check": "size-preserved:character:player",
       "ok": true,
-      "detail": "source=(384, 360), variant=(384, 360), coarseGrid=(192x180)"
+      "detail": "source=(384, 648), variant=(384, 648), coarseGrid=(192x324)"
     },
     {
       "check": "reload-equals-expected:character:player",
@@ -20,7 +20,7 @@
     {
       "check": "blocks-uniform-2x2:character:player",
       "ok": true,
-      "detail": "blocks=34560, nonUniformBlocks=0"
+      "detail": "blocks=62208, nonUniformBlocks=0"
     },
     {
       "check": "deterministic:character:player",
@@ -35,22 +35,22 @@
     {
       "check": "alpha-valid:character:player",
       "ok": true,
-      "detail": "alpha=[0,255] bbox=[6, 6, 376, 358]"
+      "detail": "alpha=[0,255] bbox=[6, 2, 376, 646]"
     },
     {
       "check": "alpha-mass-preserved:character:player",
       "ok": true,
-      "detail": "meanAlpha 108.808 -> 108.822 (delta 0.014)"
+      "detail": "meanAlpha 97.519 -> 97.534 (delta 0.015)"
     },
     {
       "check": "edge-alpha-expansion-bounded:character:player",
       "ok": true,
-      "detail": "visibleRatio 0.4267 -> 0.458652 (+0.0320); blocks touching silhouette become 2px semi-transparent"
+      "detail": "visibleRatio 0.382427 -> 0.422325 (+0.0399); blocks touching silhouette become 2px semi-transparent"
     },
     {
       "check": "cells-preserved:character:player",
       "ok": true,
-      "detail": "40/40 cells non-empty; deltas 0.0263..0.0417"
+      "detail": "40/40 cells non-empty; deltas 0.0365..0.0437"
     },
     {
       "check": "size-preserved:character:employee",
@@ -660,7 +660,7 @@
     {
       "check": "preview:art-source/pixel-v2/coarse/preview/characters/player_compare_x2.png",
       "ok": true,
-      "detail": "1604x852"
+      "detail": "1604x1428"
     },
     {
       "check": "preview:art-source/pixel-v2/coarse/preview/characters/employee_compare_x2.png",
@@ -720,7 +720,7 @@
     {
       "check": "preview-exists:player_compare_x2.png",
       "ok": true,
-      "detail": "1604x852 297538B"
+      "detail": "1604x1428 185668B"
     },
     {
       "check": "preview-exists:employee_compare_x2.png",
@@ -750,7 +750,7 @@
     {
       "check": "preview-exists:characters_contact_x2.png",
       "ok": true,
-      "detail": "1624x1076 399762B"
+      "detail": "1624x1076 374125B"
     },
     {
       "check": "preview-exists:scene_shop_compare_x2.png",
@@ -805,7 +805,7 @@
     {
       "check": "all-2x2-blocks-uniform",
       "ok": true,
-      "detail": "1190400/1190400 blocks uniform, nonUniform=0"
+      "detail": "1218048/1218048 blocks uniform, nonUniform=0"
     },
     {
       "check": "all-character-product-cells-nonempty",
@@ -820,7 +820,7 @@
     {
       "check": "premultiplied-alpha-handled",
       "ok": true,
-      "detail": "alpha mass conserved on all 14 assets; mixedAlphaBlocks=40471; naive(un-premultiplied) box would differ on 14881 mixed blocks (14486 darker, 288 brighter; max dark 191.0, max bright 86.53 luma)"
+      "detail": "alpha mass conserved on all 14 assets; mixedAlphaBlocks=43213; naive(un-premultiplied) box would differ on 17623 mixed blocks (17228 darker, 288 brighter; max dark 191.0, max bright 86.53 luma)"
     },
     {
       "check": "manifest-self-check",
@@ -829,7 +829,7 @@
     }
   ],
   "sources": {
-    "assets/resources/art/characters/player/sheet.png": "9ecb52487d0c63cfd1847678423f4b9c1b5c2ab85c7563040d9e9eaaedecb90e",
+    "assets/resources/art/characters/player/sheet.png": "ac2e7716046075815f8f6f3ffb7a17cf6abe93e4624bfebc471909e6d4c3f04f",
     "assets/resources/art/characters/employee/sheet.png": "890ceb3ec704410403e5503647fbec89897f0d871165be8c78f842ca8567d609",
     "assets/resources/art/characters/customer_student/sheet.png": "2907a650940d708ab216d1a27855802f403c82fe91d41fc9180ee38e3e0d84a2",
     "assets/resources/art/characters/customer_resident/sheet.png": "ea122784beed3d2ad6be6326e88eeac3fbfddbe4694db72f69f3d3d61f0666fa",
@@ -850,14 +850,14 @@
     "productAtlases": 1,
     "seasonPatches": 4,
     "scenes": 3,
-    "blocksTotal": 1190400,
-    "blocksUniform": 1190400,
+    "blocksTotal": 1218048,
+    "blocksUniform": 1218048,
     "blocksNonUniform": 0,
     "cellsTotal": 248,
     "cellsNonEmpty": 248,
-    "mixedAlphaBlocks": 40471,
-    "naiveDifferingMixedBlocks": 14881,
-    "naiveDarkerMixedBlocks": 14486,
+    "mixedAlphaBlocks": 43213,
+    "naiveDifferingMixedBlocks": 17623,
+    "naiveDarkerMixedBlocks": 17228,
     "naiveBrighterMixedBlocks": 288,
     "naiveMaxDarkeningLuma": 191.0,
     "naiveMaxBrighteningLuma": 86.53,

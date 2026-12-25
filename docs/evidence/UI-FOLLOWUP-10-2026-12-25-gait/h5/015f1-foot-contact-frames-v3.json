@@ -1,0 +1,19 @@
+{
+  "task": "TASK-015F-1 v3",
+  "note": "局部接触点（单位=精灵格像素，48×72 格）：v3 修正后 coarse 右向图集 col6 的 y=68 行、alpha≥128 鞋底轮廓中心（近似接触点）。世界X=renderRoot.x+(localX+0.5-24)；世界Y=renderRoot.y+67-localY；左向 prototype-mirror 取反X并交换左右。对称承重阶段：左脚 row1接触→row2承重→row3经过→row4上升→row5离地；右脚 row5接触→row6承重→row7经过→row8上升→下一周期 row1离地。row1/row5 为双脚接触过渡（both），row0 idle both；row2..4 仅左，row6..8 仅右。A 方案：64px/s、C=32px、每帧4px、4步/秒、16fps。",
+  "supportStages": {
+    "left": { "contact": 1, "down": 2, "pass": 3, "up": 4, "off": 5 },
+    "right": { "contact": 5, "down": 6, "pass": 7, "up": 8, "off": "next-cycle-row1" }
+  },
+  "frames": [
+    { "frame": 0, "supportFoot": "both", "leftContact": { "x": 19.5, "y": 68.5 }, "rightContact": { "x": 28.5, "y": 68.5 }, "note": "idle（v1 未改；y68 为两靴合并轮廓，idle 接触点为近似值）" },
+    { "frame": 1, "supportFoot": "both", "leftContact": { "x": 29.5, "y": 68.5 }, "rightContact": { "x": 13.5, "y": 68.5 }, "note": "左脚新接触(29.5) + 右后趾离地(13.5)；双脚过渡" },
+    { "frame": 2, "supportFoot": "left", "leftContact": { "x": 25.5, "y": 68.5 }, "rightContact": null },
+    { "frame": 3, "supportFoot": "left", "leftContact": { "x": 21.5, "y": 68.5 }, "rightContact": null, "note": "抬高摆动脚（复制自 row2 后腿）后侧可见" },
+    { "frame": 4, "supportFoot": "left", "leftContact": { "x": 17.5, "y": 68.5 }, "rightContact": null, "note": "摆腿下移2px降低抬脚" },
+    { "frame": 5, "supportFoot": "both", "rightContact": { "x": 29.5, "y": 68.5 }, "leftContact": { "x": 13.5, "y": 68.5 }, "note": "右脚新接触(29.5) + 左后趾离地(13.5)；双脚过渡" },
+    { "frame": 6, "supportFoot": "right", "leftContact": null, "rightContact": { "x": 25.5, "y": 68.5 }, "note": "上身下移2px（承重下降与 row2 对称）；手臂下摆" },
+    { "frame": 7, "supportFoot": "right", "leftContact": null, "rightContact": { "x": 21.5, "y": 68.5 }, "note": "抬高摆动脚（复制自 row6 后腿）后侧可见；与 row3 对称" },
+    { "frame": 8, "supportFoot": "right", "leftContact": null, "rightContact": { "x": 17.5, "y": 68.5 }, "note": "支撑脚右移3px；摆动脚仍离地，落地过渡由 row1 左脚 29.5 接触接续" }
+  ]
+}

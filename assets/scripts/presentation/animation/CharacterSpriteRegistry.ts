@@ -25,7 +25,7 @@ export interface CharacterSheetDescriptor {
 }
 
 export const CHARACTER_SHEET_DESCRIPTOR: Readonly<Record<AnimatedCharacterKey, CharacterSheetDescriptor>> = {
-  player: { key: "player", expectedColumns: 8, expectedRows: 5, cellWidth: 48, cellHeight: 72, sheetWidth: 384, sheetHeight: 360 },
+  player: { key: "player", expectedColumns: 8, expectedRows: 9, cellWidth: 48, cellHeight: 72, sheetWidth: 384, sheetHeight: 648 },
   employee: { key: "employee", expectedColumns: 8, expectedRows: 5, cellWidth: 48, cellHeight: 72, sheetWidth: 384, sheetHeight: 360 },
   customer_student: { key: "customer_student", expectedColumns: 8, expectedRows: 5, cellWidth: 48, cellHeight: 72, sheetWidth: 384, sheetHeight: 360 },
   customer_resident: { key: "customer_resident", expectedColumns: 8, expectedRows: 5, cellWidth: 48, cellHeight: 72, sheetWidth: 384, sheetHeight: 360 },
@@ -59,7 +59,8 @@ export function resolveCharacterWalkCycle(
   const offset = key.startsWith("customer_") && customerId !== undefined
     ? characterPhaseOffsetSeconds(customerId, totalRows)
     : 0;
-  // TASK-009J: distance-driven gait; customers use 56px per 4-frame cycle, player/employee 64px.
+  // TASK-015F：只升级主角（9 行、8 帧真实步态）；顾客/员工恢复 015I 之前的 5 行 4 帧旧步态。
+  // 距离驱动不变：顾客 56px/周期；玩家/员工 64px/周期（玩家 8 帧 → 8px/帧）。
   const distance = key.startsWith("customer_")
     ? CHARACTER_CUSTOMER_WALK_CYCLE_DISTANCE_PX
     : CHARACTER_PLAYER_WALK_CYCLE_DISTANCE_PX;
