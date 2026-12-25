@@ -1,5 +1,7 @@
 # UI-FOLLOWUP-6 — 移动/镜头/营业状态与非暂停装修（2026-12-25）
 
+> **2026-12-25 19:36 更新**：用户反馈“人物移动还是有问题”，本目录的移动实现/H5 证据**未通过用户手感验收**。后续交接与已发现异常见 [docs/HANDOFF-2026-12-25-1936.md](../../HANDOFF-2026-12-25-1936.md) 与 [UI-FOLLOWUP-7](../UI-FOLLOWUP-7-2026-12-25-move-rework/README.md)。以下保留 14:30 的实现与证据记录，不代表验收通过。
+
 ## 来源
 - 用户原话（12:16，原封不动留档）：[architect-request-1216.md](architect-request-1216.md)（含“为什么主角的移动这么奇怪，还没有 NPC 的移动自然？…进入店面的装修…不要暂停整个游戏的时间…可以关店之后才可以装修…给我一个可以挪动界面的一个方法…着重改善人物的移动问题…”）。
 - 已实际发送给架构师（ChatGPT **6.2 Sol 极高**）：[architect-request-composed.png](architect-request-composed.png)、[architect-request-sent.png](architect-request-sent.png)、[architect-reply-final.png](architect-reply-final.png)、[architect-reply-streaming-start.png](architect-reply-streaming-start.png)。

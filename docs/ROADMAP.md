@@ -1,5 +1,7 @@
 # 开发路线、任务顺序与记录
 
+> **2026-12-25 19:36 最新状态（用户反馈，未解决）**：用户：“**人物移动还是有问题**”，并要求把当前文档/进度/开发方式/需求完整记录给别的 AI。本轮只记录、未改代码。先读 **[交接文档](HANDOFF-2026-12-25-1936.md)** 与 [UI-FOLLOWUP-7 反馈留档](evidence/UI-FOLLOWUP-7-2026-12-25-move-rework/README.md)。**015A/B 与 015E 移动验收 = 未通过/需返工**；下方“015A–E 已完成/H5 已补录”是开发记录，不是验收结论。已发现“0 子步帧把步态重置 idle”的数据异常（未修，待验证是否主因）。
+>
 > **2026-12-25 14:30 TASK-015A/B/C/D 已实现 + 015E 部分实机 — 等待用户验收；未 push**
 > - 015A 固定 60Hz 子步/模拟输入/swept AABB 滑动；015B 实际位移步态/朝向迟滞/只读 trace；015C CameraRig follow/free/layout、空白拖拽/IJKL/F/手形镜头、小图与装修观察余量；015D open/closing/closed、停新客且订单/预留/收银继续、排空才 closed、**非暂停装修**（移除 editor 暂停令牌，interactionMode 屏蔽玩家而非世界）、HUD 营业管理与 OPEN 装修二选一、**存档 v6**（layout v2，旧档补 open，closed 未排空拒绝）。详见 [TASK-015A](tasks/TASK-015A.md)、[TASK-015B](tasks/TASK-015B.md)、[TASK-015C](tasks/TASK-015C.md)、[TASK-015D](tasks/TASK-015D.md)、[TASK-015E](tasks/TASK-015E.md)。
 > - **检查**：`vitest` **117 文件 / 828 项全过**；`tsc -p tsconfig.core.json --noEmit` 0；H5 真实键盘 trace+GIF、镜头拖拽/IJKL/F、营业管理→打烊→真实等待排空→装修中真实等待 10 游戏分钟（paused=false）→取消/开门/取消打烊、真实备货→员工收银 served 0→1、在途 reserved 订单打烊后仍完成收银 served 2→3 再 closed（wallet 86700→87150）；`errors=[]`。证据 [UI-FOLLOWUP-6](evidence/UI-FOLLOWUP-6-2026-12-25-move-camera/README.md)。

@@ -1,6 +1,6 @@
 # TASK-015E — 集成回归、手感与 H5 实机（P0）
 
-状态：**IMPLEMENTED_PENDING_REVIEW**（自动验收清单已补齐；跨日真实等待/微信真机/015F/G 仍列在下方）。
+状态：**NEEDS_REWORK / 用户未通过（移动手感）**（2026-12-25 19:36 用户：“人物移动还是有问题”）。以下为已提交的实现与 H5 证据记录，不等于验收通过；最新交接先读 [docs/HANDOFF-2026-12-25-1936.md](../../HANDOFF-2026-12-25-1936.md)，反馈留档 [UI-FOLLOWUP-7](../evidence/UI-FOLLOWUP-7-2026-12-25-move-rework/README.md)。已发现待验证的 0 子步帧动画重置线索见交接 §5.4。
 
 ## 已取得证据（2026-12-25，Creator 3.8.8 预览 + headless Chrome CDP，1280×720，另 1280×559）
 

@@ -1,6 +1,6 @@
 # TASK-015B — 实际位移驱动步态、朝向迟滞与表现（P0，依赖 015A）
 
-状态：**IMPLEMENTED_PENDING_REVIEW**。
+状态：**NEEDS_REWORK（用户 19:36 反馈“人物移动还是有问题”，移动/步态验收未通过；见 [交接](../HANDOFF-2026-12-25-1936.md)）**。实现记录如下。
 
 ## 实现
 - 现有 `CharacterAnimationController` 已是“位移/时间双驱动”，本任务确认其以**碰撞后实际位移**为唯一移动依据：`WorldView.updatePlayer` 使用最新位置差 `displacement` 与 `moved=displacement>0.01`，不读取输入/速度；步态 `phase += distance/64px`，4 帧走循环（192px/s ≈12fps）；完全撞墙/原地不再推进步态，停步立即 idle；转向仅换列、保留相位、不重置第 0 帧。
