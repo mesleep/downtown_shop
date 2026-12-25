@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { WorldNavigation } from "../../../assets/scripts/application/world/WorldNavigation";
 import { createTestSession, PRODUCTION_GAME_CONFIG } from "../../fixtures/config/ProductionConfigFixture";
+import { drivePlayer } from "../../fixtures/motion/PlayerMotionTestHelper";
 
 describe("TASK-012A 老城街区采购路线：从直线走廊改为可绕行街区", () => {
   it("三地图/街区实体保留：街道 9 固定建筑 + 公告栏 + 2 店面 = 12 个障碍；出生点均在各自门前半径内", () => {
@@ -54,6 +55,8 @@ describe("TASK-012A 老城街区采购路线：从直线走廊改为可绕行街
     const navigation = new WorldNavigation(session, PRODUCTION_GAME_CONFIG.getRegionRegistry(), {
       moveSpeedUnitsPerSecond: 192,
       initialLocation: { regionId: "scene_old_street", position: { x: 704, y: 880 }, facing: "up" },
+      // TASK-015A：本用例验证碰撞/绕行路线；用极大加速度保持旧的“稳态逐段位移”断言，手感参数另测。
+      motionTuning: { accelerationPxPerSecond2: 1_000_000, decelerationPxPerSecond2: 1_000_000, turnAccelerationPxPerSecond2: 1_000_000 },
     });
     // 五段：下到主街中心线 / 东行到南北主街中心线 / 南下到南侧横街中心线 / 东行到批发部 x / 北上到门前锚点。
     const legs: ReadonlyArray<readonly [{ readonly x: number; readonly y: number }, { readonly x: number; readonly y: number }, number]> = [
@@ -65,18 +68,19 @@ describe("TASK-012A 老城街区采购路线：从直线走廊改为可绕行街
     ];
     let total = 0;
     for (const [intent, expected, distance] of legs) {
-      const result = navigation.movePlayer(intent, distance / 192);
-      expect(result.blocked, `leg to ${JSON.stringify(expected)}`).toBe(false);
-      expect(result.movedDistance).toBeCloseTo(distance, 6);
-      expect(result.position.x).toBeCloseTo(expected.x, 6);
-      expect(result.position.y).toBeCloseTo(expected.y, 6);
+      // 逐帧真实推进（60Hz 固定子步）；每段结束立刻换向，不要求减速刹停。
+      drivePlayer(navigation, intent, distance / 192, 1 / 60);
+      const result = navigation.getLocationSnapshot();
+      expect(result.position.x, `leg to ${JSON.stringify(expected)}`).toBeCloseTo(expected.x, 5);
+      expect(result.position.y, `leg to ${JSON.stringify(expected)}`).toBeCloseTo(expected.y, 5);
       total += distance;
     }
+    expect(navigation.getPlayerMotionState().blocked).toBe(false);
     expect(total).toBe(1344);
-    expect(navigation.getLocationSnapshot()).toMatchObject({
-      regionId: "scene_old_street",
-      position: { x: 1344, y: 400 },
-    });
+    const end = navigation.getLocationSnapshot();
+    expect(end.regionId).toBe("scene_old_street");
+    expect(end.position.x).toBeCloseTo(1344, 6);
+    expect(end.position.y).toBeCloseTo(400, 6);
     expect(session.getPauseCount()).toBe(0);
   });
 });

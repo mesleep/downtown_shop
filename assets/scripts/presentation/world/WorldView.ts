@@ -67,6 +67,8 @@ export class WorldView {
   private lastPlayerX = 0;
   private lastPlayerY = 0;
   private playerCellKey = "";
+  /** TASK-015B：只读诊断用的最近一次玩家步态 pose（不参与游戏逻辑/存档）。 */
+  private lastPlayerPose: ReturnType<CharacterAnimationController["update"]> | null = null;
 
   public constructor(parent: Node, region: RegionDefinition, initialLocation: PlayerLocationSnapshot, art: PixelArtLibrary | null = null) {
     this.art = art;
@@ -163,6 +165,11 @@ export class WorldView {
     return this.playerSprite !== null;
   }
 
+  /** TASK-015B：只读步态诊断（移动帧/相位/是否真实位移驱动；不写存档）。 */
+  public getPlayerAnimationDebugState(): unknown {
+    return this.lastPlayerPose === null ? null : { ...this.lastPlayerPose, cellKey: this.playerCellKey };
+  }
+
   public updatePlayer(position: WorldPosition, facing: Direction, deltaSeconds = 0): void {
     const dx = position.x - this.lastPlayerX;
     const dy = position.y - this.lastPlayerY;
@@ -177,6 +184,7 @@ export class WorldView {
     if (this.playerSprite !== null && this.art !== null && this.playerAnimator !== null) {
       // TASK-009E：按实际位移/帧时间推进行走循环；撞墙/停步立即 idle；转向保留步态相位。
       const pose = this.playerAnimator.update(facingColumn(facing), moved, deltaSeconds, displacement);
+      this.lastPlayerPose = pose;
       this.applyPlayerCell(pose.column, pose.row);
       return;
     }

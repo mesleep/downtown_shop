@@ -21,7 +21,8 @@ export class PlayerController {
   public updateMovement(deltaSeconds: number): MovePlayerResult {
     const result = this.navigation.movePlayer(this.input.getMoveIntent(), deltaSeconds);
     this.worldView.updatePlayer(result.position, result.facing, deltaSeconds);
-    this.cameraController.apply(this.navigation.getCurrentRegion(), result.position);
+    // TASK-015C：每帧经 CameraRig（follow 死区+平滑 / free / layout）；不再每个移动 tick 直接把镜头钉在玩家上。
+    this.cameraController.update(this.navigation.getCurrentRegion(), result.position, deltaSeconds);
     return result;
   }
 
@@ -36,6 +37,6 @@ export class PlayerController {
   public snapToCurrentLocation(): void {
     const location = this.navigation.getLocationSnapshot();
     this.worldView.updatePlayer(location.position, location.facing);
-    this.cameraController.apply(this.navigation.getCurrentRegion(), location.position);
+    this.cameraController.snapToPlayer(this.navigation.getCurrentRegion(), location.position);
   }
 }

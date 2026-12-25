@@ -139,7 +139,8 @@ export class JoystickInputState {
 }
 
 /**
- * 键盘与虚拟摇杆的统一聚合。两路意图相加后由 resolveMoveDirection 选主轴；
+ * 键盘与虚拟摇杆的统一聚合。TASK-015A：键盘非零输入优先，不与摇杆叠加成超速；
+ * 键盘保持八方向单位向量，摇杆保留原始模拟幅度（径向死区与响应曲线在 PlayerMotionController）。
  * 交互为边沿触发，任意一路触发一次只消费一次。
  */
 export class CompositePlayerInput implements PlayerInput {
@@ -150,9 +151,9 @@ export class CompositePlayerInput implements PlayerInput {
 
   public getMoveIntent(): MoveIntent {
     const keyboard = this.keyboard.getMoveIntent();
+    if (keyboard.x !== 0 || keyboard.y !== 0) return { x: keyboard.x, y: keyboard.y };
     const joystick = this.joystick.getMoveIntent();
-    const clamp = (value: number): number => Math.max(-1, Math.min(1, value));
-    return { x: clamp(keyboard.x + joystick.x), y: clamp(keyboard.y + joystick.y) };
+    return { x: joystick.x, y: joystick.y };
   }
 
   public consumeInteract(): boolean {

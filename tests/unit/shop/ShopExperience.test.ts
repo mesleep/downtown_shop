@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { drivePlayer } from "../../fixtures/motion/PlayerMotionTestHelper";
 import type { GameConfigRegistry } from "../../../assets/scripts/domain/config/ConfigRegistry";
 import { ShopUiController } from "../../../assets/scripts/presentation/shop/ShopUiController";
 import {
@@ -73,9 +74,10 @@ describe("TASK-006A UX-T01–UX-T17 经营体验优化", () => {
       moveSpeedUnitsPerSecond: PRODUCTION_GAME_CONFIG.getBalance().moveSpeedUnitsPerSecond,
     });
     expect(navigation.getMoveSpeed()).toBe(192);
-    const moved = navigation.movePlayer({ x: 1, y: 0 }, 0.5);
+    const moved = drivePlayer(navigation, { x: 1, y: 0 }, 0.5);
     expect(moved.blocked).toBe(false);
-    expect(moved.position.x).toBeCloseTo(balance.initialRegionId === "scene_shop" ? 480 + 96 : 0, 5);
+    // TASK-015A：从静止起步 0.5s = 15.6444(加速) + 70.4(满速) = 86.0444px（不再瞬时满速）。
+    expect(moved.position.x).toBeCloseTo(balance.initialRegionId === "scene_shop" ? 480 + 86.0444444444444 : 0, 5);
   });
 
   it("UX-T02 采购滑条覆盖任意合法整数数量并可精确设定", () => {

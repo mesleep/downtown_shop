@@ -131,6 +131,8 @@ export class GameBootstrap extends Component {
   /** TASK-012C/D：街区/店面/真实门/外部装饰表现（挂在 WorldView.root；按 y 与角色排序）。 */
   private townView: TownPresentationView | null = null;
   private worldRoot: Node | null = null;
+  /** TASK-015B：表现层世界视图（只读步态调试用；不参与领域逻辑）。 */
+  private worldView: WorldView | null = null;
   /** TASK-012D：外部基础自定义面板（草稿+实时预览；确认保存/取消回滚）。 */
   private exteriorEditor: ExteriorEditorView | null = null;
   private exteriorEditorPauseToken: string | null = null;
@@ -154,6 +156,12 @@ export class GameBootstrap extends Component {
   private keyboardInput: KeyboardInput | null = null;
   private playerInput: CompositePlayerInput | null = null;
   private playerController: PlayerController | null = null;
+  /** TASK-015C：镜像镜头机架控制器（follow/free/layout；只影响表现层根节点，不进存档）。 */
+  private cameraController: CameraController | null = null;
+  /** 键盘镜头平移 IJKL 按住状态（480px/s）；F=回到主角。 */
+  private readonly cameraHeldKeys = new Set<number>();
+  /** 空白世界/手形视角拖拽（阈值 8 逻辑像素，一次手势只产生镜头平移或点击之一）。 */
+  private cameraDrag: { readonly startX: number; readonly startY: number; lastX: number; lastY: number; moved: boolean } | null = null;
   private sceneTransitionController: SceneTransitionController | null = null;
   private statusView: ConfigStatusView | null = null;
   private shopUi: ShopUiController | null = null;
@@ -283,6 +291,8 @@ export class GameBootstrap extends Component {
     if (runtime === null) {
       return;
     }
+    // TASK-015C：IJKL 平移镜头在暂停/装修面板/正常运行中都推进（镜头是表现层，不是世界时钟）。
+    this.updateCameraKeyboard(deltaTime);
     // TASK-014A：手动暂停、经营弹窗、改造/存档菜单等统一由 session.isPaused 驱动 BGM 暂停/恢复。
     this.audioManager?.setRuntimePaused(runtime.session.isPaused());
     const session = runtime.session;
@@ -372,6 +382,8 @@ export class GameBootstrap extends Component {
     game.off(Game.EVENT_HIDE, this.handleAppHide, this);
     game.off(Game.EVENT_SHOW, this.handleAppShow, this);
     input.off(Input.EventType.KEY_DOWN, this.handleKeyDown, this);
+    input.off(Input.EventType.KEY_UP, this.handleKeyUp, this);
+    input.off(Input.EventType.TOUCH_CANCEL, this.handleTouchCancel, this);
     input.off(Input.EventType.TOUCH_END, this.handleWorldPointerEnd, this);
     input.off(Input.EventType.TOUCH_START, this.handleEditorPointerStart, this);
     input.off(Input.EventType.TOUCH_MOVE, this.handleEditorPointerMove, this);
@@ -429,6 +441,7 @@ export class GameBootstrap extends Component {
     this.checkoutPresentationTracker = null;
     this.townView?.destroy();
     this.townView = null;
+    this.worldView = null;
     this.worldRoot = null;
     // TASK-014A：常驻 PersistentAudioRoot 不随场景销毁；仅解除本场景 GameBootstrap 引用（BGM 跨场景继续）。
     this.audioManager = null;
@@ -438,6 +451,9 @@ export class GameBootstrap extends Component {
     this.employeeControlView = null;
     this.consultationControlView?.destroy();
     this.consultationControlView = null;
+    this.cameraController = null;
+    this.cameraHeldKeys.clear();
+    this.cameraDrag = null;
     this.debugView = null;
     this.keyboardInput = null;
     this.playerInput = null;
@@ -483,6 +499,7 @@ export class GameBootstrap extends Component {
     );
     worldView.root.setSiblingIndex(0);
     this.worldRoot = worldView.root;
+    this.worldView = worldView;
     this.townView?.destroy();
     this.townView = new TownPresentationView(worldView.root, PixelArtLibrary.getCurrent());
     this.customerWorldView?.destroy();
@@ -510,6 +527,9 @@ export class GameBootstrap extends Component {
     this.checkoutProgressView = new CheckoutProgressView(worldView.root, region, checkoutBaseline);
     this.checkoutPresentationTracker = new CheckoutPresentationTracker(checkoutBaseline);
     const cameraController = new CameraController(worldView.root, viewport);
+    this.cameraController = cameraController;
+    this.cameraHeldKeys.clear();
+    this.cameraDrag = null;
     // TASK-010B: Canvas-level ambient/weather layer just above WorldView and below HUD/modals;
     // seasonal ground patches live inside worldRoot below characters/labels (SeasonDecorationLayer).
     const environmentView = new EnvironmentVisualView(this.node, viewport, worldView.root);
@@ -663,6 +683,8 @@ export class GameBootstrap extends Component {
     game.on(Game.EVENT_HIDE, this.handleAppHide, this);
     game.on(Game.EVENT_SHOW, this.handleAppShow, this);
     input.on(Input.EventType.KEY_DOWN, this.handleKeyDown, this);
+    input.on(Input.EventType.KEY_UP, this.handleKeyUp, this);
+    input.on(Input.EventType.TOUCH_CANCEL, this.handleTouchCancel, this);
     // TASK-009K：顾客点击/触摸统一走 TOUCH_END；Cocos web 会把鼠标左键模拟为 TOUCH_END（evt 日志实测），
     // 不再同时监听 MOUSE_UP（同一物理点击会触发两次 touchend+mouseup，导致刚开卡又被切换关闭）。
     input.on(Input.EventType.TOUCH_END, this.handleWorldPointerEnd, this);
@@ -855,6 +877,48 @@ export class GameBootstrap extends Component {
   }
 
   /** 只读音频调试状态（H5 证据/验收读取，不写状态）。 */
+  /** TASK-015A/B/C：只读移动/动画/镜头 trace，H5 手感验收采样用；不写存档、不消费随机。 */
+  public getPlayerMotionDebugState(): unknown {
+    const runtime = this.runtime;
+    if (runtime === null) return null;
+    const motion = runtime.navigation.getPlayerMotionState();
+    const location = runtime.navigation.getLocationSnapshot();
+    const intent = this.playerInput?.getMoveIntent() ?? { x: 0, y: 0 };
+    const animation = this.worldView?.getPlayerAnimationDebugState?.() ?? null;
+    const camera = this.cameraController?.getDebugState() ?? null;
+    const speed = Math.hypot(motion.velocity.x, motion.velocity.y);
+    const animationState = speed < 0.5
+      ? (motion.blocked && motion.inputMagnitude > 0 ? "blocked" : "idle")
+      : (motion.inputMagnitude > 0 ? (speed < runtime.navigation.getMoveSpeed() * 0.9 ? "starting" : "walking") : "stopping");
+    return {
+      timestamp: Date.now(),
+      inputX: intent.x,
+      inputY: intent.y,
+      inputMagnitude: Math.min(1, Math.hypot(intent.x, intent.y)),
+      targetVelocity: motion.targetVelocity,
+      actualVelocity: motion.velocity,
+      playerPosition: location.position,
+      facing: location.facing,
+      movedX: motion.movedX,
+      movedY: motion.movedY,
+      actualDisplacement: Math.hypot(motion.movedX, motion.movedY),
+      blocked: motion.blocked,
+      collisionNormal: motion.collisionNormal,
+      substeps: motion.substeps,
+      animationState,
+      animationFrame: animation === null ? null : animation.frameIndex,
+      animationRow: animation === null ? null : animation.row,
+      animationMoving: animation === null ? null : animation.moving,
+      cameraCenter: camera === null ? null : (camera as { center?: unknown }).center ?? null,
+      cameraMode: camera === null ? null : (camera as { mode?: unknown }).mode ?? null,
+      regionId: runtime.navigation.getCurrentRegion().id,
+    };
+  }
+
+  public getCameraDebugState(): unknown {
+    return this.cameraController?.getDebugState() ?? null;
+  }
+
   public getAudioDebugState(): ReturnType<AudioManager["getDebugState"]> | null {
     return this.audioManager?.getDebugState() ?? null;
   }
@@ -955,6 +1019,9 @@ export class GameBootstrap extends Component {
         onUiEvent: (event) => this.emitSpecialAudio(event),
       },
     );
+    this.cameraHeldKeys.clear();
+    this.cameraDrag = null;
+    this.cameraController?.enterLayout(runtime.navigation.getCurrentRegion(), runtime.navigation.getLocationSnapshot().position);
     this.emitAudioEvent("ui.click");
     this.debugView?.setWorldControlsVisible(false);
     this.debugView?.showMessage(null);
@@ -969,6 +1036,11 @@ export class GameBootstrap extends Component {
       try { (editor as unknown as { destroy?: () => void }).destroy?.(); } catch { /* ignore */ }
     }
     const runtime = this.runtime;
+    this.cameraHeldKeys.clear();
+    this.cameraDrag = null;
+    if (runtime !== null) {
+      this.cameraController?.exitLayout(runtime.navigation.getCurrentRegion(), runtime.navigation.getLocationSnapshot().position);
+    }
     let reconcileError: string | null = null;
     if (committed && mode === "interior" && runtime !== null) {
       // TASK-011C：室内布局提交后统一对账（动态碰撞/交互点 + 顾客路线/行程 + 玩家安全站位）。
@@ -1017,22 +1089,106 @@ export class GameBootstrap extends Component {
   }
 
   private handleEditorPointerStart(event: EventTouch): void {
-    const editor = this.exteriorEditor;
-    if (editor === null || !editor.isOpen) return;
     const location = event.getUILocation();
-    if (editor.handlePointerStart(location.x, location.y)) {
-      event.propagationStopped = true;
+    const editor = this.exteriorEditor;
+    if (editor !== null && editor.isOpen) {
+      if (editor.isPointInPanel(location.x, location.y)) return;
+      if (editor.isCameraHandActive()) {
+        this.beginCameraDrag(location.x, location.y);
+        event.propagationStopped = true;
+        return;
+      }
+      if (editor.handlePointerStart(location.x, location.y)) {
+        event.propagationStopped = true;
+        return;
+      }
+      // 没有命中家具/调色板放置：空白拖动交给镜头（阈值 8px；未超过阈值仍按原有点击路径）。
+      this.beginCameraDrag(location.x, location.y);
+      return;
+    }
+    if (this.canStartWorldCameraDrag(location.x, location.y)) {
+      this.beginCameraDrag(location.x, location.y);
     }
   }
 
   private handleEditorPointerMove(event: EventTouch): void {
+    const location = event.getUILocation();
+    if (this.cameraDrag !== null) {
+      this.updateCameraDrag(location.x, location.y);
+      return;
+    }
     const editor = this.exteriorEditor;
     if (editor === null || !editor.isOpen) return;
-    const location = event.getUILocation();
     editor.handlePointerMove(location.x, location.y);
   }
 
+  private handleTouchCancel(): void {
+    this.cameraDrag = null;
+  }
+
+  private beginCameraDrag(uiX: number, uiY: number): void {
+    this.cameraDrag = { startX: uiX, startY: uiY, lastX: uiX, lastY: uiY, moved: false };
+  }
+
+  /** 拖动阈值 8 逻辑像素；真正开始平移后，本次手势不再触发门/顾客/装修点击。 */
+  private updateCameraDrag(uiX: number, uiY: number): void {
+    const drag = this.cameraDrag;
+    if (drag === null || this.cameraController === null) return;
+    if (!drag.moved) {
+      if (Math.hypot(uiX - drag.startX, uiY - drag.startY) < 8) return;
+      drag.moved = true;
+      this.debugView?.showMessage(this.cameraController.getMode() === "layout"
+        ? "装修视角：拖动地图平移 · IJKL 平移 · F 回到主角"
+        : "自由镜头：拖动观察 · IJKL 平移 · F / 移动主角回到跟随");
+    }
+    const dx = uiX - drag.lastX;
+    const dy = uiY - drag.lastY;
+    drag.lastX = uiX;
+    drag.lastY = uiY;
+    this.cameraController.panByScreen(dx, dy);
+  }
+
+  private canStartWorldCameraDrag(uiX: number, uiY: number): boolean {
+    if (this.saveMenuView?.isOpen() === true || this.shopUi?.isOpen() === true) return false;
+    if (this.eventStudioFallbackView !== null) return false;
+    const viewport = this.getViewportSize();
+    if (uiY > viewport.height - 92) return false; // 顶部 HUD
+    // 虚拟摇杆/交互按钮区域不抢镜头拖拽。
+    if (uiY < 280 && (uiX < 250 || uiX > viewport.width - 250)) return false;
+    return true;
+  }
+
+  private updateCameraKeyboard(deltaTime: number): void {
+    if (this.cameraHeldKeys.size === 0 || this.cameraController === null || !Number.isFinite(deltaTime) || deltaTime <= 0) return;
+    const dx = (this.cameraHeldKeys.has(76) ? 1 : 0) - (this.cameraHeldKeys.has(74) ? 1 : 0); // L / J
+    const dy = (this.cameraHeldKeys.has(73) ? 1 : 0) - (this.cameraHeldKeys.has(75) ? 1 : 0); // I / K
+    if (dx === 0 && dy === 0) return;
+    const speed = 480 * Math.min(deltaTime, 0.1);
+    this.cameraController.panByKeyboard(dx * speed, dy * speed);
+  }
+
+  private recenterCamera(): void {
+    const runtime = this.runtime;
+    if (runtime === null || this.cameraController === null) return;
+    const layout = this.exteriorEditor?.isOpen === true;
+    this.cameraController.recenter(
+      runtime.navigation.getCurrentRegion(),
+      runtime.navigation.getLocationSnapshot().position,
+      layout,
+    );
+    this.debugView?.showMessage(layout ? "装修视角已回到主角附近。" : "镜头已回到主角。");
+  }
+
   private handleKeyDown(event: EventKeyboard): void {
+    const cameraKey = event.keyCode === 73 || event.keyCode === 74 || event.keyCode === 75 || event.keyCode === 76;
+    if (cameraKey && this.shopUi?.isOpen() !== true && this.saveMenuView?.isOpen() !== true) {
+      this.cameraHeldKeys.add(event.keyCode);
+      return;
+    }
+    if (event.keyCode === 70 && this.shopUi?.isOpen() !== true && this.saveMenuView?.isOpen() !== true) {
+      this.recenterCamera();
+      return;
+    }
     if (this.exteriorEditor?.isOpen === true) {
       if (event.keyCode === KeyCode.ESCAPE) this.closeShopExteriorEditor(false);
       else this.exteriorEditor.handleKey(event.keyCode);
@@ -1061,6 +1217,10 @@ export class GameBootstrap extends Component {
     if (event.keyCode === KeyCode.SPACE) {
       this.toggleManualPause();
     }
+  }
+
+  private handleKeyUp(event: EventKeyboard): void {
+    this.cameraHeldKeys.delete(event.keyCode);
   }
 
   // ---------------------------------------------------------------------------
@@ -1245,6 +1405,11 @@ export class GameBootstrap extends Component {
 
   private handleWorldPointerEnd(event: EventTouch): void {
     const location = event.getUILocation();
+    if (this.cameraDrag !== null) {
+      const moved = this.cameraDrag.moved;
+      this.cameraDrag = null;
+      if (moved) return; // 本次手势已判定为镜头拖拽：不再触发门/顾客/家具点击或放置
+    }
     if (this.exteriorEditor?.isOpen === true) {
       this.exteriorEditor.handlePointerEnd(location.x, location.y);
       return;
@@ -1901,6 +2066,9 @@ export class GameBootstrap extends Component {
 
   private handleWindowBlur = (): void => {
     this.clearInput();
+    this.cameraDrag = null;
+    this.cameraHeldKeys.clear();
+    this.playerController?.snapToCurrentLocation();
   };
 
   private handleBeforeUnload = (): void => {
@@ -1920,6 +2088,8 @@ export class GameBootstrap extends Component {
     this.fractionalMilliseconds = 0;
     this.discardNextFrame = true;
     this.clearInput();
+    this.cameraDrag = null;
+    this.cameraHeldKeys.clear();
     this.debugView?.refresh();
   }
 

@@ -80,6 +80,8 @@ export class ExteriorEditorView {
   private placementRotation = 0;
   private notice = "";
   private noticeIsError = false;
+  /** TASK-015C：装修镜头手形工具；开启时世界拖动只平移镜头，不选/拖家具。 */
+  private cameraHandActive = false;
   private drag: { mode: "add" | "move"; instanceId?: string; catalogId?: string; offsetGx: number; offsetGy: number; rotation: number; gridX: number; gridY: number; moved: boolean } | null = null;
 
   public constructor(
@@ -310,15 +312,18 @@ export class ExteriorEditorView {
         this.selectedPaletteCatalogId = item.catalogId;
         this.selectedModuleId = null;
         this.placementRotation = 0;
+        this.cameraHandActive = false;
         this.setNotice("已选「" + item.displayName + "」：点前坪空地放置，或拖已有装饰", false);
         this.emitUiEvent("ui.click");
         this.refresh();
       }, 13, this.selectedPaletteCatalogId === item.catalogId);
     }
     cursorY -= 60;
-    addButton("ExteriorRotate", "旋转 R", -w / 2 + 64, cursorY, 86, 25, BUTTON, () => this.rotateSelected(), 13);
-    addButton("ExteriorRemove", "移除 Del", -w / 2 + 160, cursorY, 86, 25, BUTTON, () => this.removeSelected(), 13);
-    addButton("ExteriorUndo", "撤销", -w / 2 + 256, cursorY, 72, 25, BUTTON, () => this.undo(), 13);
+    addButton("ExteriorRotate", "旋转 R", -w / 2 + 52, cursorY, 76, 25, BUTTON, () => this.rotateSelected(), 12);
+    addButton("ExteriorRemove", "移除 Del", -w / 2 + 132, cursorY, 72, 25, BUTTON, () => this.removeSelected(), 12);
+    addButton("ExteriorUndo", "撤销", -w / 2 + 202, cursorY, 56, 25, BUTTON, () => this.undo(), 12);
+    addButton("ExteriorMoveCamera", this.cameraHandActive ? "视角 ✓" : "移动视角", -w / 2 + 274, cursorY, 76, 25,
+      this.cameraHandActive ? GOLD : BUTTON, () => this.toggleCameraHand(), 12, this.cameraHandActive);
 
     const modules: any[] = Array.isArray(view?.frontage?.modules) ? view.frontage.modules : [];
     if (this.selectedModuleId !== null && !modules.some((m) => m.id === this.selectedModuleId)) this.selectedModuleId = null;
@@ -383,6 +388,7 @@ export class ExteriorEditorView {
         this.selectedPaletteCatalogId = item.id;
         this.selectedModuleId = null;
         this.placementRotation = 0;
+        this.cameraHandActive = false;
         try { this.service.clearDraftPreview?.(); } catch { /* ignore */ }
         this.setNotice("已选「" + String(item.displayName ?? item.id) + "」：点空地放置，或拖已有模块移动", false);
         this.emitUiEvent("ui.click");
@@ -390,9 +396,11 @@ export class ExteriorEditorView {
       }, 13, this.selectedPaletteCatalogId === item.id);
     }
     cursor -= 60;
-    addButton("InteriorRotate", "旋转 R", -w / 2 + 64, cursor, 86, 25, BUTTON, () => this.rotateSelected(), 13);
-    addButton("InteriorRemove", "移除 Del", -w / 2 + 160, cursor, 86, 25, BUTTON, () => this.removeSelected(), 13);
-    addButton("InteriorUndo", "撤销", -w / 2 + 256, cursor, 72, 25, BUTTON, () => this.undo(), 13);
+    addButton("InteriorRotate", "旋转 R", -w / 2 + 52, cursor, 76, 25, BUTTON, () => this.rotateSelected(), 12);
+    addButton("InteriorRemove", "移除 Del", -w / 2 + 132, cursor, 72, 25, BUTTON, () => this.removeSelected(), 12);
+    addButton("InteriorUndo", "撤销", -w / 2 + 202, cursor, 56, 25, BUTTON, () => this.undo(), 12);
+    addButton("InteriorMoveCamera", this.cameraHandActive ? "视角 ✓" : "移动视角", -w / 2 + 274, cursor, 76, 25,
+      this.cameraHandActive ? GOLD : BUTTON, () => this.toggleCameraHand(), 12, this.cameraHandActive);
     cursor -= 30;
 
     const modules: any[] = Array.isArray(view?.modules) ? view.modules : [];
@@ -572,6 +580,23 @@ export class ExteriorEditorView {
     return pointInTownRect(this.panelRect, uiX, uiY);
   }
 
+  /** TASK-015C：手形“移动视角”工具是否开启；开启时编辑器不抢世界拖动。 */
+  public isCameraHandActive(): boolean {
+    return !this.closed && this.cameraHandActive;
+  }
+
+  private toggleCameraHand(): void {
+    this.cameraHandActive = !this.cameraHandActive;
+    if (this.cameraHandActive) {
+      try { this.service.clearDraftPreview?.(); } catch { /* ignore */ }
+      this.setNotice("移动视角：拖动世界平移镜头；再点「视角 ✓」返回布置", false);
+    } else {
+      this.setNotice("已返回布置模式：点空地放置/拖动家具", false);
+    }
+    this.emitUiEvent("ui.click");
+    this.refresh();
+  }
+
   public handleKey(keyCode: number): void {
     if (this.closed) return;
     if (keyCode === 82 || keyCode === 82 + 0) this.rotateSelected(); // R (also handles lowercase keyCode)
@@ -697,6 +722,7 @@ export class ExteriorEditorView {
   /** Returns true if the pointer started a placement/move interaction in the world frontage. */
   public handlePointerStart(uiX: number, uiY: number): boolean {
     if (this.closed || this.isPointInPanel(uiX, uiY)) return false;
+    if (this.cameraHandActive) return false;
     const wp = this.worldPoint(uiX, uiY);
     if (wp === null) return false;
     if (this.mode === "interior") return this.handleInteriorPointerStart(wp.x, wp.y);

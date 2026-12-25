@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ConfigSource } from "../../../assets/scripts/application/config/ConfigSource";
 import { LoadGameConfig } from "../../../assets/scripts/application/config/LoadGameConfig";
 import { findNearestInteractionTarget } from "../../../assets/scripts/application/world/InteractionTarget";
+import { drivePlayer } from "../../fixtures/motion/PlayerMotionTestHelper";
 import { WorldNavigation } from "../../../assets/scripts/application/world/WorldNavigation";
 import type { ItemDefinition } from "../../../assets/scripts/domain/config/ConfigTypes";
 import {
@@ -415,17 +416,17 @@ describe("TASK-004 配置校验与错误处理", () => {
       modified.getRegionRegistry(),
       { moveSpeedUnitsPerSecond: modified.getBalance().moveSpeedUnitsPerSecond, initialLocation: location },
     );
-    const moved = modifiedNavigation.movePlayer({ x: 0, y: 1 }, 0.5);
+    const moved = drivePlayer(modifiedNavigation, { x: 0, y: 1 }, 0.5);
     expect(moved.blocked).toBe(false);
-    // TASK-006A 正式移速 192：0.5 秒移动 96 单位（历史 TEST_GAME_CONFIG 仍显式固定 128）。
-    expect(moved.position.y).toBeCloseTo(486, 6);
+    // TASK-015A：192 速度下从静止起步 0.5s = 8 步加速(15.6444) + 22 步满速(70.4) = 86.0444px（不再瞬时满速 96）。
+    expect(moved.position.y).toBeCloseTo(390 + 86.0444444444444, 5);
 
     const originalNavigation = new WorldNavigation(
       createTestSession({ randomSeed: 0x12345678 }),
       TEST_GAME_CONFIG.getRegionRegistry(),
       { moveSpeedUnitsPerSecond: TEST_GAME_CONFIG.getBalance().moveSpeedUnitsPerSecond, initialLocation: location },
     );
-    const blocked = originalNavigation.movePlayer({ x: 0, y: 1 }, 0.5);
+    const blocked = drivePlayer(originalNavigation, { x: 0, y: 1 }, 0.5);
     expect(blocked.blocked).toBe(true);
     expect(blocked.position.y).toBeCloseTo(410, 6);
     expect(TEST_GAME_CONFIG.getRegion("scene_shop").obstacles.find((obstacle) => obstacle.id === "shelf_snacks")?.x).toBe(140);

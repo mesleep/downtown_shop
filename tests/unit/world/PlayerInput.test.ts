@@ -110,8 +110,9 @@ describe("TASK-003 输入抽象与四方向规则", () => {
     joystick.setVector(0, 1);
     joystick.queueInteract();
     const composite = new CompositePlayerInput(keyboard, joystick);
-    expect(composite.getMoveIntent()).toEqual({ x: 1, y: 1 });
-    expect(resolveMoveDirection(composite.getMoveIntent())).toBe("up_right");
+    // TASK-015A：键盘非零优先；不再 keyboard+joystick 相加（旧契约已废弃）
+    expect(composite.getMoveIntent()).toEqual({ x: 1, y: 0 });
+    expect(resolveMoveDirection(composite.getMoveIntent())).toBe("right");
     expect(composite.consumeInteract()).toBe(true);
     expect(composite.consumeInteract()).toBe(false);
     composite.clear();

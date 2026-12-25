@@ -20,6 +20,7 @@ import {
   defaultTestLocation,
   TEST_GAME_CONFIG,
 } from "../../fixtures/config/ProductionConfigFixture";
+import { drivePlayer, driveUntilBlocked } from "../../fixtures/motion/PlayerMotionTestHelper";
 
 const TEST_REGIONS = TEST_GAME_CONFIG.getRegions();
 const TEST_REGION_REGISTRY = TEST_GAME_CONFIG.getRegionRegistry();
@@ -46,68 +47,89 @@ const recordingLoader: SceneLoader & { scenes: string[] } = {
 };
 
 describe("TASK-003 移动、碰撞、镜头、交互与场景切换", () => {
-  it("M04 不同帧时间推进相同总时长得到相同位移，且速度不依赖游戏时间倍率", () => {
+  it("M04 不同帧时间推进相同总时长得到相同位移，且速度不依赖游戏时间倍率（TASK-015A 60Hz 子步）", () => {
     const oneFrame = createNavigation();
     const twoFrames = createNavigation();
     const slowerGameClock = createNavigation({ timeSpeed: { realMillisecondsPerGameMinute: 1250 } });
 
     const a = oneFrame.navigation.movePlayer({ x: 1, y: 0 }, 0.1);
     twoFrames.navigation.movePlayer({ x: 1, y: 0 }, 0.05);
-    const b = twoFrames.navigation.movePlayer({ x: 1, y: 0 }, 0.05);
+    twoFrames.navigation.movePlayer({ x: 1, y: 0 }, 0.05);
     const c = slowerGameClock.navigation.movePlayer({ x: 1, y: 0 }, 0.1);
 
-    expect(a.movedDistance).toBeCloseTo(12.8, 8);
-    expect(a.position).toEqual({ x: 492.8, y: 150 });
+    // 128px/s 起步：1600px/s²；0.1s = 6 个 60Hz 子步，26.667+53.333+80+106.667+128+128 → 8.711111px。
+    expect(a.movedDistance).toBeCloseTo(8.711111111111111, 8);
+    expect(a.position.x).toBeCloseTo(488.7111111111111, 8);
+    expect(a.position.y).toBe(150);
     const twoFramePosition = twoFrames.navigation.getLocationSnapshot().position;
     expect(twoFramePosition.x).toBeCloseTo(a.position.x, 9);
     expect(twoFramePosition.y).toBe(a.position.y);
-    expect(b.movedDistance).toBeCloseTo(6.4, 8);
-    expect(c.position).toEqual(a.position);
+    expect(c.position.x).toBeCloseTo(a.position.x, 9);
     expect(a.facing).toBe("right");
     expect(oneFrame.navigation.getMoveSpeed()).toBe(128);
+    expect(a.velocity.x).toBeCloseTo(128, 6);
+    expect(a.substeps).toBe(6);
   });
 
-  it("M05 正面撞墙/障碍、地图边界与墙角移动均受约束", () => {
+  it("M05 正面撞墙/障碍、地图边界与墙角移动均受约束（逐帧加速到接触）", () => {
     const storage = createNavigation();
-    const hit = storage.navigation.movePlayer({ x: -1, y: 0 }, 10);
-    expect(hit.position).toEqual({ x: 314, y: 150 });
-    expect(hit.movedDistance).toBeCloseTo(166, 8);
-    expect(hit.blocked).toBe(true);
-    expect(hit.facing).toBe("left");
+    // 需先加速并逐帧移动（旧“10 秒一帧”被 TASK-015A 的 100ms/6 子步上限禁止，不再一次扫 166px）。
+    const hit = driveUntilBlocked(storage.navigation, { x: -1, y: 0 }, 8, 1 / 30);
+    expect(hit.last.blocked).toBe(true);
+    expect(hit.last.position.x).toBeCloseTo(314, 5);
+    expect(hit.last.position.y).toBe(150);
+    expect(hit.last.facing).toBe("left");
 
     const boundary = createNavigation();
-    const atBottom = boundary.navigation.movePlayer({ x: 0, y: -1 }, 10);
-    expect(atBottom.position).toEqual({ x: 480, y: 10 });
-    expect(atBottom.blocked).toBe(true);
+    const atBottom = driveUntilBlocked(boundary.navigation, { x: 0, y: -1 }, 8, 1 / 30);
+    expect(atBottom.last.position.x).toBe(480);
+    expect(atBottom.last.position.y).toBeCloseTo(10, 5);
+    expect(atBottom.last.blocked).toBe(true);
 
     const corner = createNavigation({
       initialLocation: { regionId: "scene_shop", position: { x: 460, y: 410 }, facing: "down" },
     });
-    const slideAlongShelfFront = corner.navigation.movePlayer({ x: 1, y: 0 }, 0.5);
-    expect(slideAlongShelfFront.position).toEqual({ x: 524, y: 410 });
+    const slideAlongShelfFront = drivePlayer(corner.navigation, { x: 1, y: 0 }, 0.5);
+    expect(slideAlongShelfFront.position.y).toBe(410);
+    expect(slideAlongShelfFront.position.x).toBeGreaterThan(510);
+    expect(slideAlongShelfFront.position.x).toBeLessThan(530);
     expect(slideAlongShelfFront.blocked).toBe(false);
     expect(slideAlongShelfFront.facing).toBe("right");
-    const blockedUp = corner.navigation.movePlayer({ x: 0, y: 1 }, 1);
-    expect(blockedUp.position).toEqual({ x: 524, y: 410 });
-    expect(blockedUp.movedDistance).toBe(0);
-    expect(blockedUp.blocked).toBe(true);
-    expect(blockedUp.facing).toBe("right");
-    const leaveCorner = corner.navigation.movePlayer({ x: 0, y: -1 }, 0.25);
-    expect(leaveCorner.position).toEqual({ x: 524, y: 378 });
+    const atCorner = slideAlongShelfFront.position.x;
+    const blockedUp = driveUntilBlocked(corner.navigation, { x: 0, y: 1 }, 2, 1 / 30);
+    expect(blockedUp.last.position.x).toBeCloseTo(atCorner, 5);
+    expect(blockedUp.last.position.y).toBeCloseTo(410, 5);
+    expect(blockedUp.last.blocked).toBe(true);
+    expect(blockedUp.last.facing).toBe("right");
+    const leaveCorner = drivePlayer(corner.navigation, { x: 0, y: -1 }, 0.25);
+    expect(leaveCorner.position.x).toBeCloseTo(atCorner, 5);
+    expect(leaveCorner.position.y).toBeLessThan(402);
+    expect(leaveCorner.position.y).toBeGreaterThan(378);
     expect(leaveCorner.facing).toBe("down");
   });
 
-  it("M06 较大帧时间不会穿越货架、收银台或地图边界", () => {
+  it("M06 较大帧时间不会穿越货架、收银台或地图边界（单帧钳制 100ms/6 子步）", () => {
     const upward = createNavigation();
-    const hitShelf = upward.navigation.movePlayer({ x: 0, y: 1 }, 20);
-    expect(hitShelf.position).toEqual({ x: 480, y: 410 });
-    expect(hitShelf.blocked).toBe(true);
+    // 20s 单帧只推进最多 6 个 60Hz 子步（约 9px），不补算整段；继续逐帧后停在货架前。
+    const clamped = upward.navigation.movePlayer({ x: 0, y: 1 }, 20);
+    expect(clamped.substeps).toBe(6);
+    expect(clamped.position.y).toBeGreaterThan(150);
+    expect(clamped.position.y).toBeLessThan(160);
+    expect(clamped.position.y).toBeLessThan(410);
+    const hitShelf = driveUntilBlocked(upward.navigation, { x: 0, y: 1 }, 6, 0.1);
+    expect(hitShelf.last.position.x).toBe(480);
+    expect(hitShelf.last.position.y).toBeCloseTo(410, 5);
+    expect(hitShelf.last.blocked).toBe(true);
 
     const rightward = createNavigation();
-    const hitCounter = rightward.navigation.movePlayer({ x: 1, y: 0 }, 100);
-    expect(hitCounter.position).toEqual({ x: 626, y: 150 });
-    expect(hitCounter.blocked).toBe(true);
-    expect(hitCounter.position.x).toBeLessThan(640);
+    const clampedRight = rightward.navigation.movePlayer({ x: 1, y: 0 }, 100);
+    expect(clampedRight.substeps).toBe(6);
+    expect(clampedRight.position.x).toBeLessThan(500);
+    const hitCounter = driveUntilBlocked(rightward.navigation, { x: 1, y: 0 }, 8, 0.1);
+    expect(hitCounter.last.position.y).toBe(150);
+    expect(hitCounter.last.position.x).toBeCloseTo(626, 5);
+    expect(hitCounter.last.blocked).toBe(true);
+    expect(hitCounter.last.position.x).toBeLessThan(640);
   });
 
   it("M09 交互距离以半径闭区间判断，离开范围后不显示目标", () => {
@@ -217,29 +239,37 @@ describe("TASK-003 移动、碰撞、镜头、交互与场景切换", () => {
     expect(navigation.getLocationSnapshot()).toEqual(before);
   });
 
-  it("M14 暂停期间停止角色移动，恢复后可以继续移动", () => {
+  it("M14 暂停期间停止角色移动并清速度，恢复后从静止重新起步", () => {
     const { session, navigation } = createNavigation();
     const token = session.acquirePause("manual");
     const pausedMove = navigation.movePlayer({ x: 1, y: 0 }, 1);
     expect(pausedMove.movedDistance).toBe(0);
     expect(pausedMove.position).toEqual({ x: 480, y: 150 });
     expect(pausedMove.facing).toBe("down");
+    expect(navigation.getPlayerMotionState().velocity).toEqual({ x: 0, y: 0 });
     session.releasePause(token);
-    const resumed = navigation.movePlayer({ x: 1, y: 0 }, 0.5);
-    expect(resumed.position).toEqual({ x: 544, y: 150 });
+    const resumed = drivePlayer(navigation, { x: 1, y: 0 }, 0.5);
+    expect(resumed.position.x).toBeCloseTo(480 + 59.9111111111111, 6);
+    expect(resumed.position.y).toBe(150);
     expect(resumed.facing).toBe("right");
+    expect(resumed.movedDistance).toBeGreaterThan(0);
   });
 
   it("M15 玩家位置是可序列化逻辑状态，JSON 往返不丢区域/位置/朝向", () => {
     const { navigation } = createNavigation();
-    navigation.movePlayer({ x: 0, y: -1 }, 0.5);
+    const moved = drivePlayer(navigation, { x: 0, y: -1 }, 0.5);
+    expect(moved.position.y).toBeCloseTo(150 - 59.9111111111111, 6);
     const snapshot = navigation.getLocationSnapshot();
     const json = JSON.stringify(snapshot);
     const restored = PlayerLocationState.fromSnapshot(JSON.parse(json) as unknown);
     expect(restored.toSnapshot()).toEqual(snapshot);
-    expect(snapshot).toEqual({ regionId: "scene_shop", position: { x: 480, y: 86 }, facing: "down" });
+    expect(snapshot.regionId).toBe("scene_shop");
+    expect(snapshot.facing).toBe("down");
+    expect(snapshot.position.x).toBe(480);
+    expect(snapshot.position.y).toBeCloseTo(150 - 59.9111111111111, 6);
     (snapshot.position as { x: number }).x = 0;
-    expect(restored.getPosition()).toEqual({ x: 480, y: 86 });
+    expect(restored.getPosition().x).toBe(480);
+    expect(restored.getPosition().y).toBeCloseTo(150 - 59.9111111111111, 6);
   });
 
   it("镜头：大地图跟随并夹边，小地图居中，切图后镜头直接按新出生点计算", async () => {

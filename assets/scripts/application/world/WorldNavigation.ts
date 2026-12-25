@@ -13,12 +13,21 @@ import {
   findNearestInteractionTarget,
   type InteractionCandidate,
 } from "./InteractionTarget";
-import { resolveMoveDirection, type MoveIntent } from "./PlayerInput";
+import { type MoveIntent } from "./PlayerInput";
 import { PlayerLocationState, type PlayerLocationSnapshot } from "./PlayerLocationState";
+import { sweepPlayerMovement } from "./PlayerCollision";
+import { PlayerMotionController } from "./PlayerMotionController";
+import {
+  resolveFacingFromVector,
+  resolvePlayerMotionTuning,
+  type PlayerMotionTuning,
+} from "./PlayerMotionTuning";
 
 export interface WorldNavigationOptions {
   readonly moveSpeedUnitsPerSecond: number;
   readonly initialLocation: PlayerLocationSnapshot;
+  /** TASK-015A：可选手感参数覆盖；默认取 DEFAULT_PLAYER_MOTION_TUNING 并保留 moveSpeed 为最大速度。 */
+  readonly motionTuning?: Partial<PlayerMotionTuning>;
 }
 
 export interface MovePlayerResult {
@@ -26,6 +35,14 @@ export interface MovePlayerResult {
   readonly blocked: boolean;
   readonly position: WorldPosition;
   readonly facing: Direction;
+  /** TASK-015A：碰撞后实际速度 / 本帧目标速度 / 输入幅度 / 碰撞法线 / 子步数（表现与诊断用，不存档）。 */
+  readonly velocity: WorldPosition;
+  readonly targetVelocity: WorldPosition;
+  readonly inputMagnitude: number;
+  readonly collisionNormal: WorldPosition;
+  readonly substeps: number;
+  readonly movedX: number;
+  readonly movedY: number;
 }
 
 export interface SceneTransitionPlan {
@@ -91,25 +108,18 @@ export class WorldNavigationError extends Error {
   }
 }
 
-const EPSILON = 1e-9;
-
-function verticallyOverlaps(y: number, halfHeight: number, obstacleY: number, obstacleHeight: number): boolean {
-  return y + halfHeight > obstacleY + EPSILON && y - halfHeight < obstacleY + obstacleHeight - EPSILON;
-}
-
-function horizontallyOverlaps(x: number, halfWidth: number, obstacleX: number, obstacleWidth: number): boolean {
-  return x + halfWidth > obstacleX + EPSILON && x - halfWidth < obstacleX + obstacleWidth - EPSILON;
-}
-
 /**
  * 玩家逻辑位置、统一时钟会话与区域注册之间的应用服务。
  * 移动仅消费主轴方向，按轴连续扫掠到最近障碍/边界，不依赖物理引擎，也不读现实日期。
  */
 export class WorldNavigation {
   private readonly location: PlayerLocationState;
-  private readonly moveSpeedUnitsPerSecond: number;
   /** TASK-011C：场景内动态障碍/交互覆盖（scene_shop 随布局提交更新）；不进入配置/存档。 */
   private readonly regionOverrides = new Map<string, RegionDefinition>();
+  /** TASK-015A：速度/加速度/固定子步状态；纯内存、不存档、不消费游戏随机。 */
+  private readonly motion: PlayerMotionController;
+  private readonly motionTuning: PlayerMotionTuning;
+  private pendingMotionReset = false;
 
   public constructor(
     private readonly session: GameSession,
@@ -120,7 +130,11 @@ export class WorldNavigation {
     if (!Number.isFinite(speed) || speed <= 0) {
       throw new Error("moveSpeedUnitsPerSecond must be positive and finite.");
     }
-    this.moveSpeedUnitsPerSecond = speed;
+    this.motionTuning = resolvePlayerMotionTuning({
+      ...(options.motionTuning ?? {}),
+      maxSpeedPxPerSecond: options.motionTuning?.maxSpeedPxPerSecond ?? speed,
+    });
+    this.motion = new PlayerMotionController(this.motionTuning);
     this.location = PlayerLocationState.fromSnapshot(options.initialLocation);
     // 在构造阶段拒绝未知区域，避免运行期才发现初始位置无效。
     registry.get(this.location.getRegionId());
@@ -169,6 +183,7 @@ export class WorldNavigation {
       throw new WorldNavigationError("INVALID_TRANSITION_TARGET", "Fallback player position is not walkable in updated region.");
     }
     this.location.setPosition(copyWorldPosition(fallbackPosition));
+    this.pendingMotionReset = true;
     return true;
   }
 
@@ -177,7 +192,22 @@ export class WorldNavigation {
   }
 
   public getMoveSpeed(): number {
-    return this.moveSpeedUnitsPerSecond;
+    return this.motionTuning.maxSpeedPxPerSecond;
+  }
+
+  /** TASK-015A：只读运动诊断（速度/目标速度/输入幅度/上次子步/碰撞），供 HUD trace 与测试。 */
+  public getPlayerMotionState(): ReturnType<PlayerMotionController["getState"]> {
+    return this.motion.getState();
+  }
+
+  public getPlayerMotionTuning(): PlayerMotionTuning {
+    return this.motionTuning;
+  }
+
+  /** 清空速度、子步余量与摇杆迟滞；用于失焦/暂停/场景切换/读档/传送，避免残余速度。 */
+  public resetPlayerMotion(): void {
+    this.motion.reset();
+    this.pendingMotionReset = false;
   }
 
   public getNearbyInteraction(): InteractionCandidate | null {
@@ -193,35 +223,59 @@ export class WorldNavigation {
     }
     const position = this.location.getPosition();
     const facing = this.location.getFacing();
-    const direction = resolveMoveDirection(intent);
-    if (direction === null || deltaSeconds === 0 || this.session.isPaused()) {
-      return { movedDistance: 0, blocked: false, position, facing };
+    const zero = (): MovePlayerResult => ({
+      movedDistance: 0, blocked: false, position, facing,
+      velocity: { x: 0, y: 0 }, targetVelocity: { x: 0, y: 0 }, inputMagnitude: 0,
+      collisionNormal: { x: 0, y: 0 }, substeps: 0, movedX: 0, movedY: 0,
+    });
+    if (this.session.isPaused()) {
+      // 暂停/失焦：清除速度与固定子步余量；恢复后必须重新输入，不带着惯性继续。
+      this.resetPlayerMotion();
+      return zero();
     }
-
+    if (deltaSeconds === 0) {
+      // 显式 0 时间（初始化/恢复前台丢弃帧）：不推进；清掉残余速度与余量。
+      this.resetPlayerMotion();
+      return zero();
+    }
+    if (this.pendingMotionReset) this.resetPlayerMotion();
     const region = this.getCurrentRegion();
-    const diagonal = direction.includes("_");
-    const distance = this.moveSpeedUnitsPerSecond * deltaSeconds / (diagonal ? Math.SQRT2 : 1);
-    let sweep: { position: WorldPosition; movedDistance: number; blocked: boolean };
-    if (diagonal) {
-      const horizontal = direction.includes("right") ? "right" : "left";
-      const vertical = direction.includes("up") ? "up" : "down";
-      const first = this.sweep(region, position, horizontal, distance);
-      const second = this.sweep(region, first.position, vertical, distance);
-      const dx = second.position.x - position.x;
-      const dy = second.position.y - position.y;
-      sweep = { position: second.position, movedDistance: Math.hypot(dx, dy), blocked: first.blocked || second.blocked };
-    } else {
-      sweep = this.sweep(region, position, direction as "up" | "down" | "left" | "right", distance);
-    }
-    if (sweep.movedDistance > EPSILON) {
-      this.location.setPosition(sweep.position);
-      this.location.setFacing(direction);
-    }
+    let movedX = 0;
+    let movedY = 0;
+    const frame = this.motion.advance(intent, deltaSeconds, ({ velocity, deltaSeconds: stepSeconds }) => {
+      const swept = sweepPlayerMovement(region, this.location.getPosition(), velocity, stepSeconds, {
+        maxSlides: this.motionTuning.maxCollisionSlides,
+        epsilonPx: this.motionTuning.collisionEpsilonPx,
+      });
+      this.location.setPosition(swept.position);
+      movedX += swept.movedX;
+      movedY += swept.movedY;
+      if (swept.movedDistance > 1e-9) {
+        // TASK-015B：实际位移（碰撞后）决定朝向；八方向扇区 + 迟滞，不因摇杆在边界抖动而反复转列。
+        const nextFacing = resolveFacingFromVector(
+          swept.movedX, swept.movedY, this.location.getFacing(), this.motionTuning.facingHysteresisDegrees,
+        );
+        if (nextFacing !== this.location.getFacing()) this.location.setFacing(nextFacing);
+      }
+      return {
+        actualDx: swept.movedX, actualDy: swept.movedY, blocked: swept.blocked,
+        collisionNormal: swept.collisionNormal, velocityAfter: swept.velocity,
+      };
+    });
+    const finalPosition = this.location.getPosition();
+    const finalFacing = this.location.getFacing();
     return {
-      movedDistance: sweep.movedDistance,
-      blocked: sweep.blocked,
-      position: copyWorldPosition(sweep.position),
-      facing: sweep.movedDistance > EPSILON ? direction : facing,
+      movedDistance: Math.hypot(movedX, movedY),
+      blocked: frame.blocked,
+      position: copyWorldPosition(finalPosition),
+      facing: finalFacing,
+      velocity: frame.velocity,
+      targetVelocity: frame.targetVelocity,
+      inputMagnitude: frame.inputMagnitude,
+      collisionNormal: frame.collisionNormal,
+      substeps: frame.substeps,
+      movedX,
+      movedY,
     };
   }
 
@@ -297,6 +351,7 @@ export class WorldNavigation {
     const previous = this.location.toSnapshot();
     const token = this.session.acquirePause("scene-transition");
     try {
+      this.resetPlayerMotion();
       this.location.enterRegion(plan.targetRegionId, plan.targetPosition);
       await loader.loadScene(plan.targetSceneName);
       return plan;
@@ -312,68 +367,4 @@ export class WorldNavigation {
     }
   }
 
-  private sweep(
-    region: RegionDefinition,
-    position: WorldPosition,
-    direction: Direction,
-    distance: number,
-  ): { position: WorldPosition; movedDistance: number; blocked: boolean } {
-    const { halfWidth, halfHeight } = region.collision;
-    const width = region.gridWidth * region.tileSize;
-    const height = region.gridHeight * region.tileSize;
-    let x = position.x;
-    let y = position.y;
-
-    if (direction === "right") {
-      let limit = width - halfWidth;
-      for (const obstacle of region.obstacles) {
-        if (
-          verticallyOverlaps(y, halfHeight, obstacle.y, obstacle.height) &&
-          obstacle.x >= x + halfWidth - EPSILON
-        ) {
-          limit = Math.min(limit, obstacle.x - halfWidth);
-        }
-      }
-      const target = Math.max(x, Math.min(x + distance, limit));
-      return { position: { x: target, y }, movedDistance: target - x, blocked: target < x + distance - EPSILON };
-    }
-    if (direction === "left") {
-      let limit = halfWidth;
-      for (const obstacle of region.obstacles) {
-        if (
-          verticallyOverlaps(y, halfHeight, obstacle.y, obstacle.height) &&
-          obstacle.x + obstacle.width <= x - halfWidth + EPSILON
-        ) {
-          limit = Math.max(limit, obstacle.x + obstacle.width + halfWidth);
-        }
-      }
-      const target = Math.min(x, Math.max(x - distance, limit));
-      return { position: { x: target, y }, movedDistance: x - target, blocked: target > x - distance + EPSILON };
-    }
-    if (direction === "up") {
-      let limit = height - halfHeight;
-      for (const obstacle of region.obstacles) {
-        if (
-          horizontallyOverlaps(x, halfWidth, obstacle.x, obstacle.width) &&
-          obstacle.y >= y + halfHeight - EPSILON
-        ) {
-          limit = Math.min(limit, obstacle.y - halfHeight);
-        }
-      }
-      const target = Math.max(y, Math.min(y + distance, limit));
-      return { position: { x, y: target }, movedDistance: target - y, blocked: target < y + distance - EPSILON };
-    }
-
-    let limit = halfHeight;
-    for (const obstacle of region.obstacles) {
-      if (
-        horizontallyOverlaps(x, halfWidth, obstacle.x, obstacle.width) &&
-        obstacle.y + obstacle.height <= y - halfHeight + EPSILON
-      ) {
-        limit = Math.max(limit, obstacle.y + obstacle.height + halfHeight);
-      }
-    }
-    const target = Math.min(y, Math.max(y - distance, limit));
-    return { position: { x, y: target }, movedDistance: y - target, blocked: target > y - distance + EPSILON };
-  }
 }
