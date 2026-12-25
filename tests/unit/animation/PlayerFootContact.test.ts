@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  FOOT_CONTACT_BY_DIRECTION,
   PLAYER_FOOT_ANCHOR_X,
   PLAYER_FOOT_CONTACT_Y,
   RIGHT_FOOT_CONTACT_FRAMES,
+  resolveDirectionalFootContactFrame,
   resolveFootContactFrame,
 } from "../../../assets/scripts/presentation/animation/PlayerFootContact";
 import { resolveWalkCycle } from "../../../assets/scripts/presentation/animation/WalkCycle";
@@ -73,5 +75,66 @@ describe("TASK-015F-1 v2 脚部接触标记与步幅校准", () => {
     // 4 步/秒同频校验：v / (C/2) = 4；距离驱动帧率 8v/C = 16fps
     expect(64 / (32 / 2)).toBeCloseTo(4, 10); expect((8 * 64) / 32).toBeCloseTo(16, 10);
     expect(RIGHT.walkRows).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+  });
+
+  it("TASK-015F-2 正面↓ v2：支撑脚约14px纵向轨迹（前两步4px+后三步3-3.5px），沿移动方向边界漂移≈1–2px、横向≤0.5px、完整2D≤2.5px", () => {
+    const table = FOOT_CONTACT_BY_DIRECTION.down;
+    expect(table.map((f) => f.supportFoot)).toEqual(["both", "both", "left", "left", "left", "both", "right", "right", "right"]);
+    expect([1, 2, 3, 4, 5].map((r) => table[r]!.leftContact?.y)).toEqual([68.5, 64.5, 61.5, 58.0, 54.5]);
+    expect([5, 6, 7, 8, 1].map((r) => table[r]!.rightContact?.y)).toEqual([68.5, 64.5, 61.5, 57.5, 54.5]);
+    // 正面移动：世界 y 每帧 -4（向下）；Pfoot=render+local，worldY=render.y+67-localY。
+    const contact = (dir: "down", frame: number, root: { x: number; y: number }, side: "left" | "right") => {
+      const w = resolveDirectionalFootContactFrame(dir, frame, root, false);
+      return (side === "left" ? w.leftWorld : w.rightWorld)!;
+    };
+    const spans = (pts: Array<{ x: number; y: number }>) => {
+      const xs = pts.map((p) => p.x); const ys = pts.map((p) => p.y);
+      let maxD = 0; for (let i = 0; i < pts.length; i += 1) for (let j = i + 1; j < pts.length; j += 1) maxD = Math.max(maxD, Math.hypot(pts[i]!.x - pts[j]!.x, pts[i]!.y - pts[j]!.y));
+      return { alongY: Math.max(...ys) - Math.min(...ys), perpX: Math.max(...xs) - Math.min(...xs), full2d: maxD };
+    };
+    // 左：row1..5，root y 从 720 每帧 -4。
+    const left = [1, 2, 3, 4, 5].map((r) => contact("down", r, { x: 900, y: 720 - 4 * (r - 1) }, "left"));
+    const ls = spans(left);
+    expect(ls.alongY).toBeGreaterThanOrEqual(1.5); expect(ls.alongY).toBeLessThanOrEqual(2.1); expect(ls.perpX).toBeLessThanOrEqual(0.51); expect(ls.full2d).toBeLessThanOrEqual(2.5);
+    // 右：row5..8 + 下一周期 row1（root y 分别 720-16..720-32）。
+    const right = [5, 6, 7, 8, 9].map((f) => contact("down", f === 9 ? 1 : f, { x: 900, y: 720 - 4 * (f - 1) }, "right"));
+    const rs = spans(right);
+    expect(rs.alongY).toBeGreaterThanOrEqual(1.5); expect(rs.alongY).toBeLessThanOrEqual(2.1); expect(rs.perpX).toBeLessThanOrEqual(0.51); expect(rs.full2d).toBeLessThanOrEqual(2.5);
+    // 遮挡/估计点在表中明确标注（row4 左支撑、row1 右离地、row5 左离地）
+    expect(table[4]!.leftEstimated).toBe(true);
+    expect(table[1]!.rightEstimated).toBe(true);
+    expect(table[5]!.leftEstimated).toBe(true);
+  });
+
+  it("TASK-015F-2 v2B 背面↑/右下↘：接触点沿支撑靴滚动锚点，沿移动方向边界漂移≈2px、横向≤0.71px", () => {
+    const up = FOOT_CONTACT_BY_DIRECTION.up;
+    const se = FOOT_CONTACT_BY_DIRECTION.down_right;
+    expect(up.map((f) => f.supportFoot)).toEqual(["both", "both", "left", "left", "left", "both", "right", "right", "right"]);
+    expect(se.map((f) => f.supportFoot)).toEqual(["both", "both", "left", "left", "left", "both", "right", "right", "right"]);
+    const toWorld = (frame: number, root: { x: number; y: number }, side: "left" | "right", dir: "up" | "down_right") => {
+      const w = resolveDirectionalFootContactFrame(dir, frame, root, false);
+      return (side === "left" ? w.leftWorld : w.rightWorld)!;
+    };
+    const calc = (pts: Array<{ x: number; y: number }>, m: { x: number; y: number }) => {
+      const along = pts.map((p) => p.x * m.x + p.y * m.y); const perp = pts.map((p) => -p.x * m.y + p.y * m.x);
+      let md = 0; for (let i = 0; i < pts.length; i += 1) for (let j = i + 1; j < pts.length; j += 1) md = Math.max(md, Math.hypot(pts[i]!.x - pts[j]!.x, pts[i]!.y - pts[j]!.y));
+      return { along: Math.max(...along) - Math.min(...along), perp: Math.max(...perp) - Math.min(...perp), full2d: md };
+    };
+    // 背面移动：世界 y 每帧 +4。
+    const upL = [1, 2, 3, 4, 5].map((r) => toWorld(r, { x: 900, y: 720 + 4 * (r - 1) }, "left", "up"));
+    const upR = [5, 6, 7, 8, 9].map((f) => toWorld(f === 9 ? 1 : f, { x: 900, y: 720 + 4 * (f - 1) }, "right", "up"));
+    for (const r of [calc(upL, { x: 0, y: 1 }), calc(upR, { x: 0, y: 1 })]) {
+      expect(r.along).toBeGreaterThanOrEqual(1.9); expect(r.along).toBeLessThanOrEqual(2.1); expect(r.perp).toBeLessThanOrEqual(0.51); expect(r.full2d).toBeLessThanOrEqual(2.1);
+    }
+    // 右下斜向移动：沿 (1,-1)/√2 每帧 4px，即世界 x+2.828,y-2.828。
+    const q = Math.SQRT1_2; const m = { x: q, y: -q };
+    const seL = [1, 2, 3, 4, 5].map((r) => toWorld(r, { x: 900 + 4 * q * (r - 1), y: 720 - 4 * q * (r - 1) }, "left", "down_right"));
+    const seR = [5, 6, 7, 8, 9].map((f) => toWorld(f === 9 ? 1 : f, { x: 900 + 4 * q * (f - 1), y: 720 - 4 * q * (f - 1) }, "right", "down_right"));
+    for (const r of [calc(seL, m), calc(seR, m)]) {
+      expect(r.along).toBeGreaterThanOrEqual(1.9); expect(r.along).toBeLessThanOrEqual(2.1); expect(r.perp).toBeLessThanOrEqual(0.71); expect(r.full2d).toBeLessThanOrEqual(2.1);
+    }
+    // 遮挡/边缘估计：背 row1 左（接触前缘）、背 row5 右；斜 row5 左、row8 右；idle 双脚。
+    expect(up[1]!.leftEstimated).toBe(true); expect(up[5]!.rightEstimated).toBe(true);
+    expect(se[5]!.leftEstimated).toBe(true); expect(se[8]!.rightEstimated).toBe(true);
   });
 });

@@ -6,7 +6,7 @@ import {
   ANIMATED_CHARACTER_KEYS,
   CHARACTER_SHEET_DESCRIPTOR,
 } from "../../../assets/scripts/presentation/animation/CharacterSpriteRegistry";
-import { RIGHT_FOOT_CONTACT_FRAMES } from "../../../assets/scripts/presentation/animation/PlayerFootContact";
+import { FOOT_CONTACT_BY_DIRECTION, RIGHT_FOOT_CONTACT_FRAMES } from "../../../assets/scripts/presentation/animation/PlayerFootContact";
 
 const ROOT = resolve(__dirname, "../../..");
 const CELL_W = 48; const CELL_H = 72; const COLS = 8; const ROWS = 5;
@@ -96,7 +96,13 @@ describe("TASK-009E / 015F-1 动画图集产物契约（主角 9 行八帧；其
           expect(minY, `${key} r${r}c${c} 顶部贴边`).toBeGreaterThan(0);
           expect(minX, `${key} r${r}c${c} 左贴边`).toBeGreaterThan(0);
           expect(maxX, `${key} r${r}c${c} 右贴边`).toBeLessThan(CELL_W - 1);
-          expect(maxY, `${key} r${r}c${c} 底边/脚底锚点`).toBe(69);
+          if (key === "player" && (c === 0 || c === 4 || c === 7)) {
+            // TASK-015F-2 原型：↓/↑/↘ 支撑脚按 2D 目标可在更高位置（透视/抬脚/遮挡，不再强制所有脚贴 y69）；v2 front 支撑脚到 y63；待接触点校准后复核。
+            expect(maxY, `${key} r${r}c${c} 底边/脚底锚点范围`).toBeGreaterThanOrEqual(56);
+            expect(maxY, `${key} r${r}c${c} 底边/脚底锚点范围`).toBeLessThanOrEqual(69);
+          } else {
+            expect(maxY, `${key} r${r}c${c} 底边/脚底锚点`).toBe(69);
+          }
           // 四角透明（透明底，不是黑底/纯色遮罩）
           expect(alphaAt(img, c * CELL_W, r * CELL_H)).toBe(0);
           expect(alphaAt(img, c * CELL_W + CELL_W - 1, r * CELL_H + CELL_H - 1)).toBe(0);
@@ -147,4 +153,27 @@ describe("TASK-009E / 015F-1 动画图集产物契约（主角 9 行八帧；其
     expect([1, 2, 3, 4, 5].map((r) => RIGHT_FOOT_CONTACT_FRAMES[r]!.leftContact?.x)).toEqual([29.5, 25.5, 21.5, 17.5, 13.5]);
     expect([5, 6, 7, 8, 1].map((r) => RIGHT_FOOT_CONTACT_FRAMES[r]!.rightContact?.x)).toEqual([29.5, 25.5, 21.5, 17.5, 13.5]);
   });
+});
+
+describe("TASK-015F-2 四方向 2D 接触锚点与靴像素一致性", () => {
+  const img = decodePng(resolve(ROOT, "assets/resources/art/characters/player/sheet.png"));
+  const columns = { right: 6, down: 0, up: 4, down_right: 7 } as const;
+  for (const direction of ["right", "down", "up", "down_right"] as const) {
+    it(`${direction}: 非估计接触点均落在该支撑靴的可见像素上（alpha=255）；估计点明示`, () => {
+      const table = FOOT_CONTACT_BY_DIRECTION[direction];
+      let checked = 0;
+      for (const f of table) {
+        for (const [side, point, estimated] of [
+          ["left", f.leftContact, f.leftEstimated === true],
+          ["right", f.rightContact, f.rightEstimated === true],
+        ] as const) {
+          if (point === null || estimated) continue;
+          const x = Math.round(point.x); const y = Math.round(point.y);
+          expect(alphaAt(img, columns[direction] * CELL_W + x, f.frame * CELL_H + y), `${direction} ${side} row${f.frame} (${point.x},${point.y})`).toBe(255);
+          checked += 1;
+        }
+      }
+      expect(checked).toBeGreaterThanOrEqual(4);
+    });
+  }
 });

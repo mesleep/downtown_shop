@@ -1,7 +1,7 @@
 {
   "task": "TASK-009I",
   "pack": "pixel-v2-coarse",
-  "generatedAt": "2026-12-26T00:40:00+0800",
+  "generatedAt": "2026-12-26T02:09:47+0800",
   "totalChecks": 164,
   "passed": 164,
   "failed": 0,
@@ -35,22 +35,22 @@
     {
       "check": "alpha-valid:character:player",
       "ok": true,
-      "detail": "alpha=[0,255] bbox=[6, 2, 376, 646]"
+      "detail": "alpha=[0,255] bbox=[6, 2, 378, 646]"
     },
     {
       "check": "alpha-mass-preserved:character:player",
       "ok": true,
-      "detail": "meanAlpha 97.519 -> 97.534 (delta 0.015)"
+      "detail": "meanAlpha 98.443 -> 98.457 (delta 0.014)"
     },
     {
       "check": "edge-alpha-expansion-bounded:character:player",
       "ok": true,
-      "detail": "visibleRatio 0.382427 -> 0.422325 (+0.0399); blocks touching silhouette become 2px semi-transparent"
+      "detail": "visibleRatio 0.386052 -> 0.423643 (+0.0376); blocks touching silhouette become 2px semi-transparent"
     },
     {
       "check": "cells-preserved:character:player",
       "ok": true,
-      "detail": "40/40 cells non-empty; deltas 0.0365..0.0437"
+      "detail": "40/40 cells non-empty; deltas 0.0266..0.0437"
     },
     {
       "check": "size-preserved:character:employee",
@@ -720,7 +720,7 @@
     {
       "check": "preview-exists:player_compare_x2.png",
       "ok": true,
-      "detail": "1604x1428 185668B"
+      "detail": "1604x1428 360529B"
     },
     {
       "check": "preview-exists:employee_compare_x2.png",
@@ -750,7 +750,7 @@
     {
       "check": "preview-exists:characters_contact_x2.png",
       "ok": true,
-      "detail": "1624x1076 374125B"
+      "detail": "1624x1076 386410B"
     },
     {
       "check": "preview-exists:scene_shop_compare_x2.png",
@@ -820,7 +820,7 @@
     {
       "check": "premultiplied-alpha-handled",
       "ok": true,
-      "detail": "alpha mass conserved on all 14 assets; mixedAlphaBlocks=43213; naive(un-premultiplied) box would differ on 17623 mixed blocks (17228 darker, 288 brighter; max dark 191.0, max bright 86.53 luma)"
+      "detail": "alpha mass conserved on all 14 assets; mixedAlphaBlocks=42981; naive(un-premultiplied) box would differ on 17391 mixed blocks (16996 darker, 288 brighter; max dark 191.0, max bright 86.53 luma)"
     },
     {
       "check": "manifest-self-check",
@@ -829,7 +829,7 @@
     }
   ],
   "sources": {
-    "assets/resources/art/characters/player/sheet.png": "ac2e7716046075815f8f6f3ffb7a17cf6abe93e4624bfebc471909e6d4c3f04f",
+    "assets/resources/art/characters/player/sheet.png": "d2ebe617f8a2db3a46a52acc6e44547addb283e19d40c506a7acb0519a847d9b",
     "assets/resources/art/characters/employee/sheet.png": "890ceb3ec704410403e5503647fbec89897f0d871165be8c78f842ca8567d609",
     "assets/resources/art/characters/customer_student/sheet.png": "2907a650940d708ab216d1a27855802f403c82fe91d41fc9180ee38e3e0d84a2",
     "assets/resources/art/characters/customer_resident/sheet.png": "ea122784beed3d2ad6be6326e88eeac3fbfddbe4694db72f69f3d3d61f0666fa",
@@ -855,9 +855,9 @@
     "blocksNonUniform": 0,
     "cellsTotal": 248,
     "cellsNonEmpty": 248,
-    "mixedAlphaBlocks": 43213,
-    "naiveDifferingMixedBlocks": 17623,
-    "naiveDarkerMixedBlocks": 17228,
+    "mixedAlphaBlocks": 42981,
+    "naiveDifferingMixedBlocks": 17391,
+    "naiveDarkerMixedBlocks": 16996,
     "naiveBrighterMixedBlocks": 288,
     "naiveMaxDarkeningLuma": 191.0,
     "naiveMaxBrighteningLuma": 86.53,

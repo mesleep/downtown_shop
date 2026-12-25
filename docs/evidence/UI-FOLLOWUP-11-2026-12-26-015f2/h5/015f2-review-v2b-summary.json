@@ -1,0 +1,403 @@
+{
+ "tag": "015f2-review-v2b",
+ "note": "初版三新方向切帧（v1）诊断；不构成美术/2D接触验收；速度64/C32运行时覆盖；生产默认192未改",
+ "takes": [
+  {
+   "id": "01-right",
+   "fps": 59.43,
+   "durationSeconds": 2.356,
+   "start": [
+    900,
+    720
+   ],
+   "end": [
+    996.7,
+    720
+   ],
+   "delta": [
+    96.67,
+    0
+   ],
+   "dist": 96.67,
+   "vmax": 64.0,
+   "rowsMoving": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "animationColumns": [
+    0,
+    6
+   ],
+   "cameraModes": [
+    "free"
+   ],
+   "zeroIdle": 0,
+   "traceSamples": 184,
+   "events": [
+    {
+     "label": "keys KeyD",
+     "t": 1798222380.093,
+     "tTake": 0.34
+    },
+    {
+     "label": "release",
+     "t": 1798222381.594,
+     "tTake": 1.841
+    }
+   ]
+  },
+  {
+   "id": "02-down",
+   "fps": 59.86,
+   "durationSeconds": 2.355,
+   "start": [
+    900,
+    720
+   ],
+   "end": [
+    900,
+    623.3
+   ],
+   "delta": [
+    0,
+    -96.67
+   ],
+   "dist": 96.67,
+   "vmax": 64.0,
+   "rowsMoving": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "animationColumns": [
+    0
+   ],
+   "cameraModes": [
+    "free"
+   ],
+   "zeroIdle": 0,
+   "traceSamples": 181,
+   "events": [
+    {
+     "label": "keys KeyS",
+     "t": 1798222382.893,
+     "tTake": 0.34
+    },
+    {
+     "label": "release",
+     "t": 1798222384.395,
+     "tTake": 1.842
+    }
+   ]
+  },
+  {
+   "id": "03-up",
+   "fps": 59.28,
+   "durationSeconds": 1.856,
+   "start": [
+    900,
+    720
+   ],
+   "end": [
+    900,
+    784.7
+   ],
+   "delta": [
+    0,
+    64.67
+   ],
+   "dist": 64.67,
+   "vmax": 64.0,
+   "rowsMoving": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "animationColumns": [
+    0,
+    4
+   ],
+   "cameraModes": [
+    "free"
+   ],
+   "zeroIdle": 0,
+   "traceSamples": 145,
+   "events": [
+    {
+     "label": "keys KeyW",
+     "t": 1798222385.693,
+     "tTake": 0.34
+    },
+    {
+     "label": "release",
+     "t": 1798222386.694,
+     "tTake": 1.341
+    }
+   ]
+  },
+  {
+   "id": "04-downright",
+   "fps": 60,
+   "durationSeconds": 2.333,
+   "start": [
+    900,
+    720
+   ],
+   "end": [
+    968.6,
+    652.0
+   ],
+   "delta": [
+    68.55,
+    -68.03
+   ],
+   "dist": 96.58,
+   "vmax": 64.0,
+   "rowsMoving": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "animationColumns": [
+    0,
+    6,
+    7
+   ],
+   "cameraModes": [
+    "free"
+   ],
+   "zeroIdle": 0,
+   "traceSamples": 178,
+   "events": [
+    {
+     "label": "keys KeyD+KeyS",
+     "t": 1798222387.993,
+     "tTake": 0.318
+    },
+    {
+     "label": "release",
+     "t": 1798222389.494,
+     "tTake": 1.819
+    }
+   ]
+  },
+  {
+   "id": "05-turns",
+   "fps": 60,
+   "durationSeconds": 3.083,
+   "start": [
+    900,
+    720
+   ],
+   "end": [
+    961.4,
+    678.8
+   ],
+   "delta": [
+    61.43,
+    -41.25
+   ],
+   "dist": 73.99,
+   "vmax": 64.0,
+   "rowsMoving": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "animationColumns": [
+    0,
+    4,
+    6,
+    7
+   ],
+   "cameraModes": [
+    "free"
+   ],
+   "zeroIdle": 0,
+   "traceSamples": 217,
+   "events": [
+    {
+     "label": "to right",
+     "t": 1798222390.796,
+     "tTake": 0.321
+    },
+    {
+     "label": "to down",
+     "t": 1798222391.158,
+     "tTake": 0.683
+    },
+    {
+     "label": "to downright",
+     "t": 1798222391.522,
+     "tTake": 1.047
+    },
+    {
+     "label": "to up",
+     "t": 1798222391.888,
+     "tTake": 1.413
+    },
+    {
+     "label": "to right",
+     "t": 1798222392.255,
+     "tTake": 1.78
+    },
+    {
+     "label": "to down",
+     "t": 1798222392.621,
+     "tTake": 2.146
+    },
+    {
+     "label": "release",
+     "t": 1798222392.988,
+     "tTake": 2.513
+    }
+   ]
+  },
+  {
+   "id": "06-normal-camera",
+   "fps": 60,
+   "durationSeconds": 3.633,
+   "start": [
+    900,
+    720
+   ],
+   "end": [
+    990.6,
+    630.7
+   ],
+   "delta": [
+    90.59,
+    -89.28
+   ],
+   "dist": 127.19,
+   "vmax": 64.0,
+   "rowsMoving": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "animationColumns": [
+    0,
+    6,
+    7
+   ],
+   "cameraModes": [
+    "follow",
+    "free"
+   ],
+   "zeroIdle": 0,
+   "traceSamples": 252,
+   "events": [
+    {
+     "label": "D down",
+     "t": 1798222407.223,
+     "tTake": 0.315
+    },
+    {
+     "label": "D up + S down",
+     "t": 1798222408.625,
+     "tTake": 1.717
+    },
+    {
+     "label": "S up",
+     "t": 1798222410.028,
+     "tTake": 3.12
+    }
+   ]
+  }
+ ],
+ "turnChecks": [
+  {
+   "event": "to right",
+   "t": 0.321,
+   "beforeMoving": false,
+   "afterMoving": true,
+   "phaseBefore": null,
+   "phaseAfter": 0.014,
+   "rowBefore": 0,
+   "rowAfter": 0
+  },
+  {
+   "event": "to down",
+   "t": 0.683,
+   "beforeMoving": true,
+   "afterMoving": true,
+   "phaseBefore": 0.641,
+   "phaseAfter": 0.674,
+   "rowBefore": 6,
+   "rowAfter": 6
+  },
+  {
+   "event": "to downright",
+   "t": 1.047,
+   "beforeMoving": true,
+   "afterMoving": true,
+   "phaseBefore": 0.374,
+   "phaseAfter": 0.406,
+   "rowBefore": 3,
+   "rowAfter": 4
+  },
+  {
+   "event": "to up",
+   "t": 1.413,
+   "beforeMoving": true,
+   "afterMoving": true,
+   "phaseBefore": 0.072,
+   "phaseAfter": 0.106,
+   "rowBefore": 1,
+   "rowAfter": 1
+  },
+  {
+   "event": "to right",
+   "t": 1.78,
+   "beforeMoving": true,
+   "afterMoving": true,
+   "phaseBefore": 0.756,
+   "phaseAfter": 0.79,
+   "rowBefore": 7,
+   "rowAfter": 7
+  },
+  {
+   "event": "to down",
+   "t": 2.146,
+   "beforeMoving": true,
+   "afterMoving": true,
+   "phaseBefore": 0.456,
+   "phaseAfter": 0.489,
+   "rowBefore": 4,
+   "rowAfter": 4
+  }
+ ],
+ "phaseBackwardJumps": 0
+}

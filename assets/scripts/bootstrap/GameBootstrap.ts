@@ -940,6 +940,7 @@ export class GameBootstrap extends Component {
       animationState,
       animationFrame: animation === null ? null : animation.frameIndex,
       animationRow: animation === null ? null : animation.row,
+      animationColumn: animation === null ? null : animation.column,
       animationMoving: animation === null ? null : animation.moving,
       animationPhaseCycles: animation === null ? null : (animation.phaseCycles ?? null),
       footContact: this.worldView?.getPlayerFootContactDebugState?.() ?? null,

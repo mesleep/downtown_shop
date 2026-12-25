@@ -1,0 +1,18 @@
+{
+ "note": "TASK-015F-2 v2B 终版：切帧网格修正 + 2处微抬；随后用脚掌沿支撑靴前缘→蹬离缘滚动锚点表（PlayerFootContact.ts）测量2D漂移",
+ "gridCorrectionsSourcePx": {
+  "north": {"columnX": [-18, 0, 18], "rowY": [0, 0, 0]},
+  "southeast": {"columnX": [-11, 0, 10], "rowY": [0, 32, 64]}
+ },
+ "localNudgesAfterTransform": [
+  {"direction": "north", "row": 1, "region": "x0..23,y57..71", "dx": 0, "dy": -4, "why": "左前脚接触需更高；使 row1 左接触锚点(19.5,54.5)在靴上，14px等效步幅"},
+  {"direction": "north", "row": 6, "region": "x24..47,y58..71", "dx": 0, "dy": -2, "why": "右支撑脚承重需更高；row6 右锚点(28.5,58.5)在靴上"}
+ ],
+ "anchors": {
+  "northLeftRow1to5": [[19.5,54.5],[19.5,58.5],[19.5,62.0],[19.5,65.5],[19.5,68.5]],
+  "northRightRow5to8plusNextRow1": [[28.5,54.5],[28.5,58.5],[28.5,62.5],[28.5,65.5],[28.5,68.5]],
+  "southeastLeftRow1to5": [[31.5,63.5],[29.03,61.03],[26.55,58.55],[24.08,56.08],[21.6,53.6]],
+  "southeastRightRow5to8plusNextRow1": [[26.5,68.5],[24.03,66.03],[21.55,63.55],[18.25,61.25],[16.6,58.6]]
+ },
+ "estimated": {"north": ["row0 both","row1 left","row5 right"], "southeast": ["row0 both","row5 left","row8 right"]}
+}

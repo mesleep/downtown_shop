@@ -1,0 +1,97 @@
+{
+ "tag": "015f2-front-v2",
+ "takes": [
+  {
+   "id": "01-front-v2-down",
+   "direction": "down",
+   "move": [
+    0.0,
+    -1.0
+   ],
+   "boundary": {
+    "left": {
+     "n": 4,
+     "max": 3.37,
+     "mean": 2.71
+    },
+    "right": {
+     "n": 3,
+     "max": 2.03,
+     "mean": 1.91
+    },
+    "full2d": {
+     "left": {
+      "n": 4,
+      "max": 3.37,
+      "mean": 2.71
+     },
+     "right": {
+      "n": 3,
+      "max": 2.09,
+      "mean": 1.95
+     }
+    },
+    "examples": [
+     {
+      "alongDriftPx": 2.07,
+      "perpDriftPx": 0.5,
+      "full2dMaxPairPx": 2.08
+     },
+     {
+      "alongDriftPx": 2.03,
+      "perpDriftPx": 0.5,
+      "full2dMaxPairPx": 2.09
+     }
+    ]
+   },
+   "fullRender": {
+    "left": {
+     "n": 3,
+     "max": 5.61,
+     "mean": 5.45
+    },
+    "right": {
+     "n": 4,
+     "max": 6.3,
+     "mean": 5.21
+    },
+    "perp": {
+     "left": {
+      "n": 3,
+      "max": 0.5,
+      "mean": 0.5
+     },
+     "right": {
+      "n": 4,
+      "max": 0.5,
+      "mean": 0.5
+     }
+    },
+    "full2d": {
+     "left": {
+      "n": 3,
+      "max": 5.61,
+      "mean": 5.45
+     },
+     "right": {
+      "n": 4,
+      "max": 6.32,
+      "mean": 5.22
+     }
+    },
+    "examples": [
+     {
+      "alongDriftPx": 5.57,
+      "perpDriftPx": 0.5,
+      "full2dMaxPairPx": 5.57
+     },
+     {
+      "alongDriftPx": 5.19,
+      "perpDriftPx": 0.5,
+      "full2dMaxPairPx": 5.21
+     }
+    ]
+   }
+  }
+ ]
+}

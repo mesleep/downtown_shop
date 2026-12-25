@@ -1,0 +1,10 @@
+{
+ "row1": "left support (screen-left) +3x,-9y → ~19.5,56.5; right trailing +2x",
+ "row2": "left support +4x,-7y → ~19.5,59.5",
+ "row3": "left support -5y → ~19.5,62.5",
+ "row4": "left support +3x,-3y → ~19.5,65.5",
+ "row5": "left off +4x → ~19.5,68.5; right contact leg up12",
+ "row6": "right support +1x,-10y → ~28.5,59.5",
+ "row7": "right support +5x,-7y → ~28.5,62.5",
+ "row8": "right support +1x,-4y → ~28.5,65.5"
+}

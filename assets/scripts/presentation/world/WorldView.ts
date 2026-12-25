@@ -11,7 +11,7 @@ import type { PlayerLocationSnapshot } from "../../application/world/PlayerLocat
 import type { RegionDefinition } from "../../domain/world/RegionDefinition";
 import type { Direction, WorldPosition } from "../../domain/world/WorldPosition";
 import { CharacterAnimationController } from "../animation/CharacterAnimationController";
-import { resolveFootContactFrame, type WorldFootContactFrame } from "../animation/PlayerFootContact";
+import { resolveDirectionalFootContactFrame, type PlayerFootContactDirection, type WorldFootContactFrame } from "../animation/PlayerFootContact";
 import { resolveWalkCycle } from "../animation/WalkCycle";
 import {
   PIXEL_ART_CELL_HEIGHT,
@@ -179,8 +179,13 @@ export class WorldView {
   public getPlayerFootContactDebugState(): WorldFootContactFrame | null {
     if (this.lastPlayerPose === null) return null;
     const column = this.lastPlayerPose.column;
-    if (column !== 6 && column !== 2) return null;
-    return resolveFootContactFrame(this.lastPlayerPose.row, { x: this.lastPlayerX, y: this.lastPlayerY }, column === 2);
+    let direction: PlayerFootContactDirection | null = null;
+    if (column === 6 || column === 2) direction = "right";
+    else if (column === 0) direction = "down";
+    else if (column === 4) direction = "up";
+    else if (column === 7) direction = "down_right";
+    if (direction === null) return null;
+    return resolveDirectionalFootContactFrame(direction, this.lastPlayerPose.row, { x: this.lastPlayerX, y: this.lastPlayerY }, column === 2);
   }
 
   public updatePlayer(position: WorldPosition, facing: Direction, deltaSeconds = 0): void {

@@ -1,0 +1,374 @@
+{
+ "south": {
+  "name": "south",
+  "file": "015f2-south-candidate-v1.png",
+  "col": 0,
+  "idle_bbox": [
+   90,
+   80,
+   261,
+   456
+  ],
+  "idle_w": 172,
+  "idle_h": 377,
+  "idle_cx": 176.0,
+  "max_bottom": 458,
+  "scale": 0.175066,
+  "crop_src": [
+   38.91,
+   59.15,
+   313.09,
+   470.42
+  ],
+  "alpha_th": 112,
+  "cells": [
+   {
+    "row": 0,
+    "bbox": [
+     9,
+     4,
+     38,
+     69
+    ],
+    "bottom": 69,
+    "center_x": 24.0
+   },
+   {
+    "row": 1,
+    "bbox": [
+     8,
+     4,
+     37,
+     69
+    ],
+    "bottom": 69,
+    "center_x": 23.0
+   },
+   {
+    "row": 2,
+    "bbox": [
+     6,
+     5,
+     36,
+     69
+    ],
+    "bottom": 69,
+    "center_x": 21.5
+   },
+   {
+    "row": 3,
+    "bbox": [
+     9,
+     3,
+     38,
+     69
+    ],
+    "bottom": 69,
+    "center_x": 24.0
+   },
+   {
+    "row": 4,
+    "bbox": [
+     8,
+     3,
+     37,
+     66
+    ],
+    "bottom": 66,
+    "center_x": 23.0
+   },
+   {
+    "row": 5,
+    "bbox": [
+     6,
+     3,
+     36,
+     69
+    ],
+    "bottom": 69,
+    "center_x": 21.5
+   },
+   {
+    "row": 6,
+    "bbox": [
+     9,
+     3,
+     38,
+     69
+    ],
+    "bottom": 69,
+    "center_x": 24.0
+   },
+   {
+    "row": 7,
+    "bbox": [
+     8,
+     4,
+     37,
+     69
+    ],
+    "bottom": 69,
+    "center_x": 23.0
+   },
+   {
+    "row": 8,
+    "bbox": [
+     6,
+     4,
+     36,
+     67
+    ],
+    "bottom": 67,
+    "center_x": 21.5
+   }
+  ]
+ },
+ "north": {
+  "name": "north",
+  "file": "015f2-north-candidate-v1.png",
+  "col": 4,
+  "idle_bbox": [
+   81,
+   69,
+   268,
+   463
+  ],
+  "idle_w": 188,
+  "idle_h": 395,
+  "idle_cx": 175.0,
+  "max_bottom": 464,
+  "scale": 0.167089,
+  "crop_src": [
+   31.36,
+   46.06,
+   318.64,
+   476.97
+  ],
+  "alpha_th": 112,
+  "cells": [
+   {
+    "row": 0,
+    "bbox": [
+     8,
+     4,
+     39,
+     69
+    ],
+    "bottom": 69,
+    "center_x": 24.0
+   },
+   {
+    "row": 1,
+    "bbox": [
+     8,
+     4,
+     38,
+     69
+    ],
+    "bottom": 69,
+    "center_x": 23.5
+   },
+   {
+    "row": 2,
+    "bbox": [
+     7,
+     5,
+     38,
+     69
+    ],
+    "bottom": 69,
+    "center_x": 23.0
+   },
+   {
+    "row": 3,
+    "bbox": [
+     8,
+     4,
+     39,
+     68
+    ],
+    "bottom": 68,
+    "center_x": 24.0
+   },
+   {
+    "row": 4,
+    "bbox": [
+     8,
+     2,
+     38,
+     68
+    ],
+    "bottom": 68,
+    "center_x": 23.5
+   },
+   {
+    "row": 5,
+    "bbox": [
+     8,
+     4,
+     38,
+     68
+    ],
+    "bottom": 68,
+    "center_x": 23.5
+   },
+   {
+    "row": 6,
+    "bbox": [
+     8,
+     4,
+     39,
+     69
+    ],
+    "bottom": 69,
+    "center_x": 24.0
+   },
+   {
+    "row": 7,
+    "bbox": [
+     8,
+     4,
+     39,
+     69
+    ],
+    "bottom": 69,
+    "center_x": 24.0
+   },
+   {
+    "row": 8,
+    "bbox": [
+     8,
+     3,
+     38,
+     69
+    ],
+    "bottom": 69,
+    "center_x": 23.5
+   }
+  ]
+ },
+ "southeast": {
+  "name": "southeast",
+  "file": "015f2-southeast-candidate-v1.png",
+  "col": 7,
+  "idle_bbox": [
+   79,
+   79,
+   265,
+   464
+  ],
+  "idle_w": 187,
+  "idle_h": 386,
+  "idle_cx": 172.5,
+  "max_bottom": 468,
+  "scale": 0.170984,
+  "crop_src": [
+   32.14,
+   59.61,
+   312.86,
+   480.7
+  ],
+  "alpha_th": 112,
+  "cells": [
+   {
+    "row": 0,
+    "bbox": [
+     8,
+     3,
+     39,
+     68
+    ],
+    "bottom": 68,
+    "center_x": 24.0
+   },
+   {
+    "row": 1,
+    "bbox": [
+     7,
+     3,
+     38,
+     69
+    ],
+    "bottom": 69,
+    "center_x": 23.0
+   },
+   {
+    "row": 2,
+    "bbox": [
+     6,
+     5,
+     38,
+     69
+    ],
+    "bottom": 69,
+    "center_x": 22.5
+   },
+   {
+    "row": 3,
+    "bbox": [
+     8,
+     3,
+     40,
+     69
+    ],
+    "bottom": 69,
+    "center_x": 24.5
+   },
+   {
+    "row": 4,
+    "bbox": [
+     7,
+     2,
+     39,
+     67
+    ],
+    "bottom": 67,
+    "center_x": 23.5
+   },
+   {
+    "row": 5,
+    "bbox": [
+     6,
+     3,
+     37,
+     69
+    ],
+    "bottom": 69,
+    "center_x": 22.0
+   },
+   {
+    "row": 6,
+    "bbox": [
+     8,
+     3,
+     39,
+     69
+    ],
+    "bottom": 69,
+    "center_x": 24.0
+   },
+   {
+    "row": 7,
+    "bbox": [
+     7,
+     3,
+     38,
+     69
+    ],
+    "bottom": 69,
+    "center_x": 23.0
+   },
+   {
+    "row": 8,
+    "bbox": [
+     6,
+     3,
+     37,
+     67
+    ],
+    "bottom": 67,
+    "center_x": 22.0
+   }
+  ]
+ }
+}
