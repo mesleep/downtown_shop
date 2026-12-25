@@ -96,8 +96,8 @@ describe("TASK-009E / 015F-1 动画图集产物契约（主角 9 行八帧；其
           expect(minY, `${key} r${r}c${c} 顶部贴边`).toBeGreaterThan(0);
           expect(minX, `${key} r${r}c${c} 左贴边`).toBeGreaterThan(0);
           expect(maxX, `${key} r${r}c${c} 右贴边`).toBeLessThan(CELL_W - 1);
-          if (key === "player" && (c === 0 || c === 4 || c === 7)) {
-            // TASK-015F-2 原型：↓/↑/↘ 支撑脚按 2D 目标可在更高位置（透视/抬脚/遮挡，不再强制所有脚贴 y69）；v2 front 支撑脚到 y63；待接触点校准后复核。
+          if (key === "player") {
+            // TASK-015F-3 八方向：支撑脚按2D目标可在更高位置（透视/抬脚/遮挡）；镜像方向随源方向保持同一起伏；不再强制所有脚贴 y69。
             expect(maxY, `${key} r${r}c${c} 底边/脚底锚点范围`).toBeGreaterThanOrEqual(56);
             expect(maxY, `${key} r${r}c${c} 底边/脚底锚点范围`).toBeLessThanOrEqual(69);
           } else {
@@ -155,10 +155,10 @@ describe("TASK-009E / 015F-1 动画图集产物契约（主角 9 行八帧；其
   });
 });
 
-describe("TASK-015F-2 四方向 2D 接触锚点与靴像素一致性", () => {
+describe("TASK-015F-2/3 八方向 2D 接触锚点与靴像素一致性", () => {
   const img = decodePng(resolve(ROOT, "assets/resources/art/characters/player/sheet.png"));
-  const columns = { right: 6, down: 0, up: 4, down_right: 7 } as const;
-  for (const direction of ["right", "down", "up", "down_right"] as const) {
+  const columns = { down: 0, down_left: 1, left: 2, up_left: 3, up: 4, up_right: 5, right: 6, down_right: 7 } as const;
+  for (const direction of ["right", "down", "up", "down_right", "left", "down_left", "up_left", "up_right"] as const) {
     it(`${direction}: 非估计接触点均落在该支撑靴的可见像素上（alpha=255）；估计点明示`, () => {
       const table = FOOT_CONTACT_BY_DIRECTION[direction];
       let checked = 0;

@@ -38,7 +38,15 @@ export interface WorldFootContactFrame extends FootContactFrame {
   readonly rightEstimated: boolean;
 }
 
-export type PlayerFootContactDirection = "right" | "down" | "up" | "down_right";
+export type PlayerFootContactDirection =
+  | "right"
+  | "down"
+  | "up"
+  | "down_right"
+  | "down_left"
+  | "left"
+  | "up_left"
+  | "up_right";
 
 export const PLAYER_FOOT_CELL_WIDTH = 48;
 export const PLAYER_FOOT_CELL_HEIGHT = 72;
@@ -99,18 +107,58 @@ const DOWN_RIGHT_FOOT_CONTACT_FRAMES: readonly FootContactFrame[] = Object.freez
   { frame: 7, supportFoot: "right", leftContact: null, rightContact: { x: 21.55, y: 63.55 } },
   { frame: 8, supportFoot: "right", leftContact: null, rightContact: { x: 18.25, y: 61.25 }, rightEstimated: true },
 ]);
-export const FOOT_CONTACT_BY_DIRECTION: Record<PlayerFootContactDirection, readonly FootContactFrame[]> = Object.freeze({
-  right: RIGHT_FOOT_CONTACT_FRAMES,
-  down: DOWN_FOOT_CONTACT_FRAMES,
-  up: UP_FOOT_CONTACT_FRAMES,
-  down_right: DOWN_RIGHT_FOOT_CONTACT_FRAMES,
-});
-
 function swapFoot(side: "left" | "right" | "both"): "left" | "right" | "both" {
   if (side === "left") return "right";
   if (side === "right") return "left";
   return "both";
 }
+
+/**
+ * TASK-015F-3：水平镜像后解剖学左右脚互换，按架构师裁定把 8 帧循环偏移 4 行并交换 L/R：
+ *   new row1..8 = mirror(old row5,6,7,8,1,2,3,4)；new row0 = mirror(old row0)。
+ * 接触点 x 水平镜像为 47-x（保持像素坐标约定）；estimated 标记随其脚交换。
+ * 左向从右向 v3 推导；左下从右下 v2B 推导。用“镜像+偏移4行+换脚”使左向仍为左接触 row1、右接触 row5。
+ */
+function mirrorPointX(point: FootContactPoint | null): FootContactPoint | null {
+  return point === null ? null : { x: PLAYER_FOOT_CELL_WIDTH - 1 - point.x, y: point.y };
+}
+function mirrorFootContactFrame(base: FootContactFrame, frame: number): FootContactFrame {
+  const out: { -readonly [K in keyof FootContactFrame]: FootContactFrame[K] } = {
+    frame,
+    supportFoot: swapFoot(base.supportFoot),
+    leftContact: mirrorPointX(base.rightContact),
+    rightContact: mirrorPointX(base.leftContact),
+  };
+  if (base.rightEstimated === true) out.leftEstimated = true;
+  if (base.leftEstimated === true) out.rightEstimated = true;
+  return Object.freeze(out);
+}
+export function mirrorFootContactTableWithPhaseSwap(source: readonly FootContactFrame[]): readonly FootContactFrame[] {
+  const rows: FootContactFrame[] = [mirrorFootContactFrame(source[0]!, 0)];
+  const order = [5, 6, 7, 8, 1, 2, 3, 4];
+  for (let i = 0; i < order.length; i += 1) {
+    rows.push(mirrorFootContactFrame(source[order[i]!]!, i + 1));
+  }
+  return Object.freeze(rows);
+}
+
+export const LEFT_FOOT_CONTACT_FRAMES = mirrorFootContactTableWithPhaseSwap(RIGHT_FOOT_CONTACT_FRAMES);
+export const DOWN_LEFT_FOOT_CONTACT_FRAMES = mirrorFootContactTableWithPhaseSwap(DOWN_RIGHT_FOOT_CONTACT_FRAMES);
+// TASK-015F-3 TEMP：实际 up_left/up_right 需背面 3/4 新素材；素材到位前仅用 up v2B 镜像做控制/相位工程测试，不当作最终美术。
+const UP_MIRROR_TEMP = mirrorFootContactTableWithPhaseSwap(UP_FOOT_CONTACT_FRAMES);
+export const UP_LEFT_FOOT_CONTACT_FRAMES = UP_MIRROR_TEMP;
+export const UP_RIGHT_FOOT_CONTACT_FRAMES = UP_MIRROR_TEMP;
+
+export const FOOT_CONTACT_BY_DIRECTION: Record<PlayerFootContactDirection, readonly FootContactFrame[]> = Object.freeze({
+  right: RIGHT_FOOT_CONTACT_FRAMES,
+  down: DOWN_FOOT_CONTACT_FRAMES,
+  up: UP_FOOT_CONTACT_FRAMES,
+  down_right: DOWN_RIGHT_FOOT_CONTACT_FRAMES,
+  down_left: DOWN_LEFT_FOOT_CONTACT_FRAMES,
+  left: LEFT_FOOT_CONTACT_FRAMES,
+  up_left: UP_LEFT_FOOT_CONTACT_FRAMES,
+  up_right: UP_RIGHT_FOOT_CONTACT_FRAMES,
+});
 
 function toWorld(point: FootContactPoint | null, renderPosition: WorldPosition, mirrored: boolean): WorldPosition | null {
   if (point === null) return null;
@@ -122,8 +170,8 @@ function toWorld(point: FootContactPoint | null, renderPosition: WorldPosition, 
 }
 
 /**
- * 解析某帧的局部 + 世界接触点。`mirrored=true` 对应 prototype-mirror 的左向（col2），左右脚自动交换。
- * 帧号越界按 0..8 夹取；未知/占位方向（非右向/镜像）不应调用本函数。
+ * 解析某帧的局部 + 世界接触点。八方向表均为显式“解剖学左右脚”表；`mirrored=true` 仅保留给右向原型镜像/旧测试。
+ * 帧号越界按 0..8 夹取。
  */
 export function resolveDirectionalFootContactFrame(
   direction: PlayerFootContactDirection,

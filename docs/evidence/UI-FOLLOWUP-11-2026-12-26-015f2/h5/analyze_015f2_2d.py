@@ -4,7 +4,7 @@
 支撑相：左 row1..5；右 row5..8 + 下一周期 row1。"""
 import json,os,math,sys
 HERE=os.path.dirname(os.path.abspath(__file__))
-MOVE={'right':(1.0,0.0),'down':(0.0,-1.0),'up':(0.0,1.0),'down_right':(math.sqrt(0.5),-math.sqrt(0.5)),'left':(-1.0,0.0)}
+MOVE={'right':(1.0,0.0),'down':(0.0,-1.0),'up':(0.0,1.0),'down_right':(math.sqrt(0.5),-math.sqrt(0.5)),'left':(-1.0,0.0),'down_left':(-math.sqrt(0.5),-math.sqrt(0.5)),'up_left':(-math.sqrt(0.5),math.sqrt(0.5)),'up_right':(math.sqrt(0.5),math.sqrt(0.5))}
 COL={'right':6,'down':0,'up':4,'down_right':7}
 def motion_of(s):
  col=s.get('animationColumn'); fac=s.get('facing')
@@ -77,7 +77,7 @@ def analyze_take(take):
  if not mv: return None
  cnt=Counter(s['animationColumn'] for s in mv); main_col,cnt0=cnt.most_common(1)[0]; other=sum(v for k,v in cnt.items() if k!=main_col)
  if other>3: return None
- dir_of={6:'right',0:'down',4:'up',7:'down_right'}; name=dir_of.get(main_col); m=MOVE.get(name)
+ dir_of={6:'right',0:'down',4:'up',7:'down_right',1:'down_left',2:'left',3:'up_left',5:'up_right'}; name=dir_of.get(main_col); m=MOVE.get(name)
  if m is None: return None
  t2=dict(take); t2['trace']=[s for s in take['trace'] if (not s['animationMoving']) or s.get('animationColumn')==main_col]
  b=boundary(t2,name,m); f=full_render(t2,m)
@@ -86,9 +86,9 @@ def analyze_take(take):
  out={'id':take['id'],'direction':name,'move':m,'boundary':{**sm(b,'alongDriftPx'),'perp':{**sm(b,'perpDriftPx')},'full2d':sm(b,'full2dMaxPairPx'),'examples':(b['left'][:1]+b['right'][:1])},'fullRender':{**sm(f,'alongDriftPx'),'perp':{**sm(f,'perpDriftPx')},'full2d':sm(f,'full2dMaxPairPx'),'examples':(f['left'][:1]+f['right'][:1])}}
  return out
 if __name__=='__main__':
- tag=os.environ.get('TAG','015f2-front-v2'); man=json.load(open(os.path.join(HERE,f'{tag}-manifest.json'),encoding='utf-8')); out={'tag':tag,'takes':[]}
+ tag=os.environ.get('TAG','015f2-front-v2'); MDIR=os.environ.get('MANIFEST_DIR',HERE); man=json.load(open(os.path.join(MDIR,f'{tag}-manifest.json'),encoding='utf-8')); out={'tag':tag,'takes':[]}
  for t in man['takes']:
   r=analyze_take(t)
   if r: out['takes'].append(r); print(json.dumps(r,ensure_ascii=False)[:1200])
   else: print('skip mixed-direction take',t['id'])
- json.dump(out,open(os.path.join(HERE,f'{tag}-2d-summary.json'),'w'),ensure_ascii=False,indent=1); print('saved')
+ json.dump(out,open(os.path.join(MDIR,f'{tag}-2d-summary.json'),'w'),ensure_ascii=False,indent=1); print('saved')

@@ -137,4 +137,48 @@ describe("TASK-015F-1 v2 脚部接触标记与步幅校准", () => {
     expect(up[1]!.leftEstimated).toBe(true); expect(up[5]!.rightEstimated).toBe(true);
     expect(se[5]!.leftEstimated).toBe(true); expect(se[8]!.rightEstimated).toBe(true);
   });
+
+  it("TASK-015F-3 左向/左下：镜像后 4 帧相位偏移 + 左右脚交换；接触表仍为左脚 row1、右脚 row5，漂移达标", () => {
+    const right = FOOT_CONTACT_BY_DIRECTION.right;
+    const se = FOOT_CONTACT_BY_DIRECTION.down_right;
+    const left = FOOT_CONTACT_BY_DIRECTION.left;
+    const dl = FOOT_CONTACT_BY_DIRECTION.down_left;
+    const supportSeq = ["both", "both", "left", "left", "left", "both", "right", "right", "right"];
+    expect(left.map((f) => f.supportFoot)).toEqual(supportSeq);
+    expect(dl.map((f) => f.supportFoot)).toEqual(supportSeq);
+    // 镜像+偏移4+换脚：new row1 = mirror(old row5)，new row5 = mirror(old row1)；左/右接触点源自旧表对侧脚。
+    for (const [newRow, oldRow] of [[1, 5], [2, 6], [3, 7], [4, 8], [5, 1], [6, 2], [7, 3], [8, 4]] as const) {
+      const oldR = right[oldRow]!; const nL = left[newRow]!;
+      expect(nL.leftContact).toEqual(oldR.rightContact === null ? null : { x: 47 - oldR.rightContact.x, y: oldR.rightContact.y });
+      expect(nL.rightContact).toEqual(oldR.leftContact === null ? null : { x: 47 - oldR.leftContact.x, y: oldR.leftContact.y });
+      const oldS = se[oldRow]!; const nD = dl[newRow]!;
+      expect(nD.leftContact).toEqual(oldS.rightContact === null ? null : { x: 47 - oldS.rightContact.x, y: oldS.rightContact.y });
+      expect(nD.rightContact).toEqual(oldS.leftContact === null ? null : { x: 47 - oldS.leftContact.x, y: oldS.leftContact.y });
+    }
+    expect(left[1]!.leftContact).toEqual({ x: 17.5, y: 68.5 });
+    expect(left[5]!.rightContact).toEqual({ x: 17.5, y: 68.5 });
+    // 左向：沿 x 轴，局部接触点每帧 -4 → 世界接触点恒定（边界沿/横向/2D = 0）。
+    const w = (dir: "left" | "down_left", frame: number, root: { x: number; y: number }, side: "left" | "right") => {
+      const out = resolveDirectionalFootContactFrame(dir, frame, root, false); return (side === "left" ? out.leftWorld : out.rightWorld)!;
+    };
+    const spans = (pts: Array<{ x: number; y: number }>, m: { x: number; y: number }) => {
+      const al = pts.map((p) => p.x * m.x + p.y * m.y); const pe = pts.map((p) => -p.x * m.y + p.y * m.x);
+      let md = 0; for (let i = 0; i < pts.length; i += 1) for (let j = i + 1; j < pts.length; j += 1) md = Math.max(md, Math.hypot(pts[i]!.x - pts[j]!.x, pts[i]!.y - pts[j]!.y));
+      return { along: Math.max(...al) - Math.min(...al), perp: Math.max(...pe) - Math.min(...pe), full2d: md };
+    };
+    const lL = [1, 2, 3, 4, 5].map((r) => w("left", r, { x: 900 - 4 * (r - 1), y: 720 }, "left"));
+    const lR = [5, 6, 7, 8, 9].map((f) => w("left", f === 9 ? 1 : f, { x: 900 - 4 * (f - 1), y: 720 }, "right"));
+    for (const r of [spans(lL, { x: -1, y: 0 }), spans(lR, { x: -1, y: 0 })]) { expect(r.along).toBeLessThanOrEqual(0.01); expect(r.perp).toBeLessThanOrEqual(0.01); expect(r.full2d).toBeLessThanOrEqual(0.01); }
+    // 左下：沿 (-1,-1)/√2 每帧4px，镜像后沿/横向/2D 与右下同量级（沿≈2, 横向≤0.71, 2D≤2.05）。
+    const q = Math.SQRT1_2; const m = { x: -q, y: -q };
+    const dL = [1, 2, 3, 4, 5].map((r) => w("down_left", r, { x: 900 - 4 * q * (r - 1), y: 720 - 4 * q * (r - 1) }, "left"));
+    const dR = [5, 6, 7, 8, 9].map((f) => w("down_left", f === 9 ? 1 : f, { x: 900 - 4 * q * (f - 1), y: 720 - 4 * q * (f - 1) }, "right"));
+    for (const r of [spans(dL, m), spans(dR, m)]) {
+      expect(r.along).toBeGreaterThanOrEqual(1.9); expect(r.along).toBeLessThanOrEqual(2.1); expect(r.perp).toBeLessThanOrEqual(0.71); expect(r.full2d).toBeLessThanOrEqual(2.05);
+    }
+    // 估计标记随镜像/换脚落到对应脚（左下 row1 右侧、row4 左侧）。
+    expect(dl[1]!.rightEstimated).toBe(true); expect(dl[4]!.leftEstimated).toBe(true);
+    // TEMP up_left/up_right 表已存在供控制测试（真实 3/4 素材到位后替换；此处不校验漂移）。
+    expect(FOOT_CONTACT_BY_DIRECTION.up_left.length).toBe(9); expect(FOOT_CONTACT_BY_DIRECTION.up_right.length).toBe(9);
+  });
 });

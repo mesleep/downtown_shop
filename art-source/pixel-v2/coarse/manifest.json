@@ -4,7 +4,7 @@
   "pack": "pixel-v2-coarse",
   "title": "《小城有间店》2px 粗像素（coarse）美术变体 staging",
   "status": "staging only - generated into art-source/pixel-v2/coarse/; NOT wired into runtime/registry, NOT copied into assets/resources/art; original detailed assets untouched",
-  "generatedAt": "2026-12-26T02:09:47+0800",
+  "generatedAt": "2026-12-26T02:38:53+0800",
   "pixelBlock": 2,
   "spec": {
     "purpose": "User feedback: pixel dots feel too fine -> optional 2px-block coarse style variant; original detailed assets kept as default/fallback (pixelStyle: detailed | coarse to be wired by lead).",
@@ -32,16 +32,16 @@
         "path": "assets/resources/art/characters/player/sheet.png",
         "width": 384,
         "height": 648,
-        "bytes": 184681,
-        "sha256": "d2ebe617f8a2db3a46a52acc6e44547addb283e19d40c506a7acb0519a847d9b",
+        "bytes": 253400,
+        "sha256": "40b1a061ccf5adecaccb482155464fd3dc7adbebe697145de7488cf14fbdb3a5",
         "alpha": {
           "alphaMin": 0,
           "alphaMax": 255,
           "allOpaque": false,
-          "transparentRatio": 0.613948,
+          "transparentRatio": 0.611834,
           "semiRatio": 0.0,
-          "visibleRatio": 0.386052,
-          "meanAlpha": 98.443,
+          "visibleRatio": 0.388166,
+          "meanAlpha": 98.982,
           "transparentNonZeroRgb": 0
         }
       },
@@ -49,16 +49,16 @@
         "path": "art-source/pixel-v2/coarse/characters/player/sheet.png",
         "width": 384,
         "height": 648,
-        "bytes": 77088,
-        "sha256": "5cc7210529583068d44d41c721c8c94ec90f4565e0ee771fce2f6edaaaeed97c",
+        "bytes": 103081,
+        "sha256": "cd84e3446491410118a3536691b78e7a166c2f64b96ed3452098ac5549781457",
         "alpha": {
           "alphaMin": 0,
           "alphaMax": 255,
           "allOpaque": false,
-          "transparentRatio": 0.576357,
-          "semiRatio": 0.07536,
-          "visibleRatio": 0.423643,
-          "meanAlpha": 98.457,
+          "transparentRatio": 0.576887,
+          "semiRatio": 0.071004,
+          "visibleRatio": 0.423113,
+          "meanAlpha": 98.995,
           "transparentNonZeroRgb": 0
         },
         "coarseWidth": 192,
@@ -99,25 +99,25 @@
         "alphaMin": 0,
         "alphaMax": 255,
         "allOpaque": false,
-        "transparentRatio": 0.576357,
-        "semiRatio": 0.07536,
-        "visibleRatio": 0.423643,
-        "meanAlpha": 98.457,
+        "transparentRatio": 0.576887,
+        "semiRatio": 0.071004,
+        "visibleRatio": 0.423113,
+        "meanAlpha": 98.995,
         "transparentNonZeroRgb": 0
       },
       "coverage": {
-        "sourceVisibleRatio": 0.386052,
-        "coarseVisibleRatio": 0.423643,
-        "visibleRatioDelta": 0.037591,
-        "sourceMeanAlpha": 98.443,
-        "coarseMeanAlpha": 98.457,
-        "alphaMassDelta": 0.014,
+        "sourceVisibleRatio": 0.388166,
+        "coarseVisibleRatio": 0.423113,
+        "visibleRatioDelta": 0.034947,
+        "sourceMeanAlpha": 98.982,
+        "coarseMeanAlpha": 98.995,
+        "alphaMassDelta": 0.013,
         "note": "alpha>0 pixel ratio grows slightly because blocks that touch a silhouette/translucent source pixel become 2px semi-transparent blocks; alpha mass (mean alpha) is conserved by the area filter."
       },
       "premultipliedAlpha": {
-        "mixedAlphaBlocks": 4688,
-        "naiveDifferingMixedBlocks": 4688,
-        "naiveDarkerMixedBlocks": 4688,
+        "mixedAlphaBlocks": 4417,
+        "naiveDifferingMixedBlocks": 4417,
+        "naiveDarkerMixedBlocks": 4417,
         "naiveBrighterMixedBlocks": 0,
         "naiveMaxDarkeningLuma": 61.86,
         "naiveMaxBrighteningLuma": 0.0
@@ -142,7 +142,7 @@
         "allCellsPreservePresence": true,
         "cellsBlockAligned": true,
         "coverageDeltaMin": 0.0266,
-        "coverageDeltaMax": 0.0437
+        "coverageDeltaMax": 0.0448
       }
     },
     {
@@ -1749,9 +1749,9 @@
       "blocksNonUniform": 0,
       "cellsTotal": 248,
       "cellsNonEmpty": 248,
-      "mixedAlphaBlocks": 42981,
-      "naiveDifferingMixedBlocks": 17391,
-      "naiveDarkerMixedBlocks": 16996,
+      "mixedAlphaBlocks": 42710,
+      "naiveDifferingMixedBlocks": 17120,
+      "naiveDarkerMixedBlocks": 16725,
       "naiveBrighterMixedBlocks": 288,
       "naiveMaxDarkeningLuma": 191.0,
       "naiveMaxBrighteningLuma": 86.53,
@@ -1760,7 +1760,7 @@
     "summary": [
       "all 14 variants: canvas size equals source, RGBA, reloaded pixels equal expected; 2x2 blocks uniform (nonUniformBlocks=0)",
       "1,218,048 blocks checked (1,218,048 uniform); 248 character/product cells all non-empty & block-aligned",
-      "premultiplied alpha: 42981 mixed-alpha blocks; a naive un-premultiplied BOX would have shifted colour on 17391 blocks (16996 darker, 288 brighter; max darkening 191.0 luma) - avoided",
+      "premultiplied alpha: 42710 mixed-alpha blocks; a naive un-premultiplied BOX would have shifted colour on 17120 blocks (16725 darker, 288 brighter; max darkening 191.0 luma) - avoided",
       "source files hashed before/after: unchanged; variant set exactly 14 PNGs mirroring art/ tree; previews 12 files"
     ]
   },
@@ -1826,8 +1826,8 @@
     {
       "path": "assets/resources/art/characters/player/sheet.png",
       "category": "source-readonly",
-      "bytes": 184681,
-      "sha256": "d2ebe617f8a2db3a46a52acc6e44547addb283e19d40c506a7acb0519a847d9b",
+      "bytes": 253400,
+      "sha256": "40b1a061ccf5adecaccb482155464fd3dc7adbebe697145de7488cf14fbdb3a5",
       "kind": "character"
     },
     {
@@ -1924,8 +1924,8 @@
     {
       "path": "art-source/pixel-v2/coarse/characters/player/sheet.png",
       "category": "variant",
-      "bytes": 77088,
-      "sha256": "5cc7210529583068d44d41c721c8c94ec90f4565e0ee771fce2f6edaaaeed97c",
+      "bytes": 103081,
+      "sha256": "cd84e3446491410118a3536691b78e7a166c2f64b96ed3452098ac5549781457",
       "kind": "character"
     },
     {
@@ -2022,8 +2022,8 @@
     {
       "path": "art-source/pixel-v2/coarse/preview/characters/player_compare_x2.png",
       "category": "preview",
-      "bytes": 360529,
-      "sha256": "51e880558d3c3ae35a851dd737605ec21dfefed2b881aaa64665936caed44e70"
+      "bytes": 472086,
+      "sha256": "4b80ec9eded05f27a790256445d84a2f175e5679e40be2c3eb47cf9b1e339984"
     },
     {
       "path": "art-source/pixel-v2/coarse/preview/characters/employee_compare_x2.png",
@@ -2058,8 +2058,8 @@
     {
       "path": "art-source/pixel-v2/coarse/preview/characters_contact_x2.png",
       "category": "preview",
-      "bytes": 386410,
-      "sha256": "fb3b89bc271b1cd4f45bb5cd9c395d3d3d09c1f06667c17e71d89b49ed29ed51"
+      "bytes": 400428,
+      "sha256": "4f5c3b1dc640fc6f8e36edbc8c0d2db8b5abd0873107106c39afa63304c6af36"
     },
     {
       "path": "art-source/pixel-v2/coarse/preview/scenes/scene_shop_compare_x2.png",

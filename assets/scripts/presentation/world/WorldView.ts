@@ -173,19 +173,20 @@ export class WorldView {
   }
 
   /**
-   * TASK-015F-1 v2：当前帧脚部接触调试（仅 015F 原型右向 col6 / prototype-mirror col2 有意义；
+   * TASK-015F-3：当前帧脚部接触调试（八方向 col0..7 均返回显式方向表；镜像方向已按相位偏移+换脚重标）。
+   * 旧注：TASK-015F-1 v2：当前帧脚部接触调试（仅 015F 原型右向 col6 / prototype-mirror col2 有意义；
    * 其它方向暂为占位，返回 null，避免把占位方向误当正式接触数据）。
    */
   public getPlayerFootContactDebugState(): WorldFootContactFrame | null {
     if (this.lastPlayerPose === null) return null;
-    const column = this.lastPlayerPose.column;
-    let direction: PlayerFootContactDirection | null = null;
-    if (column === 6 || column === 2) direction = "right";
-    else if (column === 0) direction = "down";
-    else if (column === 4) direction = "up";
-    else if (column === 7) direction = "down_right";
-    if (direction === null) return null;
-    return resolveDirectionalFootContactFrame(direction, this.lastPlayerPose.row, { x: this.lastPlayerX, y: this.lastPlayerY }, column === 2);
+    // TASK-015F-3：八方向显式接触表（col2 已改为正式左向表；不再用 mirrored 参数）。
+    const directionByColumn: Record<number, PlayerFootContactDirection> = {
+      0: "down", 1: "down_left", 2: "left", 3: "up_left",
+      4: "up", 5: "up_right", 6: "right", 7: "down_right",
+    };
+    const direction = directionByColumn[this.lastPlayerPose.column];
+    if (direction === undefined) return null;
+    return resolveDirectionalFootContactFrame(direction, this.lastPlayerPose.row, { x: this.lastPlayerX, y: this.lastPlayerY }, false);
   }
 
   public updatePlayer(position: WorldPosition, facing: Direction, deltaSeconds = 0): void {
