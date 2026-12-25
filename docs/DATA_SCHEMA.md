@@ -899,3 +899,30 @@ WeatherDefinition：id（clear/rain，未来hot/snow等）、出现权重/季节
 - **可达性/动态路线**（纯派生，不持久化）：`validateStoreLayoutAccessibility(snapshot,definition,options?)` 网格 16px、BFS 4 邻；净宽阈值：货架/收银/库存/门净空 32px、主通道 64px、路线净空 8px、入口 staging 净空 14px、入口可达 24px、队列间距 ≥32px；新 issue 码 `ACCESS_ENTRANCE_BLOCKED/ACCESS_EXIT_BLOCKED/ACCESS_SHELF_MISSING/ACCESS_SHELF_INTERACTION_BLOCKED/ACCESS_SHELF_UNREACHABLE/ACCESS_QUEUE_BLOCKED/ACCESS_CHECKOUT_UNREACHABLE/ACCESS_STORAGE_UNREACHABLE/ACCESS_DOOR_CLEARANCE_BLOCKED/ACCESS_PATH_TOO_NARROW`；`commitDraft()` 在几何提交后再作可达性门禁（失败不更新 committed/draft）。`buildDynamicCustomerRoute` 输出 `CustomerRouteDefinition`：`nav_<gx>_<gy>` + canonical `customer_entrance/exit/center/west/east/queue_01..` + `shelf_access_*`，默认 1396 点/2598 边；旧静态 canonical 点/边（头/出口/等候/三货架/入口→queue_01）在净空满足时保留，旧存档 `customerSimulation` journey 路径 id 仍可验证；新增 `CustomerStoreSimulation.updateRoute(nextRoute)`（不持久化路径本身；顾客状态/订单/队列保留；存档仍写既有 customerSimulation 字段）。
 - **渲染资源约定**：`art/coarse/environment/scene_shop_clean.png`（960×704 RGBA 不透明）；`art/coarse/shop_modules/<catalogId>.png`（9 个 RGBA：3 货架 + 6 装饰）；由 `PixelArtLibrary` 预加载；缺图回退保留；不写存档、不改商品/配置指纹。
 - **验证口径**：114 文件 / 809 项自动化；H5 43/43、`errors=[]`；详见 [证据 README](evidence/UI-FOLLOWUP-5-2026-12-25-modular/README.md) 与各任务文档。
+
+
+---
+
+## TASK-015A/B/C/D 移动/步态/镜头 + 营业状态与非暂停装修（2026-12-25，统一存档 v6 / layout v2）
+
+### A. 统一存档 v6
+- `schemaVersion: 6`；新增顶层 `shopOperation: { schemaVersion: 1, state: "open" | "closing" | "closed" }`，严格两字段、未知字段拒绝；无计时器/自动打烊配置/UI 状态。
+- `layout` 仍 v2；其余 section 契约不变。新增 `GameSaveSections.shopOperation`、`GameSaveComponentName`、validator cross-domain、restore/re-export 不变式。
+- **v5→v6 迁移**：`validateGameSaveSnapshot` 接受 v5 及更早（v1→v2→v3→v4→v5 既有链）；旧档补 `{schemaVersion:1,state:"open"}` 并升 v6；直接 `migrate*ToV5` 函数仍输出 schema v5（供链式/测试），统一校验再升 v6。v5 之前旧档若已带 `shopOperation` 会被严格校验（默认补 open）。
+- **closed 一致性**：validator 的 cross-domain 要求 closed 时 `activeCustomers=0, queueLength=0, checkoutActive=false, reservedOrders=0, servingOrders=0, pendingConsultations=0`；否则 `SAVE_CROSS_DOMAIN_INCONSISTENT` 拒绝读取（不静默删顾客/订单/预留）。`stationOccupied`（员工在岗）不算活跃收银，不入此门禁。closing 可带活动顾客/订单读档，运行时继续排空。
+- **旧统计兼容**：`customerSimulation.statistics.leftByReason.store_closing` 为 0 时导出省略该键，旧 v1–v5 fixture 严格 round-trip 不受影响；非 0 时写入，旧快照缺键按 0 读取。`lastLeaveReason` 可新增 `store_closing`。
+- **仍不存**：暂停令牌、装修草稿/预览/拖拽指针、镜头位置/速度/模式、主角实时速度/加速度/动画相位、编辑令牌；自动保存不写草稿。读档不恢复暂停；新局/读档/切场景镜头跟随主角；装修中固定 layout 视角只在运行态，不入档。
+
+### B. 营业状态与非暂停装修
+- `domain/shop/ShopOperation.ts`：状态机与排空纯函数；`GameRuntime` 持有并暴露 `requestShopClosing/cancelShopClosing/reopenShop/tryFinishShopClosing/getShopDrainState`。进入 closing 调 `CustomerStoreSimulation.setSpawningEnabled(false)`，不消费随机；无订单顾客下一分钟走既有 leaving 并记 `store_closing`；有订单/预留/队列继续既有收银/耐心/超时/取消；`CheckoutService` 不重置。
+- `interactionMode = gameplay | layoutEditor` 只屏蔽玩家输入/门/交互，不暂停世界；删除 `store-exterior-editor` pause token；手动暂停/后台/切场景暂停语义保持。营业管理弹窗（打烊/开门/装修选择）临时占用 `shop-operation-menu` pause token，关闭即释放；不改变进入/退出装修的手动暂停状态。
+- 装修事务沿用 StoreLayout 草稿/确认/取消；取消只回滚草稿，不回滚已流逝时间/工资/房租/事件/库存。
+
+### C. 表现/诊断（不入存档）
+- 玩家移动诊断 `GameBootstrap.getPlayerMotionDebugState()`：`timestamp,inputX,inputY,inputMagnitude,targetVelocity,actualVelocity,playerPosition,movedX,movedY,actualDisplacement,blocked,collisionNormal,substeps,animationState,animationFrame,animationRow,animationMoving,cameraCenter,cameraMode,regionId`；`timestamp` 仅诊断用 `Date.now()`，不进入随机/领域/存档。
+- `getCameraDebugState()`：mode/center/target/viewport/world/worldRootPosition/deadZonePx；`getShopOperationDebugState()`：state/drain/interactionMode/editorOpen/editorMode/paused/pauseReasons/pendingOpenEditorAfterClose/operationModalOpen。
+- 索引/清单：初始化 manifest 中 ROADMAP / DATA_SCHEMA 的哈希随本文档更新；不新增持久配置键，`configFingerprint` 范围不变（manifest 内容变化会按原规则改变指纹）。
+
+### D. 验证
+- 全量 117 文件/828 项；`ShopOperationNonPaused.test.ts` 4 项（状态机/排空、真实运行时不暂停与 ≥10 分钟时钟、v6/v5/伪造 closed 拒绝、在途收银 closing 完成 served/金额/快照）；`PlayerMotion.test.ts` 10 项；`CameraRig.test.ts` 5 项。
+- H5 见 [UI-FOLLOWUP-6 README](evidence/UI-FOLLOWUP-6-2026-12-25-move-camera/README.md)：真实 10 游戏分钟装修、营业管理/取消/开门、真实备货收银 served 0→1、在途 reserved 打烊后 served 2→3 再 closed。未完成项如实列于 TASK-015E/README。

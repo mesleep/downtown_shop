@@ -1,0 +1,614 @@
+[
+ {
+  "at": "2026-12-25T06:15:14.105Z",
+  "stage": "open-new-game",
+  "op": {
+   "state": "open",
+   "drain": {
+    "activeCustomers": 0,
+    "queueLength": 0,
+    "checkoutActive": false,
+    "stationOccupied": true,
+    "reservedOrders": 0,
+    "servingOrders": 0,
+    "pendingConsultations": 0
+   },
+   "interactionMode": "gameplay",
+   "editorOpen": false,
+   "editorMode": null,
+   "paused": false,
+   "pauseReasons": 0,
+   "pendingOpenEditorAfterClose": false,
+   "operationModalOpen": false
+  },
+  "time": {
+   "day": 0,
+   "minute": 485
+  },
+  "customers": [],
+  "layoutVersion": null
+ },
+ {
+  "at": "2026-12-25T06:15:30.159Z",
+  "stage": "customers-arrived",
+  "waitedMs": 16000,
+  "op": {
+   "state": "open",
+   "drain": {
+    "activeCustomers": 1,
+    "queueLength": 0,
+    "checkoutActive": false,
+    "stationOccupied": true,
+    "reservedOrders": 0,
+    "servingOrders": 0,
+    "pendingConsultations": 0
+   },
+   "interactionMode": "gameplay",
+   "editorOpen": false,
+   "editorMode": null,
+   "paused": false,
+   "pauseReasons": 0,
+   "pendingOpenEditorAfterClose": false,
+   "operationModalOpen": false
+  },
+  "time": {
+   "day": 0,
+   "minute": 511
+  },
+  "customers": [
+   {
+    "id": "customer_000001",
+    "status": "walking_to_browse",
+    "orderId": null
+   }
+  ],
+  "layoutVersion": null
+ },
+ {
+  "at": "2026-12-25T06:15:30.931Z",
+  "stage": "operation-menu-open",
+  "op": {
+   "state": "open",
+   "drain": {
+    "activeCustomers": 1,
+    "queueLength": 0,
+    "checkoutActive": false,
+    "stationOccupied": true,
+    "reservedOrders": 0,
+    "servingOrders": 0,
+    "pendingConsultations": 0
+   },
+   "interactionMode": "gameplay",
+   "editorOpen": false,
+   "editorMode": null,
+   "paused": true,
+   "pauseReasons": 1,
+   "pendingOpenEditorAfterClose": false,
+   "operationModalOpen": true
+  },
+  "time": {
+   "day": 0,
+   "minute": 511
+  },
+  "customers": [
+   {
+    "id": "customer_000001",
+    "status": "walking_to_browse",
+    "orderId": null
+   }
+  ],
+  "layoutVersion": null
+ },
+ {
+  "at": "2026-12-25T06:15:31.796Z",
+  "stage": "closing-requested",
+  "op": {
+   "state": "closing",
+   "drain": {
+    "activeCustomers": 1,
+    "queueLength": 0,
+    "checkoutActive": false,
+    "stationOccupied": true,
+    "reservedOrders": 0,
+    "servingOrders": 0,
+    "pendingConsultations": 0
+   },
+   "interactionMode": "gameplay",
+   "editorOpen": false,
+   "editorMode": null,
+   "paused": false,
+   "pauseReasons": 0,
+   "pendingOpenEditorAfterClose": true,
+   "operationModalOpen": false
+  },
+  "time": {
+   "day": 0,
+   "minute": 512
+  },
+  "customers": [
+   {
+    "id": "customer_000001",
+    "status": "leaving",
+    "orderId": null
+   }
+  ],
+  "layoutVersion": null
+ },
+ {
+  "at": "2026-12-25T06:15:37.402Z",
+  "stage": "closed-editor-auto-open",
+  "waitedMs": 5528,
+  "op": {
+   "state": "closed",
+   "drain": {
+    "activeCustomers": 0,
+    "queueLength": 0,
+    "checkoutActive": false,
+    "stationOccupied": true,
+    "reservedOrders": 0,
+    "servingOrders": 0,
+    "pendingConsultations": 0
+   },
+   "interactionMode": "layoutEditor",
+   "editorOpen": true,
+   "editorMode": "exterior",
+   "paused": false,
+   "pauseReasons": 0,
+   "pendingOpenEditorAfterClose": false,
+   "operationModalOpen": false
+  },
+  "time": {
+   "day": 0,
+   "minute": 521
+  },
+  "customers": [],
+  "layoutVersion": null
+ },
+ {
+  "at": "2026-12-25T06:15:43.509Z",
+  "stage": "editor-open-10-game-minutes-later",
+  "realElapsedMs": 6018,
+  "clockAdvanced": 10,
+  "op": {
+   "state": "closed",
+   "drain": {
+    "activeCustomers": 0,
+    "queueLength": 0,
+    "checkoutActive": false,
+    "stationOccupied": true,
+    "reservedOrders": 0,
+    "servingOrders": 0,
+    "pendingConsultations": 0
+   },
+   "interactionMode": "layoutEditor",
+   "editorOpen": true,
+   "editorMode": "exterior",
+   "paused": false,
+   "pauseReasons": 0,
+   "pendingOpenEditorAfterClose": false,
+   "operationModalOpen": false
+  },
+  "time": {
+   "day": 0,
+   "minute": 531
+  },
+  "customers": [],
+  "layoutVersion": null
+ },
+ {
+  "at": "2026-12-25T06:15:45.817Z",
+  "stage": "interior-hand-camera-pan",
+  "beforePan": {
+   "cam": {
+    "mode": "layout",
+    "center": {
+     "x": 480,
+     "y": 336.5
+    },
+    "target": {
+     "x": 480,
+     "y": 336.5
+    },
+    "viewport": {
+     "width": 1280,
+     "height": 673
+    },
+    "world": {
+     "width": 960,
+     "height": 704
+    },
+    "worldRootPosition": {
+     "x": -480,
+     "y": -336.5
+    },
+    "deadZonePx": {
+     "width": 96,
+     "height": 64
+    }
+   },
+   "player": {
+    "x": 480,
+    "y": 150
+   },
+   "hand": false,
+   "editor": {
+    "open": true,
+    "mode": "interior",
+    "panelRect": {
+     "x": 898,
+     "y": 129,
+     "width": 372,
+     "height": 470
+    },
+    "selectedPaletteCatalogId": "deco_plant",
+    "selectedModuleId": null,
+    "notice": "",
+    "noticeIsError": false,
+    "draftActive": true,
+    "dirty": false,
+    "previewActive": false,
+    "issues": [],
+    "exteriorEffects": {
+     "lines": [
+      "到店 +13% ← 木长椅、欢迎门垫、灯笼门灯、盆栽绿植、自行车、暖色木招牌"
+     ],
+     "text": "到店 +13% ← 木长椅、欢迎门垫、灯笼门灯、盆栽绿植、自行车、暖色木招牌",
+     "ok": true
+    },
+    "interiorModules": [
+     {
+      "id": "shelf_daily_main",
+      "catalogId": "shelf_daily",
+      "displayName": "日用品货架",
+      "kind": "shelf",
+      "gridX": 30,
+      "gridY": 26,
+      "rotation": 0,
+      "rect": {
+       "x": 480,
+       "y": 416,
+       "width": 224,
+       "height": 64
+      }
+     },
+     {
+      "id": "shelf_snacks_main",
+      "catalogId": "shelf_snacks",
+      "displayName": "零食货架",
+      "kind": "shelf",
+      "gridX": 9,
+      "gridY": 26,
+      "rotation": 0,
+      "rect": {
+       "x": 144,
+       "y": 416,
+       "width": 208,
+       "height": 64
+      }
+     },
+     {
+      "id": "shelf_stationery_main",
+      "catalogId": "shelf_stationery",
+      "displayName": "文具货架",
+      "kind": "shelf",
+      "gridX": 47,
+      "gridY": 26,
+      "rotation": 0,
+      "rect": {
+       "x": 752,
+       "y": 416,
+       "width": 160,
+       "height": 64
+      }
+     }
+    ],
+    "accessibility": {
+     "ok": true,
+     "issues": []
+    },
+    "effects": {
+     "lines": [],
+     "ok": false
+    }
+   }
+  },
+  "afterPan": {
+   "cam": {
+    "mode": "layout",
+    "center": {
+     "x": 360,
+     "y": 356.5
+    },
+    "target": {
+     "x": 360,
+     "y": 356.5
+    },
+    "viewport": {
+     "width": 1280,
+     "height": 673
+    },
+    "world": {
+     "width": 960,
+     "height": 704
+    },
+    "worldRootPosition": {
+     "x": -360,
+     "y": -356.5
+    },
+    "deadZonePx": {
+     "width": 96,
+     "height": 64
+    }
+   },
+   "player": {
+    "x": 480,
+    "y": 150
+   },
+   "hand": true,
+   "op": {
+    "state": "closed",
+    "drain": {
+     "activeCustomers": 0,
+     "queueLength": 0,
+     "checkoutActive": false,
+     "stationOccupied": true,
+     "reservedOrders": 0,
+     "servingOrders": 0,
+     "pendingConsultations": 0
+    },
+    "interactionMode": "layoutEditor",
+    "editorOpen": true,
+    "editorMode": "interior",
+    "paused": false,
+    "pauseReasons": 0,
+    "pendingOpenEditorAfterClose": false,
+    "operationModalOpen": false
+   },
+   "editor": {
+    "open": true,
+    "mode": "interior",
+    "panelRect": {
+     "x": 898,
+     "y": 129,
+     "width": 372,
+     "height": 470
+    },
+    "selectedPaletteCatalogId": "deco_plant",
+    "selectedModuleId": null,
+    "notice": "移动视角：拖动世界平移镜头；再点「视角 ✓」返回布置",
+    "noticeIsError": false,
+    "draftActive": true,
+    "dirty": false,
+    "previewActive": false,
+    "issues": [],
+    "exteriorEffects": {
+     "lines": [
+      "到店 +13% ← 木长椅、欢迎门垫、灯笼门灯、盆栽绿植、自行车、暖色木招牌"
+     ],
+     "text": "到店 +13% ← 木长椅、欢迎门垫、灯笼门灯、盆栽绿植、自行车、暖色木招牌",
+     "ok": true
+    },
+    "interiorModules": [
+     {
+      "id": "shelf_daily_main",
+      "catalogId": "shelf_daily",
+      "displayName": "日用品货架",
+      "kind": "shelf",
+      "gridX": 30,
+      "gridY": 26,
+      "rotation": 0,
+      "rect": {
+       "x": 480,
+       "y": 416,
+       "width": 224,
+       "height": 64
+      }
+     },
+     {
+      "id": "shelf_snacks_main",
+      "catalogId": "shelf_snacks",
+      "displayName": "零食货架",
+      "kind": "shelf",
+      "gridX": 9,
+      "gridY": 26,
+      "rotation": 0,
+      "rect": {
+       "x": 144,
+       "y": 416,
+       "width": 208,
+       "height": 64
+      }
+     },
+     {
+      "id": "shelf_stationery_main",
+      "catalogId": "shelf_stationery",
+      "displayName": "文具货架",
+      "kind": "shelf",
+      "gridX": 47,
+      "gridY": 26,
+      "rotation": 0,
+      "rect": {
+       "x": 752,
+       "y": 416,
+       "width": 160,
+       "height": 64
+      }
+     }
+    ],
+    "accessibility": {
+     "ok": true,
+     "issues": []
+    },
+    "effects": {
+     "lines": [],
+     "ok": false
+    }
+   }
+  },
+  "unchangedPlayer": true
+ },
+ {
+  "at": "2026-12-25T06:15:46.918Z",
+  "stage": "editor-cancelled",
+  "op": {
+   "state": "closed",
+   "drain": {
+    "activeCustomers": 0,
+    "queueLength": 0,
+    "checkoutActive": false,
+    "stationOccupied": true,
+    "reservedOrders": 0,
+    "servingOrders": 0,
+    "pendingConsultations": 0
+   },
+   "interactionMode": "gameplay",
+   "editorOpen": false,
+   "editorMode": null,
+   "paused": false,
+   "pauseReasons": 0,
+   "pendingOpenEditorAfterClose": false,
+   "operationModalOpen": false
+  },
+  "time": {
+   "day": 0,
+   "minute": 536
+  },
+  "customers": [],
+  "layoutVersion": null
+ },
+ {
+  "at": "2026-12-25T06:15:48.965Z",
+  "stage": "reopened",
+  "op": {
+   "state": "open",
+   "drain": {
+    "activeCustomers": 0,
+    "queueLength": 0,
+    "checkoutActive": false,
+    "stationOccupied": true,
+    "reservedOrders": 0,
+    "servingOrders": 0,
+    "pendingConsultations": 0
+   },
+   "interactionMode": "gameplay",
+   "editorOpen": false,
+   "editorMode": null,
+   "paused": false,
+   "pauseReasons": 0,
+   "pendingOpenEditorAfterClose": false,
+   "operationModalOpen": false
+  },
+  "time": {
+   "day": 0,
+   "minute": 538
+  },
+  "customers": [],
+  "layoutVersion": null
+ },
+ {
+  "at": "2026-12-25T06:16:00.094Z",
+  "stage": "reopened-customers-arrived",
+  "waitedMs": 11000,
+  "op": {
+   "state": "open",
+   "drain": {
+    "activeCustomers": 1,
+    "queueLength": 0,
+    "checkoutActive": false,
+    "stationOccupied": true,
+    "reservedOrders": 0,
+    "servingOrders": 0,
+    "pendingConsultations": 0
+   },
+   "interactionMode": "gameplay",
+   "editorOpen": false,
+   "editorMode": null,
+   "paused": false,
+   "pauseReasons": 0,
+   "pendingOpenEditorAfterClose": false,
+   "operationModalOpen": false
+  },
+  "time": {
+   "day": 0,
+   "minute": 556
+  },
+  "customers": [
+   {
+    "id": "customer_000002",
+    "status": "walking_to_browse",
+    "orderId": null
+   }
+  ],
+  "layoutVersion": null
+ },
+ {
+  "at": "2026-12-25T06:16:01.565Z",
+  "stage": "closing-for-cancel",
+  "op": {
+   "state": "closing",
+   "drain": {
+    "activeCustomers": 1,
+    "queueLength": 0,
+    "checkoutActive": false,
+    "stationOccupied": true,
+    "reservedOrders": 0,
+    "servingOrders": 0,
+    "pendingConsultations": 0
+   },
+   "interactionMode": "gameplay",
+   "editorOpen": false,
+   "editorMode": null,
+   "paused": false,
+   "pauseReasons": 0,
+   "pendingOpenEditorAfterClose": false,
+   "operationModalOpen": false
+  },
+  "time": {
+   "day": 0,
+   "minute": 557
+  },
+  "customers": [
+   {
+    "id": "customer_000002",
+    "status": "leaving",
+    "orderId": null
+   }
+  ],
+  "layoutVersion": null
+ },
+ {
+  "at": "2026-12-25T06:16:03.428Z",
+  "stage": "closing-cancelled",
+  "op": {
+   "state": "open",
+   "drain": {
+    "activeCustomers": 1,
+    "queueLength": 0,
+    "checkoutActive": false,
+    "stationOccupied": true,
+    "reservedOrders": 0,
+    "servingOrders": 0,
+    "pendingConsultations": 0
+   },
+   "interactionMode": "gameplay",
+   "editorOpen": false,
+   "editorMode": null,
+   "paused": false,
+   "pauseReasons": 0,
+   "pendingOpenEditorAfterClose": false,
+   "operationModalOpen": false
+  },
+  "time": {
+   "day": 0,
+   "minute": 558
+  },
+  "customers": [
+   {
+    "id": "customer_000002",
+    "status": "leaving",
+    "orderId": null
+   }
+  ],
+  "layoutVersion": null
+ }
+]

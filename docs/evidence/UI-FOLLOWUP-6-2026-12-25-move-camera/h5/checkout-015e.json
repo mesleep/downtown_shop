@@ -1,0 +1,111 @@
+[
+ {
+  "stage": "before-stock",
+  "time": {
+   "dayIndex": 0,
+   "minuteOfDay": 623
+  },
+  "op": "open",
+  "drain": {
+   "activeCustomers": 1,
+   "queueLength": 0,
+   "checkoutActive": false,
+   "stationOccupied": true,
+   "reservedOrders": 0,
+   "servingOrders": 0,
+   "pendingConsultations": 1
+  },
+  "stats": {
+   "arrivals": 5,
+   "active": 1,
+   "served": 0,
+   "waiting": 0,
+   "leftByReason": {
+    "out_of_stock": 4,
+    "price_too_high": 0,
+    "budget_insufficient": 0,
+    "no_matching_items": 0,
+    "patience_exhausted": 0,
+    "queue_timeout": 0,
+    "service_interrupted": 0,
+    "store_closing": 0
+   }
+  },
+  "completed": 0,
+  "active": null,
+  "operator": "employee_young_clerk",
+  "wallet": 100000,
+  "orders": []
+ },
+ {
+  "stage": "stocked",
+  "stockCount": 100,
+  "paused": false,
+  "failures": [],
+  "sample": [
+   {
+    "item": "item_bottled_water",
+    "shelf": "shop_shelf_daily",
+    "purchase": true,
+    "restock": true
+   },
+   {
+    "item": "item_spicy_snack",
+    "shelf": "shop_shelf_snacks",
+    "purchase": true,
+    "restock": true
+   }
+  ]
+ },
+ {
+  "stage": "served-observed",
+  "waitedMs": 22000,
+  "time": {
+   "dayIndex": 0,
+   "minuteOfDay": 658
+  },
+  "op": "open",
+  "drain": {
+   "activeCustomers": 2,
+   "queueLength": 1,
+   "checkoutActive": true,
+   "stationOccupied": true,
+   "reservedOrders": 0,
+   "servingOrders": 1,
+   "pendingConsultations": 0
+  },
+  "stats": {
+   "arrivals": 6,
+   "active": 2,
+   "served": 1,
+   "waiting": 1,
+   "leftByReason": {
+    "out_of_stock": 4,
+    "price_too_high": 0,
+    "budget_insufficient": 0,
+    "no_matching_items": 0,
+    "patience_exhausted": 0,
+    "queue_timeout": 0,
+    "service_interrupted": 0,
+    "store_closing": 0
+   }
+  },
+  "completed": 1,
+  "active": {
+   "customerId": "customer_000006",
+   "orderId": "store_order_shop_main_customer_000006_1"
+  },
+  "operator": "employee_young_clerk",
+  "wallet": 86250,
+  "orders": [
+   {
+    "id": "store_order_shop_main_customer_000005_1",
+    "status": "completed"
+   },
+   {
+    "id": "store_order_shop_main_customer_000006_1",
+    "status": "serving"
+   }
+  ]
+ }
+]

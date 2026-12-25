@@ -10,6 +10,7 @@ import type { EconomySnapshot } from "../../domain/shop/ShopState";
 import type { WeatherRuntimeSnapshot } from "../../domain/weather/WeatherTypes";
 import type { StoreLayoutSnapshot } from "../../domain/layout/StoreLayoutTypes";
 import { GameSaveValidationError } from "./GameSaveErrors";
+import type { ShopOperationSnapshot } from "../../domain/shop/ShopOperation";
 
 /**
  * Outer unified-save schema.
@@ -26,8 +27,13 @@ import { GameSaveValidationError } from "./GameSaveErrors";
  *   shop_frontage) modules. v4→v5 keeps the v4 interior layout, backfills area/spaceId and adds
  *   the default exterior; v1/v2/v3 chain through v4→v5. Exterior-only breakage falls back to the
  *   default exterior while keeping the interior layout (diagnostic reported).
+ * - v6: TASK-015D `shopOperation` {schemaVersion:1,state:open|closing|closed}; v1–v5 saves
+ *   migrate additively to state open. Layout remains v2. Pause tokens/UI drafts/camera/velocity/
+ *   animation phase/editor tokens are never saved.
  */
-export const GAME_SAVE_SCHEMA_VERSION = 5 as const;
+export const GAME_SAVE_SCHEMA_VERSION = 6 as const;
+/** TASK-012D schema (layout v2 + exterior); accepted for additive v5→v6 upgrade. */
+export const GAME_SAVE_SCHEMA_VERSION_V5 = 5 as const;
 /** TASK-011A schema (layout schemaVersion 1, interior only); accepted for additive v4→v5 upgrade. */
 export const GAME_SAVE_SCHEMA_VERSION_V4 = 4 as const;
 /** TASK-010A schema (weather, no layout); accepted for additive v3→v4→v5 upgrade. */
@@ -77,6 +83,8 @@ export interface GameSaveSections {
   readonly weather: WeatherRuntimeSnapshot;
   /** TASK-011A/012D 已提交商店布局（v2：interior + exterior；仅 committed，不含草稿/preview/UI 状态/浮点像素）。 */
   readonly layout: StoreLayoutSnapshot;
+  /** TASK-015D 轻量营业状态（open/closing/closed）；不存自动打烊计时/暂停令牌/UI草稿。 */
+  readonly shopOperation: ShopOperationSnapshot;
 }
 
 export interface GameSaveSnapshot extends GameSaveSections {

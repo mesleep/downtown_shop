@@ -1,5 +1,13 @@
 # 《小城有间店》 town-shop
 
+> **2026-12-25 14:30 本轮交付（架构师 6.2 Sol 极高；TASK-015A/B/C/D 完成 + 015E 部分实机；本地提交，未 push）**：按用户 12:16 反馈（移动僵硬、装修暂停游戏、镜头不能挪）与[架构师 12:52 规格](docs/evidence/UI-FOLLOWUP-6-2026-12-25-move-camera/architect-reply-1252.md)推进。
+> - **[TASK-015A 模拟移动/扫掠碰撞（P0）](docs/tasks/TASK-015A.md)**：废除八方向瞬时位移；键盘八方向归一、摇杆 360° 模拟幅度+径向迟滞；60Hz 固定子步（≤6/帧、dt≤100ms）；最大 192、加 1600/减 2400/转 2400；swept AABB 扩张 footprint + 最早 t + 法线移除保留切线 + ≤3 滑 + 稳定 id 排序。新增 `PlayerMotionTuning/PlayerCollision/PlayerMotionController`。
+> - **[TASK-015B 实际位移步态（P0）](docs/tasks/TASK-015B.md)**：步态只由碰撞后实际位移驱动（64px/循环、4 帧、停步归零、撞墙不踏步、转向保相位）；朝向 8 方向约 8° 迟滞；只读运动 trace（timestamp/input/目标/实际速度/位移/法线/朝向/动画帧/镜头中心），不入存档。
+> - **[TASK-015C 可拖镜头（P0）](docs/tasks/TASK-015C.md)**：`CameraRig` follow/free/layout；死区 96×64 + 80ms 半衰期；空白拖拽 8px（点击/拖拽二选一）、IJKL 480px/s、F 回主角；小图 free ±96px、装修 96px 余量；进装修/退出恢复；编辑器新增「移动视角/视角 ✓」手形工具；`screenToWorld` 统一走 worldRoot 当前偏移。
+> - **[TASK-015D 营业状态 + 非暂停装修 + 存档 v6（P0）](docs/tasks/TASK-015D.md)**：`open→closing→closed→open`；打烊停新客/新咨询，无订单顾客走 leaving（`store_closing`），预订/收银/耐心继续；排空条件全满足才 closed，绝不直接清表；**删除 `store-exterior-editor` 暂停令牌**，`interactionMode` 只屏蔽玩家/门/交互，世界时间/顾客/员工/收银/财务照常；HUD「营业中 ▾」营业管理入口+OPEN 装修「打烊后装修/继续营业」二选一；存档 **v6**（`shopOperation`，layout 仍 v2，旧档补 open，closed 未排空拒绝读取）。
+> - **检查（2026-12-25 14:30）**：全量 `vitest` **117 文件 / 828 项全过**；`tsc -p tsconfig.core.json --noEmit` 0；H5（1280×720，Creator 3.8.8 预览）真实键盘 trace/GIF、镜头拖拽/IJKL/F、真实等待**装修中 10 游戏分钟**（paused=false）、营业管理/打烊后自动装修/取消/开门/取消打烊、真实补货→员工自动收银 `served 0→1`、在途 reserved 订单下打烊仍完成收银 `served 2→3` 后 closed（wallet 86700→87150）——`errors=[]`。证据 [UI-FOLLOWUP-6](docs/evidence/UI-FOLLOWUP-6-2026-12-25-move-camera/README.md)。
+> - **未做/限制（015E 部分）**：未保留/重录 before 视频（只有旧常量/旧测试期望与 after 动图）；摇杆轻/半/满推、墙角/狭窄碰撞、主角 vs 顾客同屏未拍 H5 录屏（单测/集成覆盖）；三场景+1280×559、装修确认→保存→刷新→新路线→收银完整闭环未重拍；跨日真实等待工资/房租未做；015F/015G（P1）未做；无微信真机；**未 push**。详见 [TASK-015E](docs/tasks/TASK-015E.md)。
+
 > **2026-12-25 03:45 本轮交付（TASK-011B/C/D/E + TASK-012E 室内模块化装修、可达性/动态导航、店内/店外装饰增益；本地提交；未 push）**：按用户综合反馈与[架构师 00:40 规格](docs/evidence/UI-FOLLOWUP-3-2026-12-25/architect-reply-0040.md)补齐商店模块化。
 > - **[TASK-011B 店内装修模式](docs/tasks/TASK-011B.md)**：HUD「店面」统一编辑器新增「店内」tab（店内/店面共用草稿/确认/取消）；货架可真实拖动/旋转、6 类装饰可点放/拖动/旋转/删除/撤销；非法落点保留红框预览且确认被阻止，撤销先清红框不误删合法装饰；确认原子提交→释放暂停→重建区域/顾客路线/视图→提示“店内装修已保存。”并自动保存（H5 `SAVE_OK`）；取消回滚。`WorldView` 跳过旧静态货架标签，墙不画标签。
 > - **[TASK-011E 室内模块化美术](docs/tasks/TASK-011E.md)**：`scene_shop_clean.png`（960×704 无货架干净底图）+ 9 个 RGBA 模块精灵（3 货架保留原烘焙像素、6 装饰）；`art-source/interior-modular` 可复现管线、**QA 184/184**、7 张预览；Creator 导入生成 10 个 `.meta`；默认画面与旧烘焙一致、移动后无旧货架残留。

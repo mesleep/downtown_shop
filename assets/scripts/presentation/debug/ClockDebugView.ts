@@ -1,6 +1,7 @@
 import {
   Color,
   Component,
+  EventTouch,
   Graphics,
   Label,
   Node,
@@ -72,6 +73,8 @@ export class ClockDebugView extends Component {
   private onOpenShopExterior: (() => void) | null = null;
   private onToggleSound: (() => void) | null = null;
   private onOpenEventStudio: (() => void) | null = null;
+  private onOpenShopOperation: (() => void) | null = null;
+  private shopOperationState: "open" | "closing" | "closed" = "open";
   private eventStudioAvailable = false;
   private debugExpanded = false;
   private hintLabel: Label | null = null;
@@ -153,6 +156,40 @@ export class ClockDebugView extends Component {
   /** TASK-012D：顶部“店面”入口，打开外部基础自定义（立面槽位+门前前坪）。 */
   public bindShopExterior(onOpen: () => void): void {
     this.onOpenShopExterior = onOpen;
+  }
+
+  /** TASK-015D：“营业中/打烊中/已打烊”本身是营业管理入口（打烊、开门、装修）。 */
+  public bindShopOperation(onOpen: () => void): void {
+    this.onOpenShopOperation = onOpen;
+  }
+
+  public setShopOperationState(state: "open" | "closing" | "closed"): void {
+    this.shopOperationState = state;
+    this.applyOperationLabel();
+  }
+
+  private applyOperationLabel(): void {
+    if (this.statusLabel === null) return;
+    if (this.session?.isPaused() === true) {
+      this.statusLabel.string = "已暂停";
+      this.statusLabel.color = PAUSED_COLOR;
+      return;
+    }
+    if (this.shopOperationState === "closing") {
+      this.statusLabel.string = "打烊中… ▾";
+      this.statusLabel.color = new Color(255, 190, 120, 255);
+    } else if (this.shopOperationState === "closed") {
+      this.statusLabel.string = "已打烊 ▾";
+      this.statusLabel.color = new Color(180, 215, 235, 255);
+    } else {
+      this.statusLabel.string = "营业中 ▾";
+      this.statusLabel.color = RUNNING_COLOR;
+    }
+  }
+
+  private handleShopOperationTouch(event: EventTouch): void {
+    event.propagationStopped = true;
+    this.onOpenShopOperation?.();
   }
 
   /** TASK-012D：店面改造面板打开时收起虚拟摇杆/交互按钮，避免压住面板确认/取消。 */
@@ -240,10 +277,7 @@ export class ClockDebugView extends Component {
     if (this.timeLabel !== null) {
       this.timeLabel.string = `${pad2(date.hour)}:${pad2(date.minute)}`;
     }
-    if (this.statusLabel !== null) {
-      this.statusLabel.string = paused ? "已暂停" : "营业中";
-      this.statusLabel.color = paused ? PAUSED_COLOR : RUNNING_COLOR;
-    }
+    this.applyOperationLabel();
     if (this.pauseButtonLabel !== null) {
       this.pauseButtonLabel.string = paused ? "恢复（空格）" : "暂停（空格）";
     }
@@ -306,6 +340,7 @@ export class ClockDebugView extends Component {
     this.dateLabel = this.createLabel("Date", "", 24, -420, 263, TEXT_COLOR);
     this.timeLabel = this.createLabel("Time", "08:00", 46, -420, 214, TEXT_COLOR);
     this.statusLabel = this.createLabel("Status", "Running", 28, -420, 168, RUNNING_COLOR);
+    this.statusLabel.node.on(Node.EventType.TOUCH_END, this.handleShopOperationTouch, this);
     this.rngLabel = this.createLabel("Random", "", 20, -420, 126, MUTED_COLOR);
     this.speedLabel = this.createLabel("Speed", "", 20, -420, 98, MUTED_COLOR);
     this.contentLabel = this.createLabel(

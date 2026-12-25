@@ -44,6 +44,7 @@ import type { StoreLayoutDiagnostic, StoreLayoutSnapshot } from "../domain/layou
 import { WeatherSeasonCustomerDemandPolicy } from "../application/weather/WeatherSeasonCustomerDemandPolicy";
 import type { WeatherRuntime } from "../application/weather/WeatherRuntime";
 import type { WeatherBusinessRules } from "../domain/weather/WeatherBusinessRules";
+import { ShopOperationService, type ShopDrainState } from "../domain/shop/ShopOperation";
 import type {
   CurrentWeatherView,
   WeatherForecastView,
@@ -51,7 +52,7 @@ import type {
 } from "../domain/weather/WeatherTypes";
 
 const RUNTIME_SNAPSHOT_SECTION_KEYS = [
-  "session", "navigation", "economy", "customerSimulation", "checkout", "employee", "finance", "consultation", "worldEvents", "weather", "layout",
+  "session", "navigation", "economy", "customerSimulation", "checkout", "employee", "finance", "consultation", "worldEvents", "weather", "layout", "shopOperation",
 ] as const;
 
 /**
@@ -79,12 +80,59 @@ export class GameRuntime {
     public readonly weatherBusinessRules: WeatherBusinessRules,
     /** TASK-011A：已提交布局的唯一权威（草稿只在内存，不入存档）；读取/导出走此服务。 */
     public readonly storeLayout: StoreLayoutService,
+    /** TASK-015D：轻量营业状态（open/closing/closed）；只影响新客/咨询生成与装修许可，不冻结时钟。 */
+    public readonly shopOperation: ShopOperationService = ShopOperationService.createOpen(),
     private readonly restoredUiSequences: UiSequencesSnapshot | null = null,
     /** TASK-011A：布局资源回退 + 读档回退诊断（正常新局/合法 v4 为空）。 */
     private readonly layoutDiagnostics: readonly StoreLayoutDiagnostic[] = [],
   ) {
     this.eventWeatherInfluenceAdapter = new EventWeatherInfluenceAdapter(this.weather);
     this.storeLayoutEffects = createStoreEffectsService(this.config, this.storeLayout);
+    this.customerSimulation.setSpawningEnabled(this.shopOperation.isOpen());
+  }
+
+  /** TASK-015D：排空判定的唯一输入快照（只读；供 UI/存档校验/回归读取）。 */
+  public getShopDrainState(): ShopDrainState {
+    const view = this.checkoutService.getView();
+    const orders = this.economy.getOrders();
+    return {
+      activeCustomers: this.customerSimulation.getActiveCustomers().length,
+      queueLength: this.customerSimulation.getQueueEntries().length,
+      checkoutActive: view.busy,
+      stationOccupied: view.stationOccupied,
+      reservedOrders: orders.filter((o) => o.status === "reserved").length,
+      servingOrders: orders.filter((o) => o.status === "serving").length,
+      pendingConsultations: this.consultationService.getPendingCount(),
+    };
+  }
+
+  /** 玩家主动打烊：只切营业意图；绝不冻结时钟、不清顾客/订单/预留、不锁门。 */
+  public requestShopClosing(): boolean {
+    if (!this.shopOperation.requestClosing()) return false;
+    this.customerSimulation.setSpawningEnabled(false);
+    return true;
+  }
+
+  /** 取消打烊恢复营业：不恢复已离店顾客/已完成订单/已清咨询；恢复新客生成。 */
+  public cancelShopClosing(): boolean {
+    if (!this.shopOperation.cancelClosing()) return false;
+    this.customerSimulation.setSpawningEnabled(true);
+    return true;
+  }
+
+  /** 已打烊后玩家主动开门营业（不自动开门）。 */
+  public reopenShop(): boolean {
+    if (!this.shopOperation.reopen()) return false;
+    this.customerSimulation.setSpawningEnabled(true);
+    return true;
+  }
+
+  /** 每个游戏分钟推进后调用：仅当全部排空条件满足才 closing→closed；不直接改表。 */
+  public tryFinishShopClosing(): boolean {
+    if (!this.shopOperation.isClosing()) return false;
+    if (!this.shopOperation.completeClosing(this.getShopDrainState())) return false;
+    this.customerSimulation.setSpawningEnabled(false);
+    return true;
   }
 
   /** TASK-010C：活动事件天气效果 → WeatherRuntime 的唯一同步适配器（不持有第二份天气状态）。 */
@@ -181,6 +229,7 @@ export class GameRuntime {
       components.checkoutService, components.employeeAutomation, components.operatingFinance, components.consultationService,
       components.worldEvents, components.weather, components.weatherBusinessRules,
       components.storeLayout,
+      components.shopOperation,
       snapshot.uiSequences ?? null,
       [...config.getStoreLayoutDiagnostics(), ...collectedLayoutDiagnostics],
     );
@@ -440,7 +489,7 @@ export class GameRuntime {
     // task is not cashier; a fresh runtime is then immediately a valid unified-save capture point.
     checkoutService.advanceTo(startAbs);
     const operatingFinance = new OperatingFinance(economy, config.getFinanceRules(), startAbs);
-    const runtime = new GameRuntime(config, session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents, weather, weatherBusinessRules, storeLayout, null, config.getStoreLayoutDiagnostics());
+    const runtime = new GameRuntime(config, session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents, weather, weatherBusinessRules, storeLayout, ShopOperationService.createOpen(), null, config.getStoreLayoutDiagnostics());
     runtime.attachInitialStoreLayoutRuntime();
     // TASK-010C：新局在初始分钟也可能已有活动天气事件（自定义包）；构建完成即对账一次。
     runtime.syncEventWeatherInfluences();

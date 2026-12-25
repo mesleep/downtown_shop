@@ -76,7 +76,8 @@ export type CustomerLeaveReason =
   | "price_too_high"
   | "budget_insufficient"
   | "no_matching_items"
-  | "patience_exhausted";
+  | "patience_exhausted"
+  | "store_closing";
 
 export interface CustomerIntent {
   readonly categoryId: string;

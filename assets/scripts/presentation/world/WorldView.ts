@@ -166,7 +166,7 @@ export class WorldView {
   }
 
   /** TASK-015B：只读步态诊断（移动帧/相位/是否真实位移驱动；不写存档）。 */
-  public getPlayerAnimationDebugState(): unknown {
+  public getPlayerAnimationDebugState(): (ReturnType<CharacterAnimationController["update"]> & { cellKey: string }) | null {
     return this.lastPlayerPose === null ? null : { ...this.lastPlayerPose, cellKey: this.playerCellKey };
   }
 

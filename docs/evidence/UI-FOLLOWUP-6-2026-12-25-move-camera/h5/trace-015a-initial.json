@@ -1,0 +1,38 @@
+{
+ "timestamp": 1798178937496,
+ "inputX": 0,
+ "inputY": 0,
+ "inputMagnitude": 0,
+ "targetVelocity": {
+  "x": 0,
+  "y": 0
+ },
+ "actualVelocity": {
+  "x": 0,
+  "y": 0
+ },
+ "playerPosition": {
+  "x": 480,
+  "y": 150
+ },
+ "facing": "down",
+ "movedX": 0,
+ "movedY": 0,
+ "actualDisplacement": 0,
+ "blocked": false,
+ "collisionNormal": {
+  "x": 0,
+  "y": 0
+ },
+ "substeps": 1,
+ "animationState": "idle",
+ "animationFrame": -1,
+ "animationRow": 0,
+ "animationMoving": false,
+ "cameraCenter": {
+  "x": 480,
+  "y": 352
+ },
+ "cameraMode": "follow",
+ "regionId": "scene_shop"
+}

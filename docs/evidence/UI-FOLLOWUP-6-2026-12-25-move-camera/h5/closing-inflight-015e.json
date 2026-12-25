@@ -1,0 +1,190 @@
+[
+ {
+  "stage": "before-closing",
+  "time": {
+   "dayIndex": 0,
+   "minuteOfDay": 683
+  },
+  "op": "open",
+  "drain": {
+   "activeCustomers": 2,
+   "queueLength": 1,
+   "checkoutActive": false,
+   "stationOccupied": true,
+   "reservedOrders": 1,
+   "servingOrders": 0,
+   "pendingConsultations": 1
+  },
+  "stats": {
+   "arrivals": 8,
+   "active": 2,
+   "served": 2,
+   "waiting": 1,
+   "leftByReason": {
+    "out_of_stock": 4,
+    "price_too_high": 0,
+    "budget_insufficient": 0,
+    "no_matching_items": 0,
+    "patience_exhausted": 0,
+    "queue_timeout": 0,
+    "service_interrupted": 0,
+    "store_closing": 0
+   }
+  },
+  "completed": 2,
+  "completedCount": 2,
+  "active": null,
+  "paused": false,
+  "pauseCount": 0,
+  "operator": "employee_young_clerk",
+  "wallet": 86700,
+  "orders": [
+   {
+    "id": "store_order_shop_main_customer_000005_1",
+    "status": "completed"
+   },
+   {
+    "id": "store_order_shop_main_customer_000006_1",
+    "status": "completed"
+   },
+   {
+    "id": "store_order_shop_main_customer_000007_1",
+    "status": "reserved"
+   }
+  ],
+  "editorOpen": false
+ },
+ {
+  "stage": "closing-requested-with-active-checkout",
+  "req": {
+   "op": {
+    "state": "closing",
+    "drain": {
+     "activeCustomers": 2,
+     "queueLength": 1,
+     "checkoutActive": false,
+     "stationOccupied": true,
+     "reservedOrders": 1,
+     "servingOrders": 0,
+     "pendingConsultations": 1
+    },
+    "interactionMode": "gameplay",
+    "editorOpen": false,
+    "editorMode": null,
+    "paused": false,
+    "pauseReasons": 0,
+    "pendingOpenEditorAfterClose": false,
+    "operationModalOpen": false
+   },
+   "paused": false
+  },
+  "time": {
+   "dayIndex": 0,
+   "minuteOfDay": 683
+  },
+  "op": "closing",
+  "drain": {
+   "activeCustomers": 2,
+   "queueLength": 1,
+   "checkoutActive": false,
+   "stationOccupied": true,
+   "reservedOrders": 1,
+   "servingOrders": 0,
+   "pendingConsultations": 1
+  },
+  "stats": {
+   "arrivals": 8,
+   "active": 2,
+   "served": 2,
+   "waiting": 1,
+   "leftByReason": {
+    "out_of_stock": 4,
+    "price_too_high": 0,
+    "budget_insufficient": 0,
+    "no_matching_items": 0,
+    "patience_exhausted": 0,
+    "queue_timeout": 0,
+    "service_interrupted": 0,
+    "store_closing": 0
+   }
+  },
+  "completed": 2,
+  "completedCount": 2,
+  "active": null,
+  "paused": false,
+  "pauseCount": 0,
+  "operator": "employee_young_clerk",
+  "wallet": 86700,
+  "orders": [
+   {
+    "id": "store_order_shop_main_customer_000005_1",
+    "status": "completed"
+   },
+   {
+    "id": "store_order_shop_main_customer_000006_1",
+    "status": "completed"
+   },
+   {
+    "id": "store_order_shop_main_customer_000007_1",
+    "status": "reserved"
+   }
+  ],
+  "editorOpen": false
+ },
+ {
+  "stage": "closed-after-inflight",
+  "waitedMs": 21000,
+  "time": {
+   "dayIndex": 0,
+   "minuteOfDay": 716
+  },
+  "op": "closed",
+  "drain": {
+   "activeCustomers": 0,
+   "queueLength": 0,
+   "checkoutActive": false,
+   "stationOccupied": true,
+   "reservedOrders": 0,
+   "servingOrders": 0,
+   "pendingConsultations": 0
+  },
+  "stats": {
+   "arrivals": 8,
+   "active": 0,
+   "served": 3,
+   "waiting": 0,
+   "leftByReason": {
+    "out_of_stock": 4,
+    "price_too_high": 0,
+    "budget_insufficient": 0,
+    "no_matching_items": 0,
+    "patience_exhausted": 0,
+    "queue_timeout": 0,
+    "service_interrupted": 0,
+    "store_closing": 1
+   }
+  },
+  "completed": 3,
+  "completedCount": 3,
+  "active": null,
+  "paused": false,
+  "pauseCount": 0,
+  "operator": "employee_young_clerk",
+  "wallet": 87150,
+  "orders": [
+   {
+    "id": "store_order_shop_main_customer_000005_1",
+    "status": "completed"
+   },
+   {
+    "id": "store_order_shop_main_customer_000006_1",
+    "status": "completed"
+   },
+   {
+    "id": "store_order_shop_main_customer_000007_1",
+    "status": "completed"
+   }
+  ],
+  "editorOpen": false
+ }
+]

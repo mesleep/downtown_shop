@@ -150,7 +150,7 @@ describe("TASK-010C 事件合法影响天气（weather_override → WeatherInflu
     expect(policy.assess("shop_main", { itemId: "item_bottled_water", categoryId: "category_drinks" } as never)).toEqual({ demandMultiplierBps: 10000, priceAcceptanceMultiplierBps: 10000 });
 
     const before = runtime.exportSaveSnapshot({ savedAt: SAVED_AT, saveId: "weather-event-active", uiSequences: EMPTY_UI_SEQUENCES });
-    expect(before.schemaVersion).toBe(5);
+    expect(before.schemaVersion).toBe(6);
     expect(before.weather.influences).toHaveLength(1);
     expect(validateGameSaveSnapshot(clone(before), PRODUCTION_GAME_CONFIG)).toEqual(before);
 

@@ -91,7 +91,7 @@ describe("TASK-012A unified save validator", () => {
     const valid = freshSnapshot();
     expectValidationError(() => validateGameSaveSnapshot(null, PRODUCTION_GAME_CONFIG), "INVALID_SAVE_ROOT");
     expectValidationError(() => validateGameSaveSnapshot([], PRODUCTION_GAME_CONFIG), "INVALID_SAVE_ROOT");
-    expectValidationError(() => validateGameSaveSnapshot({ ...clone(valid), schemaVersion: 6 }, PRODUCTION_GAME_CONFIG), "UNSUPPORTED_SAVE_SCHEMA_VERSION", /schemaVersion 6/);
+    expectValidationError(() => validateGameSaveSnapshot({ ...clone(valid), schemaVersion: 7 }, PRODUCTION_GAME_CONFIG), "UNSUPPORTED_SAVE_SCHEMA_VERSION", /schemaVersion 7/);
     const alpha = clone(valid) as unknown as Record<string, unknown>;
     delete alpha.schemaVersion;
     alpha.state = {};
@@ -122,7 +122,7 @@ describe("TASK-012A unified save validator", () => {
     const upgraded = validateGameSaveSnapshot(legacy, PRODUCTION_GAME_CONFIG, undefined, {
       onLayoutDiagnostic: (diagnostic) => layoutDiagnostics.push(diagnostic.code),
     });
-    expect(upgraded.schemaVersion).toBe(5);
+    expect(upgraded.schemaVersion).toBe(6);
     // TASK-011A/012D：旧档迁移补齐 default-store-layout.json 的默认布局（v2：interior + exterior），并给出迁移诊断。
     expect(upgraded.layout.schemaVersion).toBe(2);
     expect(upgraded.layout).toEqual(PRODUCTION_GAME_CONFIG.getStoreLayout().defaultLayout);
@@ -160,7 +160,7 @@ describe("TASK-012A unified save validator", () => {
     const upgraded = validateGameSaveSnapshot(clone(v2), PRODUCTION_GAME_CONFIG, undefined, {
       onLayoutDiagnostic: (diagnostic) => layoutDiagnostics.push(diagnostic.code),
     });
-    expect(upgraded.schemaVersion).toBe(5);
+    expect(upgraded.schemaVersion).toBe(6);
     expect(upgraded.layout.schemaVersion).toBe(2);
     expect(upgraded.layout).toEqual(PRODUCTION_GAME_CONFIG.getStoreLayout().defaultLayout);
     expect(layoutDiagnostics).toEqual(["LAYOUT_MIGRATED_DEFAULT_APPLIED"]);

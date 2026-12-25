@@ -61,6 +61,7 @@ import { ShopUiController } from "../presentation/shop/ShopUiController";
 import { ShopView } from "../presentation/shop/ShopView";
 import { formatYuan } from "../presentation/ui/MoneyFormat";
 import { SaveMenuView, type SaveMenuButton, type SaveMenuParagraph, type SaveMenuState } from "../presentation/save/SaveMenuView";
+import { ModalController } from "../presentation/ui/ModalController";
 import { CocosSaveStorage } from "../infrastructure/storage/CocosSaveStorage";
 import { SaveSlotStore, type SaveSlotInspection, type SaveSlotMetadata } from "../infrastructure/storage/SaveSlotStore";
 import {
@@ -135,7 +136,12 @@ export class GameBootstrap extends Component {
   private worldView: WorldView | null = null;
   /** TASK-012D：外部基础自定义面板（草稿+实时预览；确认保存/取消回滚）。 */
   private exteriorEditor: ExteriorEditorView | null = null;
-  private exteriorEditorPauseToken: string | null = null;
+  /** TASK-015D：独立于暂停令牌的输入模式；装修时禁玩家移动/普通交互/门传送，但游戏时间与经营照常。 */
+  private interactionMode: "gameplay" | "layoutEditor" = "gameplay";
+  /** TASK-015D：营业管理弹窗（打烊/取消打烊/开门/装修入口）；仅此菜单可临时暂停便于选择。 */
+  private shopOperationModal: ModalController | null = null;
+  private shopOperationPauseToken: string | null = null;
+  private pendingOpenEditorAfterClose = false;
   /** TASK-014A/B/C：常驻音频管理器（BGM 跨场景；纯表现层，不进存档/随机/经营状态）。 */
   private audioManager: AudioManager | null = null;
   /** 最近一次由 ShopUiController/编辑器发出的专用音频事件时刻，避免同一动作再叠一次普通点击音。 */
@@ -365,13 +371,23 @@ export class GameBootstrap extends Component {
     // authoritative session calendar + weather runtime; dt is real frame time only on active frames.
     this.refreshWorldEnvironment(deltaTime);
 
-    const moveResult = this.playerController?.updateMovement(deltaTime);
-    if (moveResult !== undefined && moveResult.movedDistance > 0) {
-      this.debugView?.showMessage(null);
+    // TASK-015D：closing→closed 的排空判定在时间/顾客/收银/财务全部推进后执行，绝不清表。
+    if (runtime.tryFinishShopClosing()) this.handleShopClosedTransition();
+    if (this.interactionMode === "layoutEditor" || this.exteriorEditor?.isOpen === true) {
+      // 装修模式：不暂停游戏时间/顾客/收银/工资/天气；只屏蔽主角移动、门传送与普通交互。
+      this.clearInput();
+      this.playerInput?.consumeInteract();
+      this.playerController?.updateMovement(0);
+    } else {
+      const moveResult = this.playerController?.updateMovement(deltaTime);
+      if (moveResult !== undefined && moveResult.movedDistance > 0) {
+        this.debugView?.showMessage(null);
+      }
+      if (this.playerController?.consumeInteract() === true) {
+        this.handleInteract();
+      }
     }
-    if (this.playerController?.consumeInteract() === true) {
-      this.handleInteract();
-    }
+    this.debugView?.setShopOperationState(runtime.shopOperation.getState());
     this.refreshHud();
   }
 
@@ -392,10 +408,13 @@ export class GameBootstrap extends Component {
       try { this.exteriorEditor.destroy(); } catch { /* ignore */ }
       this.exteriorEditor = null;
     }
-    if (this.exteriorEditorPauseToken !== null && this.runtime !== null) {
-      this.runtime.session.releasePause(this.exteriorEditorPauseToken);
-      this.exteriorEditorPauseToken = null;
+    if (this.shopOperationPauseToken !== null && this.runtime !== null) {
+      this.runtime.session.releasePause(this.shopOperationPauseToken);
+      this.shopOperationPauseToken = null;
     }
+    this.shopOperationModal?.destroy();
+    this.shopOperationModal = null;
+    this.interactionMode = "gameplay";
     if (typeof window !== "undefined" && typeof window.removeEventListener === "function") {
       window.removeEventListener("blur", this.handleWindowBlur);
       window.removeEventListener("beforeunload", this.handleBeforeUnload);
@@ -641,7 +660,8 @@ export class GameBootstrap extends Component {
     );
     debugView.setContentInfo(runtime.config.getContentVersion(), runtime.config.getItemCount());
     debugView.bindSaveMenu(() => { this.openInGameSaveMenu(); });
-    debugView.bindShopExterior(() => { this.openShopExteriorEditor(); });
+    debugView.bindShopExterior(() => { this.handleShopExteriorRequest(); });
+    debugView.bindShopOperation(() => { this.openShopOperationMenu(); });
     debugView.bindSoundToggle(() => { this.toggleAudioEnabled(); });
     debugView.setSoundEnabled(this.audioManager?.getSettings().enabled ?? true);
     // TASK-009M：H5 开发预览暴露“事件工坊”入口；微信小游戏/非 H5 隐藏，不尝试 localhost。
@@ -749,6 +769,7 @@ export class GameBootstrap extends Component {
     if (runtime === null || debugView === null) {
       return;
     }
+    debugView.setShopOperationState(runtime.shopOperation.getState());
     if (runtime.session.isPaused()) {
       debugView.setInteractionPrompt(null);
     } else {
@@ -884,7 +905,8 @@ export class GameBootstrap extends Component {
     const motion = runtime.navigation.getPlayerMotionState();
     const location = runtime.navigation.getLocationSnapshot();
     const intent = this.playerInput?.getMoveIntent() ?? { x: 0, y: 0 };
-    const animation = this.worldView?.getPlayerAnimationDebugState?.() ?? null;
+    const animation = this.worldView?.getPlayerAnimationDebugState?.() ?? null as
+      { frameIndex: number; row: number; moving: boolean } | null;
     const camera = this.cameraController?.getDebugState() ?? null;
     const speed = Math.hypot(motion.velocity.x, motion.velocity.y);
     const animationState = speed < 0.5
@@ -917,6 +939,23 @@ export class GameBootstrap extends Component {
 
   public getCameraDebugState(): unknown {
     return this.cameraController?.getDebugState() ?? null;
+  }
+
+  /** TASK-015D：营业状态/排空计数/输入模式只读诊断（H5 验收用；不写存档）。 */
+  public getShopOperationDebugState(): unknown {
+    const runtime = this.runtime;
+    if (runtime === null) return null;
+    return {
+      state: runtime.shopOperation.getState(),
+      drain: runtime.getShopDrainState(),
+      interactionMode: this.interactionMode,
+      editorOpen: this.exteriorEditor?.isOpen === true,
+      editorMode: this.exteriorEditor?.getMode?.() ?? null,
+      paused: runtime.session.isPaused(),
+      pauseReasons: runtime.session.getPauseCount(),
+      pendingOpenEditorAfterClose: this.pendingOpenEditorAfterClose,
+      operationModalOpen: this.shopOperationModal !== null,
+    };
   }
 
   public getAudioDebugState(): ReturnType<AudioManager["getDebugState"]> | null {
@@ -992,22 +1031,144 @@ export class GameBootstrap extends Component {
   // TASK-012D：店面改造（外部基础自定义）
   // ---------------------------------------------------------------------------
 
+  // ---------------------------------------------------------------------------
+  // TASK-015D：营业状态 HUD 入口 / 非暂停装修
+  // ---------------------------------------------------------------------------
+  private handleShopExteriorRequest(): void {
+    const runtime = this.runtime;
+    if (runtime === null || this.exteriorEditor !== null) return;
+    if (runtime.shopOperation.isOpen()) {
+      this.openShopEditBlockedChoice();
+      return;
+    }
+    if (runtime.shopOperation.isClosing()) {
+      const drain = runtime.getShopDrainState();
+      this.debugView?.showMessage(`正在打烊：还有 ${drain.activeCustomers} 位顾客、${drain.queueLength} 位候队；全部正常离店后可装修。`);
+      this.openShopOperationMenu();
+      return;
+    }
+    this.openShopExteriorEditor();
+  }
+
+  private closeShopOperationMenu(): void {
+    this.shopOperationModal?.destroy();
+    this.shopOperationModal = null;
+    if (this.shopOperationPauseToken !== null && this.runtime !== null) {
+      this.runtime.session.releasePause(this.shopOperationPauseToken);
+      this.shopOperationPauseToken = null;
+    }
+    this.debugView?.setShopOperationState(this.runtime?.shopOperation.getState() ?? "open");
+    this.refreshHud();
+  }
+
+  private openShopOperationModal(title: string, height = 430): ModalController | null {
+    const runtime = this.runtime;
+    if (runtime === null || this.shopOperationModal !== null) return null;
+    if (this.exteriorEditor?.isOpen === true || this.saveMenuView?.isOpen() === true || this.shopUi?.isOpen() === true) return null;
+    this.hideCustomerIntent();
+    this.rememberUiSequences();
+    this.shopOperationPauseToken = runtime.session.acquirePause("shop-operation-menu");
+    const modal = new ModalController(this.node, this.getViewportSize(), title, () => this.closeShopOperationMenu(), undefined, { width: 660, height });
+    this.shopOperationModal = modal;
+    return modal;
+  }
+
+  private requestShopClosing(openEditorAfter: boolean): void {
+    const runtime = this.runtime;
+    if (runtime === null) return;
+    this.closeShopOperationMenu();
+    if (!runtime.requestShopClosing()) {
+      this.debugView?.showMessage("当前状态不能打烊。");
+      return;
+    }
+    this.pendingOpenEditorAfterClose = openEditorAfter;
+    this.debugView?.showMessage(openEditorAfter
+      ? "已请求打烊：停止接待新顾客；在途顾客/订单正常完成离店后自动进入装修。"
+      : "已请求打烊：停止接待新顾客；在途顾客/订单正常完成离店后变为已打烊。");
+    this.refreshHud();
+  }
+
+  private cancelShopClosing(): void {
+    const runtime = this.runtime;
+    if (runtime === null) return;
+    this.closeShopOperationMenu();
+    this.pendingOpenEditorAfterClose = false;
+    if (runtime.cancelShopClosing()) this.debugView?.showMessage("已取消打烊，恢复营业。");
+    this.refreshHud();
+  }
+
+  private reopenShop(): void {
+    const runtime = this.runtime;
+    if (runtime === null) return;
+    this.closeShopOperationMenu();
+    if (runtime.reopenShop()) this.debugView?.showMessage("已开门营业。");
+    this.refreshHud();
+  }
+
+  private openShopEditBlockedChoice(): void {
+    const modal = this.openShopOperationModal("营业管理", 380);
+    if (modal === null) return;
+    const w = modal.width;
+    modal.addLabel("ShopOpBlockedText", "当前：营业中，不能进入装修。\n可以先打烊（停新客、在途顾客与订单正常完成离店），打烊完成后自动进入装修；也可以继续营业。", 18, 0, 70, w - 60, 110, undefined, Label.HorizontalAlign.CENTER, true);
+    modal.addButton({ text: "打烊后装修", x: -150, y: -90, width: 230, height: 48, onClick: () => { this.pendingOpenEditorAfterClose = true; this.requestShopClosing(true); } });
+    modal.addButton({ text: "继续营业", x: 150, y: -90, width: 230, height: 48, onClick: () => { this.closeShopOperationMenu(); this.debugView?.showMessage("继续营业。"); } });
+  }
+
+  private openShopOperationMenu(): void {
+    const runtime = this.runtime;
+    if (runtime === null || this.exteriorEditor?.isOpen === true) return;
+    const state = runtime.shopOperation.getState();
+    const drain = runtime.getShopDrainState();
+    const modal = this.openShopOperationModal("营业管理", 430);
+    if (modal === null) return;
+    const w = modal.width;
+    if (state === "open") {
+      modal.addLabel("ShopOpOpenText", "当前：营业中。顾客会继续到店。\n打烊后停止新顾客与新咨询；已有订单/预留顾客继续排队/收银/耐心超时，全部正常离店后才完成打烊。", 18, 0, 78, w - 60, 116, undefined, Label.HorizontalAlign.CENTER, true);
+      modal.addButton({ text: "打烊后装修", x: -155, y: -30, width: 250, height: 48, onClick: () => this.requestShopClosing(true) });
+      modal.addButton({ text: "打烊（仅停止营业）", x: 155, y: -30, width: 250, height: 48, onClick: () => this.requestShopClosing(false) });
+      modal.addButton({ text: "继续营业", x: 0, y: -100, width: 250, height: 44, onClick: () => { this.closeShopOperationMenu(); this.debugView?.showMessage("继续营业。"); } });
+    } else if (state === "closing") {
+      modal.addLabel("ShopOpClosingText", `当前：打烊中。新顾客与新咨询已停止。\n现有顾客 ${drain.activeCustomers} 人 · 候队 ${drain.queueLength} 人 · 预留订单 ${drain.reservedOrders} 笔 · 收银中 ${drain.checkoutActive ? "是" : "否"} · 待处理咨询 ${drain.pendingConsultations} 条。\n全部顾客正常离店、订单结清/取消后自动变为已打烊。`, 18, 0, 70, w - 60, 140, undefined, Label.HorizontalAlign.CENTER, true);
+      modal.addButton({ text: "取消打烊，继续营业", x: -145, y: -100, width: 260, height: 48, onClick: () => this.cancelShopClosing() });
+      modal.addButton({ text: "关闭", x: 145, y: -100, width: 180, height: 48, onClick: () => this.closeShopOperationMenu() });
+    } else {
+      modal.addLabel("ShopOpClosedText", "当前：已打烊。新顾客与新咨询停止。\n游戏时间照常流动（天气/工资/房租/员工任务/已有在途事务继续）。\n可进行店内或店面装修；店门仍可正常进出。", 18, 0, 78, w - 60, 116, undefined, Label.HorizontalAlign.CENTER, true);
+      modal.addButton({ text: "开门营业", x: -155, y: -30, width: 210, height: 48, onClick: () => this.reopenShop() });
+      modal.addButton({ text: "店内 / 店面装修", x: 120, y: -30, width: 260, height: 48, onClick: () => { this.closeShopOperationMenu(); this.openShopExteriorEditor(); } });
+      modal.addButton({ text: "关闭", x: 0, y: -100, width: 180, height: 44, onClick: () => this.closeShopOperationMenu() });
+    }
+  }
+
+  private handleShopClosedTransition(): void {
+    const runtime = this.runtime;
+    if (runtime === null) return;
+    this.debugView?.setShopOperationState(runtime.shopOperation.getState());
+    this.debugView?.showMessage("已打烊：时间照常流动，可进行店内/店面装修；店门仍可进出。");
+    if (this.pendingOpenEditorAfterClose) {
+      this.pendingOpenEditorAfterClose = false;
+      if (this.exteriorEditor === null && this.shopOperationModal === null
+        && this.saveMenuView?.isOpen() !== true && this.shopUi?.isOpen() !== true) {
+        this.openShopExteriorEditor();
+        return;
+      }
+    }
+    this.refreshHud();
+  }
+
   private openShopExteriorEditor(): void {
     const runtime = this.runtime;
     if (runtime === null || this.exteriorEditor !== null) return;
-    if (this.saveMenuView?.isOpen() === true || this.shopUi?.isOpen() === true) return;
-    const checkoutView = runtime.checkoutService.getView();
-    if (checkoutView.busy) {
-      this.debugView?.showMessage("收银进行中，结束后再改造店面。");
+    if (!runtime.shopOperation.isClosed()) {
+      this.handleShopExteriorRequest();
       return;
     }
+    if (this.saveMenuView?.isOpen() === true || this.shopUi?.isOpen() === true) return;
     this.rememberUiSequences();
     this.autoSaveIfSafe(true);
     this.hideCustomerIntent();
     this.clearInput();
-    if (this.exteriorEditorPauseToken === null) {
-      this.exteriorEditorPauseToken = runtime.session.acquirePause("store-exterior-editor");
-    }
+    this.interactionMode = "layoutEditor";
+    this.pendingOpenEditorAfterClose = false;
     this.exteriorEditor = new ExteriorEditorView(
       this.node,
       this.getViewportSize(),
@@ -1025,6 +1186,7 @@ export class GameBootstrap extends Component {
     this.emitAudioEvent("ui.click");
     this.debugView?.setWorldControlsVisible(false);
     this.debugView?.showMessage(null);
+    this.debugView?.setShopOperationState(runtime.shopOperation.getState());
     this.refreshHud();
   }
 
@@ -1036,6 +1198,7 @@ export class GameBootstrap extends Component {
       try { (editor as unknown as { destroy?: () => void }).destroy?.(); } catch { /* ignore */ }
     }
     const runtime = this.runtime;
+    this.interactionMode = "gameplay";
     this.cameraHeldKeys.clear();
     this.cameraDrag = null;
     if (runtime !== null) {
@@ -1052,10 +1215,6 @@ export class GameBootstrap extends Component {
         reconcileError = error instanceof Error ? error.message : String(error);
         console.error("[TASK-011C] layout reconcile failed", error);
       }
-    }
-    if (this.exteriorEditorPauseToken !== null && runtime !== null) {
-      runtime.session.releasePause(this.exteriorEditorPauseToken);
-      this.exteriorEditorPauseToken = null;
     }
     this.clearInput();
     this.debugView?.setWorldControlsVisible(true);

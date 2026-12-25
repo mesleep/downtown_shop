@@ -15,6 +15,7 @@ import {
   GAME_SAVE_SCHEMA_VERSION_V2,
   GAME_SAVE_SCHEMA_VERSION_V3,
   GAME_SAVE_SCHEMA_VERSION_V4,
+  GAME_SAVE_SCHEMA_VERSION_V5,
   LEGACY_GAME_SAVE_SCHEMA_VERSION,
   isPlainRecord,
   isValidIsoUtcTimestamp,
@@ -49,6 +50,7 @@ const SECTION_KEYS = [
   "worldEvents",
   "weather",
   "layout",
+  "shopOperation",
 ] as const;
 type SectionKey = (typeof SECTION_KEYS)[number];
 const LAYOUT_SECTION_KEY = "layout" as const;
@@ -58,8 +60,14 @@ const ROOT_REQUIRED_KEYS: readonly string[] = [
   ...SECTION_KEYS.filter((key) => key !== LAYOUT_SECTION_KEY),
 ];
 const ROOT_OPTIONAL_KEYS: readonly string[] = ["uiSequences", LAYOUT_SECTION_KEY];
-/** v1/v2/v3 旧档根字段：只允许 uiSequences 可选；layout 等新 section 偷带一律拒绝。 */
-const LEGACY_OPTIONAL_KEYS: readonly string[] = ["uiSequences"];
+/** v5 及更早档不含 shopOperation；读入后统一补 {schemaVersion:1,state:"open"} 并升为 v6。 */
+const V5_REQUIRED_KEYS: readonly string[] = ROOT_REQUIRED_KEYS.filter((key) => key !== "shopOperation");
+function withDefaultShopOperation(raw: Record<string, unknown>): Record<string, unknown> {
+  // 旧档默认 open；若调用方提供的旧档已带 shopOperation（迁移再校验/测试夹具），保留并由下方严格校验。
+  return { ...raw, schemaVersion: GAME_SAVE_SCHEMA_VERSION, shopOperation: raw.shopOperation ?? { schemaVersion: 1, state: "open" } };
+}
+/** v1/v2/v3 旧档根字段：只允许 uiSequences / shopOperation（待严格校验）可选；其它新 section 偷带一律拒绝。 */
+const LEGACY_OPTIONAL_KEYS: readonly string[] = ["uiSequences", "shopOperation"];
 const DIRECTIONS = ["up", "down", "left", "right", "up_left", "up_right", "down_left", "down_right"] as const;
 const POSITION_EPSILON = 1e-6;
 
@@ -172,6 +180,22 @@ function restoreComponentsOrFail(snapshot: GameSaveSnapshot, config: GameConfigR
 
 function validateCrossDomain(snapshot: GameSaveSnapshot, components: RestoredSaveComponents, config: GameConfigRegistry): void {
   const cross = (path: string, detail: string): never => fail("SAVE_CROSS_DOMAIN_INCONSISTENT", path, detail);
+
+  // ---- TASK-015D：closed 存档必须已排空；不静默删除/重置顾客、订单、预留或收银 -----------------
+  if (snapshot.shopOperation.state === "closed") {
+    const drain = {
+      activeCustomers: components.customerSimulation.getActiveCustomers().length,
+      queueLength: components.customerSimulation.getQueueEntries().length,
+      checkoutActive: components.checkoutService.getView().busy,
+      reservedOrders: components.economy.getOrders().filter((o) => o.status === "reserved").length,
+      servingOrders: components.economy.getOrders().filter((o) => o.status === "serving").length,
+      pendingConsultations: components.consultationService.getPendingCount(),
+    };
+    const dirty = Object.entries(drain).filter(([, value]) => (typeof value === "boolean" ? value : value > 0));
+    if (dirty.length > 0) {
+      cross("$.shopOperation.state", `closed save must be fully drained; found ${dirty.map(([key, value]) => `${key}=${String(value)}`).join(", ")}. Refusing to silently drop guests/orders/reservations.`);
+    }
+  }
 
   // ---- Session/config/time alignment ------------------------------------------------------
   const balance = config.getBalance();
@@ -532,39 +556,44 @@ export function validateGameSaveSnapshot(
   let migratedFromVersion: number | null = null;
   if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION) {
     source = raw;
+  } else if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_V5) {
+    // TASK-015D：v5 根字段完整（含 layout 槽位，layout 仍可按既有策略缺失回退）；补 shopOperation=open → v6。
+    assertRootFields(raw, V5_REQUIRED_KEYS, [...LEGACY_OPTIONAL_KEYS, "layout"], "schema v5");
+    source = withDefaultShopOperation(raw);
+    migratedFromVersion = GAME_SAVE_SCHEMA_VERSION_V5;
   } else if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_V4) {
     // v4 根字段：all sections except layout 必填；可选 uiSequences + layout（layout 本身可为 v1）。
-    assertRootFields(raw, ROOT_REQUIRED_KEYS, [...LEGACY_OPTIONAL_KEYS, "layout"], "schema v4");
-    source = migrateGameSaveV4ToV5(raw, config.getStoreLayout().defaultLayout);
+    assertRootFields(raw, V5_REQUIRED_KEYS, [...LEGACY_OPTIONAL_KEYS, "layout"], "schema v4");
+    source = withDefaultShopOperation(migrateGameSaveV4ToV5(raw, config.getStoreLayout().defaultLayout));
     migratedFromVersion = GAME_SAVE_SCHEMA_VERSION_V4;
   } else if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_V3) {
-    assertRootFields(raw, ROOT_REQUIRED_KEYS, LEGACY_OPTIONAL_KEYS, "schema v3");
-    source = migrateGameSaveV3ToV5(raw, config.getStoreLayout().defaultLayout);
+    assertRootFields(raw, V5_REQUIRED_KEYS, LEGACY_OPTIONAL_KEYS, "schema v3");
+    source = withDefaultShopOperation(migrateGameSaveV3ToV5(raw, config.getStoreLayout().defaultLayout));
     migratedFromVersion = GAME_SAVE_SCHEMA_VERSION_V3;
   } else if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_V2) {
-    const v2Required = ROOT_REQUIRED_KEYS.filter((key) => key !== "weather");
+    const v2Required = V5_REQUIRED_KEYS.filter((key) => key !== "weather");
     assertRootFields(raw, v2Required, LEGACY_OPTIONAL_KEYS, "schema v2");
-    source = migrateGameSaveV2ToV5(raw, config.getStoreLayout().defaultLayout, weatherRulesRaw);
+    source = withDefaultShopOperation(migrateGameSaveV2ToV5(raw, config.getStoreLayout().defaultLayout, weatherRulesRaw));
     migratedFromVersion = GAME_SAVE_SCHEMA_VERSION_V2;
   } else if (raw.schemaVersion === LEGACY_GAME_SAVE_SCHEMA_VERSION) {
-    const v1Required = ROOT_REQUIRED_KEYS.filter((key) => key !== "worldEvents" && key !== "weather");
+    const v1Required = V5_REQUIRED_KEYS.filter((key) => key !== "worldEvents" && key !== "weather");
     assertRootFields(raw, v1Required, LEGACY_OPTIONAL_KEYS, "schema v1");
-    // 独立迁移函数：v1→v2（worldEvents）→v3（weather）→v4（默认室内 layout）→v5（+默认 exterior），
-    // 确定性、纯数据、可重复执行；随后仍走 v5 的全部严格校验。
-    source = migrateGameSaveV1ToV5(raw, config.getStoreLayout().defaultLayout, weatherRulesRaw);
+    // 独立迁移函数：v1→v2（worldEvents）→v3（weather）→v4（默认室内 layout）→v5（+默认 exterior）
+    // →v6（shopOperation=open），确定性、纯数据、可重复执行；随后仍走全部严格校验。
+    source = withDefaultShopOperation(migrateGameSaveV1ToV5(raw, config.getStoreLayout().defaultLayout, weatherRulesRaw));
     migratedFromVersion = LEGACY_GAME_SAVE_SCHEMA_VERSION;
   } else {
     if (raw.schemaVersion === undefined && ("state" in raw || "rngState" in raw || "gameVersion" in raw)) {
       fail(
         "UNSUPPORTED_SAVE_SCHEMA_VERSION",
         "$.schemaVersion",
-        "This looks like the legacy Alpha save layout (state / rngState / gameVersion). It has no unified schemaVersion 1/2/3/4/5 and no migration is defined; refusing to guess or drop data.",
+        "This looks like the legacy Alpha save layout (state / rngState / gameVersion). It has no unified schemaVersion 1/2/3/4/5/6 and no migration is defined; refusing to guess or drop data.",
       );
     }
     fail(
       "UNSUPPORTED_SAVE_SCHEMA_VERSION",
       "$.schemaVersion",
-      `Unsupported save schemaVersion ${describeValue(raw.schemaVersion)}; expected ${GAME_SAVE_SCHEMA_VERSION} (v1/v2/v3/v4 are accepted for automatic additive upgrade). No migration is defined for other versions.`,
+      `Unsupported save schemaVersion ${describeValue(raw.schemaVersion)}; expected ${GAME_SAVE_SCHEMA_VERSION} (v1/v2/v3/v4/v5 are accepted for automatic additive upgrade). No migration is defined for other versions.`,
     );
   }
 
@@ -572,7 +601,7 @@ export function validateGameSaveSnapshot(
     source,
     ROOT_REQUIRED_KEYS,
     ROOT_OPTIONAL_KEYS,
-    migratedFromVersion === null ? "schema v5" : `migrated schema v${migratedFromVersion}→v5`,
+    migratedFromVersion === null ? "schema v6" : `migrated schema v${migratedFromVersion}→v6`,
   );
   if (!isValidSaveId(source.saveId)) fail("INVALID_SAVE_ROOT", "$.saveId", "saveId must be a non-empty string of at most 200 characters.");
   if (!isValidIsoUtcTimestamp(source.savedAt)) fail("INVALID_SAVE_TIMESTAMP", "$.savedAt", `savedAt must be a UTC ISO-8601 string such as 2026-12-20T12:00:00.000Z; got ${describeValue(source.savedAt)}.`);
@@ -587,6 +616,15 @@ export function validateGameSaveSnapshot(
   for (const key of SECTION_KEYS) {
     if (key === LAYOUT_SECTION_KEY) continue;
     if (!isPlainRecord(source[key])) fail("INVALID_SAVE_SECTION", `$.${key}`, `Section "${key}" must be an object.`);
+  }
+  // TASK-015D：shopOperation 严格 {schemaVersion:1,state} 形状；state 只能是 open|closing|closed。
+  {
+    const op = source.shopOperation as Record<string, unknown>;
+    const opKeys = Object.keys(op);
+    if (op.schemaVersion !== 1 || opKeys.length !== 2 || !opKeys.includes("state")
+      || (op.state !== "open" && op.state !== "closing" && op.state !== "closed")) {
+      fail("INVALID_SAVE_SECTION", "$.shopOperation", "shopOperation must be {schemaVersion:1,state:open|closing|closed} with no extra fields.");
+    }
   }
   // TASK-011A/012D：layout 是唯一允许“缺失/非法→默认+诊断”的 section（经营数据不受影响）。
   // resolveStoreLayoutSectionForSave 返回规范化 v2 快照（分区回退：exterior 独立回退）；

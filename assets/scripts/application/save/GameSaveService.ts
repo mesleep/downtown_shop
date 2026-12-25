@@ -9,6 +9,7 @@ import { ShopEconomyCustomerGateway } from "../customer/ShopEconomyCustomerGatew
 import { EmployeeAutomation } from "../employee/EmployeeAutomation";
 import { OperatingFinance } from "../finance/OperatingFinance";
 import { GameSession } from "../session/GameSession";
+import { ShopOperationService } from "../../domain/shop/ShopOperation";
 import { CheckoutService } from "../shop/CheckoutService";
 import { WorldNavigation } from "../world/WorldNavigation";
 import { EventAwareCustomerDemandPolicy } from "../events/EventAwareCustomerDemandPolicy";
@@ -55,6 +56,8 @@ export interface GameSaveCaptureSource {
   readonly weather: WeatherRuntime;
   /** TASK-011A：已提交布局的唯一权威；草稿永不进入快照。 */
   readonly storeLayout: StoreLayoutService;
+  /** TASK-015D：轻量营业状态（只存 open/closing/closed，不存计时器）。 */
+  readonly shopOperation: ShopOperationService;
 }
 
 /** Builds every pure-data section from the live services. No wall-clock or storage access. */
@@ -71,6 +74,7 @@ export function captureGameSaveSections(source: GameSaveCaptureSource): GameSave
     worldEvents: source.worldEvents.exportSnapshot(),
     weather: source.weather.exportSnapshot(),
     layout: source.storeLayout.exportSnapshot(),
+    shopOperation: source.shopOperation.exportSnapshot(),
   };
 }
 
@@ -117,7 +121,8 @@ export type GameSaveComponentName =
   | "finance"
   | "worldEvents"
   | "weather"
-  | "layout";
+  | "layout"
+  | "shopOperation";
 
 export class GameSaveRestoreStageError extends Error {
   public constructor(
@@ -177,6 +182,8 @@ export interface RestoredSaveComponents {
   readonly storeLayout: StoreLayoutService;
   /** TASK-010C resolved weather/season TUNING rules (not persisted; loaded from resource/builtin mirror). */
   readonly weatherBusinessRules: WeatherBusinessRules;
+  /** TASK-015D 恢复的轻量营业状态；不改动顾客/订单数据。 */
+  readonly shopOperation: ShopOperationService;
 }
 
 /**
@@ -275,6 +282,8 @@ export function createRestoredSaveComponents(
     finance.restoreSnapshot(snapshot.finance);
     return finance;
   });
+  // TASK-015D：营业状态独立于暂停令牌/时钟；仅恢复 open/closing/closed 意图。
+  const shopOperation = stage("shopOperation", () => ShopOperationService.restore(snapshot.shopOperation));
 
-  return { session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents, weather, storeLayout, weatherBusinessRules };
+  return { session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents, weather, storeLayout, weatherBusinessRules, shopOperation };
 }

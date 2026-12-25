@@ -1,5 +1,11 @@
 # 开发路线、任务顺序与记录
 
+> **2026-12-25 14:30 TASK-015A/B/C/D 已实现 + 015E 部分实机 — 等待用户验收；未 push**
+> - 015A 固定 60Hz 子步/模拟输入/swept AABB 滑动；015B 实际位移步态/朝向迟滞/只读 trace；015C CameraRig follow/free/layout、空白拖拽/IJKL/F/手形镜头、小图与装修观察余量；015D open/closing/closed、停新客且订单/预留/收银继续、排空才 closed、**非暂停装修**（移除 editor 暂停令牌，interactionMode 屏蔽玩家而非世界）、HUD 营业管理与 OPEN 装修二选一、**存档 v6**（layout v2，旧档补 open，closed 未排空拒绝）。详见 [TASK-015A](tasks/TASK-015A.md)、[TASK-015B](tasks/TASK-015B.md)、[TASK-015C](tasks/TASK-015C.md)、[TASK-015D](tasks/TASK-015D.md)、[TASK-015E](tasks/TASK-015E.md)。
+> - **检查**：`vitest` **117 文件 / 828 项全过**；`tsc -p tsconfig.core.json --noEmit` 0；H5 真实键盘 trace+GIF、镜头拖拽/IJKL/F、营业管理→打烊→真实等待排空→装修中真实等待 10 游戏分钟（paused=false）→取消/开门/取消打烊、真实备货→员工收银 served 0→1、在途 reserved 订单打烊后仍完成收银 served 2→3 再 closed（wallet 86700→87150）；`errors=[]`。证据 [UI-FOLLOWUP-6](evidence/UI-FOLLOWUP-6-2026-12-25-move-camera/README.md)。
+> - **未做/限制**：015E 的 before 视频、摇杆三档/连续方向实机、墙角/狭窄与主角 vs 顾客同屏录屏、三场景+1280×559、装修确认→刷新→新路线→收银完整闭环、跨日真实等待工资/房租未做；015F/015G P1 pending；无微信真机。**未 push**。
+
+
 > **2026-12-25 03:45 TASK-011B/C/D/E + 012E — 已实现；H5 实测完成；等待用户验收；未 push**
 > - 011B 店内装修（统一编辑器“店内”tab/添加拖动旋转删除撤销/红框阻止确认/撤销不误删/确认自动保存/取消回滚）；011E 干净底图+9 模块美术（QA 184/184）；011C `StoreAccessibility`（10 类可达性 issue）+ `DynamicCustomerRoute`（默认 1396 点/2598 边、旧 canonical 边保留）+ 提交/读档派生有效区域/路线 + `updateRoute` 在途重规划 + 恢复队列校验修复；011D 暖灯/花架/绿植局部增益→报价/咨询/锁价/收银/UI 全链（¥1.50→¥1.58）；012E 外摆吸引力/首购意愿 → 生成/首购策略（默认 +13%，封顶 +15%/+5%）。详见各任务文档与 [证据 README](evidence/UI-FOLLOWUP-5-2026-12-25-modular/README.md)。
 > - **检查**：`vitest` **114 文件 / 809 项全过**；`tsc -p tsconfig.core.json --noEmit` 0；`validate:content` 3/3；H5 43/43 检查、`errors=[]`、19 张截图（真实鼠标拖动/红框拦截/刷新继续/外摆/顾客在途重规划/取消回滚）。存档仍 v5 / layout v2。

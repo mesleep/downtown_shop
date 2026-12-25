@@ -9,7 +9,7 @@ const STATUS_TEXT: Readonly<Record<string, string>> = {
 };
 const REASON_TEXT: Readonly<Record<string, string>> = {
   out_of_stock: "商品缺货", price_too_high: "价格过高", budget_insufficient: "预算不足",
-  no_matching_items: "无匹配商品", patience_exhausted: "等待过久",
+  no_matching_items: "无匹配商品", patience_exhausted: "等待过久", store_closing: "打烊离店",
   queue_timeout: "排队超时",
 };
 

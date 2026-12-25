@@ -70,9 +70,11 @@ export class CustomerStoreSimulation {
   private atMinute: number; private sequence = 0; private active: StoreCustomerRecord[] = [];
   private lastLeaveReason: StoreLeaveReason | null = null;
   private servedCount = 0;
+  /** TASK-015D：open 才生成新顾客；closing/closed 禁止新客与新购物意图（已有订单/预留照常）。 */
+  private spawningEnabled = true;
   private leftCounts: Record<StoreLeaveReason, number> = {
     out_of_stock: 0, price_too_high: 0, budget_insufficient: 0, no_matching_items: 0,
-    patience_exhausted: 0, queue_timeout: 0, service_interrupted: 0,
+    patience_exhausted: 0, queue_timeout: 0, service_interrupted: 0, store_closing: 0,
   };
   public constructor(config: CustomerStoreSimulationConfig, private readonly random: DeterministicRandom,
     private readonly query: CustomerShopQuery, private readonly gateway: CustomerReservationGateway,
@@ -95,6 +97,14 @@ export class CustomerStoreSimulation {
   public getRegistry(): CustomerSimulationRegistry { return this.registry; }
   /** TASK-009J: read-only route definition for presentation-only look-ahead along journey waypoints. */
   public getRoute(): CustomerRouteDefinition { return this.route; }
+
+  /**
+   * TASK-015D：营业状态门禁。false 时停止生成新顾客；已有订单/排队/收银/耐心超时逻辑不变。
+   * 关闭营业（closing）时，未产生订单的顾客会在下一分钟开始按现有 leaving 生命周期离店。
+   * 只是运行时开关，不写入顾客快照；读档由 GameRuntime 依 shopOperation 状态重新设置。
+   */
+  public setSpawningEnabled(enabled: boolean): void { this.spawningEnabled = enabled; }
+  public isSpawningEnabled(): boolean { return this.spawningEnabled; }
 
   /**
    * TASK-011C：装修确认后布局变化 → 确定性重建店内导航路线并重定位在店顾客行程。
@@ -227,6 +237,12 @@ export class CustomerStoreSimulation {
     const t = this.atMinute; const kept: StoreCustomerRecord[] = [];
     for (const current of this.active) {
       let c: StoreCustomerRecord = current;
+      // TASK-015D：closing/closed 时，未产生订单的顾客停止新购物意图，走既有 leaving 生命周期；
+      // 已预留/已入队（orderId 非空）的顾客继续排队、收银、耐心超时与超时取消逻辑。
+      if (!this.spawningEnabled && c.orderId === null && c.status !== "leaving") {
+        kept.push(this.startLeaving(c, t, "store_closing"));
+        continue;
+      }
       if (c.status === "leaving") {
         c = { ...c, journey: advanceCustomerJourney(this.route, c.journey, 1) };
         if (c.leavingUntilMinute !== null && t >= c.leavingUntilMinute && isJourneyArrived(c.journey)) continue;
@@ -417,6 +433,7 @@ export class CustomerStoreSimulation {
     this.reconcileQueue(); return true;
   }
   private maybeSpawn(): void {
+    if (!this.spawningEnabled) return; // TASK-015D：打烊中/已打烊不生成新顾客（不消费随机）
     const r = this.registry.config.spawnRules;
     if (this.atMinute % r.checkIntervalMinutes !== 0) return;
     const minuteOfDay = this.atMinute % 1440;
@@ -448,9 +465,13 @@ export class CustomerStoreSimulation {
     const c = this.active.find((x) => x.id === customerId); return c ? sampleJourneyPosition(this.route, c.journey) : null;
   }
   public exportSnapshot(): StoreCustomerSnapshot {
+    // TASK-015D：store_closing 计入统计，但为 0 时省略键，保持旧档（无该键）严格 round-trip；
+    // 非零时写入，restore 对缺键按 0 兼容。
+    const leftByReason: Record<string, number> = { ...this.leftCounts };
+    if (this.leftCounts.store_closing === 0) delete leftByReason.store_closing;
     return { schemaVersion: 2, shopId: this.registry.config.shopId, lastProcessedMinute: this.atMinute, nextCustomerSequence: this.sequence + 1,
       active: this.active.map(copy), queue: this.queue.exportSnapshot(), lastLeaveReason: this.lastLeaveReason,
-      statistics: { arrivals: this.sequence, served: this.servedCount, leftByReason: { ...this.leftCounts } } };
+      statistics: { arrivals: this.sequence, served: this.servedCount, leftByReason: leftByReason as unknown as Readonly<Record<StoreLeaveReason, number>> } };
   }
   public restoreSnapshot(raw: unknown): void {
     const fail = (d: string): never => { throw new Error(`INVALID_STORE_CUSTOMER_SNAPSHOT:${d}`); };
@@ -460,19 +481,27 @@ export class CustomerStoreSimulation {
       || !Number.isSafeInteger(s.nextCustomerSequence) || (s.nextCustomerSequence as number) < 1 || !Array.isArray(s.active)) fail("header");
     const last = s.lastProcessedMinute as number; const nextSeq = s.nextCustomerSequence as number; const rules = this.registry.config.spawnRules;
     if ((s.active as unknown[]).length > rules.maxActiveCustomers) fail("activeLimit");
-    const reasons: readonly StoreLeaveReason[] = ["out_of_stock", "price_too_high", "budget_insufficient", "no_matching_items", "patience_exhausted", "queue_timeout", "service_interrupted"];
+    const legacyReasons: readonly StoreLeaveReason[] = ["out_of_stock", "price_too_high", "budget_insufficient", "no_matching_items", "patience_exhausted", "queue_timeout", "service_interrupted"];
+    const reasons: readonly StoreLeaveReason[] = [...legacyReasons, "store_closing"];
     if (s.lastLeaveReason !== null && !reasons.includes(s.lastLeaveReason as StoreLeaveReason)) fail("lastLeaveReason");
     if (!plain(s.statistics)) fail("statistics");
     const rawStats = s.statistics as Record<string, unknown>;
     if (!Number.isSafeInteger(rawStats.arrivals) || (rawStats.arrivals as number) < 0
       || !Number.isSafeInteger(rawStats.served) || (rawStats.served as number) < 0 || !plain(rawStats.leftByReason)) fail("statistics");
     const rawLeft = rawStats.leftByReason as Record<string, unknown>;
-    const savedLeft: Record<StoreLeaveReason, number> = { out_of_stock: 0, price_too_high: 0, budget_insufficient: 0, no_matching_items: 0, patience_exhausted: 0, queue_timeout: 0, service_interrupted: 0 };
+    const savedLeft: Record<StoreLeaveReason, number> = { out_of_stock: 0, price_too_high: 0, budget_insufficient: 0, no_matching_items: 0, patience_exhausted: 0, queue_timeout: 0, service_interrupted: 0, store_closing: 0 };
     let leftTotal = 0;
-    for (const reason of reasons) {
+    for (const reason of legacyReasons) {
       const count = rawLeft[reason];
       if (!Number.isSafeInteger(count) || (count as number) < 0) fail("leftStats");
       savedLeft[reason] = count as number; leftTotal += count as number;
+    }
+    // TASK-015D 新增 store_closing；旧快照缺省按 0 读取（其余计数仍严格校验）。
+    if (Object.prototype.hasOwnProperty.call(rawLeft, "store_closing")) {
+      const closingCount = rawLeft.store_closing;
+      if (!Number.isSafeInteger(closingCount) || (closingCount as number) < 0) fail("leftStats");
+      savedLeft.store_closing = closingCount as number;
+      leftTotal += closingCount as number;
     }
     const tempQueue = new CustomerCheckoutQueue(this.queue.capacity, this.route.queuePointIds);
     try { tempQueue.restoreSnapshot(s.queue); } catch { fail("queue"); }

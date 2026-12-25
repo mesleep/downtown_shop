@@ -8,7 +8,7 @@ import type { StoreLayoutSnapshot, StoreLayoutSnapshotV1 } from "../../domain/la
 import { WeatherRuntime } from "../weather/WeatherRuntime";
 import { resolveWeatherRules } from "../weather/DefaultWeatherRules";
 import {
-  GAME_SAVE_SCHEMA_VERSION,
+  GAME_SAVE_SCHEMA_VERSION_V5,
   GAME_SAVE_SCHEMA_VERSION_V2,
   GAME_SAVE_SCHEMA_VERSION_V3,
   GAME_SAVE_SCHEMA_VERSION_V4,
@@ -241,16 +241,16 @@ export function migrateGameSaveV4ToV5(
   raw: Record<string, unknown>,
   defaultLayout?: StoreLayoutSnapshot,
 ): Record<string, unknown> {
-  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION) return { ...raw };
+  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_V5) return { ...raw };
   if (raw.schemaVersion !== GAME_SAVE_SCHEMA_VERSION_V4) {
     throw new Error(`GAME_SAVE_MIGRATION_UNSUPPORTED_SCHEMA:${String(raw.schemaVersion)}`);
   }
   if (!Object.prototype.hasOwnProperty.call(raw, "layout") || raw.layout === undefined) {
-    return { ...raw, schemaVersion: GAME_SAVE_SCHEMA_VERSION };
+    return { ...raw, schemaVersion: GAME_SAVE_SCHEMA_VERSION_V5 };
   }
   return {
     ...raw,
-    schemaVersion: GAME_SAVE_SCHEMA_VERSION,
+    schemaVersion: GAME_SAVE_SCHEMA_VERSION_V5,
     layout: migrateStoreLayoutV1ToV2(raw.layout, defaultLayout),
   };
 }
@@ -260,7 +260,7 @@ export function migrateGameSaveV3ToV5(
   raw: Record<string, unknown>,
   defaultLayout?: StoreLayoutSnapshot,
 ): Record<string, unknown> {
-  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION) return { ...raw };
+  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_V5) return { ...raw };
   if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_V4) return migrateGameSaveV4ToV5(raw, defaultLayout);
   if (raw.schemaVersion !== GAME_SAVE_SCHEMA_VERSION_V3) {
     throw new Error(`GAME_SAVE_MIGRATION_UNSUPPORTED_SCHEMA:${String(raw.schemaVersion)}`);
@@ -274,7 +274,7 @@ export function migrateGameSaveV2ToV5(
   defaultLayout?: StoreLayoutSnapshot,
   weatherRulesRaw?: unknown,
 ): Record<string, unknown> {
-  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION) return { ...raw };
+  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_V5) return { ...raw };
   if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_V4) return migrateGameSaveV4ToV5(raw, defaultLayout);
   if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_V3) return migrateGameSaveV3ToV5(raw, defaultLayout);
   if (raw.schemaVersion !== GAME_SAVE_SCHEMA_VERSION_V2) {
@@ -289,7 +289,7 @@ export function migrateGameSaveV1ToV5(
   defaultLayout?: StoreLayoutSnapshot,
   weatherRulesRaw?: unknown,
 ): Record<string, unknown> {
-  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION) return { ...raw };
+  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_V5) return { ...raw };
   if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_V4) return migrateGameSaveV4ToV5(raw, defaultLayout);
   if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_V3) return migrateGameSaveV3ToV5(raw, defaultLayout);
   if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_V2) return migrateGameSaveV2ToV5(raw, defaultLayout, weatherRulesRaw);

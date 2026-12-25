@@ -1,0 +1,110 @@
+{
+ "camBefore": {
+  "mode": "follow",
+  "center": {
+   "x": 480,
+   "y": 352
+  },
+  "target": {
+   "x": 480,
+   "y": 352
+  },
+  "viewport": {
+   "width": 1280,
+   "height": 720
+  },
+  "world": {
+   "width": 960,
+   "height": 704
+  },
+  "worldRootPosition": {
+   "x": -480,
+   "y": -352
+  },
+  "deadZonePx": {
+   "width": 96,
+   "height": 64
+  }
+ },
+ "camDrag": {
+  "mode": "free",
+  "center": {
+   "x": 384,
+   "y": 388
+  },
+  "target": {
+   "x": 384,
+   "y": 388
+  },
+  "viewport": {
+   "width": 1280,
+   "height": 720
+  },
+  "world": {
+   "width": 960,
+   "height": 704
+  },
+  "worldRootPosition": {
+   "x": -384,
+   "y": -388
+  },
+  "deadZonePx": {
+   "width": 96,
+   "height": 64
+  }
+ },
+ "camKey": {
+  "mode": "free",
+  "center": {
+   "x": 512.0159999942779,
+   "y": 388
+  },
+  "target": {
+   "x": 512.0159999942779,
+   "y": 388
+  },
+  "viewport": {
+   "width": 1280,
+   "height": 720
+  },
+  "world": {
+   "width": 960,
+   "height": 704
+  },
+  "worldRootPosition": {
+   "x": -512.0159999942779,
+   "y": -388
+  },
+  "deadZonePx": {
+   "width": 96,
+   "height": 64
+  }
+ },
+ "camF": {
+  "mode": "follow",
+  "center": {
+   "x": 480,
+   "y": 352
+  },
+  "target": {
+   "x": 480,
+   "y": 352
+  },
+  "viewport": {
+   "width": 1280,
+   "height": 720
+  },
+  "world": {
+   "width": 960,
+   "height": 704
+  },
+  "worldRootPosition": {
+   "x": -480,
+   "y": -352
+  },
+  "deadZonePx": {
+   "width": 96,
+   "height": 64
+  }
+ }
+}

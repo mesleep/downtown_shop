@@ -40,7 +40,7 @@ describe("TASK-010A GameRuntime 天气接入：创建、查询、推进、存档
     expect(runtime.weather.getLastProcessedMinute()).toBe(480);
     expect(runtime.weather.getWindowSequence()).toBe(1);
     const snapshot = capture(runtime, "weather-int-new");
-    expect(snapshot.schemaVersion).toBe(5);
+    expect(snapshot.schemaVersion).toBe(6);
     expect(snapshot.weather).toEqual(runtime.getWeatherSnapshot());
     expect(runtime.getWeatherSnapshot()).toEqual(runtime.weather.exportSnapshot());
     expect(runtime.getCurrentWeather()).toEqual(runtime.weather.getCurrentWeather());
