@@ -1,0 +1,94 @@
+{
+ "after": {
+  "fixed": {
+   "rawSamples": 436,
+   "uniqueStates": 209,
+   "holdUniqueStates": 181,
+   "substeps0": 43,
+   "substeps0WithVelocity": 36,
+   "substeps0Idle": 0,
+   "idleWhileMoving": 0,
+   "substepsSet": [
+    0,
+    1,
+    2
+   ],
+   "renderDeltaMin": 0.0062,
+   "renderDeltaMax": 3.3984,
+   "maxZeroRenderDeltaRun": 0,
+   "lagMax": 3.2,
+   "cameraMoved": 0.0,
+   "cameraStart": {
+    "x": 900,
+    "y": 720
+   },
+   "cameraEnd": {
+    "x": 900,
+    "y": 720
+   }
+  },
+  "follow": {
+   "rawSamples": 380,
+   "uniqueStates": 156,
+   "holdUniqueStates": 150,
+   "substeps0": 9,
+   "substeps0WithVelocity": 8,
+   "substeps0Idle": 0,
+   "idleWhileMoving": 0,
+   "substepsSet": [
+    0,
+    1,
+    2
+   ],
+   "renderDeltaMin": 0.424,
+   "renderDeltaMax": 3.3984,
+   "maxZeroRenderDeltaRun": 0,
+   "lagMax": 3.2,
+   "cameraMoved": 414.61,
+   "cameraStart": {
+    "x": 900,
+    "y": 720
+   },
+   "cameraEnd": {
+    "x": 1314.6115675772785,
+    "y": 720
+   }
+  }
+ },
+ "before_existing_traces": {
+  "keyboard": {
+   "samples": 58,
+   "substeps0": 2,
+   "substeps0WithVelocity": 1,
+   "substeps0Idle": 1,
+   "substepsSet": [
+    0,
+    1,
+    2
+   ]
+  },
+  "reversal": {
+   "samples": 60,
+   "substeps0": 4,
+   "substeps0WithVelocity": 2,
+   "substeps0Idle": 2,
+   "substepsSet": [
+    0,
+    1,
+    2
+   ]
+  },
+  "joystick": {
+   "samples": 167,
+   "substeps0": 11,
+   "substeps0WithVelocity": 11,
+   "substeps0Idle": 11,
+   "substepsSet": [
+    0,
+    1,
+    2
+   ]
+  }
+ },
+ "note": "after=本轮真实 H5 60Hz 高频采样（~7ms；采样快于帧率，按状态去重后统计）；before=此前 015A/015E 旧 trace（不同脚本/采样频率，仅辅助证据；主对照为 before/after 同脚本录屏与 Node H01–H12）。"
+}

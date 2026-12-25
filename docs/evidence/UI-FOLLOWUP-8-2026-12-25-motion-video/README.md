@@ -76,6 +76,7 @@
 - 已发送：**2026-12-25 20:46**（会话：微信小游戏开发路线，模型栏确认 **6.2 Sol 极高**）。
 - 附件 5 个：视频、当前图集原件、标注图、detailed 对照、关键帧联系表；正文 `architect-request-2046.md`（含时间线、标注说明、manifest 数据、既有 0 子步帧线索、请其分层定位的问题）。
 - 发送前/发送后截图：`shots/architect-request-with-attachments-2046.webp`（附件+正文+模型）、`shots/architect-request-sent-2046.webp`（正在处理图片）。
+- **后续**：已按回复实施 [TASK-015H](../../tasks/TASK-015H.md) 并完成同脚本 before/after H5 对照与 after trace：[UI-FOLLOWUP-9](../UI-FOLLOWUP-9-2026-12-25-015h/README.md)。
 - **架构师回复（已收到，20:52）**：完整原文 `architect-reply-2052.md`（20KB，含 ChatGPT 生成的两张 SVG 图 data URI）、去 data URI 易读版 `architect-reply-2052-condensed.md`、截图 `shots/architect-reply-2052-top.webp` / `-bottom.webp`。**已明确授权 TASK-015H**（P0）；按回复进行针对性修复，不再盲调。
 
 ## 架构师定位结论（20:52，原文为准）

@@ -15,7 +15,10 @@ export interface PlayerCollisionResult {
   /** 本子步实际位移（净位移）。 */
   readonly movedX: number;
   readonly movedY: number;
+  /** 本子步净位移长度（用于位移/诊断）。 */
   readonly movedDistance: number;
+  /** TASK-015H：本子步实际走过的路径长度（含沿墙滑动各段之和；用于步态相位累计）。 */
+  readonly pathLength: number;
   readonly blocked: boolean;
   /** 法线累积方向：外法线分量为 ±1；无碰撞为 {x:0,y:0}。 */
   readonly collisionNormal: WorldPosition;
@@ -103,11 +106,12 @@ export function sweepPlayerMovement(
   let vx = velocity.x;
   let vy = velocity.y;
   if (![dx, dy, vx, vy].every((n) => Number.isFinite(n))) {
-    return { position: { x: startX, y: startY }, movedX: 0, movedY: 0, movedDistance: 0, blocked: false, collisionNormal: { x: 0, y: 0 }, velocity: { x: 0, y: 0 } };
+    return { position: { x: startX, y: startY }, movedX: 0, movedY: 0, movedDistance: 0, pathLength: 0, blocked: false, collisionNormal: { x: 0, y: 0 }, velocity: { x: 0, y: 0 } };
   }
   let anyBlocked = false;
   let normalSumX = 0;
   let normalSumY = 0;
+  let pathLength = 0;
   const obstacles = region.obstacles.slice().sort(compareIds);
   const expanded: RectExpansion[] = obstacles.map((o) => ({
     left: o.x - halfWidth, right: o.x + o.width + halfWidth,
@@ -136,11 +140,15 @@ export function sweepPlayerMovement(
     }
     if (best === null) {
       x += dx; y += dy;
+      pathLength += Math.hypot(dx, dy);
       break;
     }
     const t = Math.max(0, Math.min(1, best.t));
-    x += dx * t;
-    y += dy * t;
+    const slideX = dx * t;
+    const slideY = dy * t;
+    x += slideX;
+    y += slideY;
+    pathLength += Math.hypot(slideX, slideY);
     anyBlocked = true;
     normalSumX += best.normalX;
     normalSumY += best.normalY;
@@ -156,6 +164,7 @@ export function sweepPlayerMovement(
     position: { x, y },
     movedX, movedY,
     movedDistance: Math.hypot(movedX, movedY),
+    pathLength,
     blocked: anyBlocked,
     collisionNormal: { x: Math.sign(normalSumX), y: Math.sign(normalSumY) },
     velocity: { x: vx, y: vy },

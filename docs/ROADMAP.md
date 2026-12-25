@@ -1,5 +1,7 @@
 # 开发路线、任务顺序与记录
 
+> **2026-12-25 21:20 TASK-015H（架构师 20:52 定位/授权；IMPLEMENTED_PENDING_REVIEW）**：用户 19:57 暂停猜改，录 44.9s 60fps H5 诊断片 + 图集交架构师 → 逐帧确认“零运动子步渲染帧误判停止并重置步态/相位”（3.43–3.57s 两次切站立帧）；**不换素材、不改速度**。修复动画时钟与运动子步解耦（显式 locomotion/stepDistance/逐子步路径累计/撞墙 2 子步确认/反向不重置）、固定步渲染插值（renderPosition prev/curr/alpha）与镜头同源、传送/暂停显式重置；新增 H01–H12 共 13 项测试（全量 118 文件/841 项，tsc 0，validate 3/3）；H5 同脚本 before/after 对照 24.7s×2 + trace（零子步+速度状态误判 idle 0）。详见 [TASK-015H](tasks/TASK-015H.md)、[UI-FOLLOWUP-9](evidence/UI-FOLLOWUP-9-2026-12-25-015h/README.md)、[UI-FOLLOWUP-8](evidence/UI-FOLLOWUP-8-2026-12-25-motion-video/README.md)。**待用户亲自试玩确认**；未 push。
+>
 > **2026-12-25 19:36 最新状态（用户反馈，未解决）**：用户：“**人物移动还是有问题**”，并要求把当前文档/进度/开发方式/需求完整记录给别的 AI。本轮只记录、未改代码。先读 **[交接文档](HANDOFF-2026-12-25-1936.md)** 与 [UI-FOLLOWUP-7 反馈留档](evidence/UI-FOLLOWUP-7-2026-12-25-move-rework/README.md)。**015A/B 与 015E 移动验收 = 未通过/需返工**；下方“015A–E 已完成/H5 已补录”是开发记录，不是验收结论。已发现“0 子步帧把步态重置 idle”的数据异常（未修，待验证是否主因）。
 >
 > **2026-12-25 14:30 TASK-015A/B/C/D 已实现 + 015E 部分实机 — 等待用户验收；未 push**

@@ -1,5 +1,7 @@
 # 《小城有间店》 town-shop
 
+> **2026-12-25 21:20 TASK-015H（架构师 20:52 定位/授权；本地提交，未 push）**：用户 19:57 要求先暂停猜改、录当前 H5 给 GPT 架构师 → 已录 44.9s 60fps 五段诊断片 + 图集（[UI-FOLLOWUP-8](docs/evidence/UI-FOLLOWUP-8-2026-12-25-motion-video/README.md)）→ 架构师逐帧确认根因（3.43–3.57s 主角移动中两次切站立帧）：**零运动子步的渲染帧被动画控制器误判为停止并重置步态**；明确 **不换素材/不改速度**，授权 [TASK-015H](docs/tasks/TASK-015H.md)。→ 修复：`PlayerMotionController/PlayerCollision/WorldNavigation` 输出显式 `locomotion/stepDistance/interpolationAlpha`；`CharacterAnimationController.updateMotion` 零子步保持步态、仅按实际子步路径推进相位、转向只换列；固定子步渲染插值 `renderPosition=prev+(curr-prev)*alpha` 与相机同源；传送/暂停显式重置。新增 13 项 H01–H12 测试；全量 **118 文件 / 841 项**、tsc core 0、validate 3/3。H5 新旧对照（同脚本/同输入，各 24.7s/60fps）：[UI-FOLLOWUP-9](docs/evidence/UI-FOLLOWUP-9-2026-12-25-015h/README.md)（并排视频/联系表/after trace：零子步+速度状态误判 idle **0**）。**待用户亲自试玩确认**；不换素材、不改速度、未 push。
+>
 > **2026-12-25 19:36 最新状态（用户反馈，未解决；给下一位 AI）**：用户最新原话：**“人物移动还是有问题。”** 并要求先把当前文档情况、进度、开发方式和需求完整记下来给别的 AI 看。→ 本轮只做文档记录，未改游戏代码；完整交接见 **[docs/HANDOFF-2026-12-25-1936.md](docs/HANDOFF-2026-12-25-1936.md)**、原始反馈 [UI-FOLLOWUP-7](docs/evidence/UI-FOLLOWUP-7-2026-12-25-move-rework/README.md)。**TASK-015A/B 与 015E 的移动手感验收按“未通过/需返工”处理**；此前 14:30 的“完成/H5 已验”仅为开发侧提交记录，不能当作用户验收。已发现未修的 0 子步帧动画重置异常线索（交接 §5.4）待验证；不要无诊断地调参或直接启动 015F。tests 仍全绿（117/828）不代表手感通过。
 
 > **2026-12-25 14:30 本轮交付（架构师 6.2 Sol 极高；TASK-015A/B/C/D 完成 + 015E 部分实机；本地提交，未 push）**：按用户 12:16 反馈（移动僵硬、装修暂停游戏、镜头不能挪）与[架构师 12:52 规格](docs/evidence/UI-FOLLOWUP-6-2026-12-25-move-camera/architect-reply-1252.md)推进。

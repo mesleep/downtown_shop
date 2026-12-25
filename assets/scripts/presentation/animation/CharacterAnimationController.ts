@@ -21,17 +21,42 @@ export const CHARACTER_TELEPORT_DISTANCE_PX = 120;
 
 export type CharacterFacingColumn = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
+/** TASK-015H：表现用运动状态（由 WorldNavigation 的实际运动子步/碰撞结果给出，不由单渲染帧位移推断）。 */
+export type CharacterLocomotionState = "idle" | "moving" | "braking" | "blocked";
+
 export interface CharacterPose {
   readonly column: CharacterFacingColumn;
   readonly row: number;
   readonly frameIndex: number;
   readonly moving: boolean;
   readonly animated: boolean;
+  /** 当前显示相位（连续，[0,1)）；用于诊断/测试。 */
+  readonly phaseCycles: number;
+}
+
+/**
+ * TASK-015H：运动结果驱动的表现输入。
+ * - `substeps===0` 的渲染帧由 WorldNavigation 保留上一 locomotion，并传 stepDistance=0；
+ *   updateMotion 不会 reset 相位，只按上一有效状态保持当前步态帧。
+ * - 只有 locomotion 为 idle/blocked 或显式 reset 才回到站立帧。
+ * - 步态相位唯一来源是 stepDistance（逐子步实际路径长度之和）；转向只换列。
+ * - interpolationAlpha 用于在“上一子步相位”和“当前子步相位”之间做同源插值。
+ */
+export interface CharacterMotionSample {
+  readonly column: number;
+  readonly deltaSeconds: number;
+  readonly locomotion: CharacterLocomotionState;
+  readonly stepDistance: number;
+  readonly interpolationAlpha?: number;
+  readonly reset?: boolean;
 }
 
 export class CharacterAnimationController {
   private moving = false;
   private walkCycles = 0;
+  /** TASK-015H：上一有效子步后的相位（用于渲染插值）；updateMotion 维护。 */
+  private previousWalkCycles = 0;
+  private renderedWalkCycles = 0;
   private readonly walkCycleDistancePx: number;
 
   public constructor(private readonly spec: WalkCycleSpec) {
@@ -45,14 +70,16 @@ export class CharacterAnimationController {
     return this.moving;
   }
 
-  /** Current gait phase in cycles [0,1) including stable phase offset (diagnostics/tests). */
+  /** Current rendered gait phase in cycles [0,1) including stable phase offset (diagnostics/tests). */
   public get phaseCycles(): number {
-    return this.moving ? resolveWalkPoseAtCycle(this.spec, this.walkCycles).phaseCycles : 0;
+    return this.moving ? resolveWalkPoseAtCycle(this.spec, this.renderedWalkCycles).phaseCycles : 0;
   }
 
   public reset(): void {
     this.moving = false;
     this.walkCycles = 0;
+    this.previousWalkCycles = 0;
+    this.renderedWalkCycles = 0;
   }
 
   /**
@@ -81,10 +108,13 @@ export class CharacterAnimationController {
         frameIndex: -1,
         moving: false,
         animated: false,
+        phaseCycles: 0,
       };
     }
     this.moving = true;
+    this.previousWalkCycles = this.walkCycles;
     this.walkCycles += distance / this.walkCycleDistancePx;
+    this.renderedWalkCycles = this.walkCycles;
     const pose = resolveWalkPoseAtCycle(this.spec, this.walkCycles);
     const animated = this.spec.walkRows.length > 1;
     return {
@@ -93,6 +123,54 @@ export class CharacterAnimationController {
       frameIndex: pose.frameIndex,
       moving: true,
       animated,
+      phaseCycles: pose.phaseCycles,
+    };
+  }
+
+  /**
+   * TASK-015H：运动结果驱动的更新（生产路径）。与旧 `update` 的区别：
+   * - 只有显式 reset / dt<=0 / locomotion=idle/blocked 才 reset 相位；
+   * - moving/braking 且 stepDistance=0（零子步渲染帧）保持上一有效步态帧，绝不闪回站立；
+   * - 相位只按 stepDistance 累计，并用 interpolationAlpha 在前后相位间同源插值；
+   * - 不读取渲染位置差，不维护第二套步态时钟。
+   */
+  public updateMotion(sample: CharacterMotionSample): CharacterPose {
+    const normalizedColumn = (((Math.trunc(sample.column) % 8) + 8) % 8) as CharacterFacingColumn;
+    const idle = (): CharacterPose => ({
+      column: normalizedColumn,
+      row: this.spec.idleRow,
+      frameIndex: -1,
+      moving: false,
+      animated: false,
+      phaseCycles: 0,
+    });
+    const dt = Number.isFinite(sample.deltaSeconds) ? sample.deltaSeconds : 0;
+    if (sample.reset === true || dt <= 0 || sample.locomotion === "idle" || sample.locomotion === "blocked") {
+      this.reset();
+      return idle();
+    }
+    // moving / braking：只有实际子步位移才推进相位；0 子步帧不推进、不重置。
+    const stepDistance = Number.isFinite(sample.stepDistance) ? Math.max(0, sample.stepDistance) : 0;
+    if (stepDistance > 0) {
+      this.previousWalkCycles = this.walkCycles;
+      this.walkCycles += stepDistance / this.walkCycleDistancePx;
+      this.moving = true;
+    } else if (!this.moving) {
+      // 还没有任何有效位移（例如刚按下但本帧 0 子步）：保持 idle，不伪造行走。
+      return idle();
+    }
+    const alpha = Number.isFinite(sample.interpolationAlpha)
+      ? Math.max(0, Math.min(1, sample.interpolationAlpha as number))
+      : 1;
+    this.renderedWalkCycles = this.previousWalkCycles + (this.walkCycles - this.previousWalkCycles) * alpha;
+    const pose = resolveWalkPoseAtCycle(this.spec, this.renderedWalkCycles);
+    return {
+      column: normalizedColumn,
+      row: pose.row,
+      frameIndex: pose.frameIndex,
+      moving: true,
+      animated: this.spec.walkRows.length > 1,
+      phaseCycles: pose.phaseCycles,
     };
   }
 }

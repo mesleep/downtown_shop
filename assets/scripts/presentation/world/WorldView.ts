@@ -6,6 +6,7 @@ import {
   Sprite,
   UITransform,
 } from "cc";
+import type { PlayerLocomotionState } from "../../application/world/PlayerMotionController";
 import type { PlayerLocationSnapshot } from "../../application/world/PlayerLocationState";
 import type { RegionDefinition } from "../../domain/world/RegionDefinition";
 import type { Direction, WorldPosition } from "../../domain/world/WorldPosition";
@@ -194,6 +195,53 @@ export class WorldView {
     this.indicator.strokeColor = PLAYER_COLOR;
     const dirX = facing.includes("right") ? 1 : facing.includes("left") ? -1 : 0;
     const dirY = facing.includes("up") ? 1 : facing.includes("down") ? -1 : 0;
+    this.indicator.moveTo(dirX * 17, dirY * 17);
+    this.indicator.lineTo(dirX * 32, dirY * 32);
+    this.indicator.stroke();
+  }
+
+  /**
+   * TASK-015H：生产路径——用运动结果驱动表现（renderPosition + 显式 locomotion/stepDistance/alpha）。
+   * 零子步渲染帧由 locomotion 保留 moving/braking 且 stepDistance=0，动画控制器保持当前步态帧；
+   * 不再用“本渲染帧位移>0.01”判断是否停止。传送/暂停等显式 reset 由 presentationReset 传入。
+   */
+  public updatePlayerMotion(sample: {
+    readonly position: WorldPosition;
+    readonly facing: Direction;
+    readonly deltaSeconds: number;
+    readonly locomotion: PlayerLocomotionState;
+    readonly stepDistance: number;
+    readonly interpolationAlpha: number;
+    readonly presentationReset: boolean;
+  }): void {
+    this.playerRoot.setPosition(sample.position.x, sample.position.y, 0);
+    this.playerLabel.setPosition(
+      sample.position.x,
+      sample.position.y + (this.playerSprite !== null ? PIXEL_ART_CELL_HEIGHT + 10 : 0),
+      0,
+    );
+    this.lastPlayerX = sample.position.x;
+    this.lastPlayerY = sample.position.y;
+
+    if (this.playerSprite !== null && this.art !== null && this.playerAnimator !== null) {
+      const pose = this.playerAnimator.updateMotion({
+        column: facingColumn(sample.facing),
+        deltaSeconds: sample.deltaSeconds,
+        locomotion: sample.locomotion,
+        stepDistance: sample.stepDistance,
+        interpolationAlpha: sample.interpolationAlpha,
+        reset: sample.presentationReset,
+      });
+      this.lastPlayerPose = pose;
+      this.applyPlayerCell(pose.column, pose.row);
+      return;
+    }
+
+    this.indicator.clear();
+    this.indicator.lineWidth = 5;
+    this.indicator.strokeColor = PLAYER_COLOR;
+    const dirX = sample.facing.includes("right") ? 1 : sample.facing.includes("left") ? -1 : 0;
+    const dirY = sample.facing.includes("up") ? 1 : sample.facing.includes("down") ? -1 : 0;
     this.indicator.moveTo(dirX * 17, dirY * 17);
     this.indicator.lineTo(dirX * 32, dirY * 32);
     this.indicator.stroke();

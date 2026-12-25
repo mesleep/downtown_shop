@@ -904,14 +904,19 @@ export class GameBootstrap extends Component {
     if (runtime === null) return null;
     const motion = runtime.navigation.getPlayerMotionState();
     const location = runtime.navigation.getLocationSnapshot();
+    const render = runtime.navigation.getPlayerRenderSnapshot();
     const intent = this.playerInput?.getMoveIntent() ?? { x: 0, y: 0 };
     const animation = this.worldView?.getPlayerAnimationDebugState?.() ?? null as
-      { frameIndex: number; row: number; moving: boolean } | null;
+      { frameIndex: number; row: number; moving: boolean; phaseCycles?: number } | null;
     const camera = this.cameraController?.getDebugState() ?? null;
     const speed = Math.hypot(motion.velocity.x, motion.velocity.y);
-    const animationState = speed < 0.5
-      ? (motion.blocked && motion.inputMagnitude > 0 ? "blocked" : "idle")
-      : (motion.inputMagnitude > 0 ? (speed < runtime.navigation.getMoveSpeed() * 0.9 ? "starting" : "walking") : "stopping");
+    // TASK-015H：animationState 由实际运动子步/碰撞得到的 locomotion 派生；零子步帧保留 moving/braking，
+    // 不再仅凭单渲染帧位移判断（旧口径会把 0 子步误报为 idle）。
+    const animationState = motion.locomotion === "moving"
+      ? (speed < runtime.navigation.getMoveSpeed() * 0.9 ? "starting" : "walking")
+      : motion.locomotion === "braking"
+        ? "stopping"
+        : motion.locomotion;
     return {
       timestamp: Date.now(),
       inputX: intent.x,
@@ -927,10 +932,16 @@ export class GameBootstrap extends Component {
       blocked: motion.blocked,
       collisionNormal: motion.collisionNormal,
       substeps: motion.substeps,
+      locomotion: motion.locomotion,
+      stepDistance: motion.stepDistance,
+      renderPosition: render.position,
+      renderAlpha: render.alpha,
+      presentationReset: render.presentationReset,
       animationState,
       animationFrame: animation === null ? null : animation.frameIndex,
       animationRow: animation === null ? null : animation.row,
       animationMoving: animation === null ? null : animation.moving,
+      animationPhaseCycles: animation === null ? null : (animation.phaseCycles ?? null),
       cameraCenter: camera === null ? null : (camera as { center?: unknown }).center ?? null,
       cameraMode: camera === null ? null : (camera as { mode?: unknown }).mode ?? null,
       regionId: runtime.navigation.getCurrentRegion().id,

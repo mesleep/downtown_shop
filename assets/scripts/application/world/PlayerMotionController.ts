@@ -22,11 +22,16 @@ export interface PlayerMotionCollisionContext {
 export interface PlayerMotionCollisionResult {
   readonly actualDx: number;
   readonly actualDy: number;
+  /** TASK-015H：该子步实际路径长度（含沿墙滑动各段）；未提供时回退到净位移长度。 */
+  readonly pathLength?: number;
   readonly blocked: boolean;
   readonly collisionNormal: WorldPosition;
   /** 碰撞移除法线后的速度；控制器据此继续下一子步。 */
   readonly velocityAfter: WorldPosition;
 }
+
+/** TASK-015H：由实际运动子步/碰撞结果得到的表现用运动状态（不再由单渲染帧位移推断）。 */
+export type PlayerLocomotionState = "idle" | "moving" | "braking" | "blocked";
 
 export interface PlayerMotionFrameResult {
   readonly velocity: WorldPosition;
@@ -37,7 +42,18 @@ export interface PlayerMotionFrameResult {
   readonly collisionNormal: WorldPosition;
   readonly movedX: number;
   readonly movedY: number;
+  /** TASK-015H：本帧各运动子步实际路径长度之和（反向/贴墙按路径累计，不按净位移抵消）。 */
+  readonly stepDistance: number;
+  /** TASK-015H：当前表现用运动状态；零子步帧保留上一有效状态。 */
+  readonly locomotion: PlayerLocomotionState;
+  /** TASK-015H：固定子步渲染插值系数 accumulator/fixedSubstep（0..1）。 */
+  readonly interpolationAlpha: number;
 }
+
+/** 子步路径长度 ≤ 此值视为本子步没有实际前进（用于撞墙确认；不吞掉慢速摇杆的真实位移）。 */
+const NO_PROGRESS_EPS = 1e-4;
+/** 连续无进展子步达到此数才确认完全阻挡/停止，避免反向过零等瞬态被误判。 */
+const NO_PROGRESS_CONFIRM_SUBSTEPS = 2;
 
 const EPS = 1e-9;
 
@@ -65,6 +81,9 @@ export class PlayerMotionController {
   private lastCollisionNormal: WorldPosition = { x: 0, y: 0 };
   private lastMovedX = 0;
   private lastMovedY = 0;
+  private lastStepDistance = 0;
+  private lastLocomotion: PlayerLocomotionState = "idle";
+  private noProgressSubsteps = 0;
 
   public constructor(public readonly tuning: PlayerMotionTuning) {}
 
@@ -81,6 +100,9 @@ export class PlayerMotionController {
     this.lastCollisionNormal = { x: 0, y: 0 };
     this.lastMovedX = 0;
     this.lastMovedY = 0;
+    this.lastStepDistance = 0;
+    this.lastLocomotion = "idle";
+    this.noProgressSubsteps = 0;
   }
 
   public getState(): PlayerMotionFrameResult {
@@ -93,10 +115,20 @@ export class PlayerMotionController {
       collisionNormal: { ...this.lastCollisionNormal },
       movedX: this.lastMovedX,
       movedY: this.lastMovedY,
+      stepDistance: this.lastStepDistance,
+      locomotion: this.lastLocomotion,
+      interpolationAlpha: this.getInterpolationAlpha(),
     };
   }
 
   public getVelocity(): WorldPosition { return { x: this.vx, y: this.vy }; }
+
+  /** TASK-015H：固定子步渲染插值 alpha = accumulator / fixedStep，夹在 [0,1]。 */
+  public getInterpolationAlpha(): number {
+    const step = this.tuning.fixedSubstepSeconds;
+    if (!Number.isFinite(step) || step <= 0) return 0;
+    return Math.max(0, Math.min(1, this.accumulatorSeconds / step));
+  }
 
   /** 把原始向量（键盘/摇杆）映射为目标速度；径向死区 + 启动/退出迟滞 + 响应指数。 */
   private resolveTarget(intent: MoveIntent): { x: number; y: number; magnitude: number } {
@@ -166,6 +198,7 @@ export class PlayerMotionController {
     this.lastCollisionNormal = { x: 0, y: 0 };
     this.lastMovedX = 0;
     this.lastMovedY = 0;
+    this.lastStepDistance = 0;
     if (!Number.isFinite(deltaSeconds) || deltaSeconds <= 0) {
       this.lastTargetX = 0;
       this.lastTargetY = 0;
@@ -185,6 +218,7 @@ export class PlayerMotionController {
     let blocked = false;
     let normalX = 0;
     let normalY = 0;
+    let stepDistance = 0;
     while (this.accumulatorSeconds + 1e-9 >= step && this.lastSubsteps < maxSteps) {
       this.accumulatorSeconds = Math.max(0, this.accumulatorSeconds - step);
       if (this.accumulatorSeconds < 1e-9) this.accumulatorSeconds = 0;
@@ -195,6 +229,12 @@ export class PlayerMotionController {
       this.vy = result.velocityAfter.y;
       movedX += result.actualDx;
       movedY += result.actualDy;
+      const stepPath = typeof result.pathLength === "number" && Number.isFinite(result.pathLength)
+        ? Math.max(0, result.pathLength)
+        : Math.hypot(result.actualDx, result.actualDy);
+      stepDistance += stepPath;
+      if (stepPath > NO_PROGRESS_EPS) this.noProgressSubsteps = 0;
+      else this.noProgressSubsteps += 1;
       if (result.blocked) {
         blocked = true;
         normalX += result.collisionNormal.x;
@@ -206,6 +246,23 @@ export class PlayerMotionController {
     this.lastCollisionNormal = { x: Math.sign(normalX), y: Math.sign(normalY) };
     this.lastMovedX = movedX;
     this.lastMovedY = movedY;
+    this.lastStepDistance = stepDistance;
+    if (this.lastSubsteps > 0) {
+      const speedAfter = length(this.vx, this.vy);
+      if (stepDistance > NO_PROGRESS_EPS) {
+        // 有实际前进：有移动意图为 moving；已松手仍在滑行为 braking（继续步态，不切 idle）。
+        this.lastLocomotion = target.magnitude > EPS ? "moving" : "braking";
+      } else if (target.magnitude <= EPS && speedAfter <= this.tuning.stopSpeedPxPerSecond) {
+        // 真正停止：松开后速度归零、本帧无位移。
+        this.lastLocomotion = "idle";
+        this.noProgressSubsteps = 0;
+      } else if (this.noProgressSubsteps >= NO_PROGRESS_CONFIRM_SUBSTEPS) {
+        // 持续零进展：按键仍在 → blocked（停止步态，不原地踏步）；已松手 → idle。
+        this.lastLocomotion = target.magnitude > EPS ? "blocked" : "idle";
+        if (this.lastLocomotion === "idle") this.noProgressSubsteps = 0;
+      }
+      // 否则保留上一有效 locomotion（例如刚抵墙的第 1 个有效子步 / 反向过零瞬态）。
+    }
     return this.getState();
   }
 }

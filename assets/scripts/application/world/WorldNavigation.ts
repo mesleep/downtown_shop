@@ -16,7 +16,7 @@ import {
 import { type MoveIntent } from "./PlayerInput";
 import { PlayerLocationState, type PlayerLocationSnapshot } from "./PlayerLocationState";
 import { sweepPlayerMovement } from "./PlayerCollision";
-import { PlayerMotionController } from "./PlayerMotionController";
+import { PlayerMotionController, type PlayerLocomotionState } from "./PlayerMotionController";
 import {
   resolveFacingFromVector,
   resolvePlayerMotionTuning,
@@ -28,6 +28,14 @@ export interface WorldNavigationOptions {
   readonly initialLocation: PlayerLocationSnapshot;
   /** TASK-015A：可选手感参数覆盖；默认取 DEFAULT_PLAYER_MOTION_TUNING 并保留 moveSpeed 为最大速度。 */
   readonly motionTuning?: Partial<PlayerMotionTuning>;
+}
+
+export interface PlayerRenderSnapshot {
+  readonly position: WorldPosition;
+  readonly alpha: number;
+  readonly locomotion: PlayerLocomotionState;
+  readonly stepDistance: number;
+  readonly presentationReset: boolean;
 }
 
 export interface MovePlayerResult {
@@ -43,6 +51,16 @@ export interface MovePlayerResult {
   readonly substeps: number;
   readonly movedX: number;
   readonly movedY: number;
+  /** TASK-015H：表现层应使用的插值位置（权威位置仍是 position；碰撞/门/存档仍读 position）。 */
+  readonly renderPosition: WorldPosition;
+  /** TASK-015H：固定子步插值 alpha（0..1）。 */
+  readonly renderAlpha: number;
+  /** TASK-015H：本帧实际运动子步路径长度之和（步态相位唯一来源）。 */
+  readonly stepDistance: number;
+  /** TASK-015H：由实际子步/碰撞结果得出的表现用运动状态。 */
+  readonly locomotion: PlayerLocomotionState;
+  /** TASK-015H：本帧是否显式生命周期重置（暂停/0 时间等）；应把表现同步到权威位置并清步态。 */
+  readonly presentationReset: boolean;
 }
 
 export interface SceneTransitionPlan {
@@ -120,6 +138,11 @@ export class WorldNavigation {
   private readonly motion: PlayerMotionController;
   private readonly motionTuning: PlayerMotionTuning;
   private pendingMotionReset = false;
+  /** TASK-015H：固定子步渲染插值的前后模拟位置（仅表现用；权威位置仍是 location）。 */
+  private renderPreviousPosition: WorldPosition;
+  private renderCurrentPosition: WorldPosition;
+  private lastRenderAlpha = 0;
+  private lastPresentationReset = true;
 
   public constructor(
     private readonly session: GameSession,
@@ -136,6 +159,8 @@ export class WorldNavigation {
     });
     this.motion = new PlayerMotionController(this.motionTuning);
     this.location = PlayerLocationState.fromSnapshot(options.initialLocation);
+    this.renderPreviousPosition = copyWorldPosition(this.location.getPosition());
+    this.renderCurrentPosition = copyWorldPosition(this.location.getPosition());
     // 在构造阶段拒绝未知区域，避免运行期才发现初始位置无效。
     registry.get(this.location.getRegionId());
   }
@@ -184,6 +209,10 @@ export class WorldNavigation {
     }
     this.location.setPosition(copyWorldPosition(fallbackPosition));
     this.pendingMotionReset = true;
+    this.renderPreviousPosition = copyWorldPosition(fallbackPosition);
+    this.renderCurrentPosition = copyWorldPosition(fallbackPosition);
+    this.lastRenderAlpha = 0;
+    this.lastPresentationReset = true;
     return true;
   }
 
@@ -208,6 +237,27 @@ export class WorldNavigation {
   public resetPlayerMotion(): void {
     this.motion.reset();
     this.pendingMotionReset = false;
+    // TASK-015H：显式重置时把插值前后位置同步到当前权威位置，禁止从旧位置滑过来。
+    const position = this.location.getPosition();
+    this.renderPreviousPosition = copyWorldPosition(position);
+    this.renderCurrentPosition = copyWorldPosition(position);
+    this.lastRenderAlpha = 0;
+    this.lastPresentationReset = true;
+  }
+
+  /** TASK-015H：只读渲染/表现快照（插值位置、alpha、locomotion、本帧步态距离）；不写状态。 */
+  public getPlayerRenderSnapshot(): PlayerRenderSnapshot {
+    const alpha = this.lastRenderAlpha;
+    const prev = this.renderPreviousPosition;
+    const curr = this.renderCurrentPosition;
+    const motion = this.motion.getState();
+    return {
+      position: { x: prev.x + (curr.x - prev.x) * alpha, y: prev.y + (curr.y - prev.y) * alpha },
+      alpha,
+      locomotion: motion.locomotion,
+      stepDistance: motion.stepDistance,
+      presentationReset: this.lastPresentationReset,
+    };
   }
 
   public getNearbyInteraction(): InteractionCandidate | null {
@@ -227,6 +277,8 @@ export class WorldNavigation {
       movedDistance: 0, blocked: false, position, facing,
       velocity: { x: 0, y: 0 }, targetVelocity: { x: 0, y: 0 }, inputMagnitude: 0,
       collisionNormal: { x: 0, y: 0 }, substeps: 0, movedX: 0, movedY: 0,
+      renderPosition: copyWorldPosition(position), renderAlpha: 0, stepDistance: 0,
+      locomotion: "idle", presentationReset: true,
     });
     if (this.session.isPaused()) {
       // 暂停/失焦：清除速度与固定子步余量；恢复后必须重新输入，不带着惯性继续。
@@ -243,11 +295,15 @@ export class WorldNavigation {
     let movedX = 0;
     let movedY = 0;
     const frame = this.motion.advance(intent, deltaSeconds, ({ velocity, deltaSeconds: stepSeconds }) => {
-      const swept = sweepPlayerMovement(region, this.location.getPosition(), velocity, stepSeconds, {
+      const beforeSubstep = this.location.getPosition();
+      const swept = sweepPlayerMovement(region, beforeSubstep, velocity, stepSeconds, {
         maxSlides: this.motionTuning.maxCollisionSlides,
         epsilonPx: this.motionTuning.collisionEpsilonPx,
       });
       this.location.setPosition(swept.position);
+      // TASK-015H：固定子步插值的前后位置 = 该子步执行前后的权威位置。
+      this.renderPreviousPosition = copyWorldPosition(beforeSubstep);
+      this.renderCurrentPosition = copyWorldPosition(swept.position);
       movedX += swept.movedX;
       movedY += swept.movedY;
       if (swept.movedDistance > 1e-9) {
@@ -258,12 +314,19 @@ export class WorldNavigation {
         if (nextFacing !== this.location.getFacing()) this.location.setFacing(nextFacing);
       }
       return {
-        actualDx: swept.movedX, actualDy: swept.movedY, blocked: swept.blocked,
-        collisionNormal: swept.collisionNormal, velocityAfter: swept.velocity,
+        actualDx: swept.movedX, actualDy: swept.movedY, pathLength: swept.pathLength,
+        blocked: swept.blocked, collisionNormal: swept.collisionNormal, velocityAfter: swept.velocity,
       };
     });
     const finalPosition = this.location.getPosition();
     const finalFacing = this.location.getFacing();
+    const renderAlpha = this.motion.getInterpolationAlpha();
+    const renderPosition: WorldPosition = {
+      x: this.renderPreviousPosition.x + (this.renderCurrentPosition.x - this.renderPreviousPosition.x) * renderAlpha,
+      y: this.renderPreviousPosition.y + (this.renderCurrentPosition.y - this.renderPreviousPosition.y) * renderAlpha,
+    };
+    this.lastRenderAlpha = renderAlpha;
+    this.lastPresentationReset = false;
     return {
       movedDistance: Math.hypot(movedX, movedY),
       blocked: frame.blocked,
@@ -276,6 +339,11 @@ export class WorldNavigation {
       substeps: frame.substeps,
       movedX,
       movedY,
+      renderPosition,
+      renderAlpha,
+      stepDistance: frame.stepDistance,
+      locomotion: frame.locomotion,
+      presentationReset: false,
     };
   }
 
@@ -353,10 +421,12 @@ export class WorldNavigation {
     try {
       this.resetPlayerMotion();
       this.location.enterRegion(plan.targetRegionId, plan.targetPosition);
+      this.resetPlayerMotion();
       await loader.loadScene(plan.targetSceneName);
       return plan;
     } catch (error: unknown) {
       this.location.restore(previous);
+      this.resetPlayerMotion();
       const detail = error instanceof Error ? error.message : String(error);
       throw new WorldNavigationError(
         "SCENE_LOAD_FAILED",
