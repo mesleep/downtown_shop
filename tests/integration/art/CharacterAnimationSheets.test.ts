@@ -176,4 +176,30 @@ describe("TASK-015F-2/3 八方向 2D 接触锚点与靴像素一致性", () => {
       expect(checked).toBeGreaterThanOrEqual(4);
     });
   }
+
+  it("TASK-015F-8 斜向四向走帧头部横向摆动（不再只有身体动；与上下左右一样有自然摆动）", () => {
+    const img = decodePng(resolve(ROOT, "assets/resources/art/characters/player/sheet.png"));
+    for (const [direction, c] of [["down_left", 1], ["up_left", 3], ["up_right", 5], ["down_right", 7]] as const) {
+      const xs: number[] = [];
+      let changed = 0;
+      for (let r = 1; r <= 8; r += 1) {
+        let sx = 0; let n = 0;
+        const cur = cellPixels(img, c, r); const idle = cellPixels(img, c, 0);
+        for (let y = 0; y < 32; y += 1) {
+          for (let x = 0; x < CELL_W; x += 1) {
+            const a = alphaAt(img, c * CELL_W + x, r * CELL_H + y);
+            if (a >= 128) { sx += x; n += 1; }
+            const off = (y * CELL_W + x) * 4;
+            if (cur[off] !== idle[off] || cur[off + 1] !== idle[off + 1] || cur[off + 2] !== idle[off + 2] || cur[off + 3] !== idle[off + 3]) changed += 1;
+          }
+        }
+        expect(n, `${direction} row${r} head nonempty`).toBeGreaterThan(100);
+        xs.push(sx / n);
+      }
+      const sway = Math.max(...xs) - Math.min(...xs);
+      expect(sway, `${direction} 头部横向摆幅`).toBeGreaterThanOrEqual(2.5); // 修复前 down 斜向约0.4px、up 斜向约1px
+      expect(changed / 8, `${direction} 头部轮廓随行走变化`).toBeGreaterThanOrEqual(250);
+    }
+  });
+
 });

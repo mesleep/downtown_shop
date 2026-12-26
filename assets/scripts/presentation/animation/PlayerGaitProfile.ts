@@ -1,15 +1,14 @@
 /**
  * TASK-015F-3 v2 — 主角步态/移动生产配置与开发回退。
  *
- * 2026-12-26 10:56 用户再调（明确“不是摆动幅度，是摆动的频率”）：
- *   “你这个速度太快了……摆臂一秒摆动一次左右”；“移动速度再快一点，太慢了现在”；不录制，直接改完告知。
- * 生产 E 方案（现有八向美术不变，回归自然 8 帧整周期）：
- *   moveSpeed = 150 px/s（比上一版132再快13.6%；比NPC 102.4快约46%）；
- *   gaitFPS = 8，8帧完整步态/周期 → **1 次完整左右摆臂/秒（1Hz）**，**2 步/秒**（每步4帧＝0.5s）；
- *   cycle C = 150 × 8 / 8 = 150 px；每帧18.75px；单步75px。
- * 说明：频率降到1Hz且速度再升，视觉步幅需求(单步75px)远大于现有美术（≈16–17px）；本轮按用户要求改参数，
- * 未录制新证据；滑步不可避免，若后续要求无滑步需放宽美术/速度/频率之一。
- * 上一版 D 132/4f/12fps、C 120/4f/14fps、B 84/C48、A 64/C32、legacy 192/C64 均保留为开发回退/对照。
+ * 2026-12-26 11:05 用户再调：频率从1次/秒“再稍微快一点点，1.2~1.3次左右”；并修复斜向走帧头部无摆动。
+ * 生产 F 方案（现有八向美术不变；8帧整周期，只调周期/帧率）：
+ *   moveSpeed 保持 150 px/s；gaitFPS = 10，8帧/周期 → **1.25 次完整左右摆/秒**（落在1.2~1.3），**2.5 步/秒**；
+ *   cycle C = 150 × 8 / 10 = 120 px；每帧15px；单步60px。
+ * 斜向头部摆动：art-source / assets 的四个斜向列头部区域（y<34）加入 8帧横向摆动 dx=[0,+1,+2,+1,0,-1,-2,-1]；
+ *   源列为 up_right(5)/down_right(7)，up_left(3)/down_left(1) 仍由镜像+相位偏移4重建；身体/腿脚/正左右背列未改。
+ * 上一版 E 150/8f/8fps（1Hz）、D 132、C 120、B 84、A 64、legacy 192 均保留为开发回退/对照。
+ * 未录制新视频/2D证据（用户此前要求不录制）；现有美术步幅≈16–17px vs 新单步60px，滑步仍明显（已告知）。
  */
 export interface PlayerGaitProfile {
   readonly id: string;
@@ -30,10 +29,21 @@ export function applyPlayerGaitProfile(spec: WalkCycleSpec, profile: Readonly<Pl
   return { ...spec, walkRows: profile.walkRowIndices.slice() };
 }
 
-/** 生产默认（TASK-015F-7 用户频率/速度再调）：E 方案 150px/s，8fps，8帧自然周期，1摆/秒，2步/秒，C=150，step75。 */
+/** 生产默认（TASK-015F-8 用户调频）：F 方案 150px/s，10fps，8帧整周期，1.25摆/秒，2.5步/秒，C=120，step60。 */
 export const PLAYER_GAIT_PRODUCTION_PROFILE: Readonly<PlayerGaitProfile> = Object.freeze({
+  id: "F-150-8f-10fps",
+  label: "用户调频 F 方案：150px/s · 10fps · 8帧自然周期 · 1.25次左右摆/秒 · 2.5步/秒 · 单步60px（现有美术不变）",
+  moveSpeedPxPerSecond: 150,
+  walkCycleDistancePx: 120,
+  stepDistancePx: 60,
+  gaitFps: 10,
+  walkRowIndices: [1, 2, 3, 4, 5, 6, 7, 8],
+});
+
+/** 上一版 E 150/8f/8fps/1Hz/2步秒（TASK-015F-7；保留为开发回退/对照）。 */
+export const PLAYER_GAIT_PREVIOUS_E_DEV_FALLBACK_PROFILE: Readonly<PlayerGaitProfile> = Object.freeze({
   id: "E-150-8f-8fps",
-  label: "用户调校 E 方案：150px/s · 8fps · 8帧自然周期 · 1次左右摆/秒 · 2步/秒 · 单步75px（现有美术不变）",
+  label: "开发回退：150px/s 8fps 8帧（1Hz/2步秒，上一版）",
   moveSpeedPxPerSecond: 150,
   walkCycleDistancePx: 150,
   stepDistancePx: 75,

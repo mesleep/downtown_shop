@@ -9,7 +9,7 @@ import {
   walkCycleDurationSeconds,
 } from "../../../assets/scripts/presentation/animation/WalkCycle";
 import { resolveCharacterWalkCycle } from "../../../assets/scripts/presentation/animation/CharacterSpriteRegistry";
-import { ACTIVE_PLAYER_GAIT_PROFILE, PLAYER_GAIT_LEGACY_DEV_FALLBACK_PROFILE, PLAYER_GAIT_PREVIOUS_A_DEV_FALLBACK_PROFILE, PLAYER_GAIT_PREVIOUS_B_DEV_FALLBACK_PROFILE, PLAYER_GAIT_PREVIOUS_C_DEV_FALLBACK_PROFILE, PLAYER_GAIT_PREVIOUS_D_DEV_FALLBACK_PROFILE, PLAYER_GAIT_PRODUCTION_PROFILE } from "../../../assets/scripts/presentation/animation/PlayerGaitProfile";
+import { ACTIVE_PLAYER_GAIT_PROFILE, PLAYER_GAIT_LEGACY_DEV_FALLBACK_PROFILE, PLAYER_GAIT_PREVIOUS_A_DEV_FALLBACK_PROFILE, PLAYER_GAIT_PREVIOUS_B_DEV_FALLBACK_PROFILE, PLAYER_GAIT_PREVIOUS_C_DEV_FALLBACK_PROFILE, PLAYER_GAIT_PREVIOUS_D_DEV_FALLBACK_PROFILE, PLAYER_GAIT_PREVIOUS_E_DEV_FALLBACK_PROFILE, PLAYER_GAIT_PRODUCTION_PROFILE } from "../../../assets/scripts/presentation/animation/PlayerGaitProfile";
 import { WorldNavigation } from "../../../assets/scripts/application/world/WorldNavigation";
 import { createTestSession, PRODUCTION_GAME_CONFIG } from "../../fixtures/config/ProductionConfigFixture";
 
@@ -54,10 +54,10 @@ describe("TASK-015F-1 主角九帧步态", () => {
     expect(102.4 * 8 / CYCLE).toBeCloseTo(12.8, 10);
   });
 
-  it("只升级主角：player 用 9 行图集；TASK-015F-7 生产恢复8帧整周期（1次左右摆/秒、C150）；顾客/员工恢复 015I 之前的 5 行 4 帧步态（56/64px 周期）", () => {
+  it("只升级主角：player 用 9 行图集；TASK-015F-8 生产8帧整周期（10fps→1.25次左右摆/秒、C120）；顾客/员工恢复 015I 之前的 5 行 4 帧步态（56/64px 周期）", () => {
     const player = resolveCharacterWalkCycle("player", 9);
     expect(player.walkRows).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
-    expect(player.walkCycleDistancePx).toBeCloseTo(150, 10);
+    expect(player.walkCycleDistancePx).toBeCloseTo(120, 10);
     const customer = resolveCharacterWalkCycle("customer_student", 5, "customer_000001");
     expect(customer.walkRows).toEqual([1, 2, 3, 4]);
     expect(customer.walkCycleDistancePx).toBe(56);
@@ -67,12 +67,13 @@ describe("TASK-015F-1 主角九帧步态", () => {
     // 015H 的逐子步/渲染插值契约仍在（locomotion 零子步不发 idle；由既有 PlayerAnimationClock.test 的 H01–H12 回归覆盖）。
   });
 
-  it("TASK-015F-7 生产默认 E 150px/s·8fps·8帧整周期（1次左右摆/秒、2步/秒、C150/step75）；D132/C120/B84/A64/旧192均开发回退", () => {
+  it("TASK-015F-8 生产默认 F 150px/s·10fps·8帧整周期（1.25次左右摆/秒、2.5步/秒、C120/step60）；E150/D132/C120/B84/A64/旧192均开发回退", () => {
     expect(PLAYER_GAIT_PRODUCTION_PROFILE).toMatchObject({
-      id: "E-150-8f-8fps", moveSpeedPxPerSecond: 150, walkCycleDistancePx: 150,
-      stepDistancePx: 75, gaitFps: 8, walkRowIndices: [1, 2, 3, 4, 5, 6, 7, 8],
+      id: "F-150-8f-10fps", moveSpeedPxPerSecond: 150, walkCycleDistancePx: 120,
+      stepDistancePx: 60, gaitFps: 10, walkRowIndices: [1, 2, 3, 4, 5, 6, 7, 8],
     });
     expect(ACTIVE_PLAYER_GAIT_PROFILE).toBe(PLAYER_GAIT_PRODUCTION_PROFILE);
+    expect(PLAYER_GAIT_PREVIOUS_E_DEV_FALLBACK_PROFILE).toMatchObject({ id: "E-150-8f-8fps", moveSpeedPxPerSecond: 150, walkCycleDistancePx: 150, stepDistancePx: 75, gaitFps: 8, walkRowIndices: [1, 2, 3, 4, 5, 6, 7, 8] });
     expect(PLAYER_GAIT_PREVIOUS_D_DEV_FALLBACK_PROFILE).toMatchObject({ id: "D-132-4f-12fps", moveSpeedPxPerSecond: 132, walkCycleDistancePx: 44, stepDistancePx: 22, gaitFps: 12, walkRowIndices: [2, 4, 6, 8] });
     expect(PLAYER_GAIT_PREVIOUS_C_DEV_FALLBACK_PROFILE).toMatchObject({ id: "C-120-4f-14fps", moveSpeedPxPerSecond: 120, walkCycleDistancePx: 120 * 4 / 14, stepDistancePx: 120 / 7, gaitFps: 14, walkRowIndices: [2, 4, 6, 8] });
     expect(PLAYER_GAIT_PREVIOUS_B_DEV_FALLBACK_PROFILE).toMatchObject({ id: "B-84-C48-14fps", moveSpeedPxPerSecond: 84, walkCycleDistancePx: 48, stepDistancePx: 24, gaitFps: 14 });
@@ -82,12 +83,12 @@ describe("TASK-015F-1 主角九帧步态", () => {
     const spec = resolveCharacterWalkCycle("player", 9);
     expect(spec.walkRows).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     expect(spec.walkCycleDistancePx).toBe(ACTIVE_PLAYER_GAIT_PROFILE.walkCycleDistancePx);
-    // 8帧 @8fps：每帧18.75px；周期150px（1秒）；单步75px；2步/秒 → 1次左右摆臂/秒。
-    expect(150 / ACTIVE_PLAYER_GAIT_PROFILE.gaitFps).toBeCloseTo(18.75, 10);
-    expect(PLAYER_GAIT_PRODUCTION_PROFILE.walkCycleDistancePx / spec.walkRows.length).toBeCloseTo(18.75, 10);
-    expect(ACTIVE_PLAYER_GAIT_PROFILE.stepDistancePx).toBeCloseTo(75, 10);
-    expect(150 / ACTIVE_PLAYER_GAIT_PROFILE.stepDistancePx).toBeCloseTo(2, 10);
-    expect(8 / 8).toBe(1); // cycles/s = gaitFps / frames = 1 → 一次完整左右摆/秒
+    // 8帧 @10fps：周期0.8s→1.25次左右摆/秒；每帧15px；周期120px；单步60px；2.5步/秒。
+    expect(ACTIVE_PLAYER_GAIT_PROFILE.gaitFps / spec.walkRows.length).toBeCloseTo(1.25, 10);
+    expect(150 / ACTIVE_PLAYER_GAIT_PROFILE.gaitFps).toBeCloseTo(15, 10);
+    expect(PLAYER_GAIT_PRODUCTION_PROFILE.walkCycleDistancePx / spec.walkRows.length).toBeCloseTo(15, 10);
+    expect(ACTIVE_PLAYER_GAIT_PROFILE.stepDistancePx).toBeCloseTo(60, 10);
+    expect(150 / ACTIVE_PLAYER_GAIT_PROFILE.stepDistancePx).toBeCloseTo(2.5, 10);
   });
 
   it.each([

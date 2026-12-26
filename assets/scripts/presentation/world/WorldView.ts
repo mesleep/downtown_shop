@@ -119,7 +119,7 @@ export class WorldView {
       this.playerSprite = sprite;
       const playerRows = art.getCharacterSheetLayout("player")?.rows ?? 1;
       // TASK-009E: 5-row sheets → walk rows 1..4 at 8 FPS; player has no phase offset.
-      // TASK-015F-7：用户频率/速度再调 150px/s · 8fps · 8帧整周期（1次左右摆/秒 · 2步/秒）；旧配置仅在 PlayerGaitProfile 开发回退。
+      // TASK-015F-8：用户调频 150px/s · 10fps · 8帧整周期（1.25次左右摆/秒 · 2.5步/秒）；斜向头部摆动修复；旧配置仅在 PlayerGaitProfile 开发回退。
       this.playerAnimator = new CharacterAnimationController(applyPlayerGaitProfile(resolveWalkCycle(playerRows, 0, ACTIVE_PLAYER_GAIT_PROFILE.walkCycleDistancePx)));
     } else {
       this.playerSprite = null;
