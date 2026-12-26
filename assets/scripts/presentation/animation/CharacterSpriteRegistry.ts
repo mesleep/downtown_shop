@@ -1,5 +1,5 @@
 import { CHARACTER_CUSTOMER_WALK_CYCLE_DISTANCE_PX, CHARACTER_PLAYER_WALK_CYCLE_DISTANCE_PX, resolveWalkCycle, walkCycleDurationSeconds, type WalkCycleSpec } from "./WalkCycle";
-import { ACTIVE_PLAYER_GAIT_PROFILE } from "./PlayerGaitProfile";
+import { ACTIVE_PLAYER_GAIT_PROFILE, applyPlayerGaitProfile } from "./PlayerGaitProfile";
 
 /**
  * TASK-009E — presentation registry for the six animated character sheets.
@@ -61,12 +61,13 @@ export function resolveCharacterWalkCycle(
     ? characterPhaseOffsetSeconds(customerId, totalRows)
     : 0;
   // TASK-015F：只升级主角（9 行、8 帧真实步态）；顾客/员工恢复 015I 之前的 5 行 4 帧旧步态。
-  // TASK-015F-3 v2：生产主角 = A 方案 32px/周期（8 帧 → 4px/帧）；员工保留旧 64px/周期；顾客 56px/周期。
+  // TASK-015F-5：生产主角 = 120px/s/14fps/4帧校准周期（行[2,4,6,8], C=34.2857）；员工保留旧64/C64；顾客56/C56。
+  if (key === "player") {
+    return applyPlayerGaitProfile(resolveWalkCycle(totalRows, offset, ACTIVE_PLAYER_GAIT_PROFILE.walkCycleDistancePx));
+  }
   const distance = key.startsWith("customer_")
     ? CHARACTER_CUSTOMER_WALK_CYCLE_DISTANCE_PX
-    : key === "player"
-      ? ACTIVE_PLAYER_GAIT_PROFILE.walkCycleDistancePx
-      : CHARACTER_PLAYER_WALK_CYCLE_DISTANCE_PX;
+    : CHARACTER_PLAYER_WALK_CYCLE_DISTANCE_PX;
   return resolveWalkCycle(totalRows, offset, distance);
 }
 

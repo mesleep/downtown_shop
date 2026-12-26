@@ -1,0 +1,1868 @@
+{
+ "tag": "015f5-8dir-final",
+ "protocol": "TASK-015F-5 4-frame cycle [2,4,6,8] @14fps/120px/s; boundary rows: L 2->4, R 6->8; full rows L 2..4, R 6..8; steady skips first acceleration cycle",
+ "productionConfig": {
+  "moveSpeed": 120,
+  "motionTuningSpeed": 120,
+  "walkCycleDistancePx": 34.285714285714285,
+  "balanceMoveSpeed": 120
+ },
+ "takes": [
+  {
+   "id": "01-right",
+   "fps": 59.46,
+   "frames": 111,
+   "durationSeconds": 1.867,
+   "rows": [
+    2,
+    4,
+    6,
+    8
+   ],
+   "cycles": 3,
+   "phaseAdvance": 0,
+   "sides": {
+    "left": {
+     "boundaryAll": {
+      "along": {
+       "n": 3,
+       "max": 1.996,
+       "mean": 1.322
+      },
+      "perp": {
+       "n": 3,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 3,
+       "max": 1.996,
+       "mean": 1.322
+      }
+     },
+     "fullAll": {
+      "along": {
+       "n": 3,
+       "max": 7.996,
+       "mean": 7.326
+      },
+      "perp": {
+       "n": 3,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 3,
+       "max": 7.996,
+       "mean": 7.326
+      }
+     },
+     "boundarySteady": {
+      "along": {
+       "n": 2,
+       "max": 1.996,
+       "mean": 1.0
+      },
+      "perp": {
+       "n": 2,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 2,
+       "max": 1.996,
+       "mean": 1.0
+      }
+     },
+     "fullSteady": {
+      "along": {
+       "n": 2,
+       "max": 7.996,
+       "mean": 7.006
+      },
+      "perp": {
+       "n": 2,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 2,
+       "max": 7.996,
+       "mean": 7.006
+      }
+     },
+     "perCycle": [
+      {
+       "boundary": [
+        1.966,
+        0.0,
+        1.966
+       ],
+       "fullRender": [
+        7.966,
+        0.0,
+        7.966
+       ]
+      },
+      {
+       "boundary": [
+        1.996,
+        0.0,
+        1.996
+       ],
+       "fullRender": [
+        7.996,
+        0.0,
+        7.996
+       ]
+      },
+      {
+       "boundary": [
+        0.004,
+        0.0,
+        0.004
+       ],
+       "fullRender": [
+        6.016,
+        0.0,
+        6.016
+       ]
+      }
+     ]
+    },
+    "right": {
+     "boundaryAll": {
+      "along": {
+       "n": 3,
+       "max": 0.016,
+       "mean": 0.008
+      },
+      "perp": {
+       "n": 3,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 3,
+       "max": 0.016,
+       "mean": 0.008
+      }
+     },
+     "fullAll": {
+      "along": {
+       "n": 3,
+       "max": 6.012,
+       "mean": 6.004
+      },
+      "perp": {
+       "n": 3,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 3,
+       "max": 6.012,
+       "mean": 6.004
+      }
+     },
+     "boundarySteady": {
+      "along": {
+       "n": 2,
+       "max": 0.004,
+       "mean": 0.004
+      },
+      "perp": {
+       "n": 2,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 2,
+       "max": 0.004,
+       "mean": 0.004
+      }
+     },
+     "fullSteady": {
+      "along": {
+       "n": 2,
+       "max": 6.012,
+       "mean": 6.006
+      },
+      "perp": {
+       "n": 2,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 2,
+       "max": 6.012,
+       "mean": 6.006
+      }
+     },
+     "perCycle": [
+      {
+       "boundary": [
+        0.016,
+        0.0,
+        0.016
+       ],
+       "fullRender": [
+        6.0,
+        0.0,
+        6.0
+       ]
+      },
+      {
+       "boundary": [
+        0.004,
+        0.0,
+        0.004
+       ],
+       "fullRender": [
+        6.012,
+        0.0,
+        6.012
+       ]
+      },
+      {
+       "boundary": [
+        0.004,
+        0.0,
+        0.004
+       ],
+       "fullRender": [
+        6.0,
+        0.0,
+        6.0
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "02-down_right",
+   "fps": 60,
+   "frames": 112,
+   "durationSeconds": 1.867,
+   "rows": [
+    2,
+    4,
+    6,
+    8
+   ],
+   "cycles": 3,
+   "phaseAdvance": 0,
+   "sides": {
+    "left": {
+     "boundaryAll": {
+      "along": {
+       "n": 3,
+       "max": 2.996,
+       "mean": 2.142
+      },
+      "perp": {
+       "n": 3,
+       "max": 0.108,
+       "mean": 0.036
+      },
+      "full2d": {
+       "n": 3,
+       "max": 2.996,
+       "mean": 2.147
+      }
+     },
+     "fullAll": {
+      "along": {
+       "n": 3,
+       "max": 8.996,
+       "mean": 8.802
+      },
+      "perp": {
+       "n": 3,
+       "max": 0.108,
+       "mean": 0.036
+      },
+      "full2d": {
+       "n": 3,
+       "max": 8.996,
+       "mean": 8.802
+      }
+     },
+     "boundarySteady": {
+      "along": {
+       "n": 2,
+       "max": 2.996,
+       "mean": 2.996
+      },
+      "perp": {
+       "n": 2,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 2,
+       "max": 2.996,
+       "mean": 2.996
+      }
+     },
+     "fullSteady": {
+      "along": {
+       "n": 2,
+       "max": 8.996,
+       "mean": 8.99
+      },
+      "perp": {
+       "n": 2,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 2,
+       "max": 8.996,
+       "mean": 8.99
+      }
+     },
+     "perCycle": [
+      {
+       "boundary": [
+        0.435,
+        0.108,
+        0.448
+       ],
+       "fullRender": [
+        8.427,
+        0.108,
+        8.427
+       ]
+      },
+      {
+       "boundary": [
+        2.996,
+        0.0,
+        2.996
+       ],
+       "fullRender": [
+        8.996,
+        0.0,
+        8.996
+       ]
+      },
+      {
+       "boundary": [
+        2.996,
+        0.0,
+        2.996
+       ],
+       "fullRender": [
+        8.984,
+        0.0,
+        8.984
+       ]
+      }
+     ]
+    },
+    "right": {
+     "boundaryAll": {
+      "along": {
+       "n": 3,
+       "max": 0.537,
+       "mean": 0.533
+      },
+      "perp": {
+       "n": 3,
+       "max": 0.707,
+       "mean": 0.707
+      },
+      "full2d": {
+       "n": 3,
+       "max": 0.888,
+       "mean": 0.886
+      }
+     },
+     "fullAll": {
+      "along": {
+       "n": 3,
+       "max": 6.0,
+       "mean": 6.0
+      },
+      "perp": {
+       "n": 3,
+       "max": 0.707,
+       "mean": 0.707
+      },
+      "full2d": {
+       "n": 3,
+       "max": 6.0,
+       "mean": 6.0
+      }
+     },
+     "boundarySteady": {
+      "along": {
+       "n": 2,
+       "max": 0.537,
+       "mean": 0.531
+      },
+      "perp": {
+       "n": 2,
+       "max": 0.707,
+       "mean": 0.707
+      },
+      "full2d": {
+       "n": 2,
+       "max": 0.888,
+       "mean": 0.885
+      }
+     },
+     "fullSteady": {
+      "along": {
+       "n": 2,
+       "max": 6.0,
+       "mean": 6.0
+      },
+      "perp": {
+       "n": 2,
+       "max": 0.707,
+       "mean": 0.707
+      },
+      "full2d": {
+       "n": 2,
+       "max": 6.0,
+       "mean": 6.0
+      }
+     },
+     "perCycle": [
+      {
+       "boundary": [
+        0.537,
+        0.707,
+        0.888
+       ],
+       "fullRender": [
+        6.0,
+        0.707,
+        6.0
+       ]
+      },
+      {
+       "boundary": [
+        0.537,
+        0.707,
+        0.888
+       ],
+       "fullRender": [
+        6.0,
+        0.707,
+        6.0
+       ]
+      },
+      {
+       "boundary": [
+        0.525,
+        0.707,
+        0.881
+       ],
+       "fullRender": [
+        6.0,
+        0.707,
+        6.0
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "03-down",
+   "fps": 60,
+   "frames": 113,
+   "durationSeconds": 1.883,
+   "rows": [
+    2,
+    4,
+    6,
+    8
+   ],
+   "cycles": 3,
+   "phaseAdvance": 0,
+   "sides": {
+    "left": {
+     "boundaryAll": {
+      "along": {
+       "n": 3,
+       "max": 3.508,
+       "mean": 2.832
+      },
+      "perp": {
+       "n": 3,
+       "max": 0.5,
+       "mean": 0.5
+      },
+      "full2d": {
+       "n": 3,
+       "max": 3.543,
+       "mean": 2.883
+      }
+     },
+     "fullAll": {
+      "along": {
+       "n": 3,
+       "max": 9.508,
+       "mean": 8.832
+      },
+      "perp": {
+       "n": 3,
+       "max": 0.5,
+       "mean": 0.5
+      },
+      "full2d": {
+       "n": 3,
+       "max": 9.521,
+       "mean": 8.847
+      }
+     },
+     "boundarySteady": {
+      "along": {
+       "n": 2,
+       "max": 3.508,
+       "mean": 2.506
+      },
+      "perp": {
+       "n": 2,
+       "max": 0.5,
+       "mean": 0.5
+      },
+      "full2d": {
+       "n": 2,
+       "max": 3.543,
+       "mean": 2.564
+      }
+     },
+     "fullSteady": {
+      "along": {
+       "n": 2,
+       "max": 9.508,
+       "mean": 8.506
+      },
+      "perp": {
+       "n": 2,
+       "max": 0.5,
+       "mean": 0.5
+      },
+      "full2d": {
+       "n": 2,
+       "max": 9.521,
+       "mean": 8.521
+      }
+     },
+     "perCycle": [
+      {
+       "boundary": [
+        3.484,
+        0.5,
+        3.52
+       ],
+       "fullRender": [
+        9.484,
+        0.5,
+        9.498
+       ]
+      },
+      {
+       "boundary": [
+        3.508,
+        0.5,
+        3.543
+       ],
+       "fullRender": [
+        9.508,
+        0.5,
+        9.521
+       ]
+      },
+      {
+       "boundary": [
+        1.504,
+        0.5,
+        1.585
+       ],
+       "fullRender": [
+        7.504,
+        0.5,
+        7.521
+       ]
+      }
+     ]
+    },
+    "right": {
+     "boundaryAll": {
+      "along": {
+       "n": 3,
+       "max": 1.004,
+       "mean": 0.996
+      },
+      "perp": {
+       "n": 3,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 3,
+       "max": 1.004,
+       "mean": 0.996
+      }
+     },
+     "fullAll": {
+      "along": {
+       "n": 3,
+       "max": 6.0,
+       "mean": 5.996
+      },
+      "perp": {
+       "n": 3,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 3,
+       "max": 6.0,
+       "mean": 5.996
+      }
+     },
+     "boundarySteady": {
+      "along": {
+       "n": 2,
+       "max": 1.004,
+       "mean": 0.998
+      },
+      "perp": {
+       "n": 2,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 2,
+       "max": 1.004,
+       "mean": 0.998
+      }
+     },
+     "fullSteady": {
+      "along": {
+       "n": 2,
+       "max": 6.0,
+       "mean": 5.994
+      },
+      "perp": {
+       "n": 2,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 2,
+       "max": 6.0,
+       "mean": 5.994
+      }
+     },
+     "perCycle": [
+      {
+       "boundary": [
+        0.992,
+        0.0,
+        0.992
+       ],
+       "fullRender": [
+        6.0,
+        0.0,
+        6.0
+       ]
+      },
+      {
+       "boundary": [
+        0.992,
+        0.0,
+        0.992
+       ],
+       "fullRender": [
+        5.988,
+        0.0,
+        5.988
+       ]
+      },
+      {
+       "boundary": [
+        1.004,
+        0.0,
+        1.004
+       ],
+       "fullRender": [
+        6.0,
+        0.0,
+        6.0
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "04-down_left",
+   "fps": 58.93,
+   "frames": 111,
+   "durationSeconds": 1.884,
+   "rows": [
+    2,
+    4,
+    6,
+    8
+   ],
+   "cycles": 3,
+   "phaseAdvance": 0,
+   "sides": {
+    "left": {
+     "boundaryAll": {
+      "along": {
+       "n": 3,
+       "max": 2.529,
+       "mean": 1.075
+      },
+      "perp": {
+       "n": 3,
+       "max": 0.777,
+       "mean": 0.73
+      },
+      "full2d": {
+       "n": 3,
+       "max": 2.626,
+       "mean": 1.437
+      }
+     },
+     "fullAll": {
+      "along": {
+       "n": 3,
+       "max": 8.541,
+       "mean": 8.403
+      },
+      "perp": {
+       "n": 3,
+       "max": 0.777,
+       "mean": 0.73
+      },
+      "full2d": {
+       "n": 3,
+       "max": 8.57,
+       "mean": 8.435
+      }
+     },
+     "boundarySteady": {
+      "along": {
+       "n": 2,
+       "max": 2.529,
+       "mean": 1.539
+      },
+      "perp": {
+       "n": 2,
+       "max": 0.707,
+       "mean": 0.707
+      },
+      "full2d": {
+       "n": 2,
+       "max": 2.626,
+       "mean": 1.76
+      }
+     },
+     "fullSteady": {
+      "along": {
+       "n": 2,
+       "max": 8.541,
+       "mean": 8.535
+      },
+      "perp": {
+       "n": 2,
+       "max": 0.707,
+       "mean": 0.707
+      },
+      "full2d": {
+       "n": 2,
+       "max": 8.57,
+       "mean": 8.564
+      }
+     },
+     "perCycle": [
+      {
+       "boundary": [
+        0.148,
+        0.777,
+        0.791
+       ],
+       "fullRender": [
+        8.14,
+        0.777,
+        8.177
+       ]
+      },
+      {
+       "boundary": [
+        0.549,
+        0.707,
+        0.895
+       ],
+       "fullRender": [
+        8.541,
+        0.707,
+        8.57
+       ]
+      },
+      {
+       "boundary": [
+        2.529,
+        0.707,
+        2.626
+       ],
+       "fullRender": [
+        8.529,
+        0.707,
+        8.558
+       ]
+      }
+     ]
+    },
+    "right": {
+     "boundaryAll": {
+      "along": {
+       "n": 3,
+       "max": 3.02,
+       "mean": 1.508
+      },
+      "perp": {
+       "n": 3,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 3,
+       "max": 3.02,
+       "mean": 1.508
+      }
+     },
+     "fullAll": {
+      "along": {
+       "n": 3,
+       "max": 6.204,
+       "mean": 5.908
+      },
+      "perp": {
+       "n": 3,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 3,
+       "max": 6.204,
+       "mean": 5.908
+      }
+     },
+     "boundarySteady": {
+      "along": {
+       "n": 2,
+       "max": 3.02,
+       "mean": 2.006
+      },
+      "perp": {
+       "n": 2,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 2,
+       "max": 3.02,
+       "mean": 2.006
+      }
+     },
+     "fullSteady": {
+      "along": {
+       "n": 2,
+       "max": 6.204,
+       "mean": 6.102
+      },
+      "perp": {
+       "n": 2,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 2,
+       "max": 6.204,
+       "mean": 6.102
+      }
+     },
+     "perCycle": [
+      {
+       "boundary": [
+        0.512,
+        0.0,
+        0.512
+       ],
+       "fullRender": [
+        5.52,
+        0.0,
+        5.52
+       ]
+      },
+      {
+       "boundary": [
+        0.992,
+        0.0,
+        0.992
+       ],
+       "fullRender": [
+        6.0,
+        0.0,
+        6.0
+       ]
+      },
+      {
+       "boundary": [
+        3.02,
+        0.0,
+        3.02
+       ],
+       "fullRender": [
+        6.204,
+        0.0,
+        6.204
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "05-left",
+   "fps": 60,
+   "frames": 112,
+   "durationSeconds": 1.867,
+   "rows": [
+    2,
+    4,
+    6,
+    8
+   ],
+   "cycles": 3,
+   "phaseAdvance": 0,
+   "sides": {
+    "left": {
+     "boundaryAll": {
+      "along": {
+       "n": 3,
+       "max": 2.008,
+       "mean": 1.33
+      },
+      "perp": {
+       "n": 3,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 3,
+       "max": 2.008,
+       "mean": 1.33
+      }
+     },
+     "fullAll": {
+      "along": {
+       "n": 3,
+       "max": 8.008,
+       "mean": 7.33
+      },
+      "perp": {
+       "n": 3,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 3,
+       "max": 8.008,
+       "mean": 7.33
+      }
+     },
+     "boundarySteady": {
+      "along": {
+       "n": 2,
+       "max": 2.008,
+       "mean": 1.006
+      },
+      "perp": {
+       "n": 2,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 2,
+       "max": 2.008,
+       "mean": 1.006
+      }
+     },
+     "fullSteady": {
+      "along": {
+       "n": 2,
+       "max": 8.008,
+       "mean": 7.006
+      },
+      "perp": {
+       "n": 2,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 2,
+       "max": 8.008,
+       "mean": 7.006
+      }
+     },
+     "perCycle": [
+      {
+       "boundary": [
+        1.978,
+        0.0,
+        1.978
+       ],
+       "fullRender": [
+        7.978,
+        0.0,
+        7.978
+       ]
+      },
+      {
+       "boundary": [
+        2.008,
+        0.0,
+        2.008
+       ],
+       "fullRender": [
+        8.008,
+        0.0,
+        8.008
+       ]
+      },
+      {
+       "boundary": [
+        0.004,
+        0.0,
+        0.004
+       ],
+       "fullRender": [
+        6.004,
+        0.0,
+        6.004
+       ]
+      }
+     ]
+    },
+    "right": {
+     "boundaryAll": {
+      "along": {
+       "n": 3,
+       "max": 0.008,
+       "mean": 0.007
+      },
+      "perp": {
+       "n": 3,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 3,
+       "max": 0.008,
+       "mean": 0.007
+      }
+     },
+     "fullAll": {
+      "along": {
+       "n": 3,
+       "max": 6.008,
+       "mean": 6.001
+      },
+      "perp": {
+       "n": 3,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 3,
+       "max": 6.008,
+       "mean": 6.001
+      }
+     },
+     "boundarySteady": {
+      "along": {
+       "n": 2,
+       "max": 0.008,
+       "mean": 0.006
+      },
+      "perp": {
+       "n": 2,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 2,
+       "max": 0.008,
+       "mean": 0.006
+      }
+     },
+     "fullSteady": {
+      "along": {
+       "n": 2,
+       "max": 6.008,
+       "mean": 6.004
+      },
+      "perp": {
+       "n": 2,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 2,
+       "max": 6.008,
+       "mean": 6.004
+      }
+     },
+     "perCycle": [
+      {
+       "boundary": [
+        0.008,
+        0.0,
+        0.008
+       ],
+       "fullRender": [
+        5.996,
+        0.0,
+        5.996
+       ]
+      },
+      {
+       "boundary": [
+        0.008,
+        0.0,
+        0.008
+       ],
+       "fullRender": [
+        6.008,
+        0.0,
+        6.008
+       ]
+      },
+      {
+       "boundary": [
+        0.004,
+        0.0,
+        0.004
+       ],
+       "fullRender": [
+        6.0,
+        0.0,
+        6.0
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "06-up_left",
+   "fps": 60,
+   "frames": 112,
+   "durationSeconds": 1.867,
+   "rows": [
+    2,
+    4,
+    6,
+    8
+   ],
+   "cycles": 3,
+   "phaseAdvance": 0,
+   "sides": {
+    "left": {
+     "boundaryAll": {
+      "along": {
+       "n": 3,
+       "max": 2.913,
+       "mean": 1.469
+      },
+      "perp": {
+       "n": 3,
+       "max": 1.414,
+       "mean": 1.39
+      },
+      "full2d": {
+       "n": 3,
+       "max": 3.238,
+       "mean": 2.13
+      }
+     },
+     "fullAll": {
+      "along": {
+       "n": 3,
+       "max": 9.093,
+       "mean": 8.873
+      },
+      "perp": {
+       "n": 3,
+       "max": 1.414,
+       "mean": 1.414
+      },
+      "full2d": {
+       "n": 3,
+       "max": 9.202,
+       "mean": 8.981
+      }
+     },
+     "boundarySteady": {
+      "along": {
+       "n": 2,
+       "max": 2.913,
+       "mean": 1.929
+      },
+      "perp": {
+       "n": 2,
+       "max": 1.414,
+       "mean": 1.414
+      },
+      "full2d": {
+       "n": 2,
+       "max": 3.238,
+       "mean": 2.47
+      }
+     },
+     "fullSteady": {
+      "along": {
+       "n": 2,
+       "max": 9.093,
+       "mean": 9.033
+      },
+      "perp": {
+       "n": 2,
+       "max": 1.414,
+       "mean": 1.414
+      },
+      "full2d": {
+       "n": 2,
+       "max": 9.202,
+       "mean": 9.143
+      }
+     },
+     "perCycle": [
+      {
+       "boundary": [
+        0.55,
+        1.343,
+        1.451
+       ],
+       "fullRender": [
+        8.554,
+        1.414,
+        8.658
+       ]
+      },
+      {
+       "boundary": [
+        0.945,
+        1.414,
+        1.701
+       ],
+       "fullRender": [
+        8.973,
+        1.414,
+        9.084
+       ]
+      },
+      {
+       "boundary": [
+        2.913,
+        1.414,
+        3.238
+       ],
+       "fullRender": [
+        9.093,
+        1.414,
+        9.202
+       ]
+      }
+     ]
+    },
+    "right": {
+     "boundaryAll": {
+      "along": {
+       "n": 3,
+       "max": 0.933,
+       "mean": 0.925
+      },
+      "perp": {
+       "n": 3,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 3,
+       "max": 0.933,
+       "mean": 0.925
+      }
+     },
+     "fullAll": {
+      "along": {
+       "n": 3,
+       "max": 6.12,
+       "mean": 6.04
+      },
+      "perp": {
+       "n": 3,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 3,
+       "max": 6.12,
+       "mean": 6.04
+      }
+     },
+     "boundarySteady": {
+      "along": {
+       "n": 2,
+       "max": 0.921,
+       "mean": 0.921
+      },
+      "perp": {
+       "n": 2,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 2,
+       "max": 0.921,
+       "mean": 0.921
+      }
+     },
+     "fullSteady": {
+      "along": {
+       "n": 2,
+       "max": 6.12,
+       "mean": 6.054
+      },
+      "perp": {
+       "n": 2,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 2,
+       "max": 6.12,
+       "mean": 6.054
+      }
+     },
+     "perCycle": [
+      {
+       "boundary": [
+        0.933,
+        0.0,
+        0.933
+       ],
+       "fullRender": [
+        6.012,
+        0.0,
+        6.012
+       ]
+      },
+      {
+       "boundary": [
+        0.921,
+        0.0,
+        0.921
+       ],
+       "fullRender": [
+        5.988,
+        0.0,
+        5.988
+       ]
+      },
+      {
+       "boundary": [
+        0.921,
+        0.0,
+        0.921
+       ],
+       "fullRender": [
+        6.12,
+        0.0,
+        6.12
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "07-up",
+   "fps": 60,
+   "frames": 112,
+   "durationSeconds": 1.867,
+   "rows": [
+    2,
+    4,
+    6,
+    8
+   ],
+   "cycles": 3,
+   "phaseAdvance": 0,
+   "sides": {
+    "left": {
+     "boundaryAll": {
+      "along": {
+       "n": 3,
+       "max": 3.123,
+       "mean": 2.37
+      },
+      "perp": {
+       "n": 3,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 3,
+       "max": 3.123,
+       "mean": 2.37
+      }
+     },
+     "fullAll": {
+      "along": {
+       "n": 3,
+       "max": 11.0,
+       "mean": 9.098
+      },
+      "perp": {
+       "n": 3,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 3,
+       "max": 11.0,
+       "mean": 9.098
+      }
+     },
+     "boundarySteady": {
+      "along": {
+       "n": 2,
+       "max": 2.756,
+       "mean": 1.994
+      },
+      "perp": {
+       "n": 2,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 2,
+       "max": 2.756,
+       "mean": 1.994
+      }
+     },
+     "fullSteady": {
+      "along": {
+       "n": 2,
+       "max": 11.0,
+       "mean": 9.11
+      },
+      "perp": {
+       "n": 2,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 2,
+       "max": 11.0,
+       "mean": 9.11
+      }
+     },
+     "perCycle": [
+      {
+       "boundary": [
+        3.123,
+        0.0,
+        3.123
+       ],
+       "fullRender": [
+        9.075,
+        0.0,
+        9.075
+       ]
+      },
+      {
+       "boundary": [
+        2.756,
+        0.0,
+        2.756
+       ],
+       "fullRender": [
+        11.0,
+        0.0,
+        11.0
+       ]
+      },
+      {
+       "boundary": [
+        1.232,
+        0.0,
+        1.232
+       ],
+       "fullRender": [
+        7.22,
+        0.0,
+        7.22
+       ]
+      }
+     ]
+    },
+    "right": {
+     "boundaryAll": {
+      "along": {
+       "n": 3,
+       "max": 3.116,
+       "mean": 1.719
+      },
+      "perp": {
+       "n": 3,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 3,
+       "max": 3.116,
+       "mean": 1.719
+      }
+     },
+     "fullAll": {
+      "along": {
+       "n": 3,
+       "max": 7.968,
+       "mean": 6.349
+      },
+      "perp": {
+       "n": 3,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 3,
+       "max": 7.968,
+       "mean": 6.349
+      }
+     },
+     "boundarySteady": {
+      "along": {
+       "n": 2,
+       "max": 3.116,
+       "mean": 2.142
+      },
+      "perp": {
+       "n": 2,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 2,
+       "max": 3.116,
+       "mean": 2.142
+      }
+     },
+     "fullSteady": {
+      "along": {
+       "n": 2,
+       "max": 7.968,
+       "mean": 6.512
+      },
+      "perp": {
+       "n": 2,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 2,
+       "max": 7.968,
+       "mean": 6.512
+      }
+     },
+     "perCycle": [
+      {
+       "boundary": [
+        0.872,
+        0.0,
+        0.872
+       ],
+       "fullRender": [
+        6.024,
+        0.0,
+        6.024
+       ]
+      },
+      {
+       "boundary": [
+        1.168,
+        0.0,
+        1.168
+       ],
+       "fullRender": [
+        5.056,
+        0.0,
+        5.056
+       ]
+      },
+      {
+       "boundary": [
+        3.116,
+        0.0,
+        3.116
+       ],
+       "fullRender": [
+        7.968,
+        0.0,
+        7.968
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "08-up_right",
+   "fps": 60,
+   "frames": 112,
+   "durationSeconds": 1.867,
+   "rows": [
+    2,
+    4,
+    6,
+    8
+   ],
+   "cycles": 3,
+   "phaseAdvance": 0,
+   "sides": {
+    "left": {
+     "boundaryAll": {
+      "along": {
+       "n": 3,
+       "max": 2.961,
+       "mean": 1.469
+      },
+      "perp": {
+       "n": 3,
+       "max": 0.085,
+       "mean": 0.028
+      },
+      "full2d": {
+       "n": 3,
+       "max": 2.961,
+       "mean": 1.472
+      }
+     },
+     "fullAll": {
+      "along": {
+       "n": 3,
+       "max": 11.157,
+       "mean": 9.533
+      },
+      "perp": {
+       "n": 3,
+       "max": 0.085,
+       "mean": 0.028
+      },
+      "full2d": {
+       "n": 3,
+       "max": 11.157,
+       "mean": 9.533
+      }
+     },
+     "boundarySteady": {
+      "along": {
+       "n": 2,
+       "max": 2.961,
+       "mean": 1.965
+      },
+      "perp": {
+       "n": 2,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 2,
+       "max": 2.961,
+       "mean": 1.965
+      }
+     },
+     "fullSteady": {
+      "along": {
+       "n": 2,
+       "max": 11.157,
+       "mean": 10.053
+      },
+      "perp": {
+       "n": 2,
+       "max": 0.0,
+       "mean": 0.0
+      },
+      "full2d": {
+       "n": 2,
+       "max": 11.157,
+       "mean": 10.053
+      }
+     },
+     "perCycle": [
+      {
+       "boundary": [
+        0.478,
+        0.085,
+        0.485
+       ],
+       "fullRender": [
+        8.494,
+        0.085,
+        8.494
+       ]
+      },
+      {
+       "boundary": [
+        0.969,
+        0.0,
+        0.969
+       ],
+       "fullRender": [
+        11.157,
+        0.0,
+        11.157
+       ]
+      },
+      {
+       "boundary": [
+        2.961,
+        0.0,
+        2.961
+       ],
+       "fullRender": [
+        8.949,
+        0.0,
+        8.949
+       ]
+      }
+     ]
+    },
+    "right": {
+     "boundaryAll": {
+      "along": {
+       "n": 3,
+       "max": 1.023,
+       "mean": 0.975
+      },
+      "perp": {
+       "n": 3,
+       "max": 1.414,
+       "mean": 1.414
+      },
+      "full2d": {
+       "n": 3,
+       "max": 1.745,
+       "mean": 1.718
+      }
+     },
+     "fullAll": {
+      "along": {
+       "n": 3,
+       "max": 6.18,
+       "mean": 5.729
+      },
+      "perp": {
+       "n": 3,
+       "max": 1.414,
+       "mean": 1.414
+      },
+      "full2d": {
+       "n": 3,
+       "max": 6.18,
+       "mean": 5.794
+      }
+     },
+     "boundarySteady": {
+      "along": {
+       "n": 2,
+       "max": 1.023,
+       "mean": 0.954
+      },
+      "perp": {
+       "n": 2,
+       "max": 1.414,
+       "mean": 1.414
+      },
+      "full2d": {
+       "n": 2,
+       "max": 1.745,
+       "mean": 1.707
+      }
+     },
+     "fullSteady": {
+      "along": {
+       "n": 2,
+       "max": 5.988,
+       "mean": 5.504
+      },
+      "perp": {
+       "n": 2,
+       "max": 1.414,
+       "mean": 1.414
+      },
+      "full2d": {
+       "n": 2,
+       "max": 5.988,
+       "mean": 5.601
+      }
+     },
+     "perCycle": [
+      {
+       "boundary": [
+        1.017,
+        1.414,
+        1.742
+       ],
+       "fullRender": [
+        6.18,
+        1.414,
+        6.18
+       ]
+      },
+      {
+       "boundary": [
+        1.023,
+        1.414,
+        1.745
+       ],
+       "fullRender": [
+        5.019,
+        1.414,
+        5.215
+       ]
+      },
+      {
+       "boundary": [
+        0.885,
+        1.414,
+        1.668
+       ],
+       "fullRender": [
+        5.988,
+        1.414,
+        5.988
+       ]
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -62,10 +62,10 @@ function checkoutOne(ui: ShopUiController): void {
 }
 
 describe("TASK-006A UX-T01–UX-T17 经营体验优化", () => {
-  it("UX-T01 正式配置为1000元/84速度（015F-4 用户试玩新参数 B 方案），地图与时钟参数不变；历史fixture独立保留3000/128", () => {
+  it("UX-T01 正式配置为1000元/120速度（015F-5 用户新参数 C 方案），地图与时钟参数不变；历史fixture独立保留3000/128", () => {
     const balance = PRODUCTION_GAME_CONFIG.getBalance();
     expect(balance.initialFundsCents).toBe(100000);
-    expect(balance.moveSpeedUnitsPerSecond).toBe(84);
+    expect(balance.moveSpeedUnitsPerSecond).toBe(120);
     expect(balance.realMillisecondsPerGameMinute).toBe(625);
     expect(balance.initialTime).toEqual({ dayIndex: 0, minuteOfDay: 480 });
     expect(PRODUCTION_GAME_CONFIG.getRegion("scene_shop")).toMatchObject({ gridWidth: 30, gridHeight: 22 });
@@ -73,11 +73,11 @@ describe("TASK-006A UX-T01–UX-T17 经营体验优化", () => {
     const navigation = createTestNavigation(session, {
       moveSpeedUnitsPerSecond: PRODUCTION_GAME_CONFIG.getBalance().moveSpeedUnitsPerSecond,
     });
-    expect(navigation.getMoveSpeed()).toBe(84);
+    expect(navigation.getMoveSpeed()).toBe(120);
     const moved = drivePlayer(navigation, { x: 1, y: 0 }, 0.5);
     expect(moved.blocked).toBe(false);
-    // TASK-015F-4 生产默认 84/C48：从静止起步 0.5s = 4步加速(4.0667) + 26步满速(36.4) = 40.4667px（不再瞬时满速）。
-    expect(moved.position.x).toBeCloseTo(balance.initialRegionId === "scene_shop" ? 480 + 40.46666666666667 : 0, 5);
+    // TASK-015F-5 生产默认 120px/s：从静止起步 0.5s = 5步加速(6.4444) + 25步满速(50.0) = 56.4444px（不再瞬时满速）。
+    expect(moved.position.x).toBeCloseTo(balance.initialRegionId === "scene_shop" ? 480 + 56.44444444444444 : 0, 5);
   });
 
   it("UX-T02 采购滑条覆盖任意合法整数数量并可精确设定", () => {

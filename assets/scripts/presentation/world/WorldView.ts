@@ -13,7 +13,7 @@ import type { Direction, WorldPosition } from "../../domain/world/WorldPosition"
 import { CharacterAnimationController } from "../animation/CharacterAnimationController";
 import { resolveDirectionalFootContactFrame, type PlayerFootContactDirection, type WorldFootContactFrame } from "../animation/PlayerFootContact";
 import { resolveWalkCycle } from "../animation/WalkCycle";
-import { ACTIVE_PLAYER_GAIT_PROFILE } from "../animation/PlayerGaitProfile";
+import { ACTIVE_PLAYER_GAIT_PROFILE, applyPlayerGaitProfile } from "../animation/PlayerGaitProfile";
 import {
   PIXEL_ART_CELL_HEIGHT,
   PIXEL_ART_CELL_WIDTH,
@@ -119,8 +119,8 @@ export class WorldView {
       this.playerSprite = sprite;
       const playerRows = art.getCharacterSheetLayout("player")?.rows ?? 1;
       // TASK-009E: 5-row sheets → walk rows 1..4 at 8 FPS; player has no phase offset.
-      // TASK-015F-4：用户试玩新参数 84/C48（14fps）；64/C32 与旧 192/C64 仅在 PlayerGaitProfile 开发回退。
-      this.playerAnimator = new CharacterAnimationController(resolveWalkCycle(playerRows, 0, ACTIVE_PLAYER_GAIT_PROFILE.walkCycleDistancePx));
+      // TASK-015F-5：用户新参数 120px/s · 14fps · 4帧步幅校准（现有美术行[2,4,6,8]）；旧配置仅在 PlayerGaitProfile 开发回退。
+      this.playerAnimator = new CharacterAnimationController(applyPlayerGaitProfile(resolveWalkCycle(playerRows, 0, ACTIVE_PLAYER_GAIT_PROFILE.walkCycleDistancePx)));
     } else {
       this.playerSprite = null;
       this.playerAnimator = null;

@@ -44,7 +44,7 @@ describe("TASK-012A 老城街区采购路线：从直线走廊改为可绕行街
     expect(yAtWholesale).toBeLessThan(640);
     expect(viaMainNs / straight).toBeGreaterThan(1.65);
     expect(PRODUCTION_GAME_CONFIG.getBalance()).toMatchObject({
-      moveSpeedUnitsPerSecond: 84, // TASK-015F-4 用户试玩新参数 B 84/C48/14fps
+      moveSpeedUnitsPerSecond: 120, // TASK-015F-5 用户新参数 C 120px/s/14fps/4帧校准
       realMillisecondsPerGameMinute: 625,
       initialFundsCents: 100000,
     });

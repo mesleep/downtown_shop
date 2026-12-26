@@ -418,8 +418,8 @@ describe("TASK-004 配置校验与错误处理", () => {
     );
     const moved = drivePlayer(modifiedNavigation, { x: 0, y: 1 }, 0.5);
     expect(moved.blocked).toBe(false);
-    // TASK-015F-4：生产默认 84/C48 下从静止起步 0.5s = 4步加速(4.0667) + 26步满速(36.4) = 40.4667px。
-    expect(moved.position.y).toBeCloseTo(390 + 40.46666666666667, 5);
+    // TASK-015F-5：生产默认 120px/s 下从静止起步 0.5s = 5步加速(6.4444) + 25步满速(50.0) = 56.4444px。
+    expect(moved.position.y).toBeCloseTo(390 + 56.44444444444444, 5);
 
     const originalNavigation = new WorldNavigation(
       createTestSession({ randomSeed: 0x12345678 }),
