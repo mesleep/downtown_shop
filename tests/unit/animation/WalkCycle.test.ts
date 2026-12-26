@@ -12,7 +12,7 @@ import {
   characterPhaseOffsetSeconds,
   resolveCharacterWalkCycle,
 } from "../../../assets/scripts/presentation/animation/CharacterSpriteRegistry";
-import { ACTIVE_PLAYER_GAIT_PROFILE, PLAYER_GAIT_LEGACY_DEV_FALLBACK_PROFILE, PLAYER_GAIT_PREVIOUS_A_DEV_FALLBACK_PROFILE, PLAYER_GAIT_PREVIOUS_B_DEV_FALLBACK_PROFILE, PLAYER_GAIT_PREVIOUS_C_DEV_FALLBACK_PROFILE, PLAYER_GAIT_PRODUCTION_PROFILE } from "../../../assets/scripts/presentation/animation/PlayerGaitProfile";
+import { ACTIVE_PLAYER_GAIT_PROFILE, PLAYER_GAIT_LEGACY_DEV_FALLBACK_PROFILE, PLAYER_GAIT_PREVIOUS_A_DEV_FALLBACK_PROFILE, PLAYER_GAIT_PREVIOUS_B_DEV_FALLBACK_PROFILE, PLAYER_GAIT_PREVIOUS_C_DEV_FALLBACK_PROFILE, PLAYER_GAIT_PREVIOUS_D_DEV_FALLBACK_PROFILE, PLAYER_GAIT_PRODUCTION_PROFILE } from "../../../assets/scripts/presentation/animation/PlayerGaitProfile";
 
 describe("TASK-009E 行走循环规范（8 FPS / 4 帧 / 0.5s）", () => {
   it("5 行图集：row0 idle，row1..4 依次为四帧行走，8 FPS、周期 0.5s", () => {
@@ -68,16 +68,17 @@ describe("TASK-009E 行走循环规范（8 FPS / 4 帧 / 0.5s）", () => {
     expect(resolveCharacterWalkCycle("player", 5).phaseOffsetSeconds).toBe(0);
     expect(resolveCharacterWalkCycle("customer_student", 5, "customer_000001").phaseOffsetSeconds).toBe(a);
   });
-  it("TASK-015F-6 生产默认 D 132px/s·12fps·4帧校准[2,4,6,8]；C120、B84、A64、旧192/C64均开发回退", () => {
+  it("TASK-015F-7 生产默认 E 150px/s·8fps·8帧整周期（1Hz左右摆、2步/秒）；D132/C120/B84/A64/旧192均开发回退", () => {
     expect(ACTIVE_PLAYER_GAIT_PROFILE).toBe(PLAYER_GAIT_PRODUCTION_PROFILE);
-    expect(PLAYER_GAIT_PRODUCTION_PROFILE).toMatchObject({ moveSpeedPxPerSecond: 132, walkCycleDistancePx: 44, stepDistancePx: 22, gaitFps: 12, walkRowIndices: [2, 4, 6, 8] });
+    expect(PLAYER_GAIT_PRODUCTION_PROFILE).toMatchObject({ moveSpeedPxPerSecond: 150, walkCycleDistancePx: 150, stepDistancePx: 75, gaitFps: 8, walkRowIndices: [1, 2, 3, 4, 5, 6, 7, 8] });
+    expect(PLAYER_GAIT_PREVIOUS_D_DEV_FALLBACK_PROFILE).toMatchObject({ moveSpeedPxPerSecond: 132, walkCycleDistancePx: 44, stepDistancePx: 22, gaitFps: 12, walkRowIndices: [2, 4, 6, 8] });
     expect(PLAYER_GAIT_PREVIOUS_C_DEV_FALLBACK_PROFILE).toMatchObject({ moveSpeedPxPerSecond: 120, walkCycleDistancePx: 120 * 4 / 14, stepDistancePx: 120 / 7, gaitFps: 14, walkRowIndices: [2, 4, 6, 8] });
     expect(PLAYER_GAIT_PREVIOUS_B_DEV_FALLBACK_PROFILE).toMatchObject({ moveSpeedPxPerSecond: 84, walkCycleDistancePx: 48, stepDistancePx: 24, gaitFps: 14 });
     expect(PLAYER_GAIT_PREVIOUS_A_DEV_FALLBACK_PROFILE).toMatchObject({ moveSpeedPxPerSecond: 64, walkCycleDistancePx: 32, stepDistancePx: 16, gaitFps: 16 });
     expect(PLAYER_GAIT_LEGACY_DEV_FALLBACK_PROFILE).toMatchObject({ moveSpeedPxPerSecond: 192, walkCycleDistancePx: 64, stepDistancePx: 32, gaitFps: 24 });
     const player = resolveCharacterWalkCycle("player", 9);
-    expect(player.walkRows).toEqual([2, 4, 6, 8]);
-    expect(player.walkCycleDistancePx).toBeCloseTo(44, 10);
+    expect(player.walkRows).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(player.walkCycleDistancePx).toBeCloseTo(150, 10);
     expect(resolveCharacterWalkCycle("employee", 5).walkCycleDistancePx).toBe(64);
     expect(resolveCharacterWalkCycle("customer_student", 5, "customer_000001").walkCycleDistancePx).toBe(56);
   });
