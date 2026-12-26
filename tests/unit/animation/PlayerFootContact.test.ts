@@ -77,10 +77,10 @@ describe("TASK-015F-1 v2 脚部接触标记与步幅校准", () => {
     expect(RIGHT.walkRows).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
 
-  it("TASK-015F-2 正面↓ v2：支撑脚约14px纵向轨迹（前两步4px+后三步3-3.5px），沿移动方向边界漂移≈1–2px、横向≤0.5px、完整2D≤2.5px", () => {
+  it("TASK-015F-2 正面↓ v2 + TASK-015F-6 局部步幅校准：沿移动方向边界漂移≤2px、横向≤0.5px、完整2D≤2.5px", () => {
     const table = FOOT_CONTACT_BY_DIRECTION.down;
     expect(table.map((f) => f.supportFoot)).toEqual(["both", "both", "left", "left", "left", "both", "right", "right", "right"]);
-    expect([1, 2, 3, 4, 5].map((r) => table[r]!.leftContact?.y)).toEqual([68.5, 64.5, 61.5, 58.0, 54.5]);
+    expect([1, 2, 3, 4, 5].map((r) => table[r]!.leftContact?.y)).toEqual([68.5, 64.5, 61.5, 57.5, 54.5]);
     expect([5, 6, 7, 8, 1].map((r) => table[r]!.rightContact?.y)).toEqual([68.5, 64.5, 61.5, 57.5, 54.5]);
     // 正面移动：世界 y 每帧 -4（向下）；Pfoot=render+local，worldY=render.y+67-localY。
     const contact = (dir: "down", frame: number, root: { x: number; y: number }, side: "left" | "right") => {
@@ -195,7 +195,7 @@ describe("TASK-015F-1 v2 脚部接触标记与步幅校准", () => {
     ]);
     expect(upRight.map((f) => f.rightContact)).toEqual([
       { x: 27.0, y: 68.5 }, { x: 10.0, y: 69.0 }, null, null, null,
-      { x: 23.0, y: 61.0 }, { x: 19.0, y: 63.0 }, { x: 17.0, y: 67.0 }, { x: 15.0, y: 69.0 },
+      { x: 23.0, y: 61.0 }, { x: 19.0, y: 63.0 }, { x: 17.0, y: 67.0 }, { x: 14.0, y: 69.0 },
     ]);
     // 估计标记：idle 双脚 + row5 左脚（离地→地面投影）+ row8/下一 row1 右脚（离地→地面投影）；
     // 其余 7 个锚点落在着地低位靴像素上（alpha=255，由 art 测试核对）。
@@ -249,6 +249,7 @@ describe("TASK-015F-1 v2 脚部接触标记与步幅校准", () => {
     expect(upRight[5]!.rightContact!.y).toBeGreaterThanOrEqual(61);
     expect(upRight[7]!.rightContact).toEqual({ x: 17.0, y: 67.0 });
     expect(upRight[1]!.rightContact).toEqual({ x: 10.0, y: 69.0 });
-    expect(upRight[8]!.rightContact).toEqual({ x: 15.0, y: 69.0 });
+    expect(upRight[8]!.rightContact).toEqual({ x: 14.0, y: 69.0 });
+    expect(upLeft[4]!.leftContact).toEqual({ x: 33.0, y: 69.0 }); // TASK-015F-6 mirror row8 estimated nudge
   });
 });

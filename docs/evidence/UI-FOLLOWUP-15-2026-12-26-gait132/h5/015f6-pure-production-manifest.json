@@ -1,0 +1,23 @@
+{
+ "tag": "015f6-pure-production",
+ "startedAt": "2026-12-26T02:53:24.004Z",
+ "note": "TASK-015F-6 纯净正常游戏录像：132px/s · 12fps · 4帧步幅校准[2,4,6,8] · 现有八向美术不变；无调试标记/无PiP/无说明覆盖层；仅隐藏预览.toolbar；正常HUD保留；真实键盘；正常跟随镜头；**生产默认，不使用任何运行时速度/周期覆盖**",
+ "takes": [],
+ "errors": [],
+ "productionConfig": {
+  "moveSpeed": 132,
+  "motionTuningSpeed": 132,
+  "walkCycleDistancePx": 44,
+  "balanceMoveSpeed": 132
+ },
+ "take": {
+  "frames": 528,
+  "spanSeconds": 8.8,
+  "avgFps": 59.89,
+  "durationSeconds": 8.816,
+  "firstFrameTs": 1798253619.08371,
+  "lastFrameTs": 1798253627.88337
+ },
+ "finishedAt": "2026-12-26T02:53:48.208Z",
+ "ok": true
+}

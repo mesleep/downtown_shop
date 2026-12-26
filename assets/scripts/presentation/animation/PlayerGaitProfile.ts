@@ -1,13 +1,13 @@
 /**
  * TASK-015F-3 v2 — 主角步态/移动生产配置与开发回退。
  *
- * 2026-12-26 09:08 用户新指令：主角应快于 NPC（102.4px/s），改为 **120px/s**；**摆动帧率保持14fps**；
- * “重新校准步幅，避免出现滑步”；**保持现有角色美术、转向、碰撞与镜头逻辑不变**。
- * 结论（TASK-015F-5）：现有八向美术每步视觉步幅约16–17px、每帧锚点步进约4px（仅支持 14fps 下约56px/s）。
- * 若仍用8帧/周期（3.5步/秒），120px/s 需每帧8.57px，必然滑步。改为**4帧/周期**（取现有图集行 [2,4,6,8]）：
- *   fps = 14（仍为14次/秒，不随移速加快）；cycle C = 120 × 4 / 14 = 34.2857px；每帧 8.571px；
- *   step = C/2 = 17.1429px；steps/s = 7（步伐更密、每步更短，以匹配现有美术步幅并消除滑步）。
- * 旧的 B 84/C48/8帧、A 64/C32 与 legacy 192/C64 保留为开发回退/对照；不使用于当前用户默认。
+ * 2026-12-26 10:42 用户再调：速度再快一点，摆动频率和脚步频率再低一点。
+ * 在“现有八向美术不变”下继续走4帧步幅校准：
+ *   moveSpeed = 132 px/s（比NPC 102.4快约29%，比上一版120快10%）；
+ *   gaitFPS = 12（比14低14.3%，仍是固定帧率不随移速加快）；
+ *   cycle C = 132 × 4 / 12 = 44 px；每帧 11px；step = C/2 = 22 px；steps/s = 6（比7低14.3%）。
+ *   仍使用现有图集行 [2,4,6,8]（4帧/周期）；对3个 estimated 锚点做≤1px局部步幅校准以适配每帧11px。
+ * 上一版 C 120/4f/14fps、B 84/C48、A 64/C32、legacy 192/C64 均保留为开发回退/对照。
  */
 export interface PlayerGaitProfile {
   readonly id: string;
@@ -28,10 +28,21 @@ export function applyPlayerGaitProfile(spec: WalkCycleSpec, profile: Readonly<Pl
   return { ...spec, walkRows: profile.walkRowIndices.slice() };
 }
 
-/** 生产默认（TASK-015F-5 用户新参数）：C 方案 120px/s，14fps，4帧校准周期 [2,4,6,8]，C=34.2857，step17.1429，7步/秒。 */
+/** 生产默认（TASK-015F-6 用户再调）：D 方案 132px/s，12fps，4帧步幅校准 [2,4,6,8]，C=44，step22，6步/秒。 */
 export const PLAYER_GAIT_PRODUCTION_PROFILE: Readonly<PlayerGaitProfile> = Object.freeze({
+  id: "D-132-4f-12fps",
+  label: "用户再调 D 方案：132px/s · 12fps · 4帧步幅校准 [2,4,6,8] · 单步22px · 6步/秒（现有美术不变）",
+  moveSpeedPxPerSecond: 132,
+  walkCycleDistancePx: (132 * 4) / 12,
+  stepDistancePx: 132 / 6,
+  gaitFps: 12,
+  walkRowIndices: [2, 4, 6, 8],
+});
+
+/** 上一版 C 120/4f/14fps/7步秒（TASK-015F-5；保留为开发回退/对照）。 */
+export const PLAYER_GAIT_PREVIOUS_C_DEV_FALLBACK_PROFILE: Readonly<PlayerGaitProfile> = Object.freeze({
   id: "C-120-4f-14fps",
-  label: "用户新参数 C 方案：120px/s · 14fps · 4帧步幅校准 [2,4,6,8] · 单步17.14px · 7步/秒（现有美术不变）",
+  label: "开发回退：120px/s 14fps 4帧校准（上一版）",
   moveSpeedPxPerSecond: 120,
   walkCycleDistancePx: (120 * 4) / 14,
   stepDistancePx: 120 / 7,

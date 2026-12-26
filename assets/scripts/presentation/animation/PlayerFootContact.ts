@@ -79,7 +79,7 @@ const DOWN_FOOT_CONTACT_FRAMES: readonly FootContactFrame[] = Object.freeze([
   { frame: 1, supportFoot: "both", leftContact: { x: 28.5, y: 68.5 }, rightContact: { x: 19.5, y: 54.5 }, rightEstimated: true },
   { frame: 2, supportFoot: "left", leftContact: { x: 28.0, y: 64.5 }, rightContact: null },
   { frame: 3, supportFoot: "left", leftContact: { x: 28.0, y: 61.5 }, rightContact: null },
-  { frame: 4, supportFoot: "left", leftContact: { x: 28.5, y: 58.0 }, rightContact: null, leftEstimated: true },
+  { frame: 4, supportFoot: "left", leftContact: { x: 28.5, y: 57.5 }, rightContact: null, leftEstimated: true },
   { frame: 5, supportFoot: "both", leftContact: { x: 28.5, y: 54.5 }, rightContact: { x: 19.0, y: 68.5 }, leftEstimated: true },
   { frame: 6, supportFoot: "right", leftContact: null, rightContact: { x: 19.5, y: 64.5 } },
   { frame: 7, supportFoot: "right", leftContact: null, rightContact: { x: 19.5, y: 61.5 } },
@@ -170,7 +170,7 @@ export const UP_RIGHT_FOOT_CONTACT_FRAMES: readonly FootContactFrame[] = Object.
   { frame: 5, supportFoot: "both", leftContact: { x: 13.0, y: 69.0 }, rightContact: { x: 23.0, y: 61.0 }, leftEstimated: true },
   { frame: 6, supportFoot: "right", leftContact: null, rightContact: { x: 19.0, y: 63.0 } },
   { frame: 7, supportFoot: "right", leftContact: null, rightContact: { x: 17.0, y: 67.0 } },
-  { frame: 8, supportFoot: "right", leftContact: null, rightContact: { x: 15.0, y: 69.0 }, rightEstimated: true },
+  { frame: 8, supportFoot: "right", leftContact: null, rightContact: { x: 14.0, y: 69.0 }, rightEstimated: true },
 ]);
 /**
  * 左上↖ = 右上↗ v2 水平镜像 + 8帧循环偏移4行 + 解剖学左右脚互换（架构师 03:38 正式批准该相位修正镜像）。
