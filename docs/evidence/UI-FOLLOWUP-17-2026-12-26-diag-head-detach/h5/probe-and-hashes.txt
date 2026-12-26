@@ -1,0 +1,23 @@
+== 015f9-current-diag-full.mp4
+duration 14.0 tracks 1
+size (1280.0, 720.0) fps 60.0 fmts [1635148593]
+== 015f9-current-diag-closeup.mp4
+duration 16.983333333333334 tracks 1
+size (720.0, 720.0) fps 60.0 fmts [1635148593]
+== 015f9-cardinal-reference-closeup.mp4
+duration 10.016666666666667 tracks 1
+size (720.0, 720.0) fps 60.0 fmts [1635148593]
+
+== sha256
+084a6757da5e920e713e893bc3c75c7c0a92f04e4431f08b662bd79e38b57fe4  015f9-current-diag-full.mp4
+a079334687cd2897bd287fc477337fab1f1ed887e3ff2899913786341aab51c0  015f9-current-diag-closeup.mp4
+6630f9bab9865230a79e740ba7b4db1a9de5e155f2d7ec6ab21a69770e63e8ad  015f9-cardinal-reference-closeup.mp4
+0fb8255bd0a5c6947604da49edfea70614e3b4b7395d6ac15a2d973234b05082  015f9-diag-contact-strip.jpg
+57981564ba07db2ba1ffac10d98d5e0f87b4802d9806d39c6b4fd641a9ea2df3  015f9-manifest.json
+
+== sizes
+015f9-cardinal-reference-closeup.mp4 5907424
+015f9-current-diag-closeup.mp4 12424430
+015f9-current-diag-full.mp4 15656951
+015f9-diag-contact-strip.jpg 4593218
+015f9-manifest.json 157997

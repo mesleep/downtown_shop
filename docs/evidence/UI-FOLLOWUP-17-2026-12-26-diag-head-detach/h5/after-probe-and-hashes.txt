@@ -1,0 +1,35 @@
+== probe after videos
+-- 015f9-after-diag-closeup.mp4
+duration 14.016666666666667 tracks 1
+size (720.0, 720.0) fps 60.0 fmts [1635148593]
+-- 015f9-before-after-diag-closeup.mp4
+duration 6.4 tracks 1
+size (1440.0, 764.0) fps 60.0 fmts [1635148593]
+-- 015f9-after-normal-pure.mp4
+duration 13.866666666666667 tracks 1
+size (1280.0, 720.0) fps 60.0 fmts [1635148593]
+
+== sha256 evidence
+d499a9f460bbbfcdb0e2d99c4649c697685338cf85a0acb2e9671266ad656520  015f9-after-diag-closeup.mp4
+0339d089132b8e308d701020d8b4c364113f26cfe7f6d8cd36aed4f447da087c  015f9-before-after-diag-closeup.mp4
+4475403616f9256fded6d804f4861f186ff61eb9fdba2176482dc86394c46c94  015f9-after-normal-pure.mp4
+7c0f9610ac182d5be0ee826bb0854be0c74afa2ac8e65d165cb671d34e75ad43  015f9-after-diag-8frame-strip.jpg
+af1596ba25e38f6b65a703d581cb05e39e18ff88bd33bcff19707cf80696895f  015f9-manifest.json
+16a6036d496215ee36c00e6c4adb0416b6718e4f12aafe0f0a9d8f02990a13a3  README.md
+1918402ff3465069b277e97a10f694ae15d8b65321ccf6a1b3db18259d20735c  h5/request-after-015f9.md
+89a77f020b87e0032f8114605695954942c0768ea7571da830e5819b541799b6  h5/runtime-player-texture-after.png
+
+== sha256 upload (18:32 state)
+d499a9f460bbbfcdb0e2d99c4649c697685338cf85a0acb2e9671266ad656520  /tmp/codex-map-input-015f9-after/000-ds-015f9-after-diag-closeup.mp4
+0339d089132b8e308d701020d8b4c364113f26cfe7f6d8cd36aed4f447da087c  /tmp/codex-map-input-015f9-after/001-ds-015f9-before-after-diag-closeup.mp4
+4475403616f9256fded6d804f4861f186ff61eb9fdba2176482dc86394c46c94  /tmp/codex-map-input-015f9-after/002-ds-015f9-after-normal-pure.mp4
+7c0f9610ac182d5be0ee826bb0854be0c74afa2ac8e65d165cb671d34e75ad43  /tmp/codex-map-input-015f9-after/003-ds-015f9-after-diag-8frame-strip.jpg
+a079334687cd2897bd287fc477337fab1f1ed887e3ff2899913786341aab51c0  /tmp/codex-map-input-015f9-after/004-ds-015f9-before-015f8-closeup.mp4
+0fb8255bd0a5c6947604da49edfea70614e3b4b7395d6ac15a2d973234b05082  /tmp/codex-map-input-015f9-after/005-ds-015f9-before-015f8-8frame-strip.jpg
+763d2ac3d72eceaf5507b78ae71e058d81adca50bcbd0bbd6749d3c4cdc0b5ee  /tmp/codex-map-input-015f9-after/006-ds-015f9-after-request.md
+
+== upload vs evidence cmp
+OK 000-ds-015f9-after-diag-closeup.mp4
+OK 001-ds-015f9-before-after-diag-closeup.mp4
+OK 002-ds-015f9-after-normal-pure.mp4
+OK 003-ds-015f9-after-diag-8frame-strip.jpg

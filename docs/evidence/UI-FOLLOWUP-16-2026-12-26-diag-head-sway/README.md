@@ -1,3 +1,5 @@
+> **REJECTED（2026-12-26 18:18）**：GPT 6.2 Sol 极高裁定本目录的独立头摆方案不通过；TASK-015F-9 已完整撤回，详见 [TASK-015F-9](../../tasks/TASK-015F-9.md) 与 [architect-reply-015f9.md](../UI-FOLLOWUP-17-2026-12-26-diag-head-detach/architect-reply-015f9.md)。本目录仅作历史证据，`build_diag_head_sway.py` 已废弃勿运行。
+
 # UI-FOLLOWUP-16 — 斜向头部摆动修复 + 频率1.25次/秒（TASK-015F-8）
 
 > 状态（2026-12-26 11:15）：已直接改完，**不录制新视频/2D证据**（遵循用户之前“不需要再录制”）。预览已刷新到新构建可直接试。

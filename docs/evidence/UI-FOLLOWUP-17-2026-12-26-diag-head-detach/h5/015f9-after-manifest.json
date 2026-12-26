@@ -1,0 +1,2711 @@
+{
+ "status": "AFTER REVERT — TASK-015F-8 independent diagonal head sway fully reverted per GPT 6.2 Sol 极高 verdict; TASK-015F-9 Stage A (revert first, re-record, adopt if natural)",
+ "recordedAt": "2026-12-26T18:30:47+0800",
+ "artVerification": {
+  "revertTarget": "8cf08f4",
+  "gitHead": "a8474c5",
+  "note": "art 文件按 lead 的 git checkout 8cf08f4 -- 恢复；磁盘内容与 8cf08f4 blob 逐字节一致（staged，不提交）。",
+  "files": {
+   "assets/resources/art/characters/player/sheet.png": {
+    "diskSha256": "8b9e1429bfbc55da19221888e089fb8f730662cc978e735fc7e29b897742ab11",
+    "targetSha256": "8b9e1429bfbc55da19221888e089fb8f730662cc978e735fc7e29b897742ab11",
+    "match": true,
+    "diskBytes": 276988
+   },
+   "assets/resources/art/coarse/characters/player/sheet.png": {
+    "diskSha256": "89a77f020b87e0032f8114605695954942c0768ea7571da830e5819b541799b6",
+    "targetSha256": "89a77f020b87e0032f8114605695954942c0768ea7571da830e5819b541799b6",
+    "match": true,
+    "diskBytes": 112458
+   },
+   "art-source/pixel-v2/015f3/player-015f3-8dir-384x648-detailed.png": {
+    "diskSha256": "8b9e1429bfbc55da19221888e089fb8f730662cc978e735fc7e29b897742ab11",
+    "targetSha256": "8b9e1429bfbc55da19221888e089fb8f730662cc978e735fc7e29b897742ab11",
+    "match": true,
+    "diskBytes": 276988
+   },
+   "art-source/pixel-v2/015f3/player-015f3-8dir-384x648-coarse.png": {
+    "diskSha256": "744cb7169b6d3831ebc515509cd377c1a2efbc4a56b38decebc24965ee8ca93f",
+    "targetSha256": "744cb7169b6d3831ebc515509cd377c1a2efbc4a56b38decebc24965ee8ca93f",
+    "match": true,
+    "diskBytes": 114138
+   },
+   "art-source/pixel-v2/coarse/characters/player/sheet.png": {
+    "diskSha256": "89a77f020b87e0032f8114605695954942c0768ea7571da830e5819b541799b6",
+    "targetSha256": "89a77f020b87e0032f8114605695954942c0768ea7571da830e5819b541799b6",
+    "match": true,
+    "diskBytes": 112458
+   },
+   "art-source/pixel-v2/coarse/manifest.json": {
+    "diskSha256": "8a10da94d4135e03aec6a4baa7cc04a8d0d8fb49f3f69e2850057909516c4901",
+    "targetSha256": "8a10da94d4135e03aec6a4baa7cc04a8d0d8fb49f3f69e2850057909516c4901",
+    "match": true,
+    "diskBytes": 68617
+   },
+   "art-source/pixel-v2/coarse/qa-report.json": {
+    "diskSha256": "b4596677a32027cb389e0eafa34235d97155e0ad9f7fe694d92ad2b5ecd27570",
+    "targetSha256": "b4596677a32027cb389e0eafa34235d97155e0ad9f7fe694d92ad2b5ecd27570",
+    "match": true,
+    "diskBytes": 27863
+   },
+   "tests/integration/art/CharacterAnimationSheets.test.ts": {
+    "diskSha256": "15aa7863cb8851c94981a0c1527eef76d5958edca43041f3142f6e9eb1135a68",
+    "targetSha256": "15aa7863cb8851c94981a0c1527eef76d5958edca43041f3142f6e9eb1135a68",
+    "match": true,
+    "diskBytes": 10075
+   }
+  },
+  "allMatch": true,
+  "runtimeTexture": {
+   "probe": "Read live page via CDP: GameBootstrap.worldView.playerSprite.spriteFrame.texture → UUID 8df13c1a-4dac-4ae3-a426-9cce90f57947@6c48a, texture size 384x648, image = assets/resources/native/8d/8df13c1a-4dac-4ae3-a426-9cce90f57947.png; fetched via http://127.0.0.1:7456/assets/resources/native/8d/8df13c1a-4dac-4ae3-a426-9cce90f57947.png while the post-revert page was live; bytes saved as h5/runtime-player-texture-after.png.",
+   "runtimeTextureImage": "h5/runtime-player-texture-after.png",
+   "runtimeSha256": "89a77f020b87e0032f8114605695954942c0768ea7571da830e5819b541799b6",
+   "revertedCoarseDiskSha256": "89a77f020b87e0032f8114605695954942c0768ea7571da830e5819b541799b6",
+   "revertedCoarseTarget8cf08f4Sha256": "89a77f020b87e0032f8114605695954942c0768ea7571da830e5819b541799b6",
+   "beforeCoarseA8474c5Sha256": "15e3e6a38bb051095efbc48cc8c076c68378b269919a18b5ea8105f6eee5e4a6",
+   "runtimeBytesEqualRevertedCoarse": true,
+   "runtimePixelsEqualRevertedCoarse": true,
+   "runtimePixelsEqualBeforeCoarse": 159688,
+   "totalAtlasPixels": 248832,
+   "runtimePixelsDifferBeforeCoarse": 89144,
+   "meanAbsDiffVsBeforeCoarse": 3.882,
+   "note": "The live player SpriteFrame texture after revert is byte-identical to assets/resources/art/coarse/characters/player/sheet.png and to git 8cf08f4 coarse sheet; it differs from the BEFORE (a8474c5, 015F-8) coarse sheet. The detailed sheet assets/resources/art/characters/player/sheet.png was also restored to 8cf08f4 (sha256 8b9e1429…)."
+  }
+ },
+ "productionConfigAfter": {
+  "profileId": "F-150-8f-10fps",
+  "profileSource": "assets/scripts/presentation/animation/PlayerGaitProfile.ts PLAYER_GAIT_PRODUCTION_PROFILE (gaitFps: 10, walkRowIndices: [1..8], walkCycleDistancePx: 120, moveSpeedPxPerSecond: 150, stepDistancePx: 60)",
+  "runtimeRead": {
+   "moveSpeed": 150,
+   "motionTuning": {
+    "maxSpeedPxPerSecond": 150,
+    "accelerationPxPerSecond2": 1600,
+    "decelerationPxPerSecond2": 2400,
+    "turnAccelerationPxPerSecond2": 2400,
+    "stopSpeedPxPerSecond": 2,
+    "fixedSubstepSeconds": 0.016666666666666666,
+    "maxSubstepsPerFrame": 6,
+    "maxFrameDeltaSeconds": 0.1,
+    "joystickDeadZone": 0.15,
+    "joystickStartThreshold": 0.17,
+    "joystickExitThreshold": 0.13,
+    "joystickInputExponent": 1.25,
+    "maxInputLength": 1,
+    "maxCollisionSlides": 3,
+    "collisionEpsilonPx": 0.05,
+    "facingHysteresisDegrees": 8
+   },
+   "walkCycleDistancePx": 120,
+   "animatorSpec": {
+    "framesPerSecond": 8,
+    "phaseOffsetSeconds": 0,
+    "walkCycleDistancePx": 120,
+    "idleRow": 0,
+    "walkRows": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "phaseOffsetCycles": 0
+   },
+   "balanceMoveSpeed": 150,
+   "balanceCollision": {
+    "halfWidth": 14,
+    "halfHeight": 10
+   },
+   "region": "scene_old_street",
+   "regionGrid": {
+    "w": 64,
+    "h": 48,
+    "tile": 32
+   },
+   "camera": {
+    "mode": "follow",
+    "center": {
+     "x": 704,
+     "y": 856
+    },
+    "target": {
+     "x": 704,
+     "y": 856
+    },
+    "viewport": {
+     "width": 1280,
+     "height": 673
+    },
+    "world": {
+     "width": 2048,
+     "height": 1536
+    },
+    "worldRootPosition": {
+     "x": -704,
+     "y": -856
+    },
+    "deadZonePx": {
+     "width": 96,
+     "height": 64
+    }
+   }
+  },
+  "moveSpeed": 150,
+  "motionTuningSpeed": 150,
+  "walkCycleDistancePx": 120,
+  "balanceMoveSpeed": 150,
+  "framesPerCycle": 8,
+  "walkRows": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "gaitFps": 10,
+  "gaitFpsDerivation": "distance-driven: moveSpeed 150px/s ÷ walkCycleDistancePx 120px × framesPerCycle 8 = 10 frames/s; 运行时 animatorSpec.framesPerSecond=8 是旧时间采样字段，生产按位移驱动（每15px一帧，10帧/秒），trace 行切换实测≈10Hz。",
+  "swingCyclesPerSecond": 1.25,
+  "stepsPerSecond": 2.5,
+  "frameDistancePx": 15,
+  "stepDistancePx": 60,
+  "gaitFpsProfileConstant": 10,
+  "runtimeOverridesUsed": [],
+  "cameraOverrideUsed": false,
+  "note": "仅隐藏预览 .toolbar；正常 HUD、正常跟随镜头、生产默认速度/周期/图集，无任何运行时速度或周期覆盖。"
+ },
+ "afterDiagonalTake": {
+  "id": "diagonal",
+  "title": "diagonal 连续往返：down_right → up_left（返回）→ down_left 挪位 → up_right → down_left（返回）→ down_right → up_left（返回）",
+  "frameCount": 841,
+  "firstFrameTs": 1798280662.168148,
+  "lastFrameTs": 1798280676.167573,
+  "spanSeconds": 13.999,
+  "avgFps": 60.004,
+  "durationSeconds": 14.016,
+  "encodedAt60FpsSeconds": 14.017,
+  "traceFile": "h5/traces/015f9-after-run1-diagonal-trace.json",
+  "traceSummary": {
+   "samples": 3585,
+   "firstTs": 1798280662.142,
+   "lastTs": 1798280676.59,
+   "blockedSamples": 0,
+   "cols": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    7
+   ],
+   "rows": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "maxScreenOffset": {
+    "xMin": -59.38,
+    "xMax": 59.38,
+    "yMin": -43.6,
+    "yMax": 43.38
+   },
+   "posEnd": {
+    "x": 897.55,
+    "y": 725.81
+   },
+   "phaseFirst": 0,
+   "phaseLast": 0
+  },
+  "events": [
+   {
+    "label": "lead-idle",
+    "tFromFirstFrame": 0.274
+   },
+   {
+    "label": "DR-keysdown",
+    "tFromFirstFrame": 0.825
+   },
+   {
+    "label": "DR-keysup",
+    "tFromFirstFrame": 2.627
+   },
+   {
+    "label": "UL1-keysdown",
+    "tFromFirstFrame": 2.638
+   },
+   {
+    "label": "UL1-keysup",
+    "tFromFirstFrame": 4.459
+   },
+   {
+    "label": "DLshift-keysdown",
+    "tFromFirstFrame": 4.471
+   },
+   {
+    "label": "DLshift-keysup",
+    "tFromFirstFrame": 5.022
+   },
+   {
+    "label": "pause-before-UR",
+    "tFromFirstFrame": 5.023
+   },
+   {
+    "label": "UR-keysdown",
+    "tFromFirstFrame": 5.373
+   },
+   {
+    "label": "UR-keysup",
+    "tFromFirstFrame": 7.123
+   },
+   {
+    "label": "DL1-keysdown",
+    "tFromFirstFrame": 7.124
+   },
+   {
+    "label": "DL1-keysup",
+    "tFromFirstFrame": 8.973
+   },
+   {
+    "label": "pause-before-DR2",
+    "tFromFirstFrame": 8.974
+   },
+   {
+    "label": "DR2-keysdown",
+    "tFromFirstFrame": 9.325
+   },
+   {
+    "label": "DR2-keysup",
+    "tFromFirstFrame": 11.125
+   },
+   {
+    "label": "UL2-keysdown",
+    "tFromFirstFrame": 11.137
+   },
+   {
+    "label": "UL2-keysup",
+    "tFromFirstFrame": 12.936
+   },
+   {
+    "label": "tail-idle",
+    "tFromFirstFrame": 12.937
+   },
+   {
+    "label": "tail-idle-mid",
+    "tFromFirstFrame": 13.136
+   },
+   {
+    "label": "take-end",
+    "tFromFirstFrame": 13.836
+   }
+  ],
+  "start": {
+   "x": 960,
+   "y": 800
+  },
+  "startFacing": "down_right",
+  "runs": [
+   {
+    "direction": "down_right",
+    "expectedColumn": 7,
+    "keys": [
+     "KeyD",
+     "KeyS"
+    ],
+    "keysDownTs": 1798280662.993,
+    "keysUpTs": 1798280664.795,
+    "keyHoldMs": 1802.0,
+    "steadySpeedPxPerSec": 151.32,
+    "steadyAxisSpeed": {
+     "x": 107.0,
+     "y": -107.0
+    },
+    "steadyDisplacement": {
+     "x": 162.63,
+     "y": -162.63,
+     "distance": 230.0,
+     "durationSeconds": 1.52
+    },
+    "blockedSamplesInWindow": 0,
+    "colsObservedInWindow": [
+     7
+    ],
+    "rowsObservedInWindow": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "runId": "DR",
+    "primaryForDirection": true
+   },
+   {
+    "direction": "up_left",
+    "expectedColumn": 3,
+    "keys": [
+     "KeyW",
+     "KeyA"
+    ],
+    "keysDownTs": 1798280664.806,
+    "keysUpTs": 1798280666.627,
+    "keyHoldMs": 1821.0,
+    "steadySpeedPxPerSec": 152.5,
+    "steadyAxisSpeed": {
+     "x": -107.83,
+     "y": 107.83
+    },
+    "steadyDisplacement": {
+     "x": -166.17,
+     "y": 166.17,
+     "distance": 235.0,
+     "durationSeconds": 1.541
+    },
+    "blockedSamplesInWindow": 0,
+    "colsObservedInWindow": [
+     0,
+     2,
+     3,
+     7
+    ],
+    "rowsObservedInWindow": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "runId": "UL1",
+    "primaryForDirection": true
+   },
+   {
+    "direction": "down_left",
+    "expectedColumn": 1,
+    "keys": [
+     "KeyS",
+     "KeyA"
+    ],
+    "keysDownTs": 1798280666.639,
+    "keysUpTs": 1798280667.19,
+    "keyHoldMs": 551.0,
+    "steadySpeedPxPerSec": 149.25,
+    "steadyAxisSpeed": {
+     "x": -105.54,
+     "y": -105.54
+    },
+    "steadyDisplacement": {
+     "x": -28.28,
+     "y": -28.28,
+     "distance": 40.0,
+     "durationSeconds": 0.268
+    },
+    "blockedSamplesInWindow": 0,
+    "colsObservedInWindow": [
+     1,
+     2,
+     3
+    ],
+    "rowsObservedInWindow": [
+     1,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "runId": "DLshift",
+    "primaryForDirection": false
+   },
+   {
+    "direction": "up_right",
+    "expectedColumn": 5,
+    "keys": [
+     "KeyW",
+     "KeyD"
+    ],
+    "keysDownTs": 1798280667.541,
+    "keysUpTs": 1798280669.291,
+    "keyHoldMs": 1750.0,
+    "steadySpeedPxPerSec": 149.76,
+    "steadyAxisSpeed": {
+     "x": 105.9,
+     "y": 105.9
+    },
+    "steadyDisplacement": {
+     "x": 155.56,
+     "y": 155.56,
+     "distance": 220.0,
+     "durationSeconds": 1.469
+    },
+    "blockedSamplesInWindow": 0,
+    "colsObservedInWindow": [
+     5
+    ],
+    "rowsObservedInWindow": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "runId": "UR",
+    "primaryForDirection": true
+   },
+   {
+    "direction": "down_left",
+    "expectedColumn": 1,
+    "keys": [
+     "KeyS",
+     "KeyA"
+    ],
+    "keysDownTs": 1798280669.292,
+    "keysUpTs": 1798280671.141,
+    "keyHoldMs": 1849.0,
+    "steadySpeedPxPerSec": 150.16,
+    "steadyAxisSpeed": {
+     "x": -106.18,
+     "y": -106.18
+    },
+    "steadyDisplacement": {
+     "x": -166.17,
+     "y": -166.17,
+     "distance": 235.0,
+     "durationSeconds": 1.565
+    },
+    "blockedSamplesInWindow": 0,
+    "colsObservedInWindow": [
+     1,
+     5
+    ],
+    "rowsObservedInWindow": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "runId": "DL1",
+    "primaryForDirection": true
+   },
+   {
+    "direction": "down_right",
+    "expectedColumn": 7,
+    "keys": [
+     "KeyD",
+     "KeyS"
+    ],
+    "keysDownTs": 1798280671.493,
+    "keysUpTs": 1798280673.293,
+    "keyHoldMs": 1800.0,
+    "steadySpeedPxPerSec": 150.07,
+    "steadyAxisSpeed": {
+     "x": 106.11,
+     "y": -106.11
+    },
+    "steadyDisplacement": {
+     "x": 160.87,
+     "y": -160.87,
+     "distance": 227.5,
+     "durationSeconds": 1.516
+    },
+    "blockedSamplesInWindow": 0,
+    "colsObservedInWindow": [
+     7
+    ],
+    "rowsObservedInWindow": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "runId": "DR2",
+    "primaryForDirection": true
+   },
+   {
+    "direction": "up_left",
+    "expectedColumn": 3,
+    "keys": [
+     "KeyW",
+     "KeyA"
+    ],
+    "keysDownTs": 1798280673.305,
+    "keysUpTs": 1798280675.104,
+    "keyHoldMs": 1799.0,
+    "steadySpeedPxPerSec": 150.17,
+    "steadyAxisSpeed": {
+     "x": -106.18,
+     "y": 106.18
+    },
+    "steadyDisplacement": {
+     "x": -160.87,
+     "y": 160.87,
+     "distance": 227.5,
+     "durationSeconds": 1.515
+    },
+    "blockedSamplesInWindow": 0,
+    "colsObservedInWindow": [
+     0,
+     2,
+     3,
+     7
+    ],
+    "rowsObservedInWindow": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "runId": "UL2",
+    "primaryForDirection": true
+   }
+  ]
+ },
+ "afterPureTake": {
+  "id": "015f9-after-pure",
+  "title": "after-revert 纯净正常游戏：四斜向 + 正交↔斜向连续转圈 ×2",
+  "region": "scene_old_street",
+  "start": {
+   "x": 960,
+   "y": 470
+  },
+  "startFacing": "right",
+  "startStateBeforeKeys": {
+   "pos": {
+    "x": 960,
+    "y": 470
+   },
+   "facing": "right",
+   "cam": {
+    "x": 960,
+    "y": 470
+   }
+  },
+  "framesDir": "/tmp/diag17/run-015f9-after-pure/frames",
+  "frameCount": 832,
+  "firstFrameTs": 1798280706.482997,
+  "lastFrameTs": 1798280720.349095,
+  "spanSeconds": 13.866,
+  "avgFps": 59.93,
+  "durationSeconds": 13.883,
+  "encodedAt60FpsSeconds": 13.867,
+  "events": [
+   {
+    "label": "take-start",
+    "t": 1798280706.456,
+    "tFromFirstFrame": -0.027
+   },
+   {
+    "label": "walk-start",
+    "t": 1798280707.167,
+    "tFromFirstFrame": 0.684
+   },
+   {
+    "label": "L1-right",
+    "t": 1798280707.933,
+    "tFromFirstFrame": 1.45
+   },
+   {
+    "label": "L1-up_right",
+    "t": 1798280708.7,
+    "tFromFirstFrame": 2.217
+   },
+   {
+    "label": "L1-up",
+    "t": 1798280709.465,
+    "tFromFirstFrame": 2.982
+   },
+   {
+    "label": "L1-up_left",
+    "t": 1798280710.233,
+    "tFromFirstFrame": 3.75
+   },
+   {
+    "label": "L1-left",
+    "t": 1798280711,
+    "tFromFirstFrame": 4.517
+   },
+   {
+    "label": "L1-down_left",
+    "t": 1798280711.767,
+    "tFromFirstFrame": 5.284
+   },
+   {
+    "label": "L1-down",
+    "t": 1798280712.53,
+    "tFromFirstFrame": 6.047
+   },
+   {
+    "label": "L1-down_right",
+    "t": 1798280713.3,
+    "tFromFirstFrame": 6.817
+   },
+   {
+    "label": "L2-right",
+    "t": 1798280714.067,
+    "tFromFirstFrame": 7.584
+   },
+   {
+    "label": "L2-up_right",
+    "t": 1798280714.83,
+    "tFromFirstFrame": 8.347
+   },
+   {
+    "label": "L2-up",
+    "t": 1798280715.597,
+    "tFromFirstFrame": 9.114
+   },
+   {
+    "label": "L2-up_left",
+    "t": 1798280716.366,
+    "tFromFirstFrame": 9.883
+   },
+   {
+    "label": "L2-left",
+    "t": 1798280717.131,
+    "tFromFirstFrame": 10.648
+   },
+   {
+    "label": "L2-down_left",
+    "t": 1798280717.92,
+    "tFromFirstFrame": 11.437
+   },
+   {
+    "label": "L2-down",
+    "t": 1798280718.684,
+    "tFromFirstFrame": 12.201
+   },
+   {
+    "label": "L2-down_right",
+    "t": 1798280719.449,
+    "tFromFirstFrame": 12.966
+   },
+   {
+    "label": "walk-end",
+    "t": 1798280720.014,
+    "tFromFirstFrame": 13.531
+   },
+   {
+    "label": "take-end",
+    "t": 1798280720.201,
+    "tFromFirstFrame": 13.718
+   }
+  ],
+  "traceFile": "h5/traces/015f9-after-pure-trace.json",
+  "traceSummary": {
+   "samples": 3546,
+   "blockedSamples": 0,
+   "cols": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "rows": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "posMin": {
+    "x": 873.47,
+    "y": 467.45
+   },
+   "posMax": {
+    "x": 1152.87,
+    "y": 747.63
+   },
+   "maxScreenOffset": {
+    "xMin": -64.04,
+    "xMax": 64.03,
+    "yMin": -48.08,
+    "yMax": 48.08
+   },
+   "posEnd": {
+    "x": 955.57,
+    "y": 467.45
+   }
+  },
+  "route": {
+   "sequence": [
+    "right",
+    "up_right",
+    "up",
+    "up_left",
+    "left",
+    "down_left",
+    "down",
+    "down_right"
+   ],
+   "loops": 2,
+   "segmentMs": 760,
+   "description": "闭合八边一圈 right→up_right→up→up_left→left→down_left→down→down_right ×2；每次只增/减一个键；全部真实键盘，无传送、无碰撞"
+  }
+ },
+ "videos": {
+  "afterDiagCloseup": {
+   "file": "015f9-after-diag-closeup.mp4",
+   "frameCount": 841,
+   "fps": 60,
+   "size": "720x720",
+   "crop": "fixed 240x240 (520,208)-(760,448) -> nearest x3",
+   "bitrate": 6000000,
+   "probe": {
+    "durationSeconds": 14.016666666666667,
+    "fps": 60.0,
+    "size": "720x720",
+    "raw": "duration 14.016666666666667 tracks 1 | size (720.0, 720.0) fps 60.0 fmts [1635148593]",
+    "probeRc": 0
+   },
+   "fileBytes": 10264492
+  },
+  "pureNormal": {
+   "file": "015f9-after-normal-pure.mp4",
+   "frameCount": 832,
+   "fps": 60,
+   "size": "1280x720",
+   "bitrate": 9000000,
+   "probe": {
+    "durationSeconds": 13.866666666666667,
+    "fps": 60.0,
+    "size": "1280x720",
+    "raw": "duration 13.866666666666667 tracks 1 | size (1280.0, 720.0) fps 60.0 fmts [1635148593]",
+    "probeRc": 0
+   },
+   "fileBytes": 15463616,
+   "note": "无裁切；直接由真实 60fps screencast 帧编码；无叠加；仅隐藏预览 .toolbar"
+  },
+  "beforeAfterCloseup": {
+   "file": "015f9-before-after-diag-closeup.mp4",
+   "frameCount": 384,
+   "fps": 60,
+   "size": "1440x764",
+   "bitrate": 8000000,
+   "probe": {
+    "durationSeconds": 6.4,
+    "fps": 60.0,
+    "size": "1440x764",
+    "raw": "duration 6.4 tracks 1 | size (1440.0, 764.0) fps 60.0 fmts [1635148593]",
+    "probeRc": 0
+   },
+   "fileBytes": 6514979,
+   "layout": "1440x720 side-by-side (left BEFORE bad / right AFTER revert) + 44px bottom footer with small labels only; no text/lines over the two 720x720 frames except 2px divider at panel boundary",
+   "alignment": {
+    "method": "per direction 2 complete gait cycles (rows 1..8 ×2) = 16 gait rows; 6 actual recorded frames per row chosen at same relative row positions for before & after (row/phase aligned)",
+    "framesPerRow": 6,
+    "framesPerDirection": 96,
+    "framesTotal": 384,
+    "traceRowColMatchOk": 384,
+    "traceRowColMatchBad": 0,
+    "directionOrder": [
+     "down_right",
+     "up_right",
+     "up_left",
+     "down_left"
+    ],
+    "beforeRows": 840,
+    "note": "帧按 animationRow/列对齐并由最近 trace 采样逐帧核对；非按绝对时间轴硬叠（两次 take 的 phase 起止与加速度微差已消除）"
+   },
+   "segments": [
+    {
+     "direction": "down_right",
+     "column": 7,
+     "frames": 96,
+     "startRow": 1,
+     "before": {
+      "startRow": 1,
+      "cycleFirstRowStartTs": 1798278584.132,
+      "cycleLastRowEndTs": 1798278585.761,
+      "cycleSpanMs": 1629.0,
+      "minRowDurationMs": 76.0,
+      "rows16": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ]
+     },
+     "after": {
+      "startRow": 1,
+      "cycleFirstRowStartTs": 1798280663.003,
+      "cycleLastRowEndTs": 1798280664.667,
+      "cycleSpanMs": 1664.0,
+      "minRowDurationMs": 80.0,
+      "rows16": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ]
+     },
+     "beforeRowFiles": [
+      "f-00052.jpg",
+      "f-00053.jpg",
+      "f-00054.jpg",
+      "f-00056.jpg",
+      "f-00057.jpg",
+      "f-00058.jpg",
+      "f-00060.jpg",
+      "f-00061.jpg",
+      "f-00062.jpg",
+      "f-00062.jpg",
+      "f-00063.jpg",
+      "f-00064.jpg",
+      "f-00066.jpg",
+      "f-00067.jpg",
+      "f-00068.jpg",
+      "f-00068.jpg",
+      "f-00069.jpg",
+      "f-00070.jpg",
+      "f-00072.jpg",
+      "f-00073.jpg",
+      "f-00074.jpg",
+      "f-00074.jpg",
+      "f-00075.jpg",
+      "f-00076.jpg",
+      "f-00078.jpg",
+      "f-00079.jpg",
+      "f-00080.jpg",
+      "f-00080.jpg",
+      "f-00081.jpg",
+      "f-00082.jpg",
+      "f-00084.jpg",
+      "f-00085.jpg",
+      "f-00086.jpg",
+      "f-00087.jpg",
+      "f-00088.jpg",
+      "f-00089.jpg",
+      "f-00091.jpg",
+      "f-00092.jpg",
+      "f-00092.jpg",
+      "f-00093.jpg",
+      "f-00093.jpg",
+      "f-00094.jpg",
+      "f-00096.jpg",
+      "f-00097.jpg",
+      "f-00098.jpg",
+      "f-00098.jpg",
+      "f-00099.jpg",
+      "f-00100.jpg",
+      "f-00102.jpg",
+      "f-00103.jpg",
+      "f-00104.jpg",
+      "f-00104.jpg",
+      "f-00105.jpg",
+      "f-00106.jpg",
+      "f-00108.jpg",
+      "f-00109.jpg",
+      "f-00110.jpg",
+      "f-00111.jpg",
+      "f-00112.jpg",
+      "f-00113.jpg",
+      "f-00115.jpg",
+      "f-00116.jpg",
+      "f-00116.jpg",
+      "f-00117.jpg",
+      "f-00117.jpg",
+      "f-00118.jpg",
+      "f-00120.jpg",
+      "f-00121.jpg",
+      "f-00122.jpg",
+      "f-00122.jpg",
+      "f-00123.jpg",
+      "f-00124.jpg",
+      "f-00126.jpg",
+      "f-00127.jpg",
+      "f-00128.jpg",
+      "f-00128.jpg",
+      "f-00129.jpg",
+      "f-00130.jpg",
+      "f-00132.jpg",
+      "f-00133.jpg",
+      "f-00134.jpg",
+      "f-00134.jpg",
+      "f-00135.jpg",
+      "f-00136.jpg",
+      "f-00138.jpg",
+      "f-00139.jpg",
+      "f-00140.jpg",
+      "f-00140.jpg",
+      "f-00141.jpg",
+      "f-00142.jpg",
+      "f-00144.jpg",
+      "f-00145.jpg",
+      "f-00146.jpg",
+      "f-00146.jpg",
+      "f-00147.jpg",
+      "f-00148.jpg"
+     ],
+     "afterRowFiles": [
+      "f-00051.jpg",
+      "f-00053.jpg",
+      "f-00054.jpg",
+      "f-00055.jpg",
+      "f-00057.jpg",
+      "f-00058.jpg",
+      "f-00060.jpg",
+      "f-00061.jpg",
+      "f-00062.jpg",
+      "f-00063.jpg",
+      "f-00064.jpg",
+      "f-00065.jpg",
+      "f-00067.jpg",
+      "f-00068.jpg",
+      "f-00068.jpg",
+      "f-00069.jpg",
+      "f-00069.jpg",
+      "f-00070.jpg",
+      "f-00072.jpg",
+      "f-00073.jpg",
+      "f-00074.jpg",
+      "f-00074.jpg",
+      "f-00075.jpg",
+      "f-00076.jpg",
+      "f-00078.jpg",
+      "f-00079.jpg",
+      "f-00080.jpg",
+      "f-00080.jpg",
+      "f-00081.jpg",
+      "f-00082.jpg",
+      "f-00084.jpg",
+      "f-00085.jpg",
+      "f-00086.jpg",
+      "f-00087.jpg",
+      "f-00088.jpg",
+      "f-00089.jpg",
+      "f-00091.jpg",
+      "f-00092.jpg",
+      "f-00093.jpg",
+      "f-00093.jpg",
+      "f-00094.jpg",
+      "f-00095.jpg",
+      "f-00097.jpg",
+      "f-00098.jpg",
+      "f-00099.jpg",
+      "f-00099.jpg",
+      "f-00100.jpg",
+      "f-00101.jpg",
+      "f-00103.jpg",
+      "f-00104.jpg",
+      "f-00104.jpg",
+      "f-00105.jpg",
+      "f-00105.jpg",
+      "f-00106.jpg",
+      "f-00108.jpg",
+      "f-00109.jpg",
+      "f-00110.jpg",
+      "f-00110.jpg",
+      "f-00111.jpg",
+      "f-00112.jpg",
+      "f-00114.jpg",
+      "f-00115.jpg",
+      "f-00116.jpg",
+      "f-00116.jpg",
+      "f-00117.jpg",
+      "f-00118.jpg",
+      "f-00120.jpg",
+      "f-00121.jpg",
+      "f-00122.jpg",
+      "f-00123.jpg",
+      "f-00124.jpg",
+      "f-00125.jpg",
+      "f-00127.jpg",
+      "f-00128.jpg",
+      "f-00128.jpg",
+      "f-00129.jpg",
+      "f-00129.jpg",
+      "f-00130.jpg",
+      "f-00132.jpg",
+      "f-00133.jpg",
+      "f-00134.jpg",
+      "f-00135.jpg",
+      "f-00136.jpg",
+      "f-00137.jpg",
+      "f-00139.jpg",
+      "f-00140.jpg",
+      "f-00140.jpg",
+      "f-00141.jpg",
+      "f-00141.jpg",
+      "f-00142.jpg",
+      "f-00144.jpg",
+      "f-00145.jpg",
+      "f-00146.jpg",
+      "f-00147.jpg",
+      "f-00148.jpg",
+      "f-00149.jpg"
+     ]
+    },
+    {
+     "direction": "up_right",
+     "column": 5,
+     "frames": 96,
+     "startRow": 1,
+     "before": {
+      "startRow": 1,
+      "cycleFirstRowStartTs": 1798278588.648,
+      "cycleLastRowEndTs": 1798278590.297,
+      "cycleSpanMs": 1649.0,
+      "minRowDurationMs": 80.0,
+      "rows16": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ]
+     },
+     "after": {
+      "startRow": 1,
+      "cycleFirstRowStartTs": 1798280667.553,
+      "cycleLastRowEndTs": 1798280669.199,
+      "cycleSpanMs": 1646.0,
+      "minRowDurationMs": 76.0,
+      "rows16": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ]
+     },
+     "beforeRowFiles": [
+      "f-00323.jpg",
+      "f-00325.jpg",
+      "f-00326.jpg",
+      "f-00328.jpg",
+      "f-00329.jpg",
+      "f-00331.jpg",
+      "f-00333.jpg",
+      "f-00334.jpg",
+      "f-00334.jpg",
+      "f-00335.jpg",
+      "f-00335.jpg",
+      "f-00336.jpg",
+      "f-00338.jpg",
+      "f-00339.jpg",
+      "f-00340.jpg",
+      "f-00340.jpg",
+      "f-00341.jpg",
+      "f-00342.jpg",
+      "f-00344.jpg",
+      "f-00345.jpg",
+      "f-00346.jpg",
+      "f-00346.jpg",
+      "f-00347.jpg",
+      "f-00348.jpg",
+      "f-00350.jpg",
+      "f-00351.jpg",
+      "f-00352.jpg",
+      "f-00352.jpg",
+      "f-00353.jpg",
+      "f-00354.jpg",
+      "f-00356.jpg",
+      "f-00357.jpg",
+      "f-00358.jpg",
+      "f-00358.jpg",
+      "f-00359.jpg",
+      "f-00360.jpg",
+      "f-00362.jpg",
+      "f-00363.jpg",
+      "f-00364.jpg",
+      "f-00364.jpg",
+      "f-00365.jpg",
+      "f-00366.jpg",
+      "f-00368.jpg",
+      "f-00369.jpg",
+      "f-00370.jpg",
+      "f-00370.jpg",
+      "f-00371.jpg",
+      "f-00372.jpg",
+      "f-00374.jpg",
+      "f-00375.jpg",
+      "f-00376.jpg",
+      "f-00376.jpg",
+      "f-00377.jpg",
+      "f-00378.jpg",
+      "f-00380.jpg",
+      "f-00381.jpg",
+      "f-00382.jpg",
+      "f-00382.jpg",
+      "f-00383.jpg",
+      "f-00384.jpg",
+      "f-00386.jpg",
+      "f-00387.jpg",
+      "f-00388.jpg",
+      "f-00388.jpg",
+      "f-00389.jpg",
+      "f-00390.jpg",
+      "f-00392.jpg",
+      "f-00393.jpg",
+      "f-00394.jpg",
+      "f-00394.jpg",
+      "f-00395.jpg",
+      "f-00396.jpg",
+      "f-00398.jpg",
+      "f-00399.jpg",
+      "f-00400.jpg",
+      "f-00400.jpg",
+      "f-00401.jpg",
+      "f-00402.jpg",
+      "f-00404.jpg",
+      "f-00405.jpg",
+      "f-00406.jpg",
+      "f-00406.jpg",
+      "f-00407.jpg",
+      "f-00408.jpg",
+      "f-00410.jpg",
+      "f-00411.jpg",
+      "f-00412.jpg",
+      "f-00412.jpg",
+      "f-00413.jpg",
+      "f-00414.jpg",
+      "f-00416.jpg",
+      "f-00417.jpg",
+      "f-00418.jpg",
+      "f-00418.jpg",
+      "f-00419.jpg",
+      "f-00420.jpg"
+     ],
+     "afterRowFiles": [
+      "f-00324.jpg",
+      "f-00326.jpg",
+      "f-00327.jpg",
+      "f-00329.jpg",
+      "f-00330.jpg",
+      "f-00332.jpg",
+      "f-00334.jpg",
+      "f-00335.jpg",
+      "f-00335.jpg",
+      "f-00336.jpg",
+      "f-00336.jpg",
+      "f-00337.jpg",
+      "f-00339.jpg",
+      "f-00340.jpg",
+      "f-00341.jpg",
+      "f-00342.jpg",
+      "f-00343.jpg",
+      "f-00344.jpg",
+      "f-00346.jpg",
+      "f-00347.jpg",
+      "f-00347.jpg",
+      "f-00348.jpg",
+      "f-00348.jpg",
+      "f-00349.jpg",
+      "f-00351.jpg",
+      "f-00352.jpg",
+      "f-00353.jpg",
+      "f-00354.jpg",
+      "f-00354.jpg",
+      "f-00355.jpg",
+      "f-00357.jpg",
+      "f-00358.jpg",
+      "f-00359.jpg",
+      "f-00359.jpg",
+      "f-00360.jpg",
+      "f-00361.jpg",
+      "f-00363.jpg",
+      "f-00364.jpg",
+      "f-00365.jpg",
+      "f-00365.jpg",
+      "f-00366.jpg",
+      "f-00367.jpg",
+      "f-00369.jpg",
+      "f-00370.jpg",
+      "f-00371.jpg",
+      "f-00372.jpg",
+      "f-00373.jpg",
+      "f-00374.jpg",
+      "f-00376.jpg",
+      "f-00377.jpg",
+      "f-00377.jpg",
+      "f-00378.jpg",
+      "f-00378.jpg",
+      "f-00379.jpg",
+      "f-00381.jpg",
+      "f-00382.jpg",
+      "f-00383.jpg",
+      "f-00383.jpg",
+      "f-00384.jpg",
+      "f-00385.jpg",
+      "f-00387.jpg",
+      "f-00388.jpg",
+      "f-00389.jpg",
+      "f-00389.jpg",
+      "f-00390.jpg",
+      "f-00391.jpg",
+      "f-00393.jpg",
+      "f-00394.jpg",
+      "f-00395.jpg",
+      "f-00395.jpg",
+      "f-00396.jpg",
+      "f-00397.jpg",
+      "f-00399.jpg",
+      "f-00400.jpg",
+      "f-00401.jpg",
+      "f-00401.jpg",
+      "f-00402.jpg",
+      "f-00403.jpg",
+      "f-00405.jpg",
+      "f-00406.jpg",
+      "f-00407.jpg",
+      "f-00408.jpg",
+      "f-00409.jpg",
+      "f-00410.jpg",
+      "f-00412.jpg",
+      "f-00413.jpg",
+      "f-00414.jpg",
+      "f-00414.jpg",
+      "f-00415.jpg",
+      "f-00416.jpg",
+      "f-00418.jpg",
+      "f-00419.jpg",
+      "f-00419.jpg",
+      "f-00420.jpg",
+      "f-00420.jpg",
+      "f-00421.jpg"
+     ]
+    },
+    {
+     "direction": "up_left",
+     "column": 3,
+     "frames": 96,
+     "startRow": 4,
+     "before": {
+      "startRow": 4,
+      "cycleFirstRowStartTs": 1798278586.132,
+      "cycleLastRowEndTs": 1798278587.728,
+      "cycleSpanMs": 1596.0,
+      "minRowDurationMs": 80.0,
+      "rows16": [
+       4,
+       5,
+       6,
+       7,
+       8,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       1,
+       2,
+       3
+      ]
+     },
+     "after": {
+      "startRow": 4,
+      "cycleFirstRowStartTs": 1798280665.006,
+      "cycleLastRowEndTs": 1798280666.603,
+      "cycleSpanMs": 1597.0,
+      "minRowDurationMs": 75.0,
+      "rows16": [
+       4,
+       5,
+       6,
+       7,
+       8,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       1,
+       2,
+       3
+      ]
+     },
+     "beforeRowFiles": [
+      "f-00172.jpg",
+      "f-00173.jpg",
+      "f-00174.jpg",
+      "f-00174.jpg",
+      "f-00175.jpg",
+      "f-00176.jpg",
+      "f-00178.jpg",
+      "f-00179.jpg",
+      "f-00180.jpg",
+      "f-00180.jpg",
+      "f-00181.jpg",
+      "f-00182.jpg",
+      "f-00184.jpg",
+      "f-00185.jpg",
+      "f-00186.jpg",
+      "f-00186.jpg",
+      "f-00187.jpg",
+      "f-00188.jpg",
+      "f-00190.jpg",
+      "f-00191.jpg",
+      "f-00192.jpg",
+      "f-00192.jpg",
+      "f-00193.jpg",
+      "f-00194.jpg",
+      "f-00196.jpg",
+      "f-00197.jpg",
+      "f-00198.jpg",
+      "f-00199.jpg",
+      "f-00200.jpg",
+      "f-00201.jpg",
+      "f-00203.jpg",
+      "f-00204.jpg",
+      "f-00204.jpg",
+      "f-00205.jpg",
+      "f-00205.jpg",
+      "f-00206.jpg",
+      "f-00208.jpg",
+      "f-00209.jpg",
+      "f-00210.jpg",
+      "f-00211.jpg",
+      "f-00212.jpg",
+      "f-00213.jpg",
+      "f-00215.jpg",
+      "f-00216.jpg",
+      "f-00216.jpg",
+      "f-00217.jpg",
+      "f-00217.jpg",
+      "f-00218.jpg",
+      "f-00220.jpg",
+      "f-00221.jpg",
+      "f-00222.jpg",
+      "f-00222.jpg",
+      "f-00223.jpg",
+      "f-00224.jpg",
+      "f-00226.jpg",
+      "f-00227.jpg",
+      "f-00228.jpg",
+      "f-00228.jpg",
+      "f-00229.jpg",
+      "f-00230.jpg",
+      "f-00232.jpg",
+      "f-00233.jpg",
+      "f-00234.jpg",
+      "f-00234.jpg",
+      "f-00235.jpg",
+      "f-00236.jpg",
+      "f-00238.jpg",
+      "f-00239.jpg",
+      "f-00240.jpg",
+      "f-00240.jpg",
+      "f-00241.jpg",
+      "f-00242.jpg",
+      "f-00244.jpg",
+      "f-00245.jpg",
+      "f-00246.jpg",
+      "f-00247.jpg",
+      "f-00248.jpg",
+      "f-00249.jpg",
+      "f-00251.jpg",
+      "f-00252.jpg",
+      "f-00252.jpg",
+      "f-00253.jpg",
+      "f-00253.jpg",
+      "f-00254.jpg",
+      "f-00256.jpg",
+      "f-00257.jpg",
+      "f-00258.jpg",
+      "f-00259.jpg",
+      "f-00260.jpg",
+      "f-00261.jpg",
+      "f-00263.jpg",
+      "f-00264.jpg",
+      "f-00264.jpg",
+      "f-00265.jpg",
+      "f-00265.jpg",
+      "f-00266.jpg"
+     ],
+     "afterRowFiles": [
+      "f-00171.jpg",
+      "f-00172.jpg",
+      "f-00173.jpg",
+      "f-00173.jpg",
+      "f-00174.jpg",
+      "f-00175.jpg",
+      "f-00177.jpg",
+      "f-00178.jpg",
+      "f-00179.jpg",
+      "f-00179.jpg",
+      "f-00180.jpg",
+      "f-00181.jpg",
+      "f-00183.jpg",
+      "f-00184.jpg",
+      "f-00185.jpg",
+      "f-00185.jpg",
+      "f-00186.jpg",
+      "f-00187.jpg",
+      "f-00189.jpg",
+      "f-00190.jpg",
+      "f-00191.jpg",
+      "f-00191.jpg",
+      "f-00192.jpg",
+      "f-00193.jpg",
+      "f-00195.jpg",
+      "f-00196.jpg",
+      "f-00197.jpg",
+      "f-00197.jpg",
+      "f-00198.jpg",
+      "f-00199.jpg",
+      "f-00201.jpg",
+      "f-00202.jpg",
+      "f-00203.jpg",
+      "f-00204.jpg",
+      "f-00205.jpg",
+      "f-00206.jpg",
+      "f-00208.jpg",
+      "f-00209.jpg",
+      "f-00209.jpg",
+      "f-00210.jpg",
+      "f-00210.jpg",
+      "f-00211.jpg",
+      "f-00213.jpg",
+      "f-00214.jpg",
+      "f-00215.jpg",
+      "f-00215.jpg",
+      "f-00216.jpg",
+      "f-00217.jpg",
+      "f-00219.jpg",
+      "f-00220.jpg",
+      "f-00221.jpg",
+      "f-00221.jpg",
+      "f-00222.jpg",
+      "f-00223.jpg",
+      "f-00225.jpg",
+      "f-00226.jpg",
+      "f-00227.jpg",
+      "f-00228.jpg",
+      "f-00229.jpg",
+      "f-00230.jpg",
+      "f-00232.jpg",
+      "f-00233.jpg",
+      "f-00233.jpg",
+      "f-00234.jpg",
+      "f-00234.jpg",
+      "f-00235.jpg",
+      "f-00237.jpg",
+      "f-00238.jpg",
+      "f-00239.jpg",
+      "f-00240.jpg",
+      "f-00241.jpg",
+      "f-00242.jpg",
+      "f-00244.jpg",
+      "f-00245.jpg",
+      "f-00245.jpg",
+      "f-00246.jpg",
+      "f-00246.jpg",
+      "f-00247.jpg",
+      "f-00249.jpg",
+      "f-00250.jpg",
+      "f-00251.jpg",
+      "f-00251.jpg",
+      "f-00252.jpg",
+      "f-00253.jpg",
+      "f-00255.jpg",
+      "f-00256.jpg",
+      "f-00257.jpg",
+      "f-00257.jpg",
+      "f-00258.jpg",
+      "f-00259.jpg",
+      "f-00261.jpg",
+      "f-00262.jpg",
+      "f-00263.jpg",
+      "f-00263.jpg",
+      "f-00264.jpg",
+      "f-00265.jpg"
+     ]
+    },
+    {
+     "direction": "down_left",
+     "column": 1,
+     "frames": 96,
+     "startRow": 2,
+     "before": {
+      "startRow": 2,
+      "cycleFirstRowStartTs": 1798278590.464,
+      "cycleLastRowEndTs": 1798278592.08,
+      "cycleSpanMs": 1616.0,
+      "minRowDurationMs": 95.0,
+      "rows16": [
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       1
+      ]
+     },
+     "after": {
+      "startRow": 2,
+      "cycleFirstRowStartTs": 1798280669.338,
+      "cycleLastRowEndTs": 1798280670.966,
+      "cycleSpanMs": 1628.0,
+      "minRowDurationMs": 80.0,
+      "rows16": [
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       1
+      ]
+     },
+     "beforeRowFiles": [
+      "f-00432.jpg",
+      "f-00433.jpg",
+      "f-00434.jpg",
+      "f-00434.jpg",
+      "f-00435.jpg",
+      "f-00436.jpg",
+      "f-00438.jpg",
+      "f-00439.jpg",
+      "f-00440.jpg",
+      "f-00440.jpg",
+      "f-00441.jpg",
+      "f-00442.jpg",
+      "f-00444.jpg",
+      "f-00445.jpg",
+      "f-00446.jpg",
+      "f-00446.jpg",
+      "f-00447.jpg",
+      "f-00448.jpg",
+      "f-00450.jpg",
+      "f-00451.jpg",
+      "f-00452.jpg",
+      "f-00452.jpg",
+      "f-00453.jpg",
+      "f-00454.jpg",
+      "f-00456.jpg",
+      "f-00457.jpg",
+      "f-00458.jpg",
+      "f-00458.jpg",
+      "f-00459.jpg",
+      "f-00460.jpg",
+      "f-00462.jpg",
+      "f-00463.jpg",
+      "f-00464.jpg",
+      "f-00464.jpg",
+      "f-00465.jpg",
+      "f-00466.jpg",
+      "f-00468.jpg",
+      "f-00469.jpg",
+      "f-00470.jpg",
+      "f-00470.jpg",
+      "f-00471.jpg",
+      "f-00472.jpg",
+      "f-00474.jpg",
+      "f-00475.jpg",
+      "f-00476.jpg",
+      "f-00476.jpg",
+      "f-00477.jpg",
+      "f-00478.jpg",
+      "f-00480.jpg",
+      "f-00481.jpg",
+      "f-00482.jpg",
+      "f-00482.jpg",
+      "f-00483.jpg",
+      "f-00484.jpg",
+      "f-00486.jpg",
+      "f-00487.jpg",
+      "f-00488.jpg",
+      "f-00488.jpg",
+      "f-00489.jpg",
+      "f-00490.jpg",
+      "f-00492.jpg",
+      "f-00493.jpg",
+      "f-00494.jpg",
+      "f-00494.jpg",
+      "f-00495.jpg",
+      "f-00496.jpg",
+      "f-00498.jpg",
+      "f-00499.jpg",
+      "f-00500.jpg",
+      "f-00500.jpg",
+      "f-00501.jpg",
+      "f-00502.jpg",
+      "f-00504.jpg",
+      "f-00505.jpg",
+      "f-00506.jpg",
+      "f-00506.jpg",
+      "f-00507.jpg",
+      "f-00508.jpg",
+      "f-00510.jpg",
+      "f-00511.jpg",
+      "f-00512.jpg",
+      "f-00512.jpg",
+      "f-00513.jpg",
+      "f-00514.jpg",
+      "f-00516.jpg",
+      "f-00517.jpg",
+      "f-00518.jpg",
+      "f-00519.jpg",
+      "f-00520.jpg",
+      "f-00521.jpg",
+      "f-00523.jpg",
+      "f-00524.jpg",
+      "f-00525.jpg",
+      "f-00525.jpg",
+      "f-00526.jpg",
+      "f-00527.jpg"
+     ],
+     "afterRowFiles": [
+      "f-00431.jpg",
+      "f-00432.jpg",
+      "f-00434.jpg",
+      "f-00435.jpg",
+      "f-00436.jpg",
+      "f-00437.jpg",
+      "f-00439.jpg",
+      "f-00440.jpg",
+      "f-00441.jpg",
+      "f-00441.jpg",
+      "f-00442.jpg",
+      "f-00443.jpg",
+      "f-00445.jpg",
+      "f-00446.jpg",
+      "f-00447.jpg",
+      "f-00447.jpg",
+      "f-00448.jpg",
+      "f-00449.jpg",
+      "f-00451.jpg",
+      "f-00452.jpg",
+      "f-00453.jpg",
+      "f-00453.jpg",
+      "f-00454.jpg",
+      "f-00455.jpg",
+      "f-00457.jpg",
+      "f-00458.jpg",
+      "f-00459.jpg",
+      "f-00460.jpg",
+      "f-00461.jpg",
+      "f-00462.jpg",
+      "f-00464.jpg",
+      "f-00465.jpg",
+      "f-00465.jpg",
+      "f-00466.jpg",
+      "f-00466.jpg",
+      "f-00467.jpg",
+      "f-00469.jpg",
+      "f-00470.jpg",
+      "f-00471.jpg",
+      "f-00472.jpg",
+      "f-00473.jpg",
+      "f-00474.jpg",
+      "f-00476.jpg",
+      "f-00477.jpg",
+      "f-00477.jpg",
+      "f-00478.jpg",
+      "f-00478.jpg",
+      "f-00479.jpg",
+      "f-00481.jpg",
+      "f-00482.jpg",
+      "f-00483.jpg",
+      "f-00484.jpg",
+      "f-00485.jpg",
+      "f-00486.jpg",
+      "f-00488.jpg",
+      "f-00489.jpg",
+      "f-00490.jpg",
+      "f-00490.jpg",
+      "f-00491.jpg",
+      "f-00492.jpg",
+      "f-00494.jpg",
+      "f-00495.jpg",
+      "f-00495.jpg",
+      "f-00496.jpg",
+      "f-00496.jpg",
+      "f-00497.jpg",
+      "f-00499.jpg",
+      "f-00500.jpg",
+      "f-00501.jpg",
+      "f-00501.jpg",
+      "f-00502.jpg",
+      "f-00503.jpg",
+      "f-00505.jpg",
+      "f-00506.jpg",
+      "f-00507.jpg",
+      "f-00507.jpg",
+      "f-00508.jpg",
+      "f-00509.jpg",
+      "f-00511.jpg",
+      "f-00512.jpg",
+      "f-00513.jpg",
+      "f-00513.jpg",
+      "f-00514.jpg",
+      "f-00515.jpg",
+      "f-00517.jpg",
+      "f-00518.jpg",
+      "f-00519.jpg",
+      "f-00519.jpg",
+      "f-00520.jpg",
+      "f-00521.jpg",
+      "f-00523.jpg",
+      "f-00524.jpg",
+      "f-00525.jpg",
+      "f-00525.jpg",
+      "f-00526.jpg",
+      "f-00527.jpg"
+     ]
+    }
+   ]
+  }
+ },
+ "afterStrip": {
+  "file": "015f9-after-diag-8frame-strip.jpg",
+  "size": [
+   6122,
+   3078
+  ],
+  "cellSize": 720,
+  "cropSource": "240x240",
+  "scale": 3,
+  "resample": "nearest",
+  "rows": [
+   "down_right",
+   "up_right",
+   "up_left",
+   "down_left"
+  ],
+  "columns": "gait rows 1..8",
+  "format": "same as before 015f9-diag-contact-strip.jpg"
+ },
+ "afterKeyframes": {
+  "down_right": {
+   "take": "diagonal(after)",
+   "runId": "DR",
+   "column": 7,
+   "keys": [
+    "KeyD",
+    "KeyS"
+   ],
+   "windowFromFirstFrame": [
+    0.825,
+    2.627
+   ],
+   "files": [
+    {
+     "gaitRow": 1,
+     "origFile": "frames-after/down_right/gait-01-orig.jpg",
+     "x3File": "frames-after/down_right/gait-01-x3.jpg",
+     "sourceFrameTs": 1798280663.084777,
+     "sourceFrameFile": "f-00055.jpg",
+     "traceAtFrame": {
+      "row": 1,
+      "col": 7,
+      "moving": true,
+      "facing": "down_right",
+      "pos": {
+       "x": 964.71,
+       "y": 795.29
+      },
+      "screenOffset": {
+       "x": 3.24,
+       "y": -3.24
+      }
+     },
+     "centerMarginMs": 66.2
+    },
+    {
+     "gaitRow": 2,
+     "origFile": "frames-after/down_right/gait-02-orig.jpg",
+     "x3File": "frames-after/down_right/gait-02-x3.jpg",
+     "sourceFrameTs": 1798280663.201439,
+     "sourceFrameFile": "f-00062.jpg",
+     "traceAtFrame": {
+      "row": 2,
+      "col": 7,
+      "moving": true,
+      "facing": "down_right",
+      "pos": {
+       "x": 978.86,
+       "y": 781.14
+      },
+      "screenOffset": {
+       "x": 17.13,
+       "y": -17.13
+      }
+     },
+     "centerMarginMs": 48.4
+    },
+    {
+     "gaitRow": 3,
+     "origFile": "frames-after/down_right/gait-03-orig.jpg",
+     "x3File": "frames-after/down_right/gait-03-x3.jpg",
+     "sourceFrameTs": 1798280663.318101,
+     "sourceFrameFile": "f-00069.jpg",
+     "traceAtFrame": {
+      "row": 3,
+      "col": 7,
+      "moving": true,
+      "facing": "down_right",
+      "pos": {
+       "x": 987.7,
+       "y": 772.3
+      },
+      "screenOffset": {
+       "x": 27.59,
+       "y": -27.59
+      }
+     },
+     "centerMarginMs": 31.9
+    },
+    {
+     "gaitRow": 4,
+     "origFile": "frames-after/down_right/gait-04-orig.jpg",
+     "x3File": "frames-after/down_right/gait-04-x3.jpg",
+     "sourceFrameTs": 1798280663.401431,
+     "sourceFrameFile": "f-00074.jpg",
+     "traceAtFrame": {
+      "row": 4,
+      "col": 7,
+      "moving": true,
+      "facing": "down_right",
+      "pos": {
+       "x": 1000.07,
+       "y": 759.93
+      },
+      "screenOffset": {
+       "x": 38.37,
+       "y": -36.6
+      }
+     },
+     "centerMarginMs": 44.6
+    },
+    {
+     "gaitRow": 5,
+     "origFile": "frames-after/down_right/gait-05-orig.jpg",
+     "x3File": "frames-after/down_right/gait-05-x3.jpg",
+     "sourceFrameTs": 1798280663.501427,
+     "sourceFrameFile": "f-00080.jpg",
+     "traceAtFrame": {
+      "row": 5,
+      "col": 7,
+      "moving": true,
+      "facing": "down_right",
+      "pos": {
+       "x": 1010.68,
+       "y": 749.32
+      },
+      "screenOffset": {
+       "x": 48.85,
+       "y": -40.53
+      }
+     },
+     "centerMarginMs": 49.4
+    },
+    {
+     "gaitRow": 6,
+     "origFile": "frames-after/down_right/gait-06-orig.jpg",
+     "x3File": "frames-after/down_right/gait-06-x3.jpg",
+     "sourceFrameTs": 1798280663.618089,
+     "sourceFrameFile": "f-00087.jpg",
+     "traceAtFrame": {
+      "row": 6,
+      "col": 7,
+      "moving": true,
+      "facing": "down_right",
+      "pos": {
+       "x": 1021.28,
+       "y": 738.72
+      },
+      "screenOffset": {
+       "x": 55.52,
+       "y": -42.33
+      }
+     },
+     "centerMarginMs": 48.9
+    },
+    {
+     "gaitRow": 7,
+     "origFile": "frames-after/down_right/gait-07-orig.jpg",
+     "x3File": "frames-after/down_right/gait-07-x3.jpg",
+     "sourceFrameTs": 1798280663.718084,
+     "sourceFrameFile": "f-00093.jpg",
+     "traceAtFrame": {
+      "row": 7,
+      "col": 7,
+      "moving": true,
+      "facing": "down_right",
+      "pos": {
+       "x": 1030.12,
+       "y": 729.88
+      },
+      "screenOffset": {
+       "x": 57.5,
+       "y": -42.87
+      }
+     },
+     "centerMarginMs": 47.9
+    },
+    {
+     "gaitRow": 8,
+     "origFile": "frames-after/down_right/gait-08-orig.jpg",
+     "x3File": "frames-after/down_right/gait-08-x3.jpg",
+     "sourceFrameTs": 1798280663.818081,
+     "sourceFrameFile": "f-00099.jpg",
+     "traceAtFrame": {
+      "row": 8,
+      "col": 7,
+      "moving": true,
+      "facing": "down_right",
+      "pos": {
+       "x": 1042.5,
+       "y": 717.5
+      },
+      "screenOffset": {
+       "x": 58.7,
+       "y": -43.2
+      }
+     },
+     "centerMarginMs": 48.1
+    }
+   ]
+  },
+  "up_right": {
+   "take": "diagonal(after)",
+   "runId": "UR",
+   "column": 5,
+   "keys": [
+    "KeyW",
+    "KeyD"
+   ],
+   "windowFromFirstFrame": [
+    5.373,
+    7.123
+   ],
+   "files": [
+    {
+     "gaitRow": 1,
+     "origFile": "frames-after/up_right/gait-01-orig.jpg",
+     "x3File": "frames-after/up_right/gait-01-x3.jpg",
+     "sourceFrameTs": 1798280667.63459,
+     "sourceFrameFile": "f-00328.jpg",
+     "traceAtFrame": {
+      "row": 1,
+      "col": 5,
+      "moving": true,
+      "facing": "up_right",
+      "pos": {
+       "x": 906.44,
+       "y": 741.94
+      },
+      "screenOffset": {
+       "x": -44.78,
+       "y": -21.2
+      }
+     },
+     "centerMarginMs": 81.6
+    },
+    {
+     "gaitRow": 2,
+     "origFile": "frames-after/up_right/gait-02-orig.jpg",
+     "x3File": "frames-after/up_right/gait-02-x3.jpg",
+     "sourceFrameTs": 1798280667.767918,
+     "sourceFrameFile": "f-00336.jpg",
+     "traceAtFrame": {
+      "row": 2,
+      "col": 5,
+      "moving": true,
+      "facing": "up_right",
+      "pos": {
+       "x": 920.58,
+       "y": 756.08
+      },
+      "screenOffset": {
+       "x": -30.82,
+       "y": -7.24
+      }
+     },
+     "centerMarginMs": 31.1
+    },
+    {
+     "gaitRow": 3,
+     "origFile": "frames-after/up_right/gait-03-orig.jpg",
+     "x3File": "frames-after/up_right/gait-03-x3.jpg",
+     "sourceFrameTs": 1798280667.851247,
+     "sourceFrameFile": "f-00341.jpg",
+     "traceAtFrame": {
+      "row": 3,
+      "col": 5,
+      "moving": true,
+      "facing": "up_right",
+      "pos": {
+       "x": 927.65,
+       "y": 763.15
+      },
+      "screenOffset": {
+       "x": -22.13,
+       "y": 1.45
+      }
+     },
+     "centerMarginMs": 49.2
+    },
+    {
+     "gaitRow": 4,
+     "origFile": "frames-after/up_right/gait-04-orig.jpg",
+     "x3File": "frames-after/up_right/gait-04-x3.jpg",
+     "sourceFrameTs": 1798280667.96791,
+     "sourceFrameFile": "f-00348.jpg",
+     "traceAtFrame": {
+      "row": 4,
+      "col": 5,
+      "moving": true,
+      "facing": "up_right",
+      "pos": {
+       "x": 941.8,
+       "y": 777.29
+      },
+      "screenOffset": {
+       "x": -9.63,
+       "y": 13.94
+      }
+     },
+     "centerMarginMs": 34.1
+    },
+    {
+     "gaitRow": 5,
+     "origFile": "frames-after/up_right/gait-05-orig.jpg",
+     "x3File": "frames-after/up_right/gait-05-x3.jpg",
+     "sourceFrameTs": 1798280668.05124,
+     "sourceFrameFile": "f-00353.jpg",
+     "traceAtFrame": {
+      "row": 5,
+      "col": 5,
+      "moving": true,
+      "facing": "up_right",
+      "pos": {
+       "x": 950.64,
+       "y": 786.13
+      },
+      "screenOffset": {
+       "x": -0.83,
+       "y": 22.74
+      }
+     },
+     "centerMarginMs": 44.2
+    },
+    {
+     "gaitRow": 6,
+     "origFile": "frames-after/up_right/gait-06-orig.jpg",
+     "x3File": "frames-after/up_right/gait-06-x3.jpg",
+     "sourceFrameTs": 1798280668.151235,
+     "sourceFrameFile": "f-00359.jpg",
+     "traceAtFrame": {
+      "row": 6,
+      "col": 5,
+      "moving": true,
+      "facing": "up_right",
+      "pos": {
+       "x": 959.47,
+       "y": 794.97
+      },
+      "screenOffset": {
+       "x": 9.64,
+       "y": 33.05
+      }
+     },
+     "centerMarginMs": 44.2
+    },
+    {
+     "gaitRow": 7,
+     "origFile": "frames-after/up_right/gait-07-orig.jpg",
+     "x3File": "frames-after/up_right/gait-07-x3.jpg",
+     "sourceFrameTs": 1798280668.251232,
+     "sourceFrameFile": "f-00365.jpg",
+     "traceAtFrame": {
+      "row": 7,
+      "col": 5,
+      "moving": true,
+      "facing": "up_right",
+      "pos": {
+       "x": 970.08,
+       "y": 805.58
+      },
+      "screenOffset": {
+       "x": 20.33,
+       "y": 39.06
+      }
+     },
+     "centerMarginMs": 47.8
+    },
+    {
+     "gaitRow": 8,
+     "origFile": "frames-after/up_right/gait-08-orig.jpg",
+     "x3File": "frames-after/up_right/gait-08-x3.jpg",
+     "sourceFrameTs": 1798280668.367894,
+     "sourceFrameFile": "f-00372.jpg",
+     "traceAtFrame": {
+      "row": 8,
+      "col": 5,
+      "moving": true,
+      "facing": "up_right",
+      "pos": {
+       "x": 984.22,
+       "y": 819.72
+      },
+      "screenOffset": {
+       "x": 32.8,
+       "y": 41.81
+      }
+     },
+     "centerMarginMs": 51.1
+    }
+   ]
+  },
+  "up_left": {
+   "take": "diagonal(after)",
+   "runId": "UL1",
+   "column": 3,
+   "keys": [
+    "KeyW",
+    "KeyA"
+   ],
+   "windowFromFirstFrame": [
+    2.638,
+    4.459
+   ],
+   "files": [
+    {
+     "gaitRow": 1,
+     "origFile": "frames-after/up_left/gait-01-orig.jpg",
+     "x3File": "frames-after/up_left/gait-01-x3.jpg",
+     "sourceFrameTs": 1798280665.568008,
+     "sourceFrameFile": "f-00204.jpg",
+     "traceAtFrame": {
+      "row": 1,
+      "col": 3,
+      "moving": true,
+      "facing": "up_left",
+      "pos": {
+       "x": 1079.21,
+       "y": 677.22
+      },
+      "screenOffset": {
+       "x": -21.72,
+       "y": 35.71
+      }
+     },
+     "centerMarginMs": 50.0
+    },
+    {
+     "gaitRow": 2,
+     "origFile": "frames-after/up_left/gait-02-orig.jpg",
+     "x3File": "frames-after/up_left/gait-02-x3.jpg",
+     "sourceFrameTs": 1798280665.668004,
+     "sourceFrameFile": "f-00210.jpg",
+     "traceAtFrame": {
+      "row": 2,
+      "col": 3,
+      "moving": true,
+      "facing": "up_left",
+      "pos": {
+       "x": 1066.84,
+       "y": 689.59
+      },
+      "screenOffset": {
+       "x": -32.47,
+       "y": 40.19
+      }
+     },
+     "centerMarginMs": 30.0
+    },
+    {
+     "gaitRow": 3,
+     "origFile": "frames-after/up_left/gait-03-orig.jpg",
+     "x3File": "frames-after/up_left/gait-03-x3.jpg",
+     "sourceFrameTs": 1798280665.751334,
+     "sourceFrameFile": "f-00215.jpg",
+     "traceAtFrame": {
+      "row": 3,
+      "col": 3,
+      "moving": true,
+      "facing": "up_left",
+      "pos": {
+       "x": 1058.0,
+       "y": 698.43
+      },
+      "screenOffset": {
+       "x": -41.36,
+       "y": 41.83
+      }
+     },
+     "centerMarginMs": 46.7
+    },
+    {
+     "gaitRow": 4,
+     "origFile": "frames-after/up_left/gait-04-orig.jpg",
+     "x3File": "frames-after/up_left/gait-04-x3.jpg",
+     "sourceFrameTs": 1798280665.851331,
+     "sourceFrameFile": "f-00221.jpg",
+     "traceAtFrame": {
+      "row": 4,
+      "col": 3,
+      "moving": true,
+      "facing": "up_left",
+      "pos": {
+       "x": 1047.39,
+       "y": 709.04
+      },
+      "screenOffset": {
+       "x": -51.13,
+       "y": 42.72
+      }
+     },
+     "centerMarginMs": 46.7
+    },
+    {
+     "gaitRow": 5,
+     "origFile": "frames-after/up_left/gait-05-orig.jpg",
+     "x3File": "frames-after/up_left/gait-05-x3.jpg",
+     "sourceFrameTs": 1798280665.967992,
+     "sourceFrameFile": "f-00228.jpg",
+     "traceAtFrame": {
+      "row": 5,
+      "col": 3,
+      "moving": true,
+      "facing": "up_left",
+      "pos": {
+       "x": 1035.02,
+       "y": 721.41
+      },
+      "screenOffset": {
+       "x": -56.37,
+       "y": 43.14
+      }
+     },
+     "centerMarginMs": 50.0
+    },
+    {
+     "gaitRow": 6,
+     "origFile": "frames-after/up_left/gait-06-orig.jpg",
+     "x3File": "frames-after/up_left/gait-06-x3.jpg",
+     "sourceFrameTs": 1798280666.067988,
+     "sourceFrameFile": "f-00234.jpg",
+     "traceAtFrame": {
+      "row": 6,
+      "col": 3,
+      "moving": true,
+      "facing": "up_left",
+      "pos": {
+       "x": 1026.18,
+       "y": 730.25
+      },
+      "screenOffset": {
+       "x": -58.1,
+       "y": 43.28
+      }
+     },
+     "centerMarginMs": 31.0
+    },
+    {
+     "gaitRow": 7,
+     "origFile": "frames-after/up_left/gait-07-orig.jpg",
+     "x3File": "frames-after/up_left/gait-07-x3.jpg",
+     "sourceFrameTs": 1798280666.151318,
+     "sourceFrameFile": "f-00239.jpg",
+     "traceAtFrame": {
+      "row": 7,
+      "col": 3,
+      "moving": true,
+      "facing": "up_left",
+      "pos": {
+       "x": 1015.57,
+       "y": 740.86
+      },
+      "screenOffset": {
+       "x": -58.76,
+       "y": 43.32
+      }
+     },
+     "centerMarginMs": 49.3
+    },
+    {
+     "gaitRow": 8,
+     "origFile": "frames-after/up_left/gait-08-orig.jpg",
+     "x3File": "frames-after/up_left/gait-08-x3.jpg",
+     "sourceFrameTs": 1798280666.251314,
+     "sourceFrameFile": "f-00245.jpg",
+     "traceAtFrame": {
+      "row": 8,
+      "col": 3,
+      "moving": true,
+      "facing": "up_left",
+      "pos": {
+       "x": 1006.73,
+       "y": 749.7
+      },
+      "screenOffset": {
+       "x": -59.12,
+       "y": 43.36
+      }
+     },
+     "centerMarginMs": 32.3
+    }
+   ]
+  },
+  "down_left": {
+   "take": "diagonal(after)",
+   "runId": "DL1",
+   "column": 1,
+   "keys": [
+    "KeyS",
+    "KeyA"
+   ],
+   "windowFromFirstFrame": [
+    7.124,
+    8.973
+   ],
+   "files": [
+    {
+     "gaitRow": 1,
+     "origFile": "frames-after/down_left/gait-01-orig.jpg",
+     "x3File": "frames-after/down_left/gait-01-x3.jpg",
+     "sourceFrameTs": 1798280670.117822,
+     "sourceFrameFile": "f-00477.jpg",
+     "traceAtFrame": {
+      "row": 1,
+      "col": 1,
+      "moving": true,
+      "facing": "down_left",
+      "pos": {
+       "x": 1007.79,
+       "y": 843.29
+      },
+      "screenOffset": {
+       "x": -28.06,
+       "y": -39.12
+      }
+     },
+     "centerMarginMs": 31.8
+    },
+    {
+     "gaitRow": 2,
+     "origFile": "frames-after/down_left/gait-02-orig.jpg",
+     "x3File": "frames-after/down_left/gait-02-x3.jpg",
+     "sourceFrameTs": 1798280670.234484,
+     "sourceFrameFile": "f-00484.jpg",
+     "traceAtFrame": {
+      "row": 2,
+      "col": 1,
+      "moving": true,
+      "facing": "down_left",
+      "pos": {
+       "x": 993.65,
+       "y": 829.15
+      },
+      "screenOffset": {
+       "x": -40.51,
+       "y": -41.84
+      }
+     },
+     "centerMarginMs": 48.5
+    },
+    {
+     "gaitRow": 3,
+     "origFile": "frames-after/down_left/gait-03-orig.jpg",
+     "x3File": "frames-after/down_left/gait-03-x3.jpg",
+     "sourceFrameTs": 1798280670.334479,
+     "sourceFrameFile": "f-00490.jpg",
+     "traceAtFrame": {
+      "row": 3,
+      "col": 1,
+      "moving": true,
+      "facing": "down_left",
+      "pos": {
+       "x": 984.81,
+       "y": 820.31
+      },
+      "screenOffset": {
+       "x": -50.49,
+       "y": -42.73
+      }
+     },
+     "centerMarginMs": 47.5
+    },
+    {
+     "gaitRow": 4,
+     "origFile": "frames-after/down_left/gait-04-orig.jpg",
+     "x3File": "frames-after/down_left/gait-04-x3.jpg",
+     "sourceFrameTs": 1798280670.434476,
+     "sourceFrameFile": "f-00496.jpg",
+     "traceAtFrame": {
+      "row": 4,
+      "col": 1,
+      "moving": true,
+      "facing": "down_left",
+      "pos": {
+       "x": 974.21,
+       "y": 809.7
+      },
+      "screenOffset": {
+       "x": -55.63,
+       "y": -43.11
+      }
+     },
+     "centerMarginMs": 32.5
+    },
+    {
+     "gaitRow": 5,
+     "origFile": "frames-after/down_left/gait-05-orig.jpg",
+     "x3File": "frames-after/down_left/gait-05-x3.jpg",
+     "sourceFrameTs": 1798280670.517806,
+     "sourceFrameFile": "f-00501.jpg",
+     "traceAtFrame": {
+      "row": 5,
+      "col": 1,
+      "moving": true,
+      "facing": "down_left",
+      "pos": {
+       "x": 963.6,
+       "y": 799.09
+      },
+      "screenOffset": {
+       "x": -57.58,
+       "y": -43.24
+      }
+     },
+     "centerMarginMs": 47.8
+    },
+    {
+     "gaitRow": 6,
+     "origFile": "frames-after/down_left/gait-06-orig.jpg",
+     "x3File": "frames-after/down_left/gait-06-x3.jpg",
+     "sourceFrameTs": 1798280670.617801,
+     "sourceFrameFile": "f-00507.jpg",
+     "traceAtFrame": {
+      "row": 6,
+      "col": 1,
+      "moving": true,
+      "facing": "down_left",
+      "pos": {
+       "x": 952.99,
+       "y": 788.49
+      },
+      "screenOffset": {
+       "x": -58.72,
+       "y": -43.33
+      }
+     },
+     "centerMarginMs": 47.8
+    },
+    {
+     "gaitRow": 7,
+     "origFile": "frames-after/down_left/gait-07-orig.jpg",
+     "x3File": "frames-after/down_left/gait-07-x3.jpg",
+     "sourceFrameTs": 1798280670.717798,
+     "sourceFrameFile": "f-00513.jpg",
+     "traceAtFrame": {
+      "row": 7,
+      "col": 1,
+      "moving": true,
+      "facing": "down_left",
+      "pos": {
+       "x": 942.39,
+       "y": 777.88
+      },
+      "screenOffset": {
+       "x": -59.11,
+       "y": -43.36
+      }
+     },
+     "centerMarginMs": 47.8
+    },
+    {
+     "gaitRow": 8,
+     "origFile": "frames-after/down_left/gait-08-orig.jpg",
+     "x3File": "frames-after/down_left/gait-08-x3.jpg",
+     "sourceFrameTs": 1798280670.817793,
+     "sourceFrameFile": "f-00519.jpg",
+     "traceAtFrame": {
+      "row": 8,
+      "col": 1,
+      "moving": true,
+      "facing": "down_left",
+      "pos": {
+       "x": 931.78,
+       "y": 767.27
+      },
+      "screenOffset": {
+       "x": -59.27,
+       "y": -43.38
+      }
+     },
+     "centerMarginMs": 48.8
+    }
+   ]
+  }
+ },
+ "beforeVsAfterNativeDiff": {
+  "isolationValid": false,
+  "purpose": "exploratory only: native 48×72 anchor box on same gait rows, mean abs RGB diff 0..255 (head band y<34 = 015F-8 modified band; body y>=34 never modified by 015F-8)",
+  "perDirection": {
+   "down_right": {
+    "rows": 8,
+    "startRow": 1,
+    "nativeBox": "48x72 at player anchor",
+    "meanAbsDiffPixel0_255": {
+     "headYlt34": 18.83,
+     "bodyYge34": 17.97,
+     "whole": 18.38
+    }
+   },
+   "up_right": {
+    "rows": 8,
+    "startRow": 1,
+    "nativeBox": "48x72 at player anchor",
+    "meanAbsDiffPixel0_255": {
+     "headYlt34": 30.66,
+     "bodyYge34": 29.85,
+     "whole": 30.23
+    }
+   },
+   "up_left": {
+    "rows": 8,
+    "startRow": 4,
+    "nativeBox": "48x72 at player anchor",
+    "meanAbsDiffPixel0_255": {
+     "headYlt34": 22.28,
+     "bodyYge34": 20.88,
+     "whole": 21.54
+    }
+   },
+   "down_left": {
+    "rows": 8,
+    "startRow": 2,
+    "nativeBox": "48x72 at player anchor",
+    "meanAbsDiffPixel0_255": {
+     "headYlt34": 25.31,
+     "bodyYge34": 24.83,
+     "whole": 25.06
+    }
+   }
+  },
+  "interpretation": "NOT a clean isolation: the 48×72 box includes background tiles and the two takes are separate runs with different camera sub-pixel offsets, so background/timing differences dominate; head and body diffs are nearly the same (e.g. down_right 18.83 vs 17.97). Do NOT cite this as head-only evidence. Runtime art revert is proven by runtimeTextureVerification (live texture byte-identical to reverted coarse sheet 8cf08f4, differs from BEFORE coarse) and visually by the before/after strip & comparison video."
+ },
+ "knownLimitationsAfter": [
+  "H5 headless Chrome 60Hz only; no WeChat device / 120–144Hz test.",
+  "after closeup uses the diagonal take only (no cardinal preamble); before closeup 015f9-current-diag-closeup.mp4 had a 2.98s cardinal preamble at its start — the diagonal segment inside it (from 2.983s) is the same before take used in the before/after comparison.",
+  "before/after comparison is row/phase-aligned segmented (each direction 2 full cycles, 6 actual frames per gait row, 96 frames/dir; 384 frames = 6.400s) rather than a single unbroken 60fps real-time track; this is equal-speed/equal-phase segmented alignment to remove take-to-take timing jitter.",
+  "Footer labels are drawn only in the 44px bottom margin; the two 720x720 picture areas have no text/lines except a 2px gold divider at the panel boundary.",
+  "After-run cardinal take recorded 58.0fps (not used in any deliverable); after diagonal 60.004fps and pure 59.93fps are the used takes.",
+  "Pure normal gameplay is 13.87s: each segment ~0.76s (≈0.95 gait cycle), two loops; diagonal/cardinal turns are real key transitions (facing switches within 1–10 trace samples after each keydown), not separate stop-and-pose clips.",
+  "After revert was applied with git checkout 8cf08f4 -- (staged, not committed) by lead; this evidence dir only added files; HEAD remains a8474c5."
+ ],
+ "files": [
+  "015f9-after-diag-closeup.mp4",
+  "015f9-before-after-diag-closeup.mp4",
+  "015f9-after-normal-pure.mp4",
+  "015f9-after-diag-8frame-strip.jpg",
+  "frames-after/",
+  "015f9-after-normal-pure.mp4",
+  "h5/015f9-after-manifest.json"
+ ],
+ "ok": true
+}

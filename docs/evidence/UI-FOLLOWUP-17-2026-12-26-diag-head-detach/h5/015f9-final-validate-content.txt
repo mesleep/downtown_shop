@@ -1,0 +1,14 @@
+
+> town-shop@0.1.0-dev validate:content
+> vitest run --config vitest.config.ts tests/unit/config/contentFiles.test.ts
+
+
+ RUN  v4.0.18 /Users/a1-6/aiworkplace/downtown_shop
+
+ ✓ tests/unit/config/contentFiles.test.ts (3 tests) 3ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  18:41:18
+   Duration  158ms (transform 88ms, setup 0ms, import 109ms, tests 3ms, environment 0ms)
+

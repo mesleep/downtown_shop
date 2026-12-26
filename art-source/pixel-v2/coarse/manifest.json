@@ -32,8 +32,8 @@
         "path": "assets/resources/art/characters/player/sheet.png",
         "width": 384,
         "height": 648,
-        "bytes": 277104,
-        "sha256": "3c137860770057d58495b29bfd70a80f082e6da5f50571d2cc146cd828ab8ae5",
+        "bytes": 276988,
+        "sha256": "8b9e1429bfbc55da19221888e089fb8f730662cc978e735fc7e29b897742ab11",
         "alpha": {
           "alphaMin": 0,
           "alphaMax": 255,
@@ -49,8 +49,8 @@
         "path": "art-source/pixel-v2/coarse/characters/player/sheet.png",
         "width": 384,
         "height": 648,
-        "bytes": 114171,
-        "sha256": "15e3e6a38bb051095efbc48cc8c076c68378b269919a18b5ea8105f6eee5e4a6",
+        "bytes": 112458,
+        "sha256": "89a77f020b87e0032f8114605695954942c0768ea7571da830e5819b541799b6",
         "alpha": {
           "alphaMin": 0,
           "alphaMax": 255,
