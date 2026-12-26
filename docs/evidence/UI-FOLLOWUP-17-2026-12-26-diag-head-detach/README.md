@@ -156,7 +156,7 @@ right → down → left → up 连续真实键盘方环，每向 1.7s，中间 0
 ```bash
 cd /Users/a1-6/aiworkplace/downtown_shop
 # 0) Creator Preview 7456 已由 GUI 运行（本任务不启停/不杀）。独立 headless CDP 9521（profile /tmp/dsh-cdp-gaitf9）：
-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --remote-debugging-port=9521 \
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --mute-audio --remote-debugging-port=9521 \
   --user-data-dir=/tmp/dsh-cdp-gaitf9 --no-first-run --no-default-browser-check --disable-background-networking \
   --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows \
   --window-size=1400,900 about:blank &
@@ -296,3 +296,10 @@ for f in 015f9-after-diag-closeup.mp4 015f9-before-after-diag-closeup.mp4 015f9-
 - GPT 对四斜向美术（右下/左下/右上/左上、row3/7、循环衔接）全部判“通过”；认为 001 同相位对照已明确显示回退后头不再像独立移动零件；002 正常游戏视角下斜向与正交协调程度足够接近。头部相对稳定、摆动比身体小是可接受的（自然行走头部本就稳定），继续重绘颈肩收益有限；不需要补录、再迭代或重生成素材。
 - 参数正式冻结：150px/s、8帧、10fps、1.25Hz、2.5步/秒、C120；八方向美术恢复至 `8cf08f4`；015H/控制逻辑保留；867/867、tsc、validate 报告被接受。
 - 最终本地提交见根 README/ROADMAP 与 `git log`；未 push。
+
+
+## 12. 录制期间系统 BGM 说明（2026-12-26 18:24:56–18:33:31）
+
+- 18:46 用户反馈“游戏关掉了仍一直有 BGM”。排查：`coreaudiod` 日志显示 18:24:56–18:33:31 有 `BuiltInSpeakerDevice` IO，on behalf of **pid 56203 = Google Chrome Helper (Aperitif)**，TCC 归属 `com.deepseek.dsh`——即本任务 after-revert 录制使用的 **headless Chrome 9521（profile /tmp/dsh-cdp-gaitf9b）** 在录完 after-run1/after-pure 后仍停留在游戏页面；该实例启动时**未加 `--mute-audio`**，H5 BGM 经系统扬声器放出了约 8.5 分钟。时间与 after diagonal 18:24:22–18:24:36、after pure 18:25:06–18:25:20 吻合。
+- 18:33:31 该 headless 实例被停止后，coreaudiod 显示 Speaker IO 已停；18:44/18:46 复查：无 headless Chrome 进程、Chrome 无游戏标签（仅 Aizex/Requests/下载记录/GPT 对话）、`pmset` 无 audio-out 断言、coreaudiod 无 Speaker start；当前 BGM 已无输出。
+- **以后所有 H5 自动录制 headless Chrome 启动参数加 `--mute-audio`，并在录完立即关闭实例**（上方复现命令已补 `--mute-audio`）。Creator 7456 预览服务器只是 HTTP 服务，本身不播放 BGM/不持有音频输出。
