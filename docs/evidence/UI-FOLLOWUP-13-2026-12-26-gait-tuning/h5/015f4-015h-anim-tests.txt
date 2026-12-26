@@ -1,0 +1,12 @@
+
+ RUN  v4.0.18 /Users/a1-6/aiworkplace/downtown_shop
+
+ ✓ tests/unit/animation/PlayerFootContact.test.ts (7 tests) 4ms
+ ✓ tests/unit/world/PlayerAnimationClock.test.ts (13 tests) 24ms
+ ✓ tests/integration/art/CharacterAnimationSheets.test.ts (12 tests) 198ms
+
+ Test Files  3 passed (3)
+      Tests  32 passed (32)
+   Start at  08:51:25
+   Duration  317ms (transform 211ms, setup 0ms, import 272ms, tests 226ms, environment 0ms)
+

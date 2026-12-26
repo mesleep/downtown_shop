@@ -1,0 +1,973 @@
+{
+ "tag": "015f4-baseline-controls",
+ "takes": {
+  "01-eight-turns": {
+   "fps": 60,
+   "frames": 319,
+   "durationSeconds": 5.316,
+   "rowsMoving": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "zeroIdle": 0,
+   "row0Moving": 0,
+   "stops": 102,
+   "colFacing": {
+    "movingSamples": 249,
+    "columns": {
+     "6": 33,
+     "5": 35,
+     "4": 48,
+     "3": 31,
+     "0": 66,
+     "7": 36
+    },
+    "facing": {
+     "right": 33,
+     "up_right": 35,
+     "up": 48,
+     "up_left": 31,
+     "down": 66,
+     "down_right": 36
+    },
+    "mismatchSamples": 0,
+    "mismatchFirst": []
+   },
+   "movingSamples": 249,
+   "restartsFromPhase0": 2,
+   "phaseStart": 0.028,
+   "phaseEnd": 0.632,
+   "phaseAdvanceCycles": 6.604,
+   "phaseBackwardJumps": 0,
+   "badMovingRows": 0,
+   "rowPhaseMismatch": 0,
+   "delta": [
+    82.86,
+    -0.74
+   ],
+   "netDist": 82.86,
+   "vmax": 84.0,
+   "totalStep": 309.71,
+   "events": [
+    {
+     "event": "to right",
+     "t": 0.329,
+     "beforeMoving": false,
+     "afterMoving": true,
+     "phaseBefore": null,
+     "phaseAfter": 0.028,
+     "rowBefore": 0,
+     "rowAfter": 0,
+     "colBefore": 6,
+     "colAfter": 6
+    },
+    {
+     "event": "to up_right",
+     "t": 0.889,
+     "beforeMoving": true,
+     "afterMoving": true,
+     "phaseBefore": 0.959,
+     "phaseAfter": 0.986,
+     "rowBefore": 8,
+     "rowAfter": 8,
+     "colBefore": 6,
+     "colAfter": 5
+    },
+    {
+     "event": "to up",
+     "t": 1.44,
+     "beforeMoving": true,
+     "afterMoving": true,
+     "phaseBefore": 0.894,
+     "phaseAfter": 0.948,
+     "rowBefore": 8,
+     "rowAfter": 8,
+     "colBefore": 5,
+     "colAfter": 5
+    },
+    {
+     "event": "to up_left",
+     "t": 1.991,
+     "beforeMoving": true,
+     "afterMoving": true,
+     "phaseBefore": 0.88,
+     "phaseAfter": 0.907,
+     "rowBefore": 8,
+     "rowAfter": 8,
+     "colBefore": 4,
+     "colAfter": 3
+    },
+    {
+     "event": "to left",
+     "t": 2.542,
+     "beforeMoving": true,
+     "afterMoving": true,
+     "phaseBefore": 0.823,
+     "phaseAfter": 0.823,
+     "rowBefore": 7,
+     "rowAfter": 7,
+     "colBefore": 4,
+     "colAfter": 4
+    },
+    {
+     "event": "to down_left",
+     "t": 3.093,
+     "beforeMoving": false,
+     "afterMoving": true,
+     "phaseBefore": null,
+     "phaseAfter": 0.026,
+     "rowBefore": 0,
+     "rowAfter": 0,
+     "colBefore": 4,
+     "colAfter": 4
+    },
+    {
+     "event": "to down",
+     "t": 3.645,
+     "beforeMoving": true,
+     "afterMoving": true,
+     "phaseBefore": 0.663,
+     "phaseAfter": 0.692,
+     "rowBefore": 6,
+     "rowAfter": 6,
+     "colBefore": 0,
+     "colAfter": 0
+    },
+    {
+     "event": "to down_right",
+     "t": 4.205,
+     "beforeMoving": true,
+     "afterMoving": true,
+     "phaseBefore": 0.654,
+     "phaseAfter": 0.682,
+     "rowBefore": 6,
+     "rowAfter": 6,
+     "colBefore": 0,
+     "colAfter": 7
+    },
+    {
+     "event": "release",
+     "t": 4.755,
+     "beforeMoving": true,
+     "afterMoving": true,
+     "phaseBefore": 0.615,
+     "phaseAfter": 0.63,
+     "rowBefore": 5,
+     "rowAfter": 6,
+     "colBefore": 7,
+     "colAfter": 7
+    }
+   ]
+  },
+  "02-reverse180": {
+   "fps": 60,
+   "frames": 258,
+   "durationSeconds": 4.3,
+   "rowsMoving": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "zeroIdle": 0,
+   "row0Moving": 0,
+   "stops": 81,
+   "colFacing": {
+    "movingSamples": 210,
+    "columns": {
+     "6": 54,
+     "2": 52,
+     "3": 2,
+     "4": 51,
+     "0": 51
+    },
+    "facing": {
+     "right": 54,
+     "left": 52,
+     "up_left": 2,
+     "up": 51,
+     "down": 51
+    },
+    "mismatchSamples": 0,
+    "mismatchFirst": []
+   },
+   "movingSamples": 210,
+   "restartsFromPhase0": 1,
+   "phaseStart": 0.009,
+   "phaseEnd": 0.818,
+   "phaseAdvanceCycles": 5.808,
+   "phaseBackwardJumps": 0,
+   "badMovingRows": 0,
+   "rowPhaseMismatch": 0,
+   "delta": [
+    0.44,
+    2.57
+   ],
+   "netDist": 2.61,
+   "vmax": 84.0,
+   "totalStep": 282.04,
+   "events": [
+    {
+     "event": "to right",
+     "t": 0.325,
+     "beforeMoving": false,
+     "afterMoving": true,
+     "phaseBefore": null,
+     "phaseAfter": 0.009,
+     "rowBefore": 0,
+     "rowAfter": 1,
+     "colBefore": 6,
+     "colAfter": 6
+    },
+    {
+     "event": "to left",
+     "t": 1.176,
+     "beforeMoving": true,
+     "afterMoving": true,
+     "phaseBefore": 0.455,
+     "phaseAfter": 0.455,
+     "rowBefore": 4,
+     "rowAfter": 4,
+     "colBefore": 6,
+     "colAfter": 6
+    },
+    {
+     "event": "to up",
+     "t": 2.038,
+     "beforeMoving": true,
+     "afterMoving": true,
+     "phaseBefore": 0.906,
+     "phaseAfter": 0.928,
+     "rowBefore": 8,
+     "rowAfter": 8,
+     "colBefore": 2,
+     "colAfter": 3
+    },
+    {
+     "event": "to down",
+     "t": 2.888,
+     "beforeMoving": true,
+     "afterMoving": true,
+     "phaseBefore": 0.35,
+     "phaseAfter": 0.394,
+     "rowBefore": 3,
+     "rowAfter": 4,
+     "colBefore": 4,
+     "colAfter": 4
+    },
+    {
+     "event": "release",
+     "t": 3.739,
+     "beforeMoving": true,
+     "afterMoving": true,
+     "phaseBefore": 0.801,
+     "phaseAfter": 0.816,
+     "rowBefore": 7,
+     "rowAfter": 7,
+     "colBefore": 0,
+     "colAfter": 0
+    }
+   ]
+  },
+  "03-start-stop": {
+   "fps": 60,
+   "frames": 330,
+   "durationSeconds": 5.5,
+   "rowsMoving": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "zeroIdle": 0,
+   "row0Moving": 0,
+   "stops": 221,
+   "colFacing": {
+    "movingSamples": 142,
+    "columns": {
+     "6": 71,
+     "0": 71
+    },
+    "facing": {
+     "right": 71,
+     "down": 71
+    },
+    "mismatchSamples": 0,
+    "mismatchFirst": []
+   },
+   "movingSamples": 142,
+   "restartsFromPhase0": 4,
+   "phaseStart": 0.009,
+   "phaseEnd": 0.947,
+   "phaseAdvanceCycles": 3.939,
+   "phaseBackwardJumps": 0,
+   "badMovingRows": 0,
+   "rowPhaseMismatch": 0,
+   "delta": [
+    90.93,
+    -92.33
+   ],
+   "netDist": 129.59,
+   "vmax": 84.0,
+   "totalStep": 184.51,
+   "events": [
+    {
+     "event": "D down",
+     "t": 0.323,
+     "beforeMoving": false,
+     "afterMoving": true,
+     "phaseBefore": null,
+     "phaseAfter": 0.009,
+     "rowBefore": 0,
+     "rowAfter": 1,
+     "colBefore": 6,
+     "colAfter": 6
+    },
+    {
+     "event": "D up",
+     "t": 0.874,
+     "beforeMoving": true,
+     "afterMoving": true,
+     "phaseBefore": 0.928,
+     "phaseAfter": 0.946,
+     "rowBefore": 8,
+     "rowAfter": 8,
+     "colBefore": 6,
+     "colAfter": 6
+    },
+    {
+     "event": "D down",
+     "t": 1.575,
+     "beforeMoving": false,
+     "afterMoving": true,
+     "phaseBefore": null,
+     "phaseAfter": 0.026,
+     "rowBefore": 0,
+     "rowAfter": 0,
+     "colBefore": 6,
+     "colAfter": 6
+    },
+    {
+     "event": "D up",
+     "t": 2.127,
+     "beforeMoving": true,
+     "afterMoving": true,
+     "phaseBefore": 0.926,
+     "phaseAfter": 0.945,
+     "rowBefore": 8,
+     "rowAfter": 8,
+     "colBefore": 6,
+     "colAfter": 6
+    },
+    {
+     "event": "S down",
+     "t": 2.828,
+     "beforeMoving": false,
+     "afterMoving": true,
+     "phaseBefore": null,
+     "phaseAfter": 0.009,
+     "rowBefore": 0,
+     "rowAfter": 1,
+     "colBefore": 6,
+     "colAfter": 0
+    },
+    {
+     "event": "S up",
+     "t": 3.388,
+     "beforeMoving": true,
+     "afterMoving": true,
+     "phaseBefore": 0.928,
+     "phaseAfter": 0.974,
+     "rowBefore": 8,
+     "rowAfter": 8,
+     "colBefore": 0,
+     "colAfter": 0
+    },
+    {
+     "event": "S down",
+     "t": 4.088,
+     "beforeMoving": false,
+     "afterMoving": true,
+     "phaseBefore": null,
+     "phaseAfter": 0.026,
+     "rowBefore": 0,
+     "rowAfter": 0,
+     "colBefore": 0,
+     "colAfter": 0
+    },
+    {
+     "event": "S up",
+     "t": 4.638,
+     "beforeMoving": true,
+     "afterMoving": true,
+     "phaseBefore": 0.899,
+     "phaseAfter": 0.945,
+     "rowBefore": 8,
+     "rowAfter": 8,
+     "colBefore": 0,
+     "colAfter": 0
+    }
+   ]
+  },
+  "04-downright": {
+   "fps": 60,
+   "frames": 124,
+   "durationSeconds": 2.067,
+   "rowsMoving": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "zeroIdle": 0,
+   "row0Moving": 0,
+   "stops": 83,
+   "colFacing": {
+    "movingSamples": 74,
+    "columns": {
+     "7": 74
+    },
+    "facing": {
+     "down_right": 74
+    },
+    "mismatchSamples": 0,
+    "mismatchFirst": []
+   },
+   "movingSamples": 74,
+   "restartsFromPhase0": 1,
+   "phaseStart": 0.009,
+   "phaseEnd": 0.085,
+   "phaseAdvanceCycles": 2.076,
+   "phaseBackwardJumps": 0,
+   "badMovingRows": 0,
+   "rowPhaseMismatch": 0,
+   "delta": [
+    70.76,
+    -70.76
+   ],
+   "netDist": 100.07,
+   "vmax": 84.0,
+   "totalStep": 100.07,
+   "events": [
+    {
+     "event": "keys down",
+     "t": 0.317,
+     "beforeMoving": false,
+     "afterMoving": true,
+     "phaseBefore": null,
+     "phaseAfter": 0.009,
+     "rowBefore": 0,
+     "rowAfter": 0,
+     "colBefore": 7,
+     "colAfter": 7
+    },
+    {
+     "event": "keys up",
+     "t": 1.523,
+     "beforeMoving": true,
+     "afterMoving": true,
+     "phaseBefore": 0.068,
+     "phaseAfter": 0.083,
+     "rowBefore": 1,
+     "rowAfter": 1,
+     "colBefore": 7,
+     "colAfter": 7
+    }
+   ]
+  },
+  "05-downleft": {
+   "fps": 60,
+   "frames": 124,
+   "durationSeconds": 2.067,
+   "rowsMoving": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "zeroIdle": 0,
+   "row0Moving": 0,
+   "stops": 82,
+   "colFacing": {
+    "movingSamples": 75,
+    "columns": {
+     "1": 75
+    },
+    "facing": {
+     "down_left": 75
+    },
+    "mismatchSamples": 0,
+    "mismatchFirst": []
+   },
+   "movingSamples": 75,
+   "restartsFromPhase0": 1,
+   "phaseStart": 0.009,
+   "phaseEnd": 0.085,
+   "phaseAdvanceCycles": 2.076,
+   "phaseBackwardJumps": 0,
+   "badMovingRows": 0,
+   "rowPhaseMismatch": 0,
+   "delta": [
+    -70.76,
+    -70.76
+   ],
+   "netDist": 100.07,
+   "vmax": 84.0,
+   "totalStep": 102.13,
+   "events": [
+    {
+     "event": "keys down",
+     "t": 0.323,
+     "beforeMoving": false,
+     "afterMoving": true,
+     "phaseBefore": null,
+     "phaseAfter": 0.009,
+     "rowBefore": 0,
+     "rowAfter": 1,
+     "colBefore": 1,
+     "colAfter": 1
+    },
+    {
+     "event": "keys up",
+     "t": 1.525,
+     "beforeMoving": true,
+     "afterMoving": true,
+     "phaseBefore": 0.068,
+     "phaseAfter": 0.068,
+     "rowBefore": 1,
+     "rowAfter": 1,
+     "colBefore": 1,
+     "colAfter": 1
+    }
+   ]
+  },
+  "06-upright": {
+   "fps": 60,
+   "frames": 125,
+   "durationSeconds": 2.083,
+   "rowsMoving": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "zeroIdle": 0,
+   "row0Moving": 0,
+   "stops": 81,
+   "colFacing": {
+    "movingSamples": 77,
+    "columns": {
+     "4": 1,
+     "5": 76
+    },
+    "facing": {
+     "up": 1,
+     "up_right": 76
+    },
+    "mismatchSamples": 0,
+    "mismatchFirst": []
+   },
+   "movingSamples": 77,
+   "restartsFromPhase0": 1,
+   "phaseStart": 0.009,
+   "phaseEnd": 0.117,
+   "phaseAdvanceCycles": 2.108,
+   "phaseBackwardJumps": 0,
+   "badMovingRows": 0,
+   "rowPhaseMismatch": 0,
+   "delta": [
+    71.44,
+    72.06
+   ],
+   "netDist": 101.47,
+   "vmax": 84.0,
+   "totalStep": 102.27,
+   "events": [
+    {
+     "event": "keys down",
+     "t": 0.327,
+     "beforeMoving": false,
+     "afterMoving": true,
+     "phaseBefore": null,
+     "phaseAfter": 0.009,
+     "rowBefore": 0,
+     "rowAfter": 1,
+     "colBefore": 5,
+     "colAfter": 4
+    },
+    {
+     "event": "keys up",
+     "t": 1.538,
+     "beforeMoving": true,
+     "afterMoving": true,
+     "phaseBefore": 0.1,
+     "phaseAfter": 0.1,
+     "rowBefore": 1,
+     "rowAfter": 1,
+     "colBefore": 5,
+     "colAfter": 5
+    }
+   ]
+  },
+  "07-upleft": {
+   "fps": 60,
+   "frames": 124,
+   "durationSeconds": 2.067,
+   "rowsMoving": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "zeroIdle": 0,
+   "row0Moving": 0,
+   "stops": 83,
+   "colFacing": {
+    "movingSamples": 74,
+    "columns": {
+     "3": 74
+    },
+    "facing": {
+     "up_left": 74
+    },
+    "mismatchSamples": 0,
+    "mismatchFirst": []
+   },
+   "movingSamples": 74,
+   "restartsFromPhase0": 1,
+   "phaseStart": 0.009,
+   "phaseEnd": 0.083,
+   "phaseAdvanceCycles": 2.074,
+   "phaseBackwardJumps": 0,
+   "badMovingRows": 0,
+   "rowPhaseMismatch": 0,
+   "delta": [
+    -70.76,
+    70.76
+   ],
+   "netDist": 100.07,
+   "vmax": 84.0,
+   "totalStep": 100.73,
+   "events": [
+    {
+     "event": "keys down",
+     "t": 0.316,
+     "beforeMoving": false,
+     "afterMoving": true,
+     "phaseBefore": null,
+     "phaseAfter": 0.009,
+     "rowBefore": 0,
+     "rowAfter": 0,
+     "colBefore": 3,
+     "colAfter": 3
+    },
+    {
+     "event": "keys up",
+     "t": 1.522,
+     "beforeMoving": true,
+     "afterMoving": true,
+     "phaseBefore": 0.068,
+     "phaseAfter": 0.083,
+     "rowBefore": 1,
+     "rowAfter": 1,
+     "colBefore": 3,
+     "colAfter": 3
+    }
+   ]
+  },
+  "08-wall": {
+   "fps": 60,
+   "frames": 186,
+   "durationSeconds": 3.1,
+   "rowsMoving": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "zeroIdle": 0,
+   "row0Moving": 0,
+   "stops": 160,
+   "colFacing": {
+    "movingSamples": 58,
+    "columns": {
+     "4": 58
+    },
+    "facing": {
+     "up": 58
+    },
+    "mismatchSamples": 0,
+    "mismatchFirst": []
+   },
+   "movingSamples": 58,
+   "restartsFromPhase0": 1,
+   "phaseStart": 0.009,
+   "phaseEnd": 0.625,
+   "phaseAdvanceCycles": 1.616,
+   "phaseBackwardJumps": 0,
+   "badMovingRows": 0,
+   "rowPhaseMismatch": 0,
+   "delta": [
+    0,
+    78
+   ],
+   "netDist": 78.0,
+   "vmax": 84.0,
+   "totalStep": 78.0,
+   "wall": {
+    "maxY": 798,
+    "end": [
+     900,
+     798
+    ],
+    "blockedSamples": 2,
+    "collisionNormals": {
+     "{'x': 0, 'y': -1}": 2
+    },
+    "zeroIdle": 0,
+    "rowsMoving": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "durationWhileBlocked": 0,
+    "blockedSeconds": 0.02
+   },
+   "events": [
+    {
+     "event": "W down",
+     "t": 0.314,
+     "beforeMoving": false,
+     "afterMoving": true,
+     "phaseBefore": null,
+     "phaseAfter": 0.009,
+     "rowBefore": 0,
+     "rowAfter": 0,
+     "colBefore": 4,
+     "colAfter": 4
+    },
+    {
+     "event": "W up",
+     "t": 2.522,
+     "beforeMoving": false,
+     "afterMoving": false,
+     "phaseBefore": null,
+     "phaseAfter": null,
+     "rowBefore": 0,
+     "rowAfter": 0,
+     "colBefore": 4,
+     "colAfter": 4
+    }
+   ]
+  },
+  "09-normal-follow": {
+   "fps": 59.68,
+   "frames": 323,
+   "durationSeconds": 5.412,
+   "rowsMoving": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "zeroIdle": 0,
+   "row0Moving": 0,
+   "stops": 105,
+   "colFacing": {
+    "movingSamples": 250,
+    "columns": {
+     "6": 36,
+     "5": 33,
+     "4": 46,
+     "3": 33,
+     "2": 1,
+     "0": 66,
+     "7": 35
+    },
+    "facing": {
+     "right": 36,
+     "up_right": 33,
+     "up": 46,
+     "up_left": 33,
+     "left": 1,
+     "down": 66,
+     "down_right": 35
+    },
+    "mismatchSamples": 0,
+    "mismatchFirst": []
+   },
+   "movingSamples": 250,
+   "restartsFromPhase0": 2,
+   "phaseStart": 0.028,
+   "phaseEnd": 0.603,
+   "phaseAdvanceCycles": 6.575,
+   "phaseBackwardJumps": 0,
+   "badMovingRows": 0,
+   "rowPhaseMismatch": 0,
+   "delta": [
+    82.86,
+    0.54
+   ],
+   "netDist": 82.86,
+   "vmax": 84.0,
+   "totalStep": 314.73,
+   "cameraModes": {
+    "free": 22,
+    "follow": 333
+   },
+   "events": [
+    {
+     "event": "to right",
+     "t": 0.342,
+     "beforeMoving": false,
+     "afterMoving": true,
+     "phaseBefore": null,
+     "phaseAfter": 0.028,
+     "rowBefore": 0,
+     "rowAfter": 0,
+     "colBefore": 0,
+     "colAfter": 0
+    },
+    {
+     "event": "to up_right",
+     "t": 0.952,
+     "beforeMoving": true,
+     "afterMoving": true,
+     "phaseBefore": 0.047,
+     "phaseAfter": 0.074,
+     "rowBefore": 1,
+     "rowAfter": 1,
+     "colBefore": 6,
+     "colAfter": 5
+    },
+    {
+     "event": "to up",
+     "t": 1.502,
+     "beforeMoving": true,
+     "afterMoving": true,
+     "phaseBefore": 0.007,
+     "phaseAfter": 0.034,
+     "rowBefore": 1,
+     "rowAfter": 1,
+     "colBefore": 5,
+     "colAfter": 4
+    },
+    {
+     "event": "to up_left",
+     "t": 2.052,
+     "beforeMoving": true,
+     "afterMoving": true,
+     "phaseBefore": 0.967,
+     "phaseAfter": 0.995,
+     "rowBefore": 8,
+     "rowAfter": 8,
+     "colBefore": 4,
+     "colAfter": 3
+    },
+    {
+     "event": "to left",
+     "t": 2.602,
+     "beforeMoving": true,
+     "afterMoving": true,
+     "phaseBefore": 0.928,
+     "phaseAfter": 0.954,
+     "rowBefore": 8,
+     "rowAfter": 8,
+     "colBefore": 3,
+     "colAfter": 2
+    },
+    {
+     "event": "to down_left",
+     "t": 3.152,
+     "beforeMoving": false,
+     "afterMoving": true,
+     "phaseBefore": null,
+     "phaseAfter": 0.01,
+     "rowBefore": 0,
+     "rowAfter": 1,
+     "colBefore": 4,
+     "colAfter": 0
+    },
+    {
+     "event": "to down",
+     "t": 3.702,
+     "beforeMoving": true,
+     "afterMoving": true,
+     "phaseBefore": 0.663,
+     "phaseAfter": 0.692,
+     "rowBefore": 6,
+     "rowAfter": 6,
+     "colBefore": 0,
+     "colAfter": 0
+    },
+    {
+     "event": "to down_right",
+     "t": 4.252,
+     "beforeMoving": true,
+     "afterMoving": true,
+     "phaseBefore": 0.625,
+     "phaseAfter": 0.652,
+     "rowBefore": 6,
+     "rowAfter": 6,
+     "colBefore": 0,
+     "colAfter": 7
+    },
+    {
+     "event": "release",
+     "t": 4.802,
+     "beforeMoving": true,
+     "afterMoving": true,
+     "phaseBefore": 0.586,
+     "phaseAfter": 0.601,
+     "rowBefore": 5,
+     "rowAfter": 5,
+     "colBefore": 7,
+     "colAfter": 7
+    }
+   ]
+  }
+ }
+}

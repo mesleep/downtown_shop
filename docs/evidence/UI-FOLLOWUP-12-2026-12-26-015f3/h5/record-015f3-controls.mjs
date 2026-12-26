@@ -31,32 +31,32 @@ const setCal=async(speed,cycle)=>{const got=JSON.parse(await ev(`(()=>{const b=c
 async function enterStreet(){await send('Page.navigate',{url:'http://127.0.0.1:7456/?gaitf3ctl='+TAG+'-'+Date.now()});await sleep(5200);await hidePreviewToolbar();await startNewGame(h);await sleep(900);await pressKey('KeyE','e',69,1500);await sleep(700);await hidePreviewToolbar();}
 const DIR={right:6,up_right:5,up:4,up_left:3,left:2,down_left:1,down:0,down_right:7};
 try{
- await enterStreet(); traceOn=true; traceLoop(); await teleport(900,720,'right'); await freezeCam(); await setCal(64,32);
+ await enterStreet(); traceOn=true; traceLoop(); await teleport(900,720,'right'); await freezeCam(); await setCal(84,48);
  // warmup
  await down(['KeyD']); await sleep(600); await up(['KeyD']); await sleep(350); await teleport(900,720,'right'); await sleep(250);
  // 01 eight-direction continuous turns (order following player facing clockwise from right→up_right→up→up_left→left→down_left→down→down_right)
- await setCal(64,32); await startTake('01-eight-turns',1,'八方向连续转向：右→右上→上→左上→左→左下→下→右下','固定镜头 · 64px/s · C=32px · 每段0.55s · 验证列正确/相位连续/无idle'); await sleep(180);
+ await setCal(84,48); await startTake('01-eight-turns',1,'八方向连续转向：右→右上→上→左上→左→左下→下→右下','固定镜头 · 64px/s · C=32px · 每段0.55s · 验证列正确/相位连续/无idle'); await sleep(180);
  const seq=[[['KeyD'],'right'],[['KeyW','KeyD'],'up_right'],[['KeyW'],'up'],[['KeyW','KeyA'],'up_left'],[['KeyA'],'left'],[['KeyS','KeyA'],'down_left'],[['KeyS'],'down'],[['KeyS','KeyD'],'down_right']]; let prev=[];
  for(const [ks,nm] of seq){mark('to '+nm); if(prev.length) await up(prev.filter(k=>!ks.includes(k))); await down(ks.filter(k=>!prev.includes(k))); prev=ks; await sleep(550);} mark('release'); await up(prev); await sleep(400); await endTake();
  // 02 reverse180: right -> left -> up -> down
- await teleport(900,720,'right'); await setCal(64,32); await startTake('02-reverse180',2,'180°反向：右→左→上→下','固定镜头 · 64px/s · C=32px · 验证反向不重置相位/不闪idle/无抽搐'); await sleep(180); prev=[];
+ await teleport(900,720,'right'); await setCal(84,48); await startTake('02-reverse180',2,'180°反向：右→左→上→下','固定镜头 · 64px/s · C=32px · 验证反向不重置相位/不闪idle/无抽搐'); await sleep(180); prev=[];
  for(const [ks,nm] of [[['KeyD'],'right'],[['KeyA'],'left'],[['KeyW'],'up'],[['KeyS'],'down']]){mark('to '+nm); if(prev.length) await up(prev.filter(k=>!ks.includes(k))); await down(ks.filter(k=>!prev.includes(k))); prev=ks; await sleep(850);} mark('release'); await up(prev); await sleep(400); await endTake();
  // 03 start-stop x4
- await teleport(900,720,'right'); await setCal(64,32); await startTake('03-start-stop',3,'起步/停止 ×4（右/右/下/下）','固定镜头 · 64px/s · C=32px · 起步0.55s→停0.7s ×2，再向下重复 ×2；验证停=idle、起步不闪回旧帧、相位保留'); await sleep(180);
+ await teleport(900,720,'right'); await setCal(84,48); await startTake('03-start-stop',3,'起步/停止 ×4（右/右/下/下）','固定镜头 · 64px/s · C=32px · 起步0.55s→停0.7s ×2，再向下重复 ×2；验证停=idle、起步不闪回旧帧、相位保留'); await sleep(180);
  for(let i=0;i<2;i++){mark('D down'); await down(['KeyD']); await sleep(550); mark('D up'); await up(['KeyD']); await sleep(700);} for(let i=0;i<2;i++){mark('S down'); await down(['KeyS']); await sleep(550); mark('S up'); await up(['KeyS']); await sleep(700);} await endTake();
  // 04..07 diagonals
  let sec=5;
  for(const [id,facing,ks,label] of [['04-downright','down_right',['KeyD','KeyS'],'右下↘'],['05-downleft','down_left',['KeyS','KeyA'],'左下↙'],['06-upright','up_right',['KeyW','KeyD'],'右上↗'],['07-upleft','up_left',['KeyW','KeyA'],'左上↖']]){
-  await teleport(900,720,facing); await setCal(64,32); await startTake(id,sec,`斜向单独 take：${label}`,'固定镜头 · 64px/s · C=32px · 1.2s · 验证 dx/dy 归一化与2D接触'); sec++; await sleep(180); mark('keys down'); await down(ks); await sleep(1200); mark('keys up'); await up(ks); await sleep(380); await endTake();
+  await teleport(900,720,facing); await setCal(84,48); await startTake(id,sec,`斜向单独 take：${label}`,'固定镜头 · 64px/s · C=32px · 1.2s · 验证 dx/dy 归一化与2D接触'); sec++; await sleep(180); mark('keys down'); await down(ks); await sleep(1200); mark('keys up'); await up(ks); await sleep(380); await endTake();
  }
  // 08 wall: hold W from (900,720) 2.2s
- await teleport(900,720,'up'); await setCal(64,32); await startTake('08-wall',5,'贴墙碰撞：持续向上推 2.2s','固定镜头 · 64px/s · C=32px · 验证 blocked/碰撞法线/不穿墙/无idle闪烁'); await sleep(180); mark('W down'); await down(['KeyW']); await sleep(2200); mark('W up'); await up(['KeyW']); await sleep(400); await endTake();
+ await teleport(900,720,'up'); await setCal(84,48); await startTake('08-wall',5,'贴墙碰撞：持续向上推 2.2s','固定镜头 · 64px/s · C=32px · 验证 blocked/碰撞法线/不穿墙/无idle闪烁'); await sleep(180); mark('W down'); await down(['KeyW']); await sleep(2200); mark('W up'); await up(['KeyW']); await sleep(400); await endTake();
  traceOn=false;
  // 09 normal follow (reload, no freeze)
- await enterStreet(); await setCal(64,32); await teleport(900,720,'down'); await hidePreviewToolbar(); await sleep(250); traceOn=true; traceLoop();
+ await enterStreet(); await setCal(84,48); await teleport(900,720,'down'); await hidePreviewToolbar(); await sleep(250); traceOn=true; traceLoop();
  await startTake('09-normal-follow',6,'正常跟随镜头：八方向绕行（无调试覆盖层）','正常游戏镜头 · 64px/s · C=32px · 验证 follow/列/相位/无抽搐'); await sleep(180);
  const seq2=[[['KeyD'],'right',600],[['KeyW','KeyD'],'up_right',550],[['KeyW'],'up',550],[['KeyW','KeyA'],'up_left',550],[['KeyA'],'left',550],[['KeyS','KeyA'],'down_left',550],[['KeyS'],'down',550],[['KeyS','KeyD'],'down_right',550]]; prev=[];
  for(const [ks,nm,ms] of seq2){mark('to '+nm); if(prev.length) await up(prev.filter(k=>!ks.includes(k))); await down(ks.filter(k=>!prev.includes(k))); prev=ks; await sleep(ms);} mark('release'); await up(prev); await sleep(450); await endTake(); traceOn=false;
- await setCal(64,32); manifest.finishedAt=new Date().toISOString(); manifest.ok=manifest.errors.length===0; manifest.temp=false; manifest.productionConfig=JSON.parse(await ev(`(()=>{const b=cc.director.getScene().getChildByName('Canvas').getComponent('GameBootstrap');return JSON.stringify({moveSpeed:b.runtime.navigation.getMoveSpeed(),walkCycleDistancePx:b.worldView.playerAnimator.walkCycleDistancePx,balanceMoveSpeed:b.runtime.config.getBalance().moveSpeedUnitsPerSecond});})()`)); flush(); console.log('DONE',TAG,manifest.takes.length,'errors',manifest.errors.length);
+ await setCal(84,48); manifest.finishedAt=new Date().toISOString(); manifest.ok=manifest.errors.length===0; manifest.temp=false; manifest.productionConfig=JSON.parse(await ev(`(()=>{const b=cc.director.getScene().getChildByName('Canvas').getComponent('GameBootstrap');return JSON.stringify({moveSpeed:b.runtime.navigation.getMoveSpeed(),walkCycleDistancePx:b.worldView.playerAnimator.walkCycleDistancePx,balanceMoveSpeed:b.runtime.config.getBalance().moveSpeedUnitsPerSecond});})()`)); flush(); console.log('DONE',TAG,manifest.takes.length,'errors',manifest.errors.length);
 }catch(e){traceOn=false;manifest.errors.push('FATAL '+String(e?.stack||e));console.error('FATAL',e?.stack||e);flush();}
 try{if(current){await send('Page.stopScreencast').catch(()=>{});current=null;}}catch{} h.close(); process.exit(0);

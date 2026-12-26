@@ -13,7 +13,7 @@
     },
     "realMillisecondsPerGameMinute": 625,
     "initialFundsCents": 100000,
-    "moveSpeedUnitsPerSecond": 64,
+    "moveSpeedUnitsPerSecond": 84,
     "tileSize": 32,
     "collisionHalfWidth": 14,
     "collisionHalfHeight": 10,

@@ -12,7 +12,7 @@ import {
   characterPhaseOffsetSeconds,
   resolveCharacterWalkCycle,
 } from "../../../assets/scripts/presentation/animation/CharacterSpriteRegistry";
-import { ACTIVE_PLAYER_GAIT_PROFILE, PLAYER_GAIT_LEGACY_DEV_FALLBACK_PROFILE, PLAYER_GAIT_PRODUCTION_PROFILE } from "../../../assets/scripts/presentation/animation/PlayerGaitProfile";
+import { ACTIVE_PLAYER_GAIT_PROFILE, PLAYER_GAIT_LEGACY_DEV_FALLBACK_PROFILE, PLAYER_GAIT_PREVIOUS_A_DEV_FALLBACK_PROFILE, PLAYER_GAIT_PRODUCTION_PROFILE } from "../../../assets/scripts/presentation/animation/PlayerGaitProfile";
 
 describe("TASK-009E 行走循环规范（8 FPS / 4 帧 / 0.5s）", () => {
   it("5 行图集：row0 idle，row1..4 依次为四帧行走，8 FPS、周期 0.5s", () => {
@@ -68,11 +68,12 @@ describe("TASK-009E 行走循环规范（8 FPS / 4 帧 / 0.5s）", () => {
     expect(resolveCharacterWalkCycle("player", 5).phaseOffsetSeconds).toBe(0);
     expect(resolveCharacterWalkCycle("customer_student", 5, "customer_000001").phaseOffsetSeconds).toBe(a);
   });
-  it("TASK-015F-3 v2 生产默认 64/C32（主用）；旧 192/C64 仅开发回退", () => {
+  it("TASK-015F-4 生产默认 B 84/C48/14fps（主用）；A 64/C32 与旧 192/C64 均开发回退", () => {
     expect(ACTIVE_PLAYER_GAIT_PROFILE).toBe(PLAYER_GAIT_PRODUCTION_PROFILE);
-    expect(PLAYER_GAIT_PRODUCTION_PROFILE).toMatchObject({ moveSpeedPxPerSecond: 64, walkCycleDistancePx: 32, stepDistancePx: 16, gaitFps: 16 });
+    expect(PLAYER_GAIT_PRODUCTION_PROFILE).toMatchObject({ moveSpeedPxPerSecond: 84, walkCycleDistancePx: 48, stepDistancePx: 24, gaitFps: 14 });
+    expect(PLAYER_GAIT_PREVIOUS_A_DEV_FALLBACK_PROFILE).toMatchObject({ moveSpeedPxPerSecond: 64, walkCycleDistancePx: 32, stepDistancePx: 16, gaitFps: 16 });
     expect(PLAYER_GAIT_LEGACY_DEV_FALLBACK_PROFILE).toMatchObject({ moveSpeedPxPerSecond: 192, walkCycleDistancePx: 64, stepDistancePx: 32, gaitFps: 24 });
-    expect(resolveCharacterWalkCycle("player", 9).walkCycleDistancePx).toBe(32);
+    expect(resolveCharacterWalkCycle("player", 9).walkCycleDistancePx).toBe(48);
     expect(resolveCharacterWalkCycle("employee", 5).walkCycleDistancePx).toBe(64); // 员工保留旧参数（不参与主角8帧步态）
     expect(resolveCharacterWalkCycle("customer_student", 5, "customer_000001").walkCycleDistancePx).toBe(56);
   });

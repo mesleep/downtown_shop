@@ -5,11 +5,11 @@
  * 速度单位 px/s、加速度单位 px/s²；时间使用真实渲染帧时间，不依赖经营游戏分钟。
  */
 export interface PlayerMotionTuning {
-  /** 满速移动；TASK-015F-3 v2 起生产默认 64（A 方案 64/C32；旧 192 保留为开发回退配置）。 */
+  /** 满速移动；TASK-015F-4 起用户试玩生产默认 84（B 方案 84/C48/14fps；64/C32 与 192/C64 保留为开发回退）。 */
   readonly maxSpeedPxPerSecond: number;
-  /** 起步 / 同向提速。64/1600 = 0.04s 到满速（旧 192/1600 ≈ 0.12s）。 */
+  /** 起步 / 同向提速。84/1600 = 0.0525s 到满速（旧 64/1600 = 0.04s，192/1600 ≈ 0.12s）。 */
   readonly accelerationPxPerSecond2: number;
-  /** 松手 / 同向降速。64/2400 ≈ 0.027s 停步，理论滑行约 0.85px（旧 192/2400 = 0.08s）。 */
+  /** 松手 / 同向降速。84/2400 = 0.035s 停步，理论滑行约 1.47px（旧 64/2400 ≈ 0.027s、192/2400 = 0.08s）。 */
   readonly decelerationPxPerSecond2: number;
   /** 转向速度变化率：对角/反向时速度向量以该速率收敛到新目标。 */
   readonly turnAccelerationPxPerSecond2: number;
@@ -34,7 +34,7 @@ export interface PlayerMotionTuning {
 }
 
 export const DEFAULT_PLAYER_MOTION_TUNING: Readonly<PlayerMotionTuning> = Object.freeze({
-  maxSpeedPxPerSecond: 64,
+  maxSpeedPxPerSecond: 84,
   accelerationPxPerSecond2: 1600,
   decelerationPxPerSecond2: 2400,
   turnAccelerationPxPerSecond2: 2400,
