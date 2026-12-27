@@ -315,7 +315,9 @@ export function addShopScrollArea(parent: Node, spec: ShopScrollSpec): ShopScrol
 
   const layout = (): void => {
     offset = clampOffset(offset);
-    content.setPosition(0, spec.height / 2 - contentHeight / 2 - offset, 0);
+    // TASK-016：offset=0 在顶部，offset 增大代表向下查看后续条目，content 必须向上移动。
+    // 旧实现写成 `- offset`，会让内容随滚动下移：顶部出现空白，末条永远滚不进来。
+    content.setPosition(0, spec.height / 2 - contentHeight / 2 + offset, 0);
     drawScrollbar();
   };
 

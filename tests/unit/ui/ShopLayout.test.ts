@@ -9,6 +9,7 @@ import {
   layoutCartRow,
   layoutPurchaseRow,
   layoutShelfRow,
+  resolvePurchaseRowMetrics,
   resolveShelfDetailMode,
   shouldShowCartEmpty,
   shopSliderGeometry,
@@ -89,10 +90,22 @@ describe("TASK-009G 安全区与 1280×720 主布局（架构师规格）", () =
     expect(p.list.bottomWithoutDrawer).toBeGreaterThan(layout.footer.top);
     // 抽屉与列表不重叠（抽屉固定在列表下方）。
     expect(p.list.bottomWithDrawer).toBeLessThanOrEqual(boxTop(p.drawer));
-    // 10 行 × 42 = 420 > 无抽屉可视 386 → 必须内部滚动（内容高度由 ShopView 计算）。
+    // 原始 42 行高下 10 行=420 > 无抽屉可视 386；TASK-016 用 resolvePurchaseRowMetrics 压到 38px 步进全显。
     expect(10 * p.rowHeight).toBeGreaterThan(p.listTop - p.list.bottomWithoutDrawer);
     // 7 行 × 42 = 294 ≤ 有抽屉可视 330 → 选中后仍可看到 7 行，不推动行位置。
     expect(7 * p.rowHeight).toBeLessThanOrEqual(p.listTop - p.list.bottomWithDrawer);
+    // TASK-016：“全部”10 项在无抽屉 386px 内按 38px 步进 / 36px 行盒完整显示，不再只显 9 条。
+    const allNoDrawer = resolvePurchaseRowMetrics(10, p.listTop - p.list.bottomWithoutDrawer, p.rowHeight, p.rowGap);
+    expect(allNoDrawer).toEqual({ rowPitch: 38, rowBoxHeight: 36, contentHeight: 386, fitsAll: true });
+    expect(allNoDrawer.rowPitch * 10).toBeLessThanOrEqual(p.listTop - p.list.bottomWithoutDrawer);
+    // 抽屉展开后可视仅 330px，无法 ≥38px 步进全显 → 回退原 42px 行高内部滚动，末条可滚动到达。
+    const allWithDrawer = resolvePurchaseRowMetrics(10, p.listTop - p.list.bottomWithDrawer, p.rowHeight, p.rowGap);
+    expect(allWithDrawer).toMatchObject({ rowPitch: 42, rowBoxHeight: 38, contentHeight: 420, fitsAll: false });
+    // 7 行分类两种状态都保持原 42px 行高不压缩，行位置不因抽屉切换而跳动。
+    expect(resolvePurchaseRowMetrics(7, p.listTop - p.list.bottomWithoutDrawer, p.rowHeight, p.rowGap))
+      .toMatchObject({ rowPitch: 42, rowBoxHeight: 38, fitsAll: true });
+    expect(resolvePurchaseRowMetrics(7, p.listTop - p.list.bottomWithDrawer, p.rowHeight, p.rowGap))
+      .toMatchObject({ rowPitch: 42, rowBoxHeight: 38, fitsAll: true });
   });
 
   it("顶部摘要独占一行：右对齐“本次合计 · 预计剩余”位于购物车面板上方，不被购物车遮挡（回归 lead 发现的问题）", () => {
@@ -297,6 +310,11 @@ describe("TASK-009G compact（viewHeight < 640，真实 1280×559）", () => {
     expect(p.listTop - p.list.bottomWithoutDrawer).toBe(239);
     expect(5 * p.rowHeight).toBeLessThanOrEqual(p.listTop - p.list.bottomWithDrawer);
     expect(6 * p.rowHeight).toBeLessThanOrEqual(p.listTop - p.list.bottomWithoutDrawer);
+    // compact 239px/191px 无法以 ≥38px 步进装下 10 项：保持原行高、内部滚动（滚动方向由 TASK-016 修复）。
+    expect(resolvePurchaseRowMetrics(10, p.listTop - p.list.bottomWithoutDrawer, p.rowHeight, p.rowGap))
+      .toMatchObject({ rowPitch: 36, rowBoxHeight: 32, contentHeight: 360, fitsAll: false });
+    expect(resolvePurchaseRowMetrics(10, p.listTop - p.list.bottomWithDrawer, p.rowHeight, p.rowGap))
+      .toMatchObject({ rowPitch: 36, rowBoxHeight: 32, contentHeight: 360, fitsAll: false });
   });
 
   it("compact 摘要仍独占一行（只保留合计由 ShopView 决定文案）；购物车在摘要下方，不被遮挡", () => {

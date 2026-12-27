@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-27",
+  "viewport": "1280x720 normal; 1280x559 compact",
+  "build": "Creator 3.8.8 H5 preview http://127.0.0.1:7456/ (restarted 15:51)",
+  "before": {
+    "allNoDrawer": {"visibleLines": 10, "viewTop": 532, "viewBottom": 146, "viewH": 386, "contentH": 420, "rowPitch": 42, "rowBoxHeight": 38, "row10Top": 152, "row10Bottom": 114, "fullyVisible": 9},
+    "afterWheelDownOffset34": {"offset": 34, "contentY": -51, "viewTop": 532, "viewBottom": 146, "row1Top": 496, "topBlankPx": 36, "row10Top": 118, "row10Bottom": 80, "row10Visible": false},
+    "note": "content y wrongly moved -offset (down); wheel/drag could not reveal item 10"
+  },
+  "after": {
+    "allNoDrawer": {"visibleLines": 10, "viewTop": 532, "viewBottom": 146, "viewH": 386, "contentH": 386, "rowPitch": 38, "rowBoxHeight": 36, "row1": [531, 495], "row10": [189, 153], "allTenFullyVisible": true},
+    "allWithDrawer": {"selected": "item_spicy_snack", "viewTop": 532, "viewBottom": 202, "viewH": 330, "contentH": 420, "rowPitch": 42, "rowBoxHeight": 38, "maxOffset": 90, "atMaxRow10": [242, 204], "atMaxTopCovered": true},
+    "wheel": {"downOffset": 90, "upOffset": 0},
+    "drag": {"upOffset": 90, "downOffset": 0},
+    "compactWithDrawer": {"viewH": 153, "contentH": 360, "maxOffset": 207, "atMaxRow10": [218, 186], "viewBottom": 184, "allLastRowFullyVisible": true},
+    "shelfPriceAll": {"viewH": 336, "contentH": 480, "maxOffset": 144, "atMaxRow10": [192, 148], "viewBottom": 146},
+    "cartTenRows": {"viewH": 324, "contentH": 540, "maxOffset": 216, "atMaxRow10": [262, 216], "viewBottom": 212},
+    "runtimeSpeed": {"navigationGetMoveSpeed": 160, "balanceMoveSpeedUnitsPerSecond": 160},
+    "consoleErrors": []
+  },
+  "screenshots": {
+    "before": ["before-01-all-only-9-visible-1280x720.png", "before-02-scroll-blank-top-last-hidden-1280x720.png"],
+    "after": ["after-01-all-10-visible-1280x720.png", "after-02-all-drawer-1280x720.png", "after-03-drawer-scrolled-bottom-1280x720.png", "after-04-drawer-drag-bottom-1280x720.png", "compact-after-05-wheel-true-bottom-1280x559.png"]
+  }
+}

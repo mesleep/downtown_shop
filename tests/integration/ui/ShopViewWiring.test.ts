@@ -114,8 +114,10 @@ describe("TASK-009G 采购/补货/定价组件化接线（源码真实消费，�
     ]) {
       expect(block, `采购操作缺失 ${call}`).toContain(call);
     }
-    // 行位置只由固定 rowHeight / index 决定；抽屉在列表之外单独绘制（不插进列表、不推动任何行）。
-    expect(block).toContain("contentHeight / 2 - index * p.rowHeight - p.rowHeight / 2");
+    // TASK-016：行位置由 resolvePurchaseRowMetrics 的 rowPitch / index 决定（全部 10 项压缩到 38px 步进全显）；抽屉在列表之外单独绘制。
+    expect(block).toContain("resolvePurchaseRowMetrics(view.visibleLines.length, listHeight, p.rowHeight, p.rowGap)");
+    expect(block).toContain("contentHeight / 2 - index * rowMetrics.rowPitch - rowMetrics.rowPitch / 2");
+    expect(block).toContain("rowHeight: rowMetrics.rowBoxHeight");
     expect(block).toContain("if (selectedLine !== null) {");
     expect(block).toContain("addPurchaseDrawer(root, {");
     expect(block).toContain("p.list.bottomWithDrawer");
@@ -258,5 +260,13 @@ describe("TASK-009G 采购/补货/定价组件化接线（源码真实消费，�
       const source = read(modulePath);
       expect(source, `${modulePath} 越权调用 domain`).not.toMatch(/from ["'][^"']*(domain|application\/save|application\/settings)/);
     }
+  });
+
+  it("TASK-016 采购滚动方向回归：content 随 offset 增大向上移动（+ offset），旧 - offset 会让顶部留空、末条滚不进来", () => {
+    const primitives = read("assets/scripts/presentation/shop/ShopUiPrimitives.ts");
+    expect(primitives).toContain("content.setPosition(0, spec.height / 2 - contentHeight / 2 + offset, 0)");
+    expect(primitives).not.toContain("content.setPosition(0, spec.height / 2 - contentHeight / 2 - offset, 0)");
+    // 滚动条 thumb 仍按 offset/max 自上而下移动（offset 0=顶部）。
+    expect(primitives).toContain("const thumbTop = spec.height / 2 - 4 - travel * (offset / max);");
   });
 });

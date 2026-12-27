@@ -9,6 +9,7 @@ import { addShopEmptyState } from "./ShopEmptyState";
 import { addShopChipBar } from "./ShopFilterBar";
 import {
   computeShopLayout,
+  resolvePurchaseRowMetrics,
   resolveShelfDetailMode,
   SHELF_CATEGORY_FILTERS,
   SHELF_STATUS_FILTERS,
@@ -253,7 +254,7 @@ export class ShopView {
       onSelect: (key) => { this.scroll.purchaseList = 0; this.act(() => this.controller.setPurchaseCategoryFilter(key)); },
     })), compact ? 15 : 16, "PurchaseCategory");
 
-    // —— 左列：商品列表（固定行高 + 内部滚动，不穿 footer） ——
+    // —— 左列：商品列表（TASK-016 行度量：全部 10 项可压缩全显；抽屉/compact 时内部滚动，不穿 footer） ——
     const selectedLine = view.visibleLines.find((line) => line.itemId === view.selectedItemId) ?? null;
     const listBottom = selectedLine === null ? p.list.bottomWithoutDrawer : p.list.bottomWithDrawer;
     const listHeight = Math.max(p.rowHeight, p.list.top - listBottom);
@@ -264,14 +265,15 @@ export class ShopView {
       addShopLabel(root, "PurchaseListEmptyHint", "可切换上方其它分类查看商品", compact ? 12 : 14,
         { x: p.left.x, y: listCenterY - 18, width: p.left.width - 40, height: 24 }, MUTED, Label.HorizontalAlign.CENTER);
     } else {
-      const contentHeight = Math.max(listHeight, view.visibleLines.length * p.rowHeight);
+      const rowMetrics = resolvePurchaseRowMetrics(view.visibleLines.length, listHeight, p.rowHeight, p.rowGap);
+      const contentHeight = rowMetrics.contentHeight;
       const listScroll = addShopScrollAreaForPurchase(root, p, listCenterY, listHeight, contentHeight, this.scroll.purchaseList, (offset) => { this.scroll.purchaseList = offset; });
       this.scroll.purchaseList = listScroll.offset;
       const rowWidth = p.left.width - 12;
       view.visibleLines.forEach((line, index) => {
-        const rowY = contentHeight / 2 - index * p.rowHeight - p.rowHeight / 2;
+        const rowY = contentHeight / 2 - index * rowMetrics.rowPitch - rowMetrics.rowPitch / 2;
         addPurchaseProductRow({
-          parent: listScroll.content, x: 0, y: rowY, rowWidth, rowHeight: p.rowBoxHeight,
+          parent: listScroll.content, x: 0, y: rowY, rowWidth, rowHeight: rowMetrics.rowBoxHeight,
           line, selected: line.itemId === view.selectedItemId, compact,
           onSelect: () => this.act(() => this.controller.selectPurchaseItem(line.itemId)),
         });

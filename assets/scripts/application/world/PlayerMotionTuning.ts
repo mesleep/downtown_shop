@@ -5,11 +5,11 @@
  * 速度单位 px/s、加速度单位 px/s²；时间使用真实渲染帧时间，不依赖经营游戏分钟。
  */
 export interface PlayerMotionTuning {
-  /** 满速移动；TASK-015F-7 起用户生产默认 150（E 方案 150/C150/8fps/8帧/1摆秒/2步秒；132/120/84/64/192 均保留为开发回退）。 */
+  /** 满速移动；TASK-015F-10 起用户生产默认 160（G 方案 160/C128/10fps/8帧/1.25摆秒/2.5步秒；上一版 F150 及 132/120/84/64/192 均保留为开发回退）。 */
   readonly maxSpeedPxPerSecond: number;
-  /** 起步 / 同向提速。150/1600 = 0.09375s 到满速（132/1600=0.0825s，120/1600=0.075s，84/1600=0.0525s，旧64/1600=0.04s，192/1600≈0.12s）。 */
+  /** 起步 / 同向提速。160/1600 = 0.1s 到满速（150/1600=0.09375s，132/1600=0.0825s，120/1600=0.075s，84/1600=0.0525s，旧64/1600=0.04s，192/1600≈0.12s）。 */
   readonly accelerationPxPerSecond2: number;
-  /** 松手 / 同向降速。150/2400 = 0.0625s 停步，理论滑行约 4.69px（132/2400=0.055s，120/2400=0.05s，84/2400=0.035s，旧64/2400≈0.027s、192/2400=0.08s）。 */
+  /** 松手 / 同向降速。160/2400 = 0.0667s 停步，理论滑行约 5.33px（150/2400=0.0625s/4.69px，132/2400=0.055s，120/2400=0.05s，84/2400=0.035s，旧64/2400≈0.027s、192/2400=0.08s）。 */
   readonly decelerationPxPerSecond2: number;
   /** 转向速度变化率：对角/反向时速度向量以该速率收敛到新目标。 */
   readonly turnAccelerationPxPerSecond2: number;
@@ -34,7 +34,7 @@ export interface PlayerMotionTuning {
 }
 
 export const DEFAULT_PLAYER_MOTION_TUNING: Readonly<PlayerMotionTuning> = Object.freeze({
-  maxSpeedPxPerSecond: 150,
+  maxSpeedPxPerSecond: 160,
   accelerationPxPerSecond2: 1600,
   decelerationPxPerSecond2: 2400,
   turnAccelerationPxPerSecond2: 2400,

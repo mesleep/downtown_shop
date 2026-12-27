@@ -377,6 +377,46 @@ function shelfStateLayout(compact: boolean, box: Box): ShelfEmptyLayout {
   return { box, iconY, titleY, hintY, hint2Y, button };
 }
 
+export interface PurchaseRowMetrics {
+  /** 行步进（行盒高 + 行间距）。 */
+  readonly rowPitch: number;
+  /** 行视觉盒高（底板/图标/文字用）。 */
+  readonly rowBoxHeight: number;
+  /** 列表内容高度（至少等于视口高度）。 */
+  readonly contentHeight: number;
+  /** 当前行数与可视高度下是否全部条目无需滚动即可完整显示。 */
+  readonly fitsAll: boolean;
+}
+
+/**
+ * 采购列表行度量：
+ * - 默认固定 p.rowHeight / p.rowBoxHeight；
+ * - 当条目放不下（典型：全部 10 项）且可通过轻微压缩行距/行盒完整放入视口时（如 1280×720 无抽屉：
+ *   386px 可视 → 10 行按 38px 步进 / 36px 行盒完整显示），就压缩到刚好全显，避免“全部只显 9 条”；
+ * - 抽屉展开导致可视高度更小、或 compact 视口无法以 ≥38px 步进全显时，保持原行高并内部滚动。
+ */
+export function resolvePurchaseRowMetrics(
+  lineCount: number, listHeight: number, normalRowHeight: number, normalRowGap: number,
+): PurchaseRowMetrics {
+  const count = Math.max(0, Math.floor(lineCount));
+  const height = Math.max(0, listHeight);
+  const normalBox = Math.max(20, normalRowHeight - normalRowGap);
+  if (count === 0 || count * normalRowHeight <= height + 0.5) {
+    return { rowPitch: normalRowHeight, rowBoxHeight: normalBox, contentHeight: Math.max(height, count * normalRowHeight), fitsAll: true };
+  }
+  // 可用高度留 6px 上下呼吸；步进不低于 38px（行盒 36px，32px 图标 + 26px 名称仍有余量）。
+  const fitPitch = Math.floor(((height - 6) / count) * 10) / 10;
+  if (fitPitch >= 38) {
+    return {
+      rowPitch: fitPitch,
+      rowBoxHeight: Math.max(36, Math.min(normalBox, fitPitch - 2)),
+      contentHeight: height,
+      fitsAll: true,
+    };
+  }
+  return { rowPitch: normalRowHeight, rowBoxHeight: normalBox, contentHeight: Math.max(height, count * normalRowHeight), fitsAll: false };
+}
+
 export function computeShopLayout(viewportWidth: number, viewportHeight: number, compactOverride?: boolean): ShopLayout {
   const width = Number.isFinite(viewportWidth) && viewportWidth > 0 ? viewportWidth : 1280;
   const height = Number.isFinite(viewportHeight) && viewportHeight > 0 ? viewportHeight : 720;
