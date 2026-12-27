@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-27",
+  "task": "TASK-017",
+  "viewport": "1280x720 normal; 1280x559 compact (canvas captured 1280x521)",
+  "build": "Creator 3.8.8 H5 preview http://127.0.0.1:7456/ (restarted 16:10)",
+  "stockReferenceQuantity": 320,
+  "normal": {
+    "stockView": {"top": 536, "bottom": 212, "height": 324},
+    "stockRows": 10,
+    "row1": [536, 504],
+    "row10": [248, 216],
+    "allTenFullyVisible": true,
+    "labels": {"缺货": 0, "库存不足": 0, "库存充足": 0, "仅剩库存": 10, "现有": 10, "legend": 2},
+    "empty": {"currentBars": 0, "addedBars": 0, "draft": 0, "cart": 0},
+    "selected": {
+      "quantities": {"item_bottled_water": 12, "item_spicy_snack": 4, "item_instant_noodle": 3},
+      "draft": 19,
+      "cart": 3,
+      "values": ["现有 0 → 购后 12瓶", "现有 0 → 购后 4袋", "现有 0 → 购后 3袋"],
+      "addedWidthsPx": [16.35, 5.45, 4.09],
+      "currentBars": 0,
+      "addedBars": 3
+    },
+    "categoryFilterFoodAndDrinks": {"leftVisible": 7, "rightStockRows": 10},
+    "rightRowClickExerciseBook": {"selectedItemId": "item_exercise_book", "leftViewH": 330, "drawerOpen": true, "rightStockRows": 10},
+    "afterPurchase": {
+      "ok": true,
+      "feedback": "采购成功：支出 ¥21.35，商品已入仓库。",
+      "owned": {"item_bottled_water": 12, "item_spicy_snack": 4, "item_instant_noodle": 3},
+      "cart": 0, "draft": 0,
+      "currentBars": 3, "addedBars": 0,
+      "currentWidthsPx": [16.35, 5.45, 4.09],
+      "values": ["现有 12 → 购后 12瓶", "现有 4 → 购后 4袋", "现有 3 → 购后 3袋"]
+    }
+  },
+  "compact": {
+    "stockView": {"top": 337, "bottom": 144, "height": 193},
+    "contentHeight": 280,
+    "scrollAfterWheel": 87,
+    "scrollMax": 87,
+    "lastRow": {"id": "item_chewing_gum", "top": 172, "bottom": 144},
+    "lastRowFullyVisible": true,
+    "legend": 0,
+    "consoleErrors": []
+  },
+  "drawerQuickButtons": {"10": {"qty": 10, "addedWidthPx": 13.63}, "满": {"qty": 200, "addedWidthPx": 272.5}, "清": {"qty": 0, "selected": null, "addedWidthPx": 0}},
+  "consoleErrors": [],
+  "screenshots": {
+    "before": ["before-01-old-purchase-ui-all-10-visible-1280x720.png", "before-02-old-cart-empty-drawer-1280x720.png"],
+    "after": ["after-01-all-inventory-empty-1280x720.png", "after-02-selected-bars-1280x720.png", "after-03-right-click-drawer-1280x720.png", "after-04-after-purchase-stock-1280x720.png"],
+    "compact": ["compact-after-05-stock-scrolled-bottom-1280x521.png"]
+  }
+}

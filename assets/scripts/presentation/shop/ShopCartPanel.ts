@@ -1,9 +1,7 @@
-import { Label, Node, UITransform } from "cc";
+import { EventTouch, Label, Node, UITransform } from "cc";
 import type { PurchaseViewModel } from "./ShopUiController";
-import { formatYuan } from "../ui/MoneyFormat";
-import { layoutCartRow } from "./ShopLayout";
-import type { ShopLayout } from "./ShopLayout";
-import { addShopBasketIcon, addShopBox, addShopButton, addShopLabel, addShopScrollArea, shopColor } from "./ShopUiPrimitives";
+import { layoutPurchaseStockRow, purchaseStockBarWidths, type ShopLayout } from "./ShopLayout";
+import { addShopBox, addShopLabel, addShopScrollArea, shopColor } from "./ShopUiPrimitives";
 
 export interface ShopCartPanelSpec {
   readonly parent: Node;
@@ -11,24 +9,25 @@ export interface ShopCartPanelSpec {
   readonly view: PurchaseViewModel;
   readonly initialScrollOffset: number;
   readonly onScroll: (offset: number) => void;
-  readonly onStep: (itemId: string, delta: number) => void;
-  readonly onRemove: (itemId: string) => void;
+  /** TASK-017：点库存进度行 → 选择该商品并打开底部抽屉（与左列点行同一入口）。 */
+  readonly onSelectItem: (itemId: string) => void;
 }
 
 export interface ShopCartPanelHandle {
-  /** 钳制后的当前滚动偏移（购物车行变少时自动回落），供 ShopView 持久化。 */
+  /** 钳制后的当前滚动偏移（库存条目变少时自动回落），供 ShopView 持久化。 */
   readonly offset: number;
 }
 
 /**
- * TASK-009G 右侧购物车面板（独立深色卡片）：
- * - 标题 `已选商品 · N 种 · M 件`；行高 54（compact 44），每行 名称×数量 / 小计 / − + 移除；
- * - 最多可见 6 行，超出内部滚动（Mask 裁切 + 拖拽/滚轮 + 细滚动条），不撑出面板；
- * - 空态：像素购物篮 + 暖白说明（保留原空态文案语义），不再是大块纯空深蓝。
- * 只读 view.cartLines，加减/移除仅通过回调转发给 ShopUiController。
+ * TASK-017 右侧“库存进度”总览（取代 TASK-009G 的已选商品购物车面板，位置/滚动节点名不变）：
+ * - 列出 view.lines 的全部库存条目（10 条，与左列分类筛选无关），不再只列已选；
+ * - 每行：名称 + `现有 X → 购后 Y{unit}` + 进度条；同一刻度 stockReferenceQuantity（=320 件）下
+ *   薄荷段=当前库存，金色段=本次购买增量（紧接当前段向右增长），买完后的总量一眼可见；
+ * - 正常 1280×720：10×32=320 ≤ 324 全显；compact：10×28=280>231 内部滚动（TASK-016 方向已修）；
+ * - 点击行 → onSelectItem（打开底部抽屉编辑数量）；清空清单/确认采购仍在 footer。
  */
 export function addShopCartPanel(spec: ShopCartPanelSpec): ShopCartPanelHandle {
-  const { parent, layout, view, onScroll, onStep, onRemove } = spec;
+  const { parent, layout, view, onScroll, onSelectItem } = spec;
   const compact = layout.compact;
   const cart = layout.purchase.cart;
   addShopBox(parent, "PurchaseCartPanel", cart.box, {
@@ -39,27 +38,23 @@ export function addShopCartPanel(spec: ShopCartPanelSpec): ShopCartPanelHandle {
   });
   addShopLabel(
     parent, "PurchaseCartTitle",
-    `已选商品 · ${view.cartLines.length} 种 · ${view.draftQuantity} 件`,
+    `库存进度 · 已选 ${view.cartLines.length} 种 ${view.draftQuantity} 件`,
     compact ? 15 : 17,
     { x: cart.box.x, y: cart.titleY, width: cart.box.width - 24, height: 28 },
     shopColor("goldText"), Label.HorizontalAlign.CENTER,
   );
-  if (view.cartLines.length === 0) {
-    addShopBasketIcon(parent, cart.box.x, cart.emptyY + 46, 1.25);
+  if (view.lines.length === 0) {
     addShopLabel(
-      parent, "PurchaseCartEmptyTitle", "尚未选购商品", compact ? 16 : 18,
-      { x: cart.box.x, y: cart.emptyY + 8, width: cart.box.width - 40, height: 28 },
-      shopColor("warmWhite"), Label.HorizontalAlign.CENTER,
-    );
-    addShopLabel(
-      parent, "PurchaseCartEmptyHint", "点击左侧商品展开数量编辑", compact ? 13 : 14,
-      { x: cart.box.x, y: cart.emptyY - 22, width: cart.box.width - 40, height: 24 },
+      parent, "PurchaseStockEmpty", "暂无库存条目", compact ? 15 : 17,
+      { x: cart.box.x, y: cart.listCenterY, width: cart.box.width - 40, height: 28 },
       shopColor("mutedText"), Label.HorizontalAlign.CENTER,
     );
     return { offset: 0 };
   }
-  const cartRowHeight = layout.purchase.cartRowHeight;
-  const contentHeight = Math.max(cart.listHeight, view.cartLines.length * cartRowHeight);
+
+  const rowLayout = layoutPurchaseStockRow(cart.rowWidth, compact);
+  const rowHeight = rowLayout.rowHeight;
+  const contentHeight = Math.max(cart.listHeight, view.lines.length * rowHeight);
   const viewportWidth = cart.box.width - 12;
   const scroll = addShopScrollArea(parent, {
     name: "PurchaseCartScroll",
@@ -72,35 +67,56 @@ export function addShopCartPanel(spec: ShopCartPanelSpec): ShopCartPanelHandle {
     initialOffset: spec.initialScrollOffset,
     onScroll,
   });
-  const rowLayout = layoutCartRow(cart.rowWidth, compact);
-  view.cartLines.forEach((line, index) => {
-    const rowY = contentHeight / 2 - index * cartRowHeight - cartRowHeight / 2;
-    const row = new Node(`CartRow_${line.itemId}`);
+  const scale = Math.max(1, Number.isFinite(view.stockReferenceQuantity) ? view.stockReferenceQuantity : 0);
+  const barLeft = rowLayout.bar.x - rowLayout.bar.width / 2;
+  const barRadius = rowLayout.bar.height / 2;
+
+  view.lines.forEach((line, index) => {
+    const rowY = contentHeight / 2 - index * rowHeight - rowHeight / 2;
+    const selected = line.itemId === view.selectedItemId;
+    const after = line.ownedQuantity + line.selectedQuantity;
+    const row = new Node(`StockRow_${line.itemId}`);
     row.layer = scroll.content.layer;
     row.parent = scroll.content;
-    row.addComponent(UITransform).setContentSize(cart.rowWidth, layout.purchase.cartRowBoxHeight);
+    row.addComponent(UITransform).setContentSize(cart.rowWidth, rowHeight);
     row.setPosition(0, rowY, 0);
-    addShopBox(row, "CartRowBg", { x: 0, y: 0, width: cart.rowWidth, height: layout.purchase.cartRowBoxHeight }, {
-      fill: shopColor("inkRow"),
-      stroke: shopColor("rowStroke"),
-      strokeWidth: 1.5,
-      radius: 8,
+    addShopBox(row, "StockRowBg", { x: 0, y: 0, width: cart.rowWidth, height: rowLayout.rowBoxHeight }, {
+      fill: shopColor(selected ? "selectedRow" : "inkRow"),
+      stroke: shopColor(selected ? "woodStroke" : "rowStroke"),
+      strokeWidth: selected ? 2 : 1.25,
+      radius: 7,
     });
-    addShopLabel(row, "CartRowName", `${line.name} ×${line.selectedQuantity}`, compact ? 14 : 15, rowLayout.name, shopColor("cream"), Label.HorizontalAlign.LEFT);
-    addShopLabel(row, "CartRowSubtotal", formatYuan(line.lineTotalCents), compact ? 14 : 15, rowLayout.subtotal, shopColor("goldText"), Label.HorizontalAlign.RIGHT);
-    const small = compact ? 16 : 20;
-    addShopButton(row, {
-      name: "CartMinus", box: rowLayout.minus, text: "−", fontSize: small, tone: "ghost",
-      onClick: () => onStep(line.itemId, -1),
-    });
-    addShopButton(row, {
-      name: "CartPlus", box: rowLayout.plus, text: "+", fontSize: small, tone: "ghost",
-      onClick: () => onStep(line.itemId, 1),
-    });
-    addShopButton(row, {
-      name: "CartRemove", box: rowLayout.remove, text: "移除", fontSize: compact ? 12 : 13, tone: "wood",
-      onClick: () => onRemove(line.itemId),
+    addShopLabel(row, "StockName", line.name, compact ? 13 : 14, { ...rowLayout.name }, shopColor(selected ? "warmWhite" : "cream"), Label.HorizontalAlign.LEFT);
+    addShopLabel(
+      row, "StockValue", `现有 ${line.ownedQuantity} → 购后 ${after}${line.unit}`, compact ? 12 : 13,
+      { ...rowLayout.value }, shopColor(line.selectedQuantity > 0 ? "goldText" : "mutedText"), Label.HorizontalAlign.RIGHT,
+    );
+    addShopBox(row, "StockBarTrack", rowLayout.bar, { fill: shopColor("panelStroke"), radius: barRadius });
+    const widths = purchaseStockBarWidths(rowLayout.bar.width, line.ownedQuantity, line.selectedQuantity, scale);
+    if (widths.currentWidth > 0) {
+      addShopBox(row, "StockBarCurrent", {
+        x: barLeft + widths.currentWidth / 2, y: rowLayout.bar.y, width: widths.currentWidth, height: rowLayout.bar.height,
+      }, { fill: shopColor("mintStroke"), radius: barRadius });
+    }
+    if (widths.addedWidth > 0) {
+      addShopBox(row, "StockBarAdded", {
+        x: barLeft + widths.currentWidth + widths.addedWidth / 2, y: rowLayout.bar.y, width: widths.addedWidth, height: rowLayout.bar.height,
+      }, { fill: shopColor("goldText"), radius: barRadius });
+    }
+    row.on(Node.EventType.TOUCH_END, (event: EventTouch) => {
+      event.propagationStopped = true;
+      onSelectItem(line.itemId);
     });
   });
+
+  if (!compact) {
+    // 正常视口在面板底部空白区放图例；compact 高度不足（列表底到面板底仅 8px），省略图例，标题/数字仍清晰。
+    const legendY = cart.listBottom - 14;
+    addShopBox(parent, "StockLegendCurrentSwatch", { x: cart.box.x - 200, y: legendY, width: 10, height: 6 }, { fill: shopColor("mintStroke"), radius: 3 });
+    addShopLabel(parent, "StockLegendCurrent", "当前库存", 12, { x: cart.box.x - 150, y: legendY, width: 80, height: 18 }, shopColor("mutedText"), Label.HorizontalAlign.LEFT);
+    addShopBox(parent, "StockLegendAddedSwatch", { x: cart.box.x - 82, y: legendY, width: 10, height: 6 }, { fill: shopColor("goldText"), radius: 3 });
+    addShopLabel(parent, "StockLegendAdded", "本次购买", 12, { x: cart.box.x - 32, y: legendY, width: 80, height: 18 }, shopColor("mutedText"), Label.HorizontalAlign.LEFT);
+    addShopLabel(parent, "StockLegendScale", `按总容量 ${scale} 件计`, 12, { x: cart.box.x + 118, y: legendY, width: 180, height: 18 }, shopColor("mutedText"), Label.HorizontalAlign.RIGHT);
+  }
   return { offset: scroll.getOffset() };
 }

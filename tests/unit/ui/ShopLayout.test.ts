@@ -8,9 +8,12 @@ import {
   fitChipBoxes,
   layoutCartRow,
   layoutPurchaseRow,
+  layoutPurchaseStockRow,
   layoutShelfRow,
+  purchaseStockBarWidths,
   resolvePurchaseRowMetrics,
   resolveShelfDetailMode,
+  SHOP_STOCK_ROW_HEIGHT,
   shouldShowCartEmpty,
   shopSliderGeometry,
   type Box,
@@ -560,5 +563,47 @@ describe("TASK-009G 滑条几何、空/满态映射与 chip 自适应", () => {
     expect(narrow.purchase.categoryChips).toHaveLength(7);
     expect(boxRight(narrow.purchase.categoryChips[6] as Box)).toBeLessThanOrEqual(narrow.purchase.left.right);
     expect(narrow.shelf.detail.box.width).toBe(narrow.shelf.right.width);
+  });
+});
+
+describe("TASK-017 采购全库存进度条几何", () => {
+  it("正常 456 宽：名称 214 / 数值 214 / 条 436×7；compact：条 436×5；三块互不重叠", () => {
+    const normal = layoutPurchaseStockRow(456, false);
+    expect(normal.rowHeight).toBe(32);
+    expect(normal.rowBoxHeight).toBe(28);
+    expect(normal.bar).toEqual({ x: 0, y: -8.5, width: 436, height: 7 });
+    expect(normal.name.x - normal.name.width / 2).toBe(-228 + 10);
+    expect(normal.name.width).toBe(214);
+    expect(normal.value.x + normal.value.width / 2).toBe(228 - 10);
+    expect(normal.value.width).toBe(214);
+    expectNoOverlap([normal.name, normal.value, normal.bar], "stock-row");
+    const compact = layoutPurchaseStockRow(456, true);
+    expect(compact.rowHeight).toBe(28);
+    expect(compact.rowBoxHeight).toBe(24);
+    expect(compact.bar).toEqual({ x: 0, y: -7.5, width: 436, height: 5 });
+    expect(compact.name.width).toBe(228);
+    expect(compact.value.width).toBe(200);
+    expectNoOverlap([compact.name, compact.value, compact.bar], "stock-row-compact");
+  });
+
+  it("10 条库存：normal 10×32=320≤324 全显；compact 10×28=280>231 需内部滚动", () => {
+    const normal = computeShopLayout(1280, 720);
+    const compact = computeShopLayout(1280, 559);
+    expect(SHOP_STOCK_ROW_HEIGHT.normal).toBe(32);
+    expect(SHOP_STOCK_ROW_HEIGHT.compact).toBe(28);
+    expect(10 * SHOP_STOCK_ROW_HEIGHT.normal).toBeLessThanOrEqual(normal.purchase.cart.listHeight);
+    expect(10 * SHOP_STOCK_ROW_HEIGHT.compact).toBeGreaterThan(compact.purchase.cart.listHeight);
+    expect(normal.purchase.cart.listHeight).toBe(324);
+    expect(compact.purchase.cart.listHeight).toBe(231);
+  });
+
+  it("条宽统一按 320 刻度：薄荷当前 + 金色购买紧接；超刻度截满、数字仍独立显示；极小段至少 2px", () => {
+    expect(purchaseStockBarWidths(436, 0, 0, 320)).toEqual({ currentWidth: 0, addedWidth: 0, afterWidth: 0 });
+    expect(purchaseStockBarWidths(436, 0, 12, 320)).toEqual({ currentWidth: 0, addedWidth: 16.35, afterWidth: 16.35 });
+    expect(purchaseStockBarWidths(436, 12, 4, 320)).toEqual({ currentWidth: 16.35, addedWidth: 5.45, afterWidth: 21.8 });
+    expect(purchaseStockBarWidths(436, 12, 0, 320)).toEqual({ currentWidth: 16.35, addedWidth: 0, afterWidth: 16.35 });
+    expect(purchaseStockBarWidths(436, 300, 200, 320)).toEqual({ currentWidth: 408.75, addedWidth: 27.25, afterWidth: 436 });
+    expect(purchaseStockBarWidths(436, 0, 1, 320)).toEqual({ currentWidth: 0, addedWidth: 2, afterWidth: 2 });
+    expect(purchaseStockBarWidths(436, 0, 12, 0)).toEqual({ currentWidth: 0, addedWidth: 436, afterWidth: 436 });
   });
 });

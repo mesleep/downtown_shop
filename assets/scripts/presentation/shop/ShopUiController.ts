@@ -84,6 +84,8 @@ export interface PurchaseViewModel {
   readonly lines: readonly PurchaseLineView[];
   readonly warehouseCapacity: number;
   readonly warehouseUsed: number;
+  /** TASK-017：库存进度条统一刻度 = 仓库容量 + 各货架容量（当前 200+40×3=320 件）。 */
+  readonly stockReferenceQuantity: number;
   readonly categories: readonly PurchaseCategoryView[];
   readonly selectedCategoryId: string | null;
   readonly visibleLines: readonly PurchaseLineView[];
@@ -741,6 +743,7 @@ export class ShopUiController {
       lines: boundedLines,
       warehouseCapacity: this.shop.warehouseCapacity,
       warehouseUsed: this.economy.getWarehouseTotalQuantity(),
+      stockReferenceQuantity: procurementReference,
       categories,
       selectedCategoryId,
       visibleLines,

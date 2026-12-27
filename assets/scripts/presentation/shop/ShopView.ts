@@ -306,12 +306,11 @@ export class ShopView {
       });
     }
 
-    // —— 右列：独立购物车面板（最多 6 行内部滚动） ——
+    // —— 右列：TASK-017 全库存进度总览（全部库存条目 + 当前库存/本次购买进度条） ——
     const cartHandle = addShopCartPanel({
       parent: root, layout, view, initialScrollOffset: this.scroll.cart,
       onScroll: (offset) => { this.scroll.cart = offset; },
-      onStep: (itemId, delta) => this.act(() => this.controller.stepPurchaseQuantity(itemId, delta)),
-      onRemove: (itemId) => this.act(() => this.controller.removePurchaseLine(itemId)),
+      onSelectItem: (itemId) => this.act(() => this.controller.selectPurchaseItem(itemId)),
     });
     this.scroll.cart = cartHandle.offset;
 

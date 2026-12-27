@@ -1,7 +1,6 @@
 import { EventTouch, Graphics, Label, Node, UITransform } from "cc";
 import type { PurchaseLineView, ShelfItemView } from "./ShopUiController";
 import { formatYuan } from "../ui/MoneyFormat";
-import { availabilityLabel } from "./StockStatus";
 import { layoutPurchaseRow, layoutShelfRow } from "./ShopLayout";
 import { resolveShopRowStyle, shopRowStatusTag, SHOP_TOKEN_HEX } from "./ShopThemeTokens";
 import {
@@ -37,7 +36,9 @@ export function addPurchaseProductRow(spec: PurchaseProductRowSpec): Node {
   const { parent, rowWidth, rowHeight, line, compact, selected, onSelect } = spec;
   const hasIcon = shopProductIconAvailable(line.itemId);
   const layout = layoutPurchaseRow(rowWidth, hasIcon);
-  const style = resolveShopRowStyle(line.stockStatus, selected);
+  // TASK-017：采购行不再显示“缺货/库存不足/库存充足”，也不再用缺货珊瑚条/珊瑚字；
+  // 库存数量以中性“仅剩库存 N”呈现，库存状态由右侧全库存进度条表达。选中态木底金边保留。
+  const style = resolveShopRowStyle(undefined, selected);
   const node = new Node(`PurchaseRow_${line.itemId}`);
   node.layer = parent.layer;
   node.parent = parent;
@@ -52,11 +53,6 @@ export function addPurchaseProductRow(spec: PurchaseProductRowSpec): Node {
   graphics.roundRect(innerLeft, -rowHeight / 2, innerWidth, rowHeight, 8);
   graphics.fill();
   graphics.stroke();
-  if (style.strip !== null) {
-    graphics.fillColor = shopHexColor(style.strip);
-    graphics.roundRect(innerLeft, -rowHeight / 2 + 4, 4, Math.max(4, rowHeight - 8), 2);
-    graphics.fill();
-  }
   if (hasIcon) addShopProductIcon(node, line.itemId, layout.iconX, 0, 32);
   addShopLabel(node, "Name", line.name, compact ? 15 : 16, { ...layout.name, height: 26 }, shopHexColor(style.nameColor), Label.HorizontalAlign.LEFT);
   addShopLabel(
@@ -64,8 +60,8 @@ export function addPurchaseProductRow(spec: PurchaseProductRowSpec): Node {
     { ...layout.price, height: 24 }, shopHexColor(style.valueColor), Label.HorizontalAlign.RIGHT,
   );
   addShopLabel(
-    node, "Status", `${availabilityLabel(line.stockStatus, "procurement_total")} ${line.ownedQuantity}${line.unit}`, compact ? 13 : 14,
-    { ...layout.status, height: 24 }, shopHexColor(style.statusColor), Label.HorizontalAlign.RIGHT,
+    node, "Stock", `仅剩库存 ${line.ownedQuantity}${line.unit}`, compact ? 13 : 14,
+    { ...layout.status, height: 24 }, shopHexColor(style.statsColor), Label.HorizontalAlign.RIGHT,
   );
   addShopLabel(
     node, "Selected", `已选 ${line.selectedQuantity}`, compact ? 13 : 14,

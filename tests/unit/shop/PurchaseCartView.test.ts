@@ -11,6 +11,8 @@ describe("TASK-006B B18–B25 双栏购物车采购控制器", () => {
   it("B18/B20 唯一草稿跨分类保留；B19 左右数量修改同源一致", () => {
     const { ui } = setup();
     expect(ui.openPurchase("supplier_market")).toBe(true);
+    // TASK-017：库存进度条统一刻度 = 仓库 200 + 3×货架 40 = 320 件。
+    expect(ui.getPurchaseView()?.stockReferenceQuantity).toBe(320);
     expect(ui.getPurchaseView()?.categories.map((c) => c.id)).toEqual(["category_food_and_drinks", "category_education_and_office"]);
     expect(ui.getPurchaseView()?.selectedCategoryId).toBe("category_food_and_drinks");
     expect(ui.getPurchaseView()?.visibleLines).toHaveLength(7);

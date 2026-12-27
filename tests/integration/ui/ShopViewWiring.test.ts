@@ -108,12 +108,14 @@ describe("TASK-009G 采购/补货/定价组件化接线（源码真实消费，�
       "openPurchaseQuantityEditor(itemId)",
       "selectPurchaseItem(line.itemId)",
       "setPurchaseCategoryFilter(key)",
-      "removePurchaseLine(itemId)",
       "clearPurchaseDraft()",
       "submitPurchase()",
     ]) {
       expect(block, `采购操作缺失 ${call}`).toContain(call);
     }
+    // TASK-017：右列库存进度行点击 → 选中商品并打开底部抽屉（数量编辑仍走抽屉，不再有旧购物车 −/+/移除按钮）。
+    expect(block).toContain("onSelectItem: (itemId) => this.act(() => this.controller.selectPurchaseItem(itemId))");
+    expect(block).not.toContain("onRemove: (itemId)");
     // TASK-016：行位置由 resolvePurchaseRowMetrics 的 rowPitch / index 决定（全部 10 项压缩到 38px 步进全显）；抽屉在列表之外单独绘制。
     expect(block).toContain("resolvePurchaseRowMetrics(view.visibleLines.length, listHeight, p.rowHeight, p.rowGap)");
     expect(block).toContain("contentHeight / 2 - index * rowMetrics.rowPitch - rowMetrics.rowPitch / 2");
@@ -268,5 +270,30 @@ describe("TASK-009G 采购/补货/定价组件化接线（源码真实消费，�
     expect(primitives).not.toContain("content.setPosition(0, spec.height / 2 - contentHeight / 2 - offset, 0)");
     // 滚动条 thumb 仍按 offset/max 自上而下移动（offset 0=顶部）。
     expect(primitives).toContain("const thumbTop = spec.height / 2 - 4 - travel * (offset / max);");
+  });
+
+  it("TASK-017 采购 UI：左列去缺货改 仅剩库存+已选；右列全库存进度条（当前薄荷/本次购买金）+ 图例 + 全条目", () => {
+    const rows = read("assets/scripts/presentation/shop/ShopProductRow.ts");
+    const panel = read("assets/scripts/presentation/shop/ShopCartPanel.ts");
+    const view = read("assets/scripts/presentation/shop/ShopView.ts");
+    const controller = read("assets/scripts/presentation/shop/ShopUiController.ts");
+    expect(rows).not.toContain("availabilityLabel");
+    expect(rows).not.toContain("procurement_total");
+    expect(rows).toContain("仅剩库存 ${line.ownedQuantity}${line.unit}");
+    expect(rows).toContain("已选 ${line.selectedQuantity}");
+    expect(rows).toContain("resolveShopRowStyle(undefined, selected)");
+    expect(panel).toContain("库存进度 · 已选 ${view.cartLines.length} 种 ${view.draftQuantity} 件");
+    expect(panel).toContain("view.lines.forEach");
+    expect(panel).toContain("StockBarCurrent");
+    expect(panel).toContain("StockBarAdded");
+    expect(panel).toContain("现有 ${line.ownedQuantity} → 购后 ${after}${line.unit}");
+    expect(panel).toContain("当前库存");
+    expect(panel).toContain("本次购买");
+    expect(panel).toContain("按总容量 ${scale} 件计");
+    expect(panel).toContain("onSelectItem");
+    expect(panel).not.toContain("CartMinus");
+    expect(panel).not.toContain("PurchaseCartEmptyTitle");
+    expect(view).toContain("onSelectItem");
+    expect(controller).toContain("stockReferenceQuantity: procurementReference");
   });
 });

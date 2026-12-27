@@ -25,6 +25,8 @@ export const SHOP_COLUMN_GAP = 20;
 export const SHOP_RIGHT_COLUMN_BASE_WIDTH = 488;
 export const SHOP_BASE_CONTENT_WIDTH = 1208;
 export const SHOP_CART_MAX_VISIBLE_ROWS = 6;
+/** TASK-017：右侧全库存进度总览的行高；正常 10×32=320≤324 全显，compact 10×28=280>231 需滚动。 */
+export const SHOP_STOCK_ROW_HEIGHT = { normal: 32, compact: 28 } as const;
 
 export const SHOP_PURCHASE_SIZES = {
   normal: { rowHeight: 42, rowGap: 4, categoryHeight: 34, categoryGap: 8, drawerHeight: 64, footerHeight: 62, cartRowHeight: 54, cartRowGap: 8, summaryHeight: 26, listGap: 8, buttonHeight: 42, quickWidth: 48 },
@@ -674,6 +676,63 @@ export function layoutCartRow(rowWidth: number, compact: boolean): CartRowLayout
   const nameWidth = Math.max(60, boxLeft(subtotal) - 8 - nameLeft);
   const name = shopBox(nameLeft + nameWidth / 2, 0, nameWidth, 24);
   return { name, subtotal, minus, plus, remove };
+}
+
+export interface PurchaseStockRowLayout {
+  readonly name: Box;
+  readonly value: Box;
+  readonly bar: Box;
+  readonly rowHeight: number;
+  readonly rowBoxHeight: number;
+}
+
+/**
+ * TASK-017 库存进度行（全库存总览）：
+ * 第1行 名称（左） + `现有 X → 购后 Y{unit}`（右）；第2行 进度条（占满内宽）。
+ * 正常 456 宽：名称 214 / 数值 214 / 条 436×7；compact 条 436×5。互不重叠。
+ */
+export function layoutPurchaseStockRow(rowWidth: number, compact: boolean): PurchaseStockRowLayout {
+  const width = Math.max(240, rowWidth);
+  const left = -width / 2;
+  const right = width / 2;
+  const inset = 10;
+  const rowHeight = compact ? SHOP_STOCK_ROW_HEIGHT.compact : SHOP_STOCK_ROW_HEIGHT.normal;
+  const rowBoxHeight = compact ? 24 : 28;
+  const textY = compact ? 4 : 5;
+  const textHeight = compact ? 16 : 18;
+  const valueWidth = compact ? 200 : 214;
+  const value = shopBox(right - inset - valueWidth / 2, textY, valueWidth, textHeight);
+  const nameLeft = left + inset;
+  const nameWidth = Math.max(80, boxLeft(value) - 8 - nameLeft);
+  const name = shopBox(nameLeft + nameWidth / 2, textY, nameWidth, textHeight);
+  const bar = shopBox(0, compact ? -7.5 : -8.5, width - inset * 2, compact ? 5 : 7);
+  return { name, value, bar, rowHeight, rowBoxHeight };
+}
+
+export interface PurchaseStockBarWidths {
+  readonly currentWidth: number;
+  readonly addedWidth: number;
+  readonly afterWidth: number;
+}
+
+/**
+ * TASK-017 库存进度条宽度：同一 `scale` 下，当前库存=薄荷段，本次购买=紧接其后的金色段，
+ * `after = current + added`；超刻度时截到满条，数字仍由标签显示真实值。极小非零段至少 2px 可见。
+ */
+export function purchaseStockBarWidths(trackWidth: number, current: number, added: number, scale: number): PurchaseStockBarWidths {
+  const track = Math.max(0, Number.isFinite(trackWidth) ? trackWidth : 0);
+  const reference = Number.isFinite(scale) && scale > 0 ? scale : 1;
+  const safeCurrent = Math.max(0, Number.isFinite(current) ? current : 0);
+  const safeAdded = Math.max(0, Number.isFinite(added) ? added : 0);
+  let currentWidth = Math.min(track, (safeCurrent / reference) * track);
+  let addedWidth = Math.min(track, (safeAdded / reference) * track);
+  if (currentWidth > 0 && currentWidth < 2) currentWidth = Math.min(2, track);
+  addedWidth = Math.min(addedWidth, Math.max(0, track - currentWidth));
+  if (addedWidth > 0 && addedWidth < 2) addedWidth = Math.min(2, track - currentWidth);
+  const round = (value: number): number => Math.round(value * 100) / 100;
+  currentWidth = round(currentWidth);
+  addedWidth = round(addedWidth);
+  return { currentWidth, addedWidth, afterWidth: round(currentWidth + addedWidth) };
 }
 
 export type ShelfDetailMode = "full" | "empty" | "detail" | "none";

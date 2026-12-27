@@ -1,0 +1,4 @@
+
+> town-shop@0.1.0-dev typecheck:core
+> tsc -p tsconfig.core.json --noEmit
+
