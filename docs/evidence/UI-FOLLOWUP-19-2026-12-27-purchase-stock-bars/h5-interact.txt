@@ -1,0 +1,33 @@
+afterRowClick {
+  sel: 'item_bottled_water',
+  qty: 0,
+  cart: 0,
+  barAdded: [],
+  quick: [ '10', '50', '满', '清', '清空清单' ],
+  hasDrawer: false
+}
+afterQuick10 {
+  sel: 'item_bottled_water',
+  qty: 10,
+  cart: 1,
+  barAdded: [ 13.63 ],
+  quick: [ '10', '10', '50', '满', '清', '清空清单' ],
+  hasDrawer: false
+}
+afterQuickFull {
+  sel: 'item_bottled_water',
+  qty: 200,
+  cart: 1,
+  barAdded: [ 272.5 ],
+  quick: [ '10', '50', '满', '清', '清空清单' ],
+  hasDrawer: false
+}
+afterQuickClear {
+  sel: null,
+  qty: 0,
+  cart: 0,
+  barAdded: [],
+  quick: [ '清空清单' ],
+  hasDrawer: false
+}
+ERR Error: label missing 10 ERRS []
