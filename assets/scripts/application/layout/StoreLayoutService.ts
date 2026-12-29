@@ -541,7 +541,7 @@ export class StoreLayoutService {
       if (group === undefined) continue;
       const effective = Math.min(group.raw, group.cap);
       const pct = (bps: number): string => `${(bps / 100).toFixed(bps % 100 === 0 ? 0 : 1)}%`;
-      const names = [...group.names.values()].join("、");
+      const names = Array.from(group.names.values()).join("、");
       lines.push(`${labels[kind]} +${pct(effective)} ← ${names}${group.raw > group.cap ? "（封顶）" : ""}`);
     }
     void namesById;
@@ -553,12 +553,12 @@ export class StoreLayoutService {
     const snapshot = this.getRenderableSnapshot();
     const ext = new StoreLayoutEffects(this.definition).resolveExterior(snapshot);
     const pct = (bps: number): string => `${(bps / 100).toFixed(bps % 100 === 0 ? 0 : 1)}%`;
-    const attractionNames = [...new Set(ext.contributions
+    const attractionNames = Array.from(new Set(ext.contributions
       .filter((item) => item.kind === "shop_attraction" || item.kind === "footfall_weight")
-      .map((item) => item.sourceDisplayName))];
-    const intentNames = [...new Set(ext.contributions
+      .map((item) => item.sourceDisplayName)));
+    const intentNames = Array.from(new Set(ext.contributions
       .filter((item) => item.kind === "first_purchase_intent")
-      .map((item) => item.sourceDisplayName))];
+      .map((item) => item.sourceDisplayName)));
     const lines: string[] = [];
     if (attractionNames.length > 0) lines.push(`到店 +${pct(ext.attractionBonusBps)} ← ${attractionNames.join("、")}`);
     if (intentNames.length > 0) lines.push(`首购意愿 +${pct(ext.firstPurchaseIntentBonusBps)} ← ${intentNames.join("、")}`);

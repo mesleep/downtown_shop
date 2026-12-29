@@ -228,7 +228,7 @@ export class AudioManager {
 
   private loadClip(path: string, attempt = 0): Promise<AudioClip | null> {
     return new Promise((resolve) => {
-      resources.load(path, AudioClip, (error: Error | null | undefined, asset: AudioClip | null | undefined) => {
+      resources.load(path, AudioClip, (error, asset) => {
         if ((error === null || error === undefined) && asset !== null && asset !== undefined) {
           resolve(asset);
           return;

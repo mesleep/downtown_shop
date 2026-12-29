@@ -1,6 +1,8 @@
-import { Color, EventTouch, Graphics, Label, Node, UITransform } from "cc";
+import { Color, EventTouch, Graphics, Label, Node, Sprite, UITransform } from "cc";
+import { PixelArtLibrary } from "../art/PixelArtLibrary";
 import type { AudioEventName } from "../../audio/AudioManifest";
 import {
+  TOWN_ART, facadeSlotArtKey, resolveTownExteriorRenderState,
   TOWN_FACADE_SLOTS,
   TOWN_FRONTAGE_CATALOG,
   TOWN_FRONTAGE_CLEAR_RECT,
@@ -51,6 +53,7 @@ interface LooseLayoutService {
 export interface ExteriorEditorCallbacks {
   readonly onCommit: () => void;
   readonly onCancel: () => void;
+  readonly indoor?: boolean;
   /** TASK-014C：面板按钮/放置反馈音（表现层只发事件，由 AudioManager 统一播放）。 */
   readonly onUiEvent?: (event: AudioEventName) => void;
 }
@@ -263,9 +266,10 @@ export class ExteriorEditorView {
       return;
     }
 
+    if (this.callbacks.indoor) this.renderFacadeDraft(view?.snapshot);
     // ---- facade slots ----
     let cursorY = top - 54;
-    addLabel("ExteriorFacadeSection", "外立面槽位（点击 ◀ ▶ 替换/置空）", 0, cursorY, w - 28, 20, 13, GOLD);
+    addLabel("ExteriorFacadeSection", "门面草稿 · ◀ ▶ 切换，确认后老街可见", 0, cursorY, w - 28, 20, 15, GOLD);
     cursorY -= 22;
     const facadeSlots: any[] = Array.isArray(view?.facadeSlots) ? view.facadeSlots : [];
     for (let index = 0; index < TOWN_FACADE_SLOTS.length; index += 1) {
@@ -300,7 +304,7 @@ export class ExteriorEditorView {
 
     // ---- frontage palette/tools ----
     cursorY -= 6;
-    addLabel("ExteriorFrontageSection", "门前前坪 · 摆放外部装饰", 0, cursorY, w - 28, 20, 13, GOLD);
+    addLabel("ExteriorFrontageSection", "门前前坪 · 摆放外部装饰", 0, cursorY, w - 28, 20, 15, GOLD);
     cursorY -= 23;
     for (let index = 0; index < TOWN_FRONTAGE_CATALOG.length; index += 1) {
       const item = TOWN_FRONTAGE_CATALOG[index]!;
@@ -316,7 +320,7 @@ export class ExteriorEditorView {
         this.setNotice("已选「" + item.displayName + "」：点前坪空地放置，或拖已有装饰", false);
         this.emitUiEvent("ui.click");
         this.refresh();
-      }, 13, this.selectedPaletteCatalogId === item.catalogId);
+      }, 15, this.selectedPaletteCatalogId === item.catalogId);
     }
     cursorY -= 60;
     addButton("ExteriorRotate", "旋转 R", -w / 2 + 52, cursorY, 76, 25, BUTTON, () => this.rotateSelected(), 12);
@@ -334,9 +338,10 @@ export class ExteriorEditorView {
     else if (this.notice !== "") statusLine = this.notice;
     addLabel("ExteriorNotice", statusLine, -w / 2 + 14 + (w - 28) / 2, cursorY - 24, w - 28, 20, 12, this.noticeIsError && selectedName === null ? RED : (selectedName !== null ? GOLD : MUTED), Label.HorizontalAlign.CENTER);
     const exteriorSummary = this.service.getExteriorEffectSummary?.() ?? null;
-    const exteriorEffectText = exteriorSummary?.text ? `室外增益：${exteriorSummary.text}` : "";
+    const bonuses = exteriorSummary?.lines.map(line => line.split(" ← ")[0]).join("  ·  ");
+    const exteriorEffectText = bonuses ? "当前门面   " + bonuses : "";
     addLabel("ExteriorHint", exteriorEffectText !== "" ? exteriorEffectText : "红框提示不可放：会挡住门口净空/越界/重叠",
-      -w / 2 + 14 + (w - 28) / 2, cursorY - 44, w - 28, 18, 11, exteriorEffectText !== "" ? MINT : MUTED, Label.HorizontalAlign.CENTER);
+      -w / 2 + 14 + (w - 28) / 2, cursorY - 44, w - 28, 22, 16, exteriorEffectText !== "" ? CREAM : MUTED, Label.HorizontalAlign.CENTER);
 
     const footerY = -h / 2 + 34;
     addButton("ExteriorConfirm", "确认摆放", -72, footerY, 150, 38, new Color(39, 112, 94, 255), () => this.confirm(), 16);
@@ -360,22 +365,22 @@ export class ExteriorEditorView {
   ): void {
     const center = Label.HorizontalAlign.CENTER;
     let cursor = top - 52;
-    addLabel("InteriorEffectsTitle", "当前店内增益（按货架/商品标签生效）", 0, cursor, w - 28, 20, 13, GOLD, center);
+    addLabel("InteriorEffectsTitle", "当前店内增益（按货架/商品标签生效）", 0, cursor, w - 28, 20, 15, GOLD, center);
     cursor -= 22;
     const summary = this.service.getInteriorEffectSummary?.() ?? null;
     const lines: readonly string[] = Array.isArray(summary?.lines) ? summary!.lines : [];
     if (lines.length === 0) {
-      addLabel("InteriorEffectsLine1", "暂无生效增益：把装饰放到货架附近（半径内）", 0, cursor, w - 28, 18, 11, MUTED, center);
-      cursor -= 18;
+      addLabel("InteriorEffectsLine1", "暂无生效增益：把装饰放到货架附近（半径内）", 0, cursor, w - 28, 20, 14, MUTED, center);
+      cursor -= 20;
     } else {
       for (let index = 0; index < Math.min(3, lines.length); index += 1) {
-        addLabel(`InteriorEffectsLine${index + 1}`, lines[index] ?? "", 0, cursor, w - 28, 18, 11, CREAM, center);
-        cursor -= 18;
+        addLabel(`InteriorEffectsLine${index + 1}`, lines[index] ?? "", 0, cursor, w - 28, 20, 14, CREAM, center);
+        cursor -= 20;
       }
     }
     cursor -= 8;
 
-    addLabel("InteriorPaletteTitle", "装饰库（点击选择后点空地放置）", 0, cursor, w - 28, 20, 13, GOLD, center);
+    addLabel("InteriorPaletteTitle", "装饰库（点击选择后点空地放置）", 0, cursor, w - 28, 20, 15, GOLD, center);
     cursor -= 22;
     const decorations: any[] = Array.isArray(view?.decorations) ? view.decorations : [];
     for (let index = 0; index < decorations.length; index += 1) {
@@ -393,7 +398,7 @@ export class ExteriorEditorView {
         this.setNotice("已选「" + String(item.displayName ?? item.id) + "」：点空地放置，或拖已有模块移动", false);
         this.emitUiEvent("ui.click");
         this.refresh();
-      }, 13, this.selectedPaletteCatalogId === item.id);
+      }, 15, this.selectedPaletteCatalogId === item.id);
     }
     cursor -= 60;
     addButton("InteriorRotate", "旋转 R", -w / 2 + 52, cursor, 76, 25, BUTTON, () => this.rotateSelected(), 12);
@@ -430,9 +435,9 @@ export class ExteriorEditorView {
       accessText = String(first?.message ?? "可达性预检未通过：请调整布局");
       accessColor = RED;
     }
-    addLabel("InteriorAccessibility", accessText, 0, cursor, w - 28, 18, 11, accessColor, center);
-    cursor -= 18;
-    addLabel("InteriorHint", "货架仅可移动/旋转；红框=越界/重叠/压固定区/堵通道", 0, cursor, w - 28, 18, 11, MUTED, center);
+    addLabel("InteriorAccessibility", accessText, 0, cursor, w - 28, 20, 14, accessColor, center);
+    cursor -= 20;
+    addLabel("InteriorHint", "货架仅可移动/旋转；红框=越界/重叠/压固定区/堵通道", 0, cursor, w - 28, 20, 14, MUTED, center);
 
     const footerY = -h / 2 + 34;
     addButton("InteriorConfirm", "确认装修", -72, footerY, 150, 38, new Color(39, 112, 94, 255), () => this.confirm(), 16);
@@ -526,7 +531,7 @@ export class ExteriorEditorView {
     }
     let result: { ok: boolean; issues?: readonly { message?: string; code?: string }[] } | undefined;
     try { result = this.service.undoDraftOperation?.(); } catch { result = undefined; }
-    if (result?.ok === true) { this.setNotice("已撤销上一步", false); this.emitUiEvent("ui.click"); }
+    if (result?.ok === true) { this.setNotice("已撤销上一步 · 确认后保存", false); this.emitUiEvent("ui.click"); }
     else { this.setNotice(result?.issues?.[0]?.message ?? "没有可撤销的操作", result !== undefined); this.emitUiEvent("ui.blocked"); }
     this.selectedModuleId = null;
     this.refresh();
@@ -603,7 +608,56 @@ export class ExteriorEditorView {
     else if (keyCode === 46 || keyCode === 8) this.removeSelected(); // Delete / Backspace
   }
 
+  // In the shop there is no street behind the editor. Use the same art, snapshot
+  // and town coordinates as the street, including the editable frontage strip.
+  private draftOrigin() {
+    return { x: (this.panelRect.x - 384) / 2, y: (this.viewport.height - 320) / 2 };
+  }
+
+  private renderFacadeDraft(snapshot: unknown): void {
+    const state = resolveTownExteriorRenderState(snapshot);
+    const panel = new Node("FacadeDraft"); panel.layer = this.panelRoot.layer; panel.parent = this.panelRoot;
+    const origin = this.draftOrigin();
+    panel.setPosition(origin.x - this.panelRect.x - this.panelRect.width / 2,
+      origin.y - this.panelRect.y - this.panelRect.height / 2);
+    const g = panel.addComponent(Graphics);
+    g.fillColor = INK; g.roundRect(-14, -14, 412, 348, 12); g.fill();
+    g.fillColor = new Color(176, 155, 117); g.rect(0, 0, 384, 128); g.fill();
+    g.strokeColor = GOLD; g.lineWidth = 1;
+    for (let x=0;x<=384;x+=TOWN_FRONTAGE_GRID) { g.moveTo(x,0); g.lineTo(x,128); }
+    for (let y=0;y<=128;y+=TOWN_FRONTAGE_GRID) { g.moveTo(0,y); g.lineTo(384,y); }
+    g.stroke();
+    const draw = (key: string | null, rect: TownRect | null) => {
+      if (!key || !rect) return;
+      const frame = PixelArtLibrary.getCurrent()?.getTownSprite(key);
+      if (!frame) return;
+      const node = new Node(key); node.layer = panel.layer; node.parent = panel;
+      node.addComponent(UITransform).setContentSize(rect.width, rect.height);
+      node.setPosition(rect.x - 512 + rect.width / 2, rect.y - 768 + rect.height / 2);
+      const sprite = node.addComponent(Sprite); sprite.sizeMode = Sprite.SizeMode.CUSTOM; sprite.spriteFrame = frame;
+    };
+    draw(TOWN_ART.shopBase, { x:544,y:896,width:320,height:192 });
+    draw(TOWN_ART.shopDoor, { x:680,y:896,width:48,height:80 });
+    for (const slot of TOWN_FACADE_SLOTS) draw(facadeSlotArtKey(slot.slotId, state.facadeSelections[slot.slotId]), slot.rect);
+    const sign = facadeSlotArtKey("signboard", state.facadeSelections.signboard);
+    if (sign) {
+      const plate = new Node("DraftSign"); plate.layer = panel.layer; plate.parent = panel;
+      plate.setPosition(192, 272);
+      const light = sign === TOWN_ART.signLightbox;
+      const bg = plate.addComponent(Graphics);
+      bg.fillColor = light ? CREAM : INK; bg.rect(-59, -13, 118, 26); bg.fill();
+      const title = new Node("ShopName"); title.layer = panel.layer; title.parent = plate;
+      const label = title.addComponent(Label); label.string = "小城杂货"; label.fontSize = 20; label.lineHeight = 24;
+      label.color = light ? INK : GOLD;
+    }
+    for (const prop of state.frontageModules) draw(frontageCatalogEntry(prop.catalogId)?.artKey ?? null, frontageModuleRect(prop));
+  }
+
   private worldPoint(uiX: number, uiY: number): { x: number; y: number } | null {
+    if (this.callbacks.indoor && this.mode === "exterior") {
+      const o = this.draftOrigin();
+      return { x: uiX - o.x + 512, y: uiY - o.y + 768 };
+    }
     const root = this.getWorldRootPosition();
     if (root === null) return null;
     return {

@@ -961,3 +961,6 @@ DeepSeek，请开始执行。
 ## 2026-12-20 FINAL：满货架控件的禁用态
 
 - 满货架（`maxRestockQuantity=0`）时右侧保留但禁用减/加、10/20件、填满草稿、一键补满、输入数量、补货上架与滑条：`ModalController` 的 `disabled` 渲染为暗色且不绑定触摸；`ShopUiController.openRestockQuantityEditor` 同步拒绝。H5 真实点击“一键补满”不改变资金/库存/草稿/编辑器。详见 [TASK-FINAL](../tasks/TASK-FINAL-008D-012A.md) 与 [实图](../evidence/TASK-FINAL/01-restock-disabled.png)。
+
+## TASK-024 第一眼看懂操作
+先用图形表达对象、容量和方向。箱子代表仓库，分层货架代表陈列，箭头指明补货去向。保留必要的全店、本架、预留等口径。容量用已用/上限和连续分段条，内侧无缝，仅外侧圆角。颜色需有形状、数字或标签辅助。主要动作有明确可点区域，提示与按钮外观区分。左上日期天气直接读统一时钟和当前有效天气。桌面与横屏触控都要验证。

@@ -49,7 +49,7 @@ export class WorldEventBannerView {
   public refresh(events: readonly ActiveWorldEventView[]): void {
     const shown = events.slice(0, 3);
     const more = Math.max(0, events.length - shown.length);
-    const signature = `${shown.map((event) => `${event.eventId}:${event.icon ?? ""}:${formatRemaining(event.remainingMinutes)}`).join("|")}#${more}`;
+    const signature = `${shown.map((event) => `${event.eventId}:${event.name}:${event.icon ?? ""}:${formatRemaining(event.remainingMinutes)}`).join("|")}#${more}`;
     if (signature === this.lastSignature) return;
     this.lastSignature = signature;
     this.root.active = events.length > 0;
@@ -58,7 +58,7 @@ export class WorldEventBannerView {
     }
     if (events.length === 0) return;
     const labels = shown.map((event) => `${event.name} · ${formatRemaining(event.remainingMinutes)}`);
-    const widths = labels.map((label) => Math.min(322, Math.max(192, 66 + label.length * 16)));
+    const widths = labels.map((label) => Math.min(385, Math.max(192, 66 + label.length * 16)));
     const moreWidth = more > 0 ? 64 : 0;
     const gap = 10;
     const totalWidth = widths.reduce((sum, width) => sum + width, 0) + gap * Math.max(0, shown.length - 1) + (more > 0 ? gap + moreWidth : 0);

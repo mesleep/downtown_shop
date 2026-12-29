@@ -340,6 +340,8 @@ export class ShopEconomy {
     return Object.freeze(Array.from(this.orders.values(), (order) => freezeSaleOrder(copySaleOrder(order))));
   }
 
+  public getCompletedSales(): number { return this.ledger.getSaleCount(); }
+
   public getLedgerEntries(): readonly LedgerEntry[] {
     return this.ledger.getEntries();
   }
@@ -418,7 +420,7 @@ export class ShopEconomy {
   public getUpgradeQuote(): UpgradeQuote {
     const current = this.config.getShopLevel(this.shopLevel);
     const rule = this.config.getGrowthRule(this.shopLevel);
-    const completedSales = this.ledger.getEntries().filter((entry) => entry.type === "sale").length;
+    const completedSales = this.getCompletedSales();
     if (rule === null) return { currentLevel: current.level, currentName: current.name, nextLevel: null, nextName: null,
       costCents: null, requiredCompletedSales: null, completedSales, eligible: false, reasons: ["已达当前版本最高门店等级"], unlocksEquipmentIds: [] };
     const next = this.config.getShopLevel(rule.toLevel);
@@ -450,7 +452,7 @@ export class ShopEconomy {
       : JSON.stringify(["upgrade", upgradeId, this.shopId, rule.fromLevel, rule.toLevel, rule.upgradeCostCents]);
     if (rule === null) throw new EconomyError("MAX_SHOP_LEVEL", "已达当前版本最高门店等级。");
     if (this.shopLevel !== rule.fromLevel) throw new EconomyError("INVALID_UPGRADE_LEVEL", "门店等级与升级规则不一致。");
-    const completedSales = this.ledger.getEntries().filter((entry) => entry.type === "sale").length;
+    const completedSales = this.getCompletedSales();
     if (completedSales < rule.requiredCompletedSales) throw new EconomyError("UPGRADE_REQUIREMENTS_NOT_MET", "真实成交笔数尚未达到升级条件。");
     if (this.wallet.getBalanceCents() < rule.upgradeCostCents) throw new EconomyError("INSUFFICIENT_FUNDS", "钱包余额不足以支付升级费用。");
     const ledgerTime = this.validateGameTime(gameTime);

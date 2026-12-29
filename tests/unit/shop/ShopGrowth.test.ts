@@ -4,7 +4,9 @@ import { BeginServingOrder } from "../../../assets/scripts/application/economy/B
 import { CheckoutOrder } from "../../../assets/scripts/application/economy/CheckoutOrder";
 import { UpgradeShop } from "../../../assets/scripts/application/shop/UpgradeShop";
 import { ShopEconomy } from "../../../assets/scripts/domain/shop/ShopEconomy";
-import { PRODUCTION_GAME_CONFIG } from "../../fixtures/config/ProductionConfigFixture";
+import { planAutomaticRestock } from "../../../assets/scripts/application/shop/AutomaticRestockPlanner";
+import { ShopUiController } from "../../../assets/scripts/presentation/shop/ShopUiController";
+import { createTestSession, PRODUCTION_GAME_CONFIG } from "../../fixtures/config/ProductionConfigFixture";
 import { createEconomy, purchase, reserve, SHOP_ID, SNACK_SHELF, transfer, WAREHOUSE_ID, WATER } from "../../fixtures/economy/EconomyFixture";
 
 const t = { dayIndex: 0, minuteOfDay: 900 };
@@ -48,6 +50,17 @@ describe("TASK-008B 店铺升级、设备解锁与容量成长", () => {
     expect(restored.getEquipmentIds()).toContain("equipment_qr_payment");
     expect(restored.getContainerCapacity(WAREHOUSE_ID)).toBe(260);
     expect(JSON.stringify(restored.exportSnapshot())).toBe(JSON.stringify(snapshot));
+    const ui = new ShopUiController(createTestSession(), restored, PRODUCTION_GAME_CONFIG);
+    expect(ui.getGuidance()).toBe("");
+    ui.openPurchase("supplier_market");
+    expect(ui.getPurchaseView()).toMatchObject({ warehouseCapacity: 260, warehouseRemainingCapacity: 250, stockReferenceQuantity: 410 });
+    expect(ui.getPurchaseView()?.lines.find(line => line.itemId === WATER)?.maxPurchasableQuantity).toBe(250);
+    ui.closeModal();
+    ui.openShelf(SNACK_SHELF);
+    expect(ui.getShelfView()).toMatchObject({ capacity: 50, remainingCapacity: 46 });
+    ui.closeModal();
+    purchase(restored, "growth-extra", [{ itemId: WATER, quantity: 150 }]);
+    expect(planAutomaticRestock(restored, PRODUCTION_GAME_CONFIG, SHOP_ID).totalQuantity).toBe(146);
     // 篡改：2级但缺升级交易/容量仍为基础值均拒绝。
     const missing = JSON.parse(JSON.stringify(snapshot)); missing.transactions = missing.transactions.filter((x: any) => x.type !== "upgrade"); expect(() => ShopEconomy.restore(missing, PRODUCTION_GAME_CONFIG)).toThrow();
     const wrongLevel = JSON.parse(JSON.stringify(snapshot)); wrongLevel.shopLevel = 1; expect(() => ShopEconomy.restore(wrongLevel, PRODUCTION_GAME_CONFIG)).toThrow();

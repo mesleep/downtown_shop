@@ -2,6 +2,12 @@
 
 本文件是 AI/开发者进入工程时的根规范。面向 DeepSeek 等编码助手。项目目标：原创现代中国县城生活模拟经营游戏，Cocos Creator + TypeScript，首发微信小游戏，先交付可用原型，长期保持移植与内容扩展能力。
 
+## 每次修改前必须先写任务记录
+
+遵循 [开发流程](docs/DEVELOPMENT-WORKFLOW.md) 与 [任务模板](docs/tasks/TASK-TEMPLATE.md)。先记录真实基线、原因、目标、拟改文件、范围、验收与回退，落盘后实施，实际结果另记。小修也先记，追加变化先补差异。禁止事后冒充事前记录。收尾用真实验证证据更新任务和权威说明。下文初始化、006A 等阶段性限制保留为当时历史，当前实施范围以用户授权的当前任务与最新规范为准。
+
+自 TASK-025 起正式使用官方 OpenSpec。025 先按官方现有项目指南接入，实施前完成 proposal、delta specs、design、tasks，实施后 verify、archive。按开发流程衔接 TASK 记录和 ROADMAP，保留旧文档。024 不追溯迁移。
+
 ## 必须遵守
 
 0. **2026-12-18 设计基线扩展**：开发前还必须阅读 `docs/playtests/PLAYTEST-001-V0.1-ALPHA.md` 与 `docs/design/` 下计划（V0.2-DESIGN-PLAN、ECONOMY-AND-PROGRESSION、DYNAMIC-WORLD-AND-EVENTS、PLAYER-LIFE-SYSTEM、CONTENT-EXTENSIBILITY）。这些是后续长期依据，区分 CONFIRMED/PROPOSED/TUNING/IMPLEMENTED/DEFERRED；长期规划不等于当前任务已授权实现。当前任务以 `docs/tasks/TASK-006A.md` 为准：只做 UI/体验优化，不提前实现真实顾客、员工、费用、天气、损耗、生活、服饰、关系或完整存档。任何新需求先同步设计/任务文档再改代码；未来规划示例不得写成当前正式 Schema。

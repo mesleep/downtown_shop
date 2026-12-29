@@ -7,7 +7,7 @@ import { JsonAsset, resources } from "cc";
  */
 export function loadCocosWorldEventPack(attempt = 0): Promise<unknown> {
   return new Promise((resolve) => {
-    resources.load("events/world_events", JsonAsset, (error: Error | null, asset: JsonAsset | null) => {
+    resources.load("events/world_events", JsonAsset, (error, asset) => {
       // 成功回调的 error 在 preview 下可能是 undefined；只把真实错误/缺失资产视为失败。
       if (error !== null && error !== undefined || asset === null || asset === undefined) {
         // 与 PixelArtLibrary 相同：冷启动时 resources bundle 可能尚未就绪，短暂重试而非误回退。

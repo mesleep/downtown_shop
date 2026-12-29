@@ -11,7 +11,7 @@ import {
 } from "cc";
 import { PixelArtLibrary } from "../art/PixelArtLibrary";
 import { SHOP_BUTTON_TONES, SHOP_TOKEN_HEX, hexToRgba, type ShopButtonTone } from "./ShopThemeTokens";
-import { type Box, shopBox } from "./ShopLayout";
+import { type Box, shopBox, purchaseStockBarWidths } from "./ShopLayout";
 
 /**
  * TASK-009G Shop 表现层最小绘制原语（cc 适配；布局/配色全在纯模块里计算）。
@@ -383,4 +383,40 @@ export function addShopScrollArea(parent: Node, spec: ShopScrollSpec): ShopScrol
 /** 预检商品图标是否可用（用于决定行内名称 x+54 或回退 x+14，避免图标缺失时留空白）。 */
 export function shopProductIconAvailable(itemId: string): boolean {
   return (PixelArtLibrary.getCurrent()?.getProductIcon(itemId) ?? null) !== null;
+}
+
+/** 只读进度条，拖动数量时原地重绘，避免重建触摸节点。 */
+export function addShopMeter(parent: Node, name: string, box: Box, current: number, limit: number, added = 0, color = shopColor("mintStroke")) {
+  const node = addShopBox(parent, name, box);
+  const g = node.getComponent(Graphics)!;
+  const draw = (value: number, capacity: number, extra = 0): void => {
+    const widths = purchaseStockBarWidths(box.width, value, extra, capacity);
+    g.clear();
+    const segment = (start: number, width: number, tint: Color, joined = false): void => {
+      if (width <= 0) return;
+      g.fillColor = tint;
+      const x = start - box.width / 2;
+      const end = x + width;
+      const h = box.height / 2;
+      const radius = Math.min(width / 2, box.height / 3);
+      const left = start === 0 ? radius : 0;
+      const right = joined ? 0 : radius;
+      g.moveTo(x + left, -h);
+      g.lineTo(end - right, -h);
+      if (right) g.quadraticCurveTo(end, -h, end, -h + right);
+      g.lineTo(end, h - right);
+      if (right) g.quadraticCurveTo(end, h, end - right, h);
+      g.lineTo(x + left, h);
+      if (left) g.quadraticCurveTo(x, h, x, h - left);
+      g.lineTo(x, -h + left);
+      if (left) g.quadraticCurveTo(x, -h, x + left, -h);
+      g.close();
+      g.fill();
+    };
+    segment(0, box.width, shopColor("panelStroke"));
+    segment(0, widths.currentWidth, color, widths.addedWidth > 0);
+    segment(widths.currentWidth, widths.addedWidth, shopColor("goldText"));
+  };
+  draw(current, limit, added);
+  return draw;
 }

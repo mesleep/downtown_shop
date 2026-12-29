@@ -1,3 +1,9 @@
+> **2026-12-28 TASK-020 · NEEDS_REVIEW** [斜上步态重绘与新旧实录](tasks/TASK-020.md)，保留 160 px/s 和 16 fps。
+
+> **2026-12-28 TASK-019 · NEEDS_REVIEW** [试玩反馈复核](tasks/TASK-019.md) · 动作表现、柜体交互、采购与经营反馈。
+
+> **2026-12-27 TASK-018 · NEEDS_REVIEW** 已完成一键进货、经营界面、主角步态与构建和扩容修复。[项目现状](PROJECT-STATUS.md) 汇总各系统边界与验证结果。下方为历史记录。
+
 > **2026-12-27 16:20 TASK-017：采购 UI 再设计 — 精简行信息 + 右侧全库存进度条**：按用户“先列文件”要求，16:05 先建计划/文件清单并提交 `0eecca3`，后实施。→ 左列=图标｜名称｜采购价｜**仅剩库存 N{unit}**｜**已选 N**；采购页缺货/库存不足/库存充足字样=0、采购行无缺货珊瑚条/字。→ 右列“已选商品”位置改为 **库存进度 · 已选 N种 M件**，列全部10条库存；每行 `现有X→购后Y{unit}` + 进度条：**薄荷=当前库存，金色=本次购买**（统一320件总容量刻度，normal图例）；normal 10条全显，compact滚动；点行开底部抽屉（10/50/满/清实测；旧右侧−/+/移除按钮由总览取代）；采购后现有/购后立即刷新（水12/辣条4/面3→薄荷16.35/5.45/4.09px，无金段）。H5实测通过（evidence19），全量120文件/**872**项、tsc0、validate3/3。详见 [TASK-017](tasks/TASK-017.md)、[证据19](evidence/UI-FOLLOWUP-19-2026-12-27-purchase-stock-bars/README.md)。未push。
 
 > **2026-12-27 16:00 TASK-015F-10 再提速 + TASK-016 采购“全部”列表修复**：用户要求移速“再稍微快一点”并反馈采购“全部”滑动后顶部空、全部条目未显示。→ **015F-10**：生产 **G-160-8f-10fps**，150→**160px/s**（+6.67%）；10fps×8帧不变=1.25次左右摆/秒、2.5步/秒；**C128/每帧16px/单步64px**；F150/E150/D132/C120/B84/A64/legacy192保留回退；`balance`/`maxSpeed`=160，fixture fingerprint=`fnv1a64:3dbda67532844d35`；H5 实测速度160。→ **TASK-016** 两个根因：滚动内容位置 `- offset` 方向写反（滑后顶部空36px、末条口香糖永不可见）；“全部”10项42px×10=420>386只显9条。修复：`+ offset`；`resolvePurchaseRowMetrics` 无抽屉时压缩为38px步进/36px行盒=386全显（抽屉330/compact维持原行高内部滚动）；货架/采购车同原语已回归。证据 [UI-FOLLOWUP-18](evidence/UI-FOLLOWUP-18-2026-12-27-purchase-all-scroll/README.md)；任务 [TASK-015F-10](tasks/TASK-015F-10.md)、[TASK-016](tasks/TASK-016.md)。全量 **120文件/868项**通过、tsc0、validate3/3。未push。
@@ -190,3 +196,13 @@ DONE 需要达到验收，单纯生成代码不等于完成。测试通过与真
 - **TASK-014D 场景变体与环境声**：P1 PENDING（未实现；详见 [TASK-014D](tasks/TASK-014D.md)）。
 - **TASK-014E 音频 QA 与平台回归**：P1 PENDING（微信真机/真耳听感/细调音量 UI 等未做；详见 [TASK-014E](tasks/TASK-014E.md)）。
 - 验证（2026-12-25 02:24）：全量 `vitest` **109 文件 / 725 项**、typecheck 0、`validate:content` 3/3；H5 `audio-run.json` ok:true/errors:[]/22 步，8 事件覆盖、切场景 BGM 不重启、静音持久化、暂停/隐藏冻结恢复、compact HUD 不遮挡；证据 [UI-FOLLOWUP-4](evidence/UI-FOLLOWUP-4-2026-12-25-audio/README.md)。未 push。
+
+- [TASK-021](tasks/TASK-021.md) 全员八向行走、经营日报、店面预览与隔离验收，待试玩评审。
+
+- [TASK-022](tasks/TASK-022.md) 用户批准姿态图适配主角左右斜上行走。
+
+- [TASK-023](tasks/TASK-023.md) 主角斜上头部尺寸与发型对齐。
+
+- [TASK-024](tasks/TASK-024.md) 人物剧情编辑、请假与回访。
+
+- [TASK-025](tasks/TASK-025.md) 店铺网格与家具经营，OpenSpec 交接草案，待其他 Agent 接入与实施。

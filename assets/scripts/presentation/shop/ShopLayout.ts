@@ -459,7 +459,7 @@ export function computeShopLayout(viewportWidth: number, viewportHeight: number,
   const categoryY = bodyTop - summaryHeight - 8 - pSizes.categoryHeight / 2;
   const listTop = bodyTop - summaryHeight - 8 - pSizes.categoryHeight - pSizes.listGap;
   const drawer = shopBox(leftCol.x, bodyBottom + pSizes.drawerHeight / 2, leftCol.width, pSizes.drawerHeight);
-  const listBottomWithDrawer = boxTop(drawer) - 8;
+  const listBottomWithDrawer = boxTop(drawer) + 2;
   const purchaseCategoryChips = fitChipBoxes(
     leftCol.left, leftCol.width,
     compact ? PURCHASE_CATEGORY_WIDTHS_COMPACT : PURCHASE_CATEGORY_WIDTHS_NORMAL,
@@ -763,4 +763,10 @@ export function resolveShelfDetailMode(input: ShelfDetailModeInput): ShelfDetail
 /** 采购空购物车/空态判定（纯函数）：无已选商品时显示购物篮空态。 */
 export function shouldShowCartEmpty(cartLineCount: number): boolean {
   return cartLineCount <= 0;
+}
+
+/** 同一屏共用刻度，少量进货时仍看得清。 */
+export function stockChartScale(lines: readonly { ownedQuantity: number; selectedQuantity: number }[]): number {
+  const peak = lines.reduce((max, line) => Math.max(max, line.ownedQuantity + line.selectedQuantity), 0);
+  return [20, 50, 100, 200].find(limit => peak <= limit) ?? Math.ceil(peak / 100) * 100;
 }

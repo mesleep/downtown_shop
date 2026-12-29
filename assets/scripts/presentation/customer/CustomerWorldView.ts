@@ -123,9 +123,9 @@ export class CustomerWorldView {
         logical: { x: position.x, y: position.y },
         deltaSeconds,
       });
-      const visualDx = step.dx; const visualDy = step.dy; const visualDistance = step.distance;
+      const visualDx = step.headingX; const visualDy = step.headingY; const visualDistance = step.travel;
       const moved = visualDistance > 0.02;
-      // 方向取本帧可见位移（拐角处自然转向），停步时保持上一朝向；不读按键/不改逻辑。
+      // 方向取最后实际走过的路段，步相按折线长度推进，瞬移不转身（拐角处自然转向），停步时保持上一朝向；不读按键/不改逻辑。
       const column = visualDistance > 0.05
         ? directionColumn(visualDx, visualDy)
         : previous.column;

@@ -125,7 +125,7 @@ export class ConsultationControlView {
       const item = pending[index];
       this.lines[index]!.string = item === undefined ? "" : `${index + 1}. ${item.questionText}`;
     }
-    this.feedback.string = this.lastMessage ?? (pending.length > this.lines.length ? `另有 ${pending.length - this.lines.length} 条，可逐条回应。` : "点击下方按钮回应最早一条。");
+    this.feedback.string = this.lastMessage ?? (pending.length > this.lines.length ? `另有 ${pending.length - this.lines.length} 条，可逐条回应。` : "答复可延长顾客浏览或等待时间，不保证成交。");
     this.answerButton.active = pending.length > 0;
   }
 

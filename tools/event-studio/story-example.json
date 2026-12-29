@@ -1,0 +1,8 @@
+{
+ "version":1,
+ "scenes":[
+  {"id":"family_request","actor":"employee_young_clerk","place":"scene_shop","minute":485,"minTrust":-240,"maxTrust":240,"after":"","delay":0,"text":"店长，家里临时有事。我想请半小时假，收银台能请你先照看一下吗？","options":[{"id":"yes","label":"去吧，我来接班","trust":2,"leave":30},{"id":"no","label":"今天得留你值班","trust":-1,"leave":0}]},
+  {"id":"family_thanks","actor":"employee_young_clerk","place":"scene_shop","minute":480,"minTrust":1,"maxTrust":240,"after":"family_request.yes","delay":30,"text":"上次多亏你替我守了半小时。家里的事办妥了，今天我来盯着收银台吧。","options":[{"id":"heard","label":"辛苦了","trust":0,"leave":0}]},
+  {"id":"family_notice","actor":"employee_young_clerk","place":"scene_shop","minute":480,"minTrust":-240,"maxTrust":0,"after":"family_request.no","delay":30,"text":"上回我留在店里，家里请邻居帮了忙。以后遇到急事，我们能提前商量换班吗？","options":[{"id":"heard","label":"下次提前商量","trust":0,"leave":0}]}
+ ]
+}

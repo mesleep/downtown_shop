@@ -36,6 +36,10 @@ export class Ledger {
   private readonly entries: LedgerEntry[] = [];
   private readonly entryIds = new Set<string>();
 
+  private saleCount = 0;
+
+  public getSaleCount(): number { return this.saleCount; }
+
   public append(entry: LedgerEntry): void {
     requireNonEmptyString(entry.entryId, "账本 entryId");
     requireNonEmptyString(entry.transactionId, "账本 transactionId");
@@ -44,17 +48,21 @@ export class Ledger {
     }
     this.entryIds.add(entry.entryId);
     this.entries.push(freezeEntry(entry));
+    if (entry.type === "sale") this.saleCount += 1;
   }
 
   public getEntries(): readonly LedgerEntry[] {
-    return Object.freeze(this.entries.map((entry) => freezeEntry(entry)));
+    return Object.freeze(this.entries.slice());
   }
 
   public clone(): Ledger {
     const copy = new Ledger();
+    // 记录和时间戳均已冻结。克隆只隔离容器，保留交易回滚边界。
     for (const entry of this.entries) {
-      copy.append(entry);
+      copy.entries.push(entry);
+      copy.entryIds.add(entry.entryId);
     }
+    copy.saleCount = this.saleCount;
     return copy;
   }
 }

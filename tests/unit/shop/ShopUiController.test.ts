@@ -322,7 +322,7 @@ describe("TASK-006 U09–U14 试营业顾客、结算刷新、暂停与跨场景
   it("U12 完成销售后收银经营摘要与库存界面自动刷新；引导按经营状态推导", () => {
     const economy = stockedForSale();
     const { ui } = createUi(economy);
-    expect(ui.getGuidance()).toContain("已上架但尚未销售");
+    expect(ui.getGuidance()).toContain("3 / 3");
     ui.openCheckout();
     const before = summaryMap(ui.getCheckoutView()?.summaryRows ?? []);
     expect(before).toMatchObject({
@@ -412,14 +412,60 @@ describe("TASK-006 U09–U14 试营业顾客、结算刷新、暂停与跨场景
   it("临时引导按 未采购→已采购未上架→已上架未销售 推导，首次成交后消失", () => {
     const economy = createEconomy();
     const { ui } = createUi(economy);
-    expect(ui.getGuidance()).toContain("尚未采购商品");
+    expect(ui.getGuidance()).toContain("1 / 3");
+    expect(ui.getGuidance("scene_old_street")).toContain("右下");
+    expect(ui.getGuidance("scene_market")).toContain("中央批发柜台");
     purchase(economy, "guide-p", [{ itemId: WATER, quantity: 10 }]);
-    expect(ui.getGuidance()).toContain("已采购但尚未上架");
+    expect(ui.getGuidance()).toContain("2 / 3");
+    expect(ui.getGuidance("scene_market")).toContain("左侧出口");
+    expect(ui.getGuidance("scene_old_street")).toContain("左上");
     transfer(economy, "guide-t", WATER, WAREHOUSE_ID, SNACK_SHELF, 6);
-    expect(ui.getGuidance()).toContain("已上架但尚未销售");
+    expect(ui.getGuidance()).toContain("3 / 3");
     reserve(economy, "guide-r", [{ itemId: WATER, containerId: SNACK_SHELF, quantity: 1 }]);
     beginServing(economy, "guide-r");
     checkout(economy, "guide-r");
     expect(ui.getGuidance()).toBe("");
+  });
+});
+
+describe("一键进货", () => {
+  it("保留手选，全部各加一件，分类各加五件，确认前不动资金，确认后只记一次", () => {
+    const { ui, economy } = createUi();
+    expect(ui.addPurchaseBatch()).toBe(0);
+    ui.openPurchase("supplier_market");
+    ui.setPurchaseCategoryFilter(null);
+    ui.stepPurchaseQuantity(WATER, 2);
+    const before = economy.getWalletBalanceCents();
+    expect(ui.addPurchaseBatch()).toBe(10);
+    const category = ui.getPurchaseView()!.lines.find(l => l.itemId === WATER)!.categoryId;
+    ui.setPurchaseCategoryFilter(category);
+    const n = ui.getPurchaseView()!.visibleLines.length;
+    expect(ui.addPurchaseBatch(5)).toBe(n * 5);
+    const draft = ui.getPurchaseView()!;
+    expect(draft.lines.find(l => l.itemId === WATER)?.selectedQuantity).toBe(8);
+    expect(draft.lines.filter(l => l.categoryId !== category).every(l => l.selectedQuantity === 1)).toBe(true);
+    expect(economy.getWalletBalanceCents()).toBe(before);
+    expect(economy.getWarehouseTotalQuantity()).toBe(0);
+    expect(ui.submitPurchase()).toBe(true);
+    ui.submitPurchase();
+    expect(economy.getWalletBalanceCents()).toBe(before - draft.draftTotalCents);
+    expect(economy.getWarehouseTotalQuantity()).toBe(12 + n * 5);
+  });
+  it("跳过超预算商品，满仓不再追加", () => {
+    const config = withInitialFunds(65);
+    const { ui } = createUiWithConfig(createEconomy(config), config);
+    ui.openPurchase("supplier_market");
+    ui.setPurchaseCategoryFilter(null);
+    expect(ui.addPurchaseBatch()).toBe(1);
+    expect(ui.getPurchaseView()?.draftTotalCents).toBe(65);
+    expect(ui.addPurchaseBatch()).toBe(0);
+    const full = createUi().ui;
+    full.openPurchase("supplier_market");
+    full.setPurchaseCategoryFilter(null);
+    full.setPurchaseQuantity(WATER, 198);
+    expect(full.addPurchaseBatch(5)).toBe(2);
+    expect(full.getPurchaseView()?.draftQuantity).toBe(200);
+    expect(full.addPurchaseBatch()).toBe(0);
+    expect(full.getFeedback()?.message).toContain("仓位已满");
   });
 });

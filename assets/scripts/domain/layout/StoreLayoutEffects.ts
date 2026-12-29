@@ -519,7 +519,7 @@ export class StoreLayoutEffects {
         if (!isStoreInteriorEffectKind(effect.kind) || !isUsableEffect(effect)) continue;
         const radiusPx = effect.radiusCells * this.definition.gridSize;
         const inRange = shelves.filter((shelf) => isRectWithinRadiusPx(decoRect, shelf.rect, radiusPx));
-        const containerIds = [...new Set(inRange.map((shelf) => shelf.containerId))].sort(compareCodeUnits);
+        const containerIds = Array.from(new Set(inRange.map((shelf) => shelf.containerId))).sort(compareCodeUnits);
         describedEffects.push({
           kind: effect.kind,
           targetTags: readStringTags(effect.targetTags),

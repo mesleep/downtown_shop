@@ -51,6 +51,7 @@ export class ClockDebugView extends Component {
   private session: GameSession | null = null;
   private onTogglePause: (() => void) | null = null;
   private regionLabel: Label | null = null;
+  public weatherLabel: () => string = () => "";
   private dateLabel: Label | null = null;
   private timeLabel: Label | null = null;
   private statusLabel: Label | null = null;
@@ -272,10 +273,10 @@ export class ClockDebugView extends Component {
     const date = this.session.getDate();
     const paused = this.session.isPaused();
     if (this.dateLabel !== null) {
-      this.dateLabel.string = `${SEASON_NAMES[date.seasonId]} ${date.dayOfSeason}日`;
+      this.dateLabel.string = `第${date.year}年 · ${SEASON_NAMES[date.seasonId][0]}${date.dayOfSeason}日`;
     }
     if (this.timeLabel !== null) {
-      this.timeLabel.string = `${pad2(date.hour)}:${pad2(date.minute)}`;
+      this.timeLabel.string = `${pad2(date.hour)}:${pad2(date.minute)}  ${this.weatherLabel()}`;
     }
     this.applyOperationLabel();
     if (this.pauseButtonLabel !== null) {
@@ -469,8 +470,8 @@ export class ClockDebugView extends Component {
       label.node.setPosition(x, y, 0);
     };
     const left = -halfWidth + 20;
-    place(this.dateLabel, left + 80, barCenter, true);
-    place(this.timeLabel, left + 205, barCenter, true);
+    place(this.dateLabel, left + 91, barCenter, true);
+    place(this.timeLabel, left + 217, barCenter, true);
     place(this.economyLabel, left + 430, barCenter, true);
     place(this.statusLabel, left + 620, barCenter, true);
     // 右侧为微信系统胶囊保留安全区；暂停/调试均左移，不放在胶囊下方。
@@ -489,8 +490,8 @@ export class ClockDebugView extends Component {
     place(this.hintLabel, 0, barTop - barHeight - 30, this.debugExpanded);
     this.dateLabel?.node.setScale(1, 1, 1);
     // 像素 HUD 可读性验收：1280×720 适当放大中文状态栏字号，不改变布局/触摸区域。
-    if (this.dateLabel !== null) this.dateLabel.fontSize = 22;
-    if (this.timeLabel !== null) this.timeLabel.fontSize = 27;
+    if (this.dateLabel !== null) this.dateLabel.fontSize = 19;
+    if (this.timeLabel !== null) this.timeLabel.fontSize = 23;
     if (this.economyLabel !== null) this.economyLabel.fontSize = 20;
     if (this.statusLabel !== null) this.statusLabel.fontSize = 18;
     if (this.pauseButtonLabel !== null) this.pauseButtonLabel.fontSize = 20;
@@ -516,7 +517,7 @@ export class ClockDebugView extends Component {
   }
 
   private placeHudIcons(left: number, barCenter: number): void {
-    this.placeHudIcon("clock", "icon_clock", left + 24, barCenter, 30);
+    this.placeHudIcon("clock", "icon_clock", left + 11, barCenter, 24);
     this.placeHudIcon("money", "icon_money", left + 303, barCenter, 30);
   }
 
@@ -556,7 +557,7 @@ export class ClockDebugView extends Component {
       if (label === null) continue;
       label.enableOutline = true;
       label.outlineColor = OUTLINE_COLOR;
-      label.outlineWidth = 1;
+      label.outlineWidth = label === this.guidanceLabel || label === this.messageLabel ? 3 : 1;
     }
   }
 

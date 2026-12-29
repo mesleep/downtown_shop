@@ -97,7 +97,7 @@ export function addShelfRestockDetail(
       shopColor(detail.stockStatus === "out" ? "coralStatus" : "goldText"), Label.HorizontalAlign.RIGHT);
   }
   addShopLabel(parent, "ShelfDetailInfoA",
-    `货架 ${detail.shelfQuantity}/${view.capacity} · 预留 ${detail.reservedQuantity} · 可用 ${detail.availableQuantity}`,
+    `本架 ${detail.shelfQuantity} · 预留 ${detail.reservedQuantity} · 可用 ${detail.availableQuantity}`,
     compact ? SHOP_FONTS.detailBodyCompact : SHOP_FONTS.detailBody,
     shopBox(cardLeft + d.padding + (innerWidth - 116) / 2, d.infoAY, innerWidth - 116, 24), shopColor("cream"), Label.HorizontalAlign.LEFT);
   const restockDecorText = (detail.layoutPriceBonusBps ?? 0) > 0
@@ -106,7 +106,7 @@ export function addShelfRestockDetail(
   addShopLabel(parent, "ShelfDetailReference", restockDecorText,
     compact ? 12 : 13, shopBox(cardRight - d.padding - 92, d.infoAY, 184, 22), shopColor((detail.layoutPriceBonusBps ?? 0) > 0 ? "goldText" : "mutedText"), Label.HorizontalAlign.RIGHT);
   const infoB = addShopLabel(parent, "ShelfDetailInfoB",
-    `仓库 ${detail.warehouseQuantity} · 最多补 ${detail.maxRestockQuantity} · 补后仓库 ${detail.warehouseAfterRestock}`,
+    `仓库 ${detail.warehouseQuantity} → 本架 +${detail.restockDraftQuantity}    可补 ${detail.maxRestockQuantity}`,
     compact ? SHOP_FONTS.detailBodyCompact : SHOP_FONTS.detailBody,
     shopBox(cardLeft + d.padding + innerWidth / 2, d.infoBY, innerWidth, 24),
     shopColor(detail.warehouseAfterRestock < 0 ? "coralStatus" : "cream"), Label.HorizontalAlign.LEFT);
@@ -124,7 +124,7 @@ export function addShelfRestockDetail(
     refs.qty.color = shopColor("goldText");
     refs.expected.string = restockExpectedText(liveDetail, live);
     refs.expected.color = shopColor(live.usedQuantity + liveDetail.restockDraftQuantity > live.capacity ? "coralStatus" : "mutedText");
-    refs.infoB.string = `仓库 ${liveDetail.warehouseQuantity} · 最多补 ${liveDetail.maxRestockQuantity} · 补后仓库 ${liveDetail.warehouseAfterRestock}`;
+    refs.infoB.string = `仓库 ${liveDetail.warehouseQuantity} → 本架 +${liveDetail.restockDraftQuantity}    可补 ${liveDetail.maxRestockQuantity}`;
     refs.infoB.color = shopColor(liveDetail.warehouseAfterRestock < 0 ? "coralStatus" : "cream");
   };
   addShopSlider(parent, {
@@ -183,7 +183,7 @@ export function addShelfRestockDetail(
     fontSize: compact ? 17 : 20, tone: "primary", disabled: !canRestock, onClick: () => callbacks.onRestockConfirm(),
   });
   addShopLabel(parent, "ShelfRestockNote",
-    "补货只移动库存，不改售价；要修改零售价请切到“定价”页。一键补货按顶部所选策略应用到全店。",
+    "单品补货保留售价 · 一键补货应用到全店",
     compact ? SHOP_FONTS.detailNoteCompact : SHOP_FONTS.detailNote,
     shopBox(box.x, d.noteY, innerWidth, d.noteHeight), shopColor("mutedText"), Label.HorizontalAlign.CENTER, true);
 }
@@ -213,7 +213,7 @@ export function addShelfPriceDetail(
     ? ` · 装饰后 ${formatYuan(detail.layoutEffectivePriceCents ?? detail.actualPriceCents)}（+${((detail.layoutPriceBonusBps ?? 0) / 100).toFixed((detail.layoutPriceBonusBps ?? 0) % 100 === 0 ? 0 : 1)}%${(detail.layoutPriceSources ?? []).length > 0 ? "：" + (detail.layoutPriceSources ?? []).join("、") : ""}）`
     : "";
   addShopLabel(parent, "ShelfPriceCurrent",
-    `当前售价 ${formatYuan(detail.actualPriceCents)}${layoutPriceSuffix} · 货架 ${detail.shelfQuantity}/${view.capacity} · 可售 ${detail.availableQuantity}`,
+    `当前售价 ${formatYuan(detail.actualPriceCents)}${layoutPriceSuffix} · 本架 ${detail.shelfQuantity} · 可售 ${detail.availableQuantity}`,
     compact ? SHOP_FONTS.detailBodyCompact : SHOP_FONTS.detailBody,
     shopBox(cardLeft + d.padding + innerWidth / 2, d.priceLineY, innerWidth, 24), shopColor("cream"), Label.HorizontalAlign.LEFT);
 
@@ -299,7 +299,7 @@ export function addShelfPriceDetail(
     onClick: () => callbacks.onConfirmPrice(),
   });
   addShopLabel(parent, "ShelfPriceNote",
-    `滑动仅改草稿，确认才生效；滑条范围 ${formatYuan(detail.priceSliderMinCents)}–${formatYuan(detail.priceSliderMaxCents)}；±¥0.01 可越界精调；锁价订单不受影响。`,
+    `确认后仅对新订单生效 · 可用 ± 微调`,
     compact ? SHOP_FONTS.detailNoteCompact : SHOP_FONTS.detailNote,
     shopBox(box.x, d.noteY, innerWidth, d.noteHeight), shopColor("mutedText"), Label.HorizontalAlign.CENTER, true);
 }

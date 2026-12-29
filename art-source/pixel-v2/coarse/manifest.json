@@ -32,16 +32,16 @@
         "path": "assets/resources/art/characters/player/sheet.png",
         "width": 384,
         "height": 648,
-        "bytes": 276988,
-        "sha256": "8b9e1429bfbc55da19221888e089fb8f730662cc978e735fc7e29b897742ab11",
+        "bytes": 240999,
+        "sha256": "101645a8ace9acd0c113b662262d969944800421b9c50a4001f40f61eb75b3a9",
         "alpha": {
           "alphaMin": 0,
           "alphaMax": 255,
           "allOpaque": false,
-          "transparentRatio": 0.609102,
+          "transparentRatio": 0.627841,
           "semiRatio": 0.0,
-          "visibleRatio": 0.390898,
-          "meanAlpha": 99.679,
+          "visibleRatio": 0.372159,
+          "meanAlpha": 94.9,
           "transparentNonZeroRgb": 0
         }
       },
@@ -49,16 +49,16 @@
         "path": "art-source/pixel-v2/coarse/characters/player/sheet.png",
         "width": 384,
         "height": 648,
-        "bytes": 112458,
-        "sha256": "89a77f020b87e0032f8114605695954942c0768ea7571da830e5819b541799b6",
+        "bytes": 104533,
+        "sha256": "efe3970b549f470e6ee6cfa996e8a103a7ab6aa96ffb556635353c7211ac449a",
         "alpha": {
           "alphaMin": 0,
           "alphaMax": 255,
           "allOpaque": false,
-          "transparentRatio": 0.572065,
-          "semiRatio": 0.075248,
-          "visibleRatio": 0.427935,
-          "meanAlpha": 99.692,
+          "transparentRatio": 0.591033,
+          "semiRatio": 0.073126,
+          "visibleRatio": 0.408967,
+          "meanAlpha": 94.916,
           "transparentNonZeroRgb": 0
         },
         "coarseWidth": 192,
@@ -66,7 +66,7 @@
         "alphaMin": 0,
         "alphaMax": 255,
         "bbox": [
-          6,
+          8,
           2,
           378,
           646
@@ -99,34 +99,34 @@
         "alphaMin": 0,
         "alphaMax": 255,
         "allOpaque": false,
-        "transparentRatio": 0.572065,
-        "semiRatio": 0.075248,
-        "visibleRatio": 0.427935,
-        "meanAlpha": 99.692,
+        "transparentRatio": 0.591033,
+        "semiRatio": 0.073126,
+        "visibleRatio": 0.408967,
+        "meanAlpha": 94.916,
         "transparentNonZeroRgb": 0
       },
       "coverage": {
-        "sourceVisibleRatio": 0.390898,
-        "coarseVisibleRatio": 0.427935,
-        "visibleRatioDelta": 0.037037,
-        "sourceMeanAlpha": 99.679,
-        "coarseMeanAlpha": 99.692,
-        "alphaMassDelta": 0.013,
+        "sourceVisibleRatio": 0.372159,
+        "coarseVisibleRatio": 0.408967,
+        "visibleRatioDelta": 0.036808,
+        "sourceMeanAlpha": 94.9,
+        "coarseMeanAlpha": 94.916,
+        "alphaMassDelta": 0.016,
         "note": "alpha>0 pixel ratio grows slightly because blocks that touch a silhouette/translucent source pixel become 2px semi-transparent blocks; alpha mass (mean alpha) is conserved by the area filter."
       },
       "premultipliedAlpha": {
-        "mixedAlphaBlocks": 4681,
-        "naiveDifferingMixedBlocks": 4681,
-        "naiveDarkerMixedBlocks": 4681,
+        "mixedAlphaBlocks": 4549,
+        "naiveDifferingMixedBlocks": 4549,
+        "naiveDarkerMixedBlocks": 4549,
         "naiveBrighterMixedBlocks": 0,
-        "naiveMaxDarkeningLuma": 61.86,
+        "naiveMaxDarkeningLuma": 140.34,
         "naiveMaxBrighteningLuma": 0.0
       },
-      "notes": "8 directions x 5 rows (per character sheet contract, as currently authored); canvas and cell origins unchanged, cell 48x72 -> 24x36 coarse pixels.",
+      "notes": "TASK-023 8 directions, idle + 8 walk poses",
       "cells": {
         "grid": {
           "columns": 8,
-          "rows": 5,
+          "rows": 9,
           "cell": [
             48,
             72
@@ -136,13 +136,13 @@
             36
           ]
         },
-        "totalCells": 40,
-        "sourceNonEmptyCells": 40,
-        "coarseNonEmptyCells": 40,
+        "totalCells": 72,
+        "sourceNonEmptyCells": 72,
+        "coarseNonEmptyCells": 72,
         "allCellsPreservePresence": true,
         "cellsBlockAligned": true,
-        "coverageDeltaMin": 0.0266,
-        "coverageDeltaMax": 0.0448
+        "coverageDeltaMin": 0.0284,
+        "coverageDeltaMax": 0.0486
       }
     },
     {
@@ -153,50 +153,50 @@
       "source": {
         "path": "assets/resources/art/characters/employee/sheet.png",
         "width": 384,
-        "height": 360,
-        "bytes": 167507,
-        "sha256": "890ceb3ec704410403e5503647fbec89897f0d871165be8c78f842ca8567d609",
+        "height": 648,
+        "bytes": 247848,
+        "sha256": "34e3414bb3e09ab930cb3c39e7e542f6bbc62ddab8fae715b10c14352ecaf10c",
         "alpha": {
           "alphaMin": 0,
           "alphaMax": 255,
           "allOpaque": false,
-          "transparentRatio": 0.530802,
+          "transparentRatio": 0.556259,
           "semiRatio": 0.0,
-          "visibleRatio": 0.469198,
-          "meanAlpha": 119.646,
+          "visibleRatio": 0.443741,
+          "meanAlpha": 113.154,
           "transparentNonZeroRgb": 0
         }
       },
       "variant": {
         "path": "art-source/pixel-v2/coarse/characters/employee/sheet.png",
         "width": 384,
-        "height": 360,
-        "bytes": 72040,
-        "sha256": "de05dd7e3bcce2f7194be97cf794e3102ce21df809def2acf255ca17299b3e98",
+        "height": 648,
+        "bytes": 114391,
+        "sha256": "2448a336cf6abbd70de669c6042a3489078a2e30e0e45f2eaf7c7589a1ff0095",
         "alpha": {
           "alphaMin": 0,
           "alphaMax": 255,
           "allOpaque": false,
-          "transparentRatio": 0.49809,
-          "semiRatio": 0.065307,
-          "visibleRatio": 0.50191,
-          "meanAlpha": 119.663,
+          "transparentRatio": 0.522296,
+          "semiRatio": 0.067982,
+          "visibleRatio": 0.477704,
+          "meanAlpha": 113.171,
           "transparentNonZeroRgb": 0
         },
         "coarseWidth": 192,
-        "coarseHeight": 180,
+        "coarseHeight": 324,
         "alphaMin": 0,
         "alphaMax": 255,
         "bbox": [
           4,
           4,
           378,
-          358
+          646
         ]
       },
       "coarse": {
         "width": 192,
-        "height": 180,
+        "height": 324,
         "block": [
           2,
           2
@@ -204,8 +204,8 @@
         "nearestScaleToSource": 2
       },
       "blocks": {
-        "total": 34560,
-        "uniform": 34560,
+        "total": 62208,
+        "uniform": 62208,
         "nonUniform": 0
       },
       "checks": {
@@ -221,34 +221,34 @@
         "alphaMin": 0,
         "alphaMax": 255,
         "allOpaque": false,
-        "transparentRatio": 0.49809,
-        "semiRatio": 0.065307,
-        "visibleRatio": 0.50191,
-        "meanAlpha": 119.663,
+        "transparentRatio": 0.522296,
+        "semiRatio": 0.067982,
+        "visibleRatio": 0.477704,
+        "meanAlpha": 113.171,
         "transparentNonZeroRgb": 0
       },
       "coverage": {
-        "sourceVisibleRatio": 0.469198,
-        "coarseVisibleRatio": 0.50191,
-        "visibleRatioDelta": 0.032712,
-        "sourceMeanAlpha": 119.646,
-        "coarseMeanAlpha": 119.663,
+        "sourceVisibleRatio": 0.443741,
+        "coarseVisibleRatio": 0.477704,
+        "visibleRatioDelta": 0.033963,
+        "sourceMeanAlpha": 113.154,
+        "coarseMeanAlpha": 113.171,
         "alphaMassDelta": 0.017,
         "note": "alpha>0 pixel ratio grows slightly because blocks that touch a silhouette/translucent source pixel become 2px semi-transparent blocks; alpha mass (mean alpha) is conserved by the area filter."
       },
       "premultipliedAlpha": {
-        "mixedAlphaBlocks": 2257,
-        "naiveDifferingMixedBlocks": 2257,
-        "naiveDarkerMixedBlocks": 2257,
+        "mixedAlphaBlocks": 4229,
+        "naiveDifferingMixedBlocks": 4229,
+        "naiveDarkerMixedBlocks": 4229,
         "naiveBrighterMixedBlocks": 0,
-        "naiveMaxDarkeningLuma": 90.41,
+        "naiveMaxDarkeningLuma": 177.39,
         "naiveMaxBrighteningLuma": 0.0
       },
-      "notes": "8 directions x 5 rows (per character sheet contract, as currently authored); canvas and cell origins unchanged, cell 48x72 -> 24x36 coarse pixels.",
+      "notes": "TASK-021 8 directions, idle + 8 walk poses",
       "cells": {
         "grid": {
           "columns": 8,
-          "rows": 5,
+          "rows": 9,
           "cell": [
             48,
             72
@@ -258,13 +258,13 @@
             36
           ]
         },
-        "totalCells": 40,
-        "sourceNonEmptyCells": 40,
-        "coarseNonEmptyCells": 40,
+        "totalCells": 72,
+        "sourceNonEmptyCells": 72,
+        "coarseNonEmptyCells": 72,
         "allCellsPreservePresence": true,
         "cellsBlockAligned": true,
-        "coverageDeltaMin": 0.0229,
-        "coverageDeltaMax": 0.0428
+        "coverageDeltaMin": 0.0231,
+        "coverageDeltaMax": 0.0446
       }
     },
     {
@@ -275,50 +275,50 @@
       "source": {
         "path": "assets/resources/art/characters/customer_student/sheet.png",
         "width": 384,
-        "height": 360,
-        "bytes": 169922,
-        "sha256": "2907a650940d708ab216d1a27855802f403c82fe91d41fc9180ee38e3e0d84a2",
+        "height": 648,
+        "bytes": 235204,
+        "sha256": "98fd2c289292ca26fa4c57bfcda416131b37fff9cf8950d9c124bd82ec424150",
         "alpha": {
           "alphaMin": 0,
           "alphaMax": 255,
           "allOpaque": false,
-          "transparentRatio": 0.527698,
+          "transparentRatio": 0.575814,
           "semiRatio": 0.0,
-          "visibleRatio": 0.472302,
-          "meanAlpha": 120.437,
+          "visibleRatio": 0.424186,
+          "meanAlpha": 108.167,
           "transparentNonZeroRgb": 0
         }
       },
       "variant": {
         "path": "art-source/pixel-v2/coarse/characters/customer_student/sheet.png",
         "width": 384,
-        "height": 360,
-        "bytes": 72098,
-        "sha256": "57285156e6cd8dcb75eba636a5657b3942e541b73fe0fa81de2f9e0377f6a8dd",
+        "height": 648,
+        "bytes": 109768,
+        "sha256": "abb000c0814251cf648e87bfb29a725f428cbb8be6df1321d3b8e31421da08ba",
         "alpha": {
           "alphaMin": 0,
           "alphaMax": 255,
           "allOpaque": false,
-          "transparentRatio": 0.495949,
-          "semiRatio": 0.063918,
-          "visibleRatio": 0.504051,
-          "meanAlpha": 120.452,
+          "transparentRatio": 0.541635,
+          "semiRatio": 0.068319,
+          "visibleRatio": 0.458365,
+          "meanAlpha": 108.185,
           "transparentNonZeroRgb": 0
         },
         "coarseWidth": 192,
-        "coarseHeight": 180,
+        "coarseHeight": 324,
         "alphaMin": 0,
         "alphaMax": 255,
         "bbox": [
           4,
           4,
           380,
-          358
+          646
         ]
       },
       "coarse": {
         "width": 192,
-        "height": 180,
+        "height": 324,
         "block": [
           2,
           2
@@ -326,8 +326,8 @@
         "nearestScaleToSource": 2
       },
       "blocks": {
-        "total": 34560,
-        "uniform": 34560,
+        "total": 62208,
+        "uniform": 62208,
         "nonUniform": 0
       },
       "checks": {
@@ -343,34 +343,34 @@
         "alphaMin": 0,
         "alphaMax": 255,
         "allOpaque": false,
-        "transparentRatio": 0.495949,
-        "semiRatio": 0.063918,
-        "visibleRatio": 0.504051,
-        "meanAlpha": 120.452,
+        "transparentRatio": 0.541635,
+        "semiRatio": 0.068319,
+        "visibleRatio": 0.458365,
+        "meanAlpha": 108.185,
         "transparentNonZeroRgb": 0
       },
       "coverage": {
-        "sourceVisibleRatio": 0.472302,
-        "coarseVisibleRatio": 0.504051,
-        "visibleRatioDelta": 0.031749,
-        "sourceMeanAlpha": 120.437,
-        "coarseMeanAlpha": 120.452,
-        "alphaMassDelta": 0.015,
+        "sourceVisibleRatio": 0.424186,
+        "coarseVisibleRatio": 0.458365,
+        "visibleRatioDelta": 0.034179,
+        "sourceMeanAlpha": 108.167,
+        "coarseMeanAlpha": 108.185,
+        "alphaMassDelta": 0.018,
         "note": "alpha>0 pixel ratio grows slightly because blocks that touch a silhouette/translucent source pixel become 2px semi-transparent blocks; alpha mass (mean alpha) is conserved by the area filter."
       },
       "premultipliedAlpha": {
-        "mixedAlphaBlocks": 2209,
-        "naiveDifferingMixedBlocks": 2209,
-        "naiveDarkerMixedBlocks": 2209,
+        "mixedAlphaBlocks": 4250,
+        "naiveDifferingMixedBlocks": 4250,
+        "naiveDarkerMixedBlocks": 4250,
         "naiveBrighterMixedBlocks": 0,
-        "naiveMaxDarkeningLuma": 74.25,
+        "naiveMaxDarkeningLuma": 167.09,
         "naiveMaxBrighteningLuma": 0.0
       },
-      "notes": "8 directions x 5 rows (per character sheet contract, as currently authored); canvas and cell origins unchanged, cell 48x72 -> 24x36 coarse pixels.",
+      "notes": "TASK-021 8 directions, idle + 8 walk poses",
       "cells": {
         "grid": {
           "columns": 8,
-          "rows": 5,
+          "rows": 9,
           "cell": [
             48,
             72
@@ -380,13 +380,13 @@
             36
           ]
         },
-        "totalCells": 40,
-        "sourceNonEmptyCells": 40,
-        "coarseNonEmptyCells": 40,
+        "totalCells": 72,
+        "sourceNonEmptyCells": 72,
+        "coarseNonEmptyCells": 72,
         "allCellsPreservePresence": true,
         "cellsBlockAligned": true,
-        "coverageDeltaMin": 0.0249,
-        "coverageDeltaMax": 0.0388
+        "coverageDeltaMin": 0.026,
+        "coverageDeltaMax": 0.042
       }
     },
     {
@@ -397,50 +397,50 @@
       "source": {
         "path": "assets/resources/art/characters/customer_resident/sheet.png",
         "width": 384,
-        "height": 360,
-        "bytes": 147126,
-        "sha256": "ea122784beed3d2ad6be6326e88eeac3fbfddbe4694db72f69f3d3d61f0666fa",
+        "height": 648,
+        "bytes": 221798,
+        "sha256": "cc83fd5b34ede6a0f10b4a9a60dc09153a735cc5b9668896ccc1f60c19e0885e",
         "alpha": {
           "alphaMin": 0,
           "alphaMax": 255,
           "allOpaque": false,
-          "transparentRatio": 0.63036,
+          "transparentRatio": 0.625177,
           "semiRatio": 0.0,
-          "visibleRatio": 0.36964,
-          "meanAlpha": 94.258,
+          "visibleRatio": 0.374823,
+          "meanAlpha": 95.58,
           "transparentNonZeroRgb": 0
         }
       },
       "variant": {
         "path": "art-source/pixel-v2/coarse/characters/customer_resident/sheet.png",
         "width": 384,
-        "height": 360,
-        "bytes": 58999,
-        "sha256": "fd5442c1af62f049722024ea0509be89a98742a8cafe0055d072569998b7c9c2",
+        "height": 648,
+        "bytes": 98770,
+        "sha256": "27ac016de88317af0857799b507eb3922e3222ff4d425777ce48625fc91a900a",
         "alpha": {
           "alphaMin": 0,
           "alphaMax": 255,
           "allOpaque": false,
-          "transparentRatio": 0.6011,
-          "semiRatio": 0.058854,
-          "visibleRatio": 0.3989,
-          "meanAlpha": 94.27,
+          "transparentRatio": 0.59322,
+          "semiRatio": 0.063432,
+          "visibleRatio": 0.40678,
+          "meanAlpha": 95.594,
           "transparentNonZeroRgb": 0
         },
         "coarseWidth": 192,
-        "coarseHeight": 180,
+        "coarseHeight": 324,
         "alphaMin": 0,
         "alphaMax": 255,
         "bbox": [
           6,
           4,
           376,
-          358
+          646
         ]
       },
       "coarse": {
         "width": 192,
-        "height": 180,
+        "height": 324,
         "block": [
           2,
           2
@@ -448,8 +448,8 @@
         "nearestScaleToSource": 2
       },
       "blocks": {
-        "total": 34560,
-        "uniform": 34560,
+        "total": 62208,
+        "uniform": 62208,
         "nonUniform": 0
       },
       "checks": {
@@ -465,34 +465,34 @@
         "alphaMin": 0,
         "alphaMax": 255,
         "allOpaque": false,
-        "transparentRatio": 0.6011,
-        "semiRatio": 0.058854,
-        "visibleRatio": 0.3989,
-        "meanAlpha": 94.27,
+        "transparentRatio": 0.59322,
+        "semiRatio": 0.063432,
+        "visibleRatio": 0.40678,
+        "meanAlpha": 95.594,
         "transparentNonZeroRgb": 0
       },
       "coverage": {
-        "sourceVisibleRatio": 0.36964,
-        "coarseVisibleRatio": 0.3989,
-        "visibleRatioDelta": 0.02926,
-        "sourceMeanAlpha": 94.258,
-        "coarseMeanAlpha": 94.27,
-        "alphaMassDelta": 0.012,
+        "sourceVisibleRatio": 0.374823,
+        "coarseVisibleRatio": 0.40678,
+        "visibleRatioDelta": 0.031957,
+        "sourceMeanAlpha": 95.58,
+        "coarseMeanAlpha": 95.594,
+        "alphaMassDelta": 0.014,
         "note": "alpha>0 pixel ratio grows slightly because blocks that touch a silhouette/translucent source pixel become 2px semi-transparent blocks; alpha mass (mean alpha) is conserved by the area filter."
       },
       "premultipliedAlpha": {
-        "mixedAlphaBlocks": 2034,
-        "naiveDifferingMixedBlocks": 2034,
-        "naiveDarkerMixedBlocks": 2034,
+        "mixedAlphaBlocks": 3946,
+        "naiveDifferingMixedBlocks": 3946,
+        "naiveDarkerMixedBlocks": 3946,
         "naiveBrighterMixedBlocks": 0,
-        "naiveMaxDarkeningLuma": 115.3,
+        "naiveMaxDarkeningLuma": 167.15,
         "naiveMaxBrighteningLuma": 0.0
       },
-      "notes": "8 directions x 5 rows (per character sheet contract, as currently authored); canvas and cell origins unchanged, cell 48x72 -> 24x36 coarse pixels.",
+      "notes": "TASK-021 8 directions, idle + 8 walk poses",
       "cells": {
         "grid": {
           "columns": 8,
-          "rows": 5,
+          "rows": 9,
           "cell": [
             48,
             72
@@ -502,13 +502,13 @@
             36
           ]
         },
-        "totalCells": 40,
-        "sourceNonEmptyCells": 40,
-        "coarseNonEmptyCells": 40,
+        "totalCells": 72,
+        "sourceNonEmptyCells": 72,
+        "coarseNonEmptyCells": 72,
         "allCellsPreservePresence": true,
         "cellsBlockAligned": true,
-        "coverageDeltaMin": 0.0223,
-        "coverageDeltaMax": 0.037
+        "coverageDeltaMin": 0.0234,
+        "coverageDeltaMax": 0.0402
       }
     },
     {
@@ -519,50 +519,50 @@
       "source": {
         "path": "assets/resources/art/characters/customer_office_worker/sheet.png",
         "width": 384,
-        "height": 360,
-        "bytes": 154237,
-        "sha256": "8664b17863625e04336fe5ea1da275a05838d055f68155f2c00d5072e461e32a",
+        "height": 648,
+        "bytes": 229700,
+        "sha256": "ff5ac17ec3b4ed568a6baff5b8b242fcc965b52b99904f24e29230e902facd37",
         "alpha": {
           "alphaMin": 0,
           "alphaMax": 255,
           "allOpaque": false,
-          "transparentRatio": 0.588534,
+          "transparentRatio": 0.599947,
           "semiRatio": 0.0,
-          "visibleRatio": 0.411466,
-          "meanAlpha": 104.924,
+          "visibleRatio": 0.400053,
+          "meanAlpha": 102.014,
           "transparentNonZeroRgb": 0
         }
       },
       "variant": {
         "path": "art-source/pixel-v2/coarse/characters/customer_office_worker/sheet.png",
         "width": 384,
-        "height": 360,
-        "bytes": 60613,
-        "sha256": "2093de9032511a62db71b810da2df55d999f0fe67deea224f9be09c5f536435f",
+        "height": 648,
+        "bytes": 100622,
+        "sha256": "3bfb207a9971bcc6efa986684764fdb3394ace3fb88e04fcddf035bf3e2ea867",
         "alpha": {
           "alphaMin": 0,
           "alphaMax": 255,
           "allOpaque": false,
-          "transparentRatio": 0.559838,
-          "semiRatio": 0.057292,
-          "visibleRatio": 0.440162,
-          "meanAlpha": 104.937,
+          "transparentRatio": 0.56721,
+          "semiRatio": 0.06467,
+          "visibleRatio": 0.43279,
+          "meanAlpha": 102.029,
           "transparentNonZeroRgb": 0
         },
         "coarseWidth": 192,
-        "coarseHeight": 180,
+        "coarseHeight": 324,
         "alphaMin": 0,
         "alphaMax": 255,
         "bbox": [
           6,
           4,
           376,
-          358
+          646
         ]
       },
       "coarse": {
         "width": 192,
-        "height": 180,
+        "height": 324,
         "block": [
           2,
           2
@@ -570,8 +570,8 @@
         "nearestScaleToSource": 2
       },
       "blocks": {
-        "total": 34560,
-        "uniform": 34560,
+        "total": 62208,
+        "uniform": 62208,
         "nonUniform": 0
       },
       "checks": {
@@ -587,34 +587,34 @@
         "alphaMin": 0,
         "alphaMax": 255,
         "allOpaque": false,
-        "transparentRatio": 0.559838,
-        "semiRatio": 0.057292,
-        "visibleRatio": 0.440162,
-        "meanAlpha": 104.937,
+        "transparentRatio": 0.56721,
+        "semiRatio": 0.06467,
+        "visibleRatio": 0.43279,
+        "meanAlpha": 102.029,
         "transparentNonZeroRgb": 0
       },
       "coverage": {
-        "sourceVisibleRatio": 0.411466,
-        "coarseVisibleRatio": 0.440162,
-        "visibleRatioDelta": 0.028696,
-        "sourceMeanAlpha": 104.924,
-        "coarseMeanAlpha": 104.937,
-        "alphaMassDelta": 0.013,
+        "sourceVisibleRatio": 0.400053,
+        "coarseVisibleRatio": 0.43279,
+        "visibleRatioDelta": 0.032737,
+        "sourceMeanAlpha": 102.014,
+        "coarseMeanAlpha": 102.029,
+        "alphaMassDelta": 0.015,
         "note": "alpha>0 pixel ratio grows slightly because blocks that touch a silhouette/translucent source pixel become 2px semi-transparent blocks; alpha mass (mean alpha) is conserved by the area filter."
       },
       "premultipliedAlpha": {
-        "mixedAlphaBlocks": 1980,
-        "naiveDifferingMixedBlocks": 1980,
-        "naiveDarkerMixedBlocks": 1980,
+        "mixedAlphaBlocks": 4023,
+        "naiveDifferingMixedBlocks": 4023,
+        "naiveDarkerMixedBlocks": 4023,
         "naiveBrighterMixedBlocks": 0,
-        "naiveMaxDarkeningLuma": 120.09,
+        "naiveMaxDarkeningLuma": 158.83,
         "naiveMaxBrighteningLuma": 0.0
       },
-      "notes": "8 directions x 5 rows (per character sheet contract, as currently authored); canvas and cell origins unchanged, cell 48x72 -> 24x36 coarse pixels.",
+      "notes": "TASK-021 8 directions, idle + 8 walk poses",
       "cells": {
         "grid": {
           "columns": 8,
-          "rows": 5,
+          "rows": 9,
           "cell": [
             48,
             72
@@ -624,13 +624,13 @@
             36
           ]
         },
-        "totalCells": 40,
-        "sourceNonEmptyCells": 40,
-        "coarseNonEmptyCells": 40,
+        "totalCells": 72,
+        "sourceNonEmptyCells": 72,
+        "coarseNonEmptyCells": 72,
         "allCellsPreservePresence": true,
         "cellsBlockAligned": true,
-        "coverageDeltaMin": 0.0246,
-        "coverageDeltaMax": 0.0365
+        "coverageDeltaMin": 0.0255,
+        "coverageDeltaMax": 0.0425
       }
     },
     {
@@ -641,50 +641,50 @@
       "source": {
         "path": "assets/resources/art/characters/customer_frugal_resident/sheet.png",
         "width": 384,
-        "height": 360,
-        "bytes": 150299,
-        "sha256": "72d71bf44bafa3216145fb4171dd7834f297952f49012015b879dc67bbc4deda",
+        "height": 648,
+        "bytes": 233560,
+        "sha256": "29b8cba8600b10267880ea5edf6fa70ab7e256a59f479d9e86cf692e2715819d",
         "alpha": {
           "alphaMin": 0,
           "alphaMax": 255,
           "allOpaque": false,
-          "transparentRatio": 0.623763,
+          "transparentRatio": 0.614181,
           "semiRatio": 0.0,
-          "visibleRatio": 0.376237,
-          "meanAlpha": 95.94,
+          "visibleRatio": 0.385819,
+          "meanAlpha": 98.384,
           "transparentNonZeroRgb": 0
         }
       },
       "variant": {
         "path": "art-source/pixel-v2/coarse/characters/customer_frugal_resident/sheet.png",
         "width": 384,
-        "height": 360,
-        "bytes": 59510,
-        "sha256": "d1f89d97c98ddf79c55f24d5a023b0f8837513edb0be146973056900ee0a6a53",
+        "height": 648,
+        "bytes": 100528,
+        "sha256": "e2512ca8fef482b61b17b380c1c1d620efd26f275184f3ce9e6770264ef122d4",
         "alpha": {
           "alphaMin": 0,
           "alphaMax": 255,
           "allOpaque": false,
-          "transparentRatio": 0.594473,
-          "semiRatio": 0.058565,
-          "visibleRatio": 0.405527,
-          "meanAlpha": 95.953,
+          "transparentRatio": 0.582915,
+          "semiRatio": 0.062886,
+          "visibleRatio": 0.417085,
+          "meanAlpha": 98.397,
           "transparentNonZeroRgb": 0
         },
         "coarseWidth": 192,
-        "coarseHeight": 180,
+        "coarseHeight": 324,
         "alphaMin": 0,
         "alphaMax": 255,
         "bbox": [
           8,
           4,
           376,
-          358
+          646
         ]
       },
       "coarse": {
         "width": 192,
-        "height": 180,
+        "height": 324,
         "block": [
           2,
           2
@@ -692,8 +692,8 @@
         "nearestScaleToSource": 2
       },
       "blocks": {
-        "total": 34560,
-        "uniform": 34560,
+        "total": 62208,
+        "uniform": 62208,
         "nonUniform": 0
       },
       "checks": {
@@ -709,34 +709,34 @@
         "alphaMin": 0,
         "alphaMax": 255,
         "allOpaque": false,
-        "transparentRatio": 0.594473,
-        "semiRatio": 0.058565,
-        "visibleRatio": 0.405527,
-        "meanAlpha": 95.953,
+        "transparentRatio": 0.582915,
+        "semiRatio": 0.062886,
+        "visibleRatio": 0.417085,
+        "meanAlpha": 98.397,
         "transparentNonZeroRgb": 0
       },
       "coverage": {
-        "sourceVisibleRatio": 0.376237,
-        "coarseVisibleRatio": 0.405527,
-        "visibleRatioDelta": 0.02929,
-        "sourceMeanAlpha": 95.94,
-        "coarseMeanAlpha": 95.953,
+        "sourceVisibleRatio": 0.385819,
+        "coarseVisibleRatio": 0.417085,
+        "visibleRatioDelta": 0.031266,
+        "sourceMeanAlpha": 98.384,
+        "coarseMeanAlpha": 98.397,
         "alphaMassDelta": 0.013,
         "note": "alpha>0 pixel ratio grows slightly because blocks that touch a silhouette/translucent source pixel become 2px semi-transparent blocks; alpha mass (mean alpha) is conserved by the area filter."
       },
       "premultipliedAlpha": {
-        "mixedAlphaBlocks": 2024,
-        "naiveDifferingMixedBlocks": 2024,
-        "naiveDarkerMixedBlocks": 2024,
+        "mixedAlphaBlocks": 3912,
+        "naiveDifferingMixedBlocks": 3912,
+        "naiveDarkerMixedBlocks": 3912,
         "naiveBrighterMixedBlocks": 0,
-        "naiveMaxDarkeningLuma": 110.02,
+        "naiveMaxDarkeningLuma": 154.71,
         "naiveMaxBrighteningLuma": 0.0
       },
-      "notes": "8 directions x 5 rows (per character sheet contract, as currently authored); canvas and cell origins unchanged, cell 48x72 -> 24x36 coarse pixels.",
+      "notes": "TASK-021 8 directions, idle + 8 walk poses",
       "cells": {
         "grid": {
           "columns": 8,
-          "rows": 5,
+          "rows": 9,
           "cell": [
             48,
             72
@@ -746,13 +746,13 @@
             36
           ]
         },
-        "totalCells": 40,
-        "sourceNonEmptyCells": 40,
-        "coarseNonEmptyCells": 40,
+        "totalCells": 72,
+        "sourceNonEmptyCells": 72,
+        "coarseNonEmptyCells": 72,
         "allCellsPreservePresence": true,
         "cellsBlockAligned": true,
-        "coverageDeltaMin": 0.0226,
-        "coverageDeltaMax": 0.0359
+        "coverageDeltaMin": 0.0237,
+        "coverageDeltaMax": 0.0408
       }
     },
     {
@@ -1826,43 +1826,43 @@
     {
       "path": "assets/resources/art/characters/player/sheet.png",
       "category": "source-readonly",
-      "bytes": 276988,
-      "sha256": "8b9e1429bfbc55da19221888e089fb8f730662cc978e735fc7e29b897742ab11",
+      "bytes": 240999,
+      "sha256": "101645a8ace9acd0c113b662262d969944800421b9c50a4001f40f61eb75b3a9",
       "kind": "character"
     },
     {
       "path": "assets/resources/art/characters/employee/sheet.png",
       "category": "source-readonly",
-      "bytes": 167507,
-      "sha256": "890ceb3ec704410403e5503647fbec89897f0d871165be8c78f842ca8567d609",
+      "bytes": 247848,
+      "sha256": "34e3414bb3e09ab930cb3c39e7e542f6bbc62ddab8fae715b10c14352ecaf10c",
       "kind": "character"
     },
     {
       "path": "assets/resources/art/characters/customer_student/sheet.png",
       "category": "source-readonly",
-      "bytes": 169922,
-      "sha256": "2907a650940d708ab216d1a27855802f403c82fe91d41fc9180ee38e3e0d84a2",
+      "bytes": 235204,
+      "sha256": "98fd2c289292ca26fa4c57bfcda416131b37fff9cf8950d9c124bd82ec424150",
       "kind": "character"
     },
     {
       "path": "assets/resources/art/characters/customer_resident/sheet.png",
       "category": "source-readonly",
-      "bytes": 147126,
-      "sha256": "ea122784beed3d2ad6be6326e88eeac3fbfddbe4694db72f69f3d3d61f0666fa",
+      "bytes": 221798,
+      "sha256": "cc83fd5b34ede6a0f10b4a9a60dc09153a735cc5b9668896ccc1f60c19e0885e",
       "kind": "character"
     },
     {
       "path": "assets/resources/art/characters/customer_office_worker/sheet.png",
       "category": "source-readonly",
-      "bytes": 154237,
-      "sha256": "8664b17863625e04336fe5ea1da275a05838d055f68155f2c00d5072e461e32a",
+      "bytes": 229700,
+      "sha256": "ff5ac17ec3b4ed568a6baff5b8b242fcc965b52b99904f24e29230e902facd37",
       "kind": "character"
     },
     {
       "path": "assets/resources/art/characters/customer_frugal_resident/sheet.png",
       "category": "source-readonly",
-      "bytes": 150299,
-      "sha256": "72d71bf44bafa3216145fb4171dd7834f297952f49012015b879dc67bbc4deda",
+      "bytes": 233560,
+      "sha256": "29b8cba8600b10267880ea5edf6fa70ab7e256a59f479d9e86cf692e2715819d",
       "kind": "character"
     },
     {
@@ -1924,43 +1924,43 @@
     {
       "path": "art-source/pixel-v2/coarse/characters/player/sheet.png",
       "category": "variant",
-      "bytes": 112458,
-      "sha256": "89a77f020b87e0032f8114605695954942c0768ea7571da830e5819b541799b6",
+      "bytes": 104533,
+      "sha256": "efe3970b549f470e6ee6cfa996e8a103a7ab6aa96ffb556635353c7211ac449a",
       "kind": "character"
     },
     {
       "path": "art-source/pixel-v2/coarse/characters/employee/sheet.png",
       "category": "variant",
-      "bytes": 72040,
-      "sha256": "de05dd7e3bcce2f7194be97cf794e3102ce21df809def2acf255ca17299b3e98",
+      "bytes": 114391,
+      "sha256": "2448a336cf6abbd70de669c6042a3489078a2e30e0e45f2eaf7c7589a1ff0095",
       "kind": "character"
     },
     {
       "path": "art-source/pixel-v2/coarse/characters/customer_student/sheet.png",
       "category": "variant",
-      "bytes": 72098,
-      "sha256": "57285156e6cd8dcb75eba636a5657b3942e541b73fe0fa81de2f9e0377f6a8dd",
+      "bytes": 109768,
+      "sha256": "abb000c0814251cf648e87bfb29a725f428cbb8be6df1321d3b8e31421da08ba",
       "kind": "character"
     },
     {
       "path": "art-source/pixel-v2/coarse/characters/customer_resident/sheet.png",
       "category": "variant",
-      "bytes": 58999,
-      "sha256": "fd5442c1af62f049722024ea0509be89a98742a8cafe0055d072569998b7c9c2",
+      "bytes": 98770,
+      "sha256": "27ac016de88317af0857799b507eb3922e3222ff4d425777ce48625fc91a900a",
       "kind": "character"
     },
     {
       "path": "art-source/pixel-v2/coarse/characters/customer_office_worker/sheet.png",
       "category": "variant",
-      "bytes": 60613,
-      "sha256": "2093de9032511a62db71b810da2df55d999f0fe67deea224f9be09c5f536435f",
+      "bytes": 100622,
+      "sha256": "3bfb207a9971bcc6efa986684764fdb3394ace3fb88e04fcddf035bf3e2ea867",
       "kind": "character"
     },
     {
       "path": "art-source/pixel-v2/coarse/characters/customer_frugal_resident/sheet.png",
       "category": "variant",
-      "bytes": 59510,
-      "sha256": "d1f89d97c98ddf79c55f24d5a023b0f8837513edb0be146973056900ee0a6a53",
+      "bytes": 100528,
+      "sha256": "e2512ca8fef482b61b17b380c1c1d620efd26f275184f3ce9e6770264ef122d4",
       "kind": "character"
     },
     {

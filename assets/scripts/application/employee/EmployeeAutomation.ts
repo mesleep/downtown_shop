@@ -1,3 +1,4 @@
+import { respond, restoreHistory, returnAt, trustOf, type Memory, type Reply, type Scene } from "../events/CharacterStory";
 import type { ShopEconomy } from "../../domain/shop/ShopEconomy";
 import type { GameConfigRegistry } from "../../domain/config/ConfigRegistry";
 import type { EmployeeDefinition, EmployeeTask } from "../../domain/employee/Employee";
@@ -8,6 +9,7 @@ import type { CheckoutService } from "../shop/CheckoutService";
 import type { CustomerConsultationService } from "../customer/CustomerConsultationService";
 
 export interface EmployeeSnapshot {
+  readonly memories?: readonly Memory[];
   readonly schemaVersion: 1; readonly employeeId: string; readonly task: EmployeeTask;
   readonly onDuty: boolean; readonly lastProcessedMinute: number; readonly lastRestockMinute: number | null;
   /** 下一条补货交易将使用的序号（= 上次已用序号 + 1）；恢复后不得与既有 employee_<id>_<n> 交易冲突。 */
@@ -22,6 +24,16 @@ const TASKS: readonly EmployeeTask[] = ["idle", "cashier", "restock", "consultat
  */
 export class EmployeeAutomation {
   private task: EmployeeTask;
+  private memories: Memory[] = [];
+  public getHistory():readonly Memory[] { return this.memories.map(m=>({...m})); }
+  public getTrust():number { return trustOf(this.memories); }
+  public getLeaveUntil():number { return returnAt(this.memories); }
+  public answer(scene:Scene,reply:Reply):void {
+    if(!this.onDuty || scene.actor!==this.definition.id || this.checkout.getActive()) throw Error("店员正在忙");
+    this.memories=respond(this.memories,scene,reply,this.lastMinute);
+    this.onDuty=this.isWorkMinute(this.lastMinute);
+    this.applyCurrentTask();
+  }
   private onDuty: boolean;
   private lastMinute: number;
   private lastRestockMinute: number | null = null;
@@ -34,9 +46,9 @@ export class EmployeeAutomation {
     if (!Number.isSafeInteger(startMinute) || startMinute < 0) throw new Error("EMPLOYEE_INVALID_START_MINUTE");
     this.task = definition.defaultTask; this.lastMinute = startMinute; this.onDuty = this.isWorkMinute(startMinute);
   }
-  private isWorkMinute(absMinute: number): boolean {
+  private isWorkMinute(absMinute: number, history = this.memories): boolean {
     const m = absMinute % 1440;
-    return m >= this.definition.workStartMinuteOfDay && m < this.definition.workEndMinuteOfDay;
+    return absMinute >= returnAt(history) && m >= this.definition.workStartMinuteOfDay && m < this.definition.workEndMinuteOfDay;
   }
   public getTask(): EmployeeTask { return this.task; }
   public isOnDuty(): boolean { return this.onDuty; }
@@ -80,7 +92,7 @@ export class EmployeeAutomation {
     this.lastRestock = result; this.lastRestockMinute = absMinute;
   }
   public exportSnapshot(): EmployeeSnapshot {
-    return { schemaVersion: 1, employeeId: this.definition.id, task: this.task, onDuty: this.onDuty,
+    return { ...(this.memories.length ? {memories:this.getHistory()} : {}), schemaVersion: 1, employeeId: this.definition.id, task: this.task, onDuty: this.onDuty,
       lastProcessedMinute: this.lastMinute, lastRestockMinute: this.lastRestockMinute,
       nextRestockSequence: this.sequence + 1 };
   }
@@ -97,12 +109,14 @@ export class EmployeeAutomation {
       || typeof s.onDuty !== "boolean" || !Number.isSafeInteger(s.lastProcessedMinute) || (s.lastProcessedMinute as number) < 0
       || !Number.isSafeInteger(s.nextRestockSequence) || (s.nextRestockSequence as number) < 1) fail("fields");
     const minute = s.lastProcessedMinute as number;
-    if (s.onDuty !== this.isWorkMinute(minute)) fail("dutyShift");
+    const history=restoreHistory(s.memories,minute);
+    if (s.onDuty !== this.isWorkMinute(minute,history)) fail("dutyShift");
     if (s.lastRestockMinute !== null && (!Number.isSafeInteger(s.lastRestockMinute) || (s.lastRestockMinute as number) < 0 || (s.lastRestockMinute as number) > minute)) fail("restockTime");
     const lastRestockMinute = s.lastRestockMinute as number | null;
     const nextRestockSequence = s.nextRestockSequence as number;
     if (lastRestockMinute !== null && (!this.isWorkMinute(lastRestockMinute) || lastRestockMinute % this.definition.restockIntervalMinutes !== 0)) fail("restockSchedule");
     if ((nextRestockSequence === 1) !== (lastRestockMinute === null)) fail("sequenceRestockMismatch");
+    this.memories=history;
     const task = s.task as EmployeeTask; this.task = task; this.onDuty = s.onDuty as boolean; this.lastMinute = minute;
     this.lastRestockMinute = lastRestockMinute;
     this.sequence = nextRestockSequence - 1;

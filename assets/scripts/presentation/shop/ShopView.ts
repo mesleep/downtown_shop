@@ -1,4 +1,4 @@
-import { Label, Node, view } from "cc";
+import { Graphics, Label, Node, view } from "cc";
 import type { CameraViewport } from "../../application/world/WorldNavigation";
 import { layoutInventoryProductIcon, PRODUCT_ICON_SIZE } from "../art/ProductIconLayout";
 import { ModalController } from "../ui/ModalController";
@@ -9,6 +9,7 @@ import { addShopEmptyState } from "./ShopEmptyState";
 import { addShopChipBar } from "./ShopFilterBar";
 import {
   computeShopLayout,
+  stockChartScale,
   resolvePurchaseRowMetrics,
   resolveShelfDetailMode,
   SHELF_CATEGORY_FILTERS,
@@ -20,6 +21,8 @@ import { addPurchaseDrawer, type PurchaseDrawerHandle } from "./ShopQuantityEdit
 import { addShelfPriceDetail, addShelfRestockDetail, type ShelfDetailCallbacks } from "./ShopShelfDetailPanel";
 import {
   addShopBox,
+  addShopMeter,
+  buttonLabel,
   addShopButton,
   addShopLabel,
   addShopScrollArea,
@@ -68,14 +71,28 @@ export class ShopView {
 
   public constructor(
     private readonly parent: Node,
-    private readonly viewport: CameraViewport,
+    private viewport: CameraViewport,
     private readonly controller: ShopUiController,
     private readonly onChanged: () => void,
     /** TASK-008E：弹窗头部“存档”入口；由 GameBootstrap 接 openInGameSaveMenu，不经过 ShopUiController。 */
     private readonly onOpenSaveMenu?: () => void,
   ) {}
 
+  /** 窗口变化时即使暂停也要重排已打开的弹窗，保留草稿与滚动位置。 */
+  public refreshViewport(): void {
+    if (this.destroyed || this.modal === null) return;
+    const { width, height } = view.getVisibleSize();
+    if (width > 0 && height > 0 && (this.viewport.width !== width || this.viewport.height !== height)) this.render();
+  }
+
+  // Rebuilding the checkout body between press and release drops the click.
+  private heldCheckoutBody: Node | null = null;
+  public isCheckoutPressed(): boolean {
+    return this.heldCheckoutBody !== null && this.modal?.bodyRoot === this.heldCheckoutBody;
+  }
+
   public render(): void {
+    this.heldCheckoutBody = null;
     if (this.destroyed) return;
     const kind = this.controller.getActiveModal();
     if (kind === null) {
@@ -89,12 +106,14 @@ export class ShopView {
     const title = kind === "purchase"
       ? "农贸市场 · 批发采购"
       : kind === "inventory"
-        ? "库存管理 · 仓库存货"
+        ? "库存总览"
         : kind === "shelf"
           ? "货架管理 · 陈列与定价"
           : this.controller.isOfficialCheckout()
             ? this.controller.getCheckoutReportTab() === "bills" ? "收银台 · 经营账单" : "收银台 · 正式营业"
             : "收银台 · 试营业顾客";
+    const { width, height } = view.getVisibleSize();
+    if (width > 0 && height > 0) this.viewport = { width, height };
     const layout = this.resolveLayout();
     this.layout = layout;
     if (this.lastKind !== kind) {
@@ -124,7 +143,14 @@ export class ShopView {
       this.modal.clearBody();
     }
     const root = this.modal.bodyRoot;
+    if (this.controller.isOfficialCheckout()) {
+      const release = () => { if (this.heldCheckoutBody === root) this.heldCheckoutBody = null; };
+      root.on(Node.EventType.TOUCH_START, () => { this.heldCheckoutBody = root; }, this, true);
+      root.on(Node.EventType.TOUCH_END, release, this, true);
+      root.on(Node.EventType.TOUCH_CANCEL, release, this, true);
+    }
     if (this.controller.getNumericEditor() !== null) {
+      this.modal.setTitle("");
       this.renderNumericEditor(root);
       return;
     }
@@ -132,7 +158,7 @@ export class ShopView {
     else if (kind === "inventory") this.renderInventory(root);
     else if (kind === "shelf") this.renderShelf(root);
     else this.renderCheckout(kind);
-    if (kind !== "purchase" && kind !== "shelf") this.renderFeedback(kind);
+    if (kind === "checkout") this.renderFeedback(kind);
   }
 
   /**
@@ -230,16 +256,17 @@ export class ShopView {
     const layout = this.layout;
     const p = layout.purchase;
     const compact = layout.compact;
-    const summaryRightText = (v: NonNullable<ReturnType<ShopUiController["getPurchaseView"]>>): string =>
-      compact
-        ? `本次合计 ${formatYuan(v.draftTotalCents)}`
-        : `本次合计 ${formatYuan(v.draftTotalCents)} · 预计剩余 ${formatYuan(v.projectedBalanceCents)}`;
-    // —— 顶部唯一一层摘要 ——
-    addShopLabel(root, "PurchaseFunds", `农贸市场 · 可用资金 ${formatYuan(view.walletBalanceCents)}`, compact ? 14 : 17,
-      p.summary.left, GREEN, Label.HorizontalAlign.LEFT);
-    addShopLabel(root, "PurchaseCapacity", `仓库余量 ${view.warehouseRemainingCapacity} 件`, compact ? 14 : 17,
-      p.summary.center, TEXT, Label.HorizontalAlign.CENTER);
-    const summaryRight = addShopLabel(root, "PurchaseTotal", summaryRightText(view), compact ? 14 : 17,
+    const summaryRightText = (v: typeof view): string => `购后余额  ${formatYuan(v.projectedBalanceCents)}`;
+    const font = compact ? 14 : 17;
+    addShopLabel(root, "PurchaseFunds", `资金  ${formatYuan(view.walletBalanceCents)}`, font, p.summary.left, GREEN);
+    stockSymbol(root, p.left.x - 161, p.summary.center.y, false);
+    const capacityText = (qty: number) => `仓库  ${view.warehouseUsed + qty} / ${view.warehouseCapacity}`;
+    const capacity = addShopLabel(root, "PurchaseCapacity", capacityText(view.draftQuantity), font,
+      { ...p.summary.center, x: p.left.x - 54, width: 160 }, TEXT);
+    const updateCapacity = addShopMeter(root, "WarehouseMeter",
+      { x: p.left.x + 145, y: p.summary.center.y, width: 220, height: 11 },
+      view.warehouseUsed, view.warehouseCapacity, view.draftQuantity);
+    const summaryRight = addShopLabel(root, "PurchaseTotal", summaryRightText(view), font,
       p.summary.right, view.projectedBalanceCents < 0 ? RED : GOLD, Label.HorizontalAlign.RIGHT);
 
     // —— 分类合并一行 7 项 ——
@@ -267,6 +294,11 @@ export class ShopView {
     } else {
       const rowMetrics = resolvePurchaseRowMetrics(view.visibleLines.length, listHeight, p.rowHeight, p.rowGap);
       const contentHeight = rowMetrics.contentHeight;
+      // 展开数量栏或从右侧换商品时，只滚到足以露出整行的位置。
+      if (selectedLine) {
+        const top = view.visibleLines.indexOf(selectedLine) * rowMetrics.rowPitch;
+        this.scroll.purchaseList = Math.max(top + rowMetrics.rowPitch - listHeight, Math.min(top, this.scroll.purchaseList));
+      }
       const listScroll = addShopScrollAreaForPurchase(root, p, listCenterY, listHeight, contentHeight, this.scroll.purchaseList, (offset) => { this.scroll.purchaseList = offset; });
       this.scroll.purchaseList = listScroll.offset;
       const rowWidth = p.left.width - 12;
@@ -276,6 +308,7 @@ export class ShopView {
           parent: listScroll.content, x: 0, y: rowY, rowWidth, rowHeight: rowMetrics.rowBoxHeight,
           line, selected: line.itemId === view.selectedItemId, compact,
           onSelect: () => this.act(() => this.controller.selectPurchaseItem(line.itemId)),
+          onAdd: () => this.act(() => this.controller.stepPurchaseQuantity(line.itemId, 1)),
         });
       });
     }
@@ -297,6 +330,12 @@ export class ShopView {
             const liveLine = live?.lines.find((line) => line.itemId === itemId) ?? null;
             if (live !== null && liveLine !== null) {
               drawer?.refresh(liveLine);
+              cartHandle.refresh?.(live);
+              if (confirmLabel) confirmLabel.string = `确认采购   ${formatYuan(live.draftTotalCents)}`;
+              footerHint.string = `已选  ${live.cartLines.length} 种  /  ${live.draftQuantity} 件`;
+              footerHint.color = MUTED;
+              capacity.string = capacityText(live.draftQuantity);
+              updateCapacity(live.warehouseUsed, live.warehouseCapacity, live.draftQuantity);
               summaryRight.string = summaryRightText(live);
               summaryRight.color = live.projectedBalanceCents < 0 ? RED : GOLD;
             }
@@ -310,29 +349,53 @@ export class ShopView {
     const cartHandle = addShopCartPanel({
       parent: root, layout, view, initialScrollOffset: this.scroll.cart,
       onScroll: (offset) => { this.scroll.cart = offset; },
-      onSelectItem: (itemId) => this.act(() => this.controller.selectPurchaseItem(itemId)),
+      onSelectItem: (itemId) => this.act(() => {
+        if (!view.visibleLines.some(line => line.itemId === itemId)) {
+          this.controller.setPurchaseCategoryFilter(null);
+          this.scroll.purchaseList = 0;
+        }
+        this.controller.selectPurchaseItem(itemId);
+      }),
     });
     this.scroll.cart = cartHandle.offset;
 
     // —— footer：固定内底；左清空 / 中轻量提示或反馈 / 右确认采购 ——
     addShopButton(root, {
-      name: "PurchaseClearDraft", box: p.footer.clear, text: "清空清单", fontSize: compact ? 15 : 18, tone: "wood",
+      name: "PurchaseClearDraft", box: p.footer.clear, text: "清空", fontSize: compact ? 15 : 18, tone: "wood",
       onClick: () => this.act(() => this.controller.clearPurchaseDraft()),
     });
+    const hint = p.footer.hint;
+    const start = hint.x - hint.width / 2;
+    const batchWidth = compact ? 192 : 220;
+    const scope = view.selectedCategoryId === null ? "全部" : "本类";
+    addShopButton(root, {
+      name: "PurchaseBatch", text: `一键进货 · ${scope}各 +1`, fontSize: compact ? 15 : 18, tone: "wood",
+      box: { ...p.footer.clear, x: start + batchWidth / 2, width: batchWidth },
+      disabled: !view.visibleLines.length,
+      onClick: () => this.act(() => this.controller.addPurchaseBatch()),
+    });
+    addShopButton(root, {
+      name: "PurchaseBatchFive", text: `${scope}各 +5`, fontSize: compact ? 15 : 18, tone: "wood",
+      box: { ...p.footer.clear, x: start + batchWidth + 55, width: 90 },
+      disabled: !view.visibleLines.length,
+      onClick: () => this.act(() => this.controller.addPurchaseBatch(5)),
+    });
+    const inset = batchWidth + 115;
     const feedback = this.controller.getFeedback();
-    addShopLabel(
+    const footerHint = addShopLabel(
       root, "PurchaseFooterHint",
-      feedback !== null ? feedback.message : `采购数量 ${view.draftQuantity} 件 · 仓库占用 ${view.warehouseUsed}/${view.warehouseCapacity}`,
+      feedback !== null ? feedback.message : view.draftQuantity ? `已选  ${view.cartLines.length} 种  /  ${view.draftQuantity} 件` : "点商品选数量",
       feedback !== null ? (compact ? 12 : 14) : (compact ? 12 : 15),
-      p.footer.hint,
+      { ...hint, x: hint.x + inset / 2, width: hint.width - inset },
       feedback !== null ? feedbackColor(feedback.kind) : MUTED,
       Label.HorizontalAlign.CENTER,
     );
-    addShopButton(root, {
-      name: "PurchaseConfirm", box: p.footer.confirm, text: `确认采购 · ${formatYuan(view.draftTotalCents)}`,
+    const confirm = addShopButton(root, {
+      name: "PurchaseConfirm", box: p.footer.confirm, text: `确认采购   ${formatYuan(view.draftTotalCents)}`, disabled: view.draftQuantity === 0,
       fontSize: compact ? 17 : 21, tone: "primary",
       onClick: () => this.act(() => this.controller.submitPurchase()),
     });
+    const confirmLabel = buttonLabel(confirm);
   }
 
   // —————————————————————————————— 库存（沿用 TASK-008C 信息，换主题 + 安全区） ——————————————————————————————
@@ -344,10 +407,21 @@ export class ShopView {
     const compact = layout.compact;
     const w = modal.width;
     const top = layout.body.top - (compact ? 14 : 16);
-    modal.addLabel("InventoryOccupancy", `仓库占用 ${view.warehouseUsed} / ${view.warehouseCapacity} 件`, compact ? 16 : 22,
-      layout.content.left + 210, top, 420, 32, ACCENT, Label.HorizontalAlign.LEFT);
-    modal.addLabel("InventoryValue", `仓库库存价值 ${formatYuan(view.warehouseValueCents)}`, compact ? 16 : 22,
-      layout.content.right - 210, top, 420, 32, GOLD, Label.HorizontalAlign.RIGHT);
+    const shelves = view.lines.reduce((n, l) => n + l.shelfQuantity, 0);
+    const left = layout.content.left;
+    for (const [x, shelf, amount, limit] of [
+      [left + 20, false, view.warehouseUsed, view.warehouseCapacity],
+      [left + w * 0.39, true, shelves, view.shelvesCapacity],
+    ] as const) {
+      stockSymbol(root, x, top, shelf);
+      modal.addLabel(shelf ? "AllShelves" : "InventoryOccupancy", `${shelf ? "全店货架" : "仓库"}  ${amount}/${limit}`,
+        compact ? 16 : 19, x + 110, top, 184, 32, TEXT, Label.HorizontalAlign.LEFT);
+      addShopMeter(root, shelf ? "AllShelfMeter" : "Storage",
+        { x: x + 180 + w * 0.067, y: top, width: w * 0.134, height: 13 }, amount, limit);
+    }
+    modal.addLabel("InventoryValue", `仓库成本 ${formatYuan(view.warehouseValueCents)}`, compact ? 16 : 19,
+      layout.content.right - 124, top, 248, 32, GOLD, Label.HorizontalAlign.RIGHT);
+    const scale = stockChartScale(view.lines.map(line => ({ ownedQuantity: line.warehouseQuantity, selectedQuantity: line.shelfQuantity })));
     const rowTop = top - (compact ? 36 : 48);
     const bottomInset = compact ? 4 : 42;
     const contentBottom = layout.body.bottom + bottomInset;
@@ -372,11 +446,13 @@ export class ShopView {
         : null;
       modal.addLabel(`InventoryName_${line.itemId}`, line.name, compact ? 15 : 21,
         icon === null ? left + 120 : iconLayout.nameX, cy + (compact ? 8 : 14), iconLayout.nameWidth, compact ? 22 : 28, TEXT);
-      modal.addLabel(
-        `InventoryCounts_${line.itemId}`,
-        `仓库 ${line.warehouseQuantity}${line.unit} · 货架 ${line.shelfQuantity}${line.unit} · 已预留 ${line.reservedQuantity}${line.unit}`,
-        compact ? 12 : 18, cx, cy - (compact ? 10 : 15), colW - 48, compact ? 18 : 26, ACCENT, Label.HorizontalAlign.CENTER,
-      );
+      const countsY = cy - (compact ? 10 : 15);
+      addShopMeter(root, "Distribution", { x: left + 65 + colW * 0.17, y: countsY, width: colW * 0.34, height: compact ? 7 : 10 },
+        line.warehouseQuantity, scale, line.shelfQuantity);
+      modal.addLabel("Stored", `仓库 ${line.warehouseQuantity}`, compact ? 12 : 16, cx + 30, countsY, 84, 22, GREEN);
+      modal.addLabel("Displayed", `全店货架 ${line.shelfQuantity}`, compact ? 12 : 16, cx + 122, countsY, 112, 22, GOLD);
+      if (line.reservedQuantity > 0) modal.addLabel("Reserved", `预留 ${line.reservedQuantity}`, compact ? 12 : 15,
+        cx + colW / 2 - 64, countsY, 90, 22, MUTED, Label.HorizontalAlign.RIGHT);
       modal.addLabel(
         `InventoryCost_${line.itemId}`, `存货成本 ${formatYuan(line.totalCostCents)}`, compact ? 12 : 18,
         cx + colW / 2 - 110, cy + (compact ? 8 : 14), 200, compact ? 22 : 28, GOLD, Label.HorizontalAlign.RIGHT,
@@ -387,9 +463,9 @@ export class ShopView {
       modal.addLabel("EconomyFeedback", feedback.message, compact ? 14 : 17, 0, layout.footer.centerY, w - 140, 30,
         feedbackColor(feedback.kind), Label.HorizontalAlign.CENTER);
     } else if (compact) {
-      modal.addLabel("InventoryHint", "本页为只读仓库存货总览；补货、下架与定价请前往对应货架交互点。", 12, 0, layout.footer.centerY, w - 140, 26, MUTED, Label.HorizontalAlign.CENTER);
+      modal.addLabel("InventoryHint", "仓库 → 全店货架     到货架旁按 E 或点「交互」", 12, 0, layout.footer.centerY, w - 140, 26, MUTED, Label.HorizontalAlign.CENTER);
     } else {
-      modal.addLabel("InventoryHint", "本页为只读仓库存货总览；补货、下架与定价请前往对应货架交互点。", 17,
+      modal.addLabel("InventoryHint", "仓库 → 全店货架     到货架旁按 E 或点「交互」", 17,
         0, layout.body.bottom + 16, w - 160, 28, MUTED, Label.HorizontalAlign.CENTER);
     }
   }
@@ -406,6 +482,11 @@ export class ShopView {
       this.scroll.shelfList = 0;
       this.act(() => this.controller.setShelfTab(tab));
     };
+    const y = s.tabs[0].y;
+    const x = s.tabs[1].x + s.tabs[1].width / 2 + 32;
+    stockSymbol(root, x, y, true);
+    this.modal?.addLabel("ShelfOccupancy", `本架 ${view.usedQuantity}/${view.capacity}`, compact ? 15 : 18, x + 74, y, 112, 30, TEXT);
+    addShopMeter(root, "ShelfCapacity", {x: x + 196, y, width: 120, height: 12}, view.usedQuantity, view.capacity);
     // 顶部：补货 / 定价 主 Tab
     addShopButton(root, {
       name: "ShelfTabRestock", box: s.tabs[0], text: "补货", fontSize: compact ? 16 : 18,
@@ -418,7 +499,7 @@ export class ShopView {
     // 右上：全店策略仅保留一个主按钮 + 轻量文字切换（保留原“一键补货/策略切换”两种语义）
     const pricingMode = this.controller.getAutoRestockPricingMode();
     addShopButton(root, {
-      name: "ShelfAutoRestock", box: s.strategy.main, text: `一键补货 · ${pricingMode === "reference" ? "参考价" : "保持价"}`,
+      name: "ShelfAutoRestock", box: s.strategy.main, text: `全店一键补货 · ${pricingMode === "reference" ? "参考价" : "保持价"}`,
       fontSize: compact ? 13 : 15, tone: "primary", onClick: () => this.act(() => this.controller.executeStoreAutoRestock()),
     });
     addShopButton(root, {
@@ -456,7 +537,7 @@ export class ShopView {
         const rowY = contentHeight / 2 - index * s.rowHeight - s.rowHeight / 2;
         addShelfProductRow({
           parent: listScroll.content, x: 0, y: rowY, rowWidth, rowHeight: s.rowBoxHeight,
-          item, compact,
+          item, compact, capacity: view.capacity,
           onSelect: () => this.act(() => this.controller.selectShelfItem(item.itemId)),
         });
       });
@@ -687,94 +768,121 @@ export class ShopView {
     const financeTotals = this.controller.getFinanceTotals();
     const unpaidText = financeTotals !== null && financeTotals.unpaidCents > 0 ? ` · 待付 ${formatYuan(financeTotals.unpaidCents)}` : "";
     addShopButton(modal.bodyRoot, {
-      name: "CheckoutTabFront", box: { x: -130, y: tabY, width: 230, height: 38 }, text: "收银与统计", fontSize: 18,
+      name: "CheckoutTabFront", box: { x: -245, y: tabY, width: 230, height: 38 }, text: "收银与统计", fontSize: 18,
       tone: activeTab === "checkout" ? "primary" : "ghost",
       onClick: () => this.act(() => this.controller.setCheckoutReportTab("checkout")),
     });
     addShopButton(modal.bodyRoot, {
-      name: "CheckoutTabBills", box: { x: 125, y: tabY, width: 260, height: 38 }, text: `经营账单${unpaidText}`, fontSize: 17,
+      name: "CheckoutTabBills", box: { x: 245, y: tabY, width: 260, height: 38 }, text: `经营账单${unpaidText}`, fontSize: 17,
       tone: activeTab === "bills" ? "primary" : "ghost",
       onClick: () => this.act(() => this.controller.setCheckoutReportTab("bills")),
     });
-    if (activeTab === "bills") { this.renderOperatingFinance(top); return; }
-    modal.addLabel("OfficialCheckoutHeader", view.stationOccupied ? "收银员在岗 · 自动按游戏时间计时，无需重复点击确认" : "收银台", 20,
-      0, top, w - 80, 32, ACCENT, Label.HorizontalAlign.CENTER);
-    modal.addLabel("OfficialCheckoutWaiting", `等待顾客 ${view.waitingCount} 人 · 已完成 ${view.completedCount} 笔`, 19,
-      -w / 4, top - 42, w / 2 - 40, 30, GOLD, Label.HorizontalAlign.CENTER);
-    const active = view.active;
-    if (active === null) {
-      modal.addLabel("OfficialCheckoutIdle", view.waitingCount > 0 ? "队首顾客尚未走到收银位置，请稍候。" : "当前没有到达收银位置的顾客。\n玩家可在店内等候、接待下一位，或暂离收银岗位。", 24,
-        0, top - (compact ? 108 : 145), w - 120, 80, MUTED, Label.HorizontalAlign.CENTER);
-    } else {
-      const panelW = Math.min(760, w - 140);
-      const panelTop = top - (compact ? 64 : 74);
-      const panelBottom = compact ? -60 : -108;
-      addShopBox(modal.bodyRoot, "OfficialCheckoutPanel", { x: 0, y: (panelTop + panelBottom) / 2, width: panelW, height: panelTop - panelBottom }, {
-        fill: shopColor("inkRow"), stroke: shopColor("rowStroke"), strokeWidth: 1.5, radius: 10,
-      });
-      const extraLines = active.lines.length > (compact ? 2 : 3) ? ` · 共 ${active.lines.length} 种商品` : "";
-      modal.addLabel("OfficialCheckoutCustomer", `当前顾客 ${active.customerId.replace("customer_", "")} · ${active.paymentMethod === "cash" ? "现金" : "扫码"}支付（游戏内模拟）${extraLines}`, 21,
-        0, top - (compact ? 87 : 94), panelW - 30, 32, TEXT, Label.HorizontalAlign.CENTER);
-      const shownLines = active.lines.slice(0, compact ? 2 : 3);
-      const lineStep = compact ? 24 : 30;
-      let y = top - (compact ? 124 : 134);
-      for (const line of shownLines) {
-        const item = this.controller.getItemDisplayName(line.itemId);
-        modal.addLabel("OfficialCheckoutLine", `${item} × ${line.quantity}    ${formatYuan(line.unitPriceCents * line.quantity)}`, 21,
-          0, y, panelW - 60, 30, TEXT, Label.HorizontalAlign.CENTER);
-        y -= lineStep;
-      }
-      const lastLineY = y + lineStep;
-      const totalY = lastLineY - (compact ? 32 : 44);
-      modal.addLabel("OfficialCheckoutTotal", `应收金额 ${formatYuan(active.totalCents)}`, 30,
-        0, totalY, panelW - 40, 40, GREEN, Label.HorizontalAlign.CENTER);
-      const percent = Math.floor(view.progressBps / 100);
-      const pay = active.paymentMethod === "cash" ? "现金收银中" : "扫码收银中";
-      const progressY = totalY - (compact ? 29 : 45);
-      modal.addLabel("OfficialCheckoutProgress", `${pay} ${percent}%（${active.startedAtMinute} → ${active.completesAtMinute} 游戏分钟）`, 20,
-        0, progressY, panelW - 40, 32, GOLD, Label.HorizontalAlign.CENTER);
-      if (!compact) {
-        modal.addSlider("OfficialCheckoutProgressBar", { x: 0, y: progressY - 33, width: panelW - 120, height: 28, value: view.progressBps / 10000,
-          fill: shopColor("goldText"), onInput: () => undefined, onCommit: () => undefined });
-      }
-    }
-    const last = this.controller.getLastOfficialCheckoutResult();
-    if (last !== null && active === null) {
-      modal.addLabel("OfficialCheckoutLastReceipt", `最近结算：+${formatYuan(last.revenueCents)} · ${last.paymentMethod === "cash" ? "现金" : "扫码"} · 完成于游戏分钟 ${last.completedAtMinute}`, 18,
-        0, -modal.height / 2 + 250, w - 100, 28, GREEN, Label.HorizontalAlign.CENTER);
-    }
-    const stats = view.statistics;
-    modal.addLabel("OfficialCheckoutReport",
-      `经营统计 · 到访 ${stats.arrivals} · 成交 ${stats.served} · 缺货离店 ${stats.leftByReason.out_of_stock} · 价格过高 ${stats.leftByReason.price_too_high} · 等待过久 ${stats.leftByReason.queue_timeout + stats.leftByReason.patience_exhausted}`,
-      16, 0, -modal.height / 2 + 164, w - 80, 26, MUTED, Label.HorizontalAlign.CENTER);
-    const finance = this.controller.getFinanceTotals();
-    if (finance !== null) {
-      const debt = finance.unpaidCents > 0;
-      modal.addLabel("OfficialFinanceReport",
-        `费用与净收益基础 · 已付工资 ${formatYuan(finance.wagesPaidCents)} · 已付房租 ${formatYuan(finance.rentPaidCents)} · 待付 ${formatYuan(finance.unpaidCents)}${finance.overdueCents > 0 ? `（逾期 ${formatYuan(finance.overdueCents)}，可从后续回款补缴）` : ""}`,
-        15, 0, -modal.height / 2 + 188, w - 80, 26, debt ? ORANGE : MUTED, Label.HorizontalAlign.CENTER);
-    }
-    const quote = this.controller.getUpgradeQuote();
-    if (!compact) {
-      modal.addLabel("OfficialGrowthReport",
-        quote.nextLevel === null
-          ? `当前门店：${quote.currentName}（已达最高等级）`
-          : `当前：${quote.currentName} → 下一等级：${quote.nextName} · 升级费 ${formatYuan(quote.costCents ?? 0)} · 真实成交 ${quote.completedSales}/${quote.requiredCompletedSales}${quote.reasons.length > 0 ? ` · ${quote.reasons.join("；")}` : " · 已满足升级条件"}`,
-        15, 0, -modal.height / 2 + 212, w - 80, 26, quote.eligible ? GREEN : MUTED, Label.HorizontalAlign.CENTER);
-    }
     addShopButton(modal.bodyRoot, {
-      name: "OfficialLeaveStation", box: { x: -230, y: -modal.height / 2 + 108, width: 300, height: 52 }, text: "离开收银岗位", fontSize: 22, tone: "wood",
+      name: "CheckoutTabDaily", box: { x: -10, y: tabY, width: 200, height: 38 }, text: "今日经营", fontSize: 18,
+      tone: activeTab === "daily" ? "primary" : "ghost",
+      onClick: () => this.act(() => this.controller.setCheckoutReportTab("daily")),
+    });
+    if (activeTab === "daily") {
+      const { summary: s, top: best, warehouse, shelves } = this.controller.getDailyReport();
+      const rows = [
+        ["营业额", s.salesRevenueCents, "进货支出", s.purchaseSpendingCents],
+        ["售出成本", s.costOfGoodsSoldCents, "经营费用", s.operatingExpenseCents],
+        ["毛利", s.grossProfitCents, "净利润", s.netProfitCents],
+        ["现金净变动", s.netCashChangeCents, "现存货值", s.remainingInventoryValueCents],
+      ] as const;
+      const gap = Math.min(56, (top + modal.height / 2 - 105) / 7);
+      rows.forEach(([label, amount, other, value], i) => {
+        const y = top - (i + 0.6) * gap;
+        for (const [side, name, cents] of [[-1, label, amount], [1, other, value]] as const) {
+          const x = side * w * 0.225;
+          modal.addLabel("Daily" + name, name, compact ? 16 : 20, x, y, w * 0.38, 26, CREAM);
+          modal.addLabel("Amount" + name, formatYuan(cents), compact ? 17 : 22, x, y, w * 0.38, 26,
+            cents < 0 ? RED : GOLD, Label.HorizontalAlign.RIGHT);
+        }
+      });
+      [`今日销量前三   ${best || "暂无成交"}`, `当前库存   仓库 ${warehouse} 件    全店货架 ${shelves} 件（含预留）`,
+        "毛利扣经营费用得净利润。进货先减少现金，商品售出时才计成本。"].forEach((line, i) => {
+        modal.addLabel("DailyNote" + i, line, compact ? 15 : 18, 0, top - (i + 4.6) * gap, w - 70, 28,
+          i === 0 ? GREEN : CREAM, Label.HorizontalAlign.CENTER);
+      });
+      return;
+    }
+    if (activeTab === "bills") { this.renderOperatingFinance(top); return; }
+    const root = modal.bodyRoot;
+    const active = view.active;
+    const stats = view.statistics;
+    const quote = this.controller.getUpgradeQuote();
+    const bottom = -modal.height / 2 + (compact ? 100 : 130);
+    const height = top - bottom;
+    const width = (w - 88) / 2;
+    const right = width / 2 + 10;
+    const left = -right;
+    const inner = width - 56;
+    const center = Label.HorizontalAlign.CENTER;
+    const y = (fraction: number) => top - height * fraction;
+    for (const x of [left, right]) {
+      addShopBox(root, "Dashboard", { x, y: y(0.5), width, height }, { fill: shopColor("inkPanel"), radius: 12 });
+    }
+    const titleSize = compact ? 17 : 21;
+    modal.addLabel("Station", view.stationOccupied ? "自动收银" : "暂离", titleSize, left, y(0.1), inner, 28, GREEN);
+    modal.addLabel("Waiting", `排队 ${view.waitingCount}    已结 ${view.completedCount} 笔`, titleSize, left, y(0.1), inner, 28, TEXT, Label.HorizontalAlign.RIGHT);
+    if (active === null) {
+      const last = this.controller.getLastOfficialCheckoutResult();
+      modal.addLabel("Idle", view.waitingCount ? "顾客正在走来" : "等待顾客", compact ? 22 : 28,
+        left, y(0.46), inner, 36, TEXT, center);
+      modal.addLabel("LastSale", last ? `上一笔   +${formatYuan(last.revenueCents)}` : "顾客到达后自动结账",
+        titleSize, left, y(0.65), inner, 30, last ? GREEN : MUTED, center);
+    } else {
+      const shown = compact ? 2 : 3;
+      active.lines.slice(0, shown).forEach((line, index) => {
+        const cy = y(0.24 + index * 0.115);
+        const extra = index === shown - 1 && active.lines.length > shown ? `  等 ${active.lines.length} 种` : "";
+        modal.addLabel("Item", `${this.controller.getItemDisplayName(line.itemId)} × ${line.quantity}${extra}`, titleSize, left, cy, inner, 26, TEXT);
+        modal.addLabel("Amount", formatYuan(line.unitPriceCents * line.quantity), titleSize, left, cy, inner, 26, TEXT, Label.HorizontalAlign.RIGHT);
+      });
+      modal.addLabel("Due", `应收  ${formatYuan(active.totalCents)}`, compact ? 22 : 30, left, y(0.62), inner, 38, GREEN, center);
+      modal.addLabel("Payment", `${active.paymentMethod === "cash" ? "现金" : "扫码"}   ${Math.floor(view.progressBps / 100)}%`,
+        titleSize, left, y(0.79), inner, 28, GOLD, center);
+      addShopMeter(root, "PaymentProgress", { x: left, y: y(0.9), width: inner, height: 12 }, view.progressBps, 10000);
+    }
+    const reasons = stats.leftByReason;
+    modal.addLabel("Traffic", `累计到店 ${stats.arrivals}    成交 ${stats.served}`, titleSize, right, y(0.1), inner, 28, TEXT);
+    const metrics = [
+      { name: "成交", count: stats.served, color: GREEN },
+      { name: "缺货离店", count: reasons.out_of_stock, color: RED },
+      { name: "价格过高", count: reasons.price_too_high, color: GOLD },
+      { name: "等待过久", count: reasons.queue_timeout + reasons.patience_exhausted, color: ORANGE },
+    ];
+    metrics.forEach(({ name, count, color }, index) => {
+      const cy = y(0.24 + index * 0.12);
+      modal.addLabel("Metric", name, titleSize - 2, right, cy, inner, 24, MUTED);
+      addShopMeter(root, "Rate", { x: right + 24, y: cy, width: inner - 160, height: 10 }, count, stats.arrivals, 0, color);
+      modal.addLabel("Count", String(count), titleSize, right, cy, inner, 26, color, Label.HorizontalAlign.RIGHT);
+    });
+    const maxed = quote.nextLevel === null;
+    modal.addLabel("ShopLevel", maxed ? quote.currentName : `${quote.currentName} → ${quote.nextName}`,
+      titleSize, right, y(0.78), inner, 28, GOLD);
+    if (!maxed) {
+      modal.addLabel("Goal", `成交 ${quote.completedSales} / ${quote.requiredCompletedSales}`, titleSize - 2,
+        right, y(0.78), inner, 26, TEXT, Label.HorizontalAlign.RIGHT);
+      addShopMeter(root, "UpgradeProgress", { x: right, y: y(0.91), width: inner, height: 11 },
+        quote.completedSales, Math.max(1, quote.requiredCompletedSales ?? 0));
+    }
+    const buttonY = bottom - (compact ? 30 : 38);
+    const buttonHeight = compact ? 42 : 50;
+    addShopButton(root, {
+      name: "OfficialLeaveStation", box: { x: left, y: buttonY, width, height: buttonHeight }, text: "离开收银台", fontSize: titleSize, tone: "wood",
       onClick: () => { this.controller.leaveCheckoutStation(); this.afterAction(); },
     });
-    addShopButton(modal.bodyRoot, {
-      name: "OfficialUpgradeShop", box: { x: 220, y: -modal.height / 2 + 108, width: 360, height: 52 },
-      text: quote.nextLevel === null ? "已达最高门店等级" : `升级为${quote.nextName ?? ""} · ${formatYuan(quote.costCents ?? 0)}`, fontSize: 20,
-      tone: quote.eligible ? "primary" : "ghost",
-      onClick: () => this.act(() => { this.controller.upgradeShop(); }),
+    addShopButton(root, {
+      name: "OfficialUpgradeShop", box: { x: right, y: buttonY, width, height: buttonHeight },
+      text: maxed ? "已达最高等级" : `升级门店   ${formatYuan(quote.costCents ?? 0)}`, fontSize: titleSize,
+      tone: quote.eligible ? "primary" : "ghost", disabled: maxed,
+      onClick: () => this.act(() => this.controller.upgradeShop()),
     });
     if (this.controller.getFeedback() === null) {
-      modal.addLabel("OfficialCheckoutAutoNote", "本界面不冻结世界时钟；倒计时结束自动接待下一位，离开/关闭会取消当前订单；统一暂停时冻结。", 15,
-        0, -modal.height / 2 + 64, w - 100, 26, MUTED, Label.HorizontalAlign.CENTER);
+      modal.addLabel("StationNote", active ? "离开或关闭会取消当前订单" : "收银期间时间照常流动",
+        15, 0, -modal.height / 2 + 26, w - 100, 24, active ? GOLD : MUTED, center);
     }
   }
 
@@ -789,6 +897,8 @@ export class ShopView {
     modal.addLabel("FinanceWallet", `当前资金 ${formatYuan(view.walletBalanceCents)}`, 21, -w / 2 + 220, top, 380, 30, GREEN);
     modal.addLabel("FinanceTotals", `已付 ${formatYuan(totals.totalPaidCents)} · 待付 ${formatYuan(totals.unpaidCents)}${totals.overdueCents > 0 ? ` · 逾期 ${formatYuan(totals.overdueCents)}` : ""}`, 17,
       w / 2 - 340, top, 580, 30, totals.overdueCents > 0 ? ORANGE : GOLD, Label.HorizontalAlign.RIGHT);
+    addShopMeter(modal.bodyRoot, "PaidRatio", { x: -60, y: top, width: w * 0.24, height: 12 },
+      totals.totalPaidCents, totals.totalPaidCents + totals.unpaidCents, totals.unpaidCents);
     const cardGap = 18;
     const cardW = Math.floor((w - 48 - cardGap) / 2);
     const leftCenter = -w / 2 + 24 + cardW / 2;
@@ -807,7 +917,7 @@ export class ShopView {
     const rowsTop = top - 126;
     const rowsBottom = -h / 2 + 100;
     if (visibleBills.length === 0) {
-      modal.addLabel("FinanceBillsEmpty", "暂无已生成账单；到期前会自动出现在这里。", 20, 0, (rowsTop + rowsBottom) / 2, w - 100, 40, MUTED, Label.HorizontalAlign.CENTER);
+      modal.addLabel("FinanceBillsEmpty", "暂无账单", 20, 0, (rowsTop + rowsBottom) / 2, w - 100, 40, MUTED, Label.HorizontalAlign.CENTER);
     } else {
       const rowStep = Math.min(54, (rowsTop - rowsBottom) / Math.max(1, visibleBills.length));
       const rowH = Math.max(28, rowStep - 4);
@@ -838,7 +948,7 @@ export class ShopView {
     const hidden = view.bills.length - visibleBills.length;
     if (this.controller.getFeedback() === null) {
       modal.addLabel("FinanceRulesNote",
-        `到期自动尝试支付；余额不足转入宽限，逾期后可在此补缴；同一账单不会重复扣款。${hidden > 0 ? ` 其余 ${hidden} 笔见总览。` : ""}`,
+        `到期自动扣款，余额不足时可在此补缴。${hidden > 0 ? ` 另有 ${hidden} 笔。` : ""}`,
         14, 0, -h / 2 + 32, w - 100, 24, MUTED, Label.HorizontalAlign.CENTER);
     }
   }
@@ -873,4 +983,25 @@ function addShopScrollAreaForShelf(
     contentWidth: s.left.width, contentHeight, initialOffset, onScroll,
   });
   return Object.assign(handle, { get offset(): number { return handle.getOffset(); } });
+}
+
+// Same silhouettes in purchase, inventory and shelf headers.
+function stockSymbol(root: Node, x: number, y: number, shelf: boolean): void {
+  const icon = new Node(shelf ? "Shelves" : "Crate");
+  icon.layer = root.layer;
+  root.addChild(icon);
+  icon.setPosition(x, y, 0);
+  const g = icon.addComponent(Graphics);
+  g.lineWidth = 2;
+  g.strokeColor = shelf ? GOLD : GREEN;
+  g.rect(-12, -10, 24, 20);
+  if (shelf) {
+    g.moveTo(-12, 0); g.lineTo(12, 0);
+    for (const dx of [-9, -3, 4]) g.rect(dx, 1, 4, dx === -3 ? 7 : 5);
+    g.rect(-8, -9, 10, 6);
+  } else {
+    g.moveTo(-12, 4); g.lineTo(12, 4);
+    g.rect(-3, 0, 6, 10);
+  }
+  g.stroke();
 }

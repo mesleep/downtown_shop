@@ -35,27 +35,27 @@
     {
       "check": "alpha-valid:character:player",
       "ok": true,
-      "detail": "alpha=[0,255] bbox=[6, 2, 378, 646]"
+      "detail": "alpha=[0,255] bbox=[8, 2, 378, 646]"
     },
     {
       "check": "alpha-mass-preserved:character:player",
       "ok": true,
-      "detail": "meanAlpha 99.679 -> 99.692 (delta 0.013)"
+      "detail": "meanAlpha 94.9 -> 94.916 (delta 0.016)"
     },
     {
       "check": "edge-alpha-expansion-bounded:character:player",
       "ok": true,
-      "detail": "visibleRatio 0.390898 -> 0.427935 (+0.0370); blocks touching silhouette become 2px semi-transparent"
+      "detail": "visibleRatio 0.372159 -> 0.408967 (+0.0368); blocks touching silhouette become 2px semi-transparent"
     },
     {
       "check": "cells-preserved:character:player",
       "ok": true,
-      "detail": "40/40 cells non-empty; deltas 0.0266..0.0448"
+      "detail": "72/72 cells non-empty; deltas 0.0284..0.0486"
     },
     {
       "check": "size-preserved:character:employee",
       "ok": true,
-      "detail": "source=(384, 360), variant=(384, 360), coarseGrid=(192x180)"
+      "detail": "source=(384, 648), variant=(384, 648), coarseGrid=(192x324)"
     },
     {
       "check": "reload-equals-expected:character:employee",
@@ -65,7 +65,7 @@
     {
       "check": "blocks-uniform-2x2:character:employee",
       "ok": true,
-      "detail": "blocks=34560, nonUniformBlocks=0"
+      "detail": "blocks=62208, nonUniformBlocks=0"
     },
     {
       "check": "deterministic:character:employee",
@@ -80,27 +80,27 @@
     {
       "check": "alpha-valid:character:employee",
       "ok": true,
-      "detail": "alpha=[0,255] bbox=[4, 4, 378, 358]"
+      "detail": "alpha=[0,255] bbox=[4, 4, 378, 646]"
     },
     {
       "check": "alpha-mass-preserved:character:employee",
       "ok": true,
-      "detail": "meanAlpha 119.646 -> 119.663 (delta 0.017)"
+      "detail": "meanAlpha 113.154 -> 113.171 (delta 0.017)"
     },
     {
       "check": "edge-alpha-expansion-bounded:character:employee",
       "ok": true,
-      "detail": "visibleRatio 0.469198 -> 0.50191 (+0.0327); blocks touching silhouette become 2px semi-transparent"
+      "detail": "visibleRatio 0.443741 -> 0.477704 (+0.0340); blocks touching silhouette become 2px semi-transparent"
     },
     {
       "check": "cells-preserved:character:employee",
       "ok": true,
-      "detail": "40/40 cells non-empty; deltas 0.0229..0.0428"
+      "detail": "72/72 cells non-empty; deltas 0.0231..0.0446"
     },
     {
       "check": "size-preserved:character:customer_student",
       "ok": true,
-      "detail": "source=(384, 360), variant=(384, 360), coarseGrid=(192x180)"
+      "detail": "source=(384, 648), variant=(384, 648), coarseGrid=(192x324)"
     },
     {
       "check": "reload-equals-expected:character:customer_student",
@@ -110,7 +110,7 @@
     {
       "check": "blocks-uniform-2x2:character:customer_student",
       "ok": true,
-      "detail": "blocks=34560, nonUniformBlocks=0"
+      "detail": "blocks=62208, nonUniformBlocks=0"
     },
     {
       "check": "deterministic:character:customer_student",
@@ -125,27 +125,27 @@
     {
       "check": "alpha-valid:character:customer_student",
       "ok": true,
-      "detail": "alpha=[0,255] bbox=[4, 4, 380, 358]"
+      "detail": "alpha=[0,255] bbox=[4, 4, 380, 646]"
     },
     {
       "check": "alpha-mass-preserved:character:customer_student",
       "ok": true,
-      "detail": "meanAlpha 120.437 -> 120.452 (delta 0.015)"
+      "detail": "meanAlpha 108.167 -> 108.185 (delta 0.018)"
     },
     {
       "check": "edge-alpha-expansion-bounded:character:customer_student",
       "ok": true,
-      "detail": "visibleRatio 0.472302 -> 0.504051 (+0.0317); blocks touching silhouette become 2px semi-transparent"
+      "detail": "visibleRatio 0.424186 -> 0.458365 (+0.0342); blocks touching silhouette become 2px semi-transparent"
     },
     {
       "check": "cells-preserved:character:customer_student",
       "ok": true,
-      "detail": "40/40 cells non-empty; deltas 0.0249..0.0388"
+      "detail": "72/72 cells non-empty; deltas 0.026..0.042"
     },
     {
       "check": "size-preserved:character:customer_resident",
       "ok": true,
-      "detail": "source=(384, 360), variant=(384, 360), coarseGrid=(192x180)"
+      "detail": "source=(384, 648), variant=(384, 648), coarseGrid=(192x324)"
     },
     {
       "check": "reload-equals-expected:character:customer_resident",
@@ -155,7 +155,7 @@
     {
       "check": "blocks-uniform-2x2:character:customer_resident",
       "ok": true,
-      "detail": "blocks=34560, nonUniformBlocks=0"
+      "detail": "blocks=62208, nonUniformBlocks=0"
     },
     {
       "check": "deterministic:character:customer_resident",
@@ -170,27 +170,27 @@
     {
       "check": "alpha-valid:character:customer_resident",
       "ok": true,
-      "detail": "alpha=[0,255] bbox=[6, 4, 376, 358]"
+      "detail": "alpha=[0,255] bbox=[6, 4, 376, 646]"
     },
     {
       "check": "alpha-mass-preserved:character:customer_resident",
       "ok": true,
-      "detail": "meanAlpha 94.258 -> 94.27 (delta 0.012)"
+      "detail": "meanAlpha 95.58 -> 95.594 (delta 0.014)"
     },
     {
       "check": "edge-alpha-expansion-bounded:character:customer_resident",
       "ok": true,
-      "detail": "visibleRatio 0.36964 -> 0.3989 (+0.0293); blocks touching silhouette become 2px semi-transparent"
+      "detail": "visibleRatio 0.374823 -> 0.40678 (+0.0320); blocks touching silhouette become 2px semi-transparent"
     },
     {
       "check": "cells-preserved:character:customer_resident",
       "ok": true,
-      "detail": "40/40 cells non-empty; deltas 0.0223..0.037"
+      "detail": "72/72 cells non-empty; deltas 0.0234..0.0402"
     },
     {
       "check": "size-preserved:character:customer_office_worker",
       "ok": true,
-      "detail": "source=(384, 360), variant=(384, 360), coarseGrid=(192x180)"
+      "detail": "source=(384, 648), variant=(384, 648), coarseGrid=(192x324)"
     },
     {
       "check": "reload-equals-expected:character:customer_office_worker",
@@ -200,7 +200,7 @@
     {
       "check": "blocks-uniform-2x2:character:customer_office_worker",
       "ok": true,
-      "detail": "blocks=34560, nonUniformBlocks=0"
+      "detail": "blocks=62208, nonUniformBlocks=0"
     },
     {
       "check": "deterministic:character:customer_office_worker",
@@ -215,27 +215,27 @@
     {
       "check": "alpha-valid:character:customer_office_worker",
       "ok": true,
-      "detail": "alpha=[0,255] bbox=[6, 4, 376, 358]"
+      "detail": "alpha=[0,255] bbox=[6, 4, 376, 646]"
     },
     {
       "check": "alpha-mass-preserved:character:customer_office_worker",
       "ok": true,
-      "detail": "meanAlpha 104.924 -> 104.937 (delta 0.013)"
+      "detail": "meanAlpha 102.014 -> 102.029 (delta 0.015)"
     },
     {
       "check": "edge-alpha-expansion-bounded:character:customer_office_worker",
       "ok": true,
-      "detail": "visibleRatio 0.411466 -> 0.440162 (+0.0287); blocks touching silhouette become 2px semi-transparent"
+      "detail": "visibleRatio 0.400053 -> 0.43279 (+0.0327); blocks touching silhouette become 2px semi-transparent"
     },
     {
       "check": "cells-preserved:character:customer_office_worker",
       "ok": true,
-      "detail": "40/40 cells non-empty; deltas 0.0246..0.0365"
+      "detail": "72/72 cells non-empty; deltas 0.0255..0.0425"
     },
     {
       "check": "size-preserved:character:customer_frugal_resident",
       "ok": true,
-      "detail": "source=(384, 360), variant=(384, 360), coarseGrid=(192x180)"
+      "detail": "source=(384, 648), variant=(384, 648), coarseGrid=(192x324)"
     },
     {
       "check": "reload-equals-expected:character:customer_frugal_resident",
@@ -245,7 +245,7 @@
     {
       "check": "blocks-uniform-2x2:character:customer_frugal_resident",
       "ok": true,
-      "detail": "blocks=34560, nonUniformBlocks=0"
+      "detail": "blocks=62208, nonUniformBlocks=0"
     },
     {
       "check": "deterministic:character:customer_frugal_resident",
@@ -260,22 +260,22 @@
     {
       "check": "alpha-valid:character:customer_frugal_resident",
       "ok": true,
-      "detail": "alpha=[0,255] bbox=[8, 4, 376, 358]"
+      "detail": "alpha=[0,255] bbox=[8, 4, 376, 646]"
     },
     {
       "check": "alpha-mass-preserved:character:customer_frugal_resident",
       "ok": true,
-      "detail": "meanAlpha 95.94 -> 95.953 (delta 0.013)"
+      "detail": "meanAlpha 98.384 -> 98.397 (delta 0.013)"
     },
     {
       "check": "edge-alpha-expansion-bounded:character:customer_frugal_resident",
       "ok": true,
-      "detail": "visibleRatio 0.376237 -> 0.405527 (+0.0293); blocks touching silhouette become 2px semi-transparent"
+      "detail": "visibleRatio 0.385819 -> 0.417085 (+0.0313); blocks touching silhouette become 2px semi-transparent"
     },
     {
       "check": "cells-preserved:character:customer_frugal_resident",
       "ok": true,
-      "detail": "40/40 cells non-empty; deltas 0.0226..0.0359"
+      "detail": "72/72 cells non-empty; deltas 0.0237..0.0408"
     },
     {
       "check": "size-preserved:products",
@@ -829,12 +829,12 @@
     }
   ],
   "sources": {
-    "assets/resources/art/characters/player/sheet.png": "8b9e1429bfbc55da19221888e089fb8f730662cc978e735fc7e29b897742ab11",
-    "assets/resources/art/characters/employee/sheet.png": "890ceb3ec704410403e5503647fbec89897f0d871165be8c78f842ca8567d609",
-    "assets/resources/art/characters/customer_student/sheet.png": "2907a650940d708ab216d1a27855802f403c82fe91d41fc9180ee38e3e0d84a2",
-    "assets/resources/art/characters/customer_resident/sheet.png": "ea122784beed3d2ad6be6326e88eeac3fbfddbe4694db72f69f3d3d61f0666fa",
-    "assets/resources/art/characters/customer_office_worker/sheet.png": "8664b17863625e04336fe5ea1da275a05838d055f68155f2c00d5072e461e32a",
-    "assets/resources/art/characters/customer_frugal_resident/sheet.png": "72d71bf44bafa3216145fb4171dd7834f297952f49012015b879dc67bbc4deda",
+    "assets/resources/art/characters/player/sheet.png": "101645a8ace9acd0c113b662262d969944800421b9c50a4001f40f61eb75b3a9",
+    "assets/resources/art/characters/employee/sheet.png": "34e3414bb3e09ab930cb3c39e7e542f6bbc62ddab8fae715b10c14352ecaf10c",
+    "assets/resources/art/characters/customer_student/sheet.png": "98fd2c289292ca26fa4c57bfcda416131b37fff9cf8950d9c124bd82ec424150",
+    "assets/resources/art/characters/customer_resident/sheet.png": "cc83fd5b34ede6a0f10b4a9a60dc09153a735cc5b9668896ccc1f60c19e0885e",
+    "assets/resources/art/characters/customer_office_worker/sheet.png": "ff5ac17ec3b4ed568a6baff5b8b242fcc965b52b99904f24e29230e902facd37",
+    "assets/resources/art/characters/customer_frugal_resident/sheet.png": "29b8cba8600b10267880ea5edf6fa70ab7e256a59f479d9e86cf692e2715819d",
     "assets/resources/art/shop/products.png": "a399dc8ba5f06bb9d168f467b085426d8b06471d4381dd6670f73bae05c4aec4",
     "assets/resources/art/environment/seasons/season_spring_patch.png": "1f6a10bb945c35a71e6662084d1e448fe2a1b8f49927126df1ba011a0b3c7791",
     "assets/resources/art/environment/seasons/season_summer_patch.png": "1523ae85b5e092640c812945f6472f99c0ae1dfa47879ff9c2ec0e1e19a7bc8e",

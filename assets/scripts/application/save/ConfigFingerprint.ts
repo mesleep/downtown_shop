@@ -124,7 +124,7 @@ function collectZeroArgumentGetters(config: GameConfigRegistry): string[] {
       if (typeof candidate === "function" && candidate.length === 0) names.add(name);
     }
   }
-  return [...names].filter((name) => !EXCLUDED_CONFIG_GETTERS.has(name)).sort();
+  return Array.from(names).filter((name) => !EXCLUDED_CONFIG_GETTERS.has(name)).sort();
 }
 
 /**

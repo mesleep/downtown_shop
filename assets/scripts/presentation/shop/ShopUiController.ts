@@ -106,6 +106,7 @@ export interface InventoryLineView {
 export interface InventoryViewModel {
   readonly warehouseUsed: number;
   readonly warehouseCapacity: number;
+  readonly shelvesCapacity: number;
   readonly warehouseValueCents: MoneyCents;
   readonly lines: readonly InventoryLineView[];
 }
@@ -209,7 +210,7 @@ export interface CheckoutViewModel {
   readonly remainingInventoryQuantity: number;
 }
 
-export type CheckoutReportTab = "checkout" | "bills";
+export type CheckoutReportTab = "checkout" | "bills" | "daily";
 export type FinanceBillViewStatus = "paid" | "upcoming" | "pending" | "overdue";
 
 export interface FinanceBillView {
@@ -354,7 +355,7 @@ export class ShopUiController {
     return {
       kind: editor.kind,
       title: editor.kind === "purchase_quantity" ? `输入${item.name}采购数量` : `输入${item.name}补货数量`,
-      hint: editor.kind === "purchase_quantity" ? "非负整数；确认只改草稿，提交采购才交易。" : "非负整数；确认只改草稿，补货上架才转移库存。",
+      hint: editor.kind === "purchase_quantity" ? `进价 ${formatYuan(item.basePurchasePriceCents)} · 持有 ${this.itemQuantityInAllContainers(item.id)} 件 · 确认仅改草稿` : "非负整数；确认只改草稿，补货上架才转移库存。",
       text: editor.text, error: editor.error,
     };
   }
@@ -464,7 +465,7 @@ export class ShopUiController {
     this.beginModal("purchase");
     this.purchaseSupplierId = supplierId;
     this.purchaseDraft.clear();
-    this.purchaseCategoryFilter = this.config.getPrimaryCategories()[0]?.id ?? null;
+    this.purchaseCategoryFilter = null;
     this.purchaseSelectedItemId = null;
     this.purchaseRequestId = null;
     this.purchaseLastCompleted = false;
@@ -521,6 +522,20 @@ export class ShopUiController {
     return this.checkoutService?.getLastResult() ?? null;
   }
   public getFinanceTotals(): OperatingFinanceTotals | null { return this.operatingFinance?.getTotals() ?? null; }
+  public getDailyReport() {
+    const day = this.session.getTime().dayIndex;
+    const sold = new Map<string, number>();
+    for (const entry of this.economy.getLedgerEntries()) {
+      if (entry.type !== "sale" || entry.gameTime.dayIndex !== day) continue;
+      const order = this.economy.getOrder(entry.transactionId.slice("sale:".length));
+      for (const line of order?.lines ?? []) sold.set(line.itemId, (sold.get(line.itemId) ?? 0) + line.quantity);
+    }
+    const top = Array.from(sold.entries()).sort((a,b) => b[1] - a[1]).slice(0, 3)
+      .map(([id, count]) => this.getItemDisplayName(id) + " ×" + count).join("   ");
+    return { summary: this.economy.getDailySummary(day), top,
+      warehouse: this.economy.getWarehouseTotalQuantity(), shelves: this.economy.getTotalShelfQuantity() };
+  }
+
   public getCheckoutReportTab(): CheckoutReportTab { return this.checkoutReportTab; }
   public setCheckoutReportTab(tab: CheckoutReportTab): boolean {
     if (!this.isOfficialCheckout()) return false;
@@ -662,11 +677,21 @@ export class ShopUiController {
   }
 
   /** D05：只保留当前阶段的一句引导；首次真实成交后消失，不再常驻地图底部。 */
-  public getGuidance(): string {
-    if (this.economy.getLedgerEntries().some((entry) => entry.type === "sale")) return "";
-    if (this.economy.getTotalShelfQuantity() > 0) return "已上架但尚未销售：去收银台（E）接待顾客。";
-    if (this.economy.getWarehouseTotalQuantity() > 0) return "已采购但尚未上架：到货架补货上架。";
-    return "尚未采购商品：去农贸市场采购。";
+  public getGuidance(regionId?: string): string {
+    if (this.economy.getCompletedSales() > 0) return "";
+    if (this.economy.getTotalShelfQuantity() > 0) return "3 / 3   到收银台或等店员收款";
+    if (this.economy.getWarehouseTotalQuantity() > 0) {
+      if (regionId === "scene_market") return "2 / 3   从左侧出口回老街，回店上架";
+      if (regionId === "scene_old_street") return "2 / 3   从批发部向左上走，回小城杂货补货";
+      return "2 / 3   到货架旁一键补货";
+    }
+    if (regionId === "scene_old_street") return "1 / 3   从杂货店往右下走，到小镇批发部门口交互";
+    if (regionId === "scene_market") return "1 / 3   摊位仅展示，到市场中央批发柜台统一采购";
+    return "1 / 3   从下方出门，沿老街往右下走到小镇批发部进货";
+  }
+
+  private get warehouseCapacity(): number {
+    return this.economy.getContainerCapacity(this.shop.warehouseContainerId);
   }
 
   private itemQuantityInAllContainers(itemId: string): number {
@@ -690,7 +715,7 @@ export class ShopUiController {
       displayName: primary.displayName,
       children: this.config.getChildCategories(primary.id).map((child) => ({ id: child.id, displayName: child.displayName })),
     }));
-    const procurementReference = this.shop.warehouseCapacity + this.shop.shelfCapacity * this.shop.shelfContainerIds.length;
+    const procurementReference = this.warehouseCapacity + this.shop.shelfContainerIds.reduce((sum, id) => sum + this.economy.getContainerCapacity(id), 0);
     const lines: PurchaseLineView[] = this.config.getItems().map((item) => {
       const selectedQuantity = this.purchaseDraft.get(item.id) ?? 0;
       const category = this.config.getCategory(item.categoryId);
@@ -713,7 +738,7 @@ export class ShopUiController {
     });
     const draftTotalCents = sumCents(lines.map((line) => line.lineTotalCents));
     const wallet = this.economy.getWalletBalanceCents();
-    const capacityRemaining = Math.max(0, this.shop.warehouseCapacity - this.economy.getWarehouseTotalQuantity());
+    const capacityRemaining = Math.max(0, this.warehouseCapacity - this.economy.getWarehouseTotalQuantity());
     const draftQuantity = lines.reduce((sum, line) => sum + line.selectedQuantity, 0);
     const boundedLines: PurchaseLineView[] = lines.map((line) => {
       const otherCost = draftTotalCents - line.lineTotalCents;
@@ -736,12 +761,12 @@ export class ShopUiController {
       supplierId: this.purchaseSupplierId,
       supplierName,
       walletBalanceCents: wallet,
-      warehouseRemainingCapacity: this.shop.warehouseCapacity - this.economy.getWarehouseTotalQuantity(),
+      warehouseRemainingCapacity: this.warehouseCapacity - this.economy.getWarehouseTotalQuantity(),
       draftQuantity,
       draftTotalCents,
       projectedBalanceCents: subtractCents(this.economy.getWalletBalanceCents(), draftTotalCents),
       lines: boundedLines,
-      warehouseCapacity: this.shop.warehouseCapacity,
+      warehouseCapacity: this.warehouseCapacity,
       warehouseUsed: this.economy.getWarehouseTotalQuantity(),
       stockReferenceQuantity: procurementReference,
       categories,
@@ -829,6 +854,35 @@ export class ShopUiController {
     return this.setPurchaseQuantity(itemId, target);
   }
 
+  /** 每轮对筛选结果各加一件，余额不足仍继续查找买得起的商品。仅编辑草稿。 */
+  public addPurchaseBatch(rounds: 1 | 5 = 1): number {
+    const view = this.getPurchaseView();
+    if (view === null || this.numericEditor !== null || (rounds !== 1 && rounds !== 5)) return 0;
+    if (this.isSupplierAvailable && !this.isSupplierAvailable(view.supplierId)) {
+      this.feedback = { kind: "error", message: "暂停供货" };
+      return 0;
+    }
+    let room = view.warehouseRemainingCapacity - view.draftQuantity;
+    let budget = view.projectedBalanceCents;
+    let quantity = 0;
+    let kinds = 0;
+    for (let round = 0; round < rounds && room > 0; round++) {
+      for (const line of view.visibleLines) {
+        if (room === 0) break;
+        if (line.purchasePriceCents > budget || line.selectedQuantity + round >= line.maxPurchasableQuantity) continue;
+        if (!this.adjustPurchaseQuantity(line.itemId, 1)) continue;
+        if (round === 0) kinds++;
+        quantity++;
+        budget -= line.purchasePriceCents;
+        room--;
+      }
+    }
+    const limited = quantity < rounds * view.visibleLines.length;
+    const reason = room <= 0 ? "仓位已满" : "余额或数量受限";
+    this.feedback = limited ? { kind: "info", message: `${reason} · 已加 ${kinds} 种 ${quantity} 件` } : null;
+    return quantity;
+  }
+
   public clearPurchaseDraft(): void {
     this.purchaseDraft.clear();
     this.purchaseRequestId = null;
@@ -910,7 +964,8 @@ export class ShopUiController {
     });
     return {
       warehouseUsed: this.economy.getWarehouseTotalQuantity(),
-      warehouseCapacity: this.shop.warehouseCapacity,
+      warehouseCapacity: this.warehouseCapacity,
+      shelvesCapacity: this.shop.shelfContainerIds.reduce((sum, id) => sum + this.economy.getContainerCapacity(id), 0),
       warehouseValueCents,
       lines,
     };
@@ -980,6 +1035,7 @@ export class ShopUiController {
   public getShelfView(): ShelfViewModel | null {
     if (this.modal !== "shelf" || this.shelfId === null) return null;
     const shelfId = this.shelfId;
+    const shelfCapacity = this.economy.getContainerCapacity(shelfId);
     const warehouseId = this.shop.warehouseContainerId;
     const items: ShelfItemView[] = this.config.getItems().map((item) => {
       const category = this.config.getCategory(item.categoryId);
@@ -995,15 +1051,15 @@ export class ShopUiController {
         shelfQuantity,
         reservedQuantity,
         availableQuantity: shelfQuantity - reservedQuantity,
-        stockStatus: classifyAvailability("shelf_sellable", Math.max(0, shelfQuantity - reservedQuantity), this.shop.shelfCapacity),
-        availableStatus: classifyStockStatus(Math.max(0, shelfQuantity - reservedQuantity), this.shop.shelfCapacity),
+        stockStatus: classifyAvailability("shelf_sellable", Math.max(0, shelfQuantity - reservedQuantity), shelfCapacity),
+        availableStatus: classifyStockStatus(Math.max(0, shelfQuantity - reservedQuantity), shelfCapacity),
         primaryCategoryId: category.parentId ?? category.id,
         categoryId: category.id,
         selected: item.id === this.selectedShelfItemId,
       };
     });
     const usedQuantity = items.reduce((sum, item) => sum + item.shelfQuantity, 0);
-    const remainingCapacity = this.shop.shelfCapacity - usedQuantity;
+    const remainingCapacity = shelfCapacity - usedQuantity;
     let detail: ShelfDetailView | null = null;
     if (this.selectedShelfItemId !== null) {
       try {
@@ -1015,7 +1071,7 @@ export class ShopUiController {
           ? null
           : this.shelfLayoutPriceInfo(shelfId, item.id, actualPriceCents);
         const warehouseCapacity = Math.max(0, view.warehouseQuantity);
-        const maxRestockQuantity = Math.max(0, Math.min(warehouseCapacity, this.shop.shelfCapacity - usedQuantity));
+        const maxRestockQuantity = Math.max(0, Math.min(warehouseCapacity, shelfCapacity - usedQuantity));
         const proposedPriceCents = this.priceDraftCents ?? actualPriceCents;
         const bounds = priceSliderBounds(item.referenceRetailPriceCents);
         const proposedUnitGross = subtractCents(proposedPriceCents, item.basePurchasePriceCents);
@@ -1068,10 +1124,10 @@ export class ShopUiController {
       shelfId,
       shelfName: this.shelfDisplayName(shelfId),
       tab: this.shelfTab,
-      capacity: this.shop.shelfCapacity,
+      capacity: shelfCapacity,
       usedQuantity,
       remainingCapacity,
-      isFull: usedQuantity >= this.shop.shelfCapacity,
+      isFull: usedQuantity >= shelfCapacity,
       items,
       visibleItems,
       filter: this.shelfFilter,
@@ -1162,6 +1218,10 @@ export class ShopUiController {
     this.restockDraftQuantity = 0;
     this.priceDraftCents = null;
     this.selectedShelfItemId = this.findDefaultShelfItem();
+    if (result.restockedQuantity > 0) {
+      this.shelfFilter = "listed";
+      this.shelfCategoryFilter = null;
+    }
     if (result.fullySuccessful) {
       const mode = this.autoRestockPricingMode === "reference" ? "已用参考售价" : "已保留当前售价";
       this.feedback = { kind: "success", message: `补货完成：${result.restockedItemCount}种 ${result.restockedQuantity}件，${mode}，剩余仓库 ${result.remainingWarehouseQuantity} 件。` };
@@ -1399,7 +1459,7 @@ export class ShopUiController {
       lineTotalCents: multiplyCents(line.unitPriceCents, line.quantity),
     }));
     try {
-      const hadSaleBefore = this.economy.getLedgerEntries().some((entry) => entry.type === "sale");
+      const hadSaleBefore = this.economy.getCompletedSales() > 0;
       const result = new CheckoutOrder(this.economy).execute({ orderId }, this.session.getTime());
       this.lastSaleWasFirst = !hadSaleBefore && !result.idempotent;
       this.lastReceipt = {

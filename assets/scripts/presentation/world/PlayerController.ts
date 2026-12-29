@@ -28,6 +28,7 @@ export class PlayerController {
       deltaSeconds,
       locomotion: result.locomotion,
       stepDistance: result.stepDistance,
+      lastSubstepDistance: result.lastSubstepDistance,
       interpolationAlpha: result.renderAlpha,
       presentationReset: result.presentationReset,
     });

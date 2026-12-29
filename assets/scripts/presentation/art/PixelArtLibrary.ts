@@ -133,7 +133,7 @@ const LOAD_RETRY_MS = 120;
  */
 function loadSpriteFrame(path: string, attempt = 0): Promise<SpriteFrame | null> {
   return new Promise((resolve) => {
-    resources.load(`${path}/spriteFrame`, SpriteFrame, (error: Error | null, asset: SpriteFrame | null) => {
+    resources.load(`${path}/spriteFrame`, SpriteFrame, (error, asset) => {
       // Cocos 3.8 preview 成功回调的 error 可能是 undefined（不是 null）；按真值判断，否则会误判成功为失败。
       if (error !== null && error !== undefined || asset === null || asset === undefined) {
         if (attempt + 1 < LOAD_ATTEMPTS) {

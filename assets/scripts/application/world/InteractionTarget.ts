@@ -96,7 +96,20 @@ export function findNearestInteractionTarget(
 ): InteractionCandidate | null {
   let best: { target: InteractionTarget; distanceSquared: number } | null = null;
   for (const target of getInteractionTargets(region)) {
-    const distanceSquared = distanceSquaredBetween(playerPosition, target.position);
+    let distanceSquared = distanceSquaredBetween(playerPosition, target.position);
+    // 保留原正面范围。仅为与交互点相邻的固定柜体补充贴边交互。
+    if (target.type === "supplier" || target.type === "storage") {
+      for (const rect of region.obstacles) {
+        if (rect.kind !== target.type) continue;
+        const edgeDistance = (point: WorldPosition): number => distanceSquaredBetween(point, {
+          x: Math.max(rect.x, Math.min(point.x, rect.x + rect.width)),
+          y: Math.max(rect.y, Math.min(point.y, rect.y + rect.height)),
+        });
+        if (edgeDistance(target.position) > target.interactionRadius ** 2) continue;
+        const edge = edgeDistance(playerPosition);
+        if (edge <= 44 ** 2) distanceSquared = Math.min(distanceSquared, edge);
+      }
+    }
     if (distanceSquared > target.interactionRadius * target.interactionRadius) {
       continue;
     }

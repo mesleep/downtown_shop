@@ -55,6 +55,8 @@ export interface MovePlayerResult {
   readonly renderPosition: WorldPosition;
   /** TASK-015H：固定子步插值 alpha（0..1）。 */
   readonly renderAlpha: number;
+  /** 仅最后一个固定子步需要插值，与 renderPosition 的两端一致。 */
+  readonly lastSubstepDistance: number;
   /** TASK-015H：本帧实际运动子步路径长度之和（步态相位唯一来源）。 */
   readonly stepDistance: number;
   /** TASK-015H：由实际子步/碰撞结果得出的表现用运动状态。 */
@@ -277,7 +279,7 @@ export class WorldNavigation {
       movedDistance: 0, blocked: false, position, facing,
       velocity: { x: 0, y: 0 }, targetVelocity: { x: 0, y: 0 }, inputMagnitude: 0,
       collisionNormal: { x: 0, y: 0 }, substeps: 0, movedX: 0, movedY: 0,
-      renderPosition: copyWorldPosition(position), renderAlpha: 0, stepDistance: 0,
+      renderPosition: copyWorldPosition(position), renderAlpha: 0, stepDistance: 0, lastSubstepDistance: 0,
       locomotion: "idle", presentationReset: true,
     });
     if (this.session.isPaused()) {
@@ -294,6 +296,7 @@ export class WorldNavigation {
     const region = this.getCurrentRegion();
     let movedX = 0;
     let movedY = 0;
+    let lastSubstepDistance = 0;
     const frame = this.motion.advance(intent, deltaSeconds, ({ velocity, deltaSeconds: stepSeconds }) => {
       const beforeSubstep = this.location.getPosition();
       const swept = sweepPlayerMovement(region, beforeSubstep, velocity, stepSeconds, {
@@ -304,6 +307,7 @@ export class WorldNavigation {
       // TASK-015H：固定子步插值的前后位置 = 该子步执行前后的权威位置。
       this.renderPreviousPosition = copyWorldPosition(beforeSubstep);
       this.renderCurrentPosition = copyWorldPosition(swept.position);
+      lastSubstepDistance = swept.pathLength;
       movedX += swept.movedX;
       movedY += swept.movedY;
       if (swept.movedDistance > 1e-9) {
@@ -341,7 +345,7 @@ export class WorldNavigation {
       movedY,
       renderPosition,
       renderAlpha,
-      stepDistance: frame.stepDistance,
+      stepDistance: frame.stepDistance, lastSubstepDistance,
       locomotion: frame.locomotion,
       presentationReset: false,
     };

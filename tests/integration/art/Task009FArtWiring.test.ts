@@ -218,7 +218,7 @@ describe("TASK-009F 世界层排序接线（背景 < 角色按 y < 标签；HUD/
     expect(employee).toContain("spriteNode.setPosition(0, PIXEL_ART_CELL_HEIGHT / 2 - 4, 0);");
   });
 
-  it("GameBootstrap 未改：世界根仍在 HUD 下方（sibling 0），标题仍在最上层；HUD 文件未被本任务触碰", () => {
+  it("GameBootstrap 未改：世界根仍在 HUD 下方（sibling 0），标题仍在最上层；HUD 字号遵循 024 日期天气布局", () => {
     const bootstrap = code("assets/scripts/bootstrap/GameBootstrap.ts");
     expect(bootstrap).toContain("worldView.root.setSiblingIndex(0);");
     expect(bootstrap).toContain("titleNode.setSiblingIndex(this.node.children.length - 1);");
@@ -229,8 +229,8 @@ describe("TASK-009F 世界层排序接线（背景 < 角色按 y < 标签；HUD/
     expect(hud).not.toContain("PixelControlArt");
     // HUD 的可读性字号仍为 TASK-009F 复核过的既有值（本次未改）。
     for (const sizeLine of [
-      "this.dateLabel.fontSize = 22;",
-      "this.timeLabel.fontSize = 27;",
+      "this.dateLabel.fontSize = 19;",
+      "this.timeLabel.fontSize = 23;",
       "this.economyLabel.fontSize = 20;",
       "this.statusLabel.fontSize = 18;",
       "this.pauseButtonLabel.fontSize = 20;",

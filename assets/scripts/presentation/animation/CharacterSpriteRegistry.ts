@@ -27,11 +27,11 @@ export interface CharacterSheetDescriptor {
 
 export const CHARACTER_SHEET_DESCRIPTOR: Readonly<Record<AnimatedCharacterKey, CharacterSheetDescriptor>> = {
   player: { key: "player", expectedColumns: 8, expectedRows: 9, cellWidth: 48, cellHeight: 72, sheetWidth: 384, sheetHeight: 648 },
-  employee: { key: "employee", expectedColumns: 8, expectedRows: 5, cellWidth: 48, cellHeight: 72, sheetWidth: 384, sheetHeight: 360 },
-  customer_student: { key: "customer_student", expectedColumns: 8, expectedRows: 5, cellWidth: 48, cellHeight: 72, sheetWidth: 384, sheetHeight: 360 },
-  customer_resident: { key: "customer_resident", expectedColumns: 8, expectedRows: 5, cellWidth: 48, cellHeight: 72, sheetWidth: 384, sheetHeight: 360 },
-  customer_office_worker: { key: "customer_office_worker", expectedColumns: 8, expectedRows: 5, cellWidth: 48, cellHeight: 72, sheetWidth: 384, sheetHeight: 360 },
-  customer_frugal_resident: { key: "customer_frugal_resident", expectedColumns: 8, expectedRows: 5, cellWidth: 48, cellHeight: 72, sheetWidth: 384, sheetHeight: 360 },
+  employee: { key: "employee", expectedColumns: 8, expectedRows: 9, cellWidth: 48, cellHeight: 72, sheetWidth: 384, sheetHeight: 648 },
+  customer_student: { key: "customer_student", expectedColumns: 8, expectedRows: 9, cellWidth: 48, cellHeight: 72, sheetWidth: 384, sheetHeight: 648 },
+  customer_resident: { key: "customer_resident", expectedColumns: 8, expectedRows: 9, cellWidth: 48, cellHeight: 72, sheetWidth: 384, sheetHeight: 648 },
+  customer_office_worker: { key: "customer_office_worker", expectedColumns: 8, expectedRows: 9, cellWidth: 48, cellHeight: 72, sheetWidth: 384, sheetHeight: 648 },
+  customer_frugal_resident: { key: "customer_frugal_resident", expectedColumns: 8, expectedRows: 9, cellWidth: 48, cellHeight: 72, sheetWidth: 384, sheetHeight: 648 },
 };
 
 /** FNV-1a 32-bit stable hash (not the gameplay RNG); identical id → identical phase every reload. */
@@ -60,8 +60,7 @@ export function resolveCharacterWalkCycle(
   const offset = key.startsWith("customer_") && customerId !== undefined
     ? characterPhaseOffsetSeconds(customerId, totalRows)
     : 0;
-  // TASK-015F：只升级主角（9 行、8 帧真实步态）；顾客/员工恢复 015I 之前的 5 行 4 帧旧步态。
-  // TASK-015F-5：生产主角 = 120px/s/14fps/4帧校准周期（行[2,4,6,8], C=34.2857）；员工保留旧64/C64；顾客56/C56。
+  // TASK-021 全员八相，速度与业务逻辑独立。
   if (key === "player") {
     return applyPlayerGaitProfile(resolveWalkCycle(totalRows, offset, ACTIVE_PLAYER_GAIT_PROFILE.walkCycleDistancePx));
   }

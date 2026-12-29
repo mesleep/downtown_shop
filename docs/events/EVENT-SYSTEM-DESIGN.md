@@ -337,3 +337,9 @@
 - 自动化：`WorldEventValidator.test.ts` 3、`WorldEventRuntime.test.ts` 4、`EventSpawnHooks.test.ts` 2、`SupplierAvailabilityEvent.test.ts` 1、`V02AlphaSaveFixture.test.ts` 1（更新）、`GameSaveSnapshotValidator.test.ts` +1；Event Studio：`node --test tests/schema.test.js` 56/56、浏览器 smoke 27 项（见 [tools/event-studio/README.md](../../tools/event-studio/README.md)）；全量 **57 文件 306/306**（主代理 2026-12-23 实测）。
 - H5/Codex/人工验收证据：见 [docs/evidence/TASK-009/README.md](../evidence/TASK-009/README.md)（现含 Event Studio 3 张截图；H5/Codex/美术实图为待主代理回填清单）。
 - 相关任务记录：[TASK-009B](../tasks/TASK-009B.md)、[TASK-009C](../tasks/TASK-009C.md)、[TASK-009D](../tasks/TASK-009D.md)、[TASK-008E](../tasks/TASK-008E.md)。
+
+## 024 增量 · 人物剧情
+
+人物剧情使用独立数据契约，复用 WorldEventRuntime 的已处理分钟、员工排班、岗位和统一保存。营业中在店内与在岗店员相遇，当前无结账订单、时间未暂停且无冲突弹窗时，按配置顺序取首个满足时间、信任和前置的未处理幕。对白暂停。关闭后本场景延后 10 分钟；选择时立刻应用、记录并请求保存。回访须过等待时间，且原选择之后重新进入场景或跨日。读档也会重新初始化场景，提前回店后停留至到点也能触发。未实现全城日程或多人关系。
+
+工坊人物页用共享规则在内存推演，假设营业、按班到场和可再次见面。实际经营仍可能因停业或忙碌延后。场景对白和工作效果分离，作者需检查文案与配置一致性。试玩只在 127.0.0.1 的 18025 端口接受校验后的链接片段覆盖人物包，不覆盖经营包。预览端口内多个包共享该端口存档，请为每次独立试验使用独立浏览器上下文。详见 [024](../tasks/TASK-024.md)。

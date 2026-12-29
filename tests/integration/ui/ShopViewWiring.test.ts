@@ -96,9 +96,9 @@ describe("TASK-009G 采购/补货/定价组件化接线（源码真实消费，�
     expect(block).toContain('"PurchaseFooterHint"');
     expect(block).toContain('name: "PurchaseConfirm"');
     expect(block).toContain("PurchaseListEmpty");
-    expect(block).toContain("采购数量 ${view.draftQuantity} 件 · 仓库占用 ${view.warehouseUsed}/${view.warehouseCapacity}");
-    expect(block).toContain("本次合计 ${formatYuan(v.draftTotalCents)}");
-    expect(block).toContain("预计剩余 ${formatYuan(v.projectedBalanceCents)}");
+    expect(block).toContain("已选  ${view.cartLines.length} 种  /  ${view.draftQuantity} 件");
+    expect(block).toContain("确认采购   ${formatYuan(view.draftTotalCents)}");
+    expect(block).toContain("购后余额  ${formatYuan(v.projectedBalanceCents)}");
     // 抽屉回调直接转发到 controller（语义与旧 UI 一致）。
     for (const call of [
       "stepPurchaseQuantity(itemId, delta)",
@@ -114,7 +114,8 @@ describe("TASK-009G 采购/补货/定价组件化接线（源码真实消费，�
       expect(block, `采购操作缺失 ${call}`).toContain(call);
     }
     // TASK-017：右列库存进度行点击 → 选中商品并打开底部抽屉（数量编辑仍走抽屉，不再有旧购物车 −/+/移除按钮）。
-    expect(block).toContain("onSelectItem: (itemId) => this.act(() => this.controller.selectPurchaseItem(itemId))");
+    expect(block).toContain("this.controller.selectPurchaseItem(itemId)");
+    expect(block).toContain("this.controller.setPurchaseCategoryFilter(null)");
     expect(block).not.toContain("onRemove: (itemId)");
     // TASK-016：行位置由 resolvePurchaseRowMetrics 的 rowPitch / index 决定（全部 10 项压缩到 38px 步进全显）；抽屉在列表之外单独绘制。
     expect(block).toContain("resolvePurchaseRowMetrics(view.visibleLines.length, listHeight, p.rowHeight, p.rowGap)");
@@ -272,24 +273,24 @@ describe("TASK-009G 采购/补货/定价组件化接线（源码真实消费，�
     expect(primitives).toContain("const thumbTop = spec.height / 2 - 4 - travel * (offset / max);");
   });
 
-  it("TASK-017 采购 UI：左列去缺货改 仅剩库存+已选；右列全库存进度条（当前薄荷/本次购买金）+ 图例 + 全条目", () => {
+  it("TASK-018 左列单价和数量徽标；右列全库存进度条（当前薄荷/新购金）+ 图例 + 全条目", () => {
     const rows = read("assets/scripts/presentation/shop/ShopProductRow.ts");
     const panel = read("assets/scripts/presentation/shop/ShopCartPanel.ts");
     const view = read("assets/scripts/presentation/shop/ShopView.ts");
     const controller = read("assets/scripts/presentation/shop/ShopUiController.ts");
     expect(rows).not.toContain("availabilityLabel");
     expect(rows).not.toContain("procurement_total");
-    expect(rows).toContain("仅剩库存 ${line.ownedQuantity}${line.unit}");
-    expect(rows).toContain("已选 ${line.selectedQuantity}");
+    expect(rows).toContain("QuantityBadge");
+    expect(rows).toContain("× ${line.selectedQuantity}");
     expect(rows).toContain("resolveShopRowStyle(undefined, selected)");
-    expect(panel).toContain("库存进度 · 已选 ${view.cartLines.length} 种 ${view.draftQuantity} 件");
+    expect(panel).toContain("全店库存");
     expect(panel).toContain("view.lines.forEach");
-    expect(panel).toContain("StockBarCurrent");
-    expect(panel).toContain("StockBarAdded");
-    expect(panel).toContain("现有 ${line.ownedQuantity} → 购后 ${after}${line.unit}");
-    expect(panel).toContain("当前库存");
-    expect(panel).toContain("本次购买");
-    expect(panel).toContain("按总容量 ${scale} 件计");
+    expect(panel).toContain("stockChartScale(view.lines)");
+    expect(panel).toContain("rowLayout.bar, line.ownedQuantity, scale, line.selectedQuantity");
+    expect(panel).toContain("${line.ownedQuantity} → ${after}${line.unit}");
+    expect(panel).toContain("现有");
+    expect(panel).toContain("新购");
+    expect(panel).toContain("满格 ${scale} 件");
     expect(panel).toContain("onSelectItem");
     expect(panel).not.toContain("CartMinus");
     expect(panel).not.toContain("PurchaseCartEmptyTitle");

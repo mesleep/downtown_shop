@@ -111,7 +111,7 @@ export class TownPresentationView {
     const state = resolveTownExteriorRenderState(layoutSnapshot);
     // TASK-011E：室内模块（shops_floor）独立解析；切场景/草稿预览变化时与外部状态一同驱动重建。
     const interiorState = region.id === "scene_shop" ? resolveShopInteriorRenderState(layoutSnapshot) : null;
-    const invalidSignature = [...invalidInstanceIds].sort().join(",");
+    const invalidSignature = Array.from(invalidInstanceIds).sort().join(",");
     const signature = `${region.id}|${townExteriorRenderSignature(state)}|${interiorState?.signature ?? ""}|${invalidSignature}`;
     if (this.currentRegion?.id !== region.id || signature !== this.currentSignature) {
       this.rebuild(region, state, invalidInstanceIds, interiorState);
@@ -212,12 +212,14 @@ export class TownPresentationView {
       }
     }
     // Wholesale storefront (whole facade baked in its sprite; door is part of the art).
-    this.addSprite(`${TOWN_BASE_PREFIX}Wholesale`, TOWN_ART.wholesale, { x: 1184, y: 416, width: 384, height: 224 }, (g, r) => {
+    const wholesale = this.addSprite(`${TOWN_BASE_PREFIX}Wholesale`, TOWN_ART.wholesale, { x: 1184, y: 416, width: 384, height: 224 }, (g, r) => {
       g.fillColor = new Color(126, 108, 92, 255); g.rect(r.x, r.y, r.width, r.height); g.fill();
       g.fillColor = new Color(86, 68, 58, 255); g.rect(r.x, r.y + r.height - 20, r.width, 20); g.fill();
       g.fillColor = DARK_WOOD; g.rect(r.x + 132, r.y, 64, 80); g.fill();
       g.fillColor = WOOD; g.rect(r.x + 116, r.y + r.height - 58, 160, 30); g.fill();
     });
+
+    this.addSignText(wholesale, "小镇批发部", -17, 54, 136, 30, new Color(30, 68, 63), CREAM);
 
     // --- facade upper overlays (above characters: door frame, sign, awning, lamp) ---
     this.addSprite(`${TOWN_UPPER_PREFIX}ShopDoor`, TOWN_ART.shopDoor, { x: 680, y: 896, width: 48, height: 80 }, (g, r) => {
@@ -233,7 +235,9 @@ export class TownPresentationView {
           g.fillColor = INK; g.rect(r.x, r.y, r.width, r.height); g.fill();
           g.strokeColor = GOLD; g.lineWidth = 2; g.rect(r.x + 1, r.y + 1, r.width - 2, r.height - 2); g.stroke();
         });
-        if (this.art?.getTownSprite(artKey) === null) this.addFallbackLabel(node, "小城杂货店", 22, GOLD, slot.rect.width - 8);
+        const light = artKey === TOWN_ART.signLightbox;
+        const background = light ? CREAM : artKey === TOWN_ART.signCloth ? new Color(145, 55, 43) : DARK_WOOD;
+        this.addSignText(node, "小城杂货", 0, 0, 118, 26, background, light ? INK : GOLD);
       }
     }
     {
@@ -313,6 +317,19 @@ export class TownPresentationView {
         ig.stroke();
       }
     }
+  }
+
+  private addSignText(parent: Node, text: string, x: number, y: number, width: number, height: number, background: Color, ink: Color): void {
+    const plate = new Node("SignTextPlate");
+    plate.layer = parent.layer;
+    plate.parent = parent;
+    plate.setPosition(x, y, 0);
+    plate.addComponent(UITransform).setContentSize(width, height);
+    const g = plate.addComponent(Graphics);
+    g.fillColor = background;
+    g.rect(-width / 2, -height / 2, width, height);
+    g.fill();
+    this.addFallbackLabel(plate, text, height - 6, ink, width - 4);
   }
 
   private addFallbackLabel(node: Node, text: string, size: number, color: Color, width: number): void {
@@ -544,7 +561,7 @@ export class TownPresentationView {
 
     const promptText = `E  ${door.prompt ?? `进入${door.displayName ?? "店铺"}`}`;
     this.promptLabel.string = promptText;
-    const chars = [...promptText].reduce((sum, ch) => sum + (ch.charCodeAt(0) > 0x2e7f ? 17 : 10), 0);
+    const chars = Array.from(promptText).reduce((sum, ch) => sum + (ch.charCodeAt(0) > 0x2e7f ? 17 : 10), 0);
     const width = Math.max(120, Math.min(300, chars + 34));
     const height = 32;
     // Prompt sits on the player/approach side of the threshold (never over the signboard/facade art).

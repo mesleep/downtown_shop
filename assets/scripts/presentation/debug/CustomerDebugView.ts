@@ -30,7 +30,7 @@ export class CustomerDebugView {
   private readonly height = 390;
   private readonly panelX: number;
 
-  public constructor(parent: Node, width: number, height: number, showToggle = true) {
+  public constructor(parent: Node, width: number, height: number, showToggle = true, private readonly itemName: (id: string) => string = id => id) {
     this.x = width / 2 - 118;
     this.y = height / 2 - 112;
     this.panelX = -width / 2 + this.width / 2 + 18;
@@ -79,7 +79,7 @@ export class CustomerDebugView {
     for (const c of active.slice(0, 6)) {
       const archetype = simulation.getRegistry().getArchetype(c.archetypeId);
       const id = c.id.replace("customer_", "顾客 ");
-      const plan = c.plan?.lines.map((l) => `${l.itemId.replace("item_", "")}×${l.quantity} @${(l.quotedUnitPriceCents / 100).toFixed(2)}`).join("、");
+      const plan = c.plan?.lines.map((l) => `${this.itemName(l.itemId)}×${l.quantity} @${(l.quotedUnitPriceCents / 100).toFixed(2)}`).join("、");
       lines.push(`${id} · ${archetype?.displayName ?? c.archetypeId} · ${STATUS_TEXT[c.status] ?? c.status}`);
       lines.push(`  ${plan ?? (c.status === "browsing" ? "正在浏览并形成需求" : c.status === "leaving" ? `原因：${REASON_TEXT[c.leaveReason ?? ""] ?? c.leaveReason}` : "步行中")}`);
     }

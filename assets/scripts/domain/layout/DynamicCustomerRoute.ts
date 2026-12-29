@@ -386,10 +386,10 @@ export function buildDynamicCustomerRoute(
   }
 
   // ---- 排序输出：points 按 id；edges 按 (fromId,toId)；均为确定性 ---------------------------------
-  const points: CustomerRoutePoint[] = [...pointPositions.entries()]
+  const points: CustomerRoutePoint[] = Array.from(pointPositions.entries())
     .map(([id, position]) => ({ id, position: { x: position.x, y: position.y } }))
     .sort((a, b) => compareIds(a.id, b.id));
-  const edges: CustomerRouteEdge[] = [...edgeByKey.values()].sort(
+  const edges: CustomerRouteEdge[] = Array.from(edgeByKey.values()).sort(
     (a, b) => compareIds(a.fromId, b.fromId) || compareIds(a.toId, b.toId),
   );
 

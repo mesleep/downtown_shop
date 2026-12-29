@@ -926,3 +926,9 @@ WeatherDefinition：id（clear/rain，未来hot/snow等）、出现权重/季节
 ### D. 验证
 - 全量 117 文件/828 项；`ShopOperationNonPaused.test.ts` 4 项（状态机/排空、真实运行时不暂停与 ≥10 分钟时钟、v6/v5/伪造 closed 拒绝、在途收银 closing 完成 served/金额/快照）；`PlayerMotion.test.ts` 10 项；`CameraRig.test.ts` 5 项。
 - H5 见 [UI-FOLLOWUP-6 README](evidence/UI-FOLLOWUP-6-2026-12-25-move-camera/README.md)：真实 10 游戏分钟装修、营业管理/取消/开门、真实备货收银 served 0→1、在途 reserved 打烊后 served 2→3 再 closed；补录旧版 a9204fc 同输入 before/after 并排 GIF、摇杆三档/连续角/贴墙滑动、主角 vs 顾客同屏、三场景+1280×559 镜头，以及完整闭环（closed→加暖灯+拖零食货架→确认价 150→158+SAVE_OK→刷新继续→开门→真实等待 served 0→1、completed 0→1、钱包 86100→87000、库存 100→97，首笔 completed 为移动后零食货架 item_biscuit×3，snack access point 248,310）。未完成项如实列于 TASK-015E/README。
+
+## TASK-024 人物剧情与员工记忆
+
+人物包独立于经营事件 JSON。版本 1 的示例在 assets/resources/events/character_stories.json。CharacterStory.validateStories 要求精确字段且仅接受 1–24 幕。每幕含唯一 id、actor（employee_young_clerk）、place（scene_shop）、minute（当日最早分钟 480–1199）、minTrust 和 maxTrust（−240 至 240）、after（空串或前序幕 ID.选项 ID）、delay（前置后 0–10080 分钟）、text（最多 58 个 UTF-16 单位）、options（1–3 条）。每项有幕内唯一 id、label（最多 10 单位）、trust（−10 至 10）与 leave（0–480 分钟）。ID 为小写英文起始，限小写英文、数字及下划线，总长 1–32。数值均为整数。拒绝未知字段、循环和无效引用。
+
+统一存档 v6 的员工 v1 段增可选 memories。缺失视为 []，空历史省略。最多 256 条 {scene,reply,at,trust,leave}，按绝对游戏分钟排序，场景不重复，不可来自未来。信任由增量求和，返岗取 at + leave 最大值再检查排班。历史保留选择时数值，修改剧情不会重算旧效果。保留已发布 ID。旧构建使用原端口，未承诺反向读入新档。

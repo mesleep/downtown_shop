@@ -1,0 +1,19 @@
+{
+    "platform": "web-mobile",
+    "debug": false,
+    "startScene": "92fb6728-757a-4af1-8e2b-8e00f7dd19d3",
+    "scenes": [
+        {
+            "url": "db://assets/Market.scene",
+            "uuid": "a65653ad-203d-4362-b06e-6cab1bf363b9"
+        },
+        {
+            "url": "db://assets/OldStreet.scene",
+            "uuid": "d85db7af-24a4-4e90-b6b8-10e655231bbb"
+        },
+        {
+            "url": "db://assets/scene.scene",
+            "uuid": "92fb6728-757a-4af1-8e2b-8e00f7dd19d3"
+        }
+    ]
+}

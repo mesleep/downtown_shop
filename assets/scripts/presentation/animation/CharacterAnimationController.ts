@@ -47,6 +47,7 @@ export interface CharacterMotionSample {
   readonly deltaSeconds: number;
   readonly locomotion: CharacterLocomotionState;
   readonly stepDistance: number;
+  readonly lastSubstepDistance?: number;
   readonly interpolationAlpha?: number;
   readonly reset?: boolean;
 }
@@ -152,8 +153,11 @@ export class CharacterAnimationController {
     // moving / braking：只有实际子步位移才推进相位；0 子步帧不推进、不重置。
     const stepDistance = Number.isFinite(sample.stepDistance) ? Math.max(0, sample.stepDistance) : 0;
     if (stepDistance > 0) {
-      this.previousWalkCycles = this.walkCycles;
+      // 同一帧执行多个物理子步时，前几个已经走完，只有最后一步参与渲染插值。
+      const tail = sample.lastSubstepDistance ?? stepDistance;
+      const interpolated = Number.isFinite(tail) ? Math.max(0, Math.min(stepDistance, tail)) : stepDistance;
       this.walkCycles += stepDistance / this.walkCycleDistancePx;
+      this.previousWalkCycles = this.walkCycles - interpolated / this.walkCycleDistancePx;
       this.moving = true;
     } else if (!this.moving) {
       // 还没有任何有效位移（例如刚按下但本帧 0 子步）：保持 idle，不伪造行走。

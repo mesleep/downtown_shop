@@ -6,7 +6,7 @@ What it does
 Reads the *current* detailed source PNGs from assets/resources/art/ (read-only) and writes
 2x-coarsened, same-canvas RGBA variants into art-source/pixel-v2/coarse/ (staging only):
 
-    characters/<key>/sheet.png       384x360 -> 192x180 -> 384x360  (8x5 grid, cell 48x72 -> 24x36)
+    characters/<key>/sheet.png       384x648 -> 192x324 -> 384x648  (8x9 grid, cell 48x72 -> 24x36)
     shop/products.png                128x64  ->  64x32  -> 128x64   (4x2 grid, cell 32x32 -> 16x16)
     environment/seasons/season_*     128x64  ->  64x32  -> 128x64
     environment/scene_shop.png       960x704 -> 480x352 -> 960x704
@@ -69,7 +69,7 @@ CHARACTERS = [
     "customer_office_worker",
     "customer_frugal_resident",
 ]
-CHARACTER_GRID = {"columns": 8, "rows": 5, "cell": [48, 72], "coarseCell": [24, 36]}
+CHARACTER_GRID = {"columns": 8, "rows": 9, "cell": [48, 72], "coarseCell": [24, 36]}
 PRODUCTS_GRID = {"columns": 4, "rows": 2, "cell": [32, 32], "coarseCell": [16, 16]}
 SEASONS = ["spring", "summer", "autumn", "winter"]
 SCENES = ["scene_shop", "scene_market", "scene_old_street"]
@@ -106,7 +106,7 @@ def build_specs():
             id=f"character:{key}", kind="character", key=key,
             source=ART_ROOT / relp, variant=HERE / relp,
             grid=CHARACTER_GRID,
-            note="8 directions x 5 rows (per character sheet contract, as currently authored); canvas and cell origins unchanged, cell 48x72 -> 24x36 coarse pixels.",
+            note="8 directions x 9 rows (per character sheet contract, as currently authored); canvas and cell origins unchanged, cell 48x72 -> 24x36 coarse pixels.",
         ))
     items.append(dict(
         id="products", kind="products", key="products",
@@ -480,17 +480,17 @@ def build_previews(mem, checks):
         c = pchecker(W, H, 16)
         src_rel = rel(mem[mid]["spec"]["source"])
         var_rel = rel(mem[mid]["spec"]["variant"])
-        sub = f"source: {src_rel}  ->  variant: {var_rel}  |  grid 8x5, cell 48x72 (coarse 24x36); nearest x2"
-        d = pheader(c, W, f"{key} / sheet.png  384x360  -  DETAILED vs COARSE", sub, right2="pixelBlock 2 | 2x2 blocks uniform")
+        sub = f"source: {src_rel}  ->  variant: {var_rel}  |  grid 8x9, cell 48x72 (coarse 24x36); nearest x2"
+        d = pheader(c, W, f"{key} / sheet.png  384x648  -  DETAILED vs COARSE", sub, right2="pixelBlock 2 | 2x2 blocks uniform")
         x0, x1 = m, m + zw + gap
         ptxt(d, (x0, header + 8), "DETAILED (source) @2x nearest", 13, PPAPER)
         ptxt(d, (x1, header + 8), "COARSE (2px blocks) @2x nearest", 13, PGOLD)
         pane(c, d, src.resize((zw, zh), Image.Resampling.NEAREST), x0, y_pane)
         pane(c, d, var.resize((zw, zh), Image.Resampling.NEAREST), x1, y_pane)
-        ptxt(d, (m, y_foot), "Same 384x360 canvas / 8x5 cell grid. Checker = transparency only. Read coarse 1:1 in staging for true 2px dots.", 10, PNOTE)
+        ptxt(d, (m, y_foot), "Same 384x648 canvas / 8x9 cell grid. Checker = transparency only. Read coarse 1:1 in staging for true 2px dots.", 10, PNOTE)
         p, sz = save_preview(c, PREVIEW / "characters" / f"{key}_compare_x2.png")
         chk(f"preview:{rel(p)}", sz == (W, H), f"{sz[0]}x{sz[1]}")
-        reg(p, sz[0], sz[1], f"{key} full 384x360 sheet: detailed vs coarse, 2x nearest; checker background")
+        reg(p, sz[0], sz[1], f"{key} full 384x648 sheet: detailed vs coarse, 2x nearest; checker background")
 
     # ---- B. all-character overview: 4-cell crop pairs @2x ----
     Z = 2
@@ -518,7 +518,7 @@ def build_previews(mem, checks):
         pane(c, d, s_crop, tx, ty + tilelab)
         pane(c, d, v_crop, tx + zw + pairgap, ty + tilelab)
     fy = H - 24
-    ptxt(d, (m, fy), "All 6 characters; same canvas 384x360, 8 columns x 5 rows, cells 48x72 -> coarse cells 24x36, block grid aligned to cells. Checker = alpha. Nearest-neighbour only.", 10, PNOTE)
+    ptxt(d, (m, fy), "All 6 characters; same canvas 384x648, 8 columns x 9 rows, cells 48x72 -> coarse cells 24x36, block grid aligned to cells. Checker = alpha. Nearest-neighbour only.", 10, PNOTE)
     p, sz = save_preview(c, PREVIEW / "characters_contact_x2.png")
     chk(f"preview:{rel(p)}", sz == (W, H), f"{sz[0]}x{sz[1]}")
     reg(p, sz[0], sz[1], "all 6 characters, 4-cell crop pairs (dirs 0-3, idle+walk rows), detailed vs coarse @2x nearest")

@@ -285,7 +285,7 @@ function requireEnumArray(
 ): string[] | undefined {
   const value = record[field];
   if (!Array.isArray(value) || value.some((entry) => typeof entry !== "string" || !allowed.has(entry))) {
-    addIssue(context, field, "INVALID_ENUM", `必须是 ${[...allowed].join("/")} 组成的数组。`, recordId);
+    addIssue(context, field, "INVALID_ENUM", `必须是 ${Array.from(allowed).join("/")} 组成的数组。`, recordId);
     return undefined;
   }
   if (new Set(value).size !== value.length) {

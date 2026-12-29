@@ -53,6 +53,9 @@ export interface CustomerRouteBufferStep {
   readonly dx: number;
   readonly dy: number;
   readonly distance: number;
+  readonly travel: number;
+  readonly headingX: number;
+  readonly headingY: number;
   readonly snapped: boolean;
   readonly catchUp: boolean;
   readonly targetX: number | null;
@@ -185,6 +188,7 @@ export class CustomerPresentationRouteBuffer {
     const mismatch = Math.hypot(logical.x - this.currentX, logical.y - this.currentY);
     const catchUp = mismatch > this.catchUpThreshold;
     let remaining = this.speed * dt * (catchUp ? this.catchUpMultiplier : 1);
+    let travel = 0, headingX = 0, headingY = 0;
     while (remaining > 1e-9 && this.queue.length > 0) {
       const target = this.queue[0]!;
       const dx = target.x - this.currentX;
@@ -194,6 +198,8 @@ export class CustomerPresentationRouteBuffer {
         this.queue.shift();
         continue;
       }
+      travel += Math.min(remaining, distance);
+      headingX = dx / distance; headingY = dy / distance;
       if (remaining + 1e-9 >= distance) {
         this.currentX = target.x;
         this.currentY = target.y;
@@ -207,10 +213,10 @@ export class CustomerPresentationRouteBuffer {
       }
     }
 
-    return this.result(beforeX, beforeY, false, catchUp);
+    return this.result(beforeX, beforeY, false, catchUp, travel, headingX, headingY);
   }
 
-  private result(beforeX: number, beforeY: number, snapped: boolean, catchUp: boolean): CustomerRouteBufferStep {
+  private result(beforeX: number, beforeY: number, snapped: boolean, catchUp: boolean, travel = 0, headingX = 0, headingY = 0): CustomerRouteBufferStep {
     const dx = this.currentX - beforeX;
     const dy = this.currentY - beforeY;
     const next = this.queue[0] ?? null;
@@ -219,7 +225,7 @@ export class CustomerPresentationRouteBuffer {
       y: this.currentY,
       dx,
       dy,
-      distance: Math.hypot(dx, dy),
+      distance: Math.hypot(dx, dy), travel, headingX, headingY,
       snapped,
       catchUp,
       targetX: next?.x ?? null,

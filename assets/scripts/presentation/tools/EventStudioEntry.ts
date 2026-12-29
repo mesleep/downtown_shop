@@ -15,6 +15,7 @@ export interface EventStudioEnvironment {
   readonly isWeChatMiniGame: boolean;
   readonly hostname: string;
   readonly search: string;
+  readonly port?: string;
 }
 
 export type EventStudioEntryReason = "ok" | "non_h5" | "wechat_minigame" | "not_dev" | "disabled_by_query";
@@ -31,7 +32,7 @@ const DEV_HOSTNAMES = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
 export function detectEventStudioEnvironment(root: unknown = globalThis): EventStudioEnvironment {
   const record = typeof root === "object" && root !== null ? root as Record<string, unknown> : {};
   const win = (record.window ?? record) as Record<string, unknown>;
-  const loc = win.location as { protocol?: unknown; hostname?: unknown; search?: unknown } | undefined;
+  const loc = win.location as { protocol?: unknown; hostname?: unknown; port?: string; search?: unknown } | undefined;
   const nav = win.navigator as { userAgent?: unknown } | undefined;
   const ua = typeof nav?.userAgent === "string" ? nav.userAgent : "";
   const wx = (record.wx ?? win.wx) as { getSystemInfoSync?: unknown } | undefined;
@@ -45,6 +46,7 @@ export function detectEventStudioEnvironment(root: unknown = globalThis): EventS
     isH5,
     isWeChatMiniGame,
     hostname: typeof loc?.hostname === "string" ? loc.hostname : "",
+    port: loc?.port ?? "",
     search: typeof loc?.search === "string" ? loc.search : "",
   };
 }
@@ -60,7 +62,7 @@ export function resolveEventStudioEntry(env: EventStudioEnvironment): EventStudi
   if (!forced && !DEV_HOSTNAMES.has(env.hostname.toLowerCase())) {
     return { available: false, url: null, reason: "not_dev" };
   }
-  return { available: true, url: EVENT_STUDIO_DEFAULT_URL, reason: "ok" };
+  return { available: true, url: env.port === "18024" || env.port === "18025" ? "http://127.0.0.1:18024/studio-024/" : EVENT_STUDIO_DEFAULT_URL, reason: "ok" };
 }
 
 export function shouldShowEventStudioEntry(root: unknown = globalThis): boolean {

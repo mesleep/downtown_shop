@@ -6,13 +6,10 @@ import {
   ANIMATED_CHARACTER_KEYS,
   CHARACTER_SHEET_DESCRIPTOR,
 } from "../../../assets/scripts/presentation/animation/CharacterSpriteRegistry";
-import { FOOT_CONTACT_BY_DIRECTION, RIGHT_FOOT_CONTACT_FRAMES } from "../../../assets/scripts/presentation/animation/PlayerFootContact";
+import { projectedContact } from "../../../assets/scripts/presentation/animation/PlayerFootContact";
 
 const ROOT = resolve(__dirname, "../../..");
-const CELL_W = 48; const CELL_H = 72; const COLS = 8; const ROWS = 5;
-// TASK-015F-1：主角升级为 9 行（row0 idle + row1..8 八帧真实步态）；其余角色仍 5 行 4 帧。
-const rowsFor = (key: string): number => (key === "player" ? 9 : ROWS);
-
+const CELL_W = 48; const CELL_H = 72; const COLS = 8; const ROWS = 9;
 interface RgbaImage { width: number; height: number; rows: Buffer[]; }
 function decodePng(file: string): RgbaImage {
   const buf = readFileSync(file);
@@ -64,22 +61,22 @@ function cellPixels(img: RgbaImage, col: number, row: number): Buffer {
   return out;
 }
 
-describe("TASK-009E / 015F-1 动画图集产物契约（主角 9 行八帧；其余 5 行四帧）", () => {
-  it("六角色 sheet 均存在；主角 384×648（8列×9行），其余 384×360（8列×5行）；48×72/格", () => {
+describe("TASK-021 全员 9 行八帧", () => {
+  it("六角色 sheet 均存在；全员 384×648；48×72/格", () => {
     for (const key of ANIMATED_CHARACTER_KEYS) {
       const d = CHARACTER_SHEET_DESCRIPTOR[key];
       const file = resolve(ROOT, "assets/resources/art/characters", key, "sheet.png");
       expect(existsSync(file), `${key} sheet 缺失`).toBe(true);
       const img = decodePng(file);
       expect(img.width, key).toBe(d.sheetWidth); expect(img.height, key).toBe(d.sheetHeight);
-      expect(d.sheetWidth).toBe(COLS * CELL_W); expect(d.sheetHeight).toBe(rowsFor(key) * CELL_H);
+      expect(d.sheetWidth).toBe(COLS * CELL_W); expect(d.sheetHeight).toBe(ROWS * CELL_H);
     }
   });
 
-  it("全部格均非空、透明底/二值 alpha、脚底基线 y=69、无贴边像素（防邻格串入）", () => {
+  it("全部格均非空、透明底/二值 alpha、脚底投影 y=61..70、无贴边像素（防邻格串入）", () => {
     for (const key of ANIMATED_CHARACTER_KEYS) {
       const img = decodePng(resolve(ROOT, "assets/resources/art/characters", key, "sheet.png"));
-      const rows = rowsFor(key);
+      const rows = ROWS;
       for (let r = 0; r < rows; r += 1) {
         for (let c = 0; c < COLS; c += 1) {
           let opaque = 0; let minX = CELL_W; let maxX = -1; let minY = CELL_H; let maxY = -1;
@@ -96,13 +93,8 @@ describe("TASK-009E / 015F-1 动画图集产物契约（主角 9 行八帧；其
           expect(minY, `${key} r${r}c${c} 顶部贴边`).toBeGreaterThan(0);
           expect(minX, `${key} r${r}c${c} 左贴边`).toBeGreaterThan(0);
           expect(maxX, `${key} r${r}c${c} 右贴边`).toBeLessThan(CELL_W - 1);
-          if (key === "player") {
-            // TASK-015F-3 八方向：支撑脚按2D目标可在更高位置（透视/抬脚/遮挡）；镜像方向随源方向保持同一起伏；不再强制所有脚贴 y69。
-            expect(maxY, `${key} r${r}c${c} 底边/脚底锚点范围`).toBeGreaterThanOrEqual(56);
-            expect(maxY, `${key} r${r}c${c} 底边/脚底锚点范围`).toBeLessThanOrEqual(69);
-          } else {
-            expect(maxY, `${key} r${r}c${c} 底边/脚底锚点`).toBe(69);
-          }
+          expect(maxY).toBeGreaterThanOrEqual(61);
+          expect(maxY).toBeLessThanOrEqual(70);
           // 四角透明（透明底，不是黑底/纯色遮罩）
           expect(alphaAt(img, c * CELL_W, r * CELL_H)).toBe(0);
           expect(alphaAt(img, c * CELL_W + CELL_W - 1, r * CELL_H + CELL_H - 1)).toBe(0);
@@ -111,10 +103,10 @@ describe("TASK-009E / 015F-1 动画图集产物契约（主角 9 行八帧；其
     }
   });
 
-  it("每方向 idle+walk 帧互不相同（主角 9 帧/方向；其余 5 帧/方向；含脚/臂/重心变化）", () => {
+  it("每方向 idle+walk 帧互不相同（全员 9 帧/方向；含脚/臂/重心变化）", () => {
     for (const key of ANIMATED_CHARACTER_KEYS) {
       const img = decodePng(resolve(ROOT, "assets/resources/art/characters", key, "sheet.png"));
-      const rows = rowsFor(key);
+      const rows = ROWS;
       for (let c = 0; c < COLS; c += 1) {
         const frames = Array.from({ length: rows }, (_, r) => cellPixels(img, c, r).toString("hex"));
         expect(new Set(frames).size, `${key} 方向列 ${c} 有重复帧`).toBe(rows);
@@ -134,46 +126,58 @@ describe("TASK-009E / 015F-1 动画图集产物契约（主角 9 行八帧；其
     }
   });
 
-  it("TASK-015F-1 v3：主角右向粗像素鞋底接触轮廓与 PlayerFootContact 接触表逐帧一致（防改 JSON 不改美术）", () => {
-    const img = decodePng(resolve(ROOT, "assets/resources/art/coarse/characters/player/sheet.png"));
-    const measured: Array<number[]> = [];
-    for (let r = 0; r < 9; r += 1) {
-      const cols: number[] = [];
-      for (let x = 0; x < CELL_W; x += 1) if (alphaAt(img, 6 * CELL_W + x, r * CELL_H + 68) >= 128) cols.push(x);
-      const runs: Array<[number, number]> = [];
-      for (const x of cols) { const last = runs.at(-1); if (last && x === last[1] + 1) last[1] = x; else runs.push([x, x]); }
-      measured.push(runs.map(([a, b]) => (a + b) / 2));
+  it("TASK-021 全员支撑靴与投影锚点一致，发顶至腰部无断层", () => {
+    const directions = ["down","down_left","left","up_left","up","up_right","right","down_right"] as const;
+    for (const key of ANIMATED_CHARACTER_KEYS) {
+      const img = decodePng(resolve(ROOT, "assets/resources/art/characters", key, "sheet.png"));
+      directions.forEach((dir,c) => {
+        for (let r=0;r<9;r++) {
+          const pose = projectedContact(dir,r,{x:0,y:0},key === "player");
+          for (const p of [pose.leftContact,pose.rightContact]) {
+            if (p) expect(alphaAt(img,48*c+p.x,72*r+p.y), key+dir+r).toBe(255);
+          }
+          let connected = [22,23,24,25];
+          for (let y=14;y<=50;y++) {
+            connected = Array.from(new Set(connected.flatMap(x => [x-1,x,x+1])))
+              .filter(x => alphaAt(img,48*c+x,72*r+y) === 255);
+          }
+          expect(connected.length, key+dir+r).toBeGreaterThan(0);
+        }
+      });
     }
-    for (let r = 1; r <= 8; r += 1) {
-      const expected = [RIGHT_FOOT_CONTACT_FRAMES[r]!.leftContact?.x, RIGHT_FOOT_CONTACT_FRAMES[r]!.rightContact?.x]
-        .filter((v): v is number => v !== undefined).sort((a, b) => a - b);
-      expect(measured[r], `row${r} 鞋底 y=68 alpha>=128 轮廓中心与接触表不一致`).toEqual(expected);
-    }
-    // 对称目标：接触/承重/经过/上升/离地 = 29.5/25.5/21.5/17.5/13.5（左右脚）
-    expect([1, 2, 3, 4, 5].map((r) => RIGHT_FOOT_CONTACT_FRAMES[r]!.leftContact?.x)).toEqual([29.5, 25.5, 21.5, 17.5, 13.5]);
-    expect([5, 6, 7, 8, 1].map((r) => RIGHT_FOOT_CONTACT_FRAMES[r]!.rightContact?.x)).toEqual([29.5, 25.5, 21.5, 17.5, 13.5]);
   });
 });
 
-describe("TASK-015F-2/3 八方向 2D 接触锚点与靴像素一致性", () => {
-  const img = decodePng(resolve(ROOT, "assets/resources/art/characters/player/sheet.png"));
-  const columns = { down: 0, down_left: 1, left: 2, up_left: 3, up: 4, up_right: 5, right: 6, down_right: 7 } as const;
-  for (const direction of ["right", "down", "up", "down_right", "left", "down_left", "up_left", "up_right"] as const) {
-    it(`${direction}: 非估计接触点均落在该支撑靴的可见像素上（alpha=255）；估计点明示`, () => {
-      const table = FOOT_CONTACT_BY_DIRECTION[direction];
-      let checked = 0;
-      for (const f of table) {
-        for (const [side, point, estimated] of [
-          ["left", f.leftContact, f.leftEstimated === true],
-          ["right", f.rightContact, f.rightEstimated === true],
-        ] as const) {
-          if (point === null || estimated) continue;
-          const x = Math.round(point.x); const y = Math.round(point.y);
-          expect(alphaAt(img, columns[direction] * CELL_W + x, f.frame * CELL_H + y), `${direction} ${side} row${f.frame} (${point.x},${point.y})`).toBe(255);
-          checked += 1;
-        }
+it("TASK-022 仅玩家两列改变，两种像素规格逐格核对", () => {
+  for (const coarse of [false, true]) {
+    const a = decodePng(resolve(ROOT, "art-source/pixel-v2/022", coarse ? "021-coarse.png" : "021.png"));
+    const b = decodePng(resolve(ROOT, "assets/resources/art", coarse ? "coarse" : "", "characters/player/sheet.png"));
+    for (let c=0;c<8;c++) {
+      const frames = new Set<string>();
+      for (let r=0;r<9;r++) {
+        const frame = cellPixels(b,c,r);
+        expect(frame.equals(cellPixels(a,c,r))).toBe(c!==3 && c!==5);
+        frames.add(frame.toString("hex"));
       }
-      expect(checked).toBeGreaterThanOrEqual(4);
-    });
+      expect(frames.size).toBe(9);
+    }
+  }
+});
+
+it("TASK-023 两斜上发型轮廓固定，原六向和肩下、鞋底不变", () => {
+  for (const coarse of [false,true]) {
+    const a = decodePng(resolve(ROOT, "art-source/pixel-v2/023", coarse ? "022-coarse.png" : "022.png"));
+    const b = decodePng(resolve(ROOT, "assets/resources/art", coarse ? "coarse" : "", "characters/player/sheet.png"));
+    for(let c=0;c<8;c++) for(let r=0;r<9;r++) {
+      const original = cellPixels(a,c,r), current = cellPixels(b,c,r);
+      if(c!==3 && c!==5) { expect(current.equals(original)).toBe(true); continue; }
+      expect(original.subarray(32*48*4).equals(current.subarray(32*48*4))).toBe(true);
+      if(coarse) continue;
+      const bob=r===0?0:[0,1,0,-1][(r-1)%4]!;
+      const idle=cellPixels(b,c,0);
+      expect(current.subarray(48*4*(1+bob),48*4*(27+bob)).equals(idle.subarray(48*4,27*48*4))).toBe(true);
+      const occupied=Array.from({length:48},(_,x)=>x).filter(x=>Array.from({length:25},(_,y)=>alphaAt(b,48*c+x,72*r+y)).some(Boolean));
+      expect([occupied[0],occupied[occupied.length-1]]).toEqual([9,38]);
+    }
   }
 });

@@ -150,7 +150,7 @@ function mergeParticles(seasonal: readonly EnvironmentParticleSpec[], weather: r
       ? { kind: p.kind, count: p.count, speed: p.speed }
       : { kind: p.kind, count: existing.count + p.count, speed: Math.max(existing.speed, p.speed) });
   }
-  return [...byKind.values()];
+  return Array.from(byKind.values());
 }
 
 /** Deterministic resolver: same inputs → identical description; no clocks/random inside. */

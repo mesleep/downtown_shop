@@ -11,7 +11,7 @@ import type { PlayerLocationSnapshot } from "../../application/world/PlayerLocat
 import type { RegionDefinition } from "../../domain/world/RegionDefinition";
 import type { Direction, WorldPosition } from "../../domain/world/WorldPosition";
 import { CharacterAnimationController } from "../animation/CharacterAnimationController";
-import { resolveDirectionalFootContactFrame, type PlayerFootContactDirection, type WorldFootContactFrame } from "../animation/PlayerFootContact";
+import { projectedContact, type PlayerFootContactDirection, type WorldFootContactFrame } from "../animation/PlayerFootContact";
 import { resolveWalkCycle } from "../animation/WalkCycle";
 import { ACTIVE_PLAYER_GAIT_PROFILE, applyPlayerGaitProfile } from "../animation/PlayerGaitProfile";
 import {
@@ -188,7 +188,7 @@ export class WorldView {
     };
     const direction = directionByColumn[this.lastPlayerPose.column];
     if (direction === undefined) return null;
-    return resolveDirectionalFootContactFrame(direction, this.lastPlayerPose.row, { x: this.lastPlayerX, y: this.lastPlayerY }, false);
+    return projectedContact(direction, this.lastPlayerPose.row, { x: this.lastPlayerX, y: this.lastPlayerY });
   }
 
   public updatePlayer(position: WorldPosition, facing: Direction, deltaSeconds = 0): void {
@@ -231,6 +231,7 @@ export class WorldView {
     readonly deltaSeconds: number;
     readonly locomotion: PlayerLocomotionState;
     readonly stepDistance: number;
+    readonly lastSubstepDistance: number;
     readonly interpolationAlpha: number;
     readonly presentationReset: boolean;
   }): void {
@@ -249,6 +250,7 @@ export class WorldView {
         deltaSeconds: sample.deltaSeconds,
         locomotion: sample.locomotion,
         stepDistance: sample.stepDistance,
+        lastSubstepDistance: sample.lastSubstepDistance,
         interpolationAlpha: sample.interpolationAlpha,
         reset: sample.presentationReset,
       });

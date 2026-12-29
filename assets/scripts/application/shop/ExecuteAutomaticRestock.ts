@@ -50,7 +50,7 @@ export class ExecuteAutomaticRestock {
         failures.push({ stage: "transfer", itemId: line.itemId, containerId: line.toContainerId, reason: error instanceof Error ? error.message : String(error) });
       }
     }
-    for (const itemId of [...restockedItems].sort((a, b) => a.localeCompare(b))) {
+    for (const itemId of Array.from(restockedItems).sort((a, b) => a.localeCompare(b))) {
       if (plan.pricingMode === "keep") {
         pricing.push({ itemId, mode: "keep", priceCents: this.economy.getRetailPrice(itemId), applied: false });
         continue;

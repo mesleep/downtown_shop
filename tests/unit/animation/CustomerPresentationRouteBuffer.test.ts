@@ -163,3 +163,19 @@ describe("TASK-009J 顾客连续路线缓冲（拐角不等待 625ms tick）", (
     expect(run()).toEqual(run());
   });
 });
+
+it("TASK-021 跨角按折线路程计步，方向取末段，瞬移不走步", () => {
+  const buffer = new CustomerPresentationRouteBuffer(0, 0);
+  let crossed = false;
+  for (let i = 0; i < 55; i++) {
+    const state = tickState(i);
+    const s = buffer.sync(input(state.logical, state.targetIndex));
+    if (s.dx > 0 && s.dy > 0) {
+      crossed = true;
+      expect(s.travel).toBeCloseTo(s.dx + s.dy);
+      expect([s.headingX, s.headingY]).toEqual([0, 1]);
+    }
+  }
+  expect(crossed).toBe(true);
+  expect(buffer.sync(input({ x: 900, y: 900 }, 0))).toMatchObject({snapped: true, travel: 0, headingX: 0, headingY: 0});
+});

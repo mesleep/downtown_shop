@@ -541,10 +541,10 @@ export class RegionRegistry {
   }
 
   public getAll(): readonly RegionDefinition[] {
-    return [...this.byId.values()];
+    return Array.from(this.byId.values());
   }
 
   public getRegionIds(): readonly string[] {
-    return [...this.byId.keys()];
+    return Array.from(this.byId.keys());
   }
 }

@@ -32,7 +32,7 @@ describe("TASK-009M 事件工坊可发现入口（H5 开发预览限定）", () 
   });
   it("detectEventStudioEnvironment 识别浏览器 H5、微信开发者工具/小游戏与 Node 非 H5", () => {
     const h5 = detectEventStudioEnvironment({ window: { document: {}, location: { protocol: "http:", hostname: "127.0.0.1", search: "?x=1" }, navigator: { userAgent: "Mozilla/5.0 Chrome/140" } } });
-    expect(h5).toEqual({ isH5: true, isWeChatMiniGame: false, hostname: "127.0.0.1", search: "?x=1" });
+    expect(h5).toEqual({ port: "", isH5: true, isWeChatMiniGame: false, hostname: "127.0.0.1", search: "?x=1" });
     expect(resolveEventStudioEntry(h5).available).toBe(true);
     const wxDevtools = detectEventStudioEnvironment({ window: { document: {}, location: { protocol: "http:", hostname: "127.0.0.1", search: "" }, navigator: { userAgent: "Mozilla/5.0 wechatdevtools/1.06" } }, wx: { getSystemInfoSync() { return {}; } } });
     expect(wxDevtools.isWeChatMiniGame).toBe(true);

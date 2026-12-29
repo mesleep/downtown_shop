@@ -5,6 +5,7 @@ import { layoutPurchaseRow, layoutShelfRow } from "./ShopLayout";
 import { resolveShopRowStyle, shopRowStatusTag, SHOP_TOKEN_HEX } from "./ShopThemeTokens";
 import {
   addShopBox,
+  addShopMeter,
   addShopLabel,
   addShopProductIcon,
   shopColor,
@@ -25,19 +26,13 @@ export interface PurchaseProductRowSpec {
   readonly selected: boolean;
   readonly compact: boolean;
   readonly onSelect: () => void;
+  readonly onAdd: () => void;
 }
-
-/**
- * 采购商品行（固定 42px 步进 / compact 36px）：
- * [32×32图标 x+10] 名称 x+54（16px，缺图集时退回 x+14） | 右对齐 14px：采购价 / 缺货等状态+持有 / 已选。
- * 普通行 INK_ROW；选中行深木 #5C4B2D + 金边；缺货只加左 4px 珊瑚条 + 珊瑚状态字，绝不整行酒红。
- */
+/** 单价与选择数量。库存统一在右侧展示。 */
 export function addPurchaseProductRow(spec: PurchaseProductRowSpec): Node {
   const { parent, rowWidth, rowHeight, line, compact, selected, onSelect } = spec;
   const hasIcon = shopProductIconAvailable(line.itemId);
   const layout = layoutPurchaseRow(rowWidth, hasIcon);
-  // TASK-017：采购行不再显示“缺货/库存不足/库存充足”，也不再用缺货珊瑚条/珊瑚字；
-  // 库存数量以中性“仅剩库存 N”呈现，库存状态由右侧全库存进度条表达。选中态木底金边保留。
   const style = resolveShopRowStyle(undefined, selected);
   const node = new Node(`PurchaseRow_${line.itemId}`);
   node.layer = parent.layer;
@@ -55,19 +50,17 @@ export function addPurchaseProductRow(spec: PurchaseProductRowSpec): Node {
   graphics.stroke();
   if (hasIcon) addShopProductIcon(node, line.itemId, layout.iconX, 0, 32);
   addShopLabel(node, "Name", line.name, compact ? 15 : 16, { ...layout.name, height: 26 }, shopHexColor(style.nameColor), Label.HorizontalAlign.LEFT);
-  addShopLabel(
-    node, "Price", `采购价 ${formatYuan(line.purchasePriceCents)}`, compact ? 13 : 14,
-    { ...layout.price, height: 24 }, shopHexColor(style.valueColor), Label.HorizontalAlign.RIGHT,
-  );
-  addShopLabel(
-    node, "Stock", `仅剩库存 ${line.ownedQuantity}${line.unit}`, compact ? 13 : 14,
-    { ...layout.status, height: 24 }, shopHexColor(style.statsColor), Label.HorizontalAlign.RIGHT,
-  );
-  addShopLabel(
-    node, "Selected", `已选 ${line.selectedQuantity}`, compact ? 13 : 14,
-    { ...layout.selected, height: 24 },
-    shopHexColor(line.selectedQuantity > 0 ? "goldText" : "mutedText"), Label.HorizontalAlign.RIGHT,
-  );
+  addShopLabel(node, "Price", `${formatYuan(line.purchasePriceCents)} / ${line.unit}`, compact ? 14 : 16,
+    { ...layout.status, x: layout.status.x - 26 }, shopHexColor(style.valueColor), Label.HorizontalAlign.RIGHT);
+  const picked = line.selectedQuantity > 0;
+  const badge = { ...layout.selected, width: picked ? 74 : 32, height: compact ? 22 : 26 };
+  const quickAdd = addShopBox(node, "QuantityBadge", { ...badge, width: 82, height: rowHeight - 2 }, { fill: shopColor(picked ? "goldText" : "inkPanel"), radius: 8 });
+  quickAdd.on(Node.EventType.TOUCH_END, (event: EventTouch) => {
+    event.propagationStopped = true;
+    spec.onAdd();
+  });
+  addShopLabel(node, "Selected", picked ? `× ${line.selectedQuantity}  +` : "+1", picked ? 15 : 19,
+    { ...badge, width: 78 }, shopColor(picked ? "inkPanel" : "mintStroke"), Label.HorizontalAlign.CENTER);
   node.on(Node.EventType.TOUCH_END, (event: EventTouch) => {
     event.propagationStopped = true;
     onSelect();
@@ -82,6 +75,7 @@ export interface ShelfProductRowSpec {
   readonly rowWidth: number;
   readonly rowHeight: number;
   readonly item: ShelfItemView;
+  readonly capacity: number;
   readonly compact: boolean;
   readonly onSelect: () => void;
 }
@@ -125,9 +119,16 @@ export function addShelfProductRow(spec: ShelfProductRowSpec): Node {
     });
     addShopLabel(node, "StockTag", tag, compact ? 12 : 13, { ...layout.tag, height: 22 }, shopHexColor(item.stockStatus === "out" ? SHOP_TOKEN_HEX.coralStatus : SHOP_TOKEN_HEX.goldText), Label.HorizontalAlign.CENTER);
   }
+  const start = layout.tag.x + layout.tag.width / 2 + 18;
+  const end = layout.stats.x - layout.stats.width / 2 - 12;
+  if (end - start >= 40) {
+    addShopMeter(node, "ShelfStock", { x: (start + end) / 2, y: 0, width: end - start, height: 9 },
+      item.availableQuantity, spec.capacity, item.reservedQuantity);
+  }
+  const reserved = item.reservedQuantity ? `   预留 ${item.reservedQuantity}` : "";
   addShopLabel(
     node, "Stats",
-    `仓${item.warehouseQuantity} · 架${item.shelfQuantity} · 预留${item.reservedQuantity}`,
+    `仓库 ${item.warehouseQuantity}  本架 ${item.shelfQuantity}${reserved}`,
     compact ? 13 : 14,
     { ...layout.stats, height: 24 }, shopHexColor(style.statsColor), Label.HorizontalAlign.RIGHT,
   );

@@ -132,6 +132,16 @@ describe("TASK-003 移动、碰撞、镜头、交互与场景切换", () => {
     expect(hitCounter.last.position.x).toBeLessThan(640);
   });
 
+  it("固定柜体贴边可交互，摊位不触发统一采购", () => {
+    const market = TEST_REGION_REGISTRY.get("scene_market");
+    for (const position of [{ x: 560, y: 416 }, { x: 670, y: 460 }, { x: 780, y: 405 }, { x: 670, y: 345 }]) {
+      expect(findNearestInteractionTarget(market, position)?.target.id).toBe("supplier_market");
+    }
+    expect(findNearestInteractionTarget(market, { x: 580, y: 516 })).toBeNull();
+    const shop = TEST_REGION_REGISTRY.get("scene_shop");
+    expect(findNearestInteractionTarget(shop, { x: 330, y: 190 })?.target.id).toBe("shop_storage");
+  });
+
   it("M09 交互距离以半径闭区间判断，离开范围后不显示目标", () => {
     const shop = TEST_REGION_REGISTRY.get("scene_shop");
     const checkout = shop.interactions.find((target) => target.id === "shop_checkout");

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { planAutomaticRestock } from "../../../assets/scripts/application/shop/AutomaticRestockPlanner";
 import { ExecuteAutomaticRestock } from "../../../assets/scripts/application/shop/ExecuteAutomaticRestock";
 import { PRODUCTION_GAME_CONFIG } from "../../fixtures/config/ProductionConfigFixture";
-import { createEconomy, purchase, reserve, setPrice, SHOP_ID, WAREHOUSE_ID, SNACK_SHELF } from "../../fixtures/economy/EconomyFixture";
+import { createEconomy, purchase, transfer, reserve, setPrice, SHOP_ID, WAREHOUSE_ID, SNACK_SHELF } from "../../fixtures/economy/EconomyFixture";
 
 function stockValue(economy: ReturnType<typeof createEconomy>): number {
   const shop = PRODUCTION_GAME_CONFIG.getShop(SHOP_ID);
@@ -73,4 +73,15 @@ describe("TASK-006B B27–B37 门店一键补货与参考定价", () => {
     expect(economy.getWalletBalanceCents()).toBe(wallet);
     expect(economy.getLedgerEntries().every((entry) => entry.type === "purchase")).toBe(true);
   });
+});
+
+it("只有十个空位时，缺货商品先分满十件，再考虑低库存商品", () => {
+  const economy = createEconomy(PRODUCTION_GAME_CONFIG);
+  const [empty, low, filler] = PRODUCTION_GAME_CONFIG.getItems().map(item => item.id);
+  purchase(economy, "stock", [{itemId: empty!, quantity: 10}, {itemId: low!, quantity: 12}, {itemId: filler!, quantity: 109}]);
+  const shelves = PRODUCTION_GAME_CONFIG.getShop(SHOP_ID).shelfContainerIds;
+  shelves.forEach((id, i) => transfer(economy, "fill-" + i, filler!, WAREHOUSE_ID, id, i < 2 ? 40 : 29));
+  transfer(economy, "low", low!, WAREHOUSE_ID, shelves[2]!, 1);
+  const plan = planAutomaticRestock(economy, PRODUCTION_GAME_CONFIG, SHOP_ID);
+  expect(plan.lines).toEqual([{itemId: empty, toContainerId: shelves[2], quantity: 10}]);
 });

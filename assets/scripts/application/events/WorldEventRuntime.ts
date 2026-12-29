@@ -1,3 +1,4 @@
+import { eligible, type Memory, type Stories } from "./CharacterStory";
 import type { CalendarConfig } from "../../domain/time/GameCalendar";
 import type {
   ActiveWorldEventSnapshot,
@@ -138,6 +139,10 @@ export class WorldEventRuntime {
       snapshot.cooldowns.map((entry) => ({ ...entry })),
       snapshot.history.map((entry) => ({ ...entry })),
     );
+  }
+
+  public nextConversation(pack: Stories, history: readonly Memory[], place:string, actor:string, onDuty:boolean, meeting:number) {
+    return eligible(pack, history, this.lastProcessedMinute, place, actor, onDuty, meeting);
   }
 
   public getLastProcessedMinute(): number {

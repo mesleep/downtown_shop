@@ -8,7 +8,7 @@ import { JsonAsset, resources } from "cc";
  */
 export function loadCocosWeatherRules(attempt = 0): Promise<unknown> {
   return new Promise((resolve) => {
-    resources.load("weather/weather_rules", JsonAsset, (error: Error | null, asset: JsonAsset | null) => {
+    resources.load("weather/weather_rules", JsonAsset, (error, asset) => {
       if ((error !== null && error !== undefined) || asset === null || asset === undefined) {
         if (attempt + 1 < 12) {
           setTimeout(() => { void loadCocosWeatherRules(attempt + 1).then(resolve); }, 120);
@@ -30,7 +30,7 @@ export function loadCocosWeatherRules(attempt = 0): Promise<unknown> {
  */
 export function loadCocosWeatherBusinessRules(attempt = 0): Promise<unknown> {
   return new Promise((resolve) => {
-    resources.load("weather/weather_business_rules", JsonAsset, (error: Error | null, asset: JsonAsset | null) => {
+    resources.load("weather/weather_business_rules", JsonAsset, (error, asset) => {
       if ((error !== null && error !== undefined) || asset === null || asset === undefined) {
         if (attempt + 1 < 12) {
           setTimeout(() => { void loadCocosWeatherBusinessRules(attempt + 1).then(resolve); }, 120);

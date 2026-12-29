@@ -135,7 +135,7 @@ function firstDifference(expected: unknown, actual: unknown, path: string): stri
     return null;
   }
   if (isPlainRecord(expected) && isPlainRecord(actual)) {
-    const keys = [...new Set([...Object.keys(expected), ...Object.keys(actual)])].sort();
+    const keys = Array.from(new Set([...Object.keys(expected), ...Object.keys(actual)])).sort();
     for (const key of keys) {
       if (!Object.prototype.hasOwnProperty.call(expected, key)) {
         return `${path}.${key}: unexpected field in restored state (${describeValue(actual[key])})`;

@@ -1,0 +1,22 @@
+.app-shell[hidden],.story-panel[hidden]{display:none!important}
+.story-tabs,.story-panel header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.story-tabs{padding:10px 3%;background:#153c40;color:#ffe9b7}
+.story-tabs span,.story-panel h1{margin-right:auto}
+.story-tabs span{margin-left:auto;margin-right:0}
+.story-panel{padding:18px 3%;color:#254749;font:15px/1.5 system-ui;max-width:1680px;margin:auto}
+.story-panel h1{font-size:26px}.story-panel h2{font-size:18px;margin:8px 0 12px}
+.st-status{margin:12px 0;background:#f6e6bb;padding:10px 18px;border-radius:9px}
+.st-layout{display:grid;grid-template-columns:21% 47% 1fr;gap:16px}
+.st-layout>*,.story-panel article{background:#fffcf4;border:1px solid #dbcfb8;border-radius:13px;padding:14px;min-width:0;overflow-wrap:anywhere}
+.story-panel button,.story-tabs button{padding:9px 14px;border:1px solid #cdb990;border-radius:8px;color:#224448;background:#fff6df;cursor:pointer;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+.story-panel button:hover,.story-tabs button:hover{border-color:#ba662b}
+.story-panel button.on,.story-tabs button.on{background:#25625b;color:white}
+.st-fields,.st-options{display:grid;gap:8px 12px;grid-template-columns:1fr 1fr}
+.st-options{grid-template-columns:1fr 1.6fr .8fr .9fr auto;align-items:end;margin-bottom:10px}
+.story-panel label{display:block;font-size:13px;min-width:0;color:#58655e}
+.story-panel :is(input,select,textarea){display:block;border:1px solid #c6c9bc;border-radius:7px;padding:9px;width:100%;background:#fff;font-size:15px;color:#213e3b;margin-top:3px}
+.story-panel textarea{min-height:78px}.story-panel section>label{margin-top:12px}
+.story-panel aside button{display:block;width:100%;margin:8px 0;text-align:left}
+.story-panel p{font-size:14px;margin:10px 0;color:#51635f}.story-panel blockquote{background:#205554;color:#fff;padding:14px;margin:10px 0;border-radius:10px}
+.story-panel article{margin:10px 0;background:#f6f1e5}.story-panel strong{color:#9c4b2d}
+@media(max-width:940px){.st-layout{grid-template-columns:1fr}.st-options{grid-template-columns:1fr 1fr}}

@@ -92,7 +92,7 @@ export class EnvironmentVisualView {
     for (let attempt = 0; attempt < PATCH_LOAD_ATTEMPTS; attempt += 1) {
       if (this.destroyed) return;
       const frame = await new Promise<SpriteFrame | null>((resolve) => {
-        resources.load(path, SpriteFrame, (error: Error | null, asset: SpriteFrame | null) => {
+        resources.load(path, SpriteFrame, (error, asset) => {
           resolve(error !== null && error !== undefined ? null : asset ?? null);
         });
       });

@@ -33,12 +33,13 @@ export function planAutomaticRestock(
   const items = config.getItems();
   const shelves = [...shop.shelfContainerIds];
   const stockLeft = new Map(items.map((item) => [item.id, economy.getInventoryRecord(shop.warehouseContainerId, item.id)?.quantity ?? 0]));
-  const spaceLeft = new Map(shelves.map((id) => [id, Math.max(0, shop.shelfCapacity - (economy.getInventoryRecord(id, "__capacity_probe__") === null ? 0 : 0))]));
+  const spaceLeft = new Map<string, number>();
+  const shelfCapacity = shelves.reduce((max, id) => Math.max(max, economy.getContainerCapacity(id)), 0);
   // 货架容量由该容器全部商品实际数量之和占用，不能通过单一探测商品读取。
   for (const shelfId of shelves) {
     let used = 0;
     for (const item of items) used += economy.getInventoryRecord(shelfId, item.id)?.quantity ?? 0;
-    spaceLeft.set(shelfId, Math.max(0, shop.shelfCapacity - used));
+    spaceLeft.set(shelfId, Math.max(0, economy.getContainerCapacity(shelfId) - used));
   }
   const allocation = new Map<string, number>();
   const remainingForItem = (itemId: string): number => stockLeft.get(itemId) ?? 0;
@@ -50,7 +51,7 @@ export function planAutomaticRestock(
     }
     return total;
   };
-  const totalSpace = (): number => [...spaceLeft.values()].reduce((sum, value) => sum + value, 0);
+  const totalSpace = (): number => Array.from(spaceLeft.values()).reduce((sum, value) => sum + value, 0);
   const allocateOne = (itemId: string): boolean => {
     if (remainingForItem(itemId) <= 0) return false;
     let chosen: string | null = null;
@@ -67,14 +68,14 @@ export function planAutomaticRestock(
     return true;
   };
   const out = items.filter((item) => availableOnShelves(item.id) === 0);
-  const low = items.filter((item) => availableOnShelves(item.id) > 0 && availableOnShelves(item.id) <= Math.max(1, Math.floor(shop.shelfCapacity * 0.25)));
+  const low = items.filter((item) => availableOnShelves(item.id) > 0 && availableOnShelves(item.id) <= Math.max(1, Math.floor(shelfCapacity * 0.25)));
   const giveUntil = (candidates: readonly { id: string }[], target: number): void => {
     let progressed = true;
     while (progressed && totalSpace() > 0) {
       progressed = false;
       for (const item of candidates) {
         if ((allocation.get(`*${item.id}`) ?? 0) >= target) continue;
-        if ((allocation.get(`*${item.id}`) ?? 0) >= remainingForItem(item.id)) continue;
+        if (remainingForItem(item.id) === 0) continue;
         // per-item quota uses global key, actual stockLeft decremented on success.
         if (allocateOne(item.id)) {
           allocation.set(`*${item.id}`, (allocation.get(`*${item.id}`) ?? 0) + 1);
@@ -84,7 +85,7 @@ export function planAutomaticRestock(
     }
   };
   // Stage 1: 当前无可售库存优先获得起量陈列；Stage 2: 低库存补到起量目标。
-  giveUntil(out, Math.min(AUTO_RESTOCK_INITIAL_DISPLAY_TARGET, shop.shelfCapacity));
+  giveUntil(out, Math.min(AUTO_RESTOCK_INITIAL_DISPLAY_TARGET, shelfCapacity));
   for (const item of low) {
     const current = availableOnShelves(item.id);
     const key = `*${item.id}`;

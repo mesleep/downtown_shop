@@ -68,10 +68,10 @@ export function addPurchaseDrawer(
   });
   const quickFont = compact ? 14 : 15;
   if (controls.quick10 !== null) {
-    addShopButton(parent, { name: "DrawerQuick10", box: controls.quick10, text: "10", fontSize: quickFont, tone: "wood", onClick: () => callbacks.onQuick(10) });
+    addShopButton(parent, { name: "DrawerQuick10", box: controls.quick10, text: "+10", fontSize: quickFont, tone: "wood", onClick: () => callbacks.onQuick(10) });
   }
   if (controls.quick50 !== null) {
-    addShopButton(parent, { name: "DrawerQuick50", box: controls.quick50, text: "50", fontSize: quickFont, tone: "wood", onClick: () => callbacks.onQuick(50) });
+    addShopButton(parent, { name: "DrawerQuick50", box: controls.quick50, text: "+50", fontSize: quickFont, tone: "wood", onClick: () => callbacks.onQuick(50) });
   }
   addShopButton(parent, { name: "DrawerQuickFill", box: controls.quickFill, text: "满", fontSize: quickFont, tone: "wood", onClick: () => callbacks.onQuick(9999) });
   addShopButton(parent, { name: "DrawerQuickClear", box: controls.quickClear, text: "清", fontSize: quickFont, tone: "wood", onClick: () => callbacks.onClear() });

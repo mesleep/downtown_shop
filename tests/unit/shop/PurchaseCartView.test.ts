@@ -14,8 +14,8 @@ describe("TASK-006B B18–B25 双栏购物车采购控制器", () => {
     // TASK-017：库存进度条统一刻度 = 仓库 200 + 3×货架 40 = 320 件。
     expect(ui.getPurchaseView()?.stockReferenceQuantity).toBe(320);
     expect(ui.getPurchaseView()?.categories.map((c) => c.id)).toEqual(["category_food_and_drinks", "category_education_and_office"]);
-    expect(ui.getPurchaseView()?.selectedCategoryId).toBe("category_food_and_drinks");
-    expect(ui.getPurchaseView()?.visibleLines).toHaveLength(7);
+    expect(ui.getPurchaseView()?.selectedCategoryId).toBeNull();
+    expect(ui.getPurchaseView()?.visibleLines).toHaveLength(10);
     expect(ui.setPurchaseCategoryFilter("category_food_and_drinks")).toBe(true);
     expect(ui.getPurchaseView()?.visibleLines.map((l) => l.itemId)).toEqual([
       "item_bottled_water", "item_spicy_snack", "item_instant_noodle", "item_potato_chips", "item_biscuit", "item_boxed_milk", "item_chewing_gum",

@@ -427,3 +427,12 @@
 - **备选（未选）**：直接覆盖原素材（不可回退、破坏历史测试）；改角色格24×36（锚点/格/碰撞契约风险）；全局后处理整帧马赛克（UI/中文变糊）；仅角色/图标不粗化场景（用户整体“美术”反馈，场景木纹/货架像素点最显眼，故本轮一并）。
 - **影响**：`art-source/pixel-v2/coarse/`（staging 30文件/生成脚本/manifest/QA/预览）、`assets/resources/art/coarse/`（14 png+meta）、`PixelStyleRegistry.ts`、`PixelArtLibrary`、`EnvironmentVisualView`、`GameBootstrap`；测试 `PixelStyleRegistry`/`Task009ICoarseAssets`/更新 TASK-009F/EnvironmentWiring；不改逻辑/碰撞/存档。
 - **风险**：粗化损失细节（细长商品/五官）；2px 半透明粗边略软；粒子/光照仍细像素；未做微信真机。
+
+## TASK-018（2026-12-27）步幅与库存刻度
+保留赶路速度，先试每步 40px（原 64px），用 16fps 保留八格动作。完全匹配现有 16px 脚步需 40fps，摆腿过快。此折中仍有滑步，待试玩。单品库存按全表最大值分档共用刻度，仓容单独按真实容量显示。均可回调，无需改档。
+
+## 2026-12-29 · TASK-024
+首条分支采用单店员、单地点的可调示例。避免给经营倍率塞入任意代码或新增独立人物时钟。在现有员工段追加可选记忆，兼容旧档并复用员工在岗检查。短假 30 分钟与信任 +2/−1 仅作示例。回访按再会或跨日，不新增销售奖励。多人物、剧情包发布及跨包存档策略待另行确认。用户已要求所有修改先记录，执行规则见 DEVELOPMENT-WORKFLOW.md。
+
+### 用户更正 · 自 TASK-025 起正式采用 OpenSpec
+025 启动后按官方现有项目接入指南初始化。以 proposal、delta specs、design、tasks、verify、archive 衔接 TASK 与 ROADMAP。保留过往记录，024 不回填 OpenSpec 产物。

@@ -132,5 +132,5 @@ export function productIconRectForCellIndex(cellIndex: number): ProductIconCellR
 
 /** 按 manifest 顺序列出全部 10 个登记项（副本，调用方无法改动登记表）。 */
 export function listProductIconCells(): readonly ProductIconCell[] {
-  return [...cellsByItem.values()].map((cell) => ({ ...cell }));
+  return Array.from(cellsByItem.values()).map((cell) => ({ ...cell }));
 }
