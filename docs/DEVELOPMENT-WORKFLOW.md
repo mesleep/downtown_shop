@@ -24,3 +24,7 @@
 1. 在 TASK 文件先记真实基线、授权边界与变更标识，ROADMAP 链接任务。proposal 写原因和目标，delta specs 写新增、变更、移除的行为与场景，design 写方案、兼容与回退，tasks 写可验证清单。先完成对应记录再实现，小修可缩短内容。TASK 作为索引链接这些产物，避免维护两套冲突规格。
 2. 按 tasks 实施并更新状态。新变化先补 proposal、delta specs、design 或 tasks 中受影响部分，在 TASK 留时间和缘由。项目长期方向仍查 GDD、MVP 和 DECISIONS。
 3. verify 核对实际代码、增量规格、待办和真实入口证据。未通过或未测项如实写入 TASK。满足验收后再 archive，将增量合入正式规格，保留变更历史。TASK 更新归档链接、结果与证据，ROADMAP 和 PROJECT-STATUS 更新状态，接口同步 DATA_SCHEMA。未完成验收不能提前归档。
+
+## 验收录像与版本管理
+
+验收录屏和诊断录像留在本机 docs/evidence/ 或已忽略的 build/；不要纳入 Git 提交。引用本地路径、写明证据未随仓库分发；正式文档、必要截图和真实游戏内使用的素材（包括项目 assets/ 下的音视频）依原规则提交。提交前检查 staged 文件，避免误提交录像。

@@ -49,3 +49,11 @@ project.private.config.json
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# --- Local playtest recording evidence: do not track; keep game assets ---
+/docs/evidence/**/*.[mM][pP]4
+/docs/evidence/**/*.[mM][oO][vV]
+/docs/evidence/**/*.[mM][kK][vV]
+/docs/evidence/**/*.[wW][eE][bB][mM]
+/docs/evidence/**/*.[aA][vV][iI]
+/docs/evidence/**/*.[mM]4[vV]
