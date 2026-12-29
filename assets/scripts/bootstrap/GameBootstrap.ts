@@ -1268,17 +1268,28 @@ export class GameBootstrap extends Component {
     this.clearInput();
     this.interactionMode = "layoutEditor";
     this.pendingOpenEditorAfterClose = false;
+    // TASK-025：编辑器仍走 StoreLayoutService 的草稿/预览 API；确认则委托给 runtime 的
+    // 事务入口（几何+可达性+容量/品类+费用+扣费一次校验），避免 UI 直接提交半套状态。
+    const editorService = new Proxy(runtime.storeLayout, {
+      get: (target, property) => {
+        if (property === "commitDraft") return () => runtime.commitStoreLayoutDraft();
+        const value = Reflect.get(target, property, target);
+        return typeof value === "function" ? (value as (...args: unknown[]) => unknown).bind(target) : value;
+      },
+    }) as unknown as ConstructorParameters<typeof ExteriorEditorView>[3];
     this.exteriorEditor = new ExteriorEditorView(
       this.node,
       this.getViewportSize(),
       () => (this.worldRoot === null ? null : { x: this.worldRoot.position.x, y: this.worldRoot.position.y }),
-      runtime.storeLayout as unknown as ConstructorParameters<typeof ExteriorEditorView>[3],
+      editorService,
       {
         indoor: runtime.navigation.getCurrentRegion().id === "scene_shop",
         onCommit: () => this.closeShopExteriorEditor(true, this.exteriorEditor?.getMode() ?? "exterior"),
         onCancel: () => this.closeShopExteriorEditor(false),
         onUiEvent: (event) => this.emitSpecialAudio(event),
       },
+      undefined,
+      this.worldRoot,
     );
     this.cameraHeldKeys.clear();
     this.cameraDrag = null;
@@ -1305,8 +1316,9 @@ export class GameBootstrap extends Component {
       this.cameraController?.exitLayout(runtime.navigation.getCurrentRegion(), runtime.navigation.getLocationSnapshot().position);
     }
     let reconcileError: string | null = null;
-    if (committed && mode === "interior" && runtime !== null) {
-      // TASK-011C：室内布局提交后统一对账（动态碰撞/交互点 + 顾客路线/行程 + 玩家安全站位）。
+    if (committed && runtime !== null) {
+      // TASK-011C / TASK-025：提交后统一对账（动态碰撞/交互点 + 顾客路线/行程 + 玩家安全站位）。
+      // 即使最后一个标签页是店面，室内换型/扩建也可能在同一个草稿里，必须统一对账。
       try {
         runtime.reconcileStoreLayoutAfterCommit();
         this.playerController?.snapToCurrentLocation();

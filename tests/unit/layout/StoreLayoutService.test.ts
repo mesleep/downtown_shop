@@ -45,14 +45,14 @@ function lamp(id: string, gridX = 35, gridY = 6): StoreModuleInstance {
 }
 
 function snapshotOf(...instances: StoreModuleInstance[]): StoreLayoutSnapshot {
-  return { schemaVersion: 2, instances };
+  return { schemaVersion: 3, unlockedRegions: definition.extensions.map((extension) => extension.id), instances };
 }
 
 describe("TASK-011A/012D StoreLayoutService：只读查询 / 恢复 / 分区回退诊断", () => {
   it("createNew：新局布局 = 默认布局（interior+exterior）；只读查询覆盖各空间 footprint / 世界矩形 / 交互点 / 命中 / 目录", () => {
     const service = StoreLayoutService.createNew(definition);
     expect(service.exportSnapshot()).toEqual(defaultSnapshot);
-    expect(service.exportSnapshot().schemaVersion).toBe(2);
+    expect(service.exportSnapshot().schemaVersion).toBe(3);
     expect(service.getSnapshot()).toEqual(defaultSnapshot);
     expect(service.getDiagnostics()).toEqual([]);
     expect(service.getDefinition()).toBe(definition);
@@ -182,7 +182,8 @@ describe("TASK-011A/012D StoreLayoutService：只读查询 / 恢复 / 分区回�
 
     // 合法自定义 → 原样（按 id 规范排序）。
     const custom: StoreLayoutSnapshot = {
-      schemaVersion: 2,
+      schemaVersion: 3,
+      unlockedRegions: [],
       instances: [
         ...defaultInterior,
         ...defaultFacade.map((item) => item.id === "facade_signboard" ? { ...item, catalogId: "ext_sign_lightbox" } : item),
@@ -460,7 +461,7 @@ describe("TASK-012D StoreLayoutService：11B/12D 统一草稿 + exterior 操作"
     const draft = service.getDraft()!;
     // 手工把草稿改成非法（两个前坪模块压门净空 + 重叠）。
     const broken: StoreLayoutSnapshot = {
-      schemaVersion: 2,
+      ...draft.working,
       instances: [...draft.working.instances, instance("ext_pot_flower", "ext_pot_flower_bad", 9, 0), instance("ext_pot_plant", "ext_pot_plant_bad", 9, 0)],
     };
     (draft as { working: StoreLayoutSnapshot }).working = broken;

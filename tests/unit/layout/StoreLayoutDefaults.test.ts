@@ -102,14 +102,15 @@ describe("TASK-011A/012D default-store-layout.json（schemaVersion 2）", () => 
     expect(canonicalJson(PRODUCTION_GAME_CONFIG.getStoreLayout())).toBe(canonicalJson(getBuiltinStoreLayoutDefinition()));
     expect(PRODUCTION_GAME_CONFIG.getStoreLayoutDiagnostics()).toEqual([]);
     const definition = PRODUCTION_GAME_CONFIG.getStoreLayout();
-    expect(definition.schemaVersion).toBe(2);
+    expect(definition.schemaVersion).toBe(3);
     expect(definition.gridSize).toBe(16);
     expect(definition.world).toEqual({ width: 960, height: 704 });
     expect(definition.exterior.world).toEqual({ width: 2048, height: 1536 });
-    expect(rawLayout.schemaVersion).toBe(2);
+    expect(rawLayout.schemaVersion).toBe(3);
     expect(rawLayout.gridSize).toBe(16);
     // 默认实例顺序 = 规范化排序（按 id）：3 interior + 6 facade + 3 frontage = 12。
-    expect(definition.defaultLayout.schemaVersion).toBe(2);
+    expect(definition.defaultLayout.schemaVersion).toBe(3);
+    expect(definition.defaultLayout.unlockedRegions).toEqual([]);
     expect(definition.defaultLayout.instances.map((instance) => instance.id)).toEqual([
       "ext_default_bench", "ext_default_bike", "ext_default_plant",
       "facade_awning", "facade_door_mat", "facade_doorlamp", "facade_signboard", "facade_window_left", "facade_window_right",
@@ -276,7 +277,13 @@ describe("TASK-011A/012D default-store-layout.json（schemaVersion 2）", () => 
     const interiorDecorations = definition.modules.filter((entry) => entry.kind === "decoration" && entry.spaceId === "shop_floor");
     const frontage = definition.modules.filter((entry) => entry.spaceId === "shop_frontage");
     const facade = definition.modules.filter((entry) => entry.spaceId === "shop_facade");
-    expect(shelves.map((entry) => entry.id)).toEqual(["shelf_snacks", "shelf_daily", "shelf_stationery"]);
+    expect(shelves.slice(0, 3).map((entry) => entry.id)).toEqual(["shelf_snacks", "shelf_daily", "shelf_stationery"]);
+    expect(shelves).toHaveLength(12);
+    expect(shelves.slice(3).map((entry) => entry.id)).toEqual([
+      "shelf_snacks_small", "shelf_snacks_large", "shelf_snacks_special",
+      "shelf_daily_small", "shelf_daily_large", "shelf_daily_special",
+      "shelf_stationery_small", "shelf_stationery_large", "shelf_stationery_special",
+    ]);
     expect(interiorDecorations.map((entry) => entry.id)).toEqual([
       "deco_plant", "deco_warm_lamp", "deco_flower_stand", "deco_signboard", "deco_rug", "deco_drink_display",
     ]);
@@ -290,7 +297,7 @@ describe("TASK-011A/012D default-store-layout.json（schemaVersion 2）", () => 
       "ext_window_goods", "ext_window_flowers",
       "ext_door_mat",
     ]);
-    expect(definition.modules).toHaveLength(25);
+    expect(definition.modules).toHaveLength(34);
 
     // 货架：沿用 011A（productCategories / shelfContainerId / interactionPoint），并新增 area/spaceId。
     const shop = PRODUCTION_GAME_CONFIG.getPrimaryShop();
@@ -308,8 +315,12 @@ describe("TASK-011A/012D default-store-layout.json（schemaVersion 2）", () => 
       expect(entry.interactionPoint!.radius).toBeGreaterThan(0);
       expect(entry.tags).toEqual([]);
       expect(entry.effects).toEqual([]);
+      expect(entry.shelfCapacity).toBeGreaterThan(0);
+      expect(entry.shelfSpecCostCents).toBeGreaterThanOrEqual(0);
+      expect(typeof entry.shelfEnforceCategories).toBe("boolean");
+      expect(entry.artKey.trim()).not.toBe("");
     }
-    expect(shelves.map((entry) => entry.shelfContainerId)).toEqual(shop.shelfContainerIds);
+    expect([...new Set(shelves.map((entry) => entry.shelfContainerId))]).toEqual(shop.shelfContainerIds);
     expect(shelves.find((entry) => entry.id === "shelf_snacks")!.productCategories).toEqual(["category_snacks"]);
     expect(new Set(shelves.find((entry) => entry.id === "shelf_daily")!.productCategories)).toEqual(new Set(["category_drinks", "category_food"]));
     expect(shelves.find((entry) => entry.id === "shelf_stationery")!.productCategories).toEqual(["category_stationery"]);
@@ -474,7 +485,8 @@ describe("TASK-011A/012D default-store-layout.json（schemaVersion 2）", () => 
       expect(definition.modules.some((entry) => entry.id === region.id)).toBe(false);
     }
     const attempted = validateStoreLayoutSnapshot({
-      schemaVersion: 2,
+      schemaVersion: 3,
+      unlockedRegions: [],
       instances: [
         ...definition.defaultLayout.instances.filter((instance) => instance.spaceId !== "shop_floor"),
         { id: "move_checkout", catalogId: "checkout_counter", kind: "shelf", area: "interior", spaceId: "shop_floor", slotId: null, gridX: 30, gridY: 10, rotation: 0, level: 1 },
@@ -545,7 +557,7 @@ describe("TASK-011A/012D 布局资源加载、校验与指纹边界", () => {
     expect(missing.getStoreLayoutDiagnostics()).toHaveLength(1);
     expect(missing.getStoreLayoutDiagnostics()[0]!.code).toBe("LAYOUT_RESOURCE_MISSING_BUILTIN_FALLBACK");
     expect(missing.getStoreLayoutDiagnostics()[0]!.issues).toEqual([]);
-    expect(missing.getStoreLayout().modules).toHaveLength(25);
+    expect(missing.getStoreLayout().modules).toHaveLength(34);
 
     expectConfigError(() => buildFromRaw((raw) => {
       (raw.collections.get(STORE_LAYOUT_RESOURCE_NAME) as Record<string, unknown>).schemaVersion = 1;

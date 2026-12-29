@@ -57,6 +57,12 @@ import {
   type UpgradeShopResult,
 } from "./ShopState";
 import { capacityBonusesAtLevel } from "./GrowthRules";
+import { resolveStoreShelfSpecs } from "../layout/StoreShelfSpecs";
+import type {
+  StoreLayoutShelfSpecInput,
+  StoreLayoutSettlementCommand,
+  StoreLayoutSettlementResult,
+} from "./ShopState";
 
 interface DraftState {
   readonly wallet: Wallet;
@@ -65,6 +71,8 @@ interface DraftState {
   readonly orders: Map<string, SaleOrder>;
   readonly retailPrices: Map<string, MoneyCents>;
   readonly transactions: Map<string, EconomyTransactionRecord>;
+  /** TASK-025：各货架容器当前品类限制（null = 沿用 024 宽松权限）。 */
+  readonly shelfCategoryAllowances: Map<string, readonly string[] | null>;
   shopLevel: number;
   equipmentIds: string[];
 }
@@ -118,6 +126,7 @@ export class ShopEconomy {
   private orders: Map<string, SaleOrder>;
   private retailPrices: Map<string, MoneyCents>;
   private transactions: Map<string, EconomyTransactionRecord>;
+  private shelfCategoryAllowances: Map<string, readonly string[] | null>;
 
   private constructor(
     private readonly config: GameConfigRegistry,
@@ -130,6 +139,7 @@ export class ShopEconomy {
     orders: Map<string, SaleOrder>,
     retailPrices: Map<string, MoneyCents>,
     transactions: Map<string, EconomyTransactionRecord>,
+    shelfCategoryAllowances: Map<string, readonly string[] | null>,
   ) {
     this.wallet = wallet;
     this.ledger = ledger;
@@ -137,6 +147,7 @@ export class ShopEconomy {
     this.orders = orders;
     this.retailPrices = retailPrices;
     this.transactions = transactions;
+    this.shelfCategoryAllowances = shelfCategoryAllowances;
   }
 
   public static createNew(config: GameConfigRegistry, shopId?: string): ShopEconomy {
@@ -147,8 +158,13 @@ export class ShopEconomy {
       shop.warehouseContainerId,
       new InventoryContainer(shop.warehouseContainerId, "warehouse", shop.warehouseCapacity),
     );
+    const defaultSpecs = resolveStoreShelfSpecs(config.getStoreLayout().defaultLayout, config.getStoreLayout());
+    const specByContainer = new Map(defaultSpecs.map((spec) => [spec.containerId, spec] as const));
+    const shelfCategoryAllowances = new Map<string, readonly string[] | null>();
     for (const shelfId of shop.shelfContainerIds) {
-      containers.set(shelfId, new InventoryContainer(shelfId, "shelf", shop.shelfCapacity));
+      const spec = specByContainer.get(shelfId);
+      containers.set(shelfId, new InventoryContainer(shelfId, "shelf", spec?.baseCapacity ?? shop.shelfCapacity));
+      shelfCategoryAllowances.set(shelfId, spec?.allowedCategoryIds ?? null);
     }
     const prices = new Map<string, MoneyCents>();
     for (const item of config.getItems()) {
@@ -165,6 +181,7 @@ export class ShopEconomy {
       new Map<string, SaleOrder>(),
       prices,
       new Map<string, EconomyTransactionRecord>(),
+      shelfCategoryAllowances,
     );
   }
 
@@ -181,6 +198,8 @@ export class ShopEconomy {
     this.orders.forEach((order, id) => orders.set(id, freezeSaleOrder(copySaleOrder(order))));
     const transactions = new Map<string, EconomyTransactionRecord>();
     this.transactions.forEach((record, id) => transactions.set(id, Object.freeze({ ...record })));
+    const shelfCategoryAllowances = new Map<string, readonly string[] | null>();
+    this.shelfCategoryAllowances.forEach((allowed, id) => shelfCategoryAllowances.set(id, allowed === null ? null : Object.freeze([...allowed])));
     return {
       wallet: this.wallet.clone(),
       ledger: this.ledger.clone(),
@@ -188,6 +207,7 @@ export class ShopEconomy {
       orders,
       retailPrices: new Map(this.retailPrices),
       transactions,
+      shelfCategoryAllowances,
       shopLevel: this.shopLevel,
       equipmentIds: [...this.equipmentIds],
     };
@@ -204,6 +224,7 @@ export class ShopEconomy {
     this.transactions = draft.transactions;
     this.shopLevel = draft.shopLevel;
     this.equipmentIds = draft.equipmentIds;
+    this.shelfCategoryAllowances = draft.shelfCategoryAllowances;
     return result;
   }
 
@@ -256,6 +277,22 @@ export class ShopEconomy {
     const container = this.containers.get(containerId);
     if (container === undefined) throw new EconomyError("CONTAINER_NOT_FOUND", `库存容器不存在：${containerId}。`);
     return container.getCapacity();
+  }
+
+  /** TASK-025：当前货架品类限制（null = 不限制，024 默认三架）。 */
+  public getShelfAllowedCategoryIds(containerId: string): readonly string[] | null {
+    return this.shelfCategoryAllowances.get(containerId) ?? null;
+  }
+
+  /** 上架/自动补货统一入口：该货架规格是否接受该商品。 */
+  public isShelfItemAllowed(containerId: string, itemId: string): boolean {
+    const allowed = this.shelfCategoryAllowances.get(containerId);
+    if (allowed === undefined || allowed === null) return true;
+    try {
+      return allowed.includes(this.config.getItem(itemId).categoryId);
+    } catch {
+      return false;
+    }
   }
 
   public getRetailPrice(itemId: string): MoneyCents {
@@ -474,6 +511,128 @@ export class ShopEconomy {
     });
   }
 
+  /**
+   * TASK-025：一次布局确认的经营侧结算——先在草稿里校验全部容量/品类/余额，再一次性
+   * 应用新容量、扣换型/扩建费用、写一条 layout 账本与幂等记录。任何失败不改状态。
+   */
+  public settleStoreLayout(
+    command: StoreLayoutSettlementCommand,
+    gameTime: GameTime,
+  ): StoreLayoutSettlementResult {
+    const shopId = requireNonEmptyString(command.shopId, "shopId");
+    this.requireShop(shopId);
+    const ledgerTime = this.validateGameTime(gameTime);
+    if (!Array.isArray(command.shelfSpecs) || !Array.isArray(command.fees)) {
+      throw new EconomyError("INVALID_LAYOUT_SETTLEMENT", "布局结算需要 shelfSpecs 与 fees 数组。");
+    }
+    const bonus = capacityBonusesAtLevel(this.config.getGrowthRules(), this.shopLevel).shelf;
+    const preparedSpecs: { spec: StoreLayoutShelfSpecInput; capacity: number }[] = [];
+    const seenContainers = new Set<string>();
+    for (const spec of command.shelfSpecs) {
+      const containerId = requireNonEmptyString(spec.containerId, "shelfSpecs.containerId");
+      if (seenContainers.has(containerId)) throw new EconomyError("INVALID_LAYOUT_SETTLEMENT", `货架规格 ${containerId} 重复。`);
+      seenContainers.add(containerId);
+      const container = this.containers.get(containerId);
+      if (container === undefined || container.kind !== "shelf") {
+        throw new EconomyError("INVALID_LAYOUT_SETTLEMENT", `布局结算引用了非货架容器 ${containerId}。`);
+      }
+      if (!isPositiveSafeInteger(spec.baseCapacity)) {
+        throw new EconomyError("INVALID_CAPACITY", `货架 ${containerId} 的基础容量必须是正整数。`);
+      }
+      let allowed: readonly string[] | null = null;
+      if (spec.allowedCategoryIds !== null) {
+        const rawAllowed: readonly unknown[] = spec.allowedCategoryIds;
+        if (!Array.isArray(rawAllowed) || rawAllowed.length === 0
+          || rawAllowed.some((id: unknown) => typeof id !== "string" || id.trim() === "")) {
+          throw new EconomyError("INVALID_LAYOUT_SETTLEMENT", `货架 ${containerId} 的品类限制必须是非空字符串数组或 null。`);
+        }
+        allowed = Array.from(new Set(rawAllowed as readonly string[])).sort();
+      }
+      const capacity = spec.baseCapacity + bonus;
+      if (!isPositiveSafeInteger(capacity)) throw new EconomyError("INVALID_CAPACITY", `货架 ${containerId} 的有效容量非法。`);
+      if (container.getTotalQuantity() > capacity) {
+        throw new EconomyError(
+          "SHELF_CAPACITY_EXCEEDED",
+          `该货架现有 ${container.getTotalQuantity()} 件，超过新规格容量 ${capacity} 件；请先下架 ${container.getTotalQuantity() - capacity} 件再确认。`,
+        );
+      }
+      if (allowed !== null) {
+        for (const record of container.getRecords()) {
+          if (record.quantity <= 0) continue;
+          if (!allowed.includes(this.requireItem(record.itemId).categoryId)) {
+            throw new EconomyError(
+              "SHELF_CATEGORY_RESTRICTED",
+              `该货架新规格只收 ${allowed.join(" / ")} 品类，现有 ${record.itemId} 不是该品类；请先下架不符商品再确认。`,
+            );
+          }
+        }
+      }
+      preparedSpecs.push({ spec: { containerId, baseCapacity: spec.baseCapacity, allowedCategoryIds: allowed }, capacity });
+    }
+
+    const seenFeeTargets = new Set<string>();
+    const fees: { targetId: string; amountCents: number }[] = [];
+    let totalFeeCents = 0;
+    for (const fee of command.fees) {
+      const targetId = requireNonEmptyString(fee.targetId, "fees.targetId");
+      if (seenFeeTargets.has(targetId)) throw new EconomyError("INVALID_LAYOUT_SETTLEMENT", `布局费用 ${targetId} 重复。`);
+      seenFeeTargets.add(targetId);
+      if (!isNonNegativeSafeInteger(fee.amountCents)) throw new EconomyError("INVALID_LAYOUT_SETTLEMENT", `布局费用 ${targetId} 必须是非负整数分。`);
+      if (fee.amountCents === 0) continue;
+      fees.push({ targetId, amountCents: fee.amountCents });
+      totalFeeCents = addCents(totalFeeCents, fee.amountCents);
+    }
+    fees.sort((a, b) => (a.targetId < b.targetId ? -1 : a.targetId > b.targetId ? 1 : 0));
+    const targetIds = fees.map((fee) => fee.targetId);
+    const ordinal = this.ledger.getEntries().length;
+    const transactionId = `layout:${ordinal}:${targetIds.join("+") || "spec"}:${totalFeeCents}`;
+    const fingerprint = JSON.stringify([
+      "layout", this.shopId, ordinal,
+      fees.map((fee) => [fee.targetId, fee.amountCents]),
+      preparedSpecs.map((item) => [item.spec.containerId, item.spec.baseCapacity, item.spec.allowedCategoryIds]),
+    ]);
+    const existing = this.transactions.get(transactionId);
+    if (existing !== undefined) {
+      if (existing.type !== "layout" || existing.fingerprint !== fingerprint) {
+        throw new EconomyError("IDEMPOTENCY_CONFLICT", `布局结算交易 ${transactionId} 已用于不同参数。`);
+      }
+      return { transactionId, feeCents: existing.amountCents, targetIds: existing.targetIds, idempotent: true };
+    }
+
+    return this.transact((draft) => {
+      for (const prepared of preparedSpecs) {
+        const current = this.requireContainer(draft, prepared.spec.containerId);
+        draft.containers.set(
+          prepared.spec.containerId,
+          InventoryContainer.fromRecords(prepared.spec.containerId, "shelf", prepared.capacity, current.getRecords()),
+        );
+        draft.shelfCategoryAllowances.set(
+          prepared.spec.containerId,
+          prepared.spec.allowedCategoryIds === null ? null : Object.freeze([...prepared.spec.allowedCategoryIds]),
+        );
+      }
+      if (totalFeeCents > 0) {
+        if (draft.wallet.getBalanceCents() < totalFeeCents) {
+          throw new EconomyError("INSUFFICIENT_FUNDS", `余额不足：本次布局费用 ${totalFeeCents} 分，钱包 ${draft.wallet.getBalanceCents()} 分。`);
+        }
+        draft.wallet.debit(totalFeeCents);
+        draft.ledger.append({
+          entryId: `entry:${transactionId}`, transactionId, shopId: this.shopId, gameTime: ledgerTime, type: "layout",
+          cashDeltaCents: negateCents(totalFeeCents), revenueCents: 0, costOfGoodsSoldCents: 0, operatingExpenseCents: 0,
+        });
+        draft.transactions.set(transactionId, Object.freeze({
+          transactionId, type: "layout", fingerprint, amountCents: totalFeeCents, targetIds: Object.freeze([...targetIds]),
+        }));
+      }
+      return {
+        transactionId: totalFeeCents > 0 ? transactionId : null,
+        feeCents: totalFeeCents,
+        targetIds,
+        idempotent: false,
+      };
+    });
+  }
+
   /** 采购入库：价格只取已验证配置；多行/扣款/入库/账本/幂等记录一次提交。 */
   public purchaseStock(command: PurchaseStockCommand, gameTime: GameTime): PurchaseStockResult {
     const purchaseId = requireNonEmptyString(command.purchaseId, "purchaseId");
@@ -607,6 +766,13 @@ export class ShopEconomy {
       const to = this.requireContainer(draft, toContainerId);
       if (from.kind === to.kind) {
         throw new EconomyError("INVALID_TRANSFER", "库存转移必须发生在仓库与货架之间。");
+      }
+      if (to.kind === "shelf" && !this.isShelfItemAllowed(toContainerId, itemId)) {
+        const allowed = this.shelfCategoryAllowances.get(toContainerId) ?? null;
+        throw new EconomyError(
+          "SHELF_CATEGORY_RESTRICTED",
+          `该货架规格只收 ${allowed === null ? "配置" : allowed.join(" / ")} 品类，商品 ${itemId} 不能上架；请先下架不符品类或换回其他规格。`,
+        );
       }
       const costCents = from.removeAvailable(itemId, quantity);
       to.addStock(itemId, quantity, costCents);
@@ -854,7 +1020,11 @@ export class ShopEconomy {
    * 严格校验并恢复独立经营快照：拒绝坏类型、负库存/超额预留、账本与钱包不一致、
    * 预留与在途订单不一致、重复交易记录或引用已删除的商品/门店。
    */
-  public static restore(raw: unknown, config: GameConfigRegistry): ShopEconomy {
+  public static restore(
+    raw: unknown,
+    config: GameConfigRegistry,
+    shelfSpecs?: readonly StoreLayoutShelfSpecInput[],
+  ): ShopEconomy {
     const root = readSnapshotRecord(raw, "快照根");
     if (root.schemaVersion !== ECONOMY_SNAPSHOT_SCHEMA_VERSION) {
       snapshotFail(`schemaVersion 必须为 ${ECONOMY_SNAPSHOT_SCHEMA_VERSION}。`);
@@ -915,9 +1085,14 @@ export class ShopEconomy {
     const rawContainers = readSnapshotArray(root, "containers", "快照");
     const expectedContainers = new Map<string, { kind: InventoryContainerKind; capacity: number }>();
     const bonuses = capacityBonusesAtLevel(config.getGrowthRules(), shopLevel);
+    const effectiveSpecs = shelfSpecs ?? resolveStoreShelfSpecs(config.getStoreLayout().defaultLayout, config.getStoreLayout());
+    const specByContainer = new Map(effectiveSpecs.map((spec) => [spec.containerId, spec] as const));
+    const shelfCategoryAllowances = new Map<string, readonly string[] | null>();
     expectedContainers.set(shop.warehouseContainerId, { kind: "warehouse", capacity: shop.warehouseCapacity + bonuses.warehouse });
     for (const shelfId of shop.shelfContainerIds) {
-      expectedContainers.set(shelfId, { kind: "shelf", capacity: shop.shelfCapacity + bonuses.shelf });
+      const spec = specByContainer.get(shelfId);
+      expectedContainers.set(shelfId, { kind: "shelf", capacity: (spec?.baseCapacity ?? shop.shelfCapacity) + bonuses.shelf });
+      shelfCategoryAllowances.set(shelfId, spec?.allowedCategoryIds ?? null);
     }
     const containers = new Map<string, InventoryContainer>();
     for (let index = 0; index < rawContainers.length; index += 1) {
@@ -952,6 +1127,21 @@ export class ShopEconomy {
       }
       const container = InventoryContainer.fromRecords(containerId, expected.kind, expected.capacity, records);
       if (container.getTotalQuantity() > expected.capacity) snapshotFail(`容器 ${containerId} 库存超过容量。`);
+      const allowedCategories = shelfCategoryAllowances.get(containerId) ?? null;
+      if (allowedCategories !== null) {
+        for (const record of container.getRecords()) {
+          if (record.quantity <= 0) continue;
+          let categoryId = "";
+          try {
+            categoryId = config.getItem(record.itemId).categoryId;
+          } catch {
+            snapshotFail(`容器 ${containerId} 引用未知商品 ${record.itemId}。`);
+          }
+          if (!allowedCategories.includes(categoryId)) {
+            snapshotFail(`容器 ${containerId} 当前规格只收 ${allowedCategories.join(" / ")}，库存 ${record.itemId} 品类不符。`);
+          }
+        }
+      }
       containers.set(containerId, container);
     }
     if (containers.size !== expectedContainers.size) snapshotFail("快照缺少门店仓库或货架容器。");
@@ -1032,7 +1222,7 @@ export class ShopEconomy {
         rawTime.minuteOfDay >= config.getBalance().calendar.minutesPerDay
       ) snapshotFail(`账本 ${entryId} 的游戏时间非法。`);
       const type = entry.type;
-      if (type !== "purchase" && type !== "sale" && type !== "expense" && type !== "upgrade") snapshotFail(`账本 ${entryId} 类型非法。`);
+      if (type !== "purchase" && type !== "sale" && type !== "expense" && type !== "upgrade" && type !== "layout") snapshotFail(`账本 ${entryId} 类型非法。`);
       const cashDeltaCents = entry.cashDeltaCents;
       const revenueCents = entry.revenueCents;
       const costOfGoodsSoldCents = entry.costOfGoodsSoldCents;
@@ -1045,6 +1235,8 @@ export class ShopEconomy {
         if (cashDeltaCents !== revenueCents || operatingExpenseCents !== 0) snapshotFail(`销售账本 ${entryId} 字段关系不一致。`);
       } else if (type === "upgrade") {
         if (cashDeltaCents >= 0 || revenueCents !== 0 || costOfGoodsSoldCents !== 0 || operatingExpenseCents !== 0) snapshotFail(`升级账本 ${entryId} 字段关系不一致。`);
+      } else if (type === "layout") {
+        if (cashDeltaCents >= 0 || revenueCents !== 0 || costOfGoodsSoldCents !== 0 || operatingExpenseCents !== 0) snapshotFail(`布局费用账本 ${entryId} 字段关系不一致。`);
       } else if (revenueCents !== 0 || costOfGoodsSoldCents !== 0 || cashDeltaCents !== negateCents(operatingExpenseCents)) {
         snapshotFail(`费用账本 ${entryId} 字段关系不一致。`);
       }
@@ -1104,6 +1296,18 @@ export class ShopEconomy {
           || !isPositiveSafeInteger(costCents) || costCents !== rule.upgradeCostCents) snapshotFail(`升级交易记录 ${transactionId} 非法。`);
         transactions.set(transactionId, Object.freeze({ transactionId, type: "upgrade", fingerprint, upgradeId,
           fromLevel: fromLevel as number, toLevel: toLevel as number, costCents: costCents as MoneyCents }));
+      } else if (type === "layout") {
+        const amountCents = entry.amountCents;
+        const rawTargetIds = entry.targetIds;
+        if (!transactionId.startsWith("layout:") || !isPositiveSafeInteger(amountCents)
+          || !Array.isArray(rawTargetIds) || rawTargetIds.length === 0
+          || rawTargetIds.some((targetId) => typeof targetId !== "string" || targetId.trim() === "")) {
+          snapshotFail(`布局费用交易记录 ${transactionId} 非法。`);
+        }
+        transactions.set(transactionId, Object.freeze({
+          transactionId, type: "layout", fingerprint, amountCents: amountCents as MoneyCents,
+          targetIds: Object.freeze([...(rawTargetIds as string[])]),
+        }));
       } else {
         snapshotFail(`交易记录 ${transactionId} 类型非法。`);
       }
@@ -1119,10 +1323,12 @@ export class ShopEconomy {
         if (entry.type !== "expense" || entry.cashDeltaCents !== negateCents(record.amountCents) || entry.operatingExpenseCents !== record.amountCents) snapshotFail(`费用账本 ${entry.entryId} 与交易金额不一致。`);
       } else if (record.type === "upgrade") {
         if (entry.type !== "upgrade" || entry.cashDeltaCents !== negateCents(record.costCents)) snapshotFail(`升级账本 ${entry.entryId} 与交易金额不一致。`);
+      } else if (record.type === "layout") {
+        if (entry.type !== "layout" || entry.cashDeltaCents !== negateCents(record.amountCents)) snapshotFail(`布局费用账本 ${entry.entryId} 与交易金额不一致。`);
       }
     }
     for (const record of transactions.values()) {
-      if ((record.type === "purchase" || record.type === "sale" || record.type === "expense" || record.type === "upgrade") && !ledgerTransactionIds.has(record.transactionId)) snapshotFail(`交易记录 ${record.transactionId} 缺少账本记录。`);
+      if ((record.type === "purchase" || record.type === "sale" || record.type === "expense" || record.type === "upgrade" || record.type === "layout") && !ledgerTransactionIds.has(record.transactionId)) snapshotFail(`交易记录 ${record.transactionId} 缺少账本记录。`);
     }
     for (const rule of config.getGrowthRules().rules) {
       if (rule.toLevel <= shopLevel) {
@@ -1141,7 +1347,7 @@ export class ShopEconomy {
     }
 
     return new ShopEconomy(
-      config, shopId, shopLevel, equipmentIds, new Wallet(walletBalanceCents), ledger, containers, orders, retailPrices, transactions,
+      config, shopId, shopLevel, equipmentIds, new Wallet(walletBalanceCents), ledger, containers, orders, retailPrices, transactions, shelfCategoryAllowances,
     );
   }
 }

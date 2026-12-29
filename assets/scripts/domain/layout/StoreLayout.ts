@@ -46,7 +46,9 @@ export type StoreLayoutDraftOperation =
   | { readonly type: "move"; readonly instanceId: string; readonly gridX: number; readonly gridY: number }
   | { readonly type: "rotate"; readonly instanceId: string; readonly rotation: StoreModuleRotation }
   | { readonly type: "delete"; readonly instanceId: string }
-  | { readonly type: "set_facade_slot"; readonly slotId: string; readonly catalogId: string | null };
+  | { readonly type: "set_facade_slot"; readonly slotId: string; readonly catalogId: string | null }
+  | { readonly type: "set_shelf_variant"; readonly instanceId: string; readonly catalogId: string }
+  | { readonly type: "unlock_extension"; readonly extensionId: string };
 
 export type StoreLayoutDraftOutcome =
   | { readonly ok: true; readonly draft: StoreLayoutDraft; readonly issues: readonly [] }
@@ -110,6 +112,15 @@ interface StructuralResult {
   readonly issues: readonly StoreLayoutIssue[];
 }
 
+/** 所有结构操作都只能改 instances/unlockedRegions；版本与已解锁区域必须原样保留。 */
+function withWorking(working: StoreLayoutSnapshot, patch: Partial<Pick<StoreLayoutSnapshot, "instances" | "unlockedRegions">>): StoreLayoutSnapshot {
+  return {
+    schemaVersion: working.schemaVersion,
+    unlockedRegions: patch.unlockedRegions ?? working.unlockedRegions,
+    instances: patch.instances ?? working.instances,
+  };
+}
+
 /**
  * 只做结构套用（不校验几何合法性）：供 apply 与 preview 共用。
  * 对“未知实例/未知槽位/不可移动 facade”这类无法表达候选修改的情况直接返回 issue 与原 working。
@@ -122,7 +133,7 @@ function applyOperationStructurally(
   const instances = working.instances;
   switch (operation.type) {
     case "add": {
-      return { working: { schemaVersion: working.schemaVersion, instances: [...instances, operation.instance] }, issues: [] };
+      return { working: withWorking(working, { instances: [...instances, operation.instance] }), issues: [] };
     }
     case "move": {
       const index = instances.findIndex((candidate) => candidate.id === operation.instanceId);
@@ -135,7 +146,7 @@ function applyOperationStructurally(
       }
       const next = instances.slice();
       next[index] = { ...current, gridX: operation.gridX, gridY: operation.gridY };
-      return { working: { schemaVersion: working.schemaVersion, instances: next }, issues: [] };
+      return { working: withWorking(working, { instances: next }), issues: [] };
     }
     case "rotate": {
       const index = instances.findIndex((candidate) => candidate.id === operation.instanceId);
@@ -148,7 +159,7 @@ function applyOperationStructurally(
       }
       const next = instances.slice();
       next[index] = { ...current, rotation: operation.rotation };
-      return { working: { schemaVersion: working.schemaVersion, instances: next }, issues: [] };
+      return { working: withWorking(working, { instances: next }), issues: [] };
     }
     case "delete": {
       const index = instances.findIndex((candidate) => candidate.id === operation.instanceId);
@@ -156,7 +167,7 @@ function applyOperationStructurally(
         return { working, issues: [draftIssue("LAYOUT_UNKNOWN_INSTANCE_ID", "$.instances", `草稿中不存在模块实例 "${operation.instanceId}"。`, operation.instanceId)] };
       }
       return {
-        working: { schemaVersion: working.schemaVersion, instances: instances.filter((_item, candidateIndex) => candidateIndex !== index) },
+        working: withWorking(working, { instances: instances.filter((_item, candidateIndex) => candidateIndex !== index) }),
         issues: [],
       };
     }
@@ -170,7 +181,7 @@ function applyOperationStructurally(
       if (operation.catalogId === null) {
         if (existingIndex < 0) return { working, issues: [] };
         return {
-          working: { schemaVersion: working.schemaVersion, instances: instances.filter((_item, candidateIndex) => candidateIndex !== existingIndex) },
+          working: withWorking(working, { instances: instances.filter((_item, candidateIndex) => candidateIndex !== existingIndex) }),
           issues: [],
         };
       }
@@ -193,9 +204,48 @@ function applyOperationStructurally(
       if (existingIndex >= 0) {
         const next = instances.slice();
         next[existingIndex] = candidate;
-        return { working: { schemaVersion: working.schemaVersion, instances: next }, issues: [] };
+        return { working: withWorking(working, { instances: next }), issues: [] };
       }
-      return { working: { schemaVersion: working.schemaVersion, instances: [...instances, candidate] }, issues: [] };
+      return { working: withWorking(working, { instances: [...instances, candidate] }), issues: [] };
+    }
+    case "set_shelf_variant": {
+      const index = instances.findIndex((candidate) => candidate.id === operation.instanceId);
+      if (index < 0) {
+        return { working, issues: [draftIssue("LAYOUT_UNKNOWN_INSTANCE_ID", "$.instances", `草稿中不存在模块实例 "${operation.instanceId}"。`, operation.instanceId)] };
+      }
+      const current = instances[index]!;
+      if (current.kind !== "shelf" || current.spaceId !== "shop_floor") {
+        return { working, issues: [draftIssue("LAYOUT_SHELF_VARIANT_MISMATCH", `$.instances[${index}].catalogId`, "只有室内货架可以换规格。", current.id)] };
+      }
+      const currentEntry = findStoreModuleCatalogEntry(definition, current.catalogId);
+      const nextEntry = findStoreModuleCatalogEntry(definition, operation.catalogId);
+      if (nextEntry === undefined || nextEntry.kind !== "shelf" || nextEntry.spaceId !== "shop_floor") {
+        return { working, issues: [draftIssue("LAYOUT_SHELF_VARIANT_MISMATCH", `$.instances[${index}].catalogId`, `catalogId "${operation.catalogId}" 不是可换型的室内货架规格。`, current.id)] };
+      }
+      if (currentEntry === undefined || nextEntry.shelfContainerId !== currentEntry.shelfContainerId) {
+        return { working, issues: [draftIssue("LAYOUT_SHELF_VARIANT_MISMATCH", `$.instances[${index}].catalogId`, "货架规格必须属于同一容器（换型保留容器 ID/库存/价格/成本）。", current.id)] };
+      }
+      if (nextEntry.id === currentEntry.id) {
+        return { working, issues: [draftIssue("LAYOUT_SHELF_VARIANT_MISMATCH", `$.instances[${index}].catalogId`, "当前已是该货架规格。", current.id)] };
+      }
+      const next = instances.slice();
+      next[index] = { ...current, catalogId: nextEntry.id };
+      return { working: withWorking(working, { instances: next }), issues: [] };
+    }
+    case "unlock_extension": {
+      const extension = definition.extensions.find((candidate) => candidate.id === operation.extensionId);
+      if (extension === undefined) {
+        return { working, issues: [draftIssue("LAYOUT_UNKNOWN_EXTENSION", "$.operation.extensionId", `未知的扩建区 "${operation.extensionId}"。`)] };
+      }
+      if (working.unlockedRegions.includes(extension.id)) {
+        return { working, issues: [draftIssue("LAYOUT_INVALID_EXTENSIONS", "$.unlockedRegions", `扩建区「${extension.displayName}」已解锁，不能重复购买。`)] };
+      }
+      return {
+        working: withWorking(working, {
+          unlockedRegions: [...working.unlockedRegions, extension.id].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)),
+        }),
+        issues: [],
+      };
     }
     default: {
       const exhaustive: never = operation;

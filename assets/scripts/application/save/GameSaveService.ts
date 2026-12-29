@@ -28,6 +28,7 @@ import {
   createStoreEffectsService,
 } from "../layout/StoreLayoutRuntimeFactory";
 import { StoreLayoutDemandPolicy } from "../layout/StoreLayoutDemandPolicy";
+import { resolveStoreShelfSpecs } from "../../domain/layout/StoreShelfSpecs";
 import { computeConfigFingerprint } from "./ConfigFingerprint";
 import { GameSaveValidationError } from "./GameSaveErrors";
 import { SaveCompatibleCustomerStoreSimulation } from "./SaveCompatibleCustomerStoreSimulation";
@@ -207,14 +208,14 @@ export function createRestoredSaveComponents(
     moveSpeedUnitsPerSecond: config.getBalance().moveSpeedUnitsPerSecond,
     initialLocation: snapshot.navigation,
   }));
-  const economy = stage("economy", () => ShopEconomy.restore(snapshot.economy, config));
+  // TASK-025：布局先于经营恢复——货架容量/品类限制由同一已提交布局派生（layout v3）。
+  const storeLayout = stage("layout", () => StoreLayoutService.restore(snapshot.layout, config.getStoreLayout()));
+  const shelfSpecs = stage("layout", () => resolveStoreShelfSpecs(snapshot.layout, config.getStoreLayout()));
+  const economy = stage("economy", () => ShopEconomy.restore(snapshot.economy, config, shelfSpecs));
   // 事件调度状态先恢复（不触发、不抽随机），再构造引用它的顾客策略；未知 eventId 保留记录、忽略效果。
   const worldEvents = stage("worldEvents", () => restoreWorldEventRuntime(config, session, economy, snapshot.worldEvents, eventPackRaw));
   // TASK-010A：天气严格恢复（含独立 RNG/预报/影响），不重抽、不重放；先于顾客/收银构造。
   const weather = stage("weather", () => restoreWeatherRuntime(config, snapshot.weather, weatherRulesRaw));
-  // TASK-011A：布局严格恢复（validator 已把缺失/非法布局规范化为默认布局并记录诊断）；
-  // 布局不参与经营状态，只持有已提交快照；草稿永远不来自存档。
-  const storeLayout = stage("layout", () => StoreLayoutService.restore(snapshot.layout, config.getStoreLayout()));
   // TASK-011C/D/012E：布局派生效果/有效定价/动态路线与读档同一装配工厂；路由按恢复后的布局确定性重建。
   const storeLayoutEffects = createStoreEffectsService(config, storeLayout);
   const effectivePrice = createCustomerPriceResolver(config, economy, storeLayoutEffects);

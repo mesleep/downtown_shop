@@ -26,6 +26,12 @@ const RED = new Color(233, 140, 120, 255);
 const BUTTON = new Color(112, 71, 37, 255);
 const BUTTON_SELECTED = new Color(92, 75, 45, 255);
 const BUTTON_STROKE = new Color(215, 168, 102, 255);
+const CATEGORY_SHORT: Readonly<Record<string, string>> = {
+  category_snacks: "零食",
+  category_drinks: "饮料",
+  category_food: "食品",
+  category_stationery: "文具",
+};
 
 interface LooseLayoutService {
   startDraft?: () => unknown;
@@ -48,6 +54,9 @@ interface LooseLayoutService {
   addInteriorModule?: (catalogId: string, gridX: number, gridY: number, rotation?: number) => { ok: boolean; issues?: readonly { message?: string; code?: string }[]; instance?: { id?: string } };
   previewAddInteriorModule?: (catalogId: string, gridX: number, gridY: number, rotation?: number) => unknown;
   previewRotateDraftModule?: (instanceId: string, rotation: number) => { ok: boolean; issues?: readonly { message?: string; code?: string }[] } | undefined;
+  /** TASK-025：货架同容器规格切换 / 室内扩建区（草稿内）。 */
+  setShelfVariant?: (instanceId: string, catalogId: string) => { ok: boolean; issues?: readonly { message?: string; code?: string }[] };
+  unlockExtension?: (extensionId: string) => { ok: boolean; issues?: readonly { message?: string; code?: string }[] };
 }
 
 export interface ExteriorEditorCallbacks {
@@ -58,10 +67,43 @@ export interface ExteriorEditorCallbacks {
   readonly onUiEvent?: (event: AudioEventName) => void;
 }
 
+/** 少文字、具体原因：常见布局/可达性码给短标签，未知码回退到校验器原文。 */
+const ISSUE_SHORT: Readonly<Record<string, string>> = {
+  LAYOUT_OUT_OF_BOUNDS: "超出室内边界",
+  LAYOUT_OVERLAPS_FIXED_REGION: "压到固定设施",
+  LAYOUT_OVERLAPS_MODULE: "与其它家具重叠",
+  LAYOUT_OVERLAPS_FACADE_SLOT: "压到外立面槽位",
+  LAYOUT_FRONTAGE_OUT_OF_BOUNDS: "超出前坪",
+  LAYOUT_FRONTAGE_DOOR_CLEARANCE: "挡住门前净空",
+  LAYOUT_AREA_LOCKED: "扩建区未解锁",
+  LAYOUT_NOT_ROTATABLE: "该物件不可旋转",
+  LAYOUT_FACADE_SLOT_IMMOVABLE: "槽位固定不可移动",
+  LAYOUT_INVALID_GRID_COORDINATE: "格坐标非法",
+  LAYOUT_UNKNOWN_CATALOG_ID: "未知模块",
+  LAYOUT_SPACE_CATALOG_MISMATCH: "空间不匹配",
+  LAYOUT_SHELF_VARIANT_MISMATCH: "不能换成该规格",
+  ACCESS_ENTRANCE_BLOCKED: "挡住入口",
+  ACCESS_EXIT_BLOCKED: "挡住出口",
+  ACCESS_SHELF_MISSING: "缺少必需货架",
+  ACCESS_SHELF_INTERACTION_BLOCKED: "货架交互点被挡",
+  ACCESS_SHELF_UNREACHABLE: "走不到货架交互面",
+  ACCESS_QUEUE_BLOCKED: "收银队位不足",
+  ACCESS_CHECKOUT_UNREACHABLE: "收银台不可达",
+  ACCESS_STORAGE_UNREACHABLE: "库存区不可达",
+  ACCESS_DOOR_CLEARANCE_BLOCKED: "挡住门口",
+  ACCESS_WAITING_BLOCKED: "候位点不足",
+  ACCESS_PLAYER_BLOCKED: "玩家站位会被挡住",
+};
+
+function shortIssue(issue: { message?: string; code?: string } | null | undefined): string {
+  if (issue === null || issue === undefined) return "操作未生效";
+  return (issue.code !== undefined ? ISSUE_SHORT[issue.code] : undefined) ?? issue.message ?? issue.code ?? "操作未生效";
+}
+
 function issueText(result: { issues?: readonly { message?: string; code?: string }[] } | null | undefined): string {
   const first = result?.issues?.[0];
   if (first === undefined) return "操作未生效";
-  return first.message ?? first.code ?? "操作未生效";
+  return shortIssue(first);
 }
 
 /**
@@ -86,6 +128,9 @@ export class ExteriorEditorView {
   /** TASK-015C：装修镜头手形工具；开启时世界拖动只平移镜头，不选/拖家具。 */
   private cameraHandActive = false;
   private drag: { mode: "add" | "move"; instanceId?: string; catalogId?: string; offsetGx: number; offsetGy: number; rotation: number; gridX: number; gridY: number; moved: boolean } | null = null;
+  /** TASK-025：贴在世界根节点下的网格/候选格预览；只存在于编辑期间，关闭即销毁。 */
+  private gridRoot: Node | null = null;
+  private lastGridInfo: { gridX: number; gridY: number; col: number; row: number; cellsX: number; cellsY: number; rotation: number; valid: boolean; reason: string } | null = null;
 
   public constructor(
     private readonly parent: Node,
@@ -94,6 +139,7 @@ export class ExteriorEditorView {
     private readonly service: LooseLayoutService,
     private readonly callbacks: ExteriorEditorCallbacks,
     initialMode: "exterior" | "interior" = "exterior",
+    private readonly worldOverlayParent: Node | null = null,
   ) {
     this.mode = initialMode;
     this.selectedPaletteCatalogId = initialMode === "interior" ? "deco_plant" : "ext_pot_plant";
@@ -128,11 +174,13 @@ export class ExteriorEditorView {
       panelRect: this.panelRect,
       selectedPaletteCatalogId: this.selectedPaletteCatalogId,
       selectedModuleId: this.selectedModuleId,
+      gridInfo: this.lastGridInfo,
       notice: this.notice,
       noticeIsError: this.noticeIsError,
       draftActive: view?.draftActive ?? null,
       dirty: view?.dirty ?? null,
       previewActive: view?.previewActive ?? null,
+      revision: view?.revision ?? null,
       issues: Array.isArray(view?.issues) ? view.issues.map((i: any) => ({ code: i.code, message: i.message, instanceId: i.instanceId })) : [],
       exteriorEffects,
     };
@@ -263,6 +311,7 @@ export class ExteriorEditorView {
     addButton("ExteriorClose", "×", w / 2 - 24, top - 24, 28, 28, BUTTON, () => this.cancel(), 18);
     if (this.mode === "interior") {
       this.renderInteriorPanel(view, w, h, top, addLabel, addButton);
+      this.updateGridPreview();
       return;
     }
 
@@ -346,6 +395,7 @@ export class ExteriorEditorView {
     const footerY = -h / 2 + 34;
     addButton("ExteriorConfirm", "确认摆放", -72, footerY, 150, 38, new Color(39, 112, 94, 255), () => this.confirm(), 16);
     addButton("ExteriorCancel", "取消", 84, footerY, 150, 38, BUTTON, () => this.cancel(), 16);
+    this.updateGridPreview();
   }
 
   /** TASK-011B：店内装修面板（与 extern 面板共享标题行/关闭/确认取消位置；footer 使用 InteriorConfirm/InteriorCancel）。 */
@@ -373,7 +423,7 @@ export class ExteriorEditorView {
       addLabel("InteriorEffectsLine1", "暂无生效增益：把装饰放到货架附近（半径内）", 0, cursor, w - 28, 20, 14, MUTED, center);
       cursor -= 20;
     } else {
-      for (let index = 0; index < Math.min(3, lines.length); index += 1) {
+      for (let index = 0; index < Math.min(1, lines.length); index += 1) {
         addLabel(`InteriorEffectsLine${index + 1}`, lines[index] ?? "", 0, cursor, w - 28, 20, 14, CREAM, center);
         cursor -= 20;
       }
@@ -401,21 +451,54 @@ export class ExteriorEditorView {
       }, 15, this.selectedPaletteCatalogId === item.id);
     }
     cursor -= 60;
-    addButton("InteriorRotate", "旋转 R", -w / 2 + 52, cursor, 76, 25, BUTTON, () => this.rotateSelected(), 12);
-    addButton("InteriorRemove", "移除 Del", -w / 2 + 132, cursor, 72, 25, BUTTON, () => this.removeSelected(), 12);
-    addButton("InteriorUndo", "撤销", -w / 2 + 202, cursor, 56, 25, BUTTON, () => this.undo(), 12);
-    addButton("InteriorMoveCamera", this.cameraHandActive ? "视角 ✓" : "移动视角", -w / 2 + 274, cursor, 76, 25,
-      this.cameraHandActive ? GOLD : BUTTON, () => this.toggleCameraHand(), 12, this.cameraHandActive);
+    addButton("InteriorRotate", "旋转 R", -w / 2 + 48, cursor, 64, 26, BUTTON, () => this.rotateSelected(), 11);
+    addButton("InteriorRemove", "移除 Del", -w / 2 + 116, cursor, 64, 26, BUTTON, () => this.removeSelected(), 11);
+    addButton("InteriorUndo", "撤销", -w / 2 + 178, cursor, 52, 26, BUTTON, () => this.undo(), 11);
+    const extension = Array.isArray(view?.extensions) && view.extensions.length > 0 ? view.extensions[0] : null;
+    if (extension !== null) {
+      const unlocked = extension.unlocked === true;
+      const locks = Array.isArray(view?.extensions) ? view.extensions.filter((item: any) => item.unlocked !== true) : [];
+      const target = unlocked && locks.length > 0 ? locks[0] : extension;
+      const expandText = target.unlocked === true ? "已扩 ✓" : `扩建 ¥${Math.round(Number(target.costCents) / 100)}`;
+      addButton(`InteriorExpand_${target.id}`, expandText, -w / 2 + 242, cursor, 84, 26,
+        target.unlocked === true ? MINT : BUTTON, () => this.unlockExtension(target.id), 11);
+    }
+    addButton("InteriorMoveCamera", this.cameraHandActive ? "视角 ✓" : "视角", -w / 2 + 314, cursor, 56, 26,
+      this.cameraHandActive ? GOLD : BUTTON, () => this.toggleCameraHand(), 11, this.cameraHandActive);
     cursor -= 30;
 
     const modules: any[] = Array.isArray(view?.modules) ? view.modules : [];
     if (this.selectedModuleId !== null && !modules.some((m) => m.id === this.selectedModuleId)) this.selectedModuleId = null;
     const selectedModule = modules.find((m) => m.id === this.selectedModuleId) ?? null;
+    if (selectedModule !== null && selectedModule.kind === "shelf") {
+      const variants: any[] = (Array.isArray(view?.catalog) ? view.catalog : [])
+        .filter((item: any) => item.kind === "shelf" && item.shelfContainerId === selectedModule.shelfContainerId);
+      addLabel("InteriorShelfSpecTitle", "货架换型 · 保留容器/库存/单价", 0, cursor, w - 28, 18, 13, GOLD, center);
+      cursor -= 20;
+      const count = Math.max(1, variants.length);
+      const gap = 4;
+      const bw = Math.floor((w - 28 - gap * (count - 1)) / count);
+      for (let index = 0; index < variants.length; index += 1) {
+        const variant = variants[index]!;
+        const x = -w / 2 + 14 + bw / 2 + index * (bw + gap);
+        const selected = variant.id === selectedModule.catalogId;
+        const text = `${String(variant.displayName).replace(/^.*?(小架|大架|专架)$/, "$1")} ${Number(variant.shelfCapacity ?? 0)}`;
+        addButton(`InteriorShelfSpec_${variant.id}`, text, x, cursor, bw, 26, BUTTON, () => this.chooseShelfVariant(variant.id), 11, selected);
+      }
+      cursor -= 28;
+      const fee = Number(selectedModule.shelfSpecCostCents ?? 0);
+      const feeText = fee > 0 ? `¥${Math.round(fee / 100)}` : "原规格";
+      const cats = Array.isArray(selectedModule.productCategories) ? selectedModule.productCategories : [];
+      const catText = selectedModule.shelfEnforceCategories === true
+        ? "仅" + cats.map((id: string) => CATEGORY_SHORT[id] ?? id).join("/")
+        : "原陈列权限";
+      const dims = `${selectedModule.footprint?.cellsX ?? 0}×${selectedModule.footprint?.cellsY ?? 0}`;
+      addLabel("InteriorShelfSpecInfo", `${dims}格 · ${selectedModule.shelfCapacity ?? 0}件 · ${feeText} · ${catText}`, 0, cursor, w - 28, 18, 12, CREAM, center);
+      cursor -= 18;
+    }
     let statusLine = "点击/拖动模块移动 · 点空地放置 · R 旋转 · Del 删除";
     if (selectedModule !== null) {
-      statusLine = selectedModule.kind === "shelf"
-        ? `已选中：${selectedModule.displayName}（拖动移动/旋转；货架不可删）`
-        : `已选中：${selectedModule.displayName}（拖动移动；可旋转/删除）`;
+      statusLine = `已选 ${selectedModule.displayName} · 列${selectedModule.gridX + 1} 行${selectedModule.gridY + 1} · ${selectedModule.footprint?.cellsX ?? 0}×${selectedModule.footprint?.cellsY ?? 0}`;
     } else if (this.notice !== "") {
       statusLine = this.notice;
     }
@@ -428,16 +511,20 @@ export class ExteriorEditorView {
     let accessColor = MINT;
     if (view?.previewActive === true && Array.isArray(view?.issues) && view.issues.length > 0) {
       const first = view.issues[0];
-      accessText = `当前红框位置不可保存：${String(first.message ?? first.code ?? "非法位置")}`;
+      accessText = `当前红框位置不可保存：${shortIssue(first)}`;
       accessColor = RED;
     } else if (accessibility !== null && accessibility !== undefined && accessibility.ok === false) {
       const first = Array.isArray(accessibility.issues) ? accessibility.issues[0] : null;
-      accessText = String(first?.message ?? "可达性预检未通过：请调整布局");
+      accessText = "可达性预检未通过：" + shortIssue(first);
       accessColor = RED;
     }
     addLabel("InteriorAccessibility", accessText, 0, cursor, w - 28, 20, 14, accessColor, center);
     cursor -= 20;
-    addLabel("InteriorHint", "货架仅可移动/旋转；红框=越界/重叠/压固定区/堵通道", 0, cursor, w - 28, 20, 14, MUTED, center);
+    const gridInfo = this.lastGridInfo;
+    const hintText = gridInfo === null
+      ? "绿格 ✔可放 · 红格 ✖不可放 · 点选/拖动/旋转后确认"
+      : `${gridInfo.valid ? "✔ 可放" : "✖ " + (gridInfo.reason || "不可放")} · 列${gridInfo.col} 行${gridInfo.row} · ${gridInfo.cellsX}×${gridInfo.cellsY}`;
+    addLabel("InteriorHint", hintText, 0, cursor, w - 28, 20, 13, gridInfo !== null && !gridInfo.valid ? RED : MUTED, center);
 
     const footerY = -h / 2 + 34;
     addButton("InteriorConfirm", "确认装修", -72, footerY, 150, 38, new Color(39, 112, 94, 255), () => this.confirm(), 16);
@@ -451,6 +538,245 @@ export class ExteriorEditorView {
   private setNotice(text: string, isError: boolean): void {
     this.notice = text;
     this.noticeIsError = isError;
+  }
+
+  // ---- TASK-025：网格/行列/候选格预览 ------------------------------------------------
+
+  private candidateGridInfo(view: any): { gridX: number; gridY: number; rotation: number; cellsX: number; cellsY: number } | null {
+    if (this.mode === "interior") {
+      if (this.drag !== null) {
+        const drag = this.drag;
+        let catalogId: string | null = drag.catalogId ?? null;
+        if (drag.mode === "move" && drag.instanceId !== undefined) {
+          const mod = (Array.isArray(view?.modules) ? view.modules : []).find((m: any) => m.id === drag.instanceId);
+          catalogId = mod?.catalogId ?? catalogId;
+        }
+        const entry = (Array.isArray(view?.catalog) ? view.catalog : []).find((c: any) => c.id === catalogId);
+        if (entry === undefined) return null;
+        const swap = Math.abs(drag.rotation % 180) === 90;
+        return {
+          gridX: drag.gridX, gridY: drag.gridY, rotation: drag.rotation,
+          cellsX: swap ? entry.footprint.cellsY : entry.footprint.cellsX,
+          cellsY: swap ? entry.footprint.cellsX : entry.footprint.cellsY,
+        };
+      }
+      if (this.selectedModuleId !== null) {
+        const mod = (Array.isArray(view?.modules) ? view.modules : []).find((m: any) => m.id === this.selectedModuleId);
+        if (mod !== undefined) {
+          const rectWidth = Number(mod.rect?.width);
+          const rectHeight = Number(mod.rect?.height);
+          return {
+            gridX: mod.gridX, gridY: mod.gridY, rotation: Number(mod.rotation) || 0,
+            cellsX: Math.max(1, Math.round(Number(mod.footprint?.cellsX ?? (Number.isFinite(rectWidth) ? rectWidth / 16 : 1)))),
+            cellsY: Math.max(1, Math.round(Number(mod.footprint?.cellsY ?? (Number.isFinite(rectHeight) ? rectHeight / 16 : 1)))),
+          };
+        }
+      }
+      return null;
+    }
+    const catalog: any[] = this.mode === "exterior" && Array.isArray(view?.frontage?.catalog) ? view.frontage.catalog : [];
+    let catalogId: string | null = null;
+    let gridX: number | null = null;
+    let gridY: number | null = null;
+    let rotation = 0;
+    if (this.drag !== null) {
+      catalogId = this.drag.catalogId ?? null;
+      if (this.drag.mode === "move" && this.drag.instanceId !== undefined) {
+        const mod = (Array.isArray(view?.frontage?.modules) ? view.frontage.modules : []).find((m: any) => m.id === this.drag!.instanceId);
+        catalogId = mod?.catalogId ?? catalogId;
+      }
+      gridX = this.drag.gridX; gridY = this.drag.gridY; rotation = this.drag.rotation;
+    } else if (this.selectedModuleId !== null) {
+      const mod = (Array.isArray(view?.frontage?.modules) ? view.frontage.modules : []).find((m: any) => m.id === this.selectedModuleId);
+      if (mod !== undefined) {
+        catalogId = mod.catalogId; gridX = mod.gridX; gridY = mod.gridY; rotation = Number(mod.rotation) || 0;
+      }
+    }
+    if (catalogId === null || gridX === null || gridY === null) return null;
+    const entry = catalog.find((c: any) => c.id === catalogId);
+    if (entry === undefined) return null;
+    const swap = Math.abs(rotation % 180) === 90;
+    return {
+      gridX, gridY, rotation,
+      cellsX: swap ? entry.footprint.cellsY : entry.footprint.cellsX,
+      cellsY: swap ? entry.footprint.cellsX : entry.footprint.cellsY,
+    };
+  }
+
+  private computeGridInfo(view: any): void {
+    this.lastGridInfo = null;
+    if (view === null || view === undefined) return;
+    let candidate = this.candidateGridInfo(view);
+    // 拖拽结束后非法落点只以 preview 存在：从预览实例恢复候选格，继续显示红格×与原因。
+    if (candidate === null && view.previewActive === true) {
+      const source = this.mode === "interior" ? view.modules : view.frontage?.modules;
+      const previewModule = (Array.isArray(source) ? source : []).find((item: any) => typeof item.id === "string" && item.id.includes("_preview"));
+      if (previewModule !== undefined) {
+        const catalog = this.mode === "interior" ? view.catalog : view.frontage?.catalog;
+        const entry = (Array.isArray(catalog) ? catalog : []).find((item: any) => item.id === previewModule.catalogId);
+        if (entry !== undefined) {
+          const rotation = Number(previewModule.rotation) || 0;
+          const swap = Math.abs(rotation % 180) === 90;
+          candidate = {
+            gridX: Number(previewModule.gridX), gridY: Number(previewModule.gridY), rotation,
+            cellsX: swap ? Number(entry.footprint.cellsY) : Number(entry.footprint.cellsX),
+            cellsY: swap ? Number(entry.footprint.cellsX) : Number(entry.footprint.cellsY),
+          };
+        }
+      }
+    }
+    if (candidate === null) return;
+    const issues: readonly { message?: string; code?: string }[] = Array.isArray(view.issues) ? view.issues : [];
+    let valid = issues.length === 0;
+    let reason = issues.length > 0 ? shortIssue(issues[0]) : "";
+    if (this.mode === "interior") {
+      const access = view.accessibility;
+      if (access !== null && access !== undefined && access.ok === false) {
+        valid = false;
+        const first = Array.isArray(access.issues) ? access.issues[0] : null;
+        reason = shortIssue(first);
+      }
+    }
+    this.lastGridInfo = {
+      ...candidate,
+      col: candidate.gridX + 1,
+      row: candidate.gridY + 1,
+      valid,
+      reason,
+    };
+  }
+
+  private clearGridOverlay(): void {
+    if (this.gridRoot !== null && this.gridRoot.isValid) this.gridRoot.destroy();
+    this.gridRoot = null;
+  }
+
+  private updateGridPreview(): void {
+    const view = this.readView();
+    this.computeGridInfo(view);
+    this.drawGridOverlay(view);
+  }
+
+  private drawGridOverlay(view: any): void {
+    this.clearGridOverlay();
+    const parent = this.worldOverlayParent;
+    if (parent === null || !parent.isValid) return;
+    if (this.callbacks.indoor === true && this.mode === "exterior") return; // 店内门面草稿在面板内自带 16px 网格
+    let ox = 0; let oy = 0; let cols = 0; let rows = 0; let cell = 16;
+    if (this.mode === "interior") {
+      const space = view?.gridSpace;
+      if (space === undefined || space === null) return;
+      ox = Number(space.originX); oy = Number(space.originY); cols = Number(space.cols); rows = Number(space.rows); cell = Number(space.cellSize) || 16;
+    } else {
+      const frontage = view?.frontage;
+      if (frontage === undefined || frontage === null) return;
+      ox = Number(frontage.origin.x); oy = Number(frontage.origin.y);
+      cols = Number(frontage.gridWidth); rows = Number(frontage.gridHeight); cell = Number(view.gridSize) || 16;
+    }
+    const node = new Node("LayoutGridOverlay");
+    node.layer = parent.layer;
+    node.parent = parent;
+    node.setPosition(0, 0, 0);
+    const g = node.addComponent(Graphics);
+    g.lineWidth = 1;
+    g.strokeColor = new Color(255, 249, 236, 58);
+    for (let index = 0; index <= cols; index += 1) {
+      g.moveTo(ox + index * cell, oy); g.lineTo(ox + index * cell, oy + rows * cell);
+    }
+    for (let index = 0; index <= rows; index += 1) {
+      g.moveTo(ox, oy + index * cell); g.lineTo(ox + cols * cell, oy + index * cell);
+    }
+    g.stroke();
+    // 未解锁扩建区用琥珀色淡填充，提示“可解锁但暂不可摆”。
+    if (this.mode === "interior" && Array.isArray(view?.extensions)) {
+      for (const extension of view.extensions) {
+        if (extension.unlocked === true) continue;
+        g.fillColor = new Color(241, 201, 109, 54);
+        g.rect(extension.rect.x, extension.rect.y, extension.rect.width, extension.rect.height);
+        g.fill();
+      }
+    }
+    // 入口箭头（S 侧门洞朝店内）。
+    if (this.mode === "interior" && Array.isArray(view?.fixedRegions)) {
+      const entrance = view.fixedRegions.find((region: any) => region.kind === "entrance");
+      if (entrance !== undefined) {
+        const cx = entrance.rect.x + entrance.rect.width / 2;
+        const topY = entrance.rect.y + entrance.rect.height + 22;
+        g.strokeColor = GOLD; g.fillColor = GOLD; g.lineWidth = 2;
+        g.moveTo(cx, topY - 18); g.lineTo(cx, topY); g.stroke();
+        g.moveTo(cx - 7, topY - 7); g.lineTo(cx, topY + 2); g.lineTo(cx + 7, topY - 7); g.stroke();
+      }
+    }
+    const info = this.lastGridInfo;
+    if (info !== null) {
+      const x = ox + info.gridX * cell;
+      const y = oy + info.gridY * cell;
+      const width = info.cellsX * cell;
+      const height = info.cellsY * cell;
+      g.lineWidth = 2;
+      if (info.valid) {
+        g.fillColor = new Color(43, 146, 120, 70);
+        g.strokeColor = MINT;
+      } else {
+        g.fillColor = new Color(233, 140, 120, 82);
+        g.strokeColor = RED;
+      }
+      g.rect(x, y, width, height); g.fill(); g.stroke();
+      if (!info.valid) {
+        g.lineWidth = 1;
+        for (let cx = 0; cx < info.cellsX; cx += 1) {
+          for (let cy = 0; cy < info.cellsY; cy += 1) {
+            const px = x + cx * cell; const py = y + cy * cell;
+            g.moveTo(px, py); g.lineTo(px + cell, py + cell);
+            g.moveTo(px + cell, py); g.lineTo(px, py + cell);
+          }
+        }
+        g.stroke();
+      }
+    }
+    // 每 4 格的 1 基行列刻度（少字）。
+    for (let col = 0; col < cols; col += 4) {
+      const labelNode = new Node(`GridCol_${col + 1}`); labelNode.layer = parent.layer; labelNode.parent = node;
+      labelNode.addComponent(UITransform).setContentSize(26, 12);
+      labelNode.setPosition(ox + (col + 0.5) * cell, oy - 10, 0);
+      const label = labelNode.addComponent(Label);
+      label.string = String(col + 1); label.fontSize = 10; label.lineHeight = 12; label.useSystemFont = true; label.color = CREAM;
+    }
+    for (let row = 0; row < rows; row += 4) {
+      const labelNode = new Node(`GridRow_${row + 1}`); labelNode.layer = parent.layer; labelNode.parent = node;
+      labelNode.addComponent(UITransform).setContentSize(26, 12);
+      labelNode.setPosition(ox - 14, oy + (row + 0.5) * cell, 0);
+      const label = labelNode.addComponent(Label);
+      label.string = String(row + 1); label.fontSize = 10; label.lineHeight = 12; label.useSystemFont = true; label.color = CREAM;
+    }
+    this.gridRoot = node;
+  }
+
+  private chooseShelfVariant(catalogId: string): void {
+    if (this.selectedModuleId === null) return;
+    let result: { ok: boolean; issues?: readonly { message?: string; code?: string }[] } | undefined;
+    try { result = this.service.setShelfVariant?.(this.selectedModuleId, catalogId); } catch { result = undefined; }
+    if (result?.ok === true) {
+      this.setNotice("已换型：库存、单价、成本保留；确认时计费（不符品类先下架）", false);
+      this.emitUiEvent("ui.click");
+    } else {
+      this.setNotice(issueText(result), true);
+      this.emitUiEvent("ui.blocked");
+    }
+    this.refresh();
+  }
+
+  private unlockExtension(extensionId: string): void {
+    let result: { ok: boolean; issues?: readonly { message?: string; code?: string }[] } | undefined;
+    try { result = this.service.unlockExtension?.(extensionId); } catch { result = undefined; }
+    if (result?.ok === true) {
+      this.setNotice("扩建已加入草稿：确认时一次性计费；取消/余额不足不扣费", false);
+      this.emitUiEvent("ui.click");
+    } else {
+      this.setNotice(issueText(result), true);
+      this.emitUiEvent("ui.blocked");
+    }
+    this.refresh();
   }
 
   private applyFacade(slotId: string, catalogId: string | null): void {
@@ -522,7 +848,8 @@ export class ExteriorEditorView {
 
   private undo(): void {
     // 红色非法预览不是草稿操作：撤销先取消预览、保留之前已放置的合法模块；再次撤销才回退草稿栈。
-    if (this.mode === "interior" && this.readView()?.previewActive === true) {
+    // 室内/前坪共用同一 preview 语义（TASK-025 统一）。
+    if (this.readView()?.previewActive === true) {
       try { this.service.clearDraftPreview?.(); } catch { /* ignore */ }
       this.setNotice("已取消红框预览；布局未改动", false);
       this.emitUiEvent("ui.click");
@@ -538,12 +865,13 @@ export class ExteriorEditorView {
   }
 
   private confirm(): void {
-    if (this.mode === "interior") {
+    {
       const view = this.readView();
-      if (view?.previewActive === true && Array.isArray(view?.issues) && view.issues.length > 0) {
-        // 红色非法预览不是草稿状态：必须先移回合法位置/撤销；避免用户误以为确认了红框位置。
+      if (view?.previewActive === true) {
+        // 预览不是草稿状态：必须先移回合法位置/撤销；避免用户误以为确认了红框/空地候选位置。
         this.emitUiEvent("ui.blocked");
-        this.setNotice(`无法确认：当前红框位置非法（${String(view.issues[0].message ?? view.issues[0].code ?? "请调整")}）`, true);
+        const issue = Array.isArray(view.issues) && view.issues.length > 0 ? shortIssue(view.issues[0]) : "请先完成或取消当前拖动预览";
+        this.setNotice(`无法确认：当前预览未落入草稿（${issue}）；先点空位/撤销或取消预览`, true);
         this.refresh();
         return;
       }
@@ -573,6 +901,7 @@ export class ExteriorEditorView {
   }
 
   private destroyRoot(): void {
+    this.clearGridOverlay();
     if (this.root.isValid) this.root.destroy();
   }
 
@@ -727,6 +1056,7 @@ export class ExteriorEditorView {
       this.drag.offsetGx = Math.max(0, Math.min(target.cellsX - 1, Math.floor((worldX - target.gridX * 16) / 16)));
       this.drag.offsetGy = Math.max(0, Math.min(target.cellsY - 1, Math.floor((worldY - target.gridY * 16) / 16)));
       this.previewAt(worldX, worldY);
+      this.updateGridPreview();
       return true;
     }
     return false;
@@ -804,6 +1134,7 @@ export class ExteriorEditorView {
       this.drag.offsetGx = Math.max(0, Math.min(7, Math.floor((wp.x - (TOWN_FRONTAGE_ORIGIN.x + target.gridX * TOWN_FRONTAGE_GRID)) / TOWN_FRONTAGE_GRID)));
       this.drag.offsetGy = Math.max(0, Math.min(7, Math.floor((wp.y - (TOWN_FRONTAGE_ORIGIN.y + target.gridY * TOWN_FRONTAGE_GRID)) / TOWN_FRONTAGE_GRID)));
       this.previewAt(wp.x, wp.y);
+      this.updateGridPreview();
       return true;
     }
     return false;
@@ -854,7 +1185,10 @@ export class ExteriorEditorView {
       return;
     }
     const wp = this.worldPoint(uiX, uiY);
-    if (wp !== null) this.previewAt(wp.x, wp.y);
+    if (wp !== null) {
+      this.previewAt(wp.x, wp.y);
+      this.updateGridPreview();
+    }
   }
 
   public handlePointerEnd(uiX: number, uiY: number): void {

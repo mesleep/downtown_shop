@@ -74,7 +74,7 @@ function makeFacadeInstance(slotId: string, catalogId: string, overrides: Partia
 }
 
 function snapshotOf(...instances: StoreModuleInstance[]): StoreLayoutSnapshot {
-  return { schemaVersion: 2, instances };
+  return { schemaVersion: 3, unlockedRegions: definition.extensions.map((extension) => extension.id), instances };
 }
 
 /** 室内候选 + 默认 exterior（严格校验要求至少 1 个 exterior 实例）。 */
@@ -179,7 +179,7 @@ describe("TASK-011A/012D StoreLayout 几何：footprint / 旋转 / 交互点 / �
 
 describe("TASK-011A/012D 放置合法性：interior / facade / frontage 分区规则", () => {
   it("默认布局合法；实例按 id 规范化排序返回；空 interior 合法；空 exterior 被严格校验拒绝（LAYOUT_MISSING_EXTERIOR）", () => {
-    const reordered = snapshotOf(...[...defaultSnapshot.instances].reverse());
+    const reordered = { ...snapshotOf(...[...defaultSnapshot.instances].reverse()), unlockedRegions: defaultSnapshot.unlockedRegions };
     const result = validateStoreLayoutSnapshot(reordered, definition);
     expect(result.ok).toBe(true);
     if (!result.ok) throw new Error("expected valid layout");
@@ -337,11 +337,11 @@ describe("TASK-011A/012D 放置合法性：interior / facade / frontage 分区�
       schemaVersion: 1,
       instances: defaultInterior.map((instance) => ({ id: instance.id, catalogId: instance.catalogId, kind: instance.kind, gridX: instance.gridX, gridY: instance.gridY, rotation: instance.rotation, level: instance.level })),
     })).toContain("LAYOUT_UNSUPPORTED_SCHEMA");
-    expect(issueCodesOfSnapshot({ schemaVersion: 2, instances: defaultSnapshot.instances, extra: 1 })).toContain("LAYOUT_UNKNOWN_FIELD");
+    expect(issueCodesOfSnapshot({ ...snapshotOf(...defaultSnapshot.instances), extra: 1 })).toContain("LAYOUT_UNKNOWN_FIELD");
     expect(issueCodesOfSnapshot(null)).toEqual(["LAYOUT_INVALID_ROOT"]);
     expect(issueCodesOfSnapshot([])).toEqual(["LAYOUT_INVALID_ROOT"]);
-    expect(issueCodesOfSnapshot({ schemaVersion: 2, instances: {} })).toContain("LAYOUT_INVALID_INSTANCES");
-    expect(issueCodesOfSnapshot({ schemaVersion: 2 })).toContain("LAYOUT_MISSING_FIELD");
+    expect(issueCodesOfSnapshot({ schemaVersion: 3, unlockedRegions: [], instances: {} })).toContain("LAYOUT_INVALID_INSTANCES");
+    expect(issueCodesOfSnapshot({ schemaVersion: 3 })).toContain("LAYOUT_MISSING_FIELD");
     expect(issueCodesOfSnapshot(snapshotOf("not-an-object" as unknown as StoreModuleInstance))).toContain("LAYOUT_INVALID_INSTANCE");
     // 未知 spaceId → envelope 级（整份回退）。
     expect(issueCodesOfSnapshot(snapshotOf(...defaultSnapshot.instances, { ...makeInstance("ext_pot_plant", "bad_space", 1, 3), spaceId: "shop_roof" as never })))
@@ -460,7 +460,7 @@ describe("TASK-011A/012D 草稿：interior + exterior 统一操作（add/move/ro
   });
 
   it("move / rotate / delete：interior + frontage 生效；facade 不可移动/旋转；失败保持原草稿", () => {
-    const draft = createStoreLayoutDraft(defaultSnapshot);
+    const draft = createStoreLayoutDraft({ ...defaultSnapshot, unlockedRegions: definition.extensions.map((extension) => extension.id) });
     const moved = applyStoreLayoutDraftOperation(draft, definition, { type: "move", instanceId: "shelf_daily_main", gridX: 30, gridY: 20 });
     expect(moved.ok).toBe(true);
     if (!moved.ok) throw new Error("move should succeed");
@@ -742,7 +742,7 @@ describe("TASK-011A/012D 草稿：interior + exterior 统一操作（add/move/ro
     const first = run();
     expect(run()).toBe(first);
     const parsed = JSON.parse(first) as StoreLayoutSnapshot;
-    expect(parsed.schemaVersion).toBe(2);
+    expect(parsed.schemaVersion).toBe(3);
     expect(parsed.instances.every((instance) => Number.isSafeInteger(instance.gridX) && Number.isSafeInteger(instance.gridY))).toBe(true);
   });
 

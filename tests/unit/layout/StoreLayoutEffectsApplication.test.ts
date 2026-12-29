@@ -158,7 +158,7 @@ describe("TASK-011D/012E 应用层：有效售价、购买权重、耐心、到�
     expect(policy.patienceMultiplierBps("shop_main", { ...OFFER_WATER_DAILY, itemId: "item_spicy_snack", categoryId: "category_snacks" })).toBe(10000);
 
     // 无装饰中性快照 = 基础策略原值
-    const neutralPolicy = new StoreLayoutDemandPolicy(NEUTRAL_CUSTOMER_DEMAND_POLICY, serviceFor({ schemaVersion: 2, instances: [] }));
+    const neutralPolicy = new StoreLayoutDemandPolicy(NEUTRAL_CUSTOMER_DEMAND_POLICY, serviceFor({ schemaVersion: 3, unlockedRegions: [], instances: [] }));
     expect(neutralPolicy.spawnProbabilityMultiplierBps("shop_main")).toBe(10000);
     expect(neutralPolicy.assess("shop_main", OFFER_WATER_DAILY)).toEqual({ demandMultiplierBps: 10000, priceAcceptanceMultiplierBps: 10000 });
     expect(neutralPolicy.firstPurchaseIntentMultiplierBps("shop_main", OFFER_WATER_DAILY)).toBe(10000);
@@ -175,7 +175,7 @@ describe("TASK-011D/012E 应用层：有效售价、购买权重、耐心、到�
 
     // 覆盖：店内区域装饰 +5% → 158；订单/收银/账本按锁定有效单价结算
     const resolver = (containerId: string, itemId: string, basePriceCents: number): number =>
-      serviceFor({ schemaVersion: 2, instances: [] }).effectivePriceCents(containerId, itemId, basePriceCents) + 8;
+      serviceFor({ schemaVersion: 3, unlockedRegions: [], instances: [] }).effectivePriceCents(containerId, itemId, basePriceCents) + 8;
     const gateway = new ShopEconomyCustomerGateway(economy, resolver);
     const reserved = gateway.reserve({ orderId: "eff-order", shopId: "shop_main", customerId: "c_eff", lines: [{ itemId: WATER, containerId: SNACK_SHELF, quantity: 2 }] });
     expect(reserved.totalCents).toBe(316);

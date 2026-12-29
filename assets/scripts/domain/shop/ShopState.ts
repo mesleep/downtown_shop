@@ -79,12 +79,44 @@ export interface UpgradeShopResult {
   readonly costCents: MoneyCents; readonly idempotent: boolean;
 }
 
+/** TASK-025：一次确认提交的布局费用（货架换型/扩建等，分）。 */
+export interface StoreLayoutFeeItem {
+  readonly targetId: string;
+  readonly amountCents: MoneyCents;
+}
+export interface StoreLayoutShelfSpecInput {
+  readonly containerId: string;
+  readonly baseCapacity: number;
+  /** null = 不限制品类（024 默认三架保持原权限）。 */
+  readonly allowedCategoryIds: readonly string[] | null;
+}
+export interface StoreLayoutSettlementCommand {
+  readonly shopId: string;
+  readonly fees: readonly StoreLayoutFeeItem[];
+  readonly shelfSpecs: readonly StoreLayoutShelfSpecInput[];
+}
+export interface StoreLayoutSettlementResult {
+  /** 无费用时为 null；有费用时是该次确认的唯一账本交易 id。 */
+  readonly transactionId: string | null;
+  readonly feeCents: MoneyCents;
+  readonly targetIds: readonly string[];
+  readonly idempotent: boolean;
+}
+export interface StoreLayoutTransactionRecord {
+  readonly transactionId: string;
+  readonly type: "layout";
+  readonly fingerprint: string;
+  readonly amountCents: MoneyCents;
+  readonly targetIds: readonly string[];
+}
+
 export type EconomyTransactionRecord =
   | PurchaseTransactionRecord
   | SaleTransactionRecord
   | TransferTransactionRecord
   | ExpenseTransactionRecord
-  | UpgradeTransactionRecord;
+  | UpgradeTransactionRecord
+  | StoreLayoutTransactionRecord;
 
 /** 独立经营快照 v1；完整存档/跨系统整合留给 TASK-012。 */
 export interface EconomySnapshot {

@@ -68,22 +68,23 @@ function interiorDeco(id: string, catalogId: string, gridX: number, gridY: numbe
 }
 
 function withInstances(snapshot: StoreLayoutSnapshot, ...added: StoreModuleInstance[]): StoreLayoutSnapshot {
-  return { schemaVersion: snapshot.schemaVersion, instances: [...snapshot.instances, ...added] };
+  return { schemaVersion: snapshot.schemaVersion, unlockedRegions: snapshot.unlockedRegions, instances: [...snapshot.instances, ...added] };
 }
 
 function withoutInstance(snapshot: StoreLayoutSnapshot, id: string): StoreLayoutSnapshot {
-  return { schemaVersion: snapshot.schemaVersion, instances: snapshot.instances.filter((instance) => instance.id !== id) };
+  return { schemaVersion: snapshot.schemaVersion, unlockedRegions: snapshot.unlockedRegions, instances: snapshot.instances.filter((instance) => instance.id !== id) };
 }
 
 function replaceInstance(snapshot: StoreLayoutSnapshot, id: string, patch: Partial<StoreModuleInstance>): StoreLayoutSnapshot {
   return {
     schemaVersion: snapshot.schemaVersion,
+    unlockedRegions: snapshot.unlockedRegions,
     instances: snapshot.instances.map((instance) => (instance.id === id ? { ...instance, ...patch } : instance)),
   };
 }
 
 function reversed(snapshot: StoreLayoutSnapshot): StoreLayoutSnapshot {
-  return { schemaVersion: snapshot.schemaVersion, instances: [...snapshot.instances].reverse() };
+  return { schemaVersion: snapshot.schemaVersion, unlockedRegions: snapshot.unlockedRegions, instances: [...snapshot.instances].reverse() };
 }
 
 /** 测试侧独立几何：所有障碍（固定非 entrance + 室内模块）矩形。 */

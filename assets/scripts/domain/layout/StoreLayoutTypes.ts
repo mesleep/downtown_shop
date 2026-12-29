@@ -1,5 +1,5 @@
 /**
- * TASK-011A / TASK-012D — 商店布局（StoreLayout）纯数据契约（snapshot schemaVersion 2）。
+ * TASK-011A / TASK-012D / TASK-025 — 商店布局（StoreLayout）纯数据契约（snapshot schemaVersion 3）。
  *
  * 坐标约定（16px 网格，整数存档，无浮点）：
  * - 世界坐标与 locations.json / Cocos 场景一致：x 向右、y 向上，单位 px。
@@ -14,21 +14,31 @@
  *   交互点随外接矩形中心旋转（室内货架；店外装饰无交互点）。
  * - level 为 1 起始的正整数（预留 011B 升级）；011A/012D 只持久化并校验。
  *
- * 存档只保存已提交的 `StoreLayoutSnapshot`（interior + exterior 全量实例）；草稿 StoreLayoutDraft
- * 永远不进存档。`slotId` 仅 facade 实例非 null；其余空间为 null。
+ * 存档只保存已提交的 `StoreLayoutSnapshot`（interior + exterior 全量实例 + unlockedRegions）；
+ * 草稿 StoreLayoutDraft 永远不进存档。`slotId` 仅 facade 实例非 null；其余空间为 null。
+ * TASK-025：v3 新增 unlockedRegions（已付费扩建区，排序）；定义 v3 新增 extensions 与货架规格字段。
  */
 
 /** `default-store-layout.json` 在 resources/configs 下的资源名（文件名带连字符，沿用架构师要求）。 */
 export const STORE_LAYOUT_RESOURCE_NAME = "default-store-layout";
 export const STORE_LAYOUT_RESOURCE_FILE = "default-store-layout.json";
 
-/** 布局快照（存档 layout section）的 schema 版本：v2 = 新增 area/spaceId/slotId + exterior 空间。 */
-export const STORE_LAYOUT_SCHEMA_VERSION = 2 as const;
+/**
+ * 布局快照（存档 layout section）的 schema 版本：
+ * - v2 = area/spaceId/slotId + exterior 空间（TASK-012D）；
+ * - v3 = 新增规范化 unlockedRegions（已付费扩建区，TASK-025）。
+ */
+export const STORE_LAYOUT_SCHEMA_VERSION = 3 as const;
+/** v2 快照（无 unlockedRegions）；仅用于 v2→v3 迁移。 */
+export const STORE_LAYOUT_SCHEMA_VERSION_V2 = 2 as const;
 /** v1 快照（纯 interior，无 area/spaceId）；仅用于 v4→v5 迁移。 */
 export const STORE_LAYOUT_SCHEMA_VERSION_V1 = 1 as const;
 
-/** 布局资源（default-store-layout.json）的 schema 版本：v2 = 增加 exterior（facadeSlots + 前坪目录 + 默认 exterior）。 */
-export const STORE_LAYOUT_DEFINITION_SCHEMA_VERSION = 2 as const;
+/**
+ * 布局资源（default-store-layout.json）的 schema 版本：
+ * v3 = 货架规格字段（capacity/cost/category/artKey）+ extensions（付费扩建区）。
+ */
+export const STORE_LAYOUT_DEFINITION_SCHEMA_VERSION = 3 as const;
 
 /** 放置网格边长（px）。 */
 export const STORE_LAYOUT_GRID_SIZE = 16 as const;
@@ -89,6 +99,14 @@ export interface StoreModuleInstance {
 export interface StoreLayoutSnapshot {
   readonly schemaVersion: typeof STORE_LAYOUT_SCHEMA_VERSION;
   readonly instances: readonly StoreModuleInstance[];
+  /** 已解锁扩建区的稳定 id，规范化时按 UTF-16 码元升序。 */
+  readonly unlockedRegions: readonly string[];
+}
+
+/** 旧版 v2 快照（TASK-012D/024，无 unlockedRegions）；只用于迁移。 */
+export interface StoreLayoutSnapshotV2 {
+  readonly schemaVersion: typeof STORE_LAYOUT_SCHEMA_VERSION_V2;
+  readonly instances: readonly StoreModuleInstance[];
 }
 
 /** 旧版 v1 快照（TASK-011A 存档 v4；仅 interior，无 area/spaceId/slotId）。只在迁移代码中使用。 */
@@ -143,11 +161,19 @@ export interface StoreModuleCatalogEntry {
   readonly footprint: StoreFootprint;
   /** 美术资源 key；011A 室内为占位路径，012D 店外对齐 PIXEL_ART_TOWN_KEYS（shop_sign_warm/deco_pot_plant…）。 */
   readonly spriteAssetId: string;
+  /** 室内美术 key（默认 = 目录 id；规格变体可复用基础架素材）。 */
+  readonly artKey: string;
   readonly rotatable: boolean;
   /** 货架：可售商品类别（config categories 的 leaf category id）。装饰为 []。 */
   readonly productCategories: readonly string[];
   /** 货架：对应经济系统里的货架容器 ID（如 shop_shelf_snacks）。装饰为 null。 */
   readonly shelfContainerId: string | null;
+  /** 货架：基础容量（不含店铺等级加成）。装饰为 null。 */
+  readonly shelfCapacity: number | null;
+  /** 货架：换型费用（分，TUNING；0 = 默认/不需付费换型）。装饰为 null。 */
+  readonly shelfSpecCostCents: number | null;
+  /** 货架：是否严格按 productCategories 限制上架（默认三个旧架保持原宽松权限 = false）。 */
+  readonly shelfEnforceCategories: boolean;
   /** 货架：交互点；装饰为 null。 */
   readonly interactionPoint: StoreInteractionPoint | null;
   /** 装饰：内容标签。货架为 []。 */
@@ -195,6 +221,20 @@ export interface StoreExteriorDefinition {
   readonly facadeSlots: readonly StoreFacadeSlotDefinition[];
 }
 
+/**
+ * 付费扩建区（TASK-025 TUNING）。rect 位于室内世界内；未在快照 unlockedRegions 中时
+ * 该 rect 内不能放室内模块（通行/不阻挡仍按普通地板处理，不新增固定障碍）。
+ */
+export interface StoreExtensionDefinition {
+  readonly id: string;
+  readonly displayName: string;
+  readonly rect: StoreRect;
+  /** 一次性解锁费用（分，整数）；确认时光标前不扣费。 */
+  readonly costCents: number;
+  /** 旧 v2 快照迁移时直接获得（不收费），保持旧档原有可摆权不缩水。 */
+  readonly legacyGranted: boolean;
+}
+
 /** 校验后的默认布局定义（由 default-store-layout.json 解析；缺失时回退内置 TS 镜像）。 */
 export interface StoreLayoutDefinition {
   readonly schemaVersion: typeof STORE_LAYOUT_DEFINITION_SCHEMA_VERSION;
@@ -204,6 +244,8 @@ export interface StoreLayoutDefinition {
   readonly fixedRegions: readonly StoreFixedRegion[];
   readonly modules: readonly StoreModuleCatalogEntry[];
   readonly exterior: StoreExteriorDefinition;
+  /** 室内付费扩建区（TUNING）；默认布局与旧档不依赖额外世界尺寸。 */
+  readonly extensions: readonly StoreExtensionDefinition[];
   /** 新局初始布局（interior + exterior），也是旧档迁移唯一使用的默认布局。 */
   readonly defaultLayout: StoreLayoutSnapshot;
 }
@@ -242,6 +284,14 @@ export type StoreLayoutIssueCode =
   | "LAYOUT_FRONTAGE_OUT_OF_BOUNDS"
   | "LAYOUT_FRONTAGE_DOOR_CLEARANCE"
   | "LAYOUT_OVERLAPS_FACADE_SLOT"
+  | "LAYOUT_AREA_LOCKED"
+  | "LAYOUT_UNKNOWN_EXTENSION"
+  | "LAYOUT_INVALID_EXTENSIONS"
+  | "LAYOUT_SHELF_VARIANT_MISMATCH"
+  | "LAYOUT_STOCK_OVERFLOW"
+  | "LAYOUT_STOCK_CATEGORY_MISMATCH"
+  | "LAYOUT_INSUFFICIENT_FUNDS"
+  | "LAYOUT_SETTLEMENT_FAILED"
   // 草稿操作
   | "LAYOUT_DRAFT_NOT_ACTIVE"
   | "LAYOUT_UNKNOWN_INSTANCE_ID"
@@ -264,6 +314,8 @@ export type StoreLayoutIssueCode =
   | "LAYOUT_DEFINITION_UNKNOWN_CATEGORY_REFERENCE"
   | "LAYOUT_DEFINITION_UNKNOWN_SHELF_CONTAINER_REFERENCE"
   | "LAYOUT_DEFINITION_INVALID_EFFECT"
+  | "LAYOUT_DEFINITION_INVALID_EXTENSION"
+  | "LAYOUT_DEFINITION_DUPLICATE_EXTENSION_ID"
   | "LAYOUT_DEFINITION_INVALID_DEFAULT_LAYOUT"
   | "LAYOUT_DEFINITION_MISSING_EXTERIOR_DEFAULT"
   | "LAYOUT_WORLD_MISMATCH_REGION"
@@ -277,7 +329,9 @@ export type StoreLayoutIssueCode =
   | "ACCESS_CHECKOUT_UNREACHABLE"
   | "ACCESS_STORAGE_UNREACHABLE"
   | "ACCESS_DOOR_CLEARANCE_BLOCKED"
-  | "ACCESS_PATH_TOO_NARROW";
+  | "ACCESS_PATH_TOO_NARROW"
+  | "ACCESS_WAITING_BLOCKED"
+  | "ACCESS_PLAYER_BLOCKED";
 
 export interface StoreLayoutIssue {
   readonly code: StoreLayoutIssueCode;
@@ -299,6 +353,7 @@ export interface StoreLayoutIssue {
 export type StoreLayoutDiagnosticCode =
   | "LAYOUT_RESOURCE_MISSING_BUILTIN_FALLBACK"
   | "LAYOUT_MIGRATED_DEFAULT_APPLIED"
+  | "LAYOUT_V2_TO_V3_MIGRATED"
   | "LAYOUT_MISSING_DEFAULT_APPLIED"
   | "LAYOUT_INVALID_DEFAULT_APPLIED"
   | "LAYOUT_MISSING_EXTERIOR_DEFAULT_APPLIED"

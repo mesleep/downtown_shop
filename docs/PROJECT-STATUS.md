@@ -1,5 +1,9 @@
 # 《小城有间店》项目现状
 
+## 2026-12-29 · TASK-025 · NEEDS_REVIEW
+
+[店铺网格与家具经营](tasks/TASK-025.md) 已在独立分支 `feature/task-025-shop-grid-layout` 与独立 H5 验证。[游戏](http://127.0.0.1:18026/town-shop-025/) · [证据与复现](evidence/TASK-025/README.md)。室内外共享网格、行列/占格/旋转/撤销/取消/确认、货架规格局（容量/占地/品类/费用）、付费 `north_bay` 扩建、layout v3 旧档迁移与统一经营约束已完成。**仅本机 Chrome 桌面 1280×720 与 844×390 横屏实走，未测微信真机；主工作区、旧 024 试玩和旧档保持原样。** 后续按 [开发流程](DEVELOPMENT-WORKFLOW.md) 先记再改。
+
 ## 2026-12-29 · TASK-024 · NEEDS_REVIEW
 
 [人物剧情、回访与界面验收](tasks/TASK-024.md) 已在独立 H5 运行。[游戏](http://127.0.0.1:18024/town-shop-024/) · [事件工坊](http://127.0.0.1:18024/studio-024/#story) · [验收记录](http://127.0.0.1:18024/verify-024/)。首位可编辑人物为年轻店员。原端口存档仍在各自地址。后续按[开发流程](DEVELOPMENT-WORKFLOW.md)先记再改。

@@ -23,6 +23,7 @@ import {
   STORE_LAYOUT_DEFINITION_SCHEMA_VERSION,
   STORE_LAYOUT_GRID_SIZE,
   STORE_LAYOUT_SCHEMA_VERSION,
+  STORE_LAYOUT_SCHEMA_VERSION_V2,
   STORE_LAYOUT_SCHEMA_VERSION_V1,
   STORE_MODULE_AREAS,
   STORE_MODULE_KINDS,
@@ -31,6 +32,7 @@ import {
   getStoreModuleAreaForSpace,
   type StoreDecorationEffect,
   type StoreExteriorDefinition,
+  type StoreExtensionDefinition,
   type StoreFacadeSlotDefinition,
   type StoreFixedRegion,
   type StoreFootprint,
@@ -67,13 +69,15 @@ export const STORE_MODULE_INSTANCE_FIELDS = [
 ] as const;
 
 const INSTANCE_FIELD_SET: ReadonlySet<string> = new Set(STORE_MODULE_INSTANCE_FIELDS);
-const LAYOUT_SNAPSHOT_FIELDS: ReadonlySet<string> = new Set(["schemaVersion", "instances"]);
+const LAYOUT_SNAPSHOT_FIELDS: ReadonlySet<string> = new Set(["schemaVersion", "instances", "unlockedRegions"]);
+const LAYOUT_SNAPSHOT_V2_FIELDS: ReadonlySet<string> = new Set(["schemaVersion", "instances"]);
 const LAYOUT_RESOURCE_FIELDS: ReadonlySet<string> = new Set([
   "schemaVersion",
   "gridSize",
   "world",
   "fixedRegions",
   "exterior",
+  "extensions",
   "modules",
   "defaultLayout",
 ]);
@@ -95,19 +99,25 @@ const FACADE_SLOT_FIELDS: ReadonlySet<string> = new Set([
   "allowedCatalogIds",
 ]);
 const FIXED_REGION_FIELDS: ReadonlySet<string> = new Set(["id", "kind", "displayName", "rect", "accessPoint"]);
+const EXTENSION_FIELDS: ReadonlySet<string> = new Set(["id", "displayName", "rect", "costCents", "legacyGranted"]);
 const MODULE_COMMON_FIELDS = ["id", "kind", "displayName", "footprint", "spriteAssetId", "rotatable", "area", "spaceId"] as const;
 const SHELF_MODULE_FIELDS: ReadonlySet<string> = new Set([
   ...MODULE_COMMON_FIELDS,
   "productCategories",
   "shelfContainerId",
   "interactionPoint",
+  "shelfCapacity",
+  "shelfSpecCostCents",
+  "shelfEnforceCategories",
+  "artKey",
 ]);
-const DECORATION_MODULE_FIELDS: ReadonlySet<string> = new Set([...MODULE_COMMON_FIELDS, "tags", "effects"]);
+const DECORATION_MODULE_FIELDS: ReadonlySet<string> = new Set([...MODULE_COMMON_FIELDS, "tags", "effects", "artKey"]);
 const FACADE_DECORATION_MODULE_FIELDS: ReadonlySet<string> = new Set([
   ...MODULE_COMMON_FIELDS,
   "tags",
   "effects",
   "slotIds",
+  "artKey",
 ]);
 const FOOTPRINT_FIELDS: ReadonlySet<string> = new Set(["cellsX", "cellsY"]);
 const RECT_FIELDS: ReadonlySet<string> = new Set(["x", "y", "width", "height"]);
@@ -132,6 +142,8 @@ export interface StoreModulePlacementOptions {
   readonly path?: string;
   /** 移动/旋转已存在实例时忽略同 id 项（调用方通常已把它从 others 中剔除）。 */
   readonly ignoreInstanceId?: string;
+  /** 已解锁扩建区 id（默认 []：扩建区锁定）；仅室内几何使用。 */
+  readonly unlockedRegions?: readonly string[];
 }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
@@ -338,6 +350,7 @@ export function findStoreModulesAtWorldPoint(
 export function cloneStoreLayoutSnapshot(snapshot: StoreLayoutSnapshot): StoreLayoutSnapshot {
   return {
     schemaVersion: STORE_LAYOUT_SCHEMA_VERSION,
+    unlockedRegions: [...snapshot.unlockedRegions],
     instances: snapshot.instances.map((instance) => ({
       id: instance.id,
       catalogId: instance.catalogId,
@@ -357,6 +370,7 @@ export function cloneStoreLayoutSnapshot(snapshot: StoreLayoutSnapshot): StoreLa
 export function canonicalizeStoreLayoutSnapshot(snapshot: StoreLayoutSnapshot): StoreLayoutSnapshot {
   return {
     schemaVersion: STORE_LAYOUT_SCHEMA_VERSION,
+    unlockedRegions: Array.from(new Set(snapshot.unlockedRegions)).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)),
     instances: snapshot.instances
       .map((instance) => ({
         id: instance.id,
@@ -566,6 +580,7 @@ function appendInteriorGeometry(
   definition: StoreLayoutDefinition,
   issues: StoreLayoutIssue[],
   others: readonly StoreModuleInstance[],
+  unlockedRegions: readonly string[] = [],
 ): void {
   const { instance, entry, path } = candidate;
   const rect = getStoreModuleRect(entry, instance, definition);
@@ -588,6 +603,19 @@ function appendInteriorGeometry(
         "LAYOUT_OVERLAPS_FIXED_REGION",
         path,
         `模块 ${instance.id} 与固定区域 ${fixed.id}（${fixed.displayName}）重叠；固定设施不可移动或占用。`,
+        instance.id,
+      ));
+      break;
+    }
+  }
+  const unlocked = new Set(unlockedRegions);
+  for (const extension of definition.extensions) {
+    if (unlocked.has(extension.id)) continue;
+    if (storeRectsOverlap(rect, extension.rect)) {
+      issues.push(issue(
+        "LAYOUT_AREA_LOCKED",
+        path,
+        `模块 ${instance.id} 位于未解锁扩建区「${extension.displayName}」；确认解锁（¥${(extension.costCents / 100).toFixed(2)}）后才可摆放。`,
         instance.id,
       ));
       break;
@@ -672,6 +700,8 @@ export interface StoreLayoutPartitionValidation {
   readonly exteriorIssues: readonly StoreLayoutIssue[];
   readonly interiorInstances: readonly StoreModuleInstance[];
   readonly exteriorInstances: readonly StoreModuleInstance[];
+  /** v3 根字段里通过形状校验的已解锁扩建区（用于回退时保留权限）。 */
+  readonly unlockedRegions: readonly string[];
   /** 原始 instances 里 spaceId 为 shop_facade/shop_frontage 的条数（即使解码失败也计入）。 */
   readonly exteriorRawCount: number;
 }
@@ -689,7 +719,7 @@ export function validateStoreLayoutPartitions(
   const interiorIssues: StoreLayoutIssue[] = [];
   const exteriorIssues: StoreLayoutIssue[] = [];
   const empty: StoreLayoutPartitionValidation = {
-    envelopeIssues, interiorIssues, exteriorIssues, interiorInstances: [], exteriorInstances: [], exteriorRawCount: 0,
+    envelopeIssues, interiorIssues, exteriorIssues, interiorInstances: [], exteriorInstances: [], unlockedRegions: [], exteriorRawCount: 0,
   };
   if (!isRecord(raw)) {
     envelopeIssues.push(issue("LAYOUT_INVALID_ROOT", "$", "布局快照必须是 JSON 对象。"));
@@ -703,7 +733,7 @@ export function validateStoreLayoutPartitions(
   if (!hasOwn(raw, "schemaVersion")) {
     envelopeIssues.push(issue("LAYOUT_MISSING_FIELD", "$.schemaVersion", "布局快照缺少 schemaVersion。"));
   } else if (raw.schemaVersion !== STORE_LAYOUT_SCHEMA_VERSION) {
-    envelopeIssues.push(issue("LAYOUT_UNSUPPORTED_SCHEMA", "$.schemaVersion", `布局快照 schemaVersion 必须是 ${STORE_LAYOUT_SCHEMA_VERSION}（v2：area/spaceId/slotId + exterior）；got ${JSON.stringify(raw.schemaVersion)}。`));
+    envelopeIssues.push(issue("LAYOUT_UNSUPPORTED_SCHEMA", "$.schemaVersion", `布局快照 schemaVersion 必须是 ${STORE_LAYOUT_SCHEMA_VERSION}（v3：area/spaceId/slotId + exterior + unlockedRegions）；got ${JSON.stringify(raw.schemaVersion)}。`));
   }
   if (!hasOwn(raw, "instances")) {
     envelopeIssues.push(issue("LAYOUT_MISSING_FIELD", "$.instances", "布局快照缺少 instances 数组。"));
@@ -712,6 +742,32 @@ export function validateStoreLayoutPartitions(
   if (!Array.isArray(raw.instances)) {
     envelopeIssues.push(issue("LAYOUT_INVALID_INSTANCES", "$.instances", "instances 必须是数组。"));
     return empty;
+  }
+  const unlockedRegions: string[] = [];
+  if (!hasOwn(raw, "unlockedRegions")) {
+    envelopeIssues.push(issue("LAYOUT_MISSING_FIELD", "$.unlockedRegions", "布局 v3 缺少 unlockedRegions 数组（新局为空；旧 v2 档请先走 v2→v3 迁移）。"));
+  } else if (!Array.isArray(raw.unlockedRegions)) {
+    envelopeIssues.push(issue("LAYOUT_INVALID_EXTENSIONS", "$.unlockedRegions", "unlockedRegions 必须是扩建区 id 字符串数组。"));
+  } else {
+    const seenRegions = new Set<string>();
+    for (let index = 0; index < raw.unlockedRegions.length; index += 1) {
+      const regionId = raw.unlockedRegions[index];
+      const regionPath = `$.unlockedRegions[${index}]`;
+      if (typeof regionId !== "string" || regionId.trim() === "" || regionId !== regionId.trim() || regionId.length > MODULE_ID_MAX_LENGTH) {
+        envelopeIssues.push(issue("LAYOUT_INVALID_EXTENSIONS", regionPath, "unlockedRegions 的每一项必须是非空、无首尾空格的扩建区 id。"));
+        continue;
+      }
+      if (seenRegions.has(regionId)) {
+        envelopeIssues.push(issue("LAYOUT_INVALID_EXTENSIONS", regionPath, `扩建区 ${regionId} 在 unlockedRegions 中重复。`));
+        continue;
+      }
+      if (!definition.extensions.some((extension) => extension.id === regionId)) {
+        envelopeIssues.push(issue("LAYOUT_UNKNOWN_EXTENSION", regionPath, `未知扩建区 "${regionId}"；只允许 ${definition.extensions.map((item) => item.id).join(" / ")}。`));
+        continue;
+      }
+      seenRegions.add(regionId);
+      unlockedRegions.push(regionId);
+    }
   }
 
   const rawInstances: readonly unknown[] = raw.instances;
@@ -746,7 +802,7 @@ export function validateStoreLayoutPartitions(
   }
 
   for (const candidate of interior) {
-    appendInteriorGeometry(candidate, definition, interiorIssues, interior.map((item) => item.instance));
+    appendInteriorGeometry(candidate, definition, interiorIssues, interior.map((item) => item.instance), unlockedRegions);
   }
   for (const candidate of frontage) {
     appendFrontageGeometry(candidate, definition, exteriorIssues, frontage.map((item) => item.instance));
@@ -771,6 +827,7 @@ export function validateStoreLayoutPartitions(
     exteriorIssues,
     interiorInstances: interior.map((candidate) => candidate.instance),
     exteriorInstances: [...facade, ...frontage].map((candidate) => candidate.instance),
+    unlockedRegions,
     exteriorRawCount,
   };
 }
@@ -795,11 +852,79 @@ export function validateStoreLayoutSnapshot(
   ];
   if (issues.length > 0) return { ok: false, snapshot: null, issues };
   const instances = [...partition.interiorInstances, ...partition.exteriorInstances];
+  const unlockedRaw = isRecord(raw) ? raw.unlockedRegions : undefined;
   const snapshot = canonicalizeStoreLayoutSnapshot({
     schemaVersion: STORE_LAYOUT_SCHEMA_VERSION,
+    unlockedRegions: Array.isArray(unlockedRaw) ? (unlockedRaw as readonly string[]).slice() : [],
     instances,
   });
   return { ok: true, snapshot, issues: [] };
+}
+
+export type StoreLayoutV2MigrationResult =
+  | { readonly ok: true; readonly snapshot: StoreLayoutSnapshot }
+  | { readonly ok: false; readonly issues: readonly StoreLayoutIssue[] };
+
+/**
+ * 旧 layout v2（无 unlockedRegions）→ v3：旧档原有可摆权不缩水，
+ * 无条件授予全部 legacyGranted 扩建区（TASK-025 `north_bay`），不收费、不修改入参。
+ * 若旧 v2 自身非法则返回问题让调用方走既有分区回退（绝不静默覆盖）。
+ */
+export function migrateStoreLayoutSnapshotV2ToV3(
+  raw: unknown,
+  definition: StoreLayoutDefinition,
+): StoreLayoutV2MigrationResult {
+  if (!isRecord(raw)) return { ok: false, issues: [issue("LAYOUT_INVALID_ROOT", "$", "布局快照必须是 JSON 对象。")] };
+  if (raw.schemaVersion !== STORE_LAYOUT_SCHEMA_VERSION_V2) {
+    return { ok: false, issues: [issue("LAYOUT_UNSUPPORTED_SCHEMA", "$.schemaVersion", `v2→v3 迁移只接受 schemaVersion ${STORE_LAYOUT_SCHEMA_VERSION_V2}；got ${JSON.stringify(raw.schemaVersion)}。`)] };
+  }
+  const issues: StoreLayoutIssue[] = [];
+  for (const key of Object.keys(raw)) {
+    if (!LAYOUT_SNAPSHOT_V2_FIELDS.has(key)) {
+      issues.push(issue("LAYOUT_UNKNOWN_FIELD", `$.${key}`, `布局 v2 快照不允许未知字段 "${key}"；拒绝静默丢弃。`));
+    }
+  }
+  if (hasOwn(raw, "unlockedRegions")) {
+    issues.push(issue("LAYOUT_UNKNOWN_FIELD", "$.unlockedRegions", "v2 快照不应包含 unlockedRegions；已拒绝混用新旧版本。"));
+  }
+  if (!hasOwn(raw, "instances") || !Array.isArray(raw.instances)) {
+    issues.push(hasOwn(raw, "instances")
+      ? issue("LAYOUT_INVALID_INSTANCES", "$.instances", "instances 必须是数组。")
+      : issue("LAYOUT_MISSING_FIELD", "$.instances", "布局快照缺少 instances 数组。"));
+  }
+  if (issues.length > 0) return { ok: false, issues };
+  const legacyUnlocked = definition.extensions.filter((extension) => extension.legacyGranted).map((extension) => extension.id);
+  const result = validateStoreLayoutSnapshot({
+    schemaVersion: STORE_LAYOUT_SCHEMA_VERSION,
+    instances: raw.instances,
+    unlockedRegions: legacyUnlocked,
+  }, definition);
+  if (!result.ok) return { ok: false, issues: result.issues };
+  return { ok: true, snapshot: result.snapshot };
+}
+
+/**
+ * v2 分区回退用：转成 v3 形状做分区校验，原始根字段问题单独返回。
+ * 调用方必须保留原来的分区回退策略（exterior 只回退 exterior）。
+ */
+export function toStoreLayoutV3CandidateForPartition(
+  raw: unknown,
+  definition: StoreLayoutDefinition,
+): { readonly candidate: unknown; readonly rootIssues: readonly StoreLayoutIssue[] } {
+  const rootIssues: StoreLayoutIssue[] = [];
+  if (!isRecord(raw)) return { candidate: raw, rootIssues };
+  if (raw.schemaVersion !== STORE_LAYOUT_SCHEMA_VERSION_V2) {
+    rootIssues.push(issue("LAYOUT_UNSUPPORTED_SCHEMA", "$.schemaVersion", `布局快照 schemaVersion 必须是 ${STORE_LAYOUT_SCHEMA_VERSION}；got ${JSON.stringify(raw.schemaVersion)}。`));
+    return { candidate: raw, rootIssues };
+  }
+  for (const key of Object.keys(raw)) {
+    if (!LAYOUT_SNAPSHOT_V2_FIELDS.has(key)) {
+      rootIssues.push(issue("LAYOUT_UNKNOWN_FIELD", `$.${key}`, `布局 v2 快照不允许未知字段 "${key}"。`));
+    }
+  }
+  const legacyUnlocked = definition.extensions.filter((extension) => extension.legacyGranted).map((extension) => extension.id);
+  const candidate: Record<string, unknown> = { ...raw, schemaVersion: STORE_LAYOUT_SCHEMA_VERSION, unlockedRegions: legacyUnlocked };
+  return { candidate, rootIssues };
 }
 
 /**
@@ -821,7 +946,7 @@ export function validateStoreModulePlacement(
     (other) => other.id !== candidate.instance.id && (options.ignoreInstanceId === undefined || other.id !== options.ignoreInstanceId),
   );
   if (candidate.instance.spaceId === "shop_floor") {
-    appendInteriorGeometry(candidate, definition, issues, others.filter((other) => other.spaceId === "shop_floor"));
+    appendInteriorGeometry(candidate, definition, issues, others.filter((other) => other.spaceId === "shop_floor"), options.unlockedRegions ?? []);
   } else if (candidate.instance.spaceId === "shop_frontage") {
     appendFrontageGeometry(candidate, definition, issues, others.filter((other) => other.spaceId === "shop_frontage"));
   } else {
@@ -1194,7 +1319,7 @@ export function validateStoreLayoutResource(
     }
   }
   if (raw.schemaVersion !== STORE_LAYOUT_DEFINITION_SCHEMA_VERSION) {
-    issues.push(issue("LAYOUT_DEFINITION_UNSUPPORTED_SCHEMA", "$.schemaVersion", `default-store-layout.json schemaVersion 必须是 ${STORE_LAYOUT_DEFINITION_SCHEMA_VERSION}（v2：area/spaceId + exterior）；got ${JSON.stringify(raw.schemaVersion)}。`));
+    issues.push(issue("LAYOUT_DEFINITION_UNSUPPORTED_SCHEMA", "$.schemaVersion", `default-store-layout.json schemaVersion 必须是 ${STORE_LAYOUT_DEFINITION_SCHEMA_VERSION}（v3：exterior + extensions + 货架规格）；got ${JSON.stringify(raw.schemaVersion)}。`));
   }
   if (raw.gridSize !== GRID) {
     issues.push(issue("LAYOUT_DEFINITION_GRID_MISMATCH", "$.gridSize", `布局网格固定为 ${GRID}px；got ${JSON.stringify(raw.gridSize)}。`));
@@ -1277,6 +1402,70 @@ export function validateStoreLayoutResource(
   const exterior = validateExteriorBlock(raw.exterior, issues);
   const facadeSlots = exterior === null ? [] : exterior.facadeSlots;
 
+  // ---- 室内付费扩建区（TASK-025 TUNING） ------------------------------------------------
+  const extensions: StoreExtensionDefinition[] = [];
+  if (!Array.isArray(raw.extensions)) {
+    issues.push(issue("LAYOUT_DEFINITION_INVALID_EXTENSION", "$.extensions", "extensions 必须是数组（可为空）。"));
+  } else {
+    const seenExtensionIds = new Set<string>();
+    for (let index = 0; index < raw.extensions.length; index += 1) {
+      const path = `$.extensions[${index}]`;
+      const record = raw.extensions[index];
+      if (!isRecord(record)) {
+        issues.push(issue("LAYOUT_DEFINITION_INVALID_EXTENSION", path, "扩建区必须是对象。"));
+        continue;
+      }
+      let ok = true;
+      for (const key of Object.keys(record)) {
+        if (!EXTENSION_FIELDS.has(key)) issues.push(issue("LAYOUT_UNKNOWN_FIELD", `${path}.${key}`, `扩建区不允许未知字段 "${key}"。`));
+      }
+      for (const key of EXTENSION_FIELDS) {
+        if (!hasOwn(record, key)) {
+          issues.push(issue("LAYOUT_MISSING_FIELD", `${path}.${key}`, `扩建区缺少字段 "${key}"。`));
+          ok = false;
+        }
+      }
+      if (typeof record.id !== "string" || record.id.trim() === "" || record.id !== record.id.trim() || record.id.length > MODULE_ID_MAX_LENGTH) {
+        issues.push(issue("LAYOUT_INVALID_ID", `${path}.id`, "扩建区 id 必须是非空、无首尾空格且有界的字符串。"));
+        ok = false;
+      } else if (seenExtensionIds.has(record.id)) {
+        issues.push(issue("LAYOUT_DEFINITION_DUPLICATE_EXTENSION_ID", `${path}.id`, `扩建区 id "${record.id}" 重复。`));
+        ok = false;
+      } else {
+        seenExtensionIds.add(record.id);
+      }
+      if (typeof record.displayName !== "string" || record.displayName.trim() === "" || record.displayName.length > DISPLAY_NAME_MAX_LENGTH) {
+        issues.push(issue("LAYOUT_DEFINITION_INVALID_EXTENSION", `${path}.displayName`, "扩建区 displayName 必须是非空字符串。"));
+        ok = false;
+      }
+      const rect = readRect(record.rect, `${path}.rect`, issues, "LAYOUT_DEFINITION_INVALID_EXTENSION");
+      if (rect === null) ok = false;
+      else if (world !== null && (rect.x < 0 || rect.y < 0 || rect.x + rect.width > world.width || rect.y + rect.height > world.height
+        || rect.width <= 0 || rect.height <= 0 || rect.width % GRID !== 0 || rect.height % GRID !== 0
+        || rect.x % GRID !== 0 || rect.y % GRID !== 0)) {
+        issues.push(issue("LAYOUT_DEFINITION_INVALID_EXTENSION", `${path}.rect`, "扩建区 rect 必须是世界内、格对齐的正矩形。"));
+        ok = false;
+      }
+      if (!isNonNegativeInt(record.costCents)) {
+        issues.push(issue("LAYOUT_DEFINITION_INVALID_EXTENSION", `${path}.costCents`, "扩建区 costCents 必须是非负整数分。"));
+        ok = false;
+      }
+      if (typeof record.legacyGranted !== "boolean") {
+        issues.push(issue("LAYOUT_DEFINITION_INVALID_EXTENSION", `${path}.legacyGranted`, "扩建区 legacyGranted 必须是布尔值。"));
+        ok = false;
+      }
+      if (ok && typeof record.id === "string" && typeof record.displayName === "string" && rect !== null) {
+        extensions.push({
+          id: record.id,
+          displayName: record.displayName,
+          rect,
+          costCents: record.costCents as number,
+          legacyGranted: record.legacyGranted as boolean,
+        });
+      }
+    }
+  }
+
   // ---- 模块目录 --------------------------------------------------------------------------
   const modules: StoreModuleCatalogEntry[] = [];
   if (!Array.isArray(raw.modules) || raw.modules.length === 0) {
@@ -1357,6 +1546,15 @@ export function validateStoreLayoutResource(
         issues.push(issue("LAYOUT_DEFINITION_INVALID_MODULE", `${path}.rotatable`, "rotatable 必须是布尔值。"));
         ok = false;
       }
+      let artKey = id ?? "";
+      if (hasOwn(record, "artKey")) {
+        if (typeof record.artKey !== "string" || record.artKey.trim() === "" || record.artKey.length > MODULE_ID_MAX_LENGTH) {
+          issues.push(issue("LAYOUT_DEFINITION_INVALID_MODULE", `${path}.artKey`, "artKey 必须是非空字符串（可复用既有美术 key）。"));
+          ok = false;
+        } else {
+          artKey = record.artKey;
+        }
+      }
       let slotIds: string[] = [];
       if (isFacade) {
         if (!isStringArray(record.slotIds, 1) || new Set(record.slotIds).size !== record.slotIds.length) {
@@ -1428,10 +1626,25 @@ export function validateStoreLayoutResource(
         }
         const point = readInteractionPoint(record.interactionPoint, `${path}.interactionPoint`, issues, "LAYOUT_DEFINITION_INVALID_MODULE");
         if (point === null) ok = false;
+        if (!isPositiveInt(record.shelfCapacity)) {
+          issues.push(issue("LAYOUT_DEFINITION_INVALID_MODULE", `${path}.shelfCapacity`, "货架 shelfCapacity 必须是正整数（不含等级加成的基础容量）。"));
+          ok = false;
+        }
+        if (!isNonNegativeInt(record.shelfSpecCostCents)) {
+          issues.push(issue("LAYOUT_DEFINITION_INVALID_MODULE", `${path}.shelfSpecCostCents`, "货架 shelfSpecCostCents 必须是非负整数分（0 = 默认免费规格）。"));
+          ok = false;
+        }
+        if (typeof record.shelfEnforceCategories !== "boolean") {
+          issues.push(issue("LAYOUT_DEFINITION_INVALID_MODULE", `${path}.shelfEnforceCategories`, "货架 shelfEnforceCategories 必须是布尔值（旧默认架为 false，规格变体可为 true）。"));
+          ok = false;
+        }
         if (ok && id !== null && kind !== null && area !== null && spaceId !== null && footprint !== null && categories !== null && shelfContainerId !== null && point !== null && typeof record.displayName === "string" && typeof record.spriteAssetId === "string" && typeof record.rotatable === "boolean") {
           modules.push({
-            id, kind, area, spaceId, slotIds: [], displayName: record.displayName, footprint, spriteAssetId: record.spriteAssetId, rotatable: record.rotatable,
+            id, kind, area, spaceId, slotIds: [], displayName: record.displayName, footprint, spriteAssetId: record.spriteAssetId, artKey, rotatable: record.rotatable,
             productCategories: categories, shelfContainerId, interactionPoint: point, tags: [], effects: [],
+            shelfCapacity: record.shelfCapacity as number,
+            shelfSpecCostCents: record.shelfSpecCostCents as number,
+            shelfEnforceCategories: record.shelfEnforceCategories as boolean,
           });
         }
       } else if (kind === "decoration") {
@@ -1455,8 +1668,9 @@ export function validateStoreLayoutResource(
         }
         if (ok && id !== null && kind !== null && area !== null && spaceId !== null && footprint !== null && tags !== null && typeof record.displayName === "string" && typeof record.spriteAssetId === "string" && typeof record.rotatable === "boolean") {
           modules.push({
-            id, kind, area, spaceId, slotIds, displayName: record.displayName, footprint, spriteAssetId: record.spriteAssetId, rotatable: record.rotatable,
+            id, kind, area, spaceId, slotIds, displayName: record.displayName, footprint, spriteAssetId: record.spriteAssetId, artKey, rotatable: record.rotatable,
             productCategories: [], shelfContainerId: null, interactionPoint: null, tags, effects,
+            shelfCapacity: null, shelfSpecCostCents: null, shelfEnforceCategories: false,
           });
         }
       }
@@ -1487,7 +1701,8 @@ export function validateStoreLayoutResource(
       fixedRegions,
       modules,
       exterior,
-      defaultLayout: { schemaVersion: STORE_LAYOUT_SCHEMA_VERSION, instances: [] },
+      extensions,
+      defaultLayout: { schemaVersion: STORE_LAYOUT_SCHEMA_VERSION, instances: [], unlockedRegions: [] },
     };
     defaultLayout = validateDefaultLayoutBlock(raw.defaultLayout, definitionWithoutDefault, issues);
     if (defaultLayout !== null) {
@@ -1522,6 +1737,7 @@ export function validateStoreLayoutResource(
       fixedRegions,
       modules,
       exterior,
+      extensions,
       defaultLayout,
     },
     issues: [],

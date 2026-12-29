@@ -123,11 +123,15 @@ describe("TASK-012A unified save validator", () => {
       onLayoutDiagnostic: (diagnostic) => layoutDiagnostics.push(diagnostic.code),
     });
     expect(upgraded.schemaVersion).toBe(6);
-    // TASK-011A/012D：旧档迁移补齐 default-store-layout.json 的默认布局（v2：interior + exterior），并给出迁移诊断。
-    expect(upgraded.layout.schemaVersion).toBe(2);
-    expect(upgraded.layout).toEqual(PRODUCTION_GAME_CONFIG.getStoreLayout().defaultLayout);
+    // TASK-011A/012D/025：旧档迁移补齐 default-store-layout.json 的默认布局（v3：interior + exterior + unlockedRegions），
+    // 并给出迁移诊断（旧档 v1 → 默认布局 → layout v2→v3，授予 legacyGranted 的 north_bay）。
+    expect(upgraded.layout.schemaVersion).toBe(3);
+    expect(upgraded.layout).toEqual({
+      ...PRODUCTION_GAME_CONFIG.getStoreLayout().defaultLayout,
+      unlockedRegions: ["north_bay"],
+    });
     expect(upgraded.layout.instances).toHaveLength(12);
-    expect(layoutDiagnostics).toEqual(["LAYOUT_MIGRATED_DEFAULT_APPLIED"]);
+    expect(layoutDiagnostics).toEqual(["LAYOUT_MIGRATED_DEFAULT_APPLIED", "LAYOUT_V2_TO_V3_MIGRATED"]);
     expect(upgraded.worldEvents).toMatchObject({ schemaVersion: 1, eventSequence: 0, activeEvents: [], firedOccurrences: [], cooldowns: [], history: [] });
     const t = valid.session.clock.time;
     expect(upgraded.worldEvents.lastProcessedMinute).toBe(t.dayIndex * 1440 + t.minuteOfDay);
@@ -161,9 +165,12 @@ describe("TASK-012A unified save validator", () => {
       onLayoutDiagnostic: (diagnostic) => layoutDiagnostics.push(diagnostic.code),
     });
     expect(upgraded.schemaVersion).toBe(6);
-    expect(upgraded.layout.schemaVersion).toBe(2);
-    expect(upgraded.layout).toEqual(PRODUCTION_GAME_CONFIG.getStoreLayout().defaultLayout);
-    expect(layoutDiagnostics).toEqual(["LAYOUT_MIGRATED_DEFAULT_APPLIED"]);
+    expect(upgraded.layout.schemaVersion).toBe(3);
+    expect(upgraded.layout).toEqual({
+      ...PRODUCTION_GAME_CONFIG.getStoreLayout().defaultLayout,
+      unlockedRegions: ["north_bay"],
+    });
+    expect(layoutDiagnostics).toEqual(["LAYOUT_MIGRATED_DEFAULT_APPLIED", "LAYOUT_V2_TO_V3_MIGRATED"]);
     // Events, session RNG and every old section are preserved exactly.
     expect(upgraded.worldEvents).toEqual(snapshot.worldEvents);
     expect(upgraded.session.random).toEqual(snapshot.session.random);

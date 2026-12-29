@@ -1,0 +1,68 @@
+{
+  "mode": "exterior-street",
+  "checks": [
+    {
+      "name": "E from shop reaches old street",
+      "pass": true,
+      "detail": "scene_old_street"
+    },
+    {
+      "name": "street exterior editor has world grid overlay",
+      "pass": true,
+      "detail": {
+        "overlay": true
+      }
+    },
+    {
+      "name": "frontage grid is 24x8 at (512,768)",
+      "pass": true,
+      "detail": {
+        "x": 512,
+        "y": 768
+      }
+    },
+    {
+      "name": "facade signboard switch changes catalog in draft only",
+      "pass": true,
+      "detail": "ext_sign_lightbox"
+    },
+    {
+      "name": "frontage potted flowers placed on empty cells with 16px anchor",
+      "pass": true,
+      "detail": {
+        "id": "ext_pot_flower_1",
+        "gridX": 3,
+        "gridY": 4
+      }
+    },
+    {
+      "name": "frontage placement over door clearance rejected (9..14 columns)",
+      "pass": true,
+      "detail": {
+        "notice": "挡住门前净空",
+        "codes": []
+      }
+    },
+    {
+      "name": "exterior confirm commits both signboard and potted flowers",
+      "pass": true,
+      "detail": {
+        "id": "ext_pot_flower_1",
+        "gridX": 3,
+        "gridY": 4
+      }
+    },
+    {
+      "name": "exterior edit costs nothing (facade/frontage has no fee)",
+      "pass": true,
+      "detail": 100000
+    },
+    {
+      "name": "player can return from street to shop after exterior edit",
+      "pass": true,
+      "detail": "scene_shop"
+    }
+  ],
+  "errors": [],
+  "ok": true
+}

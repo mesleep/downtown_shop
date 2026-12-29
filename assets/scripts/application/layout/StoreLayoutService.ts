@@ -34,6 +34,7 @@ import {
   type StoreLayoutAccessibilityReport,
 } from "../../domain/layout/StoreAccessibility";
 import { StoreLayoutEffects } from "../../domain/layout/StoreLayoutEffects";
+import { createStoreFloorGridSpace } from "../../domain/layout/GridSpace";
 import {
   canonicalizeStoreLayoutSnapshot,
   cloneStoreLayoutSnapshot,
@@ -43,6 +44,9 @@ import {
   getModuleFootprintCells,
   getStoreModuleInteractionPoint,
   getStoreModuleRect,
+  isRecord,
+  migrateStoreLayoutSnapshotV2ToV3,
+  toStoreLayoutV3CandidateForPartition,
   validateStoreLayoutPartitions,
   validateStoreLayoutSnapshot,
   validateStoreModulePlacement,
@@ -82,9 +86,11 @@ export interface StoreLayoutSaveResolution {
 function snapshotFromParts(
   interior: readonly StoreModuleInstance[],
   exterior: readonly StoreModuleInstance[],
+  unlockedRegions: readonly string[] = [],
 ): StoreLayoutSnapshot {
   return canonicalizeStoreLayoutSnapshot({
-    schemaVersion: 2,
+    schemaVersion: 3,
+    unlockedRegions,
     instances: [...interior, ...exterior],
   });
 }
@@ -134,10 +140,31 @@ export function resolveStoreLayoutSectionForSave(
     };
   }
 
-  const partition = validateStoreLayoutPartitions(rawLayout, definition);
-  if (partition.envelopeIssues.length > 0 || partition.interiorIssues.length > 0) {
+  const layoutVersion = isRecord(rawLayout) ? rawLayout.schemaVersion : undefined;
+  let rawForValidation: unknown = rawLayout;
+  let legacyRootIssues: readonly StoreLayoutIssue[] = [];
+  if (layoutVersion === 2) {
+    const migration = migrateStoreLayoutSnapshotV2ToV3(rawLayout, definition);
+    if (migration.ok) {
+      const v2ToV3: StoreLayoutDiagnostic = {
+        code: "LAYOUT_V2_TO_V3_MIGRATED",
+        message: "存档布局为 v2（无 unlockedRegions）；已保留全部实例、库存与既有可摆权，并免费授予旧档扩建区 north_bay（不扣费、不重复收费）。",
+        issues: [],
+      };
+      return {
+        snapshot: migration.snapshot,
+        diagnostics: migratedFromVersion === null ? [v2ToV3] : [migratedDiagnostic(), v2ToV3],
+      };
+    }
+    const prepared = toStoreLayoutV3CandidateForPartition(rawLayout, definition);
+    rawForValidation = prepared.candidate;
+    legacyRootIssues = prepared.rootIssues;
+  }
+  const partition = validateStoreLayoutPartitions(rawForValidation, definition);
+  const envelopeIssues: StoreLayoutIssue[] = [...legacyRootIssues, ...partition.envelopeIssues];
+  if (envelopeIssues.length > 0 || partition.interiorIssues.length > 0) {
     const issues: StoreLayoutIssue[] = [
-      ...partition.envelopeIssues,
+      ...envelopeIssues,
       ...partition.interiorIssues,
       ...partition.exteriorIssues,
     ];
@@ -153,7 +180,7 @@ export function resolveStoreLayoutSectionForSave(
 
   if (partition.exteriorRawCount === 0) {
     return {
-      snapshot: snapshotFromParts(partition.interiorInstances, defaultExterior),
+      snapshot: snapshotFromParts(partition.interiorInstances, defaultExterior, partition.unlockedRegions),
       diagnostics: [{
         code: "LAYOUT_MISSING_EXTERIOR_DEFAULT_APPLIED",
         message: "存档 layout 没有任何 exterior 实例（shop_facade / shop_frontage）；已仅回退默认 exterior（6 槽位 + 3 前坪模块），interior 布局保留。",
@@ -165,7 +192,7 @@ export function resolveStoreLayoutSectionForSave(
   if (partition.exteriorIssues.length > 0) {
     const issues = partition.exteriorIssues;
     return {
-      snapshot: snapshotFromParts(partition.interiorInstances, defaultExterior),
+      snapshot: snapshotFromParts(partition.interiorInstances, defaultExterior, partition.unlockedRegions),
       diagnostics: [{
         code: "LAYOUT_INVALID_EXTERIOR_DEFAULT_APPLIED",
         message: `存档 exterior 布局非法（${issues.length} 项${firstIssueLabel(issues)}）；已仅回退默认 exterior，interior 布局保留。`,
@@ -174,7 +201,7 @@ export function resolveStoreLayoutSectionForSave(
     };
   }
 
-  const snapshot = snapshotFromParts(partition.interiorInstances, partition.exteriorInstances);
+  const snapshot = snapshotFromParts(partition.interiorInstances, partition.exteriorInstances, partition.unlockedRegions);
   return {
     snapshot,
     diagnostics: migratedFromVersion !== null ? [migratedDiagnostic()] : [],
@@ -240,6 +267,7 @@ export interface StoreExteriorDraftView {
   readonly snapshot: StoreLayoutSnapshot;
   readonly issues: readonly StoreLayoutIssue[];
   readonly world: { readonly width: number; readonly height: number };
+  readonly gridSize: number;
   readonly storefront: StoreRect;
   readonly facadeSlots: readonly StoreFacadeSlotView[];
   readonly frontage: StoreFrontageSlotView;
@@ -272,6 +300,25 @@ export interface StoreInteriorModuleView {
   readonly rotatable: boolean;
   /** 目录中的美术 key（与 catalogId 一致：shelf_snacks/deco_warm_lamp/...）。 */
   readonly artKey: string;
+  readonly shelfContainerId: string | null;
+  readonly shelfCapacity: number | null;
+  readonly shelfSpecCostCents: number | null;
+  readonly shelfEnforceCategories: boolean;
+  readonly productCategories: readonly string[];
+}
+
+/** 扩建区视图（室内）：已解锁状态与费用；坐标/行列供编辑器画区与提示。 */
+export interface StoreExtensionView {
+  readonly id: string;
+  readonly displayName: string;
+  readonly rect: StoreRect;
+  readonly costCents: number;
+  readonly unlocked: boolean;
+  /** 零基格范围（含）。 */
+  readonly gridX: number;
+  readonly gridY: number;
+  readonly cols: number;
+  readonly rows: number;
 }
 
 /** getInteriorDraftView()：只读视图；有草稿/预览时反映草稿/候选，无草稿时为已提交布局。 */
@@ -290,6 +337,18 @@ export interface StoreInteriorDraftView {
   /** 可新增的室内装饰（6 种；货架为固定 3 类不可增删）。 */
   readonly decorations: readonly StoreModuleCatalogEntry[];
   readonly modules: readonly StoreInteriorModuleView[];
+  /** 当前快照已解锁扩建区（排序）。 */
+  readonly unlockedRegions: readonly string[];
+  readonly extensions: readonly StoreExtensionView[];
+  /** 编辑器画格与 1 基行列用的共享空间（室内，默认 60×44，16px）。 */
+  readonly gridSpace: {
+    readonly spaceId: "shop_floor";
+    readonly originX: number;
+    readonly originY: number;
+    readonly cellSize: number;
+    readonly cols: number;
+    readonly rows: number;
+  };
   /** 当前可渲染快照的可达性预检（确认时才最终拦截；UI 可提前提示）。 */
   readonly accessibility: StoreLayoutAccessibilityReport;
 }
@@ -333,6 +392,18 @@ export class StoreLayoutService {
     const resolution = resolveStoreLayoutSectionForSave(rawLayout, definition);
     const service = new StoreLayoutService(definition, resolution.snapshot, resolution.diagnostics);
     return { service, diagnostics: resolution.diagnostics };
+  }
+
+  /**
+   * TASK-025：极少数情况下经营结算在布局已提交后失败（预检已排除容量/品类/余额），
+   * 用它把正式布局与草稿恢复到提交前，避免出现“布局生效但未扣费/未涨容量”的半提交状态。
+   */
+  public rollbackCommittedSnapshot(snapshot: StoreLayoutSnapshot, draft: StoreLayoutDraft | null = null): void {
+    const validation = validateStoreLayoutSnapshot(snapshot, this.definition);
+    if (!validation.ok) throw new StoreLayoutValidationError(validation.issues);
+    this.committed = validation.snapshot;
+    this.draft = draft;
+    this.preview = null;
   }
 
   // ---- 只读 API -------------------------------------------------------------------------
@@ -465,7 +536,7 @@ export class StoreLayoutService {
     const others = this.committed.instances.filter(
       (candidate) => candidate.id !== instance.id && (ignoreInstanceId === undefined || candidate.id !== ignoreInstanceId),
     );
-    return validateStoreModulePlacement(instance, this.definition, others);
+    return validateStoreModulePlacement(instance, this.definition, others, { unlockedRegions: this.committed.unlockedRegions });
   }
 
   /**
@@ -501,7 +572,7 @@ export class StoreLayoutService {
     const others = this.committed.instances.filter(
       (item) => item.id !== candidate.id && (ignoreInstanceId === undefined || item.id !== ignoreInstanceId),
     );
-    return validateStoreModulePlacement(candidate, this.definition, others);
+    return validateStoreModulePlacement(candidate, this.definition, others, { unlockedRegions: this.committed.unlockedRegions });
   }
 
   /** TASK-012D facade 槽位候选校验（不修改状态）：null=置空；非法候选返回 issues。 */
@@ -607,8 +678,14 @@ export class StoreLayoutService {
         interactionPoint: getStoreModuleInteractionPoint(entry, instance, this.definition),
         rotatable: entry.rotatable,
         artKey: entry.id,
+        shelfContainerId: entry.shelfContainerId,
+        shelfCapacity: entry.shelfCapacity,
+        shelfSpecCostCents: entry.shelfSpecCostCents,
+        shelfEnforceCategories: entry.shelfEnforceCategories,
+        productCategories: [...entry.productCategories],
       });
     }
+    const floorGrid = createStoreFloorGridSpace(this.definition);
     return {
       draftActive: this.draft !== null,
       dirty: this.draft !== null && isStoreLayoutDraftDirty(this.draft),
@@ -622,6 +699,26 @@ export class StoreLayoutService {
       catalog: this.getInteriorCatalog(),
       decorations: this.getInteriorDecorations(),
       modules,
+      unlockedRegions: [...snapshot.unlockedRegions],
+      extensions: this.definition.extensions.map((extension) => ({
+        id: extension.id,
+        displayName: extension.displayName,
+        rect: { ...extension.rect },
+        costCents: extension.costCents,
+        unlocked: snapshot.unlockedRegions.includes(extension.id),
+        gridX: (extension.rect.x - floorGrid.origin.x) / floorGrid.cellSize,
+        gridY: (extension.rect.y - floorGrid.origin.y) / floorGrid.cellSize,
+        cols: extension.rect.width / floorGrid.cellSize,
+        rows: extension.rect.height / floorGrid.cellSize,
+      })),
+      gridSpace: {
+        spaceId: "shop_floor",
+        originX: floorGrid.origin.x,
+        originY: floorGrid.origin.y,
+        cellSize: floorGrid.cellSize,
+        cols: floorGrid.cols,
+        rows: floorGrid.rows,
+      },
       accessibility: validateStoreLayoutAccessibility(snapshot, this.definition),
     };
   }
@@ -657,7 +754,7 @@ export class StoreLayoutService {
       level: 1,
     };
     const others = this.committed.instances.filter((item) => item.id !== candidate.id);
-    return validateStoreModulePlacement(candidate, this.definition, others);
+    return validateStoreModulePlacement(candidate, this.definition, others, { unlockedRegions: this.committed.unlockedRegions });
   }
 
   private nextInteriorInstanceId(catalogId: string, base: StoreLayoutSnapshot): string {
@@ -816,6 +913,7 @@ export class StoreLayoutService {
       snapshot,
       issues,
       world: { ...exterior.world },
+      gridSize: this.definition.gridSize,
       storefront: { ...exterior.storefront },
       facadeSlots,
       frontage: {
@@ -897,6 +995,16 @@ export class StoreLayoutService {
   /** facade 固定槽位替换/置空；只有 allowedCatalogIds 里的候选合法。 */
   public setFacadeSlot(slotId: string, catalogId: string | null): StoreLayoutServiceDraftOutcome {
     return this.applyDraftOperation({ type: "set_facade_slot", slotId, catalogId });
+  }
+
+  /** TASK-025：给既有室内货架换同容器的规格（保留实例 id / 库存 / 定价 / 成本）。 */
+  public setShelfVariant(instanceId: string, catalogId: string): StoreLayoutServiceDraftOutcome {
+    return this.applyDraftOperation({ type: "set_shelf_variant", instanceId, catalogId });
+  }
+
+  /** TASK-025：在草稿中解锁扩建区（确认时统一结算费用；取消/余额不足不扣费）。 */
+  public unlockExtension(extensionId: string): StoreLayoutServiceDraftOutcome {
+    return this.applyDraftOperation({ type: "unlock_extension", extensionId });
   }
 
   private nextFrontageInstanceId(catalogId: string): string {

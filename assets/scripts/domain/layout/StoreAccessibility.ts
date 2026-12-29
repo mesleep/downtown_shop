@@ -35,6 +35,7 @@ import {
   getStoreModuleRect,
   storeRectsOverlap,
 } from "./StoreLayoutRules";
+import { getRequiredShelfContainerIds } from "./StoreShelfSpecs";
 import type {
   StoreInteractionPoint,
   StoreLayoutDefinition,
@@ -59,6 +60,8 @@ export const STORE_ACCESS_ENTRANCE_STAGING_CLEARANCE_PX = 14;
 export const STORE_ACCESS_DEFAULT_ENTRANCE_POINT: StoreAccessPoint = Object.freeze({ x: 480, y: 64 });
 /** 默认收银候位点数。 */
 export const STORE_ACCESS_DEFAULT_QUEUE_CAPACITY = 3;
+/** 顾客候位点数量（customer_center/west/east）；可达通道格不足时动态路线无法生成。 */
+export const STORE_ACCESS_WAITING_POINT_COUNT = 3;
 /**
  * 进店走廊/出生点 staging 点（默认场景）：顾客入口、固定入口 accessPoint、店外→店内出生点、店内起点。
  * 这些点必须位于世界内且离所有障碍 rect >= 14px；否则确认被拒绝（入口/出生点被占用）。
@@ -90,6 +93,10 @@ export interface StoreAccessibilityOptions {
   readonly exitPoint?: { readonly x: number; readonly y: number };
   /** 收银队列需要保留的可达候位点数（默认 3；0 表示不要求候位点）。 */
   readonly queueCapacity?: number;
+  /** TASK-025：玩家当前脚位（世界坐标）；提供时要求不与任何碰撞体重叠且能接回入口通道。 */
+  readonly playerPosition?: { readonly x: number; readonly y: number };
+  readonly playerHalfWidth?: number;
+  readonly playerHalfHeight?: number;
 }
 
 export interface StoreAccessibilityIssue {
@@ -622,10 +629,14 @@ export function validateStoreLayoutAccessibility(
     if (entry === undefined || entry.kind !== "shelf") continue;
     presentShelves.push({ instance, entry });
   }
-  for (const entry of definition.modules) {
-    if (entry.kind !== "shelf") continue;
-    if (presentShelves.some((present) => present.instance.catalogId === entry.id)) continue;
-    pushIssue("ACCESS_SHELF_MISSING", "$.instances", shelfMissingMessage(entry.displayName));
+  const presentContainers = new Set<string>();
+  for (const present of presentShelves) {
+    if (present.entry.shelfContainerId !== null) presentContainers.add(present.entry.shelfContainerId);
+  }
+  for (const containerId of getRequiredShelfContainerIds(definition)) {
+    if (presentContainers.has(containerId)) continue;
+    const sample = definition.modules.find((entry) => entry.kind === "shelf" && entry.shelfContainerId === containerId);
+    pushIssue("ACCESS_SHELF_MISSING", "$.instances", shelfMissingMessage(sample?.displayName ?? containerId));
   }
 
   const shelvesReport: StoreAccessibilityShelf[] = [];
@@ -719,6 +730,41 @@ export function validateStoreLayoutAccessibility(
   }
   if (checkoutCandidateCount < queueCapacity) {
     pushIssue("ACCESS_QUEUE_BLOCKED", checkoutPath, queueBlockedMessage(queueCapacity));
+  }
+
+  // 5b. 候位点数量：动态顾客路线的 center/west/east 必须各有一个可达格。
+  if (reachableCells.length < STORE_ACCESS_WAITING_POINT_COUNT) {
+    pushIssue("ACCESS_WAITING_BLOCKED", "$.access.waiting", `无法放置：候位点不足（可达通道格 ${reachableCells.length}/${STORE_ACCESS_WAITING_POINT_COUNT}）`);
+  }
+
+  // 5c. 玩家当前脚位（提供时）：不得被新布局卡在碰撞体内或与入口通道断开。
+  if (options.playerPosition !== undefined && options.playerPosition !== null) {
+    const player = options.playerPosition;
+    const halfWidth = Number.isFinite(options.playerHalfWidth) ? Math.max(0, options.playerHalfWidth ?? 0) : 0;
+    const halfHeight = Number.isFinite(options.playerHalfHeight) ? Math.max(0, options.playerHalfHeight ?? 0) : 0;
+    let overlaps = player.x - halfWidth < 0 || player.x + halfWidth > world.width || player.y - halfHeight < 0 || player.y + halfHeight > world.height;
+    if (!overlaps) {
+      for (const blocker of blockers) {
+        if (player.x + halfWidth > blocker.x && player.x - halfWidth < blocker.x + blocker.width
+          && player.y + halfHeight > blocker.y && player.y - halfHeight < blocker.y + blocker.height) {
+          overlaps = true;
+          break;
+        }
+      }
+    }
+    let connected = false;
+    if (!overlaps) {
+      for (const cell of reachableCells) {
+        if (squaredDistance(cell.x, cell.y, player.x, player.y) > 56 * 56) continue;
+        if (isSegmentClearOfRects(cell, player, blockers, routeClearance)) {
+          connected = true;
+          break;
+        }
+      }
+    }
+    if (overlaps || !connected) {
+      pushIssue("ACCESS_PLAYER_BLOCKED", "$.access.player", "无法放置：玩家当前站位会被新布局挡住，先走到空地再确认。");
+    }
   }
 
   // 6. 门前净空（仅前坪；facade/室内忽略）------------------------------------------------------

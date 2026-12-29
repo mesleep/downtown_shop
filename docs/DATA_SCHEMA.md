@@ -932,3 +932,33 @@ WeatherDefinition：id（clear/rain，未来hot/snow等）、出现权重/季节
 人物包独立于经营事件 JSON。版本 1 的示例在 assets/resources/events/character_stories.json。CharacterStory.validateStories 要求精确字段且仅接受 1–24 幕。每幕含唯一 id、actor（employee_young_clerk）、place（scene_shop）、minute（当日最早分钟 480–1199）、minTrust 和 maxTrust（−240 至 240）、after（空串或前序幕 ID.选项 ID）、delay（前置后 0–10080 分钟）、text（最多 58 个 UTF-16 单位）、options（1–3 条）。每项有幕内唯一 id、label（最多 10 单位）、trust（−10 至 10）与 leave（0–480 分钟）。ID 为小写英文起始，限小写英文、数字及下划线，总长 1–32。数值均为整数。拒绝未知字段、循环和无效引用。
 
 统一存档 v6 的员工 v1 段增可选 memories。缺失视为 []，空历史省略。最多 256 条 {scene,reply,at,trust,leave}，按绝对游戏分钟排序，场景不重复，不可来自未来。信任由增量求和，返岗取 at + leave 最大值再检查排班。历史保留选择时数值，修改剧情不会重算旧效果。保留已发布 ID。旧构建使用原端口，未承诺反向读入新档。
+
+
+## TASK-025 店铺网格、货架规格与 north_bay（2026-12-29，全局存档 v6 / layout v3）
+
+### A. 布局快照 v3
+
+- `StoreLayoutSnapshot` 自本轮为 `{schemaVersion:3, unlockedRegions:string[], instances:StoreModuleInstance[]}`；`unlockedRegions` 是已付费扩建区稳定 id 的排序去重数组。新局/`defaultLayout` 为空数组；未知/重复/非字符串 id 拒绝（`LAYOUT_UNKNOWN_EXTENSION`/`LAYOUT_INVALID_EXTENSIONS`）。`StoreModuleInstance` 10 个字段与 v2 相同。
+- 稳定 id 的扩建区来自 `default-store-layout.json.extensions`：本轮仅 `north_bay`，`{id,displayName,rect:{x:384,y:576,width:192,height:96},costCents:12000,legacyGranted:true}`（室内零基格列 24..35 / 行 36..41）；`world` 仍 960×704，不开新世界、不移动墙。未解锁时与该 rect 正面积相交的室内模块触发 `LAYOUT_AREA_LOCKED`；该区通行仍按普通地板，不新增固定障碍。
+- `default-store-layout.json` 定义 schemaVersion 升 **3**（内置 TS 镜像逐字段同步）；新增 `extensions`；目录音频/前坪/立面/固定区与默认 12 实例不变。`StoreLayoutDefinitions.extensions` 为本轮唯一数据源。
+- 稳定问题码新增：`LAYOUT_AREA_LOCKED`、`LAYOUT_UNKNOWN_EXTENSION`、`LAYOUT_INVALID_EXTENSIONS`、`LAYOUT_SHELF_VARIANT_MISMATCH`、`LAYOUT_STOCK_OVERFLOW`、`LAYOUT_STOCK_CATEGORY_MISMATCH`、`LAYOUT_INSUFFICIENT_FUNDS`、`LAYOUT_SETTLEMENT_FAILED`；可达性新增 `ACCESS_WAITING_BLOCKED`、`ACCESS_PLAYER_BLOCKED`；定义校验新增 `LAYOUT_DEFINITION_INVALID_EXTENSION`、`LAYOUT_DEFINITION_DUPLICATE_EXTENSION_ID`；诊断新增 `LAYOUT_V2_TO_V3_MIGRATED`。旧码保留。
+- 共享纯几何 `domain/layout/GridSpace.ts` 统一 origin/cellSize/cols/rows、世界↔格（floor，不夹回）、格中心/外接矩形、旋转后占格外接矩形、半格矩形按正面积覆盖格；界面列/行从 1 起。格距仍固定 16（定义校验拒绝其它值），`GridSpace` 支持参数化与局部 6×7 测试，不开放任意格距。
+
+### B. 货架规格与费用（TUNING）
+
+- `StoreModuleCatalogEntry` 新增（货架）：`shelfCapacity`（基础容量，不含等级加成，正整数）、`shelfSpecCostCents`（换型费分，非负整数）、`shelfEnforceCategories`（是否严格按 `productCategories` 限类）、`artKey`（室内美术 key；变体复用基础架）；所有模块新增/统一 `artKey`，默认取 id。原有 3 个默认货架：40 件、0 换型费、`shelfEnforceCategories=false`（保留 024 宽松品类权限），productCategories 照旧。
+- 9 个变体目录项（3 容器 × 小/大/专）：小 8×4/24 件/¥30，大 14×5/60 件/¥85，专 10×4/40 件/¥60；每个变体 `shelfContainerId` 同对应原容器、`shelfContainerId` 不新建容器；变体严格按该基础 `productCategories` 限类。占地/交互点/容量见 `default-store-layout.json`；实例换型仅改 `catalogId` 并保留 id、库存、售价、成本与预留。
+- `resolveStoreShelfSpecs(snapshot, definition)`（`domain/layout/StoreShelfSpecs.ts`）由布局唯一派生三个容器有效规格：基础容量 + 店铺等级 `shelfCapacityBonus`；默认宽类为 null，变体为配置 categories。`ShopEconomy.createNew` 与 `restore(raw, config, shelfSpecs?)` 都按它创建/校验容器；安装/转移/自动补货/存档还原读同一 `getContainerCapacity`、`isShelfItemAllowed`。
+- `StoreEconomy.settleStoreLayout(command, gameTime)`（命令 `{shopId, fees:[{targetId,amountCents}], shelfSpecs:[{containerId,baseCapacity,allowedCategoryIds}]}`）：一个 transact 中校验容量/品类/余额，替换容器容量/品类，写一条 `layout` 账本（`cashDeltaCents=-feeCents`，其它为 0）与 `layout` 交易幂等记录；失败不改任何状态。`StoreLayoutService` 层额外校验；`GameRuntime.commitStoreLayoutDraft` 先纯预检、再提交布局、再结算，异常可 `rollbackCommittedSnapshot`。
+- 费用（仅确认时计）：扩建 `north_bay` 12000 分（一次性，成功后持久于 unlockedRegions）；货架换型取目标规格 `shelfSpecCostCents`（小架 3000/大架 8500/专架 6000；换回原架 0）。重复确认无草稿时不扣费；取消/余额不足/容量或品类预检失败不扣费。仓库满不自动转仓/丢弃。
+
+### C. 迁移、存档与兼容
+
+- 全局 `GAME_SAVE_SCHEMA_VERSION` 仍 **6**；`layout` 由 v2 升 v3。`resolveStoreLayoutSectionForSave` / `validateGameSaveSnapshot` 接受合法 v2 布局：`migrateStoreLayoutSnapshotV2ToV3` 保留实例与旧布局所有可摆权，无条件把 `legacyGranted` 扩建区（north_bay）加入 unlockedRegions，不扣费、不改旧档原对象；诊断 `LAYOUT_V2_TO_V3_MIGRATED`（旧全局 v4/v5 时在 `LAYOUT_MIGRATED_DEFAULT_APPLIED` 后再加一条）。旧 v2 原文、旧 v3/v4/v5 读档链与分区回退（exterior 单独回退）保留；未知字段、未知扩建区、重复 id 仍拒绝。
+- `validateGameSaveSnapshot` 恢复顺序：验证布局 → `resolveStoreShelfSpecs` → `ShopEconomy.restore(..., shelfSpecs)` → 布局效果/售价/动态路线/区域；因此旧档的库存快照无需新增字段即可用“该档布局的容量/品类”重建与校验（库存超出新规格/不符品类会在读档时拒绝）。`ShopEconomy` 快照 schema 仍 1，容器仍 `{containerId,kind,records}`；容量/品类不持久化为第二份真源。
+- 存档不保存草稿/preview/网格选择/撤销栈；网格 overlay 为编辑期表现节点，关闭即销毁。`GameRuntime.commitStoreLayoutDraft` 为编辑器确认统一入口（`commitDraft` 代理）；提交后统一 `reconcileStoreLayoutAfterCommit`（碰撞/交互/动态顾客路线/玩家安全站位回退），并沿用 autosave。玩家当前脚位由可达性预检（AABB 与入口通道）保护；员工工作位沿用收银台 accessPoint/队列的 64px 通道保护，不读排班请假。
+- 兼容边界：新档（v3）不被旧构建反向读取；旧 v2 档可读并升级，原文不变；默认 3 架与 12 默认实例、默认 40 容量/宽类与原 024 行为一致。`configFingerprint` 范围未改（layout 仍不参与指纹）；正式布局直达 34 目录项但默认布局不变。
+
+### D. 验证（2026-12-29）
+
+- `vitest` 125 文件 / 895 项（新增 GridSpace 5 + ShopGridLayout025 12；旧测试按 v3 迁移语义更新）；`tsc tsconfig.core.json` / `tsconfig.json` 均 0；内容 3/3；event-studio schema 56/56；Cocos Creator 3.8.8 `build Task (web-mobile) Finished`。H5 桌面 19/19、844×390 触屏 19/19、老街店外 9/9；步骤/截图/错误与限制见 [证据 README](evidence/TASK-025/README.md)。证据视频仅本地、未入库。

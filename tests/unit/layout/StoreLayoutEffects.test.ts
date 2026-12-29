@@ -62,7 +62,7 @@ const ZERO_EXTERIOR: StoreExteriorEffectResult = {
 const SNACKS_DRINK = { containerId: "shop_shelf_snacks", itemTags: ["drink"] } as const;
 
 function snapshot(instances: readonly StoreModuleInstance[]): StoreLayoutSnapshot {
-  return { schemaVersion: STORE_LAYOUT_SCHEMA_VERSION, instances };
+  return { schemaVersion: STORE_LAYOUT_SCHEMA_VERSION, unlockedRegions: [], instances };
 }
 
 function defaultSnapshotWith(...extras: readonly StoreModuleInstance[]): StoreLayoutSnapshot {
@@ -108,9 +108,10 @@ function customDecoration(
     displayName: `测试装饰-${id}`,
     footprint: { cellsX: options.cellsX ?? 1, cellsY: options.cellsY ?? 1 },
     spriteAssetId: `test/${id}`,
+    artKey: id,
     rotatable: true,
     productCategories: [],
-    shelfContainerId: null,
+    shelfContainerId: null, shelfCapacity: null, shelfSpecCostCents: null, shelfEnforceCategories: false,
     interactionPoint: null,
     tags: [...(options.tags ?? ["test"])],
     effects: [...effects],

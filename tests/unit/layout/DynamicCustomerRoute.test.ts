@@ -73,22 +73,23 @@ function interiorDeco(id: string, catalogId: string, gridX: number, gridY: numbe
 }
 
 function withInstances(snapshot: StoreLayoutSnapshot, ...added: StoreModuleInstance[]): StoreLayoutSnapshot {
-  return { schemaVersion: snapshot.schemaVersion, instances: [...snapshot.instances, ...added] };
+  return { schemaVersion: snapshot.schemaVersion, unlockedRegions: snapshot.unlockedRegions, instances: [...snapshot.instances, ...added] };
 }
 
 function withoutInstance(snapshot: StoreLayoutSnapshot, id: string): StoreLayoutSnapshot {
-  return { schemaVersion: snapshot.schemaVersion, instances: snapshot.instances.filter((instance) => instance.id !== id) };
+  return { schemaVersion: snapshot.schemaVersion, unlockedRegions: snapshot.unlockedRegions, instances: snapshot.instances.filter((instance) => instance.id !== id) };
 }
 
 function replaceInstance(snapshot: StoreLayoutSnapshot, id: string, patch: Partial<StoreModuleInstance>): StoreLayoutSnapshot {
   return {
     schemaVersion: snapshot.schemaVersion,
+    unlockedRegions: snapshot.unlockedRegions,
     instances: snapshot.instances.map((instance) => (instance.id === id ? { ...instance, ...patch } : instance)),
   };
 }
 
 function reversed(snapshot: StoreLayoutSnapshot): StoreLayoutSnapshot {
-  return { schemaVersion: snapshot.schemaVersion, instances: [...snapshot.instances].reverse() };
+  return { schemaVersion: snapshot.schemaVersion, unlockedRegions: snapshot.unlockedRegions, instances: [...snapshot.instances].reverse() };
 }
 
 function shuffled<Item>(items: readonly Item[], seed: number): Item[] {
@@ -567,6 +568,7 @@ describe("TASK-011C DynamicCustomerRoute 默认布局", () => {
     const exterior = defaultSnapshot.instances.filter((instance) => instance.area === "exterior");
     const permuted: StoreLayoutSnapshot = {
       schemaVersion: defaultSnapshot.schemaVersion,
+      unlockedRegions: defaultSnapshot.unlockedRegions,
       instances: [...shuffled(interior, 2), ...shuffled(exterior, 5)],
     };
     expect(permuted.instances.map((instance) => instance.id)).not.toEqual(defaultSnapshot.instances.map((instance) => instance.id));
@@ -759,10 +761,14 @@ describe("TASK-011C DynamicCustomerRoute 选项与队列容量", () => {
       displayName: "饮料货架",
       footprint: { cellsX: 8, cellsY: 3 },
       spriteAssetId: "shelf_snacks",
+      artKey: "shelf_drinks",
       rotatable: true,
       productCategories: ["drinks"],
       shelfContainerId: "shop_shelf_drinks",
       interactionPoint: { x: 64, y: -26, radius: 70 },
+      shelfCapacity: 40,
+      shelfSpecCostCents: 0,
+      shelfEnforceCategories: false,
       tags: [],
       effects: [],
     };
@@ -780,7 +786,7 @@ describe("TASK-011C DynamicCustomerRoute 选项与队列容量", () => {
       rotation: 0,
       level: 1,
     };
-    const customSnapshot: StoreLayoutSnapshot = { schemaVersion: defaultSnapshot.schemaVersion, instances: [...defaultSnapshot.instances, drinksInstance] };
+    const customSnapshot: StoreLayoutSnapshot = { schemaVersion: defaultSnapshot.schemaVersion, unlockedRegions: defaultSnapshot.unlockedRegions, instances: [...defaultSnapshot.instances, drinksInstance] };
 
     // 可达性：新货架交互点 (384,454) 有效，站位 (392,440)=gx24,gy27。
     const accessibility = validateStoreLayoutAccessibility(customSnapshot, customDefinition);

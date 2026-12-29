@@ -29,6 +29,8 @@ import { EMPTY_UI_SEQUENCES } from "../../fixtures/save/SaveRuntimeFixture";
 const SAVED_AT = "2026-12-25T01:00:00.000Z";
 const defaultLayout = PRODUCTION_GAME_CONFIG.getStoreLayout().defaultLayout;
 const defaultExterior = defaultLayout.instances.filter((instance) => instance.area === "exterior");
+/** 旧档（v1/v2/v3/v4，或历史 v5 + layout v2）经 v2→v3 迁移后的布局：授予 legacyGranted 的 north_bay。 */
+const legacyMigratedLayout: StoreLayoutSnapshot = { ...defaultLayout, unlockedRegions: ["north_bay"] };
 
 class MemorySaveStorage implements SaveStoragePort {
   public readonly values = new Map<string, string>();
@@ -82,12 +84,13 @@ function customInteriorSnapshot(saveId = "layout-v5-custom-interior"): GameSaveS
   return runtime.exportSaveSnapshot({ savedAt: SAVED_AT, saveId, uiSequences: EMPTY_UI_SEQUENCES });
 }
 
-describe("TASK-012D 存档 v5 + layout schemaVersion 2：新局与 v4→v5 迁移", () => {
-  it("新局快照 schemaVersion=6、layout=2（layout 仍为 2）：12 个整数实例（3 interior + 6 facade + 3 frontage）；往返/恢复/re-export 一致", () => {
+describe("TASK-012D 存档 v5 + layout schemaVersion 3：新局与 v4→v5 迁移", () => {
+  it("新局快照 schemaVersion=6、layout=3：12 个整数实例（3 interior + 6 facade + 3 frontage）；往返/恢复/re-export 一致", () => {
     const runtime = newRuntime();
     const snapshot = freshSnapshot(runtime);
     expect(snapshot.schemaVersion).toBe(6);
-    expect(snapshot.layout.schemaVersion).toBe(2);
+    expect(snapshot.layout.schemaVersion).toBe(3);
+    expect(snapshot.layout.unlockedRegions).toEqual([]);
     expect(snapshot.layout).toEqual(defaultLayout);
     expect(snapshot.layout.instances).toHaveLength(12);
     expect(runtime.getStoreLayoutSnapshot()).toEqual(defaultLayout);
@@ -102,7 +105,7 @@ describe("TASK-012D 存档 v5 + layout schemaVersion 2：新局与 v4→v5 迁�
       expect(Number.isInteger(instance.level)).toBe(true);
       expect(Object.keys(instance).sort()).toEqual(["area", "catalogId", "gridX", "gridY", "id", "kind", "level", "rotation", "slotId", "spaceId"]);
     }
-    expect(Object.keys(snapshot.layout).sort()).toEqual(["instances", "schemaVersion"]);
+    expect(Object.keys(snapshot.layout).sort()).toEqual(["instances", "schemaVersion", "unlockedRegions"]);
     const serialized = JSON.stringify(snapshot);
     for (const forbidden of ["undoStack", "working\"", "draft", "preview", "deco_warm_lamp_1"]) {
       expect(serialized.includes(forbidden), forbidden).toBe(false);
@@ -165,8 +168,11 @@ describe("TASK-012D 存档 v5 + layout schemaVersion 2：新局与 v4→v5 迁�
     expect(migrateGameSaveV4ToV5(migrated, defaultLayout)).not.toBe(migrated);
     expect(() => migrateGameSaveV4ToV5({ schemaVersion: 3 })).toThrow(/GAME_SAVE_MIGRATION_UNSUPPORTED_SCHEMA/);
     expect(() => migrateGameSaveV4ToV5({ schemaVersion: 6 })).toThrow(/GAME_SAVE_MIGRATION_UNSUPPORTED_SCHEMA/);
-    // v4 的默认 v1 layout（3 货架）→ 迁移后 = 默认 v2 layout。
-    expect((migrateGameSaveV4ToV5(toV4Snapshot(freshSnapshot()), defaultLayout).layout as StoreLayoutSnapshot)).toEqual(defaultLayout);
+    // v4 的默认 v1 layout（3 货架）→ 迁移后 = 默认 v2 layout（历史 v5 存档仍停在 layout v2，无 unlockedRegions）。
+    expect((migrateGameSaveV4ToV5(toV4Snapshot(freshSnapshot()), defaultLayout).layout as StoreLayoutSnapshot)).toEqual({
+      schemaVersion: 2,
+      instances: defaultLayout.instances,
+    });
   });
 
   it("v4 经统一校验：保留自定义 interior、补默认 exterior、幂等；重复校验后不再有迁移诊断", () => {
@@ -175,18 +181,26 @@ describe("TASK-012D 存档 v5 + layout schemaVersion 2：新局与 v4→v5 迁�
     const { diagnostics, sink } = collectDiagnostics();
     const upgraded = validateGameSaveSnapshot(clone(v4), PRODUCTION_GAME_CONFIG, undefined, { onLayoutDiagnostic: sink });
     expect(upgraded.schemaVersion).toBe(6);
-    expect(upgraded.layout.schemaVersion).toBe(2);
+    expect(upgraded.layout.schemaVersion).toBe(3);
+    expect(upgraded.layout.unlockedRegions).toEqual(["north_bay"]);
     expect(upgraded.layout.instances.find((instance) => instance.id === "shelf_daily_main")).toMatchObject({ gridY: 20, area: "interior" });
     expect(upgraded.layout.instances.filter((instance) => instance.area === "exterior")).toEqual(defaultExterior);
-    expect(diagnostics.map((item) => item.code)).toEqual(["LAYOUT_MIGRATED_DEFAULT_APPLIED"]);
+    expect(diagnostics.map((item) => item.code)).toEqual(["LAYOUT_MIGRATED_DEFAULT_APPLIED", "LAYOUT_V2_TO_V3_MIGRATED"]);
     expect(diagnostics[0]!.issues).toEqual([]);
     expect(diagnostics[0]!.message).toContain("v4");
+    expect(diagnostics[1]!.issues).toEqual([]);
     for (const key of ["economy", "customerSimulation", "checkout", "session", "weather", "worldEvents", "finance", "employee", "consultation", "navigation", "uiSequences"]) {
       expect(upgraded[key as keyof GameSaveSnapshot], key).toEqual(internal[key as keyof GameSaveSnapshot]);
     }
     // 直接迁移函数与 validator 一致；旧 v1/v2/v3→v5 链式函数也能从 v4 出发（幂等）。
     // 直接迁移仍停在 schema v5；统一校验再追加 v6 的默认营业状态（open）。
-    expect(upgraded).toEqual({ ...migrateGameSaveV4ToV5(clone(v4), defaultLayout), schemaVersion: 6, shopOperation: { schemaVersion: 1, state: "open" } });
+    const directV5 = migrateGameSaveV4ToV5(clone(v4), defaultLayout);
+    expect(upgraded).toEqual({
+      ...directV5,
+      schemaVersion: 6,
+      shopOperation: { schemaVersion: 1, state: "open" },
+      layout: { ...(directV5.layout as StoreLayoutSnapshot), schemaVersion: 3, unlockedRegions: ["north_bay"] },
+    });
     // 再次校验已是合法 v5 → 无诊断。
     const second = collectDiagnostics();
     expect(validateGameSaveSnapshot(clone(upgraded), PRODUCTION_GAME_CONFIG, undefined, { onLayoutDiagnostic: second.sink })).toEqual(upgraded);
@@ -195,7 +209,10 @@ describe("TASK-012D 存档 v5 + layout schemaVersion 2：新局与 v4→v5 迁�
     // 直接 restoreFromSave(v4 原始档)：runtime 记录迁移诊断并可用。
     const restored = GameRuntime.restoreFromSave(clone(v4), PRODUCTION_GAME_CONFIG);
     expect(restored.storeLayout.exportSnapshot()).toEqual(upgraded.layout);
-    expect(restored.getStoreLayoutDiagnostics().map((item) => item.code)).toEqual(["LAYOUT_MIGRATED_DEFAULT_APPLIED"]);
+    expect(restored.getStoreLayoutDiagnostics().map((item) => item.code)).toEqual([
+      "LAYOUT_MIGRATED_DEFAULT_APPLIED",
+      "LAYOUT_V2_TO_V3_MIGRATED",
+    ]);
     expect(restored.getStoreLayoutDiagnostics()[0]!.issues).toEqual([]);
     expect(restored.storeLayout.getInstance("shelf_daily_main")).toMatchObject({ gridY: 20, area: "interior" });
   });
@@ -255,9 +272,15 @@ describe("TASK-012D 存档 v5 + layout schemaVersion 2：新局与 v4→v5 迁�
       const { diagnostics, sink } = collectDiagnostics();
       const upgraded = validateGameSaveSnapshot(clone(legacy), PRODUCTION_GAME_CONFIG, undefined, { onLayoutDiagnostic: sink });
       expect(upgraded.schemaVersion).toBe(6);
-      expect(upgraded.layout).toEqual(defaultLayout);
-      expect(diagnostics.map((item) => item.code)).toEqual(["LAYOUT_MIGRATED_DEFAULT_APPLIED"]);
-      expect(upgraded).toEqual({ ...direct(), schemaVersion: 6, shopOperation: { schemaVersion: 1, state: "open" } });
+      expect(upgraded.layout).toEqual(legacyMigratedLayout);
+      expect(diagnostics.map((item) => item.code)).toEqual(["LAYOUT_MIGRATED_DEFAULT_APPLIED", "LAYOUT_V2_TO_V3_MIGRATED"]);
+      const directLayout = direct().layout as StoreLayoutSnapshot;
+      expect(upgraded).toEqual({
+        ...direct(),
+        schemaVersion: 6,
+        shopOperation: { schemaVersion: 1, state: "open" },
+        layout: { ...directLayout, schemaVersion: 3, unlockedRegions: ["north_bay"] },
+      });
       // 旧数据保留。
       expect(upgraded.economy).toEqual(snapshot.economy);
       expect(upgraded.session).toEqual(snapshot.session);
@@ -271,13 +294,16 @@ describe("TASK-012D 存档 v5 + layout schemaVersion 2：新局与 v4→v5 迁�
       // 幂等：再校验同一旧档一致；迁移后 v5 直接 restore 无诊断。
       expect(validateGameSaveSnapshot(clone(legacy), PRODUCTION_GAME_CONFIG)).toEqual(upgraded);
       const restored = GameRuntime.restoreFromSave(clone(upgraded), PRODUCTION_GAME_CONFIG);
-      expect(restored.storeLayout.exportSnapshot()).toEqual(defaultLayout);
+      expect(restored.storeLayout.exportSnapshot()).toEqual(legacyMigratedLayout);
       expect(restored.getStoreLayoutDiagnostics()).toEqual([]);
     }
     // v3/v2/v1 原始档直接 restoreFromSave：runtime 记录迁移诊断。
     const restoredFromV3 = GameRuntime.restoreFromSave(clone(v3), PRODUCTION_GAME_CONFIG);
-    expect(restoredFromV3.getStoreLayoutDiagnostics().map((item) => item.code)).toEqual(["LAYOUT_MIGRATED_DEFAULT_APPLIED"]);
-    expect(restoredFromV3.storeLayout.exportSnapshot()).toEqual(defaultLayout);
+    expect(restoredFromV3.getStoreLayoutDiagnostics().map((item) => item.code)).toEqual([
+      "LAYOUT_MIGRATED_DEFAULT_APPLIED",
+      "LAYOUT_V2_TO_V3_MIGRATED",
+    ]);
+    expect(restoredFromV3.storeLayout.exportSnapshot()).toEqual(legacyMigratedLayout);
   });
 
   it("旧档不能偷带新 section：v3 带 layout、v3 带 exterior 字段等仍按未知根字段拒绝", () => {
@@ -317,7 +343,7 @@ describe("TASK-012D 存档 v5：layout 分区回退（exterior 独立）与诊�
       { label: "instances 非数组", layout: { schemaVersion: 2, instances: {} }, expected: "LAYOUT_INVALID_INSTANCES" },
       { label: "layout 根未知字段", layout: { schemaVersion: 2, instances: snapshot.layout.instances, draft: { working: [] } }, expected: "LAYOUT_UNKNOWN_FIELD" },
       { label: "layout schemaVersion 1（v4 遗留未迁移）", layout: toStoreLayoutSnapshotV1(snapshot.layout), expected: "LAYOUT_UNSUPPORTED_SCHEMA" },
-      { label: "layout schemaVersion 3", layout: { schemaVersion: 3, instances: snapshot.layout.instances }, expected: "LAYOUT_UNSUPPORTED_SCHEMA" },
+      { label: "layout schemaVersion 4（未来/不支持版本）", layout: { schemaVersion: 4, unlockedRegions: [], instances: snapshot.layout.instances }, expected: "LAYOUT_UNSUPPORTED_SCHEMA" },
       { label: "室内实例未知字段", layout: { schemaVersion: 2, instances: snapshot.layout.instances.map((instance) => instance.id === "shelf_daily_main" ? { ...instance, surprise: true } : instance) }, expected: "LAYOUT_UNKNOWN_FIELD" },
       { label: "室内实例缺字段", layout: { schemaVersion: 2, instances: snapshot.layout.instances.map((instance) => { if (instance.id !== "shelf_daily_main") return instance; const { slotId: _slotId, ...rest } = instance; return rest; }) }, expected: "LAYOUT_MISSING_FIELD" },
       { label: "室内实例未知 spaceId", layout: { schemaVersion: 2, instances: snapshot.layout.instances.map((instance) => instance.id === "shelf_daily_main" ? { ...instance, spaceId: "shop_roof" } : instance) }, expected: "LAYOUT_INVALID_SPACE" },
@@ -425,7 +451,8 @@ describe("TASK-012D 存档 v5：layout 分区回退（exterior 独立）与诊�
     // 合法边界：清空全部 frontage 但保留 6 facade → 合法，不回退。
     const noFrontage = clone(snapshot);
     (noFrontage as unknown as { layout: StoreLayoutSnapshot }).layout = {
-      schemaVersion: 2,
+      schemaVersion: 3,
+      unlockedRegions: snapshot.layout.unlockedRegions,
       instances: snapshot.layout.instances.filter((instance) => instance.spaceId !== "shop_frontage"),
     };
     const noFrontageDiag = collectDiagnostics();
@@ -437,7 +464,8 @@ describe("TASK-012D 存档 v5：layout 分区回退（exterior 独立）与诊�
     // 合法边界：door_mat 置空（其余 facade + frontage 仍在）→ 合法。
     const noMat = clone(snapshot);
     (noMat as unknown as { layout: StoreLayoutSnapshot }).layout = {
-      schemaVersion: 2,
+      schemaVersion: 3,
+      unlockedRegions: snapshot.layout.unlockedRegions,
       instances: snapshot.layout.instances.filter((instance) => instance.id !== "facade_door_mat"),
     };
     const noMatDiag = collectDiagnostics();
@@ -448,7 +476,8 @@ describe("TASK-012D 存档 v5：layout 分区回退（exterior 独立）与诊�
     // 非法边界：清空全部 frontage 且 facade 只剩一个槽位并把它置空 → 缺 exterior 回退。
     const onlySign = clone(snapshot);
     (onlySign as unknown as { layout: StoreLayoutSnapshot }).layout = {
-      schemaVersion: 2,
+      schemaVersion: 3,
+      unlockedRegions: snapshot.layout.unlockedRegions,
       instances: snapshot.layout.instances.filter((instance) => instance.spaceId === "shop_floor" || instance.id === "facade_signboard"),
     };
     const clearedSign = clone(onlySign) as unknown as Record<string, unknown>;
@@ -588,7 +617,7 @@ describe("TASK-012D SaveSlotStore：读档结果暴露布局迁移/分区回退�
     expect(loadedCustom.snapshot.layout.instances.find((instance) => instance.id === "shelf_daily_main")).toMatchObject({ gridY: 20 });
   });
 
-  it("槽位里是 v4 旧档 → 保留 interior + 默认 exterior + layoutDiagnostics=[LAYOUT_MIGRATED_DEFAULT_APPLIED]", () => {
+  it("槽位里是 v4 旧档 → 保留 interior + 默认 exterior + layoutDiagnostics=[LAYOUT_MIGRATED_DEFAULT_APPLIED, LAYOUT_V2_TO_V3_MIGRATED]", () => {
     const internal = customInteriorSnapshot();
     const v4 = toV4Snapshot(internal);
     const storage = new MemorySaveStorage();
@@ -596,15 +625,16 @@ describe("TASK-012D SaveSlotStore：读档结果暴露布局迁移/分区回退�
     storage.values.set(store.mainKey, JSON.stringify(v4));
     const loaded = store.load();
     expect(loaded.snapshot.schemaVersion).toBe(6);
-    expect(loaded.snapshot.layout.schemaVersion).toBe(2);
+    expect(loaded.snapshot.layout.schemaVersion).toBe(3);
+    expect(loaded.snapshot.layout.unlockedRegions).toEqual(["north_bay"]);
     expect(loaded.snapshot.layout.instances.find((instance) => instance.id === "shelf_daily_main")).toMatchObject({ gridY: 20, area: "interior" });
     expect(loaded.snapshot.layout.instances.filter((instance) => instance.area === "exterior")).toEqual(defaultExterior);
     expect(loaded.snapshot.economy).toEqual(internal.economy);
-    expect(loaded.layoutDiagnostics.map((item) => item.code)).toEqual(["LAYOUT_MIGRATED_DEFAULT_APPLIED"]);
+    expect(loaded.layoutDiagnostics.map((item) => item.code)).toEqual(["LAYOUT_MIGRATED_DEFAULT_APPLIED", "LAYOUT_V2_TO_V3_MIGRATED"]);
     expect(loaded.layoutDiagnostics[0]!.issues).toEqual([]);
     const tryLoaded = store.tryLoad();
     expect(tryLoaded.ok).toBe(true);
-    if (tryLoaded.ok) expect(tryLoaded.layoutDiagnostics.map((item) => item.code)).toEqual(["LAYOUT_MIGRATED_DEFAULT_APPLIED"]);
+    if (tryLoaded.ok) expect(tryLoaded.layoutDiagnostics.map((item) => item.code)).toEqual(["LAYOUT_MIGRATED_DEFAULT_APPLIED", "LAYOUT_V2_TO_V3_MIGRATED"]);
     // 读出的 snapshot 交给 runtime：已是合法 v5 → 无额外诊断；布局是迁移后的自定义布局。
     const restored = GameRuntime.restoreFromSave(loaded.snapshot, PRODUCTION_GAME_CONFIG);
     expect(restored.storeLayout.exportSnapshot()).toEqual(loaded.snapshot.layout);
@@ -649,7 +679,7 @@ describe("TASK-012D SaveSlotStore：读档结果暴露布局迁移/分区回退�
     storage.values.set(store.backupKey, JSON.stringify(v4));
     const loaded = store.load();
     expect(loaded.source).toBe("backup");
-    expect(loaded.layoutDiagnostics.map((item) => item.code)).toEqual(["LAYOUT_MIGRATED_DEFAULT_APPLIED"]);
+    expect(loaded.layoutDiagnostics.map((item) => item.code)).toEqual(["LAYOUT_MIGRATED_DEFAULT_APPLIED", "LAYOUT_V2_TO_V3_MIGRATED"]);
     expect(loaded.snapshot.layout.instances.find((instance) => instance.id === "shelf_daily_main")).toMatchObject({ gridY: 20 });
     expect(loaded.snapshot.layout.instances.filter((instance) => instance.area === "exterior")).toEqual(defaultExterior);
 

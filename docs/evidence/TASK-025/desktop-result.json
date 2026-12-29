@@ -1,0 +1,463 @@
+{
+  "mode": "desktop",
+  "url": "http://127.0.0.1:18026/town-shop-025/",
+  "checks": [
+    {
+      "name": "exterior editor opens (in-shop draft panel before switching)",
+      "pass": true,
+      "detail": {
+        "mode": "exterior"
+      }
+    },
+    {
+      "name": "interior editor opens with 60x44 space and grid overlay",
+      "pass": true,
+      "detail": {
+        "children": 26,
+        "parent": "WorldView"
+      }
+    },
+    {
+      "name": "interior gridSpace 60x44 16px",
+      "pass": true,
+      "detail": {
+        "spaceId": "shop_floor",
+        "originX": 0,
+        "originY": 0,
+        "cellSize": 16,
+        "cols": 60,
+        "rows": 44
+      }
+    },
+    {
+      "name": "interior panel shows expand/confirm/cancel and title",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "valid placement deco_signboard at col6 row38 (same anchor both viewports)",
+      "pass": true,
+      "detail": {
+        "sign": {
+          "id": "deco_signboard_1",
+          "catalogId": "deco_signboard",
+          "kind": "decoration",
+          "area": "interior",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "gridX": 5,
+          "gridY": 37,
+          "rotation": 0,
+          "level": 1
+        },
+        "gridInfo": {
+          "gridX": 5,
+          "gridY": 37,
+          "rotation": 0,
+          "cellsX": 4,
+          "cellsY": 1,
+          "col": 6,
+          "row": 38,
+          "valid": true,
+          "reason": ""
+        }
+      }
+    },
+    {
+      "name": "rotate cycles 90/180/270/0 and returns",
+      "pass": true,
+      "detail": [
+        90,
+        180,
+        270,
+        0
+      ]
+    },
+    {
+      "name": "invalid placement blocked with explicit reason",
+      "pass": true,
+      "detail": {
+        "gridInfo": {
+          "gridX": 43,
+          "gridY": 9,
+          "rotation": 0,
+          "cellsX": 1,
+          "cellsY": 1,
+          "col": 44,
+          "row": 10,
+          "valid": false,
+          "reason": "压到固定设施"
+        },
+        "issues": [
+          {
+            "code": "LAYOUT_OVERLAPS_FIXED_REGION",
+            "message": "模块 deco_warm_lamp_preview 与固定区域 checkout_counter（收银台）重叠；固定设施不可移动或占用。",
+            "instanceId": "deco_warm_lamp_preview"
+          }
+        ]
+      }
+    },
+    {
+      "name": "first undo clears red preview, draft unchanged revision",
+      "pass": true,
+      "detail": {
+        "revision": 5
+      }
+    },
+    {
+      "name": "second undo reverts previous draft operation (rotation 270)",
+      "pass": true,
+      "detail": {
+        "revision": 6,
+        "rotation": 270
+      }
+    },
+    {
+      "name": "shelf selected shows row/col/footprint/price",
+      "pass": true,
+      "detail": {
+        "selected": "shelf_daily_main"
+      }
+    },
+    {
+      "name": "shelf variant switch is draft-only before confirm",
+      "pass": true,
+      "detail": {
+        "wallet": 100000,
+        "cap": 40
+      }
+    },
+    {
+      "name": "expansion added to draft only (not charged yet)",
+      "pass": true,
+      "detail": {
+        "draft": [
+          "north_bay"
+        ],
+        "wallet": 100000
+      }
+    },
+    {
+      "name": "confirm closes editor and commits layout",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "confirm charges exactly once (30+120 yuan)",
+      "pass": true,
+      "detail": {
+        "wallet": 85000,
+        "ledger": 1
+      }
+    },
+    {
+      "name": "confirmed snapshot has unlocked north_bay, small shelf, lamp+sign",
+      "pass": true,
+      "detail": [
+        "deco_signboard",
+        "shelf_daily_small",
+        "shelf_snacks",
+        "shelf_stationery"
+      ]
+    },
+    {
+      "name": "real effective capacity is 24 after commit",
+      "pass": true,
+      "detail": 24
+    },
+    {
+      "name": "reload restores small shelf, unlocked area, wallet, capacity",
+      "pass": true,
+      "detail": {
+        "wallet": 85000,
+        "capDaily": 24,
+        "unlocked": [
+          "north_bay"
+        ],
+        "op": "closed"
+      }
+    },
+    {
+      "name": "after reload editor is closed and not paused",
+      "pass": true,
+      "detail": {
+        "paused": false
+      }
+    },
+    {
+      "name": "cancel rolls back draft and never charges",
+      "pass": true,
+      "detail": {
+        "wallet": 85000,
+        "cap": 24
+      }
+    }
+  ],
+  "errors": [],
+  "labels": {
+    "afterNewGame": [
+      "第1年 · 春1日",
+      "08:00  晴",
+      "营业中 ▾",
+      "资金 ¥1000.00 · 库存 0 件",
+      "暂停（空格）",
+      "调试 ▾",
+      "存档",
+      "店面",
+      "♪ 开",
+      "",
+      "",
+      "1 / 3   从下方出门，沿老街往右下走到小镇批发部进货",
+      "交互 E",
+      "店员：收银 · 收银台 ▾"
+    ],
+    "interiorOpen": [
+      "店内",
+      "店面",
+      "×",
+      "当前店内增益（按货架/商品标签生效）",
+      "暂无生效增益：把装饰放到货架附近（半径内）",
+      "装饰库（点击选择后点空地放置）",
+      "绿植",
+      "暖灯",
+      "花架",
+      "招牌",
+      "地毯",
+      "饮料陈列",
+      "旋转 R",
+      "移除 Del",
+      "撤销",
+      "扩建 ¥120",
+      "视角",
+      "点击/拖动模块移动 · 点空地放置 · R 旋转 · Del 删除",
+      "可达性预检：通过（入口/货架/收银台/库存区/出口）",
+      "绿格 ✔可放 · 红格 ✖不可放 · 点选/拖动/旋转后确认",
+      "确认装修",
+      "取消"
+    ],
+    "shelfSelected": [
+      "资金 ¥1000.00 · 库存 0 件",
+      "饮料陈列",
+      "14×4格 · 40件 · 原规格 · 原陈列权限",
+      "已选 日用品货架 · 列31 行27 · 14×4",
+      "✔ 可放 · 列31 行27 · 14×4"
+    ],
+    "final": [
+      "已打烊 ▾",
+      "资金 ¥850.00 · 库存 0 件",
+      "暂停（空格）",
+      "调试 ▾",
+      "存档",
+      "店面",
+      "♪ 开",
+      "",
+      "已取消装修，布局未改动。",
+      "1 / 3   从下方出门，沿老街往右下走到小镇批发部进货",
+      "交互 E",
+      "店员：收银 · 收银台 ▾"
+    ]
+  },
+  "viewport": {
+    "visible": {
+      "width": 1280,
+      "height": 720
+    },
+    "frame": {
+      "width": 1280,
+      "height": 720
+    },
+    "canvas": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 720,
+      "top": 0,
+      "right": 1280,
+      "bottom": 720,
+      "left": 0
+    }
+  },
+  "afterConfirm": {
+    "editor": null,
+    "snapshot": {
+      "schemaVersion": 3,
+      "unlockedRegions": [
+        "north_bay"
+      ],
+      "instances": [
+        {
+          "id": "deco_signboard_1",
+          "catalogId": "deco_signboard",
+          "kind": "decoration",
+          "area": "interior",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "gridX": 5,
+          "gridY": 37,
+          "rotation": 270,
+          "level": 1
+        },
+        {
+          "id": "ext_default_bench",
+          "catalogId": "ext_bench",
+          "kind": "decoration",
+          "area": "exterior",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "gridX": 1,
+          "gridY": 0,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "ext_default_bike",
+          "catalogId": "ext_bike",
+          "kind": "decoration",
+          "area": "exterior",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "gridX": 20,
+          "gridY": 2,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "ext_default_plant",
+          "catalogId": "ext_pot_plant",
+          "kind": "decoration",
+          "area": "exterior",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "gridX": 1,
+          "gridY": 3,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "facade_awning",
+          "catalogId": "ext_awning_red",
+          "kind": "decoration",
+          "area": "exterior",
+          "spaceId": "shop_facade",
+          "slotId": "awning",
+          "gridX": 39,
+          "gridY": 58,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "facade_door_mat",
+          "catalogId": "ext_door_mat",
+          "kind": "decoration",
+          "area": "exterior",
+          "spaceId": "shop_facade",
+          "slotId": "door_mat",
+          "gridX": 42,
+          "gridY": 55,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "facade_doorlamp",
+          "catalogId": "ext_lamp_lantern",
+          "kind": "decoration",
+          "area": "exterior",
+          "spaceId": "shop_facade",
+          "slotId": "doorlamp",
+          "gridX": 40,
+          "gridY": 58,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "facade_signboard",
+          "catalogId": "ext_sign_warm",
+          "kind": "decoration",
+          "area": "exterior",
+          "spaceId": "shop_facade",
+          "slotId": "signboard",
+          "gridX": 40,
+          "gridY": 64,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "facade_window_left",
+          "catalogId": "ext_window_goods",
+          "kind": "decoration",
+          "area": "exterior",
+          "spaceId": "shop_facade",
+          "slotId": "window_left",
+          "gridX": 35,
+          "gridY": 58,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "facade_window_right",
+          "catalogId": "ext_window_goods",
+          "kind": "decoration",
+          "area": "exterior",
+          "spaceId": "shop_facade",
+          "slotId": "window_right",
+          "gridX": 49,
+          "gridY": 58,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "shelf_daily_main",
+          "catalogId": "shelf_daily_small",
+          "kind": "shelf",
+          "area": "interior",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "gridX": 30,
+          "gridY": 26,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "shelf_snacks_main",
+          "catalogId": "shelf_snacks",
+          "kind": "shelf",
+          "area": "interior",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "gridX": 9,
+          "gridY": 26,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "shelf_stationery_main",
+          "catalogId": "shelf_stationery",
+          "kind": "shelf",
+          "area": "interior",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "gridX": 47,
+          "gridY": 26,
+          "rotation": 0,
+          "level": 1
+        }
+      ]
+    },
+    "draft": null,
+    "wallet": 85000,
+    "capDaily": 24,
+    "ledger": 1,
+    "op": "closed",
+    "paused": false,
+    "gridOverlay": null
+  },
+  "afterReload": {
+    "wallet": 85000,
+    "capDaily": 24,
+    "unlocked": [
+      "north_bay"
+    ],
+    "op": "closed"
+  },
+  "ok": true
+}

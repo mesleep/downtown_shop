@@ -25,10 +25,13 @@ describe("FINAL-06 V0.2 Alpha 合法存档 fixture", () => {
       savedAt: "2026-12-20T12:34:56.789Z",
       contentVersion: "0.1.0",
     });
-    // TASK-011A/012D v1→v2→v3→v4→v5：旧档没有 layout，迁移时确定性补齐 default-store-layout.json
-    // 的默认布局（3 interior 货架 + 6 facade 槽位 + 3 frontage 模块；layout schemaVersion 2）。
-    expect(snapshot.layout.schemaVersion).toBe(2);
-    expect(snapshot.layout).toEqual(PRODUCTION_GAME_CONFIG.getStoreLayout().defaultLayout);
+    // TASK-011A/012D/025 v1→v2→v3→v4→v5→layout v3：旧档没有 layout，迁移时确定性补齐 default-store-layout.json
+    // 的默认布局（3 interior 货架 + 6 facade 槽位 + 3 frontage 模块），并授予旧档 legacyGranted 的 north_bay。
+    expect(snapshot.layout.schemaVersion).toBe(3);
+    expect(snapshot.layout).toEqual({
+      ...PRODUCTION_GAME_CONFIG.getStoreLayout().defaultLayout,
+      unlockedRegions: ["north_bay"],
+    });
     expect(snapshot.layout.instances.map((instance) => instance.id)).toEqual([
       "ext_default_bench", "ext_default_bike", "ext_default_plant",
       "facade_awning", "facade_door_mat", "facade_doorlamp", "facade_signboard", "facade_window_left", "facade_window_right",
@@ -76,7 +79,10 @@ describe("FINAL-06 V0.2 Alpha 合法存档 fixture", () => {
     expect(restored.storeLayout.exportSnapshot()).toEqual(snapshot.layout);
     expect(restored.getStoreLayoutSnapshot()).toEqual(snapshot.layout);
     // 旧档迁移产生的布局诊断可通过 runtime 查询到（不静默）。
-    expect(restored.getStoreLayoutDiagnostics().map((diagnostic) => diagnostic.code)).toEqual(["LAYOUT_MIGRATED_DEFAULT_APPLIED"]);
+    expect(restored.getStoreLayoutDiagnostics().map((diagnostic) => diagnostic.code)).toEqual([
+      "LAYOUT_MIGRATED_DEFAULT_APPLIED",
+      "LAYOUT_V2_TO_V3_MIGRATED",
+    ]);
     expect(restored.getStoreLayoutDiagnostics()[0]!.issues).toEqual([]);
     // 再导出一致（re-export invariant 包含 layout）。
     expect(restored.exportSaveSnapshot({ savedAt: snapshot.savedAt, saveId: snapshot.saveId, uiSequences: snapshot.uiSequences! }).layout).toEqual(snapshot.layout);

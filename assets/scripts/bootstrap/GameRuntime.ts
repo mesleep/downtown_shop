@@ -40,11 +40,16 @@ import {
   createCustomerPriceResolver,
   createStoreEffectsService,
 } from "../application/layout/StoreLayoutRuntimeFactory";
-import type { StoreLayoutDiagnostic, StoreLayoutSnapshot } from "../domain/layout/StoreLayoutTypes";
+import type { StoreLayoutDiagnostic, StoreLayoutIssue, StoreLayoutSnapshot } from "../domain/layout/StoreLayoutTypes";
+import { commitStoreLayoutDraft as buildCommittedLayoutCandidate, type StoreLayoutCommitOutcome } from "../domain/layout/StoreLayout";
+import { validateStoreLayoutAccessibility } from "../domain/layout/StoreAccessibility";
+import { resolveStoreShelfSpecs } from "../domain/layout/StoreShelfSpecs";
+import { findStoreModuleCatalogEntry } from "../domain/layout/StoreLayoutRules";
 import { WeatherSeasonCustomerDemandPolicy } from "../application/weather/WeatherSeasonCustomerDemandPolicy";
 import type { WeatherRuntime } from "../application/weather/WeatherRuntime";
 import type { WeatherBusinessRules } from "../domain/weather/WeatherBusinessRules";
 import { ShopOperationService, type ShopDrainState } from "../domain/shop/ShopOperation";
+import { capacityBonusesAtLevel } from "../domain/shop/GrowthRules";
 import type {
   CurrentWeatherView,
   WeatherForecastView,
@@ -334,6 +339,122 @@ export class GameRuntime {
       }
     }
     return { route, relocatedPlayer };
+  }
+
+  /**
+   * TASK-025：编辑器确认的唯一事务入口。先以纯候选快照完成几何 + 可达性（含玩家当前脚位/
+   * 候位点/通道）+ 货架容量/品类 + 余额预检；任何一项失败都不改正式布局、草稿、钱包或容器。
+   * 成功时先提交布局，再以一次经营结算更新容量/品类并写费用账本；若结算意外失败则回滚布局与草稿。
+   */
+  public commitStoreLayoutDraft(): StoreLayoutCommitOutcome {
+    const draft = this.storeLayout.getDraft();
+    if (draft === null) {
+      return { ok: false, snapshot: null, issues: [{ code: "LAYOUT_DRAFT_NOT_ACTIVE", path: "$", message: "没有进行中的装修草稿可提交。" }] };
+    }
+    const definition = this.storeLayout.getDefinition();
+    const candidateOutcome = buildCommittedLayoutCandidate(draft, definition);
+    if (!candidateOutcome.ok) return candidateOutcome;
+    const candidate = candidateOutcome.snapshot;
+
+    const location = this.navigation.getLocationSnapshot();
+    const shopRegion = this.config.getRegion("scene_shop");
+    const accessibility = validateStoreLayoutAccessibility(
+      candidate,
+      definition,
+      location.regionId === "scene_shop"
+        ? {
+          playerPosition: { x: location.position.x, y: location.position.y },
+          playerHalfWidth: shopRegion.collision.halfWidth,
+          playerHalfHeight: shopRegion.collision.halfHeight,
+        }
+        : {},
+    );
+    if (!accessibility.ok) {
+      return { ok: false, snapshot: null, issues: accessibility.issues.map((issue) => ({ ...issue })) };
+    }
+
+    const shelfSpecs = resolveStoreShelfSpecs(candidate, definition);
+    const shelfBonus = capacityBonusesAtLevel(this.config.getGrowthRules(), this.economy.getShopLevel()).shelf;
+    const issues: StoreLayoutIssue[] = [];
+    for (const spec of shelfSpecs) {
+      const records = this.economy.getContainerRecords(spec.containerId);
+      const total = records.reduce((sum, record) => sum + record.quantity, 0);
+      const capacity = spec.baseCapacity + shelfBonus;
+      if (total > capacity) {
+        issues.push({
+          code: "LAYOUT_STOCK_OVERFLOW", path: `$.instances[${spec.instanceId}].catalogId`,
+          message: `「${spec.containerId}」现有 ${total} 件，超过新规格 ${capacity} 件；请先下架 ${total - capacity} 件再确认。`,
+          instanceId: spec.instanceId,
+        });
+      }
+      if (spec.allowedCategoryIds !== null) {
+        for (const record of records) {
+          if (record.quantity <= 0) continue;
+          let categoryId = "";
+          try { categoryId = this.config.getItem(record.itemId).categoryId; } catch { categoryId = ""; }
+          if (!spec.allowedCategoryIds.includes(categoryId)) {
+            issues.push({
+              code: "LAYOUT_STOCK_CATEGORY_MISMATCH", path: `$.instances[${spec.instanceId}].catalogId`,
+              message: `该货架新规格只收 ${spec.allowedCategoryIds.join(" / ")} 品类；现有 ${record.itemId}（${record.quantity} 件）请先下架不符品类。`,
+              instanceId: spec.instanceId,
+            });
+            break;
+          }
+        }
+      }
+    }
+    if (issues.length > 0) return { ok: false, snapshot: null, issues };
+
+    const baseById = new Map(draft.base.instances.map((instance) => [instance.id, instance] as const));
+    const fees: { targetId: string; amountCents: number }[] = [];
+    for (const instance of candidate.instances) {
+      if (instance.spaceId !== "shop_floor" || instance.kind !== "shelf") continue;
+      const before = baseById.get(instance.id);
+      if (before === undefined || before.catalogId === instance.catalogId) continue;
+      const entry = findStoreModuleCatalogEntry(definition, instance.catalogId);
+      const cost = entry?.shelfSpecCostCents ?? 0;
+      if (cost > 0) fees.push({ targetId: `shelf:${instance.id}:${instance.catalogId}`, amountCents: cost });
+    }
+    for (const extensionId of candidate.unlockedRegions) {
+      if (draft.base.unlockedRegions.includes(extensionId)) continue;
+      const extension = definition.extensions.find((item) => item.id === extensionId);
+      if (extension !== undefined && extension.costCents > 0) {
+        fees.push({ targetId: `extension:${extensionId}`, amountCents: extension.costCents });
+      }
+    }
+    const totalFeeCents = fees.reduce((sum, fee) => sum + fee.amountCents, 0);
+    if (totalFeeCents > this.economy.getWalletBalanceCents()) {
+      return {
+        ok: false, snapshot: null,
+        issues: [{
+          code: "LAYOUT_INSUFFICIENT_FUNDS", path: "$.settlement",
+          message: `余额不足：本次装修需 ${(totalFeeCents / 100).toFixed(2)} 元，钱包 ${(this.economy.getWalletBalanceCents() / 100).toFixed(2)} 元；未扣费、布局未改。`,
+        }],
+      };
+    }
+
+    const before = this.storeLayout.getSnapshot();
+    const committed = this.storeLayout.commitDraft();
+    if (!committed.ok) return committed;
+    try {
+      this.economy.settleStoreLayout({
+        shopId: this.economy.shopId,
+        fees: fees.map((fee) => ({ targetId: fee.targetId, amountCents: fee.amountCents })),
+        shelfSpecs: shelfSpecs.map((spec) => ({
+          containerId: spec.containerId,
+          baseCapacity: spec.baseCapacity,
+          allowedCategoryIds: spec.allowedCategoryIds,
+        })),
+      }, this.session.getTime());
+    } catch (error) {
+      this.storeLayout.rollbackCommittedSnapshot(before, draft);
+      const message = error instanceof Error ? error.message : String(error);
+      return {
+        ok: false, snapshot: null,
+        issues: [{ code: "LAYOUT_SETTLEMENT_FAILED", path: "$.settlement", message: `确认未生效：${message}` }],
+      };
+    }
+    return committed;
   }
 
   /** Current authoritative effective weather (kind, label, window bounds, remaining minutes). */

@@ -58,6 +58,8 @@ export function planAutomaticRestock(
     let best = 0;
     for (const shelfId of shelves) {
       const space = spaceLeft.get(shelfId) ?? 0;
+      // TASK-025：换型后的专架品类限制与容量限制走同一经营规则，不能先规划再失败。
+      if (space > 0 && !economy.isShelfItemAllowed(shelfId, itemId)) continue;
       if (space > best) { best = space; chosen = shelfId; }
     }
     if (chosen === null) return false;

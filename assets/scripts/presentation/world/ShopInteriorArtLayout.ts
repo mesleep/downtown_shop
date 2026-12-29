@@ -57,7 +57,7 @@ export function resolveShopInteriorRenderState(layoutSnapshot: unknown): ShopInt
       gridY: instance.gridY,
       rotation: instance.rotation,
       rect: { x: rect.x, y: rect.y, width: footprint.cellsX * definition.gridSize, height: footprint.cellsY * definition.gridSize },
-      artKey: entry.id,
+      artKey: entry.artKey,
       interactionPoint: point === null ? null : { x: point.x, y: point.y, radius: point.radius },
     });
   }
