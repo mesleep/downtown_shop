@@ -1,3 +1,4 @@
+import { FOOD_TABLE_TAG,FOOD_BAR_TAG } from "../../domain/layout/PreparedFoodFacilityCatalog";
 import type { GameConfigRegistry } from "../../domain/config/ConfigRegistry";
 import type { CustomerStoreSimulation } from "../../domain/customer/CustomerStoreSimulation";
 import type { ShopEconomy } from "../../domain/shop/ShopEconomy";
@@ -29,7 +30,8 @@ export class PreparedFoodRuntimeBridge {
     getWorkerAssignment:id=>this.service?.getWorkerAssignment(id)??null,
     interruptWorker:(id,m)=>this.service?.interruptWorker(id,m)??true,
   };
-  public readonly spatial:FoodSpatialPort={
+  public readonly spatial:FoodSpatialPort&{getNominalSeats():number}={
+    getNominalSeats:()=>this.layout.getSnapshot().instances.reduce((sum,i)=>{if(i.spaceId!=="shop_floor")return sum;const entry=this.layout.getCatalogEntry(i.catalogId);return sum+(entry?.tags.includes(FOOD_TABLE_TAG)?4:entry?.tags.includes(FOOD_BAR_TAG)?3:0);},0),
     getStations:()=>this.getSpace().getStations(),
     getSeats:()=>this.getSpace().getSeats(),
     getWorkerOffers:()=>{const minute=this.service?.getCurrentMinute();return (this.roster?.getFoodWorkerOffers()??[]).filter(o=>{const worker=this.roster?.getAutomation(o.id);if(minute===undefined||!worker)return true;const t=minute%1440;return t>=worker.definition.workStartMinuteOfDay&&t<worker.definition.workEndMinuteOfDay&&minute>=worker.getLeaveUntil();});},
