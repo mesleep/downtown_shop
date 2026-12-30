@@ -1,0 +1,9 @@
+# TASK-039A0 · 真实玩家搬货/收银小切片表现层（实施前）
+2026-12-30；基线717fdb3。遵循 TASK-039A0-INTEGRATION-AUDIT。此工作分支不修改共享 Runtime、Save、Bootstrap、ShopUi/ShopView、顾客/员工/收银核心，不改040，不引入伪库存或动画进度。
+## 可执行方案与接口
+1. 仅v12仓库库存页新增搬运入口，独立 ManualRestockPlanPanel 真实读取 PlayerWorkService.getAvailablePlans()；实际目标架最多三卡一页，货架缩略图、真实容量和每趟12件计划。点击目标展现合法商品计划，每行真实商品图/名称、数量±（上限不超真实计划），缺图真实名称，不生成无货项。“装箱 N/12”非零才调用 injected begin(target,lines)。core重新验位置、资源、货架、库存。pause释放、成功关闭与失败重新取得独立pause token由根controller负责，组件不直接改session、货仓或角色。
+2. PlayerManualWorkWorldView(worldRoot,playerRoot) 与实际playerRoot同深度/运动；crate只在真实carrying/shelving出现，装箱时只显示进度，无假持箱。实际 PlayerWorkView.remainingMinutes/2 和phase画条，游戏时间暂停即冻结，不读frame dt扣时间。实际8向视觉列和phaseCycles决定箱位置，后向置人物背后；箱不是独立库存实体。目标架真实已提交rect/interactionPoint（根注入），薄金边落地菱形与实际目标名称，非固定40规格或伪路径。
+3. buildManualWorkDisplay读取loading/carrying/shelving进度、目标、件数、取消、失败与实际lastResult（实际/预期/缺口）；不以未实际完成承诺成功。World view无touch监听。根在HUD空位加可触控取消搬运（仅active且canCancel非菜单）；真实command，不直接改对象。旧UI写入门禁以根A0审计为准。
+4. 收银实际owner/form state与玩家模式，保留既有真实进度；关闭仅本人安全交接，完成本单再离岗；明确确认取消本单独立按钮，不让查看误取消。
+## 验收
+纯模型真实映射、数量上限、无空计划、实际结果、实际remaining与朝向层级；真实 Creator 生成meta，独立v12实际H5等core完成后验证仓库到架真实交易、取消、收银交接与旧040档保护。
