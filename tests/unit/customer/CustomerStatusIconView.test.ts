@@ -17,7 +17,10 @@ const ALL_STATUSES: readonly StoreCustomerStatus[] = [
 
 describe("TASK-009H 顾客头顶状态图标（8 状态 8 图标、无文字）", () => {
   it("8 个状态各占 1 个唯一图标格（0..7 全覆盖）；按生成图语义映射 queued/leaving/walking_to_queue", () => {
-    expect(Object.keys(CUSTOMER_STATUS_ICON_CELLS).sort()).toEqual([...ALL_STATUSES].sort());
+    expect(Object.keys(CUSTOMER_STATUS_ICON_CELLS).filter(k=>ALL_STATUSES.includes(k as StoreCustomerStatus)).sort()).toEqual([...ALL_STATUSES].sort());
+    expect(Object.keys(CUSTOMER_STATUS_ICON_CELLS)).toHaveLength(15);
+    expect(CUSTOMER_STATUS_ICON_CELLS.walking_to_food_pickup).toBe(7);
+    expect(CUSTOMER_STATUS_ICON_CELLS.waiting_for_seat).toBe(4);
     const used = ALL_STATUSES.map((status) => CUSTOMER_STATUS_ICON_CELLS[status]);
     expect(new Set(used).size).toBe(8);
     expect([...used].sort((a, b) => a - b)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);

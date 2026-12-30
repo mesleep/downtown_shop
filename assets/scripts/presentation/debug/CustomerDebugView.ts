@@ -3,6 +3,7 @@ import type { CustomerSimulation } from "../../domain/customer/CustomerSimulatio
 import type { CustomerStoreSimulation } from "../../domain/customer/CustomerStoreSimulation";
 
 const STATUS_TEXT: Readonly<Record<string, string>> = {
+  walking_to_food_order:"去档口点餐",waiting_for_food:"等候制作",walking_to_food_pickup:"取餐",waiting_for_seat:"候座",walking_to_food_seat:"去座位",dining:"用餐",walking_to_food_addon:"餐后选购",
   entering: "刚进店", browsing: "浏览中", ready_to_order: "准备购买", leaving: "离店中",
   walking_to_browse: "走向货架区", walking_to_shelf: "前往选购", selecting: "到架确认",
   waiting_for_queue: "候补等待", walking_to_queue: "前往收银", queued: "排队中",

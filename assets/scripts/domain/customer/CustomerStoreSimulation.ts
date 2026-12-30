@@ -11,7 +11,7 @@ import {
   type CustomerShoppingPlan, type CustomerSimulationConfig, type ShelfOffer,
 } from "./CustomerSimulation";
 
-export type StoreCustomerStatus = "walking_to_browse" | "browsing" | "walking_to_shelf" | "selecting" | "waiting_for_queue" | "walking_to_queue" | "queued" | "leaving";
+export type StoreCustomerStatus = "walking_to_browse" | "browsing" | "walking_to_shelf" | "selecting" | "waiting_for_queue" | "walking_to_queue" | "queued" | "leaving" | "walking_to_food_order" | "waiting_for_food" | "walking_to_food_pickup" | "waiting_for_seat" | "walking_to_food_seat" | "dining" | "walking_to_food_addon";
 export type StoreLeaveReason = CustomerLeaveReason | "queue_timeout" | "service_interrupted";
 export interface CustomerOrderLink { readonly orderId: string; readonly shopId: string; readonly customerId: string; readonly status: string; readonly lines: readonly { itemId: string; containerId: string; quantity: number; unitPriceCents: number }[]; }
 /** 由应用层用现有 ReserveSaleOrder / CancelSaleOrder / ShopEconomy 实现；domain 不直接依赖经济写入。 */
@@ -28,10 +28,37 @@ export interface StoreCustomerRecord {
   readonly patienceDeadlineMinute: number; readonly budgetCents: number; readonly priceToleranceBps: number;
   readonly nextOrderAttempt: number; readonly orderId: string | null;
   readonly intent: CustomerIntent | null; readonly plan: CustomerShoppingPlan | null;
-  readonly crowdWaitMinutes?:number; readonly crowdComfort?:number;
+  readonly crowdWaitMinutes?:number; readonly crowdComfort?:number; readonly foodJourney?:CustomerFoodJourney|null;
   readonly leaveReason: StoreLeaveReason | null; readonly leavingUntilMinute: number | null;
 }
 export type CustomerCrowdMode="crowd-v1";
+export type CustomerFoodMode="prepared-food-v1";
+export interface CustomerFoodAddonOffer {readonly itemId:string;readonly containerId:string;readonly unitPriceCents:number}
+export interface CustomerFoodJourney {readonly stationId:string;readonly recipeId:string;readonly dineIn:boolean;readonly mealPaid:boolean;readonly addonOffer:CustomerFoodAddonOffer|null}
+export interface CustomerFoodJourneyTargets {readonly stations:readonly {readonly id:string;readonly orderPointId:string;readonly pickupPointId:string}[];readonly seats:readonly {readonly id:string;readonly pointId:string}[]}
+export interface CustomerFoodVisit {
+ readonly customerId:string;readonly stationId:string;readonly recipeId:string;readonly dineIn:boolean;readonly orderId:string;readonly paidAt:number|null;readonly deadline:number;readonly seatId:string|null;readonly addonOrderId:string|null;
+ readonly status:"queued"|"cooking"|"ready"|"await_pickup"|"await_seat"|"walking_to_seat"|"dining"|"finished"|"cancelled";
+ readonly reason:string;
+}
+/** Structural domain port, fulfilled by live application PreparedFoodService. No alternative transactions. */
+export interface CustomerFoodServicePort {
+ chooseRecipe(budget:number,roll:number):{readonly id:string;readonly kind:"portable"|"main"}|null;
+ getAvailableSeats():readonly {readonly id:string}[];
+ getVisit(id:string):CustomerFoodVisit|null;
+ getVisits():readonly CustomerFoodVisit[];
+ requestMeal(request:{customerId:string;stationId:string;recipeId:string;budgetCents:number;dineIn:boolean;patienceMinutes:number},minute:number):CustomerFoodVisit;
+ notifyCheckout(id:string,minute:number):boolean;
+ collectMeal(id:string,minute:number):boolean;
+ cancelVisit(id:string,minute:number):boolean;
+ getAddonOffers(id:string):readonly CustomerFoodAddonOffer[];
+ selectAddon(id:string,offer:CustomerFoodAddonOffer,minute:number):boolean;
+ reserveAddonOrder(id:string,minute:number):{readonly orderId:string}|null;
+ getExperienceBonus(id:string):number;
+ finalizeVisit(id:string):boolean;
+}
+const FOOD_JOURNEY_STATES:readonly StoreCustomerStatus[]=["walking_to_food_order","waiting_for_food","walking_to_food_pickup","waiting_for_seat","walking_to_food_seat","dining","walking_to_food_addon"];
+
 export interface CustomerExperiencePolicy {
   offerWeightBps?(customer:StoreCustomerRecord,offer:ShelfOffer):number;
   observeComfortAt?(position:WorldPosition,customer:StoreCustomerRecord):number;
@@ -39,7 +66,7 @@ export interface CustomerExperiencePolicy {
 }
 export interface CustomerExperienceRecord {readonly customerId:string;readonly minute:number;readonly score:number;readonly reason:StoreLeaveReason|"served";readonly waitMinutes:number;readonly comfort:number}
 export interface StoreCustomerSnapshot {
-  readonly schemaVersion: 2|3; readonly crowdMode?:CustomerCrowdMode; readonly experience?:readonly CustomerExperienceRecord[]; readonly shopId: string; readonly lastProcessedMinute: number; readonly nextCustomerSequence: number;
+  readonly schemaVersion: 2|3|4; readonly foodMode?:CustomerFoodMode; readonly crowdMode?:CustomerCrowdMode; readonly experience?:readonly CustomerExperienceRecord[]; readonly shopId: string; readonly lastProcessedMinute: number; readonly nextCustomerSequence: number;
   readonly active: readonly StoreCustomerRecord[]; readonly queue: ReturnType<CustomerCheckoutQueue["exportSnapshot"]>;
   readonly lastLeaveReason: StoreLeaveReason | null;
   readonly statistics: { readonly arrivals: number; readonly served: number; readonly leftByReason: Readonly<Record<StoreLeaveReason, number>> };
@@ -48,7 +75,7 @@ export interface CustomerOperatingStatistics {
   readonly arrivals: number; readonly active: number; readonly served: number; readonly waiting: number;
   readonly leftByReason: Readonly<Record<StoreLeaveReason, number>>;
 }
-export interface CustomerStoreSimulationConfig extends CustomerSimulationConfig { readonly route: CustomerRouteDefinition; readonly checkoutCapacity?: number; readonly routeLookup?: (regionId: string) => CustomerRouteDefinition; readonly crowdMode?:CustomerCrowdMode; }
+export interface CustomerStoreSimulationConfig extends CustomerSimulationConfig { readonly route: CustomerRouteDefinition; readonly checkoutCapacity?: number; readonly routeLookup?: (regionId: string) => CustomerRouteDefinition; readonly crowdMode?:CustomerCrowdMode; readonly foodMode?:CustomerFoodMode; }
 
 /** 与 ConfigValidator 允许的 consultationAnswerBonusMinutes 上限一致：单次咨询最多把当前截止时间延长 60 分钟。 */
 const CONSULTATION_HELP_MAX_BONUS_MINUTES = 60;
@@ -65,6 +92,7 @@ function freeze<T>(value: T): T { return Object.freeze(value); }
 function copy(c: StoreCustomerRecord): StoreCustomerRecord {
   return freeze({ ...c, journey: freeze({ ...c.journey, path: freeze([...c.journey.path]) }),
     intent: c.intent ? freeze({ ...c.intent }) : null,
+    ...(c.foodJourney!==undefined?{foodJourney:c.foodJourney?freeze({...c.foodJourney,addonOffer:c.foodJourney.addonOffer?freeze({...c.foodJourney.addonOffer}):null}):null}:{}),
     plan: c.plan ? freeze({ ...c.plan, lines: freeze(c.plan.lines.map((l) => freeze({ ...l }))) }) : null });
 }
 
@@ -77,6 +105,10 @@ export class CustomerStoreSimulation {
   private readonly queue: CustomerCheckoutQueue;
   private route: CustomerRouteDefinition;
   private readonly crowd:boolean;
+  private readonly foodMode:boolean;
+  private food:CustomerFoodServicePort|null=null;
+  private foodTargets:()=>CustomerFoodJourneyTargets=()=>({stations:[],seats:[]});
+  private processingCrowd=false;
   private experiencePolicy:CustomerExperiencePolicy={};
   private experience:CustomerExperienceRecord[]=[];
   private crowdPositions=new Map<string,WorldPosition>();
@@ -96,6 +128,7 @@ export class CustomerStoreSimulation {
     startMinute: number, private readonly policy: CustomerDemandPolicy = NEUTRAL_CUSTOMER_DEMAND_POLICY) {
     this.registry = new CustomerSimulationRegistry(config);
     this.crowd=config.crowdMode==="crowd-v1";
+    this.foodMode=config.foodMode==="prepared-food-v1";if(this.foodMode&&!this.crowd)throw Error("CUSTOMER_FOOD_REQUIRES_CROWD");
     if (!Number.isSafeInteger(startMinute) || startMinute < 0) throw new Error("CUSTOMER_INVALID_START_TIME");
     this.route = config.route;
     if (config.route.shopId !== config.shopId) throw new Error("CUSTOMER_ROUTE_SHOP_MISMATCH");
@@ -103,6 +136,35 @@ export class CustomerStoreSimulation {
     this.atMinute = startMinute;
   }
   public isCrowdMode():boolean{return this.crowd;}
+  public isPreparedFoodMode():boolean{return this.foodMode;}
+  public setPreparedFoodJourney(service:CustomerFoodServicePort,spatial:()=>CustomerFoodJourneyTargets):void {
+    if(!this.foodMode)throw Error("CUSTOMER_FOOD_MODE_REQUIRED");this.food=service;this.foodTargets=spatial;
+  }
+  public validatePreparedFoodLinks():void {
+    if(!this.foodMode)return;
+    if(!this.food)throw Error("CUSTOMER_FOOD_SERVICE_REQUIRED");
+    for(const v of this.food.getVisits()){
+      const c=this.active.find(a=>a.id===v.customerId),f=c?.foodJourney;
+      if(!c||!f||f.stationId!==v.stationId||f.recipeId!==v.recipeId||f.dineIn!==v.dineIn||f.mealPaid!==(v.paidAt!==null))throw Error("CUSTOMER_FOOD_VISIT_LINK");
+      if(c.orderId!==null&&c.orderId!==v.orderId&&c.orderId!==v.addonOrderId)throw Error("CUSTOMER_FOOD_ORDER_LINK");
+      if(v.status==="ready"&&(c.orderId!==v.orderId||!["waiting_for_food","walking_to_queue","queued"].includes(c.status)))throw Error("CUSTOMER_FOOD_READY_LINK");
+      if((v.status==="queued"||v.status==="cooking")&&(c.status!=="waiting_for_food"||c.orderId!==null))throw Error("CUSTOMER_FOOD_WORK_LINK");
+      if(v.status==="await_pickup"&&c.status!=="walking_to_food_pickup")throw Error("CUSTOMER_FOOD_PICKUP_LINK");
+      if(v.status==="await_seat"&&c.status!=="waiting_for_seat")throw Error("CUSTOMER_FOOD_WAIT_SEAT_LINK");
+      if(v.status==="walking_to_seat"&&!["waiting_for_seat","walking_to_food_seat"].includes(c.status))throw Error("CUSTOMER_FOOD_SEAT_LINK");
+      if(v.status==="dining"&&c.status!=="dining")throw Error("CUSTOMER_FOOD_DINING_LINK");
+      if((v.status==="walking_to_seat"||v.status==="dining")&&!this.foodTargets().seats.some(p=>p.id===v.seatId))throw Error("CUSTOMER_FOOD_SEAT_MISSING");
+      if(v.status==="cancelled"&&c.status!=="leaving")throw Error("CUSTOMER_FOOD_CANCEL_LINK");
+      if(v.status==="finished"&&!["walking_to_food_addon","walking_to_queue","queued","leaving"].includes(c.status))throw Error("CUSTOMER_FOOD_FINISHED_LINK");
+    }
+    for(const c of this.active){
+      const f=c.foodJourney;if(!f)continue;
+      const v=this.food.getVisit(c.id);
+      if(!v&&(f.mealPaid||c.status!=="walking_to_food_order"&&c.status!=="leaving"))throw Error("CUSTOMER_FOOD_VISIT_MISSING");
+      if(!this.food.getMenuOptions().some(o=>o.recipe.id===f.recipeId))throw Error("CUSTOMER_FOOD_RECIPE_MISSING");
+      if((c.status==="walking_to_food_order"||c.status==="waiting_for_food")&&!this.foodTargets().stations.some(p=>p.id===f.stationId))throw Error("CUSTOMER_FOOD_STATION_MISSING");
+    }
+  }
   public setExperiencePolicy(policy:CustomerExperiencePolicy):void {this.experiencePolicy=policy;}
   public getCustomerExperience():{readonly recent:readonly CustomerExperienceRecord[];readonly samples:number;readonly average:number|null}{
     const recent=this.experience.map(r=>({...r}));return {recent,samples:recent.length,average:recent.length?recent.reduce((a,r)=>a+r.score,0)/recent.length:null};
@@ -116,7 +178,7 @@ export class CustomerStoreSimulation {
     if(!this.crowd)return;
     const reason:StoreLeaveReason|"served"=c.leaveReason??"served";const wait=c.crowdWaitMinutes??0,comfort=c.crowdComfort??0;
     const base=reason==="served"?95:reason==="out_of_stock"||reason==="no_matching_items"?40:30;
-    const adjustment=this.experiencePolicy.scoreAdjustment?.(c,c.leaveReason,comfort)??0;
+    const adjustment=(this.experiencePolicy.scoreAdjustment?.(c,c.leaveReason,comfort)??0)+(c.foodJourney?this.food?.getExperienceBonus(c.id)??0:0);
     const score=Math.max(0,Math.min(100,base-Math.min(35,wait*2)+(Number.isFinite(adjustment)?Math.max(-15,Math.min(15,Math.round(adjustment))):0)));
     this.experience=[...this.experience,{customerId:c.id,minute:this.atMinute,score,reason,waitMinutes:wait,comfort}].slice(-20);
   }
@@ -287,7 +349,7 @@ export class CustomerStoreSimulation {
     while (this.atMinute < targetMinute) { this.atMinute += 1; this.advanceExisting(); this.maybeSpawn(); }
   }
   private advanceExisting(): void {
-    const t = this.atMinute;
+    const t = this.atMinute;this.processingCrowd=this.crowd;
     if(this.crowd){
       this.crowdPositions=new Map(this.active.map(c=>[c.id,sampleJourneyPosition(this.route,c.journey)]));
       this.crowdClaims=new Map(this.active.filter(c=>c.status!=="leaving").map(c=>[c.id,c.journey.path.at(-1)!]));this.crowdTrails=[];
@@ -297,13 +359,16 @@ export class CustomerStoreSimulation {
       let c: StoreCustomerRecord = this.observe(current);
       // TASK-015D：closing/closed 时，未产生订单的顾客停止新购物意图，走既有 leaving 生命周期；
       // 已预留/已入队（orderId 非空）的顾客继续排队、收银、耐心超时与超时取消逻辑。
+      if(c.foodJourney&&c.status!=="leaving"&&c.status!=="walking_to_queue"&&c.status!=="queued"){
+        kept.push(this.advanceFood(c,t));continue;
+      }
       if (!this.spawningEnabled && c.orderId === null && c.status !== "leaving") {
         kept.push(this.startLeaving(c, t, "store_closing"));
         continue;
       }
       if (c.status === "leaving") {
         c = this.move(c);
-        if (c.leavingUntilMinute !== null && t >= c.leavingUntilMinute && (isJourneyArrived(c.journey)||(this.crowd&&t>=c.statusSinceMinute+45))) {this.rate(c);this.crowdPositions.delete(c.id);continue;}
+        if (c.leavingUntilMinute !== null && t >= c.leavingUntilMinute && (isJourneyArrived(c.journey)||(this.crowd&&t>=c.statusSinceMinute+45))) {this.rate(c);if(c.foodJourney&&this.food?.getVisit(c.id)&&!this.food.finalizeVisit(c.id))throw Error("CUSTOMER_FOOD_FINALIZE_FAILED");this.crowdPositions.delete(c.id);continue;}
         kept.push(c); continue;
       }
       if (c.status === "walking_to_browse") {
@@ -316,6 +381,12 @@ export class CustomerStoreSimulation {
         if (t >= c.browseUntilMinute) { const decided = this.decide(c, t); kept.push(decided); }
         else kept.push(c);
         continue;
+      }
+      if(c.foodJourney&&c.orderId!==null&&(c.status==="walking_to_queue"||c.status==="queued")){
+        const link=this.gateway.inspect(c.orderId);
+        if(link?.status==="cancelled"){
+          this.queue.leave(c.id);kept.push(this.abandonFood(c,t,"queue_timeout"));continue;
+        }
       }
       if (c.status === "walking_to_shelf" || c.status === "walking_to_queue") {
         c = this.move(c);
@@ -345,10 +416,97 @@ export class CustomerStoreSimulation {
       }
       kept.push(c);
     }
-    this.active = kept;
+    this.active = kept;this.processingCrowd=false;
     this.reconcileQueue();
   }
+
+  private foodClaim(c:StoreCustomerRecord,pointIds:readonly string[]):string|null{
+    return this.claimPoint(pointIds,c.id,c.journey.path[c.journey.targetIndex]!);
+  }
+  private foodWait(c:StoreCustomerRecord):StoreCustomerRecord{return {...c,crowdWaitMinutes:(c.crowdWaitMinutes??0)+1};}
+  private foodMoveTo(c:StoreCustomerRecord,pointId:string):StoreCustomerRecord|null{
+    if(c.journey.path.at(-1)!==pointId){
+      if(this.foodClaim(c,[pointId])===null)return null;
+      c={...c,journey:this.redirect(c,pointId)};
+    }
+    return this.move(c);
+  }
+  private departPaidFood(c:StoreCustomerRecord,t:number):StoreCustomerRecord{
+    const journey=this.redirect(c,this.route.exitPointId);
+    return {...c,foodJourney:c.foodJourney?{...c.foodJourney,addonOffer:null}:null,orderId:null,status:"leaving",statusSinceMinute:t,journey,leaveReason:null,leavingUntilMinute:t+Math.max(1,Math.ceil(remainingJourneyDistance(this.route,journey)/64))};
+  }
+  private abandonFood(c:StoreCustomerRecord,t:number,reason:StoreLeaveReason):StoreCustomerRecord{
+    this.food?.cancelVisit(c.id,t);
+    return c.foodJourney?.mealPaid?this.departPaidFood(c,t):this.startLeaving({...c,orderId:null},t,reason);
+  }
+  private queueFoodOrder(c:StoreCustomerRecord,t:number,orderId:string,deadline:number):StoreCustomerRecord{
+    if(this.queue.isFull()||this.queue.join(c.id,t)<0)return this.foodWait(c);
+    const target=this.queue.getQueuePointId(c.id)!;
+    return {...c,orderId,status:"walking_to_queue",statusSinceMinute:t,patienceDeadlineMinute:deadline,journey:this.redirect(c,target)};
+  }
+  private advanceFood(c:StoreCustomerRecord,t:number):StoreCustomerRecord{
+    const food=this.food;if(!food||!c.foodJourney)throw Error("CUSTOMER_FOOD_SERVICE_REQUIRED");
+    const f=c.foodJourney,visit=food.getVisit(c.id),station=this.foodTargets().stations.find(q=>q.id===f.stationId);
+    if(!this.spawningEnabled&&!f.mealPaid)return this.abandonFood(c,t,"store_closing");
+    if(c.status==="walking_to_food_order"){
+      if(!station||t>=c.patienceDeadlineMinute)return this.abandonFood(c,t,"patience_exhausted");
+      const moved=this.foodMoveTo(c,station.orderPointId);
+      if(!moved)return this.foodWait(c);
+      c=moved;
+      if(!isJourneyArrived(c.journey))return c;
+      const v=food.requestMeal({customerId:c.id,stationId:f.stationId,recipeId:f.recipeId,budgetCents:c.budgetCents,dineIn:f.dineIn,patienceMinutes:c.patienceMinutes},t);
+      return {...c,status:"waiting_for_food",statusSinceMinute:t,patienceDeadlineMinute:v.deadline};
+    }
+    if(!visit)throw Error("CUSTOMER_FOOD_VISIT_MISSING");
+    if(visit.status==="cancelled")return f.mealPaid?this.departPaidFood(c,t):this.startLeaving({...c,orderId:null},t,visit.reason==="stockout"?"out_of_stock":visit.reason==="interrupted"||visit.reason==="station_missing"?"service_interrupted":"patience_exhausted");
+    if(c.status==="waiting_for_food"){
+      if(visit.status==="ready"){c={...c,orderId:visit.orderId};if(!this.queue.isFull())return this.queueFoodOrder(c,t,visit.orderId,visit.deadline);}
+      return this.foodWait(c);
+    }
+    if(c.status==="walking_to_food_pickup"){
+      if(!station)return this.abandonFood(c,t,"service_interrupted");
+      const moved=this.foodMoveTo(c,station.pickupPointId);
+      if(!moved)return this.foodWait(c);
+      c=moved;if(!isJourneyArrived(c.journey))return c;
+      if(!food.collectMeal(c.id,t))return this.foodWait(c);
+      return f.dineIn?{...c,status:"waiting_for_seat",statusSinceMinute:t}:this.departPaidFood(c,t);
+    }
+    if(c.status==="waiting_for_seat"||c.status==="walking_to_food_seat"||c.status==="dining"){
+      if(visit.status==="finished"){
+        if(visit.reason!=="dined")return this.departPaidFood(c,t);
+        return {...c,status:"walking_to_food_addon",statusSinceMinute:t,patienceDeadlineMinute:t+c.patienceMinutes,foodJourney:{...f,addonOffer:null}};
+      }
+      if(visit.status==="dining"){if(!isJourneyArrived(c.journey))c=this.move(c);return {...c,status:"dining",statusSinceMinute:c.status==="dining"?c.statusSinceMinute:t};}
+      if(visit.status==="walking_to_seat"){
+        const seat=this.foodTargets().seats.find(q=>q.id===visit.seatId);
+        if(!seat)return this.abandonFood(c,t,"service_interrupted");
+        const moved=this.foodMoveTo(c,seat.pointId);
+        return moved?{...moved,status:"walking_to_food_seat",statusSinceMinute:c.status==="walking_to_food_seat"?c.statusSinceMinute:t}:this.foodWait(c);
+      }
+      return this.foodWait(c);
+    }
+    if(c.status==="walking_to_food_addon"){
+      if(t>=c.patienceDeadlineMinute)return this.abandonFood(c,t,"patience_exhausted");
+      if(f.addonOffer){
+        c=this.move(c);if(!isJourneyArrived(c.journey))return c;
+        food.selectAddon(c.id,f.addonOffer,t);
+        return {...c,foodJourney:{...f,addonOffer:null}};
+      }
+      const offers=food.getAddonOffers(c.id);
+      for(const offer of offers){
+        const access=this.route.shelfAccessPoints.find(a=>a.containerId===offer.containerId);
+        const target=access?this.foodClaim(c,access.ports?.map(p=>p.pointId)??[access.pointId]):null;
+        if(target)return {...c,foodJourney:{...f,addonOffer:offer},journey:this.redirect(c,target)};
+      }
+      if(offers.length>0)return this.foodWait(c);
+      if(this.queue.isFull())return this.foodWait(c);
+      const order=food.reserveAddonOrder(c.id,t);
+      return order?this.queueFoodOrder(c,t,order.orderId,c.patienceDeadlineMinute):this.departPaidFood(c,t);
+    }
+    throw Error("CUSTOMER_FOOD_PHASE");
+  }
   private timeout(c: StoreCustomerRecord, t: number): StoreCustomerRecord {
+    if(c.foodJourney){this.queue.leave(c.id);return this.abandonFood(c,t,"queue_timeout");}
     if (c.orderId !== null) {
       try { this.gateway.cancel(c.orderId); } catch { /* 保留订单ID，不静默释放；快照/后续核对会拒绝孤立预留 */ }
     }
@@ -382,6 +540,15 @@ export class CustomerStoreSimulation {
     if(this.crowd&&c.plan&&c.intent){
       if(t>=c.patienceDeadlineMinute)return this.leaveWithoutOrder(c,t,"patience_exhausted");
       return this.crowdSeekShelf(c,t);
+    }
+    if(this.foodMode&&this.food&&this.foodTargets().stations.length&&this.random.nextUint32()%100<45){
+      const recipe=this.food.chooseRecipe(c.budgetCents,this.random.nextUint32()/4294967296);
+      if(recipe){
+        const targets=this.foodTargets().stations;
+        const id=this.claimPoint(targets.map(x=>x.orderPointId),c.id,c.journey.path[c.journey.targetIndex]!);
+        const station=targets.find(x=>x.orderPointId===id);
+        if(station&&id)return {...c,status:"walking_to_food_order",statusSinceMinute:t,patienceDeadlineMinute:t+c.patienceMinutes,foodJourney:{stationId:station.id,recipeId:recipe.id,dineIn:recipe.kind==="main"||this.food.getAvailableSeats().length>0&&this.random.nextUint32()%100<70,mealPaid:false,addonOffer:null},journey:this.redirect(c,id)};
+      }
     }
     const a = this.registry.getArchetype(c.archetypeId)!; const offers = this.query.getShelfOffers(c.shopId);
     const categoryChoice = pickWeighted(this.random, Object.entries(a.preferredCategoryWeights).map(([categoryId, weight]) => ({ key: categoryId, weight: weight * Math.max(0, this.policy.categoryDemandMultiplierBps?.(c.shopId, categoryId) ?? 10000), value: categoryId })));
@@ -479,6 +646,17 @@ export class CustomerStoreSimulation {
     const c = this.active.find((x) => x.id === customerId);
     if (c === undefined || c.status !== "queued" || c.orderId === null) return false;
     if (this.queue.getServiceableHead()?.customerId !== customerId) return false;
+    if(c.foodJourney){
+      if(!this.food)throw Error("CUSTOMER_FOOD_SERVICE_REQUIRED");
+      this.queue.leave(customerId);
+      const index=this.active.findIndex(x=>x.id===customerId);
+      if(c.foodJourney.mealPaid){this.active[index]=this.departPaidFood(c,this.atMinute);this.reconcileQueue();return true;}
+      if(!this.food.notifyCheckout(customerId,this.atMinute))throw Error("CUSTOMER_FOOD_CHECKOUT_LINK");
+      this.servedCount++;
+      const foodJourney={...c.foodJourney,mealPaid:true};
+      this.active[index]={...c,foodJourney,orderId:null,status:"walking_to_food_pickup",statusSinceMinute:this.atMinute,patienceDeadlineMinute:this.atMinute+c.patienceMinutes};
+      this.reconcileQueue();return true;
+    }
     this.servedCount += 1;
     this.queue.leave(customerId);
     const journey=this.redirect(c,this.route.exitPointId);
@@ -491,6 +669,7 @@ export class CustomerStoreSimulation {
   public interruptQueuedCustomer(customerId: string): boolean {
     const c = this.active.find((x) => x.id === customerId);
     if (c === undefined || c.orderId === null || this.queue.indexOf(customerId) < 0) return false;
+    if(c.foodJourney){this.queue.leave(customerId);this.active[this.active.findIndex(x=>x.id===customerId)]=this.abandonFood(c,this.atMinute,"service_interrupted");this.reconcileQueue();return true;}
     try { this.gateway.cancel(c.orderId); } catch { return false; }
     this.queue.leave(customerId);
     const journey=this.redirect(c,this.route.exitPointId);
@@ -534,10 +713,11 @@ export class CustomerStoreSimulation {
       this.active.push(copy({ id, archetypeId: a.id, shopId: this.registry.config.shopId, arrivedAtMinute: this.atMinute,
         status: "walking_to_browse", statusSinceMinute: this.atMinute, journey, browsingMinutes, browseUntilMinute: 0,
         patienceMinutes, patienceDeadlineMinute: 0, budgetCents, priceToleranceBps: tolerance, nextOrderAttempt: 1,
-        orderId: null, intent: null, plan: null, leaveReason: null, leavingUntilMinute: null,...(this.crowd?{crowdWaitMinutes:0,crowdComfort:0}:{}) }));
+        orderId: null, intent: null, plan: null, leaveReason: null, leavingUntilMinute: null,...(this.crowd?{crowdWaitMinutes:0,crowdComfort:0}:{}),...(this.foodMode?{foodJourney:null}:{}) }));
     }
   }
   public getCustomerLocation(customerId: string): WorldPosition | null {
+    if(this.processingCrowd&&this.crowdPositions.has(customerId))return this.crowdPositions.get(customerId)!;
     const c = this.active.find((x) => x.id === customerId); return c ? sampleJourneyPosition(this.route, c.journey) : null;
   }
   public exportSnapshot(): StoreCustomerSnapshot {
@@ -545,7 +725,7 @@ export class CustomerStoreSimulation {
     // 非零时写入，restore 对缺键按 0 兼容。
     const leftByReason: Record<string, number> = { ...this.leftCounts };
     if (this.leftCounts.store_closing === 0) delete leftByReason.store_closing;
-    return { schemaVersion: this.crowd?3:2,...(this.crowd?{crowdMode:"crowd-v1" as const,experience:this.experience.map(r=>({...r}))}:{}), shopId: this.registry.config.shopId, lastProcessedMinute: this.atMinute, nextCustomerSequence: this.sequence + 1,
+    return { schemaVersion: this.foodMode?4:this.crowd?3:2,...(this.foodMode?{foodMode:"prepared-food-v1" as const}:{}),...(this.crowd?{crowdMode:"crowd-v1" as const,experience:this.experience.map(r=>({...r}))}:{}), shopId: this.registry.config.shopId, lastProcessedMinute: this.atMinute, nextCustomerSequence: this.sequence + 1,
       active: this.active.map(copy), queue: this.queue.exportSnapshot(), lastLeaveReason: this.lastLeaveReason,
       statistics: { arrivals: this.sequence, served: this.servedCount, leftByReason: leftByReason as unknown as Readonly<Record<StoreLeaveReason, number>> } };
   }
@@ -553,7 +733,7 @@ export class CustomerStoreSimulation {
     const fail = (d: string): never => { throw new Error(`INVALID_STORE_CUSTOMER_SNAPSHOT:${d}`); };
     if (!plain(raw)) fail("root");
     const s = raw as Record<string, unknown>;
-    if (s.schemaVersion !== (this.crowd?3:2) || (this.crowd?s.crowdMode!=="crowd-v1"||!Array.isArray(s.experience):s.crowdMode!==undefined||s.experience!==undefined) || s.shopId !== this.registry.config.shopId || !Number.isSafeInteger(s.lastProcessedMinute) || (s.lastProcessedMinute as number) < 0
+    if (s.schemaVersion !== (this.foodMode?4:this.crowd?3:2) || (this.foodMode?s.foodMode!=="prepared-food-v1":s.foodMode!==undefined) || (this.crowd?s.crowdMode!=="crowd-v1"||!Array.isArray(s.experience):s.crowdMode!==undefined||s.experience!==undefined) || s.shopId !== this.registry.config.shopId || !Number.isSafeInteger(s.lastProcessedMinute) || (s.lastProcessedMinute as number) < 0
       || !Number.isSafeInteger(s.nextCustomerSequence) || (s.nextCustomerSequence as number) < 1 || !Array.isArray(s.active)) fail("header");
     const last = s.lastProcessedMinute as number; const nextSeq = s.nextCustomerSequence as number; const rules = this.registry.config.spawnRules;
     if ((s.active as unknown[]).length > rules.maxActiveCustomers) fail("activeLimit");
@@ -589,7 +769,19 @@ export class CustomerStoreSimulation {
       const a = typeof c.archetypeId === "string" ? this.registry.getArchetype(c.archetypeId) : null; if (a === null) fail("archetype");
       if (c.shopId !== this.registry.config.shopId) fail("shop");
       const statuses: readonly StoreCustomerStatus[] = ["walking_to_browse", "browsing", "walking_to_shelf", "selecting", "waiting_for_queue", "walking_to_queue", "queued", "leaving"];
-      if (!statuses.includes(c.status)) fail("status");
+      if (!statuses.includes(c.status)&&!(this.foodMode&&FOOD_JOURNEY_STATES.includes(c.status))) fail("status");
+      if(this.foodMode){
+        if(c.foodJourney===undefined)fail("foodJourneyMissing");
+        if(c.foodJourney!=null){
+          const f=c.foodJourney;
+          if(!plain(f)||Object.keys(f).sort().join(",")!=="addonOffer,dineIn,mealPaid,recipeId,stationId"||typeof f.stationId!=="string"||!f.stationId||typeof f.recipeId!=="string"||!f.recipeId||typeof f.dineIn!=="boolean"||typeof f.mealPaid!=="boolean")fail("foodJourney");
+          const o=f.addonOffer;if(o!==null&&(!plain(o)||Object.keys(o).sort().join(",")!=="containerId,itemId,unitPriceCents"||typeof o.containerId!=="string"||typeof o.itemId!=="string"||!Number.isSafeInteger(o.unitPriceCents)||o.unitPriceCents<=0))fail("foodAddon");
+          if(!FOOD_JOURNEY_STATES.includes(c.status)&&!["walking_to_queue","queued","leaving"].includes(c.status))fail("foodPhase");
+          if(["walking_to_food_pickup","waiting_for_seat","walking_to_food_seat","dining","walking_to_food_addon"].includes(c.status)&&!f.mealPaid)fail("unpaidFoodPhase");
+          if(c.intent!==null||c.plan!==null)fail("foodNormalPlan");
+          if(f.addonOffer!==null&&c.status!=="walking_to_food_addon")fail("foodAddonPhase");
+        }else if(FOOD_JOURNEY_STATES.includes(c.status))fail("foodPhaseWithoutVisit");
+      }else if(c.foodJourney!==undefined)fail("foodLegacyField");
       if(this.crowd?(!Number.isSafeInteger(c.crowdWaitMinutes)||c.crowdWaitMinutes!<0||!!(c.crowdWaitMinutes!>last-c.arrivedAtMinute+1)||!Number.isSafeInteger(c.crowdComfort)||c.crowdComfort!<0||c.crowdComfort!>7):c.crowdWaitMinutes!==undefined||c.crowdComfort!==undefined)fail("crowdFields");
       if (!Number.isSafeInteger(c.arrivedAtMinute) || c.arrivedAtMinute < 0 || c.arrivedAtMinute > last || !Number.isSafeInteger(c.statusSinceMinute) || c.statusSinceMinute < c.arrivedAtMinute || c.statusSinceMinute > last) fail("time");
       if (!Number.isSafeInteger(c.budgetCents) || c.budgetCents < a!.budgetMinCents || c.budgetCents > a!.budgetMaxCents || !Number.isSafeInteger(c.priceToleranceBps) || c.priceToleranceBps < a!.priceToleranceMinBps || c.priceToleranceBps > a!.priceToleranceMaxBps) fail("budgetTolerance");
@@ -608,13 +800,17 @@ export class CustomerStoreSimulation {
         let link: CustomerOrderLink | null; try { link = this.gateway.inspect(c.orderId); } catch { link = null; }
         if (link === null || link.shopId !== c.shopId || link.customerId !== c.id || link.status !== "reserved") fail("orderLink");
         const verifiedLink = link as CustomerOrderLink;
-        if (c.status !== "walking_to_queue" && c.status !== "queued") fail("orderStatus");
+        if (c.status !== "walking_to_queue" && c.status !== "queued" && !(c.foodJourney&&!c.foodJourney.mealPaid&&c.status==="waiting_for_food")) fail("orderStatus");
+        if(c.foodJourney){
+          const expected=c.foodJourney.mealPaid?`food_addon_${c.id}`:`food_order_${c.id}`;if(c.orderId!==expected||verifiedLink.lines.length<1||verifiedLink.lines.some(l=>l.quantity!==1||l.unitPriceCents<=0))fail("foodOrder");
+        }else {
         const plan = c.plan; if (plan === null || plan.lines.length !== verifiedLink.lines.length) fail("orderPlan");
         const orderPlan = plan as CustomerShoppingPlan;
         for (let i = 0; i < verifiedLink.lines.length; i += 1) { const p = orderPlan.lines[i]!; const l = verifiedLink.lines[i]!; if (p.itemId !== l.itemId || p.containerId !== l.containerId || p.quantity !== l.quantity || l.unitPriceCents <= 0) fail("orderLine"); }
+        }
         // TASK-011C 修复：校验必须针对刚读入的 tempQueue，而不是构造器/旧状态的 queue；
         // 否则从新运行时读档（queue 尚空）时任何在途预留订单都会误报 orderNotQueued。
-        if (tempQueue.getEntry(c.id) === null) fail("orderNotQueued");
+        if (c.status==="waiting_for_food"?tempQueue.getEntry(c.id)!==null:tempQueue.getEntry(c.id)===null) fail("orderQueueMismatch");
       } else if (tempQueue.getEntry(c.id) !== null) fail("queuedWithoutOrder");
       if (c.status === "leaving") {
         if (c.orderId !== null || (!this.crowd&&c.leaveReason===null) || (c.leaveReason!==null&&!reasons.includes(c.leaveReason)) || !Number.isSafeInteger(c.leavingUntilMinute) || (c.leavingUntilMinute as number) < c.statusSinceMinute + 1) fail("leaving");
@@ -628,14 +824,14 @@ export class CustomerStoreSimulation {
         if (typeof line.itemId !== "string" || typeof line.containerId !== "string" || !Number.isSafeInteger(line.quantity) || line.quantity <= 0 || line.quantity > a!.purchaseQuantityMax
           || !Number.isSafeInteger(line.quotedUnitPriceCents) || line.quotedUnitPriceCents <= 0 || p.estimatedTotalCents !== line.quantity * line.quotedUnitPriceCents || p.estimatedTotalCents > c.budgetCents) fail("planValues");
       }
-      if (["walking_to_shelf", "selecting", "waiting_for_queue", "walking_to_queue", "queued"].includes(c.status) && (c.intent === null || c.plan === null || c.patienceDeadlineMinute < c.statusSinceMinute)) fail("plannedState");
+      if (!c.foodJourney&&["walking_to_shelf", "selecting", "waiting_for_queue", "walking_to_queue", "queued"].includes(c.status) && (c.intent === null || c.plan === null || c.patienceDeadlineMinute < c.statusSinceMinute)) fail("plannedState");
       active.push(copy(c)); ids.add(c.id);
     }
     if (maxSeq >= nextSeq) fail("nextSequence");
     for (const q of tempQueue.getEntries()) {
       const customer = active.find((x) => x.id === q.customerId); if (customer === undefined) fail("queueOrphan");
       const verifiedCustomer = customer as StoreCustomerRecord;
-      if (verifiedCustomer.orderId === null || verifiedCustomer.status === "leaving") fail("queueCustomerState");
+      if (verifiedCustomer.orderId === null || !["walking_to_queue","queued"].includes(verifiedCustomer.status)) fail("queueCustomerState");
     }
     const arrivals = rawStats.arrivals as number; const served = rawStats.served as number;
     if (served > arrivals || served + leftTotal > arrivals || arrivals - served - leftTotal > active.length) fail("statisticsBalance");

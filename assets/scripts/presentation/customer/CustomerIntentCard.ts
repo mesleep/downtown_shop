@@ -17,6 +17,13 @@ export interface CustomerIntentCopy {
 
 /** Architect-approved copy for all 8 statuses (2026-12-24 23:30). */
 export const CUSTOMER_INTENT_COPY: Readonly<Record<CustomerIntentStatus, CustomerIntentCopy>> = {
+  walking_to_food_order:{title:"去热食柜台",description:"下一步：到档口点餐",iconCell:2},
+  waiting_for_food:{title:"等候制作热食",description:"下一步：准备好后去收银",iconCell:4},
+  walking_to_food_pickup:{title:"前往取餐",description:"已付款，回柜台取餐",iconCell:7},
+  waiting_for_seat:{title:"等候餐位",description:"下一步：寻找空座",iconCell:4},
+  walking_to_food_seat:{title:"前往餐位",description:"到达座位后开始用餐",iconCell:0},
+  dining:{title:"正在用餐",description:"用餐后可能选购饮料或纸巾",iconCell:1},
+  walking_to_food_addon:{title:"去货架加购",description:"到架确认商品后结账",iconCell:2},
   walking_to_browse: { title: "正在去逛逛", description: "下一步：看看附近货架", iconCell: CUSTOMER_STATUS_ICON_CELLS.walking_to_browse },
   browsing: { title: "正在浏览商品", description: "下一步：挑选想买的东西", iconCell: CUSTOMER_STATUS_ICON_CELLS.browsing },
   walking_to_shelf: { title: "正在去选购", description: "下一步：到货架前挑选", iconCell: CUSTOMER_STATUS_ICON_CELLS.walking_to_shelf },

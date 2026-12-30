@@ -18,6 +18,7 @@ import type { StoreCustomerStatus } from "../../domain/customer/CustomerStoreSim
  * 领域状态不变，仅影响头顶图标选择。
  */
 export const CUSTOMER_STATUS_ICON_CELLS: Readonly<Record<StoreCustomerStatus, number>> = {
+  walking_to_food_order:2, waiting_for_food:4, walking_to_food_pickup:7, waiting_for_seat:4, walking_to_food_seat:0, dining:1, walking_to_food_addon:2,
   walking_to_browse: 0,
   browsing: 1,
   walking_to_shelf: 2,
