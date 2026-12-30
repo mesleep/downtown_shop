@@ -58,11 +58,11 @@ export class EmployeeManagementView {
     const m=this.modal,n=m.addRect("VisualPortrait_"+id,x,y,size,size,new Color(32,64,68),new Color(137,191,164));
     const frame=id==="employee_young_clerk"?PixelArtLibrary.getCurrent()?.get("art/characters/portraits/employee")??null:null;
     if(frame){const child=new Node("ActualPortrait");child.layer=n.layer;child.parent=n;child.addComponent(UITransform).setContentSize(size-10,size-10);const sprite=child.addComponent(Sprite);sprite.sizeMode=Sprite.SizeMode.CUSTOM;sprite.spriteFrame=frame;return;}
-    const g=n.addComponent(Graphics);g.fillColor=new Color(232,185,125);g.circle(0,size*.15,size*.18);g.fill();g.fillColor=new Color(104,170,162);g.roundRect(-size*.29,-size*.36,size*.58,size*.34,size*.12);g.fill();
+    const g=n.getComponent(Graphics)!;g.fillColor=new Color(232,185,125);g.circle(0,size*.15,size*.18);g.fill();g.fillColor=new Color(104,170,162);g.roundRect(-size*.29,-size*.36,size*.58,size*.34,size*.12);g.fill();
     g.fillColor=new Color(59,62,57);g.roundRect(-size*.19,size*.24,size*.38,size*.10,size*.04);g.fill();
   }
   private visualRoleIcon(role:string,x:number,y:number):void{
-    const n=this.modal.addRect("VisualRoleIcon_"+role,x,y,34,34,new Color(37,64,65),new Color(97,146,135));const g=n.addComponent(Graphics),color=new Color(234,207,149);
+    const n=this.modal.addRect("VisualRoleIcon_"+role,x,y,34,34,new Color(37,64,65),new Color(97,146,135));const g=n.getComponent(Graphics)!,color=new Color(234,207,149);
     g.strokeColor=color;g.fillColor=color;g.lineWidth=2;
     if(role==="cashier"){g.roundRect(-11,-7,22,14,2);g.stroke();g.circle(0,0,4);g.stroke();g.moveTo(-7,0);g.lineTo(-4,0);g.stroke();}
     else if(role==="restock"){g.rect(-9,-9,18,18);g.stroke();g.moveTo(-9,2);g.lineTo(9,2);g.stroke();g.moveTo(0,2);g.lineTo(0,9);g.stroke();}
