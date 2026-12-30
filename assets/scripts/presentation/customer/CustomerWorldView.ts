@@ -13,6 +13,8 @@ import {
 } from "../animation/CustomerPresentationRouteBuffer";
 import { isShopIsoRoot, projectShopPoint, viewPoint, setIsoActorFoot, SHOP_ISO_ACTOR_SCALE } from "../world/ShopIsoProjection";
 import { applyWorldDepthOrder } from "../world/WorldDepthOrder";
+import { resolveCustomerAppearance } from "../animation/CharacterAppearance";
+import { PrototypeCharacterView, prototypeAppearanceEnabled } from "../animation/PrototypeCharacterView";
 import { CustomerStatusMarker } from "./CustomerStatusMarker";
 
 const NODE_COLOR = new Color(110, 205, 235, 255);
@@ -34,6 +36,8 @@ export class CustomerWorldView {
   /** TASK-009J：沿领域行程的剩余路线连续消费；拐角不再等下一个 625ms 逻辑 tick。 */
   private readonly routeBuffers = new Map<string, CustomerPresentationRouteBuffer>();
   private readonly routePoints: readonly CustomerRouteBufferPoint[];
+  private readonly prototypeEnabled = prototypeAppearanceEnabled();
+  private readonly prototypeBodies = new Map<string, PrototypeCharacterView>();
   private readonly animators = new Map<string, CharacterAnimationController>();
   private readonly poseKeys = new Map<string, string>();
   private destroyed = false;
@@ -92,7 +96,10 @@ export class CustomerWorldView {
         node = new Node(`Customer_${customer.id}`); node.layer = this.parent.layer; node.parent = this.parent;
         node.addComponent(UITransform);
         if(isShopIsoRoot(this.parent))node.setScale(SHOP_ISO_ACTOR_SCALE,SHOP_ISO_ACTOR_SCALE,1);
-        if (this.art !== null && hasSheet) {
+        if (this.prototypeEnabled) {
+          const profile = resolveCustomerAppearance(customer.id, customer.archetypeId);
+          this.prototypeBodies.set(customer.id, new PrototypeCharacterView(node, profile));
+        } else if (this.art !== null && hasSheet) {
           const spriteNode = new Node("BodySprite"); spriteNode.layer = this.parent.layer; spriteNode.parent = node;
           spriteNode.addComponent(UITransform).setContentSize(PIXEL_ART_CELL_WIDTH, PIXEL_ART_CELL_HEIGHT);
           spriteNode.setPosition(0, PIXEL_ART_CELL_HEIGHT / 2 - 4, 0);
@@ -106,7 +113,7 @@ export class CustomerWorldView {
           body.circle(0, 0, 15); body.fill();
         }
         this.nodes.set(customer.id, node);
-        this.markers.set(customer.id, new CustomerStatusMarker(this.parent, this.art, customer.id));
+        this.markers.set(customer.id, new CustomerStatusMarker(this.parent, this.art, customer.id, this.prototypeBodies.get(customer.id)?.profile.height));
         this.lastPositions.set(customer.id, { x: position.x, y: position.y, column: 0 });
         this.routeBuffers.set(customer.id, new CustomerPresentationRouteBuffer(position.x, position.y));
       }
@@ -138,20 +145,22 @@ export class CustomerWorldView {
       // TASK-009H：头顶美术图标（无文字/无气泡底），随 glide 可见位置同步；位置/淡入由 marker 管理。
       this.markers.get(customer.id)?.sync(customer.status, step.x, step.y, deltaSeconds);
       this.lastPositions.set(customer.id, { x: position.x, y: position.y, column });
-      if (this.art !== null && hasSheet) {
+      const prototype = this.prototypeBodies.get(customer.id);
+      if (prototype !== undefined || (this.art !== null && hasSheet)) {
         let animator = this.animators.get(customer.id);
         if (animator === undefined) {
-          const rows = this.art.getCharacterSheetLayout(customer.archetypeId)?.rows ?? 1;
+          const rows = prototype !== undefined ? 9 : (this.art?.getCharacterSheetLayout(customer.archetypeId)?.rows ?? 1);
           // Stable per-customer phase from the id (no gameplay RNG), keeps walkers out of lockstep.
           const spec = resolveCharacterWalkCycle(customer.archetypeId as "customer_student", rows, customer.id);
           animator = new CharacterAnimationController(spec);
           this.animators.set(customer.id, animator);
         }
         const pose = animator.update(column, moved, deltaSeconds, step.snapped ? Math.max(visualDistance, 121) : visualDistance);
+        if (prototype !== undefined) { prototype.update(pose); continue; }
         const poseKey = `${pose.column}:${pose.row}`;
         const sprite = node.getChildByName("BodySprite")?.getComponent(Sprite) ?? null;
         if (sprite !== null && this.poseKeys.get(customer.id) !== poseKey) {
-          const frame = this.art.getCharacterCell(customer.archetypeId, pose.column, pose.row);
+          const frame = this.art?.getCharacterCell(customer.archetypeId, pose.column, pose.row) ?? null;
           if (frame !== null) sprite.spriteFrame = frame;
           this.poseKeys.set(customer.id, poseKey);
         }
@@ -167,6 +176,7 @@ export class CustomerWorldView {
       this.lastPositions.delete(id);
       this.routeBuffers.delete(id);
       this.animators.delete(id);
+      this.prototypeBodies.delete(id);
       this.poseKeys.delete(id);
     });
     // TASK-009F：场景底图 < 角色（按 y 排序，高 y 在后）< 所有标签（场景/玩家/员工/顾客名牌）。
@@ -183,6 +193,7 @@ export class CustomerWorldView {
     this.lastPositions.clear();
     this.routeBuffers.clear();
     this.animators.clear();
+    this.prototypeBodies.clear();
     this.poseKeys.clear();
   }
 }

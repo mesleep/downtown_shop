@@ -22,6 +22,8 @@ import {
   type PixelArtDirection,
   type PixelArtLibrary,
 } from "../art/PixelArtLibrary";
+import { PLAYER_APPEARANCE } from "../animation/CharacterAppearance";
+import { PrototypeCharacterView, prototypeAppearanceEnabled } from "../animation/PrototypeCharacterView";
 import { applyWorldDepthOrder } from "./WorldDepthOrder";
 import { flagShopIsoRoot, isShopIsoRoot, setIsoActorFoot, viewPoint, shopScreenDirection, screenDirectionForGroundVector, SHOP_ISO_ACTOR_SCALE } from "./ShopIsoProjection";
 import { drawIsoFloor } from "./ShopIsoArt";
@@ -65,6 +67,7 @@ export class WorldView {
   private readonly playerNode: Node;
   private readonly indicator: Graphics;
   private readonly art: PixelArtLibrary | null;
+  private readonly playerPrototype: PrototypeCharacterView | null = null;
   private readonly playerSprite: Sprite | null;
   private readonly playerAnimator: CharacterAnimationController | null;
   private readonly playerRoot: Node;
@@ -113,7 +116,11 @@ export class WorldView {
     playerNode.addComponent(UITransform);
     if (isShopIsoRoot(root)) playerNode.setScale(SHOP_ISO_ACTOR_SCALE, SHOP_ISO_ACTOR_SCALE, 1);
     const playerSheet = art?.getCharacterSheet("player") ?? null;
-    if (art !== null && playerSheet !== null) {
+    if (prototypeAppearanceEnabled()) {
+      this.playerPrototype = new PrototypeCharacterView(playerNode, PLAYER_APPEARANCE);
+      this.playerSprite = null;
+      this.playerAnimator = new CharacterAnimationController(applyPlayerGaitProfile(resolveWalkCycle(9, 0, ACTIVE_PLAYER_GAIT_PROFILE.walkCycleDistancePx)));
+    } else if (art !== null && playerSheet !== null) {
       const spriteNode = new Node("PlayerSprite");
       spriteNode.layer = root.layer;
       spriteNode.parent = playerNode;
@@ -152,13 +159,13 @@ export class WorldView {
     label.string = "你";
     label.fontSize = 18;
     label.lineHeight = 22;
-    label.color = this.playerSprite === null ? PLAYER_TEXT : LABEL_COLOR;
+    label.color = this.playerSprite === null && this.playerPrototype === null ? PLAYER_TEXT : LABEL_COLOR;
     label.horizontalAlign = Label.HorizontalAlign.CENTER;
     label.verticalAlign = Label.VerticalAlign.CENTER;
     label.useSystemFont = true;
     label.fontFamily = "Arial";
     label.overflow = Label.Overflow.NONE;
-    if (this.playerSprite !== null) {
+    if (this.playerSprite !== null || this.playerPrototype !== null) {
       label.enableOutline = true;
       label.outlineColor = LABEL_OUTLINE;
       label.outlineWidth = 2;
@@ -188,7 +195,7 @@ export class WorldView {
    * 其它方向暂为占位，返回 null，避免把占位方向误当正式接触数据）。
    */
   public getPlayerFootContactDebugState(): WorldFootContactFrame | null {
-    if (this.lastPlayerPose === null) return null;
+    if (this.lastPlayerPose === null || this.playerPrototype !== null) return null;
     // TASK-015F-3：八方向显式接触表（col2 已改为正式左向表；不再用 mirrored 参数）。
     const directionByColumn: Record<number, PlayerFootContactDirection> = {
       0: "down", 1: "down_left", 2: "left", 3: "up_left",
@@ -211,16 +218,17 @@ export class WorldView {
     if(isShopIsoRoot(this.root))this.lastIsoFacing=displayedFacing;
     if (isShopIsoRoot(this.root)) applyWorldDepthOrder(this.root.children);
     // 名牌在 root 标签层，位置 = 玩家落点 + 旧版相对偏移（像素：脚底上方 82；灰盒：同落点）。
-    if (isShopIsoRoot(this.root)) this.playerLabel.setPosition(visual.x, visual.y + (this.playerSprite !== null ? (PIXEL_ART_CELL_HEIGHT + 10) * SHOP_ISO_ACTOR_SCALE : 0), 0);
-    else this.playerLabel.setPosition(position.x, position.y + (this.playerSprite !== null ? PIXEL_ART_CELL_HEIGHT + 10 : 0), 0);
+    if (isShopIsoRoot(this.root)) this.playerLabel.setPosition(visual.x, visual.y + this.playerLabelOffset() * SHOP_ISO_ACTOR_SCALE, 0);
+    else this.playerLabel.setPosition(position.x, position.y + this.playerLabelOffset(), 0);
     this.lastPlayerX = position.x;
     this.lastPlayerY = position.y;
 
-    if (this.playerSprite !== null && this.art !== null && this.playerAnimator !== null) {
+    if ((this.playerPrototype !== null || (this.playerSprite !== null && this.art !== null)) && this.playerAnimator !== null) {
       // TASK-009E：按实际位移/帧时间推进行走循环；撞墙/停步立即 idle；转向保留步态相位。
       const pose = this.playerAnimator.update(facingColumn(displayedFacing), moved, deltaSeconds, displacement);
       this.lastPlayerPose = pose;
-      this.applyPlayerCell(pose.column, pose.row);
+      if (this.playerPrototype !== null) { this.playerPrototype.update(pose); this.playerCellKey = `prototype:${pose.column}:${pose.row}`; }
+      else this.applyPlayerCell(pose.column, pose.row);
       return;
     }
 
@@ -259,13 +267,13 @@ export class WorldView {
     if (isShopIsoRoot(this.root)) applyWorldDepthOrder(this.root.children);
     this.playerLabel.setPosition(
       visual.x,
-      visual.y + (this.playerSprite !== null ? (PIXEL_ART_CELL_HEIGHT + 10) * (isShopIsoRoot(this.root) ? SHOP_ISO_ACTOR_SCALE : 1) : 0),
+      visual.y + this.playerLabelOffset() * (isShopIsoRoot(this.root) ? SHOP_ISO_ACTOR_SCALE : 1),
       0,
     );
     this.lastPlayerX = sample.position.x;
     this.lastPlayerY = sample.position.y;
 
-    if (this.playerSprite !== null && this.art !== null && this.playerAnimator !== null) {
+    if ((this.playerPrototype !== null || (this.playerSprite !== null && this.art !== null)) && this.playerAnimator !== null) {
       const pose = this.playerAnimator.updateMotion({
         column: facingColumn(displayedFacing),
         deltaSeconds: sample.deltaSeconds,
@@ -276,7 +284,8 @@ export class WorldView {
         reset: sample.presentationReset,
       });
       this.lastPlayerPose = pose;
-      this.applyPlayerCell(pose.column, pose.row);
+      if (this.playerPrototype !== null) { this.playerPrototype.update(pose); this.playerCellKey = `prototype:${pose.column}:${pose.row}`; }
+      else this.applyPlayerCell(pose.column, pose.row);
       return;
     }
 
@@ -288,6 +297,10 @@ export class WorldView {
     this.indicator.moveTo(dirX * 17, dirY * 17);
     this.indicator.lineTo(dirX * 32, dirY * 32);
     this.indicator.stroke();
+  }
+
+  private playerLabelOffset(): number {
+    return this.playerPrototype !== null ? this.playerPrototype.profile.height + 10 : this.playerSprite !== null ? PIXEL_ART_CELL_HEIGHT + 10 : 0;
   }
 
   private applyPlayerCell(column: number, row: number): void {

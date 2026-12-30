@@ -29,7 +29,7 @@ export class CustomerStatusMarker {
   private lastOpacity = -1;
   private hasArt = false;
 
-  public constructor(parent: Node, private readonly art: PixelArtLibrary | null, customerId: string) {
+  public constructor(parent: Node, private readonly art: PixelArtLibrary | null, customerId: string, private readonly prototypeHeight?: number) {
     this.node = new Node(`${CUSTOMER_STATUS_MARKER_NODE_PREFIX}${customerId}`);
     this.node.layer = parent.layer;
     this.node.parent = parent;
@@ -69,10 +69,11 @@ export class CustomerStatusMarker {
       return;
     }
     if (!this.node.active) this.node.active = true;
+    const height = this.prototypeHeight === undefined ? CUSTOMER_STATUS_ICON_ABOVE_HEAD_PX : this.prototypeHeight + 16;
     if(isShopIsoRoot(this.node.parent)){
       const visual=viewPoint(this.node.parent,footX,footY);
-      this.node.setPosition(visual.x + pose.offsetX,visual.y + CUSTOMER_STATUS_ICON_ABOVE_HEAD_PX*SHOP_ISO_ACTOR_SCALE + pose.offsetY,0);
-    }else this.node.setPosition(footX + pose.offsetX,footY + CUSTOMER_STATUS_ICON_ABOVE_HEAD_PX + pose.offsetY,0);
+      this.node.setPosition(visual.x + pose.offsetX,visual.y + height*SHOP_ISO_ACTOR_SCALE + pose.offsetY,0);
+    }else this.node.setPosition(footX + pose.offsetX,footY + height + pose.offsetY,0);
     this.applyArt(frame);
     const alpha = Math.round(Math.max(0, Math.min(1, pose.opacity)) * 255);
     if (alpha !== this.lastOpacity) {

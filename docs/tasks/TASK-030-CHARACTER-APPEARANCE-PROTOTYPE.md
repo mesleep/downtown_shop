@@ -8,3 +8,15 @@
 - 真实新粗格029完成后合入030；独立新 build /town-shop-030/ 或新18031 保持029入口；同 v8 schema 无改动，若沿18030新路径同源兼容，原文件不覆盖。只在隔离Chrome实测。
 ## 验收
 目录15唯一、五类3款、尺寸/比例/锚点数据可校验、稳定选择同ID跨刷新、代表性新ID全5种和每个variant可达；每类型体型/年龄差异可见。geometry 朝向/步态/脚点/标签单测，原行为、库存、订单、存档、配置和玩家移速无改；实际 Cocos 新局/原型模式角色真实移动、多个NPC和员工货箱前后遮挡，实际角色截图以及15款 roster截图；普通模式仍原图、浏览器无错，桌面及模拟窄横屏、未真机明确。文档与本地Git、OpenSpec strict，不做正式asset或改NPC经营规则，不push。后续再考虑多员工、体力与详细美术规范的正式素材。
+
+## 实施差异（代码变更前）
+- 拟新增 `presentation/animation/CharacterAppearance.ts`（目录/选择/shape 纯函数）及 `PrototypeCharacterView.ts`（Cocos Graphics），复用 CharacterAnimationController 的连续 phaseCycles；身体、头、四肢统一按八向局部投影绘制，脚底基准始终 y=0，朝向变化不改根节点坐标；标签调整只在原型模式。玩家与员工固定几何 profile；员工箱子仍用既有 trace 决定可见状态及朝向，不改业务。
+- 修改 CustomerWorldView、CustomerStatusMarker、WorldView、EmployeeWorldView。原像素模式不走新绘制路径，原诊断脚部数据不用于几何。开发 roster 用 Node24 直接导入纯TS并输出自包含 HTML，包含全部15款、逐相八向步态控制；仅 HTML/JS，无需正式图片、无新依赖。
+- 存量009F/H测试包含具体字符串断言，新共用高度逻辑需更新为同时验证原像素偏移值及原型高度偏移、原标签独立根层与动画路径；029遗留静态员工/构造字符串与真实工作路径不一致，单独标出并由029合并验证。
+
+## 实际实现与隔离验收（15:07）
+- 15个profile、固定主角/店员、稳定ID选择、纯几何生成、Cocos Graphics 实际渲染器、顾客/玩家/店员接线、与实际朝向/连续步相、状态图标高度和脚底排序保持一致；正式美术仍未制作。
+- 预览生成命令：`node tools/appearance-prototype/create-roster.mjs`（Node24，默认输出 build/web-mobile/appearance-roster.html）。浏览器截图中5组各3款，儿童/成年及中年宽体型清晰可辨，支持八向、手动步相和走路按钮。隔离服务 http://127.0.0.1:18031/appearance-roster.html；游戏 http://127.0.0.1:18031/?appearance=prototype；默认像素入口 http://127.0.0.1:18031/。
+- 纯几何测试 5/5（含15款与全部8方向×16步相，脚底、比例、选择、转向停步）；core tsc 与完整 Cocos tsc 退出0；Creator 3.8.8 Web Mobile构建成功，OpenSpec strict通过。
+- 隔离分支全量 926/928，剩余2项为029工序改动既有测试仍断言未更新的静态员工/旧构造字符串；正式集成分支029已更新这些断言，不在030分支伪改。
+- 实际Chrome新局已看到主角/员工的真实几何节点与原商店2.5D遮挡，控制台无页面异常；独立玩家移动和顾客到店验收进行中，首轮初始剧情自动暂停未构成移动成功证据。029工序完整接线和携箱验收将由集成分支完成；尚未微信真机测试。

@@ -6,6 +6,8 @@ import { CharacterAnimationController } from "../animation/CharacterAnimationCon
 import { resolveWalkCycle } from "../animation/WalkCycle";
 import { isShopIsoRoot, projectShopPoint, viewPoint, setIsoActorFoot, SHOP_ISO_ACTOR_SCALE } from "../world/ShopIsoProjection";
 import { EmployeePresentationTrace, type EmployeeWorkPresentation } from "../animation/EmployeePresentationTrace";
+import { EMPLOYEE_APPEARANCE } from "../animation/CharacterAppearance";
+import { PrototypeCharacterView, prototypeAppearanceEnabled } from "../animation/PrototypeCharacterView";
 import { applyWorldDepthOrder } from "../world/WorldDepthOrder";
 
 const TASK_LABEL: Readonly<Record<EmployeeTask, string>> = { idle: "待命", cashier: "收银", restock: "补货", consultation: "咨询" };
@@ -22,6 +24,7 @@ export class EmployeeWorldView {
   private readonly markerNode: Node;
   private readonly marker: Label;
   private readonly crate: Node;
+  private readonly prototype: PrototypeCharacterView | null = null;
   private readonly sprite: Sprite | null = null;
   /** Actual physical-work trace drives the same displacement-based gait as other characters. */
   private readonly animator: CharacterAnimationController | null;
@@ -37,7 +40,10 @@ export class EmployeeWorldView {
     this.node.setPosition(foot.x,foot.y,0);
     if(isShopIsoRoot(parent)){this.node.setScale(SHOP_ISO_ACTOR_SCALE,SHOP_ISO_ACTOR_SCALE,1);setIsoActorFoot(this.node,EMPLOYEE_NODE_X,EMPLOYEE_NODE_Y);}
     const sheet = art?.getCharacterSheet("employee") ?? null;
-    if (art !== null && sheet !== null) {
+    if (prototypeAppearanceEnabled()) {
+      this.prototype = new PrototypeCharacterView(this.node, EMPLOYEE_APPEARANCE);
+      this.animator = new CharacterAnimationController(resolveWalkCycle(9));
+    } else if (art !== null && sheet !== null) {
       const spriteNode = new Node("BodySprite"); spriteNode.layer = parent.layer; spriteNode.parent = this.node;
       spriteNode.addComponent(UITransform).setContentSize(PIXEL_ART_CELL_WIDTH, PIXEL_ART_CELL_HEIGHT);
       spriteNode.setPosition(0, PIXEL_ART_CELL_HEIGHT / 2 - 4, 0);
@@ -66,8 +72,8 @@ export class EmployeeWorldView {
     this.crate.active=false;
     const markerNode = new Node("EmployeeLabel"); markerNode.layer = parent.layer; markerNode.parent = parent;
     markerNode.addComponent(UITransform).setContentSize(150, 24);
-    if(isShopIsoRoot(parent))markerNode.setPosition(foot.x,foot.y+PIXEL_ART_CELL_HEIGHT*SHOP_ISO_ACTOR_SCALE+6,0);
-    else markerNode.setPosition(EMPLOYEE_NODE_X, EMPLOYEE_NODE_Y + EMPLOYEE_MARKER_OFFSET_Y, 0);
+    if(isShopIsoRoot(parent))markerNode.setPosition(foot.x,foot.y+(this.prototype?.profile.height ?? PIXEL_ART_CELL_HEIGHT)*SHOP_ISO_ACTOR_SCALE+6,0);
+    else markerNode.setPosition(EMPLOYEE_NODE_X, EMPLOYEE_NODE_Y + (this.prototype ? this.prototype.profile.height+8 : EMPLOYEE_MARKER_OFFSET_Y), 0);
     this.markerNode = markerNode;
     this.marker = markerNode.addComponent(Label); this.marker.fontSize = 15; this.marker.lineHeight = 20; this.marker.useSystemFont = true; this.marker.fontFamily = "Arial";
     this.marker.horizontalAlign = Label.HorizontalAlign.CENTER; this.marker.verticalAlign = Label.VerticalAlign.CENTER;
@@ -86,8 +92,8 @@ export class EmployeeWorldView {
     this.node.setPosition(foot.x,foot.y,0);
     if(isShopIsoRoot(parent)){
       setIsoActorFoot(this.node,x,y);
-      this.markerNode.setPosition(foot.x,foot.y+PIXEL_ART_CELL_HEIGHT*SHOP_ISO_ACTOR_SCALE+6,0);
-    }else this.markerNode.setPosition(x,y+EMPLOYEE_MARKER_OFFSET_Y,0);
+      this.markerNode.setPosition(foot.x,foot.y+(this.prototype?.profile.height ?? PIXEL_ART_CELL_HEIGHT)*SHOP_ISO_ACTOR_SCALE+6,0);
+    }else this.markerNode.setPosition(x,y+(this.prototype ? this.prototype.profile.height+8 : EMPLOYEE_MARKER_OFFSET_Y),0);
   }
 
   /** Read-only visual sync; 0dt preserves the current pose and consumes no path. */
@@ -107,21 +113,23 @@ export class EmployeeWorldView {
       this.node.setPosition(foot.x,foot.y,0);
       if(isShopIsoRoot(parent)){
         setIsoActorFoot(this.node,step.x,step.y);
-        this.markerNode.setPosition(foot.x,foot.y+PIXEL_ART_CELL_HEIGHT*SHOP_ISO_ACTOR_SCALE+6,0);
-      }else this.markerNode.setPosition(foot.x,foot.y+EMPLOYEE_MARKER_OFFSET_Y,0);
+        this.markerNode.setPosition(foot.x,foot.y+(this.prototype?.profile.height ?? PIXEL_ART_CELL_HEIGHT)*SHOP_ISO_ACTOR_SCALE+6,0);
+      }else this.markerNode.setPosition(foot.x,foot.y+(this.prototype ? this.prototype.profile.height+8 : EMPLOYEE_MARKER_OFFSET_Y),0);
       const heading=isShopIsoRoot(parent)?projectShopPoint(step.headingX,step.headingY):{x:step.headingX,y:step.headingY};
       if(travel>0.0001)this.column=((Math.round((-Math.atan2(heading.y,heading.x)*180/Math.PI-90)/45)%8)+8)%8;
       this.marker.string=`店员·${step.pending||travel>0 ? "行走"+(display.work.targetName?"·"+display.work.targetName:"") : display.work.statusLabel}`;
     }
-    if (this.sprite !== null && this.animator !== null && (deltaSeconds>0 || reset || !this.poseKey)) {
+    const carrying = display.onDuty && (display.work?.phase === "to_shelf" || display.work?.phase === "shelving");
+    if ((this.sprite !== null || this.prototype !== null) && this.animator !== null && (deltaSeconds>0 || reset || !this.poseKey)) {
       const pose = this.animator.update(this.column, travel>0, deltaSeconds, travel);
+      this.prototype?.update({...pose, carrying});
       const poseKey = `${pose.column}:${pose.row}`;
       if (poseKey !== this.poseKey) {
         this.poseKey = poseKey;
-        this.sprite.spriteFrame = this.art?.getCharacterCell("employee", pose.column, pose.row) ?? this.sprite.spriteFrame;
+        if (this.sprite !== null) this.sprite.spriteFrame = this.art?.getCharacterCell("employee", pose.column, pose.row) ?? this.sprite.spriteFrame;
       }
     }
-    const carrying = display.onDuty && (display.work?.phase === "to_shelf" || display.work?.phase === "shelving");
+    if (this.prototype !== null && this.animator !== null) this.prototype.update({column:this.column,moving:this.animator.isMoving,phaseCycles:this.animator.phaseCycles,carrying});
     this.crate.active = carrying;
     if(carrying){
       const left = this.column>=1 && this.column<=3, right=this.column>=5 && this.column<=7;

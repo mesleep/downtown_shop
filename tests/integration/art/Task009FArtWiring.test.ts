@@ -171,7 +171,8 @@ describe("TASK-009F 世界层排序接线（背景 < 角色按 y < 标签；HUD/
     const labelBlock = world.slice(world.indexOf('const labelNode = new Node("PlayerLabel");'), world.indexOf("this.playerLabel = labelNode;"));
     expect(labelBlock).toContain("labelNode.parent = root;");
     expect(labelBlock).not.toContain("labelNode.parent = playerNode;");
-    expect(world).toContain("this.playerLabel.setPosition(position.x, position.y + (this.playerSprite !== null ? PIXEL_ART_CELL_HEIGHT + 10 : 0), 0);");
+    expect(world).toContain("this.playerLabel.setPosition(position.x, position.y + this.playerLabelOffset(), 0);");
+    expect(world).toContain("this.playerPrototype.profile.height + 10 : this.playerSprite !== null ? PIXEL_ART_CELL_HEIGHT + 10 : 0;");
     expect(world).toContain("applyWorldDepthOrder(this.root.children);");
     // TASK-009E 锚点保持不变。
     expect(world).toContain("spriteNode.setPosition(0, PIXEL_ART_CELL_HEIGHT / 2 - 4, 0);");
@@ -183,7 +184,7 @@ describe("TASK-009F 世界层排序接线（背景 < 角色按 y < 标签；HUD/
     expect(customer).toContain('from "../world/WorldDepthOrder"');
     expect(customer).toContain('import { CustomerStatusMarker } from "./CustomerStatusMarker";');
     expect(customer).toContain("private readonly markers = new Map<string, CustomerStatusMarker>();");
-    expect(customer).toContain("new CustomerStatusMarker(this.parent, this.art, customer.id)");
+    expect(customer).toContain("new CustomerStatusMarker(this.parent, this.art, customer.id, this.prototypeBodies.get(customer.id)?.profile.height)");
     expect(customer).toContain("this.markers.get(customer.id)?.sync(customer.status, step.x, step.y, deltaSeconds)");
     expect(customer).toContain("marker.destroy()");
     expect(customer).toContain("applyWorldDepthOrder(this.parent.children);");
@@ -208,7 +209,7 @@ describe("TASK-009F 世界层排序接线（背景 < 角色按 y < 标签；HUD/
     expect(employee).toContain('from "../world/WorldDepthOrder"');
     expect(employee).toContain('new Node("EmployeeLabel")');
     expect(employee).toContain("markerNode.parent = parent;");
-    expect(employee).toContain("markerNode.setPosition(EMPLOYEE_NODE_X, EMPLOYEE_NODE_Y + EMPLOYEE_MARKER_OFFSET_Y, 0);");
+    expect(employee).toContain("markerNode.setPosition(EMPLOYEE_NODE_X, EMPLOYEE_NODE_Y + (this.prototype ? this.prototype.profile.height+8 : EMPLOYEE_MARKER_OFFSET_Y), 0);");
     expect(employee).toContain("const EMPLOYEE_NODE_X = 755;");
     expect(employee).toContain("const EMPLOYEE_NODE_Y = 210;");
     expect(employee).toContain("const EMPLOYEE_MARKER_OFFSET_Y = -25;");

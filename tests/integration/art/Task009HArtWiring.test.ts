@@ -65,7 +65,8 @@ describe("TASK-009H 顾客状态图标资源与接线（192×24、8 格 24×24�
     expect(marker).not.toMatch(/\bLabel\b/);
     expect(marker).not.toContain("addComponent(Label)");
     expect(marker).toContain('export const CUSTOMER_STATUS_MARKER_NODE_PREFIX = "CustomerLabel_";');
-    expect(marker).toContain("CUSTOMER_STATUS_ICON_ABOVE_HEAD_PX + pose.offsetY");
+    expect(marker).toContain("this.prototypeHeight === undefined ? CUSTOMER_STATUS_ICON_ABOVE_HEAD_PX : this.prototypeHeight + 16");
+    expect(marker).toContain("footY + height + pose.offsetY");
     expect(marker).toContain("this.art?.getCustomerStatusIcon(pose.cellIndex)");
     expect(marker).toContain("footX + pose.offsetX");
     expect(marker).toContain("this.icon.spriteFrame = frame;");
