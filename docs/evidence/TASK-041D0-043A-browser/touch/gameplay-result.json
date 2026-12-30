@@ -1,0 +1,4028 @@
+{
+  "checks": [
+    {
+      "label": "new game actual coarse profile 8 by 7",
+      "pass": true,
+      "detail": {
+        "grid": {
+          "originX": 160,
+          "originY": 32,
+          "cellSize": 80,
+          "cols": 8,
+          "rows": 7
+        },
+        "layout": 4,
+        "roomProfile": "coarse80-v1"
+      }
+    },
+    {
+      "label": "official calmer actual v16 customer rule 20/65/3",
+      "pass": true,
+      "detail": {
+        "schemaVersion": 1,
+        "shopId": "shop_main",
+        "checkIntervalMinutes": 20,
+        "spawnProbabilityBps": 6500,
+        "maxActiveCustomers": 3,
+        "visitStartMinuteOfDay": 480,
+        "visitEndMinuteOfDay": 1200,
+        "maxSpawnPerCheck": 1,
+        "consultationPatienceMinutes": 12,
+        "consultationAnswerBonusMinutes": 6
+      }
+    },
+    {
+      "label": "v16 actual 120 start and no scanner, unchanged initial facility capacities",
+      "pass": true,
+      "detail": {
+        "d": {
+          "quote": {
+            "equipmentId": "equipment_qr_payment",
+            "slotId": "checkout_counter:payment_terminal",
+            "priceCents": 5000,
+            "walletCents": 12000,
+            "remainingCents": 7000,
+            "recommendedReserveCents": 5000,
+            "belowReserve": false,
+            "installed": false,
+            "eligible": false,
+            "reasons": [
+              "请前往实际收银台。"
+            ],
+            "cashServiceMinutes": 12,
+            "scanServiceMinutes": 6
+          },
+          "installed": [],
+          "visible": false
+        },
+        "w": {
+          "panelVisible": false,
+          "shopModal": null,
+          "confirmOrderId": null,
+          "owner": null,
+          "release": "unoccupied",
+          "pending": null
+        },
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "targetVisible": false
+          },
+          "canMove": true,
+          "canExit": true,
+          "owner": null,
+          "release": "unoccupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 480,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 480,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "orderList": [],
+        "progress": false,
+        "t": {
+          "dayIndex": 0,
+          "minuteOfDay": 480
+        },
+        "wallet": 12000,
+        "lv": 1,
+        "capacity": [
+          200,
+          40,
+          40,
+          40
+        ],
+        "transactions": [],
+        "ledger": [],
+        "summary": {
+          "shopId": "shop_main",
+          "dayIndex": 0,
+          "purchaseSpendingCents": 0,
+          "salesRevenueCents": 0,
+          "costOfGoodsSoldCents": 0,
+          "grossProfitCents": 0,
+          "operatingExpenseCents": 0,
+          "netProfitCents": 0,
+          "foodWasteCents": 0,
+          "equipmentCapitalSpendingCents": 0,
+          "netCashChangeCents": 0,
+          "remainingInventoryValueCents": 0
+        },
+        "paused": false,
+        "panel": null,
+        "tab": "checkout",
+        "p": {
+          "x": 480,
+          "y": 150
+        }
+      }
+    },
+    {
+      "label": "independent menu opens nonpaused device quote without automatic cashier, away rejected",
+      "pass": true,
+      "detail": {
+        "d": {
+          "quote": {
+            "equipmentId": "equipment_qr_payment",
+            "slotId": "checkout_counter:payment_terminal",
+            "priceCents": 5000,
+            "walletCents": 12000,
+            "remainingCents": 7000,
+            "recommendedReserveCents": 5000,
+            "belowReserve": false,
+            "installed": false,
+            "eligible": false,
+            "reasons": [
+              "请前往实际收银台。"
+            ],
+            "cashServiceMinutes": 12,
+            "scanServiceMinutes": 6
+          },
+          "installed": [],
+          "visible": false
+        },
+        "w": {
+          "panelVisible": false,
+          "shopModal": "checkout",
+          "confirmOrderId": null,
+          "owner": null,
+          "release": "unoccupied",
+          "pending": null
+        },
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "targetVisible": false
+          },
+          "canMove": true,
+          "canExit": true,
+          "owner": null,
+          "release": "unoccupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 481,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 481,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "orderList": [],
+        "progress": false,
+        "t": {
+          "dayIndex": 0,
+          "minuteOfDay": 481
+        },
+        "wallet": 12000,
+        "lv": 1,
+        "capacity": [
+          200,
+          40,
+          40,
+          40
+        ],
+        "transactions": [],
+        "ledger": [],
+        "summary": {
+          "shopId": "shop_main",
+          "dayIndex": 0,
+          "purchaseSpendingCents": 0,
+          "salesRevenueCents": 0,
+          "costOfGoodsSoldCents": 0,
+          "grossProfitCents": 0,
+          "operatingExpenseCents": 0,
+          "netProfitCents": 0,
+          "foodWasteCents": 0,
+          "equipmentCapitalSpendingCents": 0,
+          "netCashChangeCents": 0,
+          "remainingInventoryValueCents": 0
+        },
+        "paused": false,
+        "panel": "checkout",
+        "tab": "devices",
+        "p": {
+          "x": 480,
+          "y": 150
+        }
+      }
+    },
+    {
+      "label": "explicit nonpaused report blocks underlying movement and E while true clock advances",
+      "pass": true,
+      "detail": {
+        "d": {
+          "quote": {
+            "equipmentId": "equipment_qr_payment",
+            "slotId": "checkout_counter:payment_terminal",
+            "priceCents": 5000,
+            "walletCents": 12000,
+            "remainingCents": 7000,
+            "recommendedReserveCents": 5000,
+            "belowReserve": false,
+            "installed": false,
+            "eligible": false,
+            "reasons": [
+              "请前往实际收银台。"
+            ],
+            "cashServiceMinutes": 12,
+            "scanServiceMinutes": 6
+          },
+          "installed": [],
+          "visible": false
+        },
+        "w": {
+          "panelVisible": false,
+          "shopModal": "checkout",
+          "confirmOrderId": null,
+          "owner": null,
+          "release": "unoccupied",
+          "pending": null
+        },
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "targetVisible": false
+          },
+          "canMove": true,
+          "canExit": true,
+          "owner": null,
+          "release": "unoccupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 483,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 483,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "orderList": [],
+        "progress": false,
+        "t": {
+          "dayIndex": 0,
+          "minuteOfDay": 483
+        },
+        "wallet": 12000,
+        "lv": 1,
+        "capacity": [
+          200,
+          40,
+          40,
+          40
+        ],
+        "transactions": [],
+        "ledger": [],
+        "summary": {
+          "shopId": "shop_main",
+          "dayIndex": 0,
+          "purchaseSpendingCents": 0,
+          "salesRevenueCents": 0,
+          "costOfGoodsSoldCents": 0,
+          "grossProfitCents": 0,
+          "operatingExpenseCents": 0,
+          "netProfitCents": 0,
+          "foodWasteCents": 0,
+          "equipmentCapitalSpendingCents": 0,
+          "netCashChangeCents": 0,
+          "remainingInventoryValueCents": 0
+        },
+        "paused": false,
+        "panel": "checkout",
+        "tab": "devices",
+        "p": {
+          "x": 480,
+          "y": 150
+        }
+      }
+    },
+    {
+      "label": "actual disabled far purchase click cannot spend or install",
+      "pass": true,
+      "detail": {
+        "d": {
+          "quote": {
+            "equipmentId": "equipment_qr_payment",
+            "slotId": "checkout_counter:payment_terminal",
+            "priceCents": 5000,
+            "walletCents": 12000,
+            "remainingCents": 7000,
+            "recommendedReserveCents": 5000,
+            "belowReserve": false,
+            "installed": false,
+            "eligible": false,
+            "reasons": [
+              "请前往实际收银台。"
+            ],
+            "cashServiceMinutes": 12,
+            "scanServiceMinutes": 6
+          },
+          "installed": [],
+          "visible": false
+        },
+        "w": {
+          "panelVisible": false,
+          "shopModal": "checkout",
+          "confirmOrderId": null,
+          "owner": null,
+          "release": "unoccupied",
+          "pending": null
+        },
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "targetVisible": false
+          },
+          "canMove": true,
+          "canExit": true,
+          "owner": null,
+          "release": "unoccupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 483,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 483,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "orderList": [],
+        "progress": false,
+        "t": {
+          "dayIndex": 0,
+          "minuteOfDay": 483
+        },
+        "wallet": 12000,
+        "lv": 1,
+        "capacity": [
+          200,
+          40,
+          40,
+          40
+        ],
+        "transactions": [],
+        "ledger": [],
+        "summary": {
+          "shopId": "shop_main",
+          "dayIndex": 0,
+          "purchaseSpendingCents": 0,
+          "salesRevenueCents": 0,
+          "costOfGoodsSoldCents": 0,
+          "grossProfitCents": 0,
+          "operatingExpenseCents": 0,
+          "netProfitCents": 0,
+          "foodWasteCents": 0,
+          "equipmentCapitalSpendingCents": 0,
+          "netCashChangeCents": 0,
+          "remainingInventoryValueCents": 0
+        },
+        "paused": false,
+        "panel": "checkout",
+        "tab": "devices",
+        "p": {
+          "x": 480,
+          "y": 150
+        }
+      }
+    },
+    {
+      "label": "actual nearby interaction enters checkout without large modal or pause",
+      "pass": true,
+      "detail": {
+        "d": {
+          "quote": {
+            "equipmentId": "equipment_qr_payment",
+            "slotId": "checkout_counter:payment_terminal",
+            "priceCents": 5000,
+            "walletCents": 12000,
+            "remainingCents": 7000,
+            "recommendedReserveCents": 5000,
+            "belowReserve": false,
+            "installed": false,
+            "eligible": false,
+            "reasons": [
+              "请先完成当前工作。",
+              "请先完成当前收银及安全交接，柜台必须空闲。"
+            ],
+            "cashServiceMinutes": 12,
+            "scanServiceMinutes": 6
+          },
+          "installed": [],
+          "visible": false
+        },
+        "w": {
+          "panelVisible": true,
+          "shopModal": null,
+          "confirmOrderId": null,
+          "owner": "player",
+          "release": "occupied",
+          "pending": null
+        },
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "targetVisible": false
+          },
+          "canMove": false,
+          "canExit": false,
+          "owner": "player",
+          "release": "occupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 489,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": [
+                {
+                  "actorId": "player",
+                  "role": "cashier",
+                  "jobKey": "checkout:shop_main",
+                  "targetId": "checkout_counter",
+                  "claimedAtMinute": 489,
+                  "lastProgressMinute": 489,
+                  "phase": "in_progress",
+                  "drainReason": null
+                }
+              ]
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "checkout": {
+          "stationOccupied": true,
+          "occupiedBy": "player",
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 489,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "orderList": [],
+        "progress": false,
+        "t": {
+          "dayIndex": 0,
+          "minuteOfDay": 489
+        },
+        "wallet": 12000,
+        "lv": 1,
+        "capacity": [
+          200,
+          40,
+          40,
+          40
+        ],
+        "transactions": [],
+        "ledger": [],
+        "summary": {
+          "shopId": "shop_main",
+          "dayIndex": 0,
+          "purchaseSpendingCents": 0,
+          "salesRevenueCents": 0,
+          "costOfGoodsSoldCents": 0,
+          "grossProfitCents": 0,
+          "operatingExpenseCents": 0,
+          "netProfitCents": 0,
+          "foodWasteCents": 0,
+          "equipmentCapitalSpendingCents": 0,
+          "netCashChangeCents": 0,
+          "remainingInventoryValueCents": 0
+        },
+        "paused": false,
+        "panel": null,
+        "tab": "checkout",
+        "p": {
+          "x": 711.1140930662455,
+          "y": 86.95767209263954
+        }
+      }
+    },
+    {
+      "label": "explicit report browsing does not claim or cancel checkout",
+      "pass": true,
+      "detail": {
+        "d": {
+          "quote": {
+            "equipmentId": "equipment_qr_payment",
+            "slotId": "checkout_counter:payment_terminal",
+            "priceCents": 5000,
+            "walletCents": 12000,
+            "remainingCents": 7000,
+            "recommendedReserveCents": 5000,
+            "belowReserve": false,
+            "installed": false,
+            "eligible": false,
+            "reasons": [
+              "请先完成当前工作。",
+              "请先完成当前收银及安全交接，柜台必须空闲。"
+            ],
+            "cashServiceMinutes": 12,
+            "scanServiceMinutes": 6
+          },
+          "installed": [],
+          "visible": false
+        },
+        "w": {
+          "panelVisible": false,
+          "shopModal": "checkout",
+          "confirmOrderId": null,
+          "owner": "player",
+          "release": "occupied",
+          "pending": null
+        },
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "targetVisible": false
+          },
+          "canMove": false,
+          "canExit": false,
+          "owner": "player",
+          "release": "occupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 490,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": [
+                {
+                  "actorId": "player",
+                  "role": "cashier",
+                  "jobKey": "checkout:shop_main",
+                  "targetId": "checkout_counter",
+                  "claimedAtMinute": 489,
+                  "lastProgressMinute": 489,
+                  "phase": "in_progress",
+                  "drainReason": null
+                }
+              ]
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "checkout": {
+          "stationOccupied": true,
+          "occupiedBy": "player",
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 490,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "orderList": [],
+        "progress": false,
+        "t": {
+          "dayIndex": 0,
+          "minuteOfDay": 490
+        },
+        "wallet": 12000,
+        "lv": 1,
+        "capacity": [
+          200,
+          40,
+          40,
+          40
+        ],
+        "transactions": [],
+        "ledger": [],
+        "summary": {
+          "shopId": "shop_main",
+          "dayIndex": 0,
+          "purchaseSpendingCents": 0,
+          "salesRevenueCents": 0,
+          "costOfGoodsSoldCents": 0,
+          "grossProfitCents": 0,
+          "operatingExpenseCents": 0,
+          "netProfitCents": 0,
+          "foodWasteCents": 0,
+          "equipmentCapitalSpendingCents": 0,
+          "netCashChangeCents": 0,
+          "remainingInventoryValueCents": 0
+        },
+        "paused": false,
+        "panel": "checkout",
+        "tab": "checkout",
+        "p": {
+          "x": 711.1140930662455,
+          "y": 86.95767209263954
+        }
+      }
+    },
+    {
+      "label": "closing report leaves actual cashier owner intact",
+      "pass": true,
+      "detail": {
+        "d": {
+          "quote": {
+            "equipmentId": "equipment_qr_payment",
+            "slotId": "checkout_counter:payment_terminal",
+            "priceCents": 5000,
+            "walletCents": 12000,
+            "remainingCents": 7000,
+            "recommendedReserveCents": 5000,
+            "belowReserve": false,
+            "installed": false,
+            "eligible": false,
+            "reasons": [
+              "请先完成当前工作。",
+              "请先完成当前收银及安全交接，柜台必须空闲。"
+            ],
+            "cashServiceMinutes": 12,
+            "scanServiceMinutes": 6
+          },
+          "installed": [],
+          "visible": false
+        },
+        "w": {
+          "panelVisible": true,
+          "shopModal": null,
+          "confirmOrderId": null,
+          "owner": "player",
+          "release": "occupied",
+          "pending": null
+        },
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "targetVisible": false
+          },
+          "canMove": false,
+          "canExit": false,
+          "owner": "player",
+          "release": "occupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 491,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": [
+                {
+                  "actorId": "player",
+                  "role": "cashier",
+                  "jobKey": "checkout:shop_main",
+                  "targetId": "checkout_counter",
+                  "claimedAtMinute": 489,
+                  "lastProgressMinute": 489,
+                  "phase": "in_progress",
+                  "drainReason": null
+                }
+              ]
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "checkout": {
+          "stationOccupied": true,
+          "occupiedBy": "player",
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 491,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "orderList": [],
+        "progress": false,
+        "t": {
+          "dayIndex": 0,
+          "minuteOfDay": 491
+        },
+        "wallet": 12000,
+        "lv": 1,
+        "capacity": [
+          200,
+          40,
+          40,
+          40
+        ],
+        "transactions": [],
+        "ledger": [],
+        "summary": {
+          "shopId": "shop_main",
+          "dayIndex": 0,
+          "purchaseSpendingCents": 0,
+          "salesRevenueCents": 0,
+          "costOfGoodsSoldCents": 0,
+          "grossProfitCents": 0,
+          "operatingExpenseCents": 0,
+          "netProfitCents": 0,
+          "foodWasteCents": 0,
+          "equipmentCapitalSpendingCents": 0,
+          "netCashChangeCents": 0,
+          "remainingInventoryValueCents": 0
+        },
+        "paused": false,
+        "panel": null,
+        "tab": "checkout",
+        "p": {
+          "x": 711.1140930662455,
+          "y": 86.95767209263954
+        }
+      }
+    },
+    {
+      "label": "actual player owner must first safely leave, quote blocks",
+      "pass": true,
+      "detail": {
+        "d": {
+          "quote": {
+            "equipmentId": "equipment_qr_payment",
+            "slotId": "checkout_counter:payment_terminal",
+            "priceCents": 5000,
+            "walletCents": 12000,
+            "remainingCents": 7000,
+            "recommendedReserveCents": 5000,
+            "belowReserve": false,
+            "installed": false,
+            "eligible": false,
+            "reasons": [
+              "请先完成当前工作。",
+              "请先完成当前收银及安全交接，柜台必须空闲。"
+            ],
+            "cashServiceMinutes": 12,
+            "scanServiceMinutes": 6
+          },
+          "installed": [],
+          "visible": false
+        },
+        "w": {
+          "panelVisible": false,
+          "shopModal": "checkout",
+          "confirmOrderId": null,
+          "owner": "player",
+          "release": "occupied",
+          "pending": null
+        },
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "targetVisible": false
+          },
+          "canMove": false,
+          "canExit": false,
+          "owner": "player",
+          "release": "occupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 491,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": [
+                {
+                  "actorId": "player",
+                  "role": "cashier",
+                  "jobKey": "checkout:shop_main",
+                  "targetId": "checkout_counter",
+                  "claimedAtMinute": 489,
+                  "lastProgressMinute": 489,
+                  "phase": "in_progress",
+                  "drainReason": null
+                }
+              ]
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "checkout": {
+          "stationOccupied": true,
+          "occupiedBy": "player",
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 491,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "orderList": [],
+        "progress": false,
+        "t": {
+          "dayIndex": 0,
+          "minuteOfDay": 491
+        },
+        "wallet": 12000,
+        "lv": 1,
+        "capacity": [
+          200,
+          40,
+          40,
+          40
+        ],
+        "transactions": [],
+        "ledger": [],
+        "summary": {
+          "shopId": "shop_main",
+          "dayIndex": 0,
+          "purchaseSpendingCents": 0,
+          "salesRevenueCents": 0,
+          "costOfGoodsSoldCents": 0,
+          "grossProfitCents": 0,
+          "operatingExpenseCents": 0,
+          "netProfitCents": 0,
+          "foodWasteCents": 0,
+          "equipmentCapitalSpendingCents": 0,
+          "netCashChangeCents": 0,
+          "remainingInventoryValueCents": 0
+        },
+        "paused": false,
+        "panel": "checkout",
+        "tab": "devices",
+        "p": {
+          "x": 711.1140930662455,
+          "y": 86.95767209263954
+        }
+      }
+    },
+    {
+      "label": "occupied buy attempt leaves wallet and no installation",
+      "pass": true,
+      "detail": {
+        "d": {
+          "quote": {
+            "equipmentId": "equipment_qr_payment",
+            "slotId": "checkout_counter:payment_terminal",
+            "priceCents": 5000,
+            "walletCents": 12000,
+            "remainingCents": 7000,
+            "recommendedReserveCents": 5000,
+            "belowReserve": false,
+            "installed": false,
+            "eligible": false,
+            "reasons": [
+              "请先完成当前工作。",
+              "请先完成当前收银及安全交接，柜台必须空闲。"
+            ],
+            "cashServiceMinutes": 12,
+            "scanServiceMinutes": 6
+          },
+          "installed": [],
+          "visible": false
+        },
+        "w": {
+          "panelVisible": false,
+          "shopModal": "checkout",
+          "confirmOrderId": null,
+          "owner": "player",
+          "release": "occupied",
+          "pending": null
+        },
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "targetVisible": false
+          },
+          "canMove": false,
+          "canExit": false,
+          "owner": "player",
+          "release": "occupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 492,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": [
+                {
+                  "actorId": "player",
+                  "role": "cashier",
+                  "jobKey": "checkout:shop_main",
+                  "targetId": "checkout_counter",
+                  "claimedAtMinute": 489,
+                  "lastProgressMinute": 489,
+                  "phase": "in_progress",
+                  "drainReason": null
+                }
+              ]
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "checkout": {
+          "stationOccupied": true,
+          "occupiedBy": "player",
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 492,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "orderList": [],
+        "progress": false,
+        "t": {
+          "dayIndex": 0,
+          "minuteOfDay": 492
+        },
+        "wallet": 12000,
+        "lv": 1,
+        "capacity": [
+          200,
+          40,
+          40,
+          40
+        ],
+        "transactions": [],
+        "ledger": [],
+        "summary": {
+          "shopId": "shop_main",
+          "dayIndex": 0,
+          "purchaseSpendingCents": 0,
+          "salesRevenueCents": 0,
+          "costOfGoodsSoldCents": 0,
+          "grossProfitCents": 0,
+          "operatingExpenseCents": 0,
+          "netProfitCents": 0,
+          "foodWasteCents": 0,
+          "equipmentCapitalSpendingCents": 0,
+          "netCashChangeCents": 0,
+          "remainingInventoryValueCents": 0
+        },
+        "paused": false,
+        "panel": "checkout",
+        "tab": "devices",
+        "p": {
+          "x": 711.1140930662455,
+          "y": 86.95767209263954
+        }
+      }
+    },
+    {
+      "label": "safe released physical cabinet permits live quote",
+      "pass": true,
+      "detail": {
+        "d": {
+          "quote": {
+            "equipmentId": "equipment_qr_payment",
+            "slotId": "checkout_counter:payment_terminal",
+            "priceCents": 5000,
+            "walletCents": 12000,
+            "remainingCents": 7000,
+            "recommendedReserveCents": 5000,
+            "belowReserve": false,
+            "installed": false,
+            "eligible": true,
+            "reasons": [],
+            "cashServiceMinutes": 12,
+            "scanServiceMinutes": 6
+          },
+          "installed": [],
+          "visible": false
+        },
+        "w": {
+          "panelVisible": false,
+          "shopModal": "checkout",
+          "confirmOrderId": null,
+          "owner": null,
+          "release": "unoccupied",
+          "pending": null
+        },
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "targetVisible": false
+          },
+          "canMove": true,
+          "canExit": true,
+          "owner": null,
+          "release": "unoccupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 493,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 493,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "orderList": [],
+        "progress": false,
+        "t": {
+          "dayIndex": 0,
+          "minuteOfDay": 493
+        },
+        "wallet": 12000,
+        "lv": 1,
+        "capacity": [
+          200,
+          40,
+          40,
+          40
+        ],
+        "transactions": [],
+        "ledger": [],
+        "summary": {
+          "shopId": "shop_main",
+          "dayIndex": 0,
+          "purchaseSpendingCents": 0,
+          "salesRevenueCents": 0,
+          "costOfGoodsSoldCents": 0,
+          "grossProfitCents": 0,
+          "operatingExpenseCents": 0,
+          "netProfitCents": 0,
+          "foodWasteCents": 0,
+          "equipmentCapitalSpendingCents": 0,
+          "netCashChangeCents": 0,
+          "remainingInventoryValueCents": 0
+        },
+        "paused": false,
+        "panel": "checkout",
+        "tab": "devices",
+        "p": {
+          "x": 711.1140930662455,
+          "y": 86.95767209263954
+        }
+      }
+    },
+    {
+      "label": "actual one purchase 120 to 70, no level/capacity changes",
+      "pass": true,
+      "detail": {
+        "d": {
+          "quote": {
+            "equipmentId": "equipment_qr_payment",
+            "slotId": "checkout_counter:payment_terminal",
+            "priceCents": 5000,
+            "walletCents": 7000,
+            "remainingCents": 2000,
+            "recommendedReserveCents": 5000,
+            "belowReserve": true,
+            "installed": true,
+            "eligible": false,
+            "reasons": [
+              "已安装扫码设备。"
+            ],
+            "cashServiceMinutes": 12,
+            "scanServiceMinutes": 6
+          },
+          "installed": [
+            {
+              "instanceId": "shop_main:checkout_counter:payment_terminal:equipment_qr_payment",
+              "equipmentId": "equipment_qr_payment",
+              "slotId": "checkout_counter:payment_terminal",
+              "purchaseTransactionId": "equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal"
+            }
+          ],
+          "visible": true
+        },
+        "w": {
+          "panelVisible": false,
+          "shopModal": "checkout",
+          "confirmOrderId": null,
+          "owner": null,
+          "release": "unoccupied",
+          "pending": null
+        },
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "targetVisible": false
+          },
+          "canMove": true,
+          "canExit": true,
+          "owner": null,
+          "release": "unoccupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 493,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 493,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "orderList": [],
+        "progress": false,
+        "t": {
+          "dayIndex": 0,
+          "minuteOfDay": 493
+        },
+        "wallet": 7000,
+        "lv": 1,
+        "capacity": [
+          200,
+          40,
+          40,
+          40
+        ],
+        "transactions": [
+          {
+            "transactionId": "equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal",
+            "type": "equipment_purchase",
+            "fingerprint": "[\"equipment-growth-v1\",\"shop_main\",\"equipment_qr_payment\",\"checkout_counter:payment_terminal\",5000,\"terminal:shop_main:checkout_counter:payment_terminal\"]",
+            "purchaseId": "terminal:shop_main:checkout_counter:payment_terminal",
+            "shopId": "shop_main",
+            "equipmentId": "equipment_qr_payment",
+            "slotId": "checkout_counter:payment_terminal",
+            "instanceId": "shop_main:checkout_counter:payment_terminal:equipment_qr_payment",
+            "amountCents": 5000,
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 493
+            }
+          }
+        ],
+        "ledger": [
+          {
+            "entryId": "entry:equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal",
+            "transactionId": "equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 493
+            },
+            "type": "equipment_purchase",
+            "cashDeltaCents": -5000,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "summary": {
+          "shopId": "shop_main",
+          "dayIndex": 0,
+          "purchaseSpendingCents": 0,
+          "salesRevenueCents": 0,
+          "costOfGoodsSoldCents": 0,
+          "grossProfitCents": 0,
+          "operatingExpenseCents": 0,
+          "netProfitCents": 0,
+          "foodWasteCents": 0,
+          "equipmentCapitalSpendingCents": 5000,
+          "netCashChangeCents": -5000,
+          "remainingInventoryValueCents": 0
+        },
+        "paused": false,
+        "panel": "checkout",
+        "tab": "devices",
+        "p": {
+          "x": 711.1140930662455,
+          "y": 86.95767209263954
+        }
+      }
+    },
+    {
+      "label": "repeat actual disabled purchase leaves same wallet/one record",
+      "pass": true,
+      "detail": {
+        "d": {
+          "quote": {
+            "equipmentId": "equipment_qr_payment",
+            "slotId": "checkout_counter:payment_terminal",
+            "priceCents": 5000,
+            "walletCents": 7000,
+            "remainingCents": 2000,
+            "recommendedReserveCents": 5000,
+            "belowReserve": true,
+            "installed": true,
+            "eligible": false,
+            "reasons": [
+              "已安装扫码设备。"
+            ],
+            "cashServiceMinutes": 12,
+            "scanServiceMinutes": 6
+          },
+          "installed": [
+            {
+              "instanceId": "shop_main:checkout_counter:payment_terminal:equipment_qr_payment",
+              "equipmentId": "equipment_qr_payment",
+              "slotId": "checkout_counter:payment_terminal",
+              "purchaseTransactionId": "equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal"
+            }
+          ],
+          "visible": true
+        },
+        "w": {
+          "panelVisible": false,
+          "shopModal": "checkout",
+          "confirmOrderId": null,
+          "owner": null,
+          "release": "unoccupied",
+          "pending": null
+        },
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "targetVisible": false
+          },
+          "canMove": true,
+          "canExit": true,
+          "owner": null,
+          "release": "unoccupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 494,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 494,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "orderList": [],
+        "progress": false,
+        "t": {
+          "dayIndex": 0,
+          "minuteOfDay": 494
+        },
+        "wallet": 7000,
+        "lv": 1,
+        "capacity": [
+          200,
+          40,
+          40,
+          40
+        ],
+        "transactions": [
+          {
+            "transactionId": "equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal",
+            "type": "equipment_purchase",
+            "fingerprint": "[\"equipment-growth-v1\",\"shop_main\",\"equipment_qr_payment\",\"checkout_counter:payment_terminal\",5000,\"terminal:shop_main:checkout_counter:payment_terminal\"]",
+            "purchaseId": "terminal:shop_main:checkout_counter:payment_terminal",
+            "shopId": "shop_main",
+            "equipmentId": "equipment_qr_payment",
+            "slotId": "checkout_counter:payment_terminal",
+            "instanceId": "shop_main:checkout_counter:payment_terminal:equipment_qr_payment",
+            "amountCents": 5000,
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 493
+            }
+          }
+        ],
+        "ledger": [
+          {
+            "entryId": "entry:equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal",
+            "transactionId": "equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 493
+            },
+            "type": "equipment_purchase",
+            "cashDeltaCents": -5000,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "summary": {
+          "shopId": "shop_main",
+          "dayIndex": 0,
+          "purchaseSpendingCents": 0,
+          "salesRevenueCents": 0,
+          "costOfGoodsSoldCents": 0,
+          "grossProfitCents": 0,
+          "operatingExpenseCents": 0,
+          "netProfitCents": 0,
+          "foodWasteCents": 0,
+          "equipmentCapitalSpendingCents": 5000,
+          "netCashChangeCents": -5000,
+          "remainingInventoryValueCents": 0
+        },
+        "paused": false,
+        "panel": "checkout",
+        "tab": "devices",
+        "p": {
+          "x": 711.1140930662455,
+          "y": 86.95767209263954
+        }
+      }
+    },
+    {
+      "label": "daily actual capital expense visible",
+      "pass": true,
+      "detail": [
+        "你",
+        "收银台",
+        "库存区",
+        "待扩建",
+        "日用品货架",
+        "零食货架",
+        "文具货架",
+        "出口",
+        "第1年 · 春1日",
+        "08:14  晴",
+        "营业中 ▾",
+        "资金 ¥70.00 · 库存 0 件",
+        "暂停（空格）",
+        "调试 ▾",
+        "存档",
+        "店面",
+        "♪ 开",
+        "[E] 开始现场收银",
+        "",
+        "",
+        "交互 E",
+        "当前0员工 · 招聘",
+        "收银与统计",
+        "今日经营",
+        "经营账单",
+        "设备采购",
+        "营业额",
+        "¥0.00",
+        "进货支出",
+        "¥0.00",
+        "售出成本",
+        "¥0.00",
+        "经营费用",
+        "¥0.00",
+        "毛利",
+        "¥0.00",
+        "净利润",
+        "¥0.00",
+        "现金净变动",
+        "-¥50.00",
+        "现存货值",
+        "¥0.00",
+        "设备资本支出",
+        "¥50.00",
+        "当前现金",
+        "¥70.00",
+        "今日销量前三   暂无成交",
+        "当前库存   仓库 0 件    全店货架 0 件（含预留）",
+        "设备资本支出单列，不计经营净利润；现金已真实扣除。",
+        "收银台 · 正式营业",
+        "存档",
+        "关闭"
+      ]
+    },
+    {
+      "label": "four-tab device header buttons have disjoint actual hit rectangles",
+      "pass": true,
+      "detail": [
+        {
+          "name": "Button_关闭",
+          "left": 1012,
+          "right": 1132,
+          "bottom": 513.4691943127962,
+          "top": 561.4691943127962
+        },
+        {
+          "name": "Button_存档",
+          "left": 892,
+          "right": 988,
+          "bottom": 513.4691943127962,
+          "top": 561.4691943127962
+        },
+        {
+          "name": "CheckoutTabDevices",
+          "left": 936.0720000000001,
+          "right": 1202.288,
+          "bottom": 460.46919431279616,
+          "top": 498.46919431279616
+        }
+      ]
+    },
+    {
+      "label": "actual device report header save opens save menu",
+      "pass": true,
+      "detail": [
+        "你",
+        "收银台",
+        "库存区",
+        "待扩建",
+        "日用品货架",
+        "零食货架",
+        "文具货架",
+        "出口",
+        "第1年 · 春1日",
+        "08:15  晴",
+        "已暂停",
+        "资金 ¥70.00 · 库存 0 件",
+        "恢复（空格）",
+        "调试 ▾",
+        "存档",
+        "店面",
+        "♪ 开",
+        "",
+        "",
+        "",
+        "交互 E",
+        "当前0员工 · 招聘",
+        "收银与统计",
+        "今日经营",
+        "经营账单",
+        "设备采购",
+        "营业额",
+        "¥0.00",
+        "进货支出",
+        "¥0.00",
+        "售出成本",
+        "¥0.00",
+        "经营费用",
+        "¥0.00",
+        "毛利",
+        "¥0.00",
+        "净利润",
+        "¥0.00",
+        "现金净变动",
+        "-¥50.00",
+        "现存货值",
+        "¥0.00",
+        "设备资本支出",
+        "¥50.00",
+        "当前现金",
+        "¥70.00",
+        "今日销量前三   暂无成交",
+        "当前库存   仓库 0 件    全店货架 0 件（含预留）",
+        "设备资本支出单列，不计经营净利润；现金已真实扣除。",
+        "收银台 · 正式营业",
+        "存档",
+        "关闭",
+        "存档与菜单 · 已暂停",
+        "关闭",
+        "当前：春季 1日 08:15 · 街边小卖部",
+        "资金 ¥70.00 · 货架+仓库 0 件",
+        "最近存档：春季 1日 08:14 · 街边小卖部 · 保存于 2026-12-30 18:30",
+        "立即保存",
+        "返回游戏"
+      ]
+    },
+    {
+      "label": "actual manual save action reaches save service",
+      "pass": true,
+      "detail": {
+        "actions": [
+          "save",
+          "confirm-save"
+        ],
+        "open": true,
+        "status": "已保存：2026-12-30 18:30。刷新或重新打开游戏后可在开始菜单继续。",
+        "diagnostic": {
+          "outcome": "saved",
+          "stage": "storage_main",
+          "errorCode": "SAVE_OK",
+          "message": "主存档已写入，上一份有效存档已保留为备份。",
+          "savedAt": "2026-12-30T10:30:41.205Z",
+          "saveId": "save-2026-12-30T10:30:41.205Z",
+          "backupUpdated": true
+        }
+      }
+    },
+    {
+      "label": "actual installed scanner draws on same counter",
+      "pass": true,
+      "detail": {
+        "d": {
+          "quote": {
+            "equipmentId": "equipment_qr_payment",
+            "slotId": "checkout_counter:payment_terminal",
+            "priceCents": 5000,
+            "walletCents": 7000,
+            "remainingCents": 2000,
+            "recommendedReserveCents": 5000,
+            "belowReserve": true,
+            "installed": true,
+            "eligible": false,
+            "reasons": [
+              "已安装扫码设备。"
+            ],
+            "cashServiceMinutes": 12,
+            "scanServiceMinutes": 6
+          },
+          "installed": [
+            {
+              "instanceId": "shop_main:checkout_counter:payment_terminal:equipment_qr_payment",
+              "equipmentId": "equipment_qr_payment",
+              "slotId": "checkout_counter:payment_terminal",
+              "purchaseTransactionId": "equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal"
+            }
+          ],
+          "visible": true
+        },
+        "w": {
+          "panelVisible": false,
+          "shopModal": null,
+          "confirmOrderId": null,
+          "owner": null,
+          "release": "unoccupied",
+          "pending": null
+        },
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "targetVisible": false
+          },
+          "canMove": true,
+          "canExit": true,
+          "owner": null,
+          "release": "unoccupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 496,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 496,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "orderList": [],
+        "progress": false,
+        "t": {
+          "dayIndex": 0,
+          "minuteOfDay": 496
+        },
+        "wallet": 7000,
+        "lv": 1,
+        "capacity": [
+          200,
+          40,
+          40,
+          40
+        ],
+        "transactions": [
+          {
+            "transactionId": "equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal",
+            "type": "equipment_purchase",
+            "fingerprint": "[\"equipment-growth-v1\",\"shop_main\",\"equipment_qr_payment\",\"checkout_counter:payment_terminal\",5000,\"terminal:shop_main:checkout_counter:payment_terminal\"]",
+            "purchaseId": "terminal:shop_main:checkout_counter:payment_terminal",
+            "shopId": "shop_main",
+            "equipmentId": "equipment_qr_payment",
+            "slotId": "checkout_counter:payment_terminal",
+            "instanceId": "shop_main:checkout_counter:payment_terminal:equipment_qr_payment",
+            "amountCents": 5000,
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 493
+            }
+          }
+        ],
+        "ledger": [
+          {
+            "entryId": "entry:equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal",
+            "transactionId": "equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 493
+            },
+            "type": "equipment_purchase",
+            "cashDeltaCents": -5000,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "summary": {
+          "shopId": "shop_main",
+          "dayIndex": 0,
+          "purchaseSpendingCents": 0,
+          "salesRevenueCents": 0,
+          "costOfGoodsSoldCents": 0,
+          "grossProfitCents": 0,
+          "operatingExpenseCents": 0,
+          "netProfitCents": 0,
+          "foodWasteCents": 0,
+          "equipmentCapitalSpendingCents": 5000,
+          "netCashChangeCents": -5000,
+          "remainingInventoryValueCents": 0
+        },
+        "paused": false,
+        "panel": null,
+        "tab": "checkout",
+        "p": {
+          "x": 711.1140930662455,
+          "y": 86.95767209263954
+        }
+      }
+    },
+    {
+      "label": "v16 actual autosaved independent slot includes installed equipment",
+      "pass": true,
+      "detail": {
+        "schema": 16,
+        "installed": [
+          {
+            "instanceId": "shop_main:checkout_counter:payment_terminal:equipment_qr_payment",
+            "equipmentId": "equipment_qr_payment",
+            "slotId": "checkout_counter:payment_terminal",
+            "purchaseTransactionId": "equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal"
+          }
+        ],
+        "old": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "label": "actual restored device, wallet and capacity unchanged",
+      "pass": true,
+      "detail": {
+        "d": {
+          "quote": {
+            "equipmentId": "equipment_qr_payment",
+            "slotId": "checkout_counter:payment_terminal",
+            "priceCents": 5000,
+            "walletCents": 7000,
+            "remainingCents": 2000,
+            "recommendedReserveCents": 5000,
+            "belowReserve": true,
+            "installed": true,
+            "eligible": false,
+            "reasons": [
+              "已安装扫码设备。"
+            ],
+            "cashServiceMinutes": 12,
+            "scanServiceMinutes": 6
+          },
+          "installed": [
+            {
+              "instanceId": "shop_main:checkout_counter:payment_terminal:equipment_qr_payment",
+              "equipmentId": "equipment_qr_payment",
+              "slotId": "checkout_counter:payment_terminal",
+              "purchaseTransactionId": "equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal"
+            }
+          ],
+          "visible": true
+        },
+        "w": {
+          "panelVisible": false,
+          "shopModal": null,
+          "confirmOrderId": null,
+          "owner": null,
+          "release": "unoccupied",
+          "pending": null
+        },
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "targetVisible": false
+          },
+          "canMove": true,
+          "canExit": true,
+          "owner": null,
+          "release": "unoccupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 495,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 495,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "orderList": [],
+        "progress": false,
+        "t": {
+          "dayIndex": 0,
+          "minuteOfDay": 495
+        },
+        "wallet": 7000,
+        "lv": 1,
+        "capacity": [
+          200,
+          40,
+          40,
+          40
+        ],
+        "transactions": [
+          {
+            "transactionId": "equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal",
+            "type": "equipment_purchase",
+            "fingerprint": "[\"equipment-growth-v1\",\"shop_main\",\"equipment_qr_payment\",\"checkout_counter:payment_terminal\",5000,\"terminal:shop_main:checkout_counter:payment_terminal\"]",
+            "purchaseId": "terminal:shop_main:checkout_counter:payment_terminal",
+            "shopId": "shop_main",
+            "equipmentId": "equipment_qr_payment",
+            "slotId": "checkout_counter:payment_terminal",
+            "instanceId": "shop_main:checkout_counter:payment_terminal:equipment_qr_payment",
+            "amountCents": 5000,
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 493
+            }
+          }
+        ],
+        "ledger": [
+          {
+            "entryId": "entry:equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal",
+            "transactionId": "equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 493
+            },
+            "type": "equipment_purchase",
+            "cashDeltaCents": -5000,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "summary": {
+          "shopId": "shop_main",
+          "dayIndex": 0,
+          "purchaseSpendingCents": 0,
+          "salesRevenueCents": 0,
+          "costOfGoodsSoldCents": 0,
+          "grossProfitCents": 0,
+          "operatingExpenseCents": 0,
+          "netProfitCents": 0,
+          "foodWasteCents": 0,
+          "equipmentCapitalSpendingCents": 5000,
+          "netCashChangeCents": -5000,
+          "remainingInventoryValueCents": 0
+        },
+        "paused": false,
+        "panel": null,
+        "tab": "checkout",
+        "p": {
+          "x": 711.1140930662455,
+          "y": 86.95767209263954
+        }
+      }
+    },
+    {
+      "label": "actual player physical inventory transfers occurred",
+      "pass": true,
+      "detail": {
+        "d": {
+          "quote": {
+            "equipmentId": "equipment_qr_payment",
+            "slotId": "checkout_counter:payment_terminal",
+            "priceCents": 5000,
+            "walletCents": 6220,
+            "remainingCents": 1220,
+            "recommendedReserveCents": 5000,
+            "belowReserve": true,
+            "installed": true,
+            "eligible": false,
+            "reasons": [
+              "请前往实际收银台。",
+              "已安装扫码设备。"
+            ],
+            "cashServiceMinutes": 12,
+            "scanServiceMinutes": 6
+          },
+          "installed": [
+            {
+              "instanceId": "shop_main:checkout_counter:payment_terminal:equipment_qr_payment",
+              "equipmentId": "equipment_qr_payment",
+              "slotId": "checkout_counter:payment_terminal",
+              "purchaseTransactionId": "equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal"
+            }
+          ],
+          "visible": true
+        },
+        "w": {
+          "panelVisible": false,
+          "shopModal": null,
+          "confirmOrderId": null,
+          "owner": null,
+          "release": "unoccupied",
+          "pending": null
+        },
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": {
+              "planId": "player_work_3",
+              "restockedQuantity": 4,
+              "restockedItemCount": 1,
+              "remainingWarehouseQuantity": 0,
+              "pricing": [
+                {
+                  "itemId": "item_spicy_snack",
+                  "mode": "keep",
+                  "priceCents": 100,
+                  "applied": false
+                }
+              ],
+              "failures": [],
+              "fullySuccessful": true,
+              "intendedQuantity": 4,
+              "revalidatedQuantity": 4,
+              "unfulfilledQuantity": 0,
+              "completeIntent": true
+            }
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": {
+                "id": "player_work_3",
+                "complete": true,
+                "moved": 4,
+                "intended": 4,
+                "shortfall": 0
+              }
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": -10,
+              "y": 24
+            },
+            "targetVisible": false
+          },
+          "canMove": true,
+          "canExit": true,
+          "owner": null,
+          "release": "unoccupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 564,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 1,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 564,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 2,
+            "active": 1,
+            "served": 0,
+            "waiting": 1,
+            "leftByReason": {
+              "out_of_stock": 1,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "orderList": [
+          {
+            "orderId": "store_order_shop_main_customer_000002_1",
+            "shopId": "shop_main",
+            "customerId": "customer_000002",
+            "status": "reserved",
+            "lines": [
+              {
+                "itemId": "item_spicy_snack",
+                "containerId": "shop_shelf_snacks",
+                "quantity": 3,
+                "unitPriceCents": 100
+              }
+            ]
+          }
+        ],
+        "progress": false,
+        "t": {
+          "dayIndex": 0,
+          "minuteOfDay": 564
+        },
+        "wallet": 6220,
+        "lv": 1,
+        "capacity": [
+          200,
+          40,
+          40,
+          40
+        ],
+        "transactions": [
+          {
+            "transactionId": "equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal",
+            "type": "equipment_purchase",
+            "fingerprint": "[\"equipment-growth-v1\",\"shop_main\",\"equipment_qr_payment\",\"checkout_counter:payment_terminal\",5000,\"terminal:shop_main:checkout_counter:payment_terminal\"]",
+            "purchaseId": "terminal:shop_main:checkout_counter:payment_terminal",
+            "shopId": "shop_main",
+            "equipmentId": "equipment_qr_payment",
+            "slotId": "checkout_counter:payment_terminal",
+            "instanceId": "shop_main:checkout_counter:payment_terminal:equipment_qr_payment",
+            "amountCents": 5000,
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 493
+            }
+          },
+          {
+            "transactionId": "purchase:device-payment-test-stock",
+            "type": "purchase",
+            "fingerprint": "[\"shop_main\",\"supplier_market\",[{\"itemId\":\"item_spicy_snack\",\"quantity\":12}]]",
+            "totalCostCents": 780
+          },
+          {
+            "transactionId": "transfer:player_work_1:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_daily\",4]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 4,
+            "costCents": 260
+          },
+          {
+            "transactionId": "transfer:player_work_2:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_snacks\",4]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_snacks",
+            "quantity": 4,
+            "costCents": 260
+          },
+          {
+            "transactionId": "transfer:player_work_3:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_stationery\",4]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_stationery",
+            "quantity": 4,
+            "costCents": 260
+          }
+        ],
+        "ledger": [
+          {
+            "entryId": "entry:equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal",
+            "transactionId": "equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 493
+            },
+            "type": "equipment_purchase",
+            "cashDeltaCents": -5000,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:purchase:device-payment-test-stock",
+            "transactionId": "purchase:device-payment-test-stock",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 495
+            },
+            "type": "purchase",
+            "cashDeltaCents": -780,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "summary": {
+          "shopId": "shop_main",
+          "dayIndex": 0,
+          "purchaseSpendingCents": 780,
+          "salesRevenueCents": 0,
+          "costOfGoodsSoldCents": 0,
+          "grossProfitCents": 0,
+          "operatingExpenseCents": 0,
+          "netProfitCents": 0,
+          "foodWasteCents": 0,
+          "equipmentCapitalSpendingCents": 5000,
+          "netCashChangeCents": -5780,
+          "remainingInventoryValueCents": 780
+        },
+        "paused": false,
+        "panel": null,
+        "tab": "checkout",
+        "p": {
+          "x": 259.4921202847395,
+          "y": 90.00000000000001
+        }
+      }
+    },
+    {
+      "label": "real cash order store_order_shop_main_customer_000002_1 duration and visible world",
+      "pass": true,
+      "detail": {
+        "time": {
+          "dayIndex": 0,
+          "minuteOfDay": 573
+        },
+        "active": {
+          "customerId": "customer_000002",
+          "orderId": "store_order_shop_main_customer_000002_1",
+          "paymentMethod": "cash",
+          "startedAtMinute": 572,
+          "completesAtMinute": 584,
+          "lockedSpeedBps": 10000,
+          "lockedDurationMinutes": 12,
+          "totalCents": 300,
+          "lines": [
+            {
+              "itemId": "item_spicy_snack",
+              "quantity": 3,
+              "unitPriceCents": 100
+            }
+          ]
+        },
+        "owner": "player",
+        "world": {
+          "panelVisible": true,
+          "shopModal": null,
+          "confirmOrderId": null,
+          "owner": "player",
+          "release": "occupied",
+          "pending": null
+        },
+        "progress": true,
+        "ledger": [
+          {
+            "entryId": "entry:equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal",
+            "transactionId": "equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 493
+            },
+            "type": "equipment_purchase",
+            "cashDeltaCents": -5000,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:purchase:device-payment-test-stock",
+            "transactionId": "purchase:device-payment-test-stock",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 495
+            },
+            "type": "purchase",
+            "cashDeltaCents": -780,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          }
+        ]
+      }
+    },
+    {
+      "label": "first actual cancel click binds current order, no cancellation",
+      "pass": true,
+      "detail": {
+        "d": {
+          "quote": {
+            "equipmentId": "equipment_qr_payment",
+            "slotId": "checkout_counter:payment_terminal",
+            "priceCents": 5000,
+            "walletCents": 6220,
+            "remainingCents": 1220,
+            "recommendedReserveCents": 5000,
+            "belowReserve": true,
+            "installed": true,
+            "eligible": false,
+            "reasons": [
+              "请先完成当前工作。",
+              "请先完成当前收银及安全交接，柜台必须空闲。",
+              "已安装扫码设备。"
+            ],
+            "cashServiceMinutes": 12,
+            "scanServiceMinutes": 6
+          },
+          "installed": [
+            {
+              "instanceId": "shop_main:checkout_counter:payment_terminal:equipment_qr_payment",
+              "equipmentId": "equipment_qr_payment",
+              "slotId": "checkout_counter:payment_terminal",
+              "purchaseTransactionId": "equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal"
+            }
+          ],
+          "visible": true
+        },
+        "w": {
+          "panelVisible": true,
+          "shopModal": null,
+          "confirmOrderId": "store_order_shop_main_customer_000002_1",
+          "owner": "player",
+          "release": "occupied",
+          "pending": null
+        },
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": {
+              "planId": "player_work_3",
+              "restockedQuantity": 4,
+              "restockedItemCount": 1,
+              "remainingWarehouseQuantity": 0,
+              "pricing": [
+                {
+                  "itemId": "item_spicy_snack",
+                  "mode": "keep",
+                  "priceCents": 100,
+                  "applied": false
+                }
+              ],
+              "failures": [],
+              "fullySuccessful": true,
+              "intendedQuantity": 4,
+              "revalidatedQuantity": 4,
+              "unfulfilledQuantity": 0,
+              "completeIntent": true
+            }
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": {
+                "id": "player_work_3",
+                "complete": true,
+                "moved": 4,
+                "intended": 4,
+                "shortfall": 0
+              }
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": -10,
+              "y": 24
+            },
+            "targetVisible": false
+          },
+          "canMove": false,
+          "canExit": false,
+          "owner": "player",
+          "release": "occupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 574,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": [
+                {
+                  "actorId": "player",
+                  "role": "cashier",
+                  "jobKey": "checkout:shop_main",
+                  "targetId": "checkout_counter",
+                  "claimedAtMinute": 572,
+                  "lastProgressMinute": 574,
+                  "phase": "in_progress",
+                  "drainReason": null
+                }
+              ]
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "checkout": {
+          "stationOccupied": true,
+          "occupiedBy": "player",
+          "active": {
+            "customerId": "customer_000002",
+            "orderId": "store_order_shop_main_customer_000002_1",
+            "paymentMethod": "cash",
+            "startedAtMinute": 572,
+            "completesAtMinute": 584,
+            "lockedSpeedBps": 10000,
+            "lockedDurationMinutes": 12,
+            "totalCents": 300,
+            "lines": [
+              {
+                "itemId": "item_spicy_snack",
+                "quantity": 3,
+                "unitPriceCents": 100
+              }
+            ]
+          },
+          "waitingCount": 1,
+          "completedCount": 0,
+          "busy": true,
+          "currentMinute": 574,
+          "progressBps": 1666,
+          "statistics": {
+            "arrivals": 2,
+            "active": 1,
+            "served": 0,
+            "waiting": 1,
+            "leftByReason": {
+              "out_of_stock": 1,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "orderList": [
+          {
+            "orderId": "store_order_shop_main_customer_000002_1",
+            "shopId": "shop_main",
+            "customerId": "customer_000002",
+            "status": "serving",
+            "lines": [
+              {
+                "itemId": "item_spicy_snack",
+                "containerId": "shop_shelf_snacks",
+                "quantity": 3,
+                "unitPriceCents": 100
+              }
+            ]
+          }
+        ],
+        "progress": true,
+        "t": {
+          "dayIndex": 0,
+          "minuteOfDay": 574
+        },
+        "wallet": 6220,
+        "lv": 1,
+        "capacity": [
+          200,
+          40,
+          40,
+          40
+        ],
+        "transactions": [
+          {
+            "transactionId": "equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal",
+            "type": "equipment_purchase",
+            "fingerprint": "[\"equipment-growth-v1\",\"shop_main\",\"equipment_qr_payment\",\"checkout_counter:payment_terminal\",5000,\"terminal:shop_main:checkout_counter:payment_terminal\"]",
+            "purchaseId": "terminal:shop_main:checkout_counter:payment_terminal",
+            "shopId": "shop_main",
+            "equipmentId": "equipment_qr_payment",
+            "slotId": "checkout_counter:payment_terminal",
+            "instanceId": "shop_main:checkout_counter:payment_terminal:equipment_qr_payment",
+            "amountCents": 5000,
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 493
+            }
+          },
+          {
+            "transactionId": "purchase:device-payment-test-stock",
+            "type": "purchase",
+            "fingerprint": "[\"shop_main\",\"supplier_market\",[{\"itemId\":\"item_spicy_snack\",\"quantity\":12}]]",
+            "totalCostCents": 780
+          },
+          {
+            "transactionId": "transfer:player_work_1:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_daily\",4]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 4,
+            "costCents": 260
+          },
+          {
+            "transactionId": "transfer:player_work_2:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_snacks\",4]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_snacks",
+            "quantity": 4,
+            "costCents": 260
+          },
+          {
+            "transactionId": "transfer:player_work_3:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_stationery\",4]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_stationery",
+            "quantity": 4,
+            "costCents": 260
+          }
+        ],
+        "ledger": [
+          {
+            "entryId": "entry:equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal",
+            "transactionId": "equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 493
+            },
+            "type": "equipment_purchase",
+            "cashDeltaCents": -5000,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:purchase:device-payment-test-stock",
+            "transactionId": "purchase:device-payment-test-stock",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 495
+            },
+            "type": "purchase",
+            "cashDeltaCents": -780,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "summary": {
+          "shopId": "shop_main",
+          "dayIndex": 0,
+          "purchaseSpendingCents": 780,
+          "salesRevenueCents": 0,
+          "costOfGoodsSoldCents": 0,
+          "grossProfitCents": 0,
+          "operatingExpenseCents": 0,
+          "netProfitCents": 0,
+          "foodWasteCents": 0,
+          "equipmentCapitalSpendingCents": 5000,
+          "netCashChangeCents": -5780,
+          "remainingInventoryValueCents": 780
+        },
+        "paused": false,
+        "panel": null,
+        "tab": "checkout",
+        "p": {
+          "x": 711.1489511325246,
+          "y": 74.91505533468693
+        }
+      }
+    },
+    {
+      "label": "actual world safe leave keeps current active and locks move/exit",
+      "pass": true,
+      "detail": {
+        "d": {
+          "quote": {
+            "equipmentId": "equipment_qr_payment",
+            "slotId": "checkout_counter:payment_terminal",
+            "priceCents": 5000,
+            "walletCents": 6220,
+            "remainingCents": 1220,
+            "recommendedReserveCents": 5000,
+            "belowReserve": true,
+            "installed": true,
+            "eligible": false,
+            "reasons": [
+              "请先完成当前工作。",
+              "请先完成当前收银及安全交接，柜台必须空闲。",
+              "已安装扫码设备。"
+            ],
+            "cashServiceMinutes": 12,
+            "scanServiceMinutes": 6
+          },
+          "installed": [
+            {
+              "instanceId": "shop_main:checkout_counter:payment_terminal:equipment_qr_payment",
+              "equipmentId": "equipment_qr_payment",
+              "slotId": "checkout_counter:payment_terminal",
+              "purchaseTransactionId": "equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal"
+            }
+          ],
+          "visible": true
+        },
+        "w": {
+          "panelVisible": true,
+          "shopModal": null,
+          "confirmOrderId": null,
+          "owner": "player",
+          "release": "draining",
+          "pending": null
+        },
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": {
+              "planId": "player_work_3",
+              "restockedQuantity": 4,
+              "restockedItemCount": 1,
+              "remainingWarehouseQuantity": 0,
+              "pricing": [
+                {
+                  "itemId": "item_spicy_snack",
+                  "mode": "keep",
+                  "priceCents": 100,
+                  "applied": false
+                }
+              ],
+              "failures": [],
+              "fullySuccessful": true,
+              "intendedQuantity": 4,
+              "revalidatedQuantity": 4,
+              "unfulfilledQuantity": 0,
+              "completeIntent": true
+            }
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": {
+                "id": "player_work_3",
+                "complete": true,
+                "moved": 4,
+                "intended": 4,
+                "shortfall": 0
+              }
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": -10,
+              "y": 24
+            },
+            "targetVisible": false
+          },
+          "canMove": false,
+          "canExit": false,
+          "owner": "player",
+          "release": "draining",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 575,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": [
+                {
+                  "actorId": "player",
+                  "role": "cashier",
+                  "jobKey": "checkout:shop_main",
+                  "targetId": "checkout_counter",
+                  "claimedAtMinute": 572,
+                  "lastProgressMinute": 575,
+                  "phase": "draining",
+                  "drainReason": "player_release"
+                }
+              ]
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "checkout": {
+          "stationOccupied": true,
+          "occupiedBy": "player",
+          "active": {
+            "customerId": "customer_000002",
+            "orderId": "store_order_shop_main_customer_000002_1",
+            "paymentMethod": "cash",
+            "startedAtMinute": 572,
+            "completesAtMinute": 584,
+            "lockedSpeedBps": 10000,
+            "lockedDurationMinutes": 12,
+            "totalCents": 300,
+            "lines": [
+              {
+                "itemId": "item_spicy_snack",
+                "quantity": 3,
+                "unitPriceCents": 100
+              }
+            ]
+          },
+          "waitingCount": 1,
+          "completedCount": 0,
+          "busy": true,
+          "currentMinute": 575,
+          "progressBps": 2500,
+          "statistics": {
+            "arrivals": 2,
+            "active": 1,
+            "served": 0,
+            "waiting": 1,
+            "leftByReason": {
+              "out_of_stock": 1,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "orderList": [
+          {
+            "orderId": "store_order_shop_main_customer_000002_1",
+            "shopId": "shop_main",
+            "customerId": "customer_000002",
+            "status": "serving",
+            "lines": [
+              {
+                "itemId": "item_spicy_snack",
+                "containerId": "shop_shelf_snacks",
+                "quantity": 3,
+                "unitPriceCents": 100
+              }
+            ]
+          }
+        ],
+        "progress": true,
+        "t": {
+          "dayIndex": 0,
+          "minuteOfDay": 575
+        },
+        "wallet": 6220,
+        "lv": 1,
+        "capacity": [
+          200,
+          40,
+          40,
+          40
+        ],
+        "transactions": [
+          {
+            "transactionId": "equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal",
+            "type": "equipment_purchase",
+            "fingerprint": "[\"equipment-growth-v1\",\"shop_main\",\"equipment_qr_payment\",\"checkout_counter:payment_terminal\",5000,\"terminal:shop_main:checkout_counter:payment_terminal\"]",
+            "purchaseId": "terminal:shop_main:checkout_counter:payment_terminal",
+            "shopId": "shop_main",
+            "equipmentId": "equipment_qr_payment",
+            "slotId": "checkout_counter:payment_terminal",
+            "instanceId": "shop_main:checkout_counter:payment_terminal:equipment_qr_payment",
+            "amountCents": 5000,
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 493
+            }
+          },
+          {
+            "transactionId": "purchase:device-payment-test-stock",
+            "type": "purchase",
+            "fingerprint": "[\"shop_main\",\"supplier_market\",[{\"itemId\":\"item_spicy_snack\",\"quantity\":12}]]",
+            "totalCostCents": 780
+          },
+          {
+            "transactionId": "transfer:player_work_1:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_daily\",4]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 4,
+            "costCents": 260
+          },
+          {
+            "transactionId": "transfer:player_work_2:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_snacks\",4]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_snacks",
+            "quantity": 4,
+            "costCents": 260
+          },
+          {
+            "transactionId": "transfer:player_work_3:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_stationery\",4]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_stationery",
+            "quantity": 4,
+            "costCents": 260
+          }
+        ],
+        "ledger": [
+          {
+            "entryId": "entry:equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal",
+            "transactionId": "equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 493
+            },
+            "type": "equipment_purchase",
+            "cashDeltaCents": -5000,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:purchase:device-payment-test-stock",
+            "transactionId": "purchase:device-payment-test-stock",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 495
+            },
+            "type": "purchase",
+            "cashDeltaCents": -780,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "summary": {
+          "shopId": "shop_main",
+          "dayIndex": 0,
+          "purchaseSpendingCents": 780,
+          "salesRevenueCents": 0,
+          "costOfGoodsSoldCents": 0,
+          "grossProfitCents": 0,
+          "operatingExpenseCents": 0,
+          "netProfitCents": 0,
+          "foodWasteCents": 0,
+          "equipmentCapitalSpendingCents": 5000,
+          "netCashChangeCents": -5780,
+          "remainingInventoryValueCents": 780
+        },
+        "paused": false,
+        "panel": null,
+        "tab": "checkout",
+        "p": {
+          "x": 711.1489511325246,
+          "y": 74.91505533468693
+        }
+      }
+    },
+    {
+      "label": "real cash sale committed exactly once",
+      "pass": true,
+      "detail": {
+        "d": {
+          "quote": {
+            "equipmentId": "equipment_qr_payment",
+            "slotId": "checkout_counter:payment_terminal",
+            "priceCents": 5000,
+            "walletCents": 6520,
+            "remainingCents": 1520,
+            "recommendedReserveCents": 5000,
+            "belowReserve": true,
+            "installed": true,
+            "eligible": false,
+            "reasons": [
+              "请先完成当前收银及安全交接，柜台必须空闲。",
+              "已安装扫码设备。"
+            ],
+            "cashServiceMinutes": 12,
+            "scanServiceMinutes": 6
+          },
+          "installed": [
+            {
+              "instanceId": "shop_main:checkout_counter:payment_terminal:equipment_qr_payment",
+              "equipmentId": "equipment_qr_payment",
+              "slotId": "checkout_counter:payment_terminal",
+              "purchaseTransactionId": "equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal"
+            }
+          ],
+          "visible": true
+        },
+        "w": {
+          "panelVisible": false,
+          "shopModal": null,
+          "confirmOrderId": null,
+          "owner": null,
+          "release": "unoccupied",
+          "pending": null
+        },
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": {
+              "planId": "player_work_3",
+              "restockedQuantity": 4,
+              "restockedItemCount": 1,
+              "remainingWarehouseQuantity": 0,
+              "pricing": [
+                {
+                  "itemId": "item_spicy_snack",
+                  "mode": "keep",
+                  "priceCents": 100,
+                  "applied": false
+                }
+              ],
+              "failures": [],
+              "fullySuccessful": true,
+              "intendedQuantity": 4,
+              "revalidatedQuantity": 4,
+              "unfulfilledQuantity": 0,
+              "completeIntent": true
+            }
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": {
+                "id": "player_work_3",
+                "complete": true,
+                "moved": 4,
+                "intended": 4,
+                "shortfall": 0
+              }
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": -10,
+              "y": 24
+            },
+            "targetVisible": false
+          },
+          "canMove": true,
+          "canExit": true,
+          "owner": null,
+          "release": "unoccupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 584,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 1,
+          "busy": false,
+          "currentMinute": 584,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 3,
+            "active": 2,
+            "served": 1,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 1,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "orderList": [
+          {
+            "orderId": "store_order_shop_main_customer_000002_1",
+            "shopId": "shop_main",
+            "customerId": "customer_000002",
+            "status": "completed",
+            "lines": [
+              {
+                "itemId": "item_spicy_snack",
+                "containerId": "shop_shelf_snacks",
+                "quantity": 3,
+                "unitPriceCents": 100
+              }
+            ]
+          }
+        ],
+        "progress": true,
+        "t": {
+          "dayIndex": 0,
+          "minuteOfDay": 584
+        },
+        "wallet": 6520,
+        "lv": 1,
+        "capacity": [
+          200,
+          40,
+          40,
+          40
+        ],
+        "transactions": [
+          {
+            "transactionId": "equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal",
+            "type": "equipment_purchase",
+            "fingerprint": "[\"equipment-growth-v1\",\"shop_main\",\"equipment_qr_payment\",\"checkout_counter:payment_terminal\",5000,\"terminal:shop_main:checkout_counter:payment_terminal\"]",
+            "purchaseId": "terminal:shop_main:checkout_counter:payment_terminal",
+            "shopId": "shop_main",
+            "equipmentId": "equipment_qr_payment",
+            "slotId": "checkout_counter:payment_terminal",
+            "instanceId": "shop_main:checkout_counter:payment_terminal:equipment_qr_payment",
+            "amountCents": 5000,
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 493
+            }
+          },
+          {
+            "transactionId": "purchase:device-payment-test-stock",
+            "type": "purchase",
+            "fingerprint": "[\"shop_main\",\"supplier_market\",[{\"itemId\":\"item_spicy_snack\",\"quantity\":12}]]",
+            "totalCostCents": 780
+          },
+          {
+            "transactionId": "transfer:player_work_1:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_daily\",4]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 4,
+            "costCents": 260
+          },
+          {
+            "transactionId": "transfer:player_work_2:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_snacks\",4]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_snacks",
+            "quantity": 4,
+            "costCents": 260
+          },
+          {
+            "transactionId": "transfer:player_work_3:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_stationery\",4]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_stationery",
+            "quantity": 4,
+            "costCents": 260
+          },
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000002_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000002_1\"]",
+            "orderId": "store_order_shop_main_customer_000002_1",
+            "revenueCents": 300,
+            "costOfGoodsSoldCents": 195
+          }
+        ],
+        "ledger": [
+          {
+            "entryId": "entry:equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal",
+            "transactionId": "equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 493
+            },
+            "type": "equipment_purchase",
+            "cashDeltaCents": -5000,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:purchase:device-payment-test-stock",
+            "transactionId": "purchase:device-payment-test-stock",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 495
+            },
+            "type": "purchase",
+            "cashDeltaCents": -780,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000002_1",
+            "transactionId": "sale:store_order_shop_main_customer_000002_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 584
+            },
+            "type": "sale",
+            "cashDeltaCents": 300,
+            "revenueCents": 300,
+            "costOfGoodsSoldCents": 195,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "summary": {
+          "shopId": "shop_main",
+          "dayIndex": 0,
+          "purchaseSpendingCents": 780,
+          "salesRevenueCents": 300,
+          "costOfGoodsSoldCents": 195,
+          "grossProfitCents": 105,
+          "operatingExpenseCents": 0,
+          "netProfitCents": 105,
+          "foodWasteCents": 0,
+          "equipmentCapitalSpendingCents": 5000,
+          "netCashChangeCents": -5480,
+          "remainingInventoryValueCents": 585
+        },
+        "paused": false,
+        "panel": null,
+        "tab": "checkout",
+        "p": {
+          "x": 711.1489511325246,
+          "y": 74.91505533468693
+        }
+      }
+    },
+    {
+      "label": "world safe release restored movement/exit",
+      "pass": true,
+      "detail": {
+        "d": {
+          "quote": {
+            "equipmentId": "equipment_qr_payment",
+            "slotId": "checkout_counter:payment_terminal",
+            "priceCents": 5000,
+            "walletCents": 6520,
+            "remainingCents": 1520,
+            "recommendedReserveCents": 5000,
+            "belowReserve": true,
+            "installed": true,
+            "eligible": false,
+            "reasons": [
+              "请先完成当前收银及安全交接，柜台必须空闲。",
+              "已安装扫码设备。"
+            ],
+            "cashServiceMinutes": 12,
+            "scanServiceMinutes": 6
+          },
+          "installed": [
+            {
+              "instanceId": "shop_main:checkout_counter:payment_terminal:equipment_qr_payment",
+              "equipmentId": "equipment_qr_payment",
+              "slotId": "checkout_counter:payment_terminal",
+              "purchaseTransactionId": "equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal"
+            }
+          ],
+          "visible": true
+        },
+        "w": {
+          "panelVisible": false,
+          "shopModal": null,
+          "confirmOrderId": null,
+          "owner": null,
+          "release": "unoccupied",
+          "pending": null
+        },
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": {
+              "planId": "player_work_3",
+              "restockedQuantity": 4,
+              "restockedItemCount": 1,
+              "remainingWarehouseQuantity": 0,
+              "pricing": [
+                {
+                  "itemId": "item_spicy_snack",
+                  "mode": "keep",
+                  "priceCents": 100,
+                  "applied": false
+                }
+              ],
+              "failures": [],
+              "fullySuccessful": true,
+              "intendedQuantity": 4,
+              "revalidatedQuantity": 4,
+              "unfulfilledQuantity": 0,
+              "completeIntent": true
+            }
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": {
+                "id": "player_work_3",
+                "complete": true,
+                "moved": 4,
+                "intended": 4,
+                "shortfall": 0
+              }
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": -10,
+              "y": 24
+            },
+            "targetVisible": false
+          },
+          "canMove": true,
+          "canExit": true,
+          "owner": null,
+          "release": "unoccupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 584,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 1,
+          "busy": false,
+          "currentMinute": 584,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 3,
+            "active": 2,
+            "served": 1,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 1,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "orderList": [
+          {
+            "orderId": "store_order_shop_main_customer_000002_1",
+            "shopId": "shop_main",
+            "customerId": "customer_000002",
+            "status": "completed",
+            "lines": [
+              {
+                "itemId": "item_spicy_snack",
+                "containerId": "shop_shelf_snacks",
+                "quantity": 3,
+                "unitPriceCents": 100
+              }
+            ]
+          }
+        ],
+        "progress": true,
+        "t": {
+          "dayIndex": 0,
+          "minuteOfDay": 584
+        },
+        "wallet": 6520,
+        "lv": 1,
+        "capacity": [
+          200,
+          40,
+          40,
+          40
+        ],
+        "transactions": [
+          {
+            "transactionId": "equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal",
+            "type": "equipment_purchase",
+            "fingerprint": "[\"equipment-growth-v1\",\"shop_main\",\"equipment_qr_payment\",\"checkout_counter:payment_terminal\",5000,\"terminal:shop_main:checkout_counter:payment_terminal\"]",
+            "purchaseId": "terminal:shop_main:checkout_counter:payment_terminal",
+            "shopId": "shop_main",
+            "equipmentId": "equipment_qr_payment",
+            "slotId": "checkout_counter:payment_terminal",
+            "instanceId": "shop_main:checkout_counter:payment_terminal:equipment_qr_payment",
+            "amountCents": 5000,
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 493
+            }
+          },
+          {
+            "transactionId": "purchase:device-payment-test-stock",
+            "type": "purchase",
+            "fingerprint": "[\"shop_main\",\"supplier_market\",[{\"itemId\":\"item_spicy_snack\",\"quantity\":12}]]",
+            "totalCostCents": 780
+          },
+          {
+            "transactionId": "transfer:player_work_1:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_daily\",4]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 4,
+            "costCents": 260
+          },
+          {
+            "transactionId": "transfer:player_work_2:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_snacks\",4]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_snacks",
+            "quantity": 4,
+            "costCents": 260
+          },
+          {
+            "transactionId": "transfer:player_work_3:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_stationery\",4]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_stationery",
+            "quantity": 4,
+            "costCents": 260
+          },
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000002_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000002_1\"]",
+            "orderId": "store_order_shop_main_customer_000002_1",
+            "revenueCents": 300,
+            "costOfGoodsSoldCents": 195
+          }
+        ],
+        "ledger": [
+          {
+            "entryId": "entry:equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal",
+            "transactionId": "equipment_purchase:terminal:shop_main:checkout_counter:payment_terminal",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 493
+            },
+            "type": "equipment_purchase",
+            "cashDeltaCents": -5000,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:purchase:device-payment-test-stock",
+            "transactionId": "purchase:device-payment-test-stock",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 495
+            },
+            "type": "purchase",
+            "cashDeltaCents": -780,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000002_1",
+            "transactionId": "sale:store_order_shop_main_customer_000002_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 584
+            },
+            "type": "sale",
+            "cashDeltaCents": 300,
+            "revenueCents": 300,
+            "costOfGoodsSoldCents": 195,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "summary": {
+          "shopId": "shop_main",
+          "dayIndex": 0,
+          "purchaseSpendingCents": 780,
+          "salesRevenueCents": 300,
+          "costOfGoodsSoldCents": 195,
+          "grossProfitCents": 105,
+          "operatingExpenseCents": 0,
+          "netProfitCents": 105,
+          "foodWasteCents": 0,
+          "equipmentCapitalSpendingCents": 5000,
+          "netCashChangeCents": -5480,
+          "remainingInventoryValueCents": 585
+        },
+        "paused": false,
+        "panel": null,
+        "tab": "checkout",
+        "p": {
+          "x": 711.1489511325246,
+          "y": 74.91505533468693
+        }
+      }
+    }
+  ],
+  "errors": [
+    "Error: waitFor timeout 营业中 ▾|资金 ¥65.20 · 库存 9 件|暂停（空格）|调试 ▾|存档|店面|♪ 开|[E] 开始现场收银|请站到实际收银台空位，当前无法收银。||交互 E|当前0员工 · 招聘\n    at waitFor (/private/tmp/iso043-final-touch.cjs:9:163)\n    at async /private/tmp/iso043-final-touch.cjs:70:129"
+  ],
+  "url": "http://127.0.0.1:18037/town-shop-041d0/"
+}
