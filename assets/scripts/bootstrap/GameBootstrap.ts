@@ -1206,10 +1206,12 @@ export class GameBootstrap extends Component {
     const actors=rt.getEmployeeAutomations().filter(staff=>rt.employment?.getContract(staff.definition.id)?.status!=="resigned");
     if(!actors.length)return;
     if(this.meeting<0) this.meeting=now;
+    const scheduler=rt.manualWork?.scheduler;
     if(!this.stories || this.sceneTransitionPending || !rt.shopOperation.isOpen() ||
-      now<this.retryStoryAt || rt.checkoutService.getActive() || rt.session.isPaused()) return;
+      now<this.retryStoryAt || rt.checkoutService.getActive() || rt.session.isPaused() || scheduler?.exportSnapshot().pendingPlayerRequest) return;
     const stories=this.stories;
-    const selected=actors.filter(staff=>staff.isOnDuty()&&!rt.preparedFood?.getWorkerAssignment(staff.definition.id)).map(staff=>({
+    const selected=actors.filter(staff=>staff.isOnDuty()&&!rt.preparedFood?.getWorkerAssignment(staff.definition.id)&&
+      (!scheduler||(staff.getTask()==="idle"&&!scheduler.getActiveClaim(staff.definition.id)))).map(staff=>({
       staff,scene:rt.worldEvents.nextConversation(stories,staff.getHistory(),rt.navigation.getCurrentRegion().id,
         staff.definition.id,staff.isOnDuty(),this.meeting,rt.employment?.getEmployeeFacts(staff.definition.id))
     })).find(item=>item.scene!==null);
@@ -1230,6 +1232,9 @@ export class GameBootstrap extends Component {
       modal.addLabel("Effect"+index,outcome,15,x,-104,width-4,30,undefined,center);
       modal.addButton({text:option.label,x,y:-55,width:width-12,height:52,fontSize:scene.options.length===3?16:19,onClick:()=>{
         if(this.shopOperationModal!==modal)return;
+        if(scheduler&&(staff.getTask()!=="idle"||scheduler.getActiveClaim(staff.definition.id))){
+          this.closeShopOperationMenu();this.debugView?.showMessage("店员正在工作，稍后再聊。");return;
+        }
         staff.answer(scene,option);
         this.retryStoryAt=0;
         this.closeShopOperationMenu();
