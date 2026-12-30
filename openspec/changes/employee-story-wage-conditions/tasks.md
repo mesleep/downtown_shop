@@ -1,4 +1,4 @@
 - [x] Document employment fact semantics and legacy compatibility.
 - [x] Validate conditions, actual runtime eligibility, real salary event examples.
 - [x] Editor condition controls/explicit isolated facts and JSON roundtrip.
-- [ ] Integrated actual new-game dialogue, save/reload and UI.
+- [x] Integrated actual new-game dialogue, save/reload and UI.
