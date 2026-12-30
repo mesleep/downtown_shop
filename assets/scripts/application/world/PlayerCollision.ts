@@ -90,10 +90,16 @@ export function sweepPlayerMovement(
   position: WorldPosition,
   velocity: WorldPosition,
   deltaSeconds: number,
-  options: { readonly maxSlides?: number; readonly epsilonPx?: number } = {},
+  options: {
+    readonly maxSlides?: number;
+    readonly epsilonPx?: number;
+    /** TASK-028: ground sweep, but optionally measure each actual segment in control units. */
+    readonly pathMetric?: (dx: number, dy: number) => number;
+  } = {},
 ): PlayerCollisionResult {
   const maxSlides = options.maxSlides ?? DEFAULT_PLAYER_MOTION_TUNING.maxCollisionSlides;
   const epsilon = options.epsilonPx ?? DEFAULT_PLAYER_MOTION_TUNING.collisionEpsilonPx;
+  const pathLengthFor = options.pathMetric ?? Math.hypot;
   const { halfWidth, halfHeight } = region.collision;
   const width = region.gridWidth * region.tileSize;
   const height = region.gridHeight * region.tileSize;
@@ -140,7 +146,7 @@ export function sweepPlayerMovement(
     }
     if (best === null) {
       x += dx; y += dy;
-      pathLength += Math.hypot(dx, dy);
+      pathLength += pathLengthFor(dx, dy);
       break;
     }
     const t = Math.max(0, Math.min(1, best.t));
@@ -148,14 +154,24 @@ export function sweepPlayerMovement(
     const slideY = dy * t;
     x += slideX;
     y += slideY;
-    pathLength += Math.hypot(slideX, slideY);
+    pathLength += pathLengthFor(slideX, slideY);
     anyBlocked = true;
     normalSumX += best.normalX;
     normalSumY += best.normalY;
     dx *= (1 - t);
     dy *= (1 - t);
+    const incomingSpeed = options.pathMetric === undefined ? 0 : pathLengthFor(vx, vy);
     if (best.normalX !== 0) { dx = 0; vx = 0; }
     if (best.normalY !== 0) { dy = 0; vy = 0; }
+    // A non-orthogonal display metric may amplify the remaining physical tangent after removing
+    // a ground axis. Cap only that tangent; never add velocity or change collision geometry.
+    if (options.pathMetric !== undefined) {
+      const tangentSpeed = pathLengthFor(vx, vy);
+      if (tangentSpeed > incomingSpeed && tangentSpeed > 0) {
+        const scale = incomingSpeed / tangentSpeed;
+        dx *= scale; dy *= scale; vx *= scale; vy *= scale;
+      }
+    }
     if (best.normalX !== 0 && best.normalY !== 0) break;
   }
   const movedX = x - startX;

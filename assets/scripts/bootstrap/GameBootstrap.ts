@@ -947,12 +947,13 @@ export class GameBootstrap extends Component {
     const runtime = this.runtime;
     if (runtime === null) return null;
     const motion = runtime.navigation.getPlayerMotionState();
+    const controlMotion = runtime.navigation.getPlayerControlMotionState();
     const location = runtime.navigation.getLocationSnapshot();
     const render = runtime.navigation.getPlayerRenderSnapshot();
     const intent = this.playerInput?.getMoveIntent() ?? { x: 0, y: 0 };
     const animation = this.worldView?.getPlayerAnimationDebugState?.() ?? null;
     const camera = this.cameraController?.getDebugState() ?? null;
-    const speed = Math.hypot(motion.velocity.x, motion.velocity.y);
+    const speed = Math.hypot(controlMotion.velocity.x, controlMotion.velocity.y);
     // TASK-015H：animationState 由实际运动子步/碰撞得到的 locomotion 派生；零子步帧保留 moving/braking，
     // 不再仅凭单渲染帧位移判断（旧口径会把 0 子步误报为 idle）。
     const animationState = motion.locomotion === "moving"
@@ -967,6 +968,11 @@ export class GameBootstrap extends Component {
       inputMagnitude: Math.min(1, Math.hypot(intent.x, intent.y)),
       targetVelocity: motion.targetVelocity,
       actualVelocity: motion.velocity,
+      controlSpace: controlMotion.space,
+      controlVelocity: controlMotion.velocity,
+      controlTargetVelocity: controlMotion.targetVelocity,
+      resolvedInputMagnitude: controlMotion.inputMagnitude,
+      stepDistanceUnit: controlMotion.space === "shop-iso" ? "control" : "ground",
       playerPosition: location.position,
       facing: location.facing,
       movedX: motion.movedX,

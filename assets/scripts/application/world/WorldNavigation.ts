@@ -16,6 +16,7 @@ import {
 import { type MoveIntent } from "./PlayerInput";
 import { PlayerLocationState, type PlayerLocationSnapshot } from "./PlayerLocationState";
 import { sweepPlayerMovement } from "./PlayerCollision";
+import { controlToGround, groundToControl, controlPathLength, type PlayerControlSpace } from "./PlayerControlSpace";
 import { PlayerMotionController, type PlayerLocomotionState } from "./PlayerMotionController";
 import {
   resolveFacingFromVector,
@@ -140,6 +141,8 @@ export class WorldNavigation {
   private readonly motion: PlayerMotionController;
   private readonly motionTuning: PlayerMotionTuning;
   private pendingMotionReset = false;
+  /** TASK-028: metric of the active motion controller vectors, never serialized. */
+  private motionSpace: PlayerControlSpace = "ground";
   /** TASK-015H：固定子步渲染插值的前后模拟位置（仅表现用；权威位置仍是 location）。 */
   private renderPreviousPosition: WorldPosition;
   private renderCurrentPosition: WorldPosition;
@@ -228,7 +231,19 @@ export class WorldNavigation {
 
   /** TASK-015A：只读运动诊断（速度/目标速度/输入幅度/上次子步/碰撞），供 HUD trace 与测试。 */
   public getPlayerMotionState(): ReturnType<PlayerMotionController["getState"]> {
-    return this.motion.getState();
+    const state = this.motion.getState();
+    const moved = controlToGround(this.motionSpace, { x: state.movedX, y: state.movedY });
+    return {
+      ...state,
+      velocity: controlToGround(this.motionSpace, state.velocity),
+      targetVelocity: controlToGround(this.motionSpace, state.targetVelocity),
+      movedX: moved.x, movedY: moved.y,
+    };
+  }
+
+  /** Read-only raw control-space diagnostic: use for relative speed/turn/gait, not physics. */
+  public getPlayerControlMotionState(): ReturnType<PlayerMotionController["getState"]> & { readonly space: PlayerControlSpace } {
+    return { ...this.motion.getState(), space: this.motionSpace };
   }
 
   public getPlayerMotionTuning(): PlayerMotionTuning {
@@ -266,12 +281,16 @@ export class WorldNavigation {
     return findNearestInteractionTarget(this.getCurrentRegion(), this.location.getPosition());
   }
 
-  public movePlayer(intent: MoveIntent, deltaSeconds: number): MovePlayerResult {
+  public movePlayer(intent: MoveIntent, deltaSeconds: number, controlSpace: PlayerControlSpace = "ground"): MovePlayerResult {
     if (!Number.isFinite(deltaSeconds) || deltaSeconds < 0) {
       throw new WorldNavigationError(
         "INVALID_DELTA_SECONDS",
         "deltaSeconds must be a non-negative finite number.",
       );
+    }
+    if (controlSpace !== this.motionSpace) {
+      this.resetPlayerMotion();
+      this.motionSpace = controlSpace;
     }
     const position = this.location.getPosition();
     const facing = this.location.getFacing();
@@ -299,9 +318,11 @@ export class WorldNavigation {
     let lastSubstepDistance = 0;
     const frame = this.motion.advance(intent, deltaSeconds, ({ velocity, deltaSeconds: stepSeconds }) => {
       const beforeSubstep = this.location.getPosition();
-      const swept = sweepPlayerMovement(region, beforeSubstep, velocity, stepSeconds, {
+      const groundVelocity = controlToGround(controlSpace, velocity);
+      const swept = sweepPlayerMovement(region, beforeSubstep, groundVelocity, stepSeconds, {
         maxSlides: this.motionTuning.maxCollisionSlides,
         epsilonPx: this.motionTuning.collisionEpsilonPx,
+        ...(controlSpace === "shop-iso" ? { pathMetric: (dx: number, dy: number) => controlPathLength(controlSpace, dx, dy) } : {}),
       });
       this.location.setPosition(swept.position);
       // TASK-015H：固定子步插值的前后位置 = 该子步执行前后的权威位置。
@@ -317,9 +338,12 @@ export class WorldNavigation {
         );
         if (nextFacing !== this.location.getFacing()) this.location.setFacing(nextFacing);
       }
+      const actual = groundToControl(controlSpace, { x: swept.movedX, y: swept.movedY });
       return {
-        actualDx: swept.movedX, actualDy: swept.movedY, pathLength: swept.pathLength,
-        blocked: swept.blocked, collisionNormal: swept.collisionNormal, velocityAfter: swept.velocity,
+        actualDx: actual.x, actualDy: actual.y, pathLength: swept.pathLength,
+        // MotionController accumulates the collision normal only as ground-axis diagnostics.
+        blocked: swept.blocked, collisionNormal: swept.collisionNormal,
+        velocityAfter: groundToControl(controlSpace, swept.velocity),
       };
     });
     const finalPosition = this.location.getPosition();
@@ -336,8 +360,8 @@ export class WorldNavigation {
       blocked: frame.blocked,
       position: copyWorldPosition(finalPosition),
       facing: finalFacing,
-      velocity: frame.velocity,
-      targetVelocity: frame.targetVelocity,
+      velocity: controlToGround(controlSpace, frame.velocity),
+      targetVelocity: controlToGround(controlSpace, frame.targetVelocity),
       inputMagnitude: frame.inputMagnitude,
       collisionNormal: frame.collisionNormal,
       substeps: frame.substeps,

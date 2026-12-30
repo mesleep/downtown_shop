@@ -1,0 +1,107 @@
+{
+  "checks": [
+    {
+      "label": "old 027b v7 fixture has actual decoration plus stock50",
+      "pass": true,
+      "detail": {
+        "wallet": 93050,
+        "warehouse": 50,
+        "shelves": 0,
+        "layout": 4,
+        "profile": "coarse80-v1",
+        "region": "scene_shop"
+      }
+    },
+    {
+      "label": "new 028 path continues same-origin exact v7 layout/stock/wallet/ledger/position",
+      "pass": true,
+      "detail": {
+        "old": {
+          "wallet": 93050,
+          "warehouse": 50,
+          "position": {
+            "x": 480,
+            "y": 150
+          }
+        },
+        "restored": {
+          "wallet": 93050,
+          "warehouse": 50,
+          "position": {
+            "x": 480,
+            "y": 150
+          },
+          "profile": "coarse80-v1"
+        }
+      }
+    },
+    {
+      "label": "028 actual layout editor remains reachable, coarse grid unchanged",
+      "pass": true,
+      "detail": {
+        "originX": 160,
+        "originY": 32,
+        "cellSize": 80,
+        "cols": 8,
+        "rows": 7
+      }
+    },
+    {
+      "label": "028 actual swept collision stops at physical rack edge, no crossing",
+      "pass": true,
+      "detail": {
+        "before": {
+          "x": 368.24025979547315,
+          "y": 233.47546895706404
+        },
+        "after": {
+          "x": 343.437668111125,
+          "y": 262
+        },
+        "mid": {
+          "x": 343.437668111125,
+          "y": 262
+        },
+        "blocked": true,
+        "normal": {
+          "x": 0,
+          "y": -1
+        }
+      }
+    },
+    {
+      "label": "028 actual one-click restock works on old 027b saved inventory",
+      "pass": true,
+      "detail": {
+        "warehouse": 0,
+        "shelves": 50,
+        "wallet": 93050
+      }
+    },
+    {
+      "label": "028 door enters old street",
+      "pass": true,
+      "detail": "scene_old_street"
+    },
+    {
+      "label": "outdoors original 160 px/s and ground control preserved",
+      "pass": true,
+      "detail": {
+        "velocity": {
+          "x": 0,
+          "y": -160
+        },
+        "space": "ground",
+        "release": "idle"
+      }
+    },
+    {
+      "label": "no page/network errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "old": "http://127.0.0.1:18029/town-shop-027b/",
+  "url": "http://127.0.0.1:18029/town-shop-028/"
+}

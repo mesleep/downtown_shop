@@ -1,4 +1,5 @@
 /** TASK-027A. One ground-plane transform for presentation, never persisted. Cocos uses y-up. */
+import { groundToControl, controlToGround } from "../../application/world/PlayerControlSpace";
 import type { Direction, WorldPosition } from "../../domain/world/WorldPosition";
 
 export const SHOP_ISO_SCALE = 0.54;
@@ -7,16 +8,17 @@ export interface IsoRect { readonly x: number; readonly y: number; readonly widt
 export interface IsoBounds { readonly minX: number; readonly maxX: number; readonly minY: number; readonly maxY: number; }
 
 export function projectShopPoint(x: number, y: number): WorldPosition {
-  return { x: (x + y) * SHOP_ISO_SCALE, y: (y - x) * SHOP_ISO_SCALE / 2 };
+  const v=groundToControl("shop-iso",{x,y});
+  return { x: v.x * SHOP_ISO_SCALE, y: v.y * SHOP_ISO_SCALE };
 }
 export function unprojectShopPoint(x: number, y: number): WorldPosition {
-  return { x: x / (2 * SHOP_ISO_SCALE) - y / SHOP_ISO_SCALE, y: x / (2 * SHOP_ISO_SCALE) + y / SHOP_ISO_SCALE };
+  return controlToGround("shop-iso",{x:x/SHOP_ISO_SCALE,y:y/SHOP_ISO_SCALE});
 }
 export function projectShopRect(rect: IsoRect): readonly WorldPosition[] {
   const { x, y, width: w, height: h } = rect;
   return [projectShopPoint(x,y), projectShopPoint(x+w,y), projectShopPoint(x+w,y+h), projectShopPoint(x,y+h)];
 }
-/** Screen-space joystick direction, unchanged input strength. Ground speed remains defined by existing locomotion. */
+/** Historical 027 ground-normalized direction (kept for comparison tests only). 028 production uses screen control metric directly. */
 export function shopGroundIntent(intent: WorldPosition): WorldPosition {
   const length = Math.hypot(intent.x, intent.y);
   if (!length || !Number.isFinite(length)) return { x:0,y:0 };

@@ -1,4 +1,4 @@
-import { shopGroundIntent, isShopIsoRoot } from "./ShopIsoProjection";
+import { isShopIsoRoot } from "./ShopIsoProjection";
 import type { PlayerInput } from "../../application/world/PlayerInput";
 import type {
   MovePlayerResult,
@@ -21,7 +21,7 @@ export class PlayerController {
 
   public updateMovement(deltaSeconds: number): MovePlayerResult {
     const intent=this.input.getMoveIntent();
-    const result = this.navigation.movePlayer(isShopIsoRoot(this.worldView.root) ? shopGroundIntent(intent) : intent, deltaSeconds);
+    const result = this.navigation.movePlayer(intent, deltaSeconds, isShopIsoRoot(this.worldView.root) ? "shop-iso" : "ground");
     // TASK-015H：表现层用固定子步插值后的 renderPosition + 显式 locomotion/stepDistance/alpha；
     // 权威模拟位置 result.position 仍供碰撞/门/交互/存档使用。零子步帧不再把步态误判为停止。
     this.worldView.updatePlayerMotion({

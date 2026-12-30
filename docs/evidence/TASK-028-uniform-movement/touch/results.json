@@ -1,0 +1,1162 @@
+{
+  "checks": [
+    {
+      "label": "actual narrow landscape canvas",
+      "pass": true,
+      "detail": {
+        "visible": {
+          "width": 1280,
+          "height": 591.4691943127962
+        },
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "width": 844,
+          "height": 390,
+          "top": 0,
+          "right": 844,
+          "bottom": 390,
+          "left": 0
+        }
+      }
+    },
+    {
+      "label": "full touch 90° remains uniform 86.4 and correctly oriented",
+      "pass": true,
+      "detail": {
+        "angle": 90,
+        "fraction": 1.12,
+        "input": {
+          "x": 0,
+          "y": 1
+        },
+        "resolved": 1,
+        "space": "shop-iso",
+        "screenVelocity": 86.4,
+        "stepScreenVelocity": 86.40000000000016,
+        "gait": 4,
+        "directionAlignment": 1,
+        "blocked": false,
+        "release": {
+          "speed": 0,
+          "inputX": 0,
+          "inputY": 0,
+          "locomotion": "idle"
+        },
+        "ground": {
+          "x": -160,
+          "y": 160
+        },
+        "before": {
+          "x": 340.20000000000005,
+          "y": -89.10000000000001
+        },
+        "after": {
+          "x": 340.19999999999976,
+          "y": -60.299999999999955
+        }
+      }
+    },
+    {
+      "label": "full touch 270° remains uniform 86.4 and correctly oriented",
+      "pass": true,
+      "detail": {
+        "angle": 270,
+        "fraction": 1.12,
+        "input": {
+          "x": 0,
+          "y": -1
+        },
+        "resolved": 1,
+        "space": "shop-iso",
+        "screenVelocity": 86.4,
+        "stepScreenVelocity": 86.40000000000016,
+        "gait": 0,
+        "directionAlignment": 1,
+        "blocked": false,
+        "release": {
+          "speed": 0,
+          "inputX": 0,
+          "inputY": 0,
+          "locomotion": "idle"
+        },
+        "ground": {
+          "x": 160,
+          "y": -160
+        },
+        "before": {
+          "x": 340.19999999999976,
+          "y": -60.299999999999955
+        },
+        "after": {
+          "x": 340.20000000000005,
+          "y": -90.54000000000002
+        }
+      }
+    },
+    {
+      "label": "full touch 0° remains uniform 86.4 and correctly oriented",
+      "pass": true,
+      "detail": {
+        "angle": 0,
+        "fraction": 1.12,
+        "input": {
+          "x": 1,
+          "y": 0
+        },
+        "resolved": 1,
+        "space": "shop-iso",
+        "screenVelocity": 86.4,
+        "stepScreenVelocity": 86.39999999999971,
+        "gait": 6,
+        "directionAlignment": 1,
+        "blocked": false,
+        "release": {
+          "speed": 0,
+          "inputX": 0,
+          "inputY": 0,
+          "locomotion": "idle"
+        },
+        "ground": {
+          "x": 80,
+          "y": 80
+        },
+        "before": {
+          "x": 340.20000000000005,
+          "y": -90.54000000000002
+        },
+        "after": {
+          "x": 369,
+          "y": -90.53999999999989
+        }
+      }
+    },
+    {
+      "label": "full touch 180° remains uniform 86.4 and correctly oriented",
+      "pass": true,
+      "detail": {
+        "angle": 180,
+        "fraction": 1.12,
+        "input": {
+          "x": -1,
+          "y": 0
+        },
+        "resolved": 1,
+        "space": "shop-iso",
+        "screenVelocity": 86.4,
+        "stepScreenVelocity": 86.39999999999971,
+        "gait": 2,
+        "directionAlignment": 1,
+        "blocked": false,
+        "release": {
+          "speed": 0,
+          "inputX": 0,
+          "inputY": 0,
+          "locomotion": "idle"
+        },
+        "ground": {
+          "x": -80,
+          "y": -80
+        },
+        "before": {
+          "x": 369,
+          "y": -90.53999999999989
+        },
+        "after": {
+          "x": 338.76000000000005,
+          "y": -90.54000000000002
+        }
+      }
+    },
+    {
+      "label": "full touch 45° remains uniform 86.4 and correctly oriented",
+      "pass": true,
+      "detail": {
+        "angle": 45,
+        "fraction": 1.12,
+        "input": {
+          "x": 0.7071067811865475,
+          "y": 0.7071067811865475
+        },
+        "resolved": 1,
+        "space": "shop-iso",
+        "screenVelocity": 86.39999999999999,
+        "stepScreenVelocity": 86.39999999999995,
+        "gait": 5,
+        "directionAlignment": 1,
+        "blocked": false,
+        "release": {
+          "speed": 0,
+          "inputX": 0,
+          "inputY": 0,
+          "locomotion": "idle"
+        },
+        "ground": {
+          "x": -56.568542494923804,
+          "y": 169.70562748477138
+        },
+        "before": {
+          "x": 358.61555841571834,
+          "y": -70.68444158428184
+        },
+        "after": {
+          "x": 380.39892859875977,
+          "y": -48.71946429937988
+        }
+      }
+    },
+    {
+      "label": "full touch 225° remains uniform 86.4 and correctly oriented",
+      "pass": true,
+      "detail": {
+        "angle": 225,
+        "fraction": 1.12,
+        "input": {
+          "x": -0.7071067432051734,
+          "y": -0.7071068191679195
+        },
+        "resolved": 1,
+        "space": "shop-iso",
+        "screenVelocity": 86.40000000000002,
+        "stepScreenVelocity": 86.39999999999975,
+        "gait": 1,
+        "directionAlignment": 0.9999999999999988,
+        "blocked": false,
+        "release": {
+          "speed": 0,
+          "inputX": 0,
+          "inputY": 0,
+          "locomotion": "idle"
+        },
+        "ground": {
+          "x": 56.568551610453255,
+          "y": -169.70563052328103
+        },
+        "before": {
+          "x": 380.39892859875977,
+          "y": -48.71946429937988
+        },
+        "after": {
+          "x": 357.9977869740201,
+          "y": -71.12060833061963
+        }
+      }
+    },
+    {
+      "label": "full touch 135° remains uniform 86.4 and correctly oriented",
+      "pass": true,
+      "detail": {
+        "angle": 135,
+        "fraction": 1.12,
+        "input": {
+          "x": -0.7071067432051734,
+          "y": 0.7071068191679195
+        },
+        "resolved": 1,
+        "space": "shop-iso",
+        "screenVelocity": 86.40000000000002,
+        "stepScreenVelocity": 86.40000000000006,
+        "gait": 3,
+        "directionAlignment": 0.9999999999999984,
+        "blocked": false,
+        "release": {
+          "speed": 0,
+          "inputX": 0,
+          "inputY": 0,
+          "locomotion": "idle"
+        },
+        "ground": {
+          "x": -169.70563052328103,
+          "y": 56.568551610453255
+        },
+        "before": {
+          "x": 357.9977869740201,
+          "y": -71.12060833061963
+        },
+        "after": {
+          "x": 336.61487905949554,
+          "y": -49.737698118981804
+        }
+      }
+    },
+    {
+      "label": "full touch 315° remains uniform 86.4 and correctly oriented",
+      "pass": true,
+      "detail": {
+        "angle": 315,
+        "fraction": 1.12,
+        "input": {
+          "x": 0.7071067811865475,
+          "y": -0.7071067811865475
+        },
+        "resolved": 1,
+        "space": "shop-iso",
+        "screenVelocity": 86.39999999999999,
+        "stepScreenVelocity": 86.40000000000092,
+        "gait": 7,
+        "directionAlignment": 1,
+        "blocked": false,
+        "release": {
+          "speed": 0,
+          "inputX": 0,
+          "inputY": 0,
+          "locomotion": "idle"
+        },
+        "ground": {
+          "x": 169.70562748477138,
+          "y": -56.568542494923804
+        },
+        "before": {
+          "x": 336.61487905949554,
+          "y": -49.737698118981804
+        },
+        "after": {
+          "x": 357.99778812257705,
+          "y": -71.12060718206308
+        }
+      }
+    },
+    {
+      "label": "half analog 35° honors radial response and continuous direction",
+      "pass": true,
+      "detail": {
+        "angle": 35,
+        "fraction": 0.5,
+        "input": {
+          "x": 0.4095760161477209,
+          "y": 0.28678798329906613
+        },
+        "resolved": 0.3298459695468702,
+        "space": "shop-iso",
+        "screenVelocity": 28.498691768849586,
+        "stepScreenVelocity": 28.498691768849405,
+        "gait": 5,
+        "directionAlignment": 0.9999999999999285,
+        "blocked": false,
+        "release": {
+          "speed": 0,
+          "inputX": 0,
+          "inputY": 0,
+          "locomotion": "idle"
+        },
+        "ground": {
+          "x": -8.655158042983956,
+          "y": 51.88620952365079
+        },
+        "before": {
+          "x": 357.99778812257705,
+          "y": -71.12060718206308
+        },
+        "after": {
+          "x": 367.2373969710745,
+          "y": -64.65096862007978
+        }
+      }
+    },
+    {
+      "label": "half analog 215° honors radial response and continuous direction",
+      "pass": true,
+      "detail": {
+        "angle": 215,
+        "fraction": 0.5,
+        "input": {
+          "x": -0.4095760161477209,
+          "y": -0.28678798329906596
+        },
+        "resolved": 0.32984596954687,
+        "space": "shop-iso",
+        "screenVelocity": 28.49869176884957,
+        "stepScreenVelocity": 28.498691768849405,
+        "gait": 1,
+        "directionAlignment": 0.9999999999999286,
+        "blocked": false,
+        "release": {
+          "speed": 0,
+          "inputX": 0,
+          "inputY": 0,
+          "locomotion": "idle"
+        },
+        "ground": {
+          "x": 8.655158042983928,
+          "y": -51.88620952365075
+        },
+        "before": {
+          "x": 367.2373969710745,
+          "y": -64.65096862007978
+        },
+        "after": {
+          "x": 358.77594704922905,
+          "y": -70.57573487396336
+        }
+      }
+    },
+    {
+      "label": "half analog 73° honors radial response and continuous direction",
+      "pass": true,
+      "detail": {
+        "angle": 73,
+        "fraction": 0.5,
+        "input": {
+          "x": 0.1461859204026694,
+          "y": 0.4781521705986898
+        },
+        "resolved": 0.32984592384435896,
+        "space": "shop-iso",
+        "screenVelocity": 28.498687820152607,
+        "stepScreenVelocity": 28.498687820152846,
+        "gait": 4,
+        "directionAlignment": 0.9999999999999685,
+        "blocked": false,
+        "release": {
+          "speed": 0,
+          "inputX": 0,
+          "inputY": 0,
+          "locomotion": "idle"
+        },
+        "ground": {
+          "x": -42.75429668597,
+          "y": 58.18432778210559
+        },
+        "before": {
+          "x": 358.77594704922905,
+          "y": -70.57573487396336
+        },
+        "after": {
+          "x": 361.79600857284703,
+          "y": -60.69756761351897
+        }
+      }
+    },
+    {
+      "label": "half analog 253° honors radial response and continuous direction",
+      "pass": true,
+      "detail": {
+        "angle": 253,
+        "fraction": 0.5,
+        "input": {
+          "x": -0.14618592040266917,
+          "y": -0.4781521705986896
+        },
+        "resolved": 0.32984592384435857,
+        "space": "shop-iso",
+        "screenVelocity": 28.498687820152583,
+        "stepScreenVelocity": 28.498687820152846,
+        "gait": 0,
+        "directionAlignment": 0.9999999999999682,
+        "blocked": false,
+        "release": {
+          "speed": 0,
+          "inputX": 0,
+          "inputY": 0,
+          "locomotion": "idle"
+        },
+        "ground": {
+          "x": 42.75429668596996,
+          "y": -58.18432778210553
+        },
+        "before": {
+          "x": 361.79600857284703,
+          "y": -60.69756761351897
+        },
+        "after": {
+          "x": 358.77594704922905,
+          "y": -70.57573487396336
+        }
+      }
+    },
+    {
+      "label": "half analog 145° honors radial response and continuous direction",
+      "pass": true,
+      "detail": {
+        "angle": 145,
+        "fraction": 0.5,
+        "input": {
+          "x": -0.4095760161477209,
+          "y": 0.28678798329906613
+        },
+        "resolved": 0.3298459695468702,
+        "space": "shop-iso",
+        "screenVelocity": 28.498691768849586,
+        "stepScreenVelocity": 28.49869176885042,
+        "gait": 3,
+        "directionAlignment": 0.9999999999999286,
+        "blocked": false,
+        "release": {
+          "speed": 0,
+          "inputX": 0,
+          "inputY": 0,
+          "locomotion": "idle"
+        },
+        "ground": {
+          "x": -51.88620952365079,
+          "y": 8.655158042983956
+        },
+        "before": {
+          "x": 358.77594704922905,
+          "y": -70.57573487396336
+        },
+        "after": {
+          "x": 350.31449712738333,
+          "y": -64.65096862007961
+        }
+      }
+    },
+    {
+      "label": "half analog 325° honors radial response and continuous direction",
+      "pass": true,
+      "detail": {
+        "angle": 325,
+        "fraction": 0.5,
+        "input": {
+          "x": 0.4095760161477209,
+          "y": -0.28678798329906596
+        },
+        "resolved": 0.32984596954687,
+        "space": "shop-iso",
+        "screenVelocity": 28.49869176884957,
+        "stepScreenVelocity": 28.49869176885042,
+        "gait": 7,
+        "directionAlignment": 0.9999999999999285,
+        "blocked": false,
+        "release": {
+          "speed": 0,
+          "inputX": 0,
+          "inputY": 0,
+          "locomotion": "idle"
+        },
+        "ground": {
+          "x": 51.88620952365075,
+          "y": -8.655158042983928
+        },
+        "before": {
+          "x": 350.31449712738333,
+          "y": -64.65096862007961
+        },
+        "after": {
+          "x": 358.77594704922905,
+          "y": -70.57573487396336
+        }
+      }
+    },
+    {
+      "label": "full same-screen ratio and similar half-push velocity",
+      "pass": true,
+      "detail": {
+        "full": [
+          86.4,
+          86.4,
+          86.4,
+          86.4,
+          86.39999999999999,
+          86.40000000000002,
+          86.40000000000002,
+          86.39999999999999
+        ],
+        "half": [
+          28.498691768849586,
+          28.49869176884957,
+          28.498687820152607,
+          28.498687820152583,
+          28.498691768849586,
+          28.49869176884957
+        ]
+      }
+    },
+    {
+      "label": "same-touch continuous non-cardinal steering, acceleration and release",
+      "pass": true,
+      "detail": {
+        "turn": [
+          {
+            "angle": 0,
+            "target": {
+              "x": 160,
+              "y": 0
+            },
+            "actual": {
+              "x": 106.66666666666669,
+              "y": 0
+            },
+            "pose": 6,
+            "speed": 57.600000000000016,
+            "blocked": false
+          },
+          {
+            "angle": 26,
+            "target": {
+              "x": 143.80704032888517,
+              "y": 70.13939800031359
+            },
+            "actual": {
+              "x": 143.80704032888517,
+              "y": 70.13939800031359
+            },
+            "pose": 5,
+            "speed": 86.4,
+            "blocked": false
+          },
+          {
+            "angle": 52,
+            "target": {
+              "x": 98.50583547217857,
+              "y": 126.08172103016395
+            },
+            "actual": {
+              "x": 98.50583547217859,
+              "y": 126.08172103016395
+            },
+            "pose": 5,
+            "speed": 86.40000000000002,
+            "blocked": false
+          },
+          {
+            "angle": 78,
+            "target": {
+              "x": 33.265880693442035,
+              "y": 156.50361395728115
+            },
+            "actual": {
+              "x": 33.26588069344206,
+              "y": 156.50361395728115
+            },
+            "pose": 4,
+            "speed": 86.4,
+            "blocked": false
+          },
+          {
+            "angle": 104,
+            "target": {
+              "x": -38.707499054674585,
+              "y": 155.2473172616273
+            },
+            "actual": {
+              "x": -38.7074990546746,
+              "y": 155.2473172616273
+            },
+            "pose": 4,
+            "speed": 86.4,
+            "blocked": false
+          },
+          {
+            "angle": 130,
+            "target": {
+              "x": -102.84603369863876,
+              "y": 122.56709734858886
+            },
+            "actual": {
+              "x": -102.84603369863876,
+              "y": 122.56709734858886
+            },
+            "pose": 3,
+            "speed": 86.4,
+            "blocked": false
+          },
+          {
+            "angle": 156,
+            "target": {
+              "x": -146.16726677434994,
+              "y": 65.07787737561829
+            },
+            "actual": {
+              "x": -146.16726677434994,
+              "y": 65.07787737561829
+            },
+            "pose": 3,
+            "speed": 86.39999999999999,
+            "blocked": false
+          },
+          {
+            "angle": 182,
+            "target": {
+              "x": -159.90253109262542,
+              "y": -5.583954707190847
+            },
+            "actual": {
+              "x": -159.90253109262542,
+              "y": -5.583954707190841
+            },
+            "pose": 2,
+            "speed": 86.4,
+            "blocked": false
+          }
+        ],
+        "stop": {
+          "speed": 0,
+          "inputX": 0,
+          "inputY": 0
+        }
+      }
+    },
+    {
+      "label": "no page/network errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "samples": [
+    {
+      "angle": 90,
+      "fraction": 1.12,
+      "input": {
+        "x": 0,
+        "y": 1
+      },
+      "resolved": 1,
+      "space": "shop-iso",
+      "screenVelocity": 86.4,
+      "stepScreenVelocity": 86.40000000000016,
+      "gait": 4,
+      "directionAlignment": 1,
+      "blocked": false,
+      "release": {
+        "speed": 0,
+        "inputX": 0,
+        "inputY": 0,
+        "locomotion": "idle"
+      },
+      "ground": {
+        "x": -160,
+        "y": 160
+      },
+      "before": {
+        "x": 340.20000000000005,
+        "y": -89.10000000000001
+      },
+      "after": {
+        "x": 340.19999999999976,
+        "y": -60.299999999999955
+      }
+    },
+    {
+      "angle": 270,
+      "fraction": 1.12,
+      "input": {
+        "x": 0,
+        "y": -1
+      },
+      "resolved": 1,
+      "space": "shop-iso",
+      "screenVelocity": 86.4,
+      "stepScreenVelocity": 86.40000000000016,
+      "gait": 0,
+      "directionAlignment": 1,
+      "blocked": false,
+      "release": {
+        "speed": 0,
+        "inputX": 0,
+        "inputY": 0,
+        "locomotion": "idle"
+      },
+      "ground": {
+        "x": 160,
+        "y": -160
+      },
+      "before": {
+        "x": 340.19999999999976,
+        "y": -60.299999999999955
+      },
+      "after": {
+        "x": 340.20000000000005,
+        "y": -90.54000000000002
+      }
+    },
+    {
+      "angle": 0,
+      "fraction": 1.12,
+      "input": {
+        "x": 1,
+        "y": 0
+      },
+      "resolved": 1,
+      "space": "shop-iso",
+      "screenVelocity": 86.4,
+      "stepScreenVelocity": 86.39999999999971,
+      "gait": 6,
+      "directionAlignment": 1,
+      "blocked": false,
+      "release": {
+        "speed": 0,
+        "inputX": 0,
+        "inputY": 0,
+        "locomotion": "idle"
+      },
+      "ground": {
+        "x": 80,
+        "y": 80
+      },
+      "before": {
+        "x": 340.20000000000005,
+        "y": -90.54000000000002
+      },
+      "after": {
+        "x": 369,
+        "y": -90.53999999999989
+      }
+    },
+    {
+      "angle": 180,
+      "fraction": 1.12,
+      "input": {
+        "x": -1,
+        "y": 0
+      },
+      "resolved": 1,
+      "space": "shop-iso",
+      "screenVelocity": 86.4,
+      "stepScreenVelocity": 86.39999999999971,
+      "gait": 2,
+      "directionAlignment": 1,
+      "blocked": false,
+      "release": {
+        "speed": 0,
+        "inputX": 0,
+        "inputY": 0,
+        "locomotion": "idle"
+      },
+      "ground": {
+        "x": -80,
+        "y": -80
+      },
+      "before": {
+        "x": 369,
+        "y": -90.53999999999989
+      },
+      "after": {
+        "x": 338.76000000000005,
+        "y": -90.54000000000002
+      }
+    },
+    {
+      "angle": 45,
+      "fraction": 1.12,
+      "input": {
+        "x": 0.7071067811865475,
+        "y": 0.7071067811865475
+      },
+      "resolved": 1,
+      "space": "shop-iso",
+      "screenVelocity": 86.39999999999999,
+      "stepScreenVelocity": 86.39999999999995,
+      "gait": 5,
+      "directionAlignment": 1,
+      "blocked": false,
+      "release": {
+        "speed": 0,
+        "inputX": 0,
+        "inputY": 0,
+        "locomotion": "idle"
+      },
+      "ground": {
+        "x": -56.568542494923804,
+        "y": 169.70562748477138
+      },
+      "before": {
+        "x": 358.61555841571834,
+        "y": -70.68444158428184
+      },
+      "after": {
+        "x": 380.39892859875977,
+        "y": -48.71946429937988
+      }
+    },
+    {
+      "angle": 225,
+      "fraction": 1.12,
+      "input": {
+        "x": -0.7071067432051734,
+        "y": -0.7071068191679195
+      },
+      "resolved": 1,
+      "space": "shop-iso",
+      "screenVelocity": 86.40000000000002,
+      "stepScreenVelocity": 86.39999999999975,
+      "gait": 1,
+      "directionAlignment": 0.9999999999999988,
+      "blocked": false,
+      "release": {
+        "speed": 0,
+        "inputX": 0,
+        "inputY": 0,
+        "locomotion": "idle"
+      },
+      "ground": {
+        "x": 56.568551610453255,
+        "y": -169.70563052328103
+      },
+      "before": {
+        "x": 380.39892859875977,
+        "y": -48.71946429937988
+      },
+      "after": {
+        "x": 357.9977869740201,
+        "y": -71.12060833061963
+      }
+    },
+    {
+      "angle": 135,
+      "fraction": 1.12,
+      "input": {
+        "x": -0.7071067432051734,
+        "y": 0.7071068191679195
+      },
+      "resolved": 1,
+      "space": "shop-iso",
+      "screenVelocity": 86.40000000000002,
+      "stepScreenVelocity": 86.40000000000006,
+      "gait": 3,
+      "directionAlignment": 0.9999999999999984,
+      "blocked": false,
+      "release": {
+        "speed": 0,
+        "inputX": 0,
+        "inputY": 0,
+        "locomotion": "idle"
+      },
+      "ground": {
+        "x": -169.70563052328103,
+        "y": 56.568551610453255
+      },
+      "before": {
+        "x": 357.9977869740201,
+        "y": -71.12060833061963
+      },
+      "after": {
+        "x": 336.61487905949554,
+        "y": -49.737698118981804
+      }
+    },
+    {
+      "angle": 315,
+      "fraction": 1.12,
+      "input": {
+        "x": 0.7071067811865475,
+        "y": -0.7071067811865475
+      },
+      "resolved": 1,
+      "space": "shop-iso",
+      "screenVelocity": 86.39999999999999,
+      "stepScreenVelocity": 86.40000000000092,
+      "gait": 7,
+      "directionAlignment": 1,
+      "blocked": false,
+      "release": {
+        "speed": 0,
+        "inputX": 0,
+        "inputY": 0,
+        "locomotion": "idle"
+      },
+      "ground": {
+        "x": 169.70562748477138,
+        "y": -56.568542494923804
+      },
+      "before": {
+        "x": 336.61487905949554,
+        "y": -49.737698118981804
+      },
+      "after": {
+        "x": 357.99778812257705,
+        "y": -71.12060718206308
+      }
+    },
+    {
+      "angle": 35,
+      "fraction": 0.5,
+      "input": {
+        "x": 0.4095760161477209,
+        "y": 0.28678798329906613
+      },
+      "resolved": 0.3298459695468702,
+      "space": "shop-iso",
+      "screenVelocity": 28.498691768849586,
+      "stepScreenVelocity": 28.498691768849405,
+      "gait": 5,
+      "directionAlignment": 0.9999999999999285,
+      "blocked": false,
+      "release": {
+        "speed": 0,
+        "inputX": 0,
+        "inputY": 0,
+        "locomotion": "idle"
+      },
+      "ground": {
+        "x": -8.655158042983956,
+        "y": 51.88620952365079
+      },
+      "before": {
+        "x": 357.99778812257705,
+        "y": -71.12060718206308
+      },
+      "after": {
+        "x": 367.2373969710745,
+        "y": -64.65096862007978
+      }
+    },
+    {
+      "angle": 215,
+      "fraction": 0.5,
+      "input": {
+        "x": -0.4095760161477209,
+        "y": -0.28678798329906596
+      },
+      "resolved": 0.32984596954687,
+      "space": "shop-iso",
+      "screenVelocity": 28.49869176884957,
+      "stepScreenVelocity": 28.498691768849405,
+      "gait": 1,
+      "directionAlignment": 0.9999999999999286,
+      "blocked": false,
+      "release": {
+        "speed": 0,
+        "inputX": 0,
+        "inputY": 0,
+        "locomotion": "idle"
+      },
+      "ground": {
+        "x": 8.655158042983928,
+        "y": -51.88620952365075
+      },
+      "before": {
+        "x": 367.2373969710745,
+        "y": -64.65096862007978
+      },
+      "after": {
+        "x": 358.77594704922905,
+        "y": -70.57573487396336
+      }
+    },
+    {
+      "angle": 73,
+      "fraction": 0.5,
+      "input": {
+        "x": 0.1461859204026694,
+        "y": 0.4781521705986898
+      },
+      "resolved": 0.32984592384435896,
+      "space": "shop-iso",
+      "screenVelocity": 28.498687820152607,
+      "stepScreenVelocity": 28.498687820152846,
+      "gait": 4,
+      "directionAlignment": 0.9999999999999685,
+      "blocked": false,
+      "release": {
+        "speed": 0,
+        "inputX": 0,
+        "inputY": 0,
+        "locomotion": "idle"
+      },
+      "ground": {
+        "x": -42.75429668597,
+        "y": 58.18432778210559
+      },
+      "before": {
+        "x": 358.77594704922905,
+        "y": -70.57573487396336
+      },
+      "after": {
+        "x": 361.79600857284703,
+        "y": -60.69756761351897
+      }
+    },
+    {
+      "angle": 253,
+      "fraction": 0.5,
+      "input": {
+        "x": -0.14618592040266917,
+        "y": -0.4781521705986896
+      },
+      "resolved": 0.32984592384435857,
+      "space": "shop-iso",
+      "screenVelocity": 28.498687820152583,
+      "stepScreenVelocity": 28.498687820152846,
+      "gait": 0,
+      "directionAlignment": 0.9999999999999682,
+      "blocked": false,
+      "release": {
+        "speed": 0,
+        "inputX": 0,
+        "inputY": 0,
+        "locomotion": "idle"
+      },
+      "ground": {
+        "x": 42.75429668596996,
+        "y": -58.18432778210553
+      },
+      "before": {
+        "x": 361.79600857284703,
+        "y": -60.69756761351897
+      },
+      "after": {
+        "x": 358.77594704922905,
+        "y": -70.57573487396336
+      }
+    },
+    {
+      "angle": 145,
+      "fraction": 0.5,
+      "input": {
+        "x": -0.4095760161477209,
+        "y": 0.28678798329906613
+      },
+      "resolved": 0.3298459695468702,
+      "space": "shop-iso",
+      "screenVelocity": 28.498691768849586,
+      "stepScreenVelocity": 28.49869176885042,
+      "gait": 3,
+      "directionAlignment": 0.9999999999999286,
+      "blocked": false,
+      "release": {
+        "speed": 0,
+        "inputX": 0,
+        "inputY": 0,
+        "locomotion": "idle"
+      },
+      "ground": {
+        "x": -51.88620952365079,
+        "y": 8.655158042983956
+      },
+      "before": {
+        "x": 358.77594704922905,
+        "y": -70.57573487396336
+      },
+      "after": {
+        "x": 350.31449712738333,
+        "y": -64.65096862007961
+      }
+    },
+    {
+      "angle": 325,
+      "fraction": 0.5,
+      "input": {
+        "x": 0.4095760161477209,
+        "y": -0.28678798329906596
+      },
+      "resolved": 0.32984596954687,
+      "space": "shop-iso",
+      "screenVelocity": 28.49869176884957,
+      "stepScreenVelocity": 28.49869176885042,
+      "gait": 7,
+      "directionAlignment": 0.9999999999999285,
+      "blocked": false,
+      "release": {
+        "speed": 0,
+        "inputX": 0,
+        "inputY": 0,
+        "locomotion": "idle"
+      },
+      "ground": {
+        "x": 51.88620952365075,
+        "y": -8.655158042983928
+      },
+      "before": {
+        "x": 350.31449712738333,
+        "y": -64.65096862007961
+      },
+      "after": {
+        "x": 358.77594704922905,
+        "y": -70.57573487396336
+      }
+    }
+  ],
+  "url": "http://127.0.0.1:18029/town-shop-028/"
+}
