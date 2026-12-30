@@ -1,8 +1,8 @@
-import { Label, Node } from "cc";
+import { EventTouch, Label, Node } from "cc";
 import type { CameraViewport } from "../../application/world/WorldNavigation";
 import { ModalController } from "../ui/ModalController";
 import { addShopBox, addShopButton, addShopLabel, addShopMeter, addShopProductIcon, addShopScrollArea, shopColor } from "../shop/ShopUiPrimitives";
-import { ProcurementDraft, nextProcurementRequestId, PROCUREMENT_PHASE_LABELS, PROCUREMENT_STEPS, procurementPhaseIndex, procurementTerminal, type EmployeeProcurementActions, type ProcurementOrderView } from "./EmployeeProcurementPanelModel";
+import { ProcurementDraft, nextProcurementRequestId, PROCUREMENT_PHASE_LABELS, PROCUREMENT_STEPS, procurementPhaseIndex, procurementTerminal, procurementOrderRefreshKey, type EmployeeProcurementActions, type ProcurementOrderView } from "./EmployeeProcurementPanelModel";
 export type { EmployeeProcurementActions } from "./EmployeeProcurementPanelModel";
 const money=(n:number|null)=>n===null?"—":`¥${(n/100).toFixed(2)}`;
 const time=(n:number|null|undefined)=>n==null?"—":`${Math.ceil(n)} 分`;
@@ -18,14 +18,28 @@ export class EmployeeProcurementView {
   private orderOffset=0;
   private message="";
   private messageOk=true;
+  private orderRefreshKey="";
+  private readonly activeTouches=new Set<number|null>();
+  private destroyed=false;
   public constructor(parent:Node,viewport:CameraViewport,private readonly actions:EmployeeProcurementActions,onClose:()=>void,initialEmployeeId?:string){
     this.employeeId=initialEmployeeId??actions.getEmployees()[0]?.id??"";
     this.supplierId=actions.getSuppliers()[0]?.id??"";
     this.modal=new ModalController(parent,viewport,"委派采购",()=>{this.destroy();onClose();});
+    // Capture on the persistent overlay before child scroll controls consume drag-end events.
+    this.modal.root.on(Node.EventType.TOUCH_START,(event:EventTouch)=>{this.activeTouches.add(event.getID());},undefined,true);
+    const end=(event:EventTouch)=>{this.activeTouches.delete(event.getID());};
+    this.modal.root.on(Node.EventType.TOUCH_END,end,undefined,true);
+    this.modal.root.on(Node.EventType.TOUCH_CANCEL,end,undefined,true);
     if(actions.getOrders().some(o=>!procurementTerminal(o.phase)))this.page="orders";
     this.render();
   }
-  public destroy():void {this.modal.destroy();}
+  public destroy():void {this.destroyed=true;this.activeTouches.clear();this.modal.destroy();}
+  /** Root invokes after actual game-minute updates; never interrupts a gesture or re-quotes draft. */
+  public refreshOrdersIfChanged():boolean {
+    if(this.destroyed||this.page!=="orders"||this.activeTouches.size>0)return false;
+    if(procurementOrderRefreshKey(this.actions.getOrders())===this.orderRefreshKey)return false;
+    this.render();return true;
+  }
   /** Call when actual state changed; do not run every frame or while dragging a list. */
   public render():void {
     const root=this.modal.clearBody(),w=this.modal.width,h=this.modal.height,compact=h<480;
@@ -39,9 +53,12 @@ export class EmployeeProcurementView {
     button(root,`采购订单 ${orders.filter(o=>!procurementTerminal(o.phase)).length}`,left+200,top,136,tabH,()=>{this.page="orders";this.message="";this.render();},this.page==="orders");
     const contentTop=top-tabH/2-8;
     if(this.page==="orders"){
+      this.orderRefreshKey=procurementOrderRefreshKey(orders);
+      button(root,"刷新",right-42,top,80,tabH,()=>this.render());
       const listH=contentTop-bottom,rows=orders.slice().reverse(),rowH=compact?151:176,contentH=Math.max(listH,rows.length*rowH);
       if(!rows.length){label(root,"EmptyOrders","暂无采购订单",0,(contentTop+bottom)/2,w-60,40,22,"mutedText");return;}
       const scroll=addShopScrollArea(root,{name:"ProcurementOrders",x:0,y:(contentTop+bottom)/2,width:right-left,height:listH,contentHeight:contentH,initialOffset:this.orderOffset,onScroll:o=>{this.orderOffset=o;}});
+      this.orderOffset=scroll.getOffset();
       rows.forEach((o,i)=>this.drawOrder(scroll.content,o,contentH/2-(i+.5)*rowH,right-left-22,rowH,compact));
       return;
     }

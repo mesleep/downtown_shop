@@ -46,3 +46,9 @@ export function procurementPhaseIndex(phase:string):number {
   switch(phase){case "pending_dispatch":return 0;case "walking_to_exit":case "outbound":return 1;case "market_processing":return 2;case "returning":case "walking_to_warehouse":return 3;case "receiving":case "completed":return 4;default:return -1;}
 }
 export function procurementTerminal(phase:string):boolean {return phase==="completed"||phase==="cancelled"||phase==="failed";}
+
+/** Only material order data and 5-minute display buckets trigger scheduled repaint. */
+export function procurementOrderRefreshKey(orders:readonly ProcurementOrderView[]):string {
+  const bucket=(value:number|null|undefined)=>value==null?null:Math.floor(Math.max(0,value)/5);
+  return JSON.stringify(orders.map(o=>[o.orderId,o.phase,o.cancelAllowed,o.cancelRequested,o.statusReason,o.actualCostCents,o.actualReceivedQuantity,o.estimatedCostCents,o.budgetCents,o.lines,bucket(o.remainingMinutes),bucket(o.elapsedMinutes)]));
+}
