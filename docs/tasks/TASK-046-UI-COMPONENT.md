@@ -10,3 +10,6 @@
 
 ## 实际独立实现与初验
 新 `EmployeeProcurementPanelModel.ts` 定义纯 UI 端口、独立草稿/预算、稳定 requestId 和真实阶段呈现；`EmployeeProcurementView.ts` 复用现有 Cocos 原语实现商品图标、列表滚动、数量快捷 +/-1/5、员工/供应商选取、已选筛选、实际报价和仓量/资金、往返与班次、预算调整、明确到仓付款、真实订单历史与取消反馈。`EmployeeProcurementActions` 由根真实 runtime adapter 提供；新弹窗不自身改变暂停或时间。独立测试3/3，core/full TypeScript 通过，实际 Creator 导入生成两份 .meta（正式 build 仍待完成）；尚未接 runtime 或实测 H5，不宣称可玩。根接入时确认所有 quote reason 已翻译为玩家可读中文，实际订单取消/失败原因以及员工真实区域状态并非 UI 推断。
+
+## 增量设计（刷新，修改前）
+根要求运行中每游戏分钟调用订单刷新。`refreshOrdersIfChanged()` 只订单页比较实际订单签名（阶段、取消、失败、实付/入库以及剩余/经过时间分5分钟桶），只有差异才重建；保留滚动 offset。弹窗根捕获触点开始/终止，在手指/鼠标按住任意控件期间不重建，下一分钟可补刷新；手动刷新按钮也可重新取真实订单。草稿页绝不自动重绘，确认仍实时验报价。刷新不修改业务/计时、不自动采购。新增纯签名单测，实际H5待根集成。
