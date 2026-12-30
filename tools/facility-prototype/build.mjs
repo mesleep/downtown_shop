@@ -1,0 +1,14 @@
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {dirname,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createRequire} from 'node:module';
+import {buildSync} from 'esbuild';
+const src=dirname(fileURLToPath(import.meta.url)), out=resolve(process.argv[2]??resolve(src,'../../build/facility-prototype/index.html'));
+mkdirSync(dirname(out),{recursive:true});
+const bundle=resolve(dirname(out),'catalog.cjs');
+buildSync({entryPoints:[resolve(src,'catalog.ts')],bundle:true,platform:'node',format:'cjs',outfile:bundle,tsconfigRaw:{compilerOptions:{target:'ES2022'}}});
+const catalog=createRequire(import.meta.url)(bundle).catalog;
+const core=readFileSync(resolve(src,'core.js'),'utf8').replace('/*__CATALOG__*/',JSON.stringify(catalog));
+writeFileSync(resolve(dirname(out),'core.cjs'),core);
+writeFileSync(out,readFileSync(resolve(src,'template.html'),'utf8').replace('/*__CORE__*/',core));
+console.log(out);

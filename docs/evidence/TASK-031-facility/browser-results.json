@@ -1,0 +1,174 @@
+[
+  {
+    "name": "desktop",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "checks": [
+      {
+        "name": "8×7 and 5 category buttons",
+        "pass": true
+      },
+      {
+        "name": "17 actual gallery thumbnails",
+        "pass": true
+      },
+      {
+        "name": "gallery labels existing/fixed/planned",
+        "pass": true
+      },
+      {
+        "name": "gallery selection enters edit",
+        "pass": true
+      },
+      {
+        "name": "placed actual lamp by click/touch",
+        "pass": true
+      },
+      {
+        "name": "remove lamp",
+        "pass": true
+      },
+      {
+        "name": "undo removal",
+        "pass": true
+      },
+      {
+        "name": "large 3×1 -> 1×3",
+        "pass": true
+      },
+      {
+        "name": "actual rotated large placement",
+        "pass": true
+      },
+      {
+        "name": "undo rotation placement",
+        "pass": true
+      },
+      {
+        "name": "fixed cashier selectable and labeled",
+        "pass": true
+      },
+      {
+        "name": "existing cashier moves to legal new location",
+        "pass": true
+      },
+      {
+        "name": "undo restores standard cashier",
+        "pass": true
+      },
+      {
+        "name": "planned island occupies 2x2 and labeled no operating effect",
+        "pass": true
+      },
+      {
+        "name": "reserved door rejects without mutation",
+        "pass": true
+      },
+      {
+        "name": "8×8 and 8 new free cells",
+        "pass": true
+      },
+      {
+        "name": "player reaches new north row",
+        "pass": true
+      },
+      {
+        "name": "actual route 3 stages and nonzero length",
+        "pass": true
+      },
+      {
+        "name": "no browser exceptions",
+        "pass": true
+      }
+    ],
+    "errors": []
+  },
+  {
+    "name": "touch",
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "checks": [
+      {
+        "name": "8×7 and 5 category buttons",
+        "pass": true
+      },
+      {
+        "name": "17 actual gallery thumbnails",
+        "pass": true
+      },
+      {
+        "name": "gallery labels existing/fixed/planned",
+        "pass": true
+      },
+      {
+        "name": "gallery selection enters edit",
+        "pass": true
+      },
+      {
+        "name": "placed actual lamp by click/touch",
+        "pass": true
+      },
+      {
+        "name": "remove lamp",
+        "pass": true
+      },
+      {
+        "name": "undo removal",
+        "pass": true
+      },
+      {
+        "name": "large 3×1 -> 1×3",
+        "pass": true
+      },
+      {
+        "name": "actual rotated large placement",
+        "pass": true
+      },
+      {
+        "name": "undo rotation placement",
+        "pass": true
+      },
+      {
+        "name": "fixed cashier selectable and labeled",
+        "pass": true
+      },
+      {
+        "name": "existing cashier moves to legal new location",
+        "pass": true
+      },
+      {
+        "name": "undo restores standard cashier",
+        "pass": true
+      },
+      {
+        "name": "planned island occupies 2x2 and labeled no operating effect",
+        "pass": true
+      },
+      {
+        "name": "reserved door rejects without mutation",
+        "pass": true
+      },
+      {
+        "name": "8×8 and 8 new free cells",
+        "pass": true
+      },
+      {
+        "name": "player reaches new north row",
+        "pass": true
+      },
+      {
+        "name": "actual route 3 stages and nonzero length",
+        "pass": true
+      },
+      {
+        "name": "no browser exceptions",
+        "pass": true
+      }
+    ],
+    "errors": []
+  }
+]
