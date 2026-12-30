@@ -1,0 +1,1509 @@
+{
+  "checks": [
+    {
+      "label": "new game actual coarse profile 8 by 7",
+      "pass": true,
+      "detail": {
+        "grid": {
+          "originX": 160,
+          "originY": 32,
+          "cellSize": 80,
+          "cols": 8,
+          "rows": 7
+        },
+        "layout": 4,
+        "roomProfile": "coarse80-v1"
+      }
+    },
+    {
+      "label": "actual v11 editor with prepared-food mode",
+      "pass": true,
+      "detail": {
+        "mods": [
+          {
+            "id": "shelf_daily_main",
+            "catalogId": "shelf_daily",
+            "rect": {
+              "x": 560,
+              "y": 352,
+              "width": 160,
+              "height": 80
+            },
+            "gx": 35,
+            "gy": 22
+          },
+          {
+            "id": "shelf_snacks_main",
+            "catalogId": "shelf_snacks",
+            "rect": {
+              "x": 240,
+              "y": 272,
+              "width": 240,
+              "height": 80
+            },
+            "gx": 15,
+            "gy": 17
+          },
+          {
+            "id": "shelf_stationery_main",
+            "catalogId": "shelf_stationery",
+            "rect": {
+              "x": 320,
+              "y": 432,
+              "width": 160,
+              "height": 80
+            },
+            "gx": 20,
+            "gy": 27
+          }
+        ],
+        "editor": {
+          "open": true,
+          "mode": "interior",
+          "panelRect": {
+            "x": 874,
+            "y": 104,
+            "width": 398,
+            "height": 548
+          },
+          "selectedPaletteCatalogId": "deco_plant",
+          "selectedModuleId": null,
+          "gridInfo": null,
+          "notice": "",
+          "noticeIsError": false,
+          "draftActive": true,
+          "dirty": false,
+          "previewActive": false,
+          "revision": 0,
+          "issues": [],
+          "exteriorEffects": {
+            "lines": [
+              "到店 +13% ← 木长椅、欢迎门垫、灯笼门灯、盆栽绿植、自行车、暖色木招牌"
+            ],
+            "text": "到店 +13% ← 木长椅、欢迎门垫、灯笼门灯、盆栽绿植、自行车、暖色木招牌",
+            "ok": true
+          },
+          "interiorModules": [
+            {
+              "id": "shelf_daily_main",
+              "catalogId": "shelf_daily",
+              "displayName": "日用品货架",
+              "kind": "shelf",
+              "gridX": 35,
+              "gridY": 22,
+              "rotation": 0,
+              "rect": {
+                "x": 560,
+                "y": 352,
+                "width": 160,
+                "height": 80
+              }
+            },
+            {
+              "id": "shelf_snacks_main",
+              "catalogId": "shelf_snacks",
+              "displayName": "零食货架",
+              "kind": "shelf",
+              "gridX": 15,
+              "gridY": 17,
+              "rotation": 0,
+              "rect": {
+                "x": 240,
+                "y": 272,
+                "width": 240,
+                "height": 80
+              }
+            },
+            {
+              "id": "shelf_stationery_main",
+              "catalogId": "shelf_stationery",
+              "displayName": "文具货架",
+              "kind": "shelf",
+              "gridX": 20,
+              "gridY": 27,
+              "rotation": 0,
+              "rect": {
+                "x": 320,
+                "y": 432,
+                "width": 160,
+                "height": 80
+              }
+            }
+          ],
+          "accessibility": {
+            "ok": true,
+            "issues": []
+          },
+          "effects": {
+            "lines": [],
+            "ok": false
+          }
+        },
+        "wallet": 100000,
+        "stations": [],
+        "prepared": true
+      }
+    },
+    {
+      "label": "actual shelf variant switched to hot food",
+      "pass": true,
+      "detail": {
+        "mods": [
+          {
+            "id": "shelf_daily_main",
+            "catalogId": "shelf_daily_hot_food",
+            "rect": {
+              "x": 480,
+              "y": 192,
+              "width": 160,
+              "height": 80
+            },
+            "gx": 30,
+            "gy": 12
+          },
+          {
+            "id": "shelf_snacks_main",
+            "catalogId": "shelf_snacks",
+            "rect": {
+              "x": 240,
+              "y": 272,
+              "width": 240,
+              "height": 80
+            },
+            "gx": 15,
+            "gy": 17
+          },
+          {
+            "id": "shelf_stationery_main",
+            "catalogId": "shelf_stationery",
+            "rect": {
+              "x": 320,
+              "y": 432,
+              "width": 160,
+              "height": 80
+            },
+            "gx": 20,
+            "gy": 27
+          }
+        ],
+        "editor": {
+          "open": true,
+          "mode": "interior",
+          "panelRect": {
+            "x": 874,
+            "y": 104,
+            "width": 398,
+            "height": 548
+          },
+          "selectedPaletteCatalogId": null,
+          "selectedModuleId": "shelf_daily_main",
+          "gridInfo": {
+            "gridX": 4,
+            "gridY": 2,
+            "rotation": 0,
+            "cellsX": 2,
+            "cellsY": 1,
+            "col": 5,
+            "row": 3,
+            "valid": true,
+            "reason": ""
+          },
+          "notice": "已换型：库存、单价、成本保留；确认时计费（不符品类先下架）",
+          "noticeIsError": false,
+          "draftActive": true,
+          "dirty": true,
+          "previewActive": false,
+          "revision": 2,
+          "issues": [],
+          "exteriorEffects": {
+            "lines": [
+              "到店 +13% ← 木长椅、欢迎门垫、灯笼门灯、盆栽绿植、自行车、暖色木招牌"
+            ],
+            "text": "到店 +13% ← 木长椅、欢迎门垫、灯笼门灯、盆栽绿植、自行车、暖色木招牌",
+            "ok": true
+          },
+          "interiorModules": [
+            {
+              "id": "shelf_daily_main",
+              "catalogId": "shelf_daily_hot_food",
+              "displayName": "热食柜台 · 日用品大架",
+              "kind": "shelf",
+              "gridX": 30,
+              "gridY": 12,
+              "rotation": 0,
+              "rect": {
+                "x": 480,
+                "y": 192,
+                "width": 160,
+                "height": 80
+              }
+            },
+            {
+              "id": "shelf_snacks_main",
+              "catalogId": "shelf_snacks",
+              "displayName": "零食货架",
+              "kind": "shelf",
+              "gridX": 15,
+              "gridY": 17,
+              "rotation": 0,
+              "rect": {
+                "x": 240,
+                "y": 272,
+                "width": 240,
+                "height": 80
+              }
+            },
+            {
+              "id": "shelf_stationery_main",
+              "catalogId": "shelf_stationery",
+              "displayName": "文具货架",
+              "kind": "shelf",
+              "gridX": 20,
+              "gridY": 27,
+              "rotation": 0,
+              "rect": {
+                "x": 320,
+                "y": 432,
+                "width": 160,
+                "height": 80
+              }
+            }
+          ],
+          "accessibility": {
+            "ok": true,
+            "issues": []
+          },
+          "effects": {
+            "lines": [],
+            "ok": false
+          }
+        },
+        "wallet": 100000,
+        "stations": [],
+        "prepared": true
+      }
+    },
+    {
+      "label": "actual dining table placed in valid coarse cells",
+      "pass": true,
+      "detail": {
+        "mods": [
+          {
+            "id": "deco_dining_table_1",
+            "catalogId": "deco_dining_table",
+            "rect": {
+              "x": 640,
+              "y": 272,
+              "width": 160,
+              "height": 80
+            },
+            "gx": 40,
+            "gy": 17
+          },
+          {
+            "id": "shelf_daily_main",
+            "catalogId": "shelf_daily_hot_food",
+            "rect": {
+              "x": 480,
+              "y": 192,
+              "width": 160,
+              "height": 80
+            },
+            "gx": 30,
+            "gy": 12
+          },
+          {
+            "id": "shelf_snacks_main",
+            "catalogId": "shelf_snacks",
+            "rect": {
+              "x": 240,
+              "y": 272,
+              "width": 240,
+              "height": 80
+            },
+            "gx": 15,
+            "gy": 17
+          },
+          {
+            "id": "shelf_stationery_main",
+            "catalogId": "shelf_stationery",
+            "rect": {
+              "x": 320,
+              "y": 432,
+              "width": 160,
+              "height": 80
+            },
+            "gx": 20,
+            "gy": 27
+          }
+        ],
+        "editor": {
+          "open": true,
+          "mode": "interior",
+          "panelRect": {
+            "x": 874,
+            "y": 104,
+            "width": 398,
+            "height": 548
+          },
+          "selectedPaletteCatalogId": "deco_dining_table",
+          "selectedModuleId": "deco_dining_table_1",
+          "gridInfo": {
+            "gridX": 6,
+            "gridY": 3,
+            "rotation": 0,
+            "cellsX": 2,
+            "cellsY": 1,
+            "col": 7,
+            "row": 4,
+            "valid": true,
+            "reason": ""
+          },
+          "notice": "已放置；可继续点空地添加，或拖动它移动",
+          "noticeIsError": false,
+          "draftActive": true,
+          "dirty": true,
+          "previewActive": false,
+          "revision": 3,
+          "issues": [],
+          "exteriorEffects": {
+            "lines": [
+              "到店 +13% ← 木长椅、欢迎门垫、灯笼门灯、盆栽绿植、自行车、暖色木招牌"
+            ],
+            "text": "到店 +13% ← 木长椅、欢迎门垫、灯笼门灯、盆栽绿植、自行车、暖色木招牌",
+            "ok": true
+          },
+          "interiorModules": [
+            {
+              "id": "deco_dining_table_1",
+              "catalogId": "deco_dining_table",
+              "displayName": "四座餐桌",
+              "kind": "decoration",
+              "gridX": 40,
+              "gridY": 17,
+              "rotation": 0,
+              "rect": {
+                "x": 640,
+                "y": 272,
+                "width": 160,
+                "height": 80
+              }
+            },
+            {
+              "id": "shelf_daily_main",
+              "catalogId": "shelf_daily_hot_food",
+              "displayName": "热食柜台 · 日用品大架",
+              "kind": "shelf",
+              "gridX": 30,
+              "gridY": 12,
+              "rotation": 0,
+              "rect": {
+                "x": 480,
+                "y": 192,
+                "width": 160,
+                "height": 80
+              }
+            },
+            {
+              "id": "shelf_snacks_main",
+              "catalogId": "shelf_snacks",
+              "displayName": "零食货架",
+              "kind": "shelf",
+              "gridX": 15,
+              "gridY": 17,
+              "rotation": 0,
+              "rect": {
+                "x": 240,
+                "y": 272,
+                "width": 240,
+                "height": 80
+              }
+            },
+            {
+              "id": "shelf_stationery_main",
+              "catalogId": "shelf_stationery",
+              "displayName": "文具货架",
+              "kind": "shelf",
+              "gridX": 20,
+              "gridY": 27,
+              "rotation": 0,
+              "rect": {
+                "x": 320,
+                "y": 432,
+                "width": 160,
+                "height": 80
+              }
+            }
+          ],
+          "accessibility": {
+            "ok": true,
+            "issues": []
+          },
+          "effects": {
+            "lines": [],
+            "ok": false
+          }
+        },
+        "wallet": 100000,
+        "stations": [],
+        "prepared": true
+      }
+    },
+    {
+      "label": "actual committed food station geometry",
+      "pass": true,
+      "detail": [
+        {
+          "id": "shelf_daily_main",
+          "containerId": "shop_shelf_daily",
+          "orderPoint": {
+            "x": 520,
+            "y": 152
+          },
+          "pickupPoint": {
+            "x": 600,
+            "y": 152
+          },
+          "workerPoint": {
+            "x": 552,
+            "y": 312
+          },
+          "orderPointId": "nav_32_09",
+          "pickupPointId": "nav_37_09",
+          "workerPointId": "nav_34_19",
+          "rect": {
+            "x": 480,
+            "y": 192,
+            "width": 160,
+            "height": 80
+          }
+        }
+      ]
+    },
+    {
+      "label": "actual recruited cook not remotely at workpoint",
+      "pass": true,
+      "detail": {
+        "state": {
+          "task": "cook",
+          "onDuty": true,
+          "stationedAtCheckout": false,
+          "work": {
+            "phase": "idle",
+            "position": {
+              "x": 472,
+              "y": 56
+            },
+            "motionRevision": 0,
+            "walkTrace": [],
+            "walkSpeedPxPerMinute": 80,
+            "targetShelfId": null,
+            "targetName": null,
+            "statusLabel": "待命"
+          }
+        },
+        "offers": [],
+        "station": {
+          "id": "shelf_daily_main",
+          "containerId": "shop_shelf_daily",
+          "orderPoint": {
+            "x": 520,
+            "y": 152
+          },
+          "pickupPoint": {
+            "x": 600,
+            "y": 152
+          },
+          "workerPoint": {
+            "x": 552,
+            "y": 312
+          },
+          "orderPointId": "nav_32_09",
+          "pickupPointId": "nav_37_09",
+          "workerPointId": "nav_34_19",
+          "rect": {
+            "x": 480,
+            "y": 192,
+            "width": 160,
+            "height": 80
+          }
+        },
+        "seats": [
+          {
+            "id": "deco_dining_table_1:rear_1",
+            "facilityId": "deco_dining_table_1",
+            "slot": "rear_1",
+            "pointId": "nav_42_24",
+            "position": {
+              "x": 680,
+              "y": 392
+            }
+          },
+          {
+            "id": "deco_dining_table_1:rear_2",
+            "facilityId": "deco_dining_table_1",
+            "slot": "rear_2",
+            "pointId": "nav_47_24",
+            "position": {
+              "x": 760,
+              "y": 392
+            }
+          }
+        ],
+        "visits": [],
+        "shop": "closed",
+        "warehouse": 0,
+        "ingredients": [
+          {
+            "id": "item_ingredient_broth",
+            "quantity": 0
+          },
+          {
+            "id": "item_ingredient_fishcake",
+            "quantity": 0
+          },
+          {
+            "id": "item_ingredient_sausage",
+            "quantity": 0
+          },
+          {
+            "id": "item_ingredient_bread",
+            "quantity": 0
+          },
+          {
+            "id": "item_ingredient_riceball",
+            "quantity": 0
+          },
+          {
+            "id": "item_ingredient_noodle",
+            "quantity": 0
+          },
+          {
+            "id": "item_ingredient_rice",
+            "quantity": 0
+          },
+          {
+            "id": "item_ingredient_topping",
+            "quantity": 0
+          }
+        ],
+        "menu": [
+          {
+            "recipe": "recipe_oden",
+            "available": false,
+            "price": 750
+          },
+          {
+            "recipe": "recipe_hotdog",
+            "available": false,
+            "price": 650
+          },
+          {
+            "recipe": "recipe_riceball",
+            "available": false,
+            "price": 550
+          },
+          {
+            "recipe": "recipe_noodles",
+            "available": false,
+            "price": 1250
+          },
+          {
+            "recipe": "recipe_rice",
+            "available": false,
+            "price": 1350
+          }
+        ],
+        "stats": {
+          "arrivals": 0,
+          "active": 0,
+          "served": 0,
+          "waiting": 0,
+          "leftByReason": {
+            "out_of_stock": 0,
+            "price_too_high": 0,
+            "budget_insufficient": 0,
+            "no_matching_items": 0,
+            "patience_exhausted": 0,
+            "queue_timeout": 0,
+            "service_interrupted": 0,
+            "store_closing": 0
+          }
+        },
+        "sales": 0,
+        "mealSales": 0,
+        "minute": 489
+      }
+    },
+    {
+      "label": "actual cook walks to exact station before offer",
+      "pass": true,
+      "detail": {
+        "state": {
+          "task": "cook",
+          "onDuty": true,
+          "stationedAtCheckout": false,
+          "work": {
+            "phase": "cook_ready",
+            "position": {
+              "x": 552,
+              "y": 312
+            },
+            "motionRevision": 78,
+            "walkTrace": [],
+            "walkSpeedPxPerMinute": 75.68,
+            "targetShelfId": null,
+            "targetStationId": "shelf_daily_main",
+            "targetName": null,
+            "statusLabel": "在制作台"
+          }
+        },
+        "offers": [
+          {
+            "id": "employee_market_helper",
+            "stationId": "shelf_daily_main",
+            "atWorkPoint": true,
+            "available": true,
+            "efficiencyBps": 9468
+          }
+        ],
+        "station": {
+          "id": "shelf_daily_main",
+          "containerId": "shop_shelf_daily",
+          "orderPoint": {
+            "x": 520,
+            "y": 152
+          },
+          "pickupPoint": {
+            "x": 600,
+            "y": 152
+          },
+          "workerPoint": {
+            "x": 552,
+            "y": 312
+          },
+          "orderPointId": "nav_32_09",
+          "pickupPointId": "nav_37_09",
+          "workerPointId": "nav_34_19",
+          "rect": {
+            "x": 480,
+            "y": 192,
+            "width": 160,
+            "height": 80
+          }
+        },
+        "seats": [
+          {
+            "id": "deco_dining_table_1:rear_1",
+            "facilityId": "deco_dining_table_1",
+            "slot": "rear_1",
+            "pointId": "nav_42_24",
+            "position": {
+              "x": 680,
+              "y": 392
+            }
+          },
+          {
+            "id": "deco_dining_table_1:rear_2",
+            "facilityId": "deco_dining_table_1",
+            "slot": "rear_2",
+            "pointId": "nav_47_24",
+            "position": {
+              "x": 760,
+              "y": 392
+            }
+          }
+        ],
+        "visits": [],
+        "shop": "closed",
+        "warehouse": 0,
+        "ingredients": [
+          {
+            "id": "item_ingredient_broth",
+            "quantity": 0
+          },
+          {
+            "id": "item_ingredient_fishcake",
+            "quantity": 0
+          },
+          {
+            "id": "item_ingredient_sausage",
+            "quantity": 0
+          },
+          {
+            "id": "item_ingredient_bread",
+            "quantity": 0
+          },
+          {
+            "id": "item_ingredient_riceball",
+            "quantity": 0
+          },
+          {
+            "id": "item_ingredient_noodle",
+            "quantity": 0
+          },
+          {
+            "id": "item_ingredient_rice",
+            "quantity": 0
+          },
+          {
+            "id": "item_ingredient_topping",
+            "quantity": 0
+          }
+        ],
+        "menu": [
+          {
+            "recipe": "recipe_oden",
+            "available": false,
+            "price": 750
+          },
+          {
+            "recipe": "recipe_hotdog",
+            "available": false,
+            "price": 650
+          },
+          {
+            "recipe": "recipe_riceball",
+            "available": false,
+            "price": 550
+          },
+          {
+            "recipe": "recipe_noodles",
+            "available": false,
+            "price": 1250
+          },
+          {
+            "recipe": "recipe_rice",
+            "available": false,
+            "price": 1350
+          }
+        ],
+        "stats": {
+          "arrivals": 0,
+          "active": 0,
+          "served": 0,
+          "waiting": 0,
+          "leftByReason": {
+            "out_of_stock": 0,
+            "price_too_high": 0,
+            "budget_insufficient": 0,
+            "no_matching_items": 0,
+            "patience_exhausted": 0,
+            "queue_timeout": 0,
+            "service_interrupted": 0,
+            "store_closing": 0
+          }
+        },
+        "sales": 0,
+        "mealSales": 0,
+        "minute": 505
+      }
+    },
+    {
+      "label": "shop door routes to existing street scene",
+      "pass": true
+    },
+    {
+      "label": "street entrance routes to existing wholesale market",
+      "pass": true
+    },
+    {
+      "label": "actual purchase UI bought all eligible goods x5",
+      "pass": true,
+      "detail": {
+        "wallet": 78575,
+        "warehouse": 95,
+        "shelves": 0,
+        "ledger": 1
+      }
+    },
+    {
+      "label": "market/street/shop full round trip",
+      "pass": true
+    },
+    {
+      "label": "actual market bought all recipe ingredients",
+      "pass": true,
+      "detail": {
+        "state": {
+          "task": "cook",
+          "onDuty": true,
+          "stationedAtCheckout": false,
+          "work": {
+            "phase": "cook_ready",
+            "position": {
+              "x": 552,
+              "y": 312
+            },
+            "motionRevision": 78,
+            "walkTrace": [],
+            "walkSpeedPxPerMinute": 76,
+            "targetShelfId": null,
+            "targetStationId": "shelf_daily_main",
+            "targetName": null,
+            "statusLabel": "在制作台"
+          }
+        },
+        "offers": [
+          {
+            "id": "employee_market_helper",
+            "stationId": "shelf_daily_main",
+            "atWorkPoint": true,
+            "available": true,
+            "efficiencyBps": 9500
+          }
+        ],
+        "station": {
+          "id": "shelf_daily_main",
+          "containerId": "shop_shelf_daily",
+          "orderPoint": {
+            "x": 520,
+            "y": 152
+          },
+          "pickupPoint": {
+            "x": 600,
+            "y": 152
+          },
+          "workerPoint": {
+            "x": 552,
+            "y": 312
+          },
+          "orderPointId": "nav_32_09",
+          "pickupPointId": "nav_37_09",
+          "workerPointId": "nav_34_19",
+          "rect": {
+            "x": 480,
+            "y": 192,
+            "width": 160,
+            "height": 80
+          }
+        },
+        "seats": [
+          {
+            "id": "deco_dining_table_1:rear_1",
+            "facilityId": "deco_dining_table_1",
+            "slot": "rear_1",
+            "pointId": "nav_42_24",
+            "position": {
+              "x": 680,
+              "y": 392
+            }
+          },
+          {
+            "id": "deco_dining_table_1:rear_2",
+            "facilityId": "deco_dining_table_1",
+            "slot": "rear_2",
+            "pointId": "nav_47_24",
+            "position": {
+              "x": 760,
+              "y": 392
+            }
+          }
+        ],
+        "visits": [],
+        "shop": "open",
+        "warehouse": 95,
+        "ingredients": [
+          {
+            "id": "item_ingredient_broth",
+            "quantity": 5
+          },
+          {
+            "id": "item_ingredient_fishcake",
+            "quantity": 5
+          },
+          {
+            "id": "item_ingredient_sausage",
+            "quantity": 5
+          },
+          {
+            "id": "item_ingredient_bread",
+            "quantity": 5
+          },
+          {
+            "id": "item_ingredient_riceball",
+            "quantity": 5
+          },
+          {
+            "id": "item_ingredient_noodle",
+            "quantity": 5
+          },
+          {
+            "id": "item_ingredient_rice",
+            "quantity": 5
+          },
+          {
+            "id": "item_ingredient_topping",
+            "quantity": 5
+          }
+        ],
+        "menu": [
+          {
+            "recipe": "recipe_oden",
+            "available": true,
+            "price": 750
+          },
+          {
+            "recipe": "recipe_hotdog",
+            "available": true,
+            "price": 650
+          },
+          {
+            "recipe": "recipe_riceball",
+            "available": true,
+            "price": 550
+          },
+          {
+            "recipe": "recipe_noodles",
+            "available": true,
+            "price": 1250
+          },
+          {
+            "recipe": "recipe_rice",
+            "available": true,
+            "price": 1350
+          }
+        ],
+        "stats": {
+          "arrivals": 2,
+          "active": 1,
+          "served": 0,
+          "waiting": 0,
+          "leftByReason": {
+            "out_of_stock": 1,
+            "price_too_high": 0,
+            "budget_insufficient": 0,
+            "no_matching_items": 0,
+            "patience_exhausted": 0,
+            "queue_timeout": 0,
+            "service_interrupted": 0,
+            "store_closing": 0
+          }
+        },
+        "sales": 0,
+        "mealSales": 0,
+        "minute": 555
+      }
+    },
+    {
+      "label": "real prepared-food sale after controlled clock acceleration",
+      "pass": true,
+      "detail": {
+        "phases": [
+          "cooking",
+          "ready",
+          "await_seat",
+          "walking_to_seat",
+          "finished"
+        ],
+        "last": {
+          "state": {
+            "task": "cook",
+            "onDuty": false,
+            "stationedAtCheckout": false,
+            "work": {
+              "phase": "off_duty",
+              "position": {
+                "x": 552,
+                "y": 312
+              },
+              "motionRevision": 78,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 76,
+              "targetShelfId": null,
+              "targetName": null,
+              "statusLabel": "离岗"
+            }
+          },
+          "offers": [],
+          "station": {
+            "id": "shelf_daily_main",
+            "containerId": "shop_shelf_daily",
+            "orderPoint": {
+              "x": 520,
+              "y": 152
+            },
+            "pickupPoint": {
+              "x": 600,
+              "y": 152
+            },
+            "workerPoint": {
+              "x": 552,
+              "y": 312
+            },
+            "orderPointId": "nav_32_09",
+            "pickupPointId": "nav_37_09",
+            "workerPointId": "nav_34_19",
+            "rect": {
+              "x": 480,
+              "y": 192,
+              "width": 160,
+              "height": 80
+            }
+          },
+          "seats": [
+            {
+              "id": "deco_dining_table_1:rear_1",
+              "facilityId": "deco_dining_table_1",
+              "slot": "rear_1",
+              "pointId": "nav_42_24",
+              "position": {
+                "x": 680,
+                "y": 392
+              }
+            },
+            {
+              "id": "deco_dining_table_1:rear_2",
+              "facilityId": "deco_dining_table_1",
+              "slot": "rear_2",
+              "pointId": "nav_47_24",
+              "position": {
+                "x": 760,
+                "y": 392
+              }
+            }
+          ],
+          "visits": [],
+          "shop": "open",
+          "warehouse": 38,
+          "ingredients": [
+            {
+              "id": "item_ingredient_broth",
+              "quantity": 5
+            },
+            {
+              "id": "item_ingredient_fishcake",
+              "quantity": 5
+            },
+            {
+              "id": "item_ingredient_sausage",
+              "quantity": 5
+            },
+            {
+              "id": "item_ingredient_bread",
+              "quantity": 5
+            },
+            {
+              "id": "item_ingredient_riceball",
+              "quantity": 5
+            },
+            {
+              "id": "item_ingredient_noodle",
+              "quantity": 4
+            },
+            {
+              "id": "item_ingredient_rice",
+              "quantity": 5
+            },
+            {
+              "id": "item_ingredient_topping",
+              "quantity": 4
+            }
+          ],
+          "menu": [
+            {
+              "recipe": "recipe_oden",
+              "available": true,
+              "price": 750
+            },
+            {
+              "recipe": "recipe_hotdog",
+              "available": true,
+              "price": 650
+            },
+            {
+              "recipe": "recipe_riceball",
+              "available": true,
+              "price": 550
+            },
+            {
+              "recipe": "recipe_noodles",
+              "available": true,
+              "price": 1250
+            },
+            {
+              "recipe": "recipe_rice",
+              "available": true,
+              "price": 1350
+            }
+          ],
+          "stats": {
+            "arrivals": 26,
+            "active": 2,
+            "served": 4,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 1,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 17,
+              "queue_timeout": 3,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          },
+          "sales": 4,
+          "mealSales": 1,
+          "minute": 1226
+        }
+      }
+    },
+    {
+      "label": "actual paid meal collected and physical seat dining completed",
+      "pass": false,
+      "detail": {
+        "phases": [
+          "cooking",
+          "ready",
+          "await_seat",
+          "walking_to_seat",
+          "finished"
+        ]
+      }
+    },
+    {
+      "label": "actual cook and station persist save/reload",
+      "pass": true,
+      "detail": {
+        "saved": {
+          "state": {
+            "task": "cook",
+            "onDuty": false,
+            "stationedAtCheckout": false,
+            "work": {
+              "phase": "off_duty",
+              "position": {
+                "x": 552,
+                "y": 312
+              },
+              "motionRevision": 78,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 76,
+              "targetShelfId": null,
+              "targetName": null,
+              "statusLabel": "离岗"
+            }
+          },
+          "offers": [],
+          "station": {
+            "id": "shelf_daily_main",
+            "containerId": "shop_shelf_daily",
+            "orderPoint": {
+              "x": 520,
+              "y": 152
+            },
+            "pickupPoint": {
+              "x": 600,
+              "y": 152
+            },
+            "workerPoint": {
+              "x": 552,
+              "y": 312
+            },
+            "orderPointId": "nav_32_09",
+            "pickupPointId": "nav_37_09",
+            "workerPointId": "nav_34_19",
+            "rect": {
+              "x": 480,
+              "y": 192,
+              "width": 160,
+              "height": 80
+            }
+          },
+          "seats": [
+            {
+              "id": "deco_dining_table_1:rear_1",
+              "facilityId": "deco_dining_table_1",
+              "slot": "rear_1",
+              "pointId": "nav_42_24",
+              "position": {
+                "x": 680,
+                "y": 392
+              }
+            },
+            {
+              "id": "deco_dining_table_1:rear_2",
+              "facilityId": "deco_dining_table_1",
+              "slot": "rear_2",
+              "pointId": "nav_47_24",
+              "position": {
+                "x": 760,
+                "y": 392
+              }
+            }
+          ],
+          "visits": [],
+          "shop": "open",
+          "warehouse": 38,
+          "ingredients": [
+            {
+              "id": "item_ingredient_broth",
+              "quantity": 5
+            },
+            {
+              "id": "item_ingredient_fishcake",
+              "quantity": 5
+            },
+            {
+              "id": "item_ingredient_sausage",
+              "quantity": 5
+            },
+            {
+              "id": "item_ingredient_bread",
+              "quantity": 5
+            },
+            {
+              "id": "item_ingredient_riceball",
+              "quantity": 5
+            },
+            {
+              "id": "item_ingredient_noodle",
+              "quantity": 4
+            },
+            {
+              "id": "item_ingredient_rice",
+              "quantity": 5
+            },
+            {
+              "id": "item_ingredient_topping",
+              "quantity": 4
+            }
+          ],
+          "menu": [
+            {
+              "recipe": "recipe_oden",
+              "available": true,
+              "price": 750
+            },
+            {
+              "recipe": "recipe_hotdog",
+              "available": true,
+              "price": 650
+            },
+            {
+              "recipe": "recipe_riceball",
+              "available": true,
+              "price": 550
+            },
+            {
+              "recipe": "recipe_noodles",
+              "available": true,
+              "price": 1250
+            },
+            {
+              "recipe": "recipe_rice",
+              "available": true,
+              "price": 1350
+            }
+          ],
+          "stats": {
+            "arrivals": 26,
+            "active": 2,
+            "served": 4,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 1,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 17,
+              "queue_timeout": 3,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          },
+          "sales": 4,
+          "mealSales": 1,
+          "minute": 1226
+        },
+        "restored": {
+          "state": {
+            "task": "cook",
+            "onDuty": false,
+            "stationedAtCheckout": false,
+            "work": {
+              "phase": "off_duty",
+              "position": {
+                "x": 552,
+                "y": 312
+              },
+              "motionRevision": 0,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 76,
+              "targetShelfId": null,
+              "targetName": null,
+              "statusLabel": "离岗"
+            }
+          },
+          "offers": [],
+          "station": {
+            "id": "shelf_daily_main",
+            "containerId": "shop_shelf_daily",
+            "orderPoint": {
+              "x": 520,
+              "y": 152
+            },
+            "pickupPoint": {
+              "x": 600,
+              "y": 152
+            },
+            "workerPoint": {
+              "x": 552,
+              "y": 312
+            },
+            "orderPointId": "nav_32_09",
+            "pickupPointId": "nav_37_09",
+            "workerPointId": "nav_34_19",
+            "rect": {
+              "x": 480,
+              "y": 192,
+              "width": 160,
+              "height": 80
+            }
+          },
+          "seats": [
+            {
+              "id": "deco_dining_table_1:rear_1",
+              "facilityId": "deco_dining_table_1",
+              "slot": "rear_1",
+              "pointId": "nav_42_24",
+              "position": {
+                "x": 680,
+                "y": 392
+              }
+            },
+            {
+              "id": "deco_dining_table_1:rear_2",
+              "facilityId": "deco_dining_table_1",
+              "slot": "rear_2",
+              "pointId": "nav_47_24",
+              "position": {
+                "x": 760,
+                "y": 392
+              }
+            }
+          ],
+          "visits": [
+            {
+              "customerId": "customer_000026",
+              "stationId": "shelf_daily_main",
+              "recipeId": "recipe_noodles",
+              "budgetCents": 1589,
+              "dineIn": true,
+              "patienceMinutes": 33,
+              "orderId": "food_order_customer_000026",
+              "requestedAt": 1227,
+              "deadline": 1260,
+              "lockedPriceCents": 1250,
+              "status": "queued",
+              "reason": "none",
+              "workerId": null,
+              "remainingWorkBps": 0,
+              "startedAt": null,
+              "readyAt": null,
+              "paidAt": null,
+              "collectedAt": null,
+              "seatId": null,
+              "seatDeadline": null,
+              "seatedAt": null,
+              "diningEndsAt": null,
+              "addonWanted": [],
+              "addonSelected": [],
+              "addonOrderId": null
+            }
+          ],
+          "shop": "open",
+          "warehouse": 38,
+          "ingredients": [
+            {
+              "id": "item_ingredient_broth",
+              "quantity": 5
+            },
+            {
+              "id": "item_ingredient_fishcake",
+              "quantity": 5
+            },
+            {
+              "id": "item_ingredient_sausage",
+              "quantity": 5
+            },
+            {
+              "id": "item_ingredient_bread",
+              "quantity": 5
+            },
+            {
+              "id": "item_ingredient_riceball",
+              "quantity": 5
+            },
+            {
+              "id": "item_ingredient_noodle",
+              "quantity": 4
+            },
+            {
+              "id": "item_ingredient_rice",
+              "quantity": 5
+            },
+            {
+              "id": "item_ingredient_topping",
+              "quantity": 4
+            }
+          ],
+          "menu": [
+            {
+              "recipe": "recipe_oden",
+              "available": true,
+              "price": 750
+            },
+            {
+              "recipe": "recipe_hotdog",
+              "available": true,
+              "price": 650
+            },
+            {
+              "recipe": "recipe_riceball",
+              "available": true,
+              "price": 550
+            },
+            {
+              "recipe": "recipe_noodles",
+              "available": true,
+              "price": 1250
+            },
+            {
+              "recipe": "recipe_rice",
+              "available": true,
+              "price": 1350
+            }
+          ],
+          "stats": {
+            "arrivals": 26,
+            "active": 2,
+            "served": 4,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 1,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 17,
+              "queue_timeout": 3,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          },
+          "sales": 4,
+          "mealSales": 1,
+          "minute": 1227
+        }
+      }
+    },
+    {
+      "label": "no page/network errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "url": "http://127.0.0.1:18037/town-shop-037/"
+}
