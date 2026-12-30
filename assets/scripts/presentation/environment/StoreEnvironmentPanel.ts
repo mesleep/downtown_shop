@@ -49,7 +49,7 @@ export class StoreEnvironmentPanel {
       values.forEach((v,i)=>button(v.text,-inner/2+width/2+i*(width+8),row,width,v.action,v.active,v.disabled??false,v.fill));
     };
     const tabs:readonly {id:Page;name:string}[]=[{id:"surfaces",name:"墙纸地砖"},{id:"shelf",name:"货架挂件"},{id:"wall",name:"墙面挂饰"},{id:"speaker",name:"音响"}];
-    choices(tabs.map(t=>({text:t.name,active:this.page===t.id,action:()=>{this.page=t.id;this.render();}})),0);
+    choices(tabs.map(t=>({text:t.name,active:this.page===t.id,action:()=>{this.page=t.id;this.draftSpeaker=null;if(t.id==="speaker"&&s.speaker!==null){const existing=view.wallSlots.findIndex(p=>p.wallId===s.speaker?.wallId&&p.slot===s.speaker?.slot);if(existing>=0)this.wallIndex=existing;}this.render();}})),0);
     if(this.page==="surfaces"){
       label("SurfaceInfo",`舒适 +${view.surfaceComfort} · 无额外占格`,1,WARM);
       choices(keys(WALLPAPERS).map(id=>({text:WALLPAPERS[id].name+(s.wallpaperId===id?" ✓":""),active:s.wallpaperId===id,action:()=>this.issue({kind:"wallpaper",id:id as WallpaperId})})),2);

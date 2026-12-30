@@ -13,3 +13,4 @@
 
 ## 独立实现/结果 · NEEDS_REVIEW
 新增 StoreEnvironment 纯数据/应用、Cocos实际管理面板、店内材质/挂件/墙面/音响图形处理、复用现有BGM临时音量与原 StoreLayoutDemandPolicy 可选净增益。严格真实布局与经济接口；本分支未接入GameRuntime、GameSave、顾客评价或正式按钮，由根协调A后合入。Core 941/941、两项TS检查（完整用已有prototype需要resolveJsonModule）和真实Creator 3.8.8 Web Mobile构建成功；实际新正式入口未开放、未主观验收或听感验证。根具体接线 API 与真实检查详见 [证据](../evidence/TASK-035C/README.md)。
+- 面板验收前复盘：从其它标签切换进音响页时，应默认选择既有音响合法墙位，避免只改曲目/音量却误移动。修正切页选择；正式UI点击待根验收。
