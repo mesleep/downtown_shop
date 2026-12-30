@@ -1,3 +1,4 @@
+import { closedStoreAreas } from "../../domain/layout/StoreLayoutRules";
 /**
  * TASK-011C — 室内布局 → 玩家碰撞/交互的运行时区域视图（纯函数，不改区域注册表/配置/存档）。
  *
@@ -45,6 +46,9 @@ export function buildShopRuntimeRegion(
       // 墙体只是碰撞边界，不在世界内画「南侧左墙/南侧右墙」等标签；收银台/库存区保留名牌。
       ...(region.kind !== "wall" ? { displayName: region.displayName } : {}),
     }));
+  for (const area of closedStoreAreas(snapshot, definition)) {
+    fixedObstacles.push({ id: "closed_" + area.id, kind: "wall", ...area.rect });
+  }
   const interior = snapshot.instances
     .filter((instance) => instance.spaceId === "shop_floor")
     .slice()

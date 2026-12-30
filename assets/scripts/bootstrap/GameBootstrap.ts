@@ -1272,6 +1272,7 @@ export class GameBootstrap extends Component {
     // 事务入口（几何+可达性+容量/品类+费用+扣费一次校验），避免 UI 直接提交半套状态。
     const editorService = new Proxy(runtime.storeLayout, {
       get: (target, property) => {
+        if (property === "draftCost") return () => runtime.getDraftCharges().reduce((sum, f) => sum + f.amountCents, 0);
         if (property === "commitDraft") return () => runtime.commitStoreLayoutDraft();
         const value = Reflect.get(target, property, target);
         return typeof value === "function" ? (value as (...args: unknown[]) => unknown).bind(target) : value;

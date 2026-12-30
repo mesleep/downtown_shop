@@ -1,3 +1,4 @@
+import { closedStoreAreas } from "./StoreLayoutRules";
 /**
  * TASK-011C — 商店布局可达性校验（纯 TS；不 import cc / DOM / Node API，不读时间、不取随机）。
  *
@@ -352,7 +353,7 @@ export function buildStoreAccessNavigation(
   const columns = Math.floor(world.width / grid);
   const rows = Math.floor(world.height / grid);
 
-  const fixedBlockers: StoreRect[] = [];
+  const fixedBlockers: StoreRect[] = closedStoreAreas(snapshot, definition).map(area => ({ ...area.rect }));
   for (const region of definition.fixedRegions) {
     if (region.kind === "entrance") continue;
     fixedBlockers.push({ x: region.rect.x, y: region.rect.y, width: region.rect.width, height: region.rect.height });

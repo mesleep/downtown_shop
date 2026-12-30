@@ -30,7 +30,8 @@ import type {
 } from "../../../assets/scripts/domain/layout/StoreLayoutTypes";
 
 const definition = getBuiltinStoreLayoutDefinition();
-const defaultSnapshot = definition.defaultLayout;
+// 保留 011C 全开放面积的精确路线基准，另测新档锁区。
+const defaultSnapshot = { ...definition.defaultLayout, unlockedRegions: ["north_bay"] };
 
 const CORRIDOR_MESSAGE = "无法放置：挡住入口（入口附近没有≥64px 的通道）";
 const OCCUPIED_MESSAGE = "无法放置：挡住入口（入口或进店出生点被占用）";
@@ -909,6 +910,7 @@ describe("TASK-011C StoreAccessibility 问题顺序与综合场景", () => {
     // 冻结入参也可调用（不写入）。
     const frozen = Object.freeze({
       schemaVersion: snapshot.schemaVersion,
+      unlockedRegions: Object.freeze([...snapshot.unlockedRegions]),
       instances: Object.freeze(snapshot.instances.map((instance) => Object.freeze({ ...instance }))),
     }) as StoreLayoutSnapshot;
     expect(validateStoreLayoutAccessibility(frozen, definition)).toEqual(report);

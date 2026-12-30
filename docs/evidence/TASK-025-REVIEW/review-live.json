@@ -1,0 +1,1982 @@
+{
+  "results": {
+    "mode": "desktop",
+    "url": "http://127.0.0.1:18027/town-shop-025-review-v2/",
+    "checks": [
+      {
+        "name": "actual drag moves snack shelf 6 grid rows",
+        "pass": true,
+        "detail": {
+          "id": "shelf_snacks_main",
+          "catalogId": "shelf_snacks",
+          "kind": "shelf",
+          "area": "interior",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "gridX": 9,
+          "gridY": 32,
+          "rotation": 0,
+          "level": 1
+        }
+      },
+      {
+        "name": "committed collision and service location changed together",
+        "pass": true,
+        "detail": [
+          {
+            "id": "shelf_daily_main",
+            "x": 480,
+            "y": 416,
+            "width": 224,
+            "height": 64,
+            "displayName": "日用品货架"
+          },
+          {
+            "id": "shelf_snacks_main",
+            "x": 144,
+            "y": 512,
+            "width": 208,
+            "height": 64,
+            "displayName": "零食货架"
+          },
+          {
+            "id": "shelf_stationery_main",
+            "x": 752,
+            "y": 416,
+            "width": 160,
+            "height": 64,
+            "displayName": "文具货架"
+          }
+        ]
+      },
+      {
+        "name": "player walks through old shelf footprint",
+        "pass": true,
+        "detail": {
+          "x": 237.33333333333184,
+          "y": 494.00000000000125
+        }
+      },
+      {
+        "name": "player blocked at relocated shelf",
+        "pass": true,
+        "detail": {
+          "x": 237.33333333333184,
+          "y": 502
+        }
+      },
+      {
+        "name": "actual customer walk samples never enter shifted shelf",
+        "pass": true,
+        "detail": {
+          "samples": 183,
+          "crossed": []
+        }
+      },
+      {
+        "name": "real checkout after layout move",
+        "pass": true,
+        "detail": {
+          "customers": [
+            {
+              "id": "customer_000001",
+              "status": "leaving",
+              "orderId": null,
+              "pathHead": "customer_queue_01",
+              "pathTail": "customer_exit",
+              "position": {
+                "x": 728,
+                "y": 72
+              }
+            },
+            {
+              "id": "customer_000002",
+              "status": "walking_to_queue",
+              "orderId": "store_order_shop_main_customer_000002_1",
+              "pathHead": "customer_center",
+              "pathTail": "customer_queue_01",
+              "position": {
+                "x": 472,
+                "y": 328
+              }
+            },
+            {
+              "id": "customer_000003",
+              "status": "browsing",
+              "orderId": null,
+              "pathHead": "customer_entrance",
+              "pathTail": "customer_east",
+              "position": {
+                "x": 616,
+                "y": 328
+              }
+            }
+          ],
+          "orders": [
+            {
+              "status": "completed"
+            },
+            {
+              "status": "reserved"
+            }
+          ],
+          "sales": 1,
+          "shelf": 49,
+          "time": {
+            "dayIndex": 0,
+            "minuteOfDay": 564
+          },
+          "staff": {
+            "task": "cashier",
+            "onDuty": true,
+            "stationedAtCheckout": true
+          }
+        }
+      }
+    ],
+    "errors": [],
+    "labels": {},
+    "viewport": {
+      "visible": {
+        "width": 1280,
+        "height": 720
+      },
+      "frame": {
+        "width": 1280,
+        "height": 720
+      },
+      "canvas": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720,
+        "top": 0,
+        "right": 1280,
+        "bottom": 720,
+        "left": 0
+      }
+    }
+  },
+  "traces": [
+    {
+      "id": "customer_000001",
+      "status": "walking_to_browse",
+      "x": 480,
+      "y": 64
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_browse",
+      "x": 480,
+      "y": 64
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_browse",
+      "x": 480,
+      "y": 64
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_browse",
+      "x": 478.0614958949908,
+      "y": 127.97063546530441
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_browse",
+      "x": 478.0614958949908,
+      "y": 127.97063546530441
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_browse",
+      "x": 476.12299178998154,
+      "y": 191.94127093060882
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_browse",
+      "x": 476.12299178998154,
+      "y": 191.94127093060882
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_browse",
+      "x": 476.12299178998154,
+      "y": 191.94127093060882
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_browse",
+      "x": 474.18448768497234,
+      "y": 255.91190639591323
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_browse",
+      "x": 474.18448768497234,
+      "y": 255.91190639591323
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_browse",
+      "x": 472.2459835799631,
+      "y": 319.88254186121765
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_browse",
+      "x": 472.2459835799631,
+      "y": 319.88254186121765
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_browse",
+      "x": 472.2459835799631,
+      "y": 319.88254186121765
+    },
+    {
+      "id": "customer_000001",
+      "status": "browsing",
+      "x": 472,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "browsing",
+      "x": 472,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "browsing",
+      "x": 472,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "browsing",
+      "x": 472,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "browsing",
+      "x": 472,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "browsing",
+      "x": 472,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "browsing",
+      "x": 472,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "browsing",
+      "x": 472,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "browsing",
+      "x": 472,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "browsing",
+      "x": 472,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "browsing",
+      "x": 472,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "browsing",
+      "x": 472,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_shelf",
+      "x": 472,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_shelf",
+      "x": 472,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_shelf",
+      "x": 472,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_shelf",
+      "x": 536,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_shelf",
+      "x": 536,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_shelf",
+      "x": 600,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_shelf",
+      "x": 600,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_shelf",
+      "x": 598.6722830772298,
+      "y": 372.7632687171563
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_shelf",
+      "x": 598.6722830772298,
+      "y": 372.7632687171563
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_shelf",
+      "x": 598.6722830772298,
+      "y": 372.7632687171563
+    },
+    {
+      "id": "customer_000001",
+      "status": "selecting",
+      "x": 592,
+      "y": 390
+    },
+    {
+      "id": "customer_000001",
+      "status": "selecting",
+      "x": 592,
+      "y": 390
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 592,
+      "y": 390
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_browse",
+      "x": 480,
+      "y": 64
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 592,
+      "y": 390
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_browse",
+      "x": 480,
+      "y": 64
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 592,
+      "y": 390
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_browse",
+      "x": 480,
+      "y": 64
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 615.1036225636935,
+      "y": 330.3156417104583
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_browse",
+      "x": 478.0614958949908,
+      "y": 127.97063546530441
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 615.1036225636935,
+      "y": 330.3156417104583
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_browse",
+      "x": 478.0614958949908,
+      "y": 127.97063546530441
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 554.4830805543786,
+      "y": 328
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_browse",
+      "x": 476.12299178998154,
+      "y": 191.94127093060882
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 554.4830805543786,
+      "y": 328
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_browse",
+      "x": 476.12299178998154,
+      "y": 191.94127093060882
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 554.4830805543786,
+      "y": 328
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_browse",
+      "x": 476.12299178998154,
+      "y": 191.94127093060882
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 490.4830805543786,
+      "y": 328
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_browse",
+      "x": 474.18448768497234,
+      "y": 255.91190639591323
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 490.4830805543786,
+      "y": 328
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_browse",
+      "x": 474.18448768497234,
+      "y": 255.91190639591323
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 473.37866773738614,
+      "y": 282.5039646662583
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_browse",
+      "x": 472.2459835799631,
+      "y": 319.88254186121765
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 473.37866773738614,
+      "y": 282.5039646662583
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_browse",
+      "x": 472.2459835799631,
+      "y": 319.88254186121765
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 473.37866773738614,
+      "y": 282.5039646662583
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_browse",
+      "x": 472.2459835799631,
+      "y": 319.88254186121765
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 475.31717184239534,
+      "y": 218.53332920095386
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_browse",
+      "x": 416.12118430750684,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 475.31717184239534,
+      "y": 218.53332920095386
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_browse",
+      "x": 416.12118430750684,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 477.25567594740454,
+      "y": 154.56269373564945
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_browse",
+      "x": 352.12118430750684,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 477.25567594740454,
+      "y": 154.56269373564945
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_browse",
+      "x": 352.12118430750684,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 477.25567594740454,
+      "y": 154.56269373564945
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_browse",
+      "x": 352.12118430750684,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 479.1941800524138,
+      "y": 90.59205827034503
+    },
+    {
+      "id": "customer_000002",
+      "status": "browsing",
+      "x": 328,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 479.1941800524138,
+      "y": 90.59205827034503
+    },
+    {
+      "id": "customer_000002",
+      "status": "browsing",
+      "x": 328,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 517.3762936316598,
+      "y": 65.20568689134386
+    },
+    {
+      "id": "customer_000002",
+      "status": "browsing",
+      "x": 328,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 517.3762936316598,
+      "y": 65.20568689134386
+    },
+    {
+      "id": "customer_000002",
+      "status": "browsing",
+      "x": 328,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 517.3762936316598,
+      "y": 65.20568689134386
+    },
+    {
+      "id": "customer_000002",
+      "status": "browsing",
+      "x": 328,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 581.3430209494006,
+      "y": 67.26912970804518
+    },
+    {
+      "id": "customer_000002",
+      "status": "browsing",
+      "x": 328,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 581.3430209494006,
+      "y": 67.26912970804518
+    },
+    {
+      "id": "customer_000002",
+      "status": "browsing",
+      "x": 328,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 645.3097482671413,
+      "y": 69.3325725247465
+    },
+    {
+      "id": "customer_000002",
+      "status": "browsing",
+      "x": 328,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 645.3097482671413,
+      "y": 69.3325725247465
+    },
+    {
+      "id": "customer_000002",
+      "status": "browsing",
+      "x": 328,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 645.3097482671413,
+      "y": 69.3325725247465
+    },
+    {
+      "id": "customer_000002",
+      "status": "browsing",
+      "x": 328,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 709.2764755848821,
+      "y": 71.39601534144781
+    },
+    {
+      "id": "customer_000002",
+      "status": "browsing",
+      "x": 328,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "walking_to_queue",
+      "x": 709.2764755848821,
+      "y": 71.39601534144781
+    },
+    {
+      "id": "customer_000002",
+      "status": "browsing",
+      "x": 328,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "browsing",
+      "x": 328,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "browsing",
+      "x": 328,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "browsing",
+      "x": 328,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "browsing",
+      "x": 328,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "browsing",
+      "x": 328,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_shelf",
+      "x": 328,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_shelf",
+      "x": 328,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_shelf",
+      "x": 299.0895908243372,
+      "y": 385.098058121934
+    },
+    {
+      "id": "customer_000003",
+      "status": "walking_to_browse",
+      "x": 480,
+      "y": 64
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_shelf",
+      "x": 299.0895908243372,
+      "y": 385.098058121934
+    },
+    {
+      "id": "customer_000003",
+      "status": "walking_to_browse",
+      "x": 480,
+      "y": 64
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_shelf",
+      "x": 299.0895908243372,
+      "y": 385.098058121934
+    },
+    {
+      "id": "customer_000003",
+      "status": "walking_to_browse",
+      "x": 480,
+      "y": 64
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_shelf",
+      "x": 270.17918164867444,
+      "y": 442.196116243868
+    },
+    {
+      "id": "customer_000003",
+      "status": "walking_to_browse",
+      "x": 478.0614958949908,
+      "y": 127.97063546530441
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_shelf",
+      "x": 270.17918164867444,
+      "y": 442.196116243868
+    },
+    {
+      "id": "customer_000003",
+      "status": "walking_to_browse",
+      "x": 478.0614958949908,
+      "y": 127.97063546530441
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "selecting",
+      "x": 248,
+      "y": 486
+    },
+    {
+      "id": "customer_000003",
+      "status": "walking_to_browse",
+      "x": 476.12299178998154,
+      "y": 191.94127093060882
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "selecting",
+      "x": 248,
+      "y": 486
+    },
+    {
+      "id": "customer_000003",
+      "status": "walking_to_browse",
+      "x": 476.12299178998154,
+      "y": 191.94127093060882
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "selecting",
+      "x": 248,
+      "y": 486
+    },
+    {
+      "id": "customer_000003",
+      "status": "walking_to_browse",
+      "x": 476.12299178998154,
+      "y": 191.94127093060882
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_queue",
+      "x": 248,
+      "y": 486
+    },
+    {
+      "id": "customer_000003",
+      "status": "walking_to_browse",
+      "x": 474.18448768497234,
+      "y": 255.91190639591323
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_queue",
+      "x": 248,
+      "y": 486
+    },
+    {
+      "id": "customer_000003",
+      "status": "walking_to_browse",
+      "x": 474.18448768497234,
+      "y": 255.91190639591323
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_queue",
+      "x": 276.9104091756628,
+      "y": 428.901941878066
+    },
+    {
+      "id": "customer_000003",
+      "status": "walking_to_browse",
+      "x": 472.2459835799631,
+      "y": 319.88254186121765
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_queue",
+      "x": 276.9104091756628,
+      "y": 428.901941878066
+    },
+    {
+      "id": "customer_000003",
+      "status": "walking_to_browse",
+      "x": 472.2459835799631,
+      "y": 319.88254186121765
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_queue",
+      "x": 276.9104091756628,
+      "y": 428.901941878066
+    },
+    {
+      "id": "customer_000003",
+      "status": "walking_to_browse",
+      "x": 472.2459835799631,
+      "y": 319.88254186121765
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_queue",
+      "x": 305.82081835132556,
+      "y": 371.803883756132
+    },
+    {
+      "id": "customer_000003",
+      "status": "walking_to_browse",
+      "x": 527.8788156924932,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_queue",
+      "x": 305.82081835132556,
+      "y": 371.803883756132
+    },
+    {
+      "id": "customer_000003",
+      "status": "walking_to_browse",
+      "x": 527.8788156924932,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_queue",
+      "x": 342.90115754189696,
+      "y": 328
+    },
+    {
+      "id": "customer_000003",
+      "status": "walking_to_browse",
+      "x": 591.8788156924932,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_queue",
+      "x": 342.90115754189696,
+      "y": 328
+    },
+    {
+      "id": "customer_000003",
+      "status": "walking_to_browse",
+      "x": 591.8788156924932,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_queue",
+      "x": 342.90115754189696,
+      "y": 328
+    },
+    {
+      "id": "customer_000003",
+      "status": "walking_to_browse",
+      "x": 591.8788156924932,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_queue",
+      "x": 406.90115754189696,
+      "y": 328
+    },
+    {
+      "id": "customer_000003",
+      "status": "browsing",
+      "x": 616,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_queue",
+      "x": 406.90115754189696,
+      "y": 328
+    },
+    {
+      "id": "customer_000003",
+      "status": "browsing",
+      "x": 616,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_queue",
+      "x": 470.90115754189696,
+      "y": 328
+    },
+    {
+      "id": "customer_000003",
+      "status": "browsing",
+      "x": 616,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_queue",
+      "x": 470.90115754189696,
+      "y": 328
+    },
+    {
+      "id": "customer_000003",
+      "status": "browsing",
+      "x": 616,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "queued",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_queue",
+      "x": 470.90115754189696,
+      "y": 328
+    },
+    {
+      "id": "customer_000003",
+      "status": "browsing",
+      "x": 616,
+      "y": 328
+    },
+    {
+      "id": "customer_000001",
+      "status": "leaving",
+      "x": 728,
+      "y": 72
+    },
+    {
+      "id": "customer_000002",
+      "status": "walking_to_queue",
+      "x": 472,
+      "y": 328
+    },
+    {
+      "id": "customer_000003",
+      "status": "browsing",
+      "x": 616,
+      "y": 328
+    }
+  ],
+  "last": {
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "leaving",
+        "orderId": null,
+        "pathHead": "customer_queue_01",
+        "pathTail": "customer_exit",
+        "position": {
+          "x": 728,
+          "y": 72
+        }
+      },
+      {
+        "id": "customer_000002",
+        "status": "walking_to_queue",
+        "orderId": "store_order_shop_main_customer_000002_1",
+        "pathHead": "customer_center",
+        "pathTail": "customer_queue_01",
+        "position": {
+          "x": 472,
+          "y": 328
+        }
+      },
+      {
+        "id": "customer_000003",
+        "status": "browsing",
+        "orderId": null,
+        "pathHead": "customer_entrance",
+        "pathTail": "customer_east",
+        "position": {
+          "x": 616,
+          "y": 328
+        }
+      }
+    ],
+    "orders": [
+      {
+        "status": "completed"
+      },
+      {
+        "status": "reserved"
+      }
+    ],
+    "sales": 1,
+    "shelf": 49,
+    "time": {
+      "dayIndex": 0,
+      "minuteOfDay": 564
+    },
+    "staff": {
+      "task": "cashier",
+      "onDuty": true,
+      "stationedAtCheckout": true
+    }
+  },
+  "layout": {
+    "committed": {
+      "schemaVersion": 3,
+      "unlockedRegions": [],
+      "instances": [
+        {
+          "id": "ext_default_bench",
+          "catalogId": "ext_bench",
+          "kind": "decoration",
+          "area": "exterior",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "gridX": 1,
+          "gridY": 0,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "ext_default_bike",
+          "catalogId": "ext_bike",
+          "kind": "decoration",
+          "area": "exterior",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "gridX": 20,
+          "gridY": 2,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "ext_default_plant",
+          "catalogId": "ext_pot_plant",
+          "kind": "decoration",
+          "area": "exterior",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "gridX": 1,
+          "gridY": 3,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "facade_awning",
+          "catalogId": "ext_awning_red",
+          "kind": "decoration",
+          "area": "exterior",
+          "spaceId": "shop_facade",
+          "slotId": "awning",
+          "gridX": 39,
+          "gridY": 58,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "facade_door_mat",
+          "catalogId": "ext_door_mat",
+          "kind": "decoration",
+          "area": "exterior",
+          "spaceId": "shop_facade",
+          "slotId": "door_mat",
+          "gridX": 42,
+          "gridY": 55,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "facade_doorlamp",
+          "catalogId": "ext_lamp_lantern",
+          "kind": "decoration",
+          "area": "exterior",
+          "spaceId": "shop_facade",
+          "slotId": "doorlamp",
+          "gridX": 40,
+          "gridY": 58,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "facade_signboard",
+          "catalogId": "ext_sign_warm",
+          "kind": "decoration",
+          "area": "exterior",
+          "spaceId": "shop_facade",
+          "slotId": "signboard",
+          "gridX": 40,
+          "gridY": 64,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "facade_window_left",
+          "catalogId": "ext_window_goods",
+          "kind": "decoration",
+          "area": "exterior",
+          "spaceId": "shop_facade",
+          "slotId": "window_left",
+          "gridX": 35,
+          "gridY": 58,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "facade_window_right",
+          "catalogId": "ext_window_goods",
+          "kind": "decoration",
+          "area": "exterior",
+          "spaceId": "shop_facade",
+          "slotId": "window_right",
+          "gridX": 49,
+          "gridY": 58,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "shelf_daily_main",
+          "catalogId": "shelf_daily",
+          "kind": "shelf",
+          "area": "interior",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "gridX": 30,
+          "gridY": 26,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "shelf_snacks_main",
+          "catalogId": "shelf_snacks",
+          "kind": "shelf",
+          "area": "interior",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "gridX": 9,
+          "gridY": 32,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "shelf_stationery_main",
+          "catalogId": "shelf_stationery",
+          "kind": "shelf",
+          "area": "interior",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "gridX": 47,
+          "gridY": 26,
+          "rotation": 0,
+          "level": 1
+        }
+      ]
+    },
+    "renderable": {
+      "schemaVersion": 3,
+      "unlockedRegions": [],
+      "instances": [
+        {
+          "id": "ext_default_bench",
+          "catalogId": "ext_bench",
+          "kind": "decoration",
+          "area": "exterior",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "gridX": 1,
+          "gridY": 0,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "ext_default_bike",
+          "catalogId": "ext_bike",
+          "kind": "decoration",
+          "area": "exterior",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "gridX": 20,
+          "gridY": 2,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "ext_default_plant",
+          "catalogId": "ext_pot_plant",
+          "kind": "decoration",
+          "area": "exterior",
+          "spaceId": "shop_frontage",
+          "slotId": null,
+          "gridX": 1,
+          "gridY": 3,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "facade_awning",
+          "catalogId": "ext_awning_red",
+          "kind": "decoration",
+          "area": "exterior",
+          "spaceId": "shop_facade",
+          "slotId": "awning",
+          "gridX": 39,
+          "gridY": 58,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "facade_door_mat",
+          "catalogId": "ext_door_mat",
+          "kind": "decoration",
+          "area": "exterior",
+          "spaceId": "shop_facade",
+          "slotId": "door_mat",
+          "gridX": 42,
+          "gridY": 55,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "facade_doorlamp",
+          "catalogId": "ext_lamp_lantern",
+          "kind": "decoration",
+          "area": "exterior",
+          "spaceId": "shop_facade",
+          "slotId": "doorlamp",
+          "gridX": 40,
+          "gridY": 58,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "facade_signboard",
+          "catalogId": "ext_sign_warm",
+          "kind": "decoration",
+          "area": "exterior",
+          "spaceId": "shop_facade",
+          "slotId": "signboard",
+          "gridX": 40,
+          "gridY": 64,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "facade_window_left",
+          "catalogId": "ext_window_goods",
+          "kind": "decoration",
+          "area": "exterior",
+          "spaceId": "shop_facade",
+          "slotId": "window_left",
+          "gridX": 35,
+          "gridY": 58,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "facade_window_right",
+          "catalogId": "ext_window_goods",
+          "kind": "decoration",
+          "area": "exterior",
+          "spaceId": "shop_facade",
+          "slotId": "window_right",
+          "gridX": 49,
+          "gridY": 58,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "shelf_daily_main",
+          "catalogId": "shelf_daily",
+          "kind": "shelf",
+          "area": "interior",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "gridX": 30,
+          "gridY": 26,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "shelf_snacks_main",
+          "catalogId": "shelf_snacks",
+          "kind": "shelf",
+          "area": "interior",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "gridX": 9,
+          "gridY": 32,
+          "rotation": 0,
+          "level": 1
+        },
+        {
+          "id": "shelf_stationery_main",
+          "catalogId": "shelf_stationery",
+          "kind": "shelf",
+          "area": "interior",
+          "spaceId": "shop_floor",
+          "slotId": null,
+          "gridX": 47,
+          "gridY": 26,
+          "rotation": 0,
+          "level": 1
+        }
+      ]
+    },
+    "renderableIssues": [],
+    "accessibility": {
+      "ok": true,
+      "issues": [],
+      "entranceReachCell": {
+        "gx": 29,
+        "gy": 3,
+        "x": 472,
+        "y": 56
+      },
+      "shelves": [
+        {
+          "instanceId": "shelf_daily_main",
+          "catalogId": "shelf_daily",
+          "containerId": "shop_shelf_daily",
+          "displayName": "日用品货架",
+          "interactionPoint": {
+            "x": 592,
+            "y": 390,
+            "radius": 70
+          },
+          "reachCell": {
+            "gx": 36,
+            "gy": 23,
+            "x": 584,
+            "y": 376
+          }
+        },
+        {
+          "instanceId": "shelf_snacks_main",
+          "catalogId": "shelf_snacks",
+          "containerId": "shop_shelf_snacks",
+          "displayName": "零食货架",
+          "interactionPoint": {
+            "x": 248,
+            "y": 486,
+            "radius": 70
+          },
+          "reachCell": {
+            "gx": 15,
+            "gy": 29,
+            "x": 248,
+            "y": 472
+          }
+        },
+        {
+          "instanceId": "shelf_stationery_main",
+          "catalogId": "shelf_stationery",
+          "containerId": "shop_shelf_stationery",
+          "displayName": "文具货架",
+          "interactionPoint": {
+            "x": 832,
+            "y": 390,
+            "radius": 70
+          },
+          "reachCell": {
+            "gx": 51,
+            "gy": 23,
+            "x": 824,
+            "y": 376
+          }
+        }
+      ],
+      "queueCells": [
+        {
+          "gx": 45,
+          "gy": 4,
+          "x": 728,
+          "y": 72
+        },
+        {
+          "gx": 47,
+          "gy": 4,
+          "x": 760,
+          "y": 72
+        },
+        {
+          "gx": 49,
+          "gy": 4,
+          "x": 792,
+          "y": 72
+        }
+      ],
+      "storageReachCell": {
+        "gx": 13,
+        "gy": 5,
+        "x": 216,
+        "y": 88
+      },
+      "checkoutReachCell": {
+        "gx": 47,
+        "gy": 4,
+        "x": 760,
+        "y": 72
+      },
+      "reachableCellCount": 1287
+    },
+    "exteriorEffects": {
+      "attractionBonusBps": 1300,
+      "footfallWeightBonusBps": 600,
+      "shopAttractionBonusBps": 700,
+      "firstPurchaseIntentBonusBps": 0,
+      "contributions": [
+        {
+          "kind": "shop_attraction",
+          "sourceInstanceId": "ext_default_bench",
+          "sourceCatalogId": "ext_bench",
+          "sourceDisplayName": "木长椅",
+          "targetTags": [
+            "customer"
+          ],
+          "valueBps": 200,
+          "capBps": 1500,
+          "radiusCells": 8,
+          "capped": false
+        },
+        {
+          "kind": "shop_attraction",
+          "sourceInstanceId": "facade_door_mat",
+          "sourceCatalogId": "ext_door_mat",
+          "sourceDisplayName": "欢迎门垫",
+          "targetTags": [
+            "customer"
+          ],
+          "valueBps": 100,
+          "capBps": 1500,
+          "radiusCells": 8,
+          "capped": false
+        },
+        {
+          "kind": "shop_attraction",
+          "sourceInstanceId": "facade_doorlamp",
+          "sourceCatalogId": "ext_lamp_lantern",
+          "sourceDisplayName": "灯笼门灯",
+          "targetTags": [
+            "shop"
+          ],
+          "valueBps": 300,
+          "capBps": 1500,
+          "radiusCells": 8,
+          "capped": false
+        },
+        {
+          "kind": "shop_attraction",
+          "sourceInstanceId": "ext_default_plant",
+          "sourceCatalogId": "ext_pot_plant",
+          "sourceDisplayName": "盆栽绿植",
+          "targetTags": [
+            "customer"
+          ],
+          "valueBps": 100,
+          "capBps": 1500,
+          "radiusCells": 8,
+          "capped": false
+        },
+        {
+          "kind": "footfall_weight",
+          "sourceInstanceId": "ext_default_bike",
+          "sourceCatalogId": "ext_bike",
+          "sourceDisplayName": "自行车",
+          "targetTags": [
+            "shop"
+          ],
+          "valueBps": 100,
+          "capBps": 1500,
+          "radiusCells": 8,
+          "capped": false
+        },
+        {
+          "kind": "footfall_weight",
+          "sourceInstanceId": "facade_signboard",
+          "sourceCatalogId": "ext_sign_warm",
+          "sourceDisplayName": "暖色木招牌",
+          "targetTags": [
+            "shop"
+          ],
+          "valueBps": 500,
+          "capBps": 1500,
+          "radiusCells": 8,
+          "capped": false
+        }
+      ]
+    },
+    "interiorDescriptions": [],
+    "effectivePrices": [],
+    "shopRegion": {
+      "obstacleCount": 11,
+      "shelfObstacles": [
+        {
+          "id": "shelf_daily_main",
+          "x": 480,
+          "y": 416,
+          "width": 224,
+          "height": 64,
+          "displayName": "日用品货架"
+        },
+        {
+          "id": "shelf_snacks_main",
+          "x": 144,
+          "y": 512,
+          "width": 208,
+          "height": 64,
+          "displayName": "零食货架"
+        },
+        {
+          "id": "shelf_stationery_main",
+          "x": 752,
+          "y": 416,
+          "width": 160,
+          "height": 64,
+          "displayName": "文具货架"
+        }
+      ],
+      "shelfInteractions": [
+        {
+          "id": "shop_shelf_daily",
+          "x": 592,
+          "y": 390,
+          "radius": 70
+        },
+        {
+          "id": "shop_shelf_snacks",
+          "x": 248,
+          "y": 486,
+          "radius": 70
+        },
+        {
+          "id": "shop_shelf_stationery",
+          "x": 832,
+          "y": 390,
+          "radius": 70
+        }
+      ],
+      "storageInteraction": {
+        "id": "shop_storage",
+        "type": "storage",
+        "position": {
+          "x": 210,
+          "y": 95
+        },
+        "interactionRadius": 70,
+        "displayName": "库存区"
+      },
+      "checkoutInteraction": {
+        "id": "shop_checkout",
+        "type": "checkout",
+        "position": {
+          "x": 755,
+          "y": 85
+        },
+        "interactionRadius": 70,
+        "displayName": "收银台"
+      }
+    },
+    "route": {
+      "pointCount": 1292,
+      "edgeCount": 2389,
+      "entrancePointId": "customer_entrance",
+      "exitPointId": "customer_exit",
+      "waitingPointIds": [
+        "customer_center",
+        "customer_west",
+        "customer_east"
+      ],
+      "queuePointIds": [
+        "customer_queue_01",
+        "customer_queue_02",
+        "customer_queue_03"
+      ],
+      "shelfAccessPoints": [
+        {
+          "containerId": "shop_shelf_snacks",
+          "pointId": "shelf_access_snacks",
+          "browsePointId": "customer_west"
+        },
+        {
+          "containerId": "shop_shelf_daily",
+          "pointId": "shelf_access_daily",
+          "browsePointId": "customer_east"
+        },
+        {
+          "containerId": "shop_shelf_stationery",
+          "pointId": "shelf_access_stationery",
+          "browsePointId": "customer_east"
+        }
+      ],
+      "canonicalPoints": [
+        {
+          "id": "customer_center",
+          "x": 472,
+          "y": 328
+        },
+        {
+          "id": "customer_east",
+          "x": 616,
+          "y": 328
+        },
+        {
+          "id": "customer_entrance",
+          "x": 480,
+          "y": 64
+        },
+        {
+          "id": "customer_exit",
+          "x": 480,
+          "y": 64
+        },
+        {
+          "id": "customer_queue_01",
+          "x": 728,
+          "y": 72
+        },
+        {
+          "id": "customer_queue_02",
+          "x": 760,
+          "y": 72
+        },
+        {
+          "id": "customer_queue_03",
+          "x": 792,
+          "y": 72
+        },
+        {
+          "id": "customer_west",
+          "x": 328,
+          "y": 328
+        },
+        {
+          "id": "shelf_access_daily",
+          "x": 592,
+          "y": 390
+        },
+        {
+          "id": "shelf_access_snacks",
+          "x": 248,
+          "y": 486
+        },
+        {
+          "id": "shelf_access_stationery",
+          "x": 832,
+          "y": 390
+        }
+      ]
+    },
+    "customers": [],
+    "player": {
+      "regionId": "scene_shop",
+      "position": {
+        "x": 480,
+        "y": 150
+      },
+      "facing": "down"
+    }
+  },
+  "seeded": {
+    "total": 50,
+    "wallet": 93050,
+    "purchase": {
+      "transactionId": "purchase:review-seed-025",
+      "totalCostCents": 6950,
+      "idempotent": false
+    },
+    "transfers": 10,
+    "staff": "cashier"
+  }
+}

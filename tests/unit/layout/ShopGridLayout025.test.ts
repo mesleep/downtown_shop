@@ -326,3 +326,33 @@ describe("TASK-025 货架规格：换型保留容器、真实容量/品类与收
 function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
+
+describe("025 review · 锁区与真实经营导航", () => {
+  it("新档锁区同时阻挡玩家与顾客，草稿不提前生效，确认一次同步开放", () => {
+    const r = newRuntime();
+    const wall = () => r.navigation.getCurrentRegion().obstacles.find(o=>o.id==="closed_north_bay");
+    const reach = () => validateStoreLayoutAccessibility(r.storeLayout.getSnapshot(), DEFINITION).reachableCellCount;
+    expect(wall()).toMatchObject({x:384,y:576,width:192,height:96});
+    expect(reach()).toBe(1281);
+    r.storeLayout.startDraft();
+    expect(r.storeLayout.unlockExtension("north_bay").ok).toBe(true);
+    expect(r.getDraftCharges()).toEqual([{targetId:"extension:north_bay",amountCents:12000}]);
+    expect(wall()).toBeDefined();
+    expect(r.commitStoreLayoutDraft().ok).toBe(true);
+    r.reconcileStoreLayoutAfterCommit();
+    expect(wall()).toBeUndefined();
+    expect(reach()).toBe(1391);
+    expect(r.commitStoreLayoutDraft().ok).toBe(false);
+    const restored = GameRuntime.restoreFromSave(save(r), CONFIG);
+    expect(restored.economy.getWalletBalanceCents()).toBe(88000);
+    expect(restored.navigation.getCurrentRegion().obstacles.some(o=>o.id==="closed_north_bay")).toBe(false);
+  });
+  it("旧版锁区内的 v3 脚位安全退出，保留原档与余额", () => {
+    const before = save(newRuntime());
+    const original = {...before, navigation:{...before.navigation,position:{x:480,y:624}}};
+    const restored = GameRuntime.restoreFromSave(original,CONFIG);
+    expect(restored.navigation.getLocationSnapshot().position.y).toBeLessThan(576);
+    expect(original.navigation.position.y).toBe(624);
+    expect(restored.economy.getWalletBalanceCents()).toBe(100000);
+  });
+});

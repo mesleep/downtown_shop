@@ -1743,3 +1743,8 @@ export function validateStoreLayoutResource(
     issues: [],
   };
 }
+
+/** 同一封闭区供玩家碰撞和顾客路径使用；旧 v2 的赠送权限已在还原时归一化。 */
+export function closedStoreAreas(snapshot: StoreLayoutSnapshot, definition: StoreLayoutDefinition) {
+  return definition.extensions.filter(area => !snapshot.unlockedRegions.includes(area.id));
+}

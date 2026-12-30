@@ -1,0 +1,132 @@
+{
+  "mode": "desktop",
+  "url": "http://127.0.0.1:18027/town-shop-025-review-v2/",
+  "checks": [
+    {
+      "name": "new store north bay physically closed and visually marked",
+      "pass": true,
+      "detail": {
+        "p": {
+          "x": 480,
+          "y": 150
+        },
+        "closed": {
+          "id": "closed_north_bay",
+          "kind": "wall",
+          "x": 384,
+          "y": 576,
+          "width": 192,
+          "height": 96
+        },
+        "wallet": 100000,
+        "reach": 1281,
+        "vis": true
+      }
+    },
+    {
+      "name": "player cannot walk into locked north bay",
+      "pass": true,
+      "detail": {
+        "p": {
+          "x": 488.00000000000006,
+          "y": 566
+        },
+        "blocked": true,
+        "wall": {
+          "id": "closed_north_bay",
+          "kind": "wall",
+          "x": 384,
+          "y": 576,
+          "width": 192,
+          "height": 96
+        }
+      }
+    },
+    {
+      "name": "fold panel allows rightmost shelf selection",
+      "pass": true,
+      "detail": "shelf_stationery_main"
+    },
+    {
+      "name": "correct small/large/special shelf names and capacities",
+      "pass": true,
+      "detail": [
+        "资金 ¥1000.00 · 库存 0 件",
+        "原架 40件  10×4  ¥0",
+        "小架 24件  8×4  ¥30",
+        "大架 60件  14×5  ¥85",
+        "专架 40件  10×4  ¥60"
+      ]
+    },
+    {
+      "name": "paid expansion is draft-only before confirm",
+      "pass": true,
+      "detail": {
+        "p": {
+          "x": 488.00000000000006,
+          "y": 566
+        },
+        "closed": {
+          "id": "closed_north_bay",
+          "kind": "wall",
+          "x": 384,
+          "y": 576,
+          "width": 192,
+          "height": 96
+        },
+        "wallet": 100000,
+        "reach": 1391,
+        "vis": true
+      }
+    },
+    {
+      "name": "confirmed north bay is open and charged once",
+      "pass": true,
+      "detail": {
+        "p": {
+          "x": 488.00000000000006,
+          "y": 566
+        },
+        "wallet": 88000,
+        "reach": 1391,
+        "vis": false
+      }
+    },
+    {
+      "name": "player walks into newly opened north bay",
+      "pass": true,
+      "detail": {
+        "p": {
+          "x": 488.00000000000006,
+          "y": 637.9999999999992
+        },
+        "wallet": 88000,
+        "reach": 1391,
+        "vis": false
+      }
+    }
+  ],
+  "errors": [],
+  "labels": {},
+  "viewport": {
+    "visible": {
+      "width": 1280,
+      "height": 720
+    },
+    "frame": {
+      "width": 1280,
+      "height": 720
+    },
+    "canvas": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 720,
+      "top": 0,
+      "right": 1280,
+      "bottom": 720,
+      "left": 0
+    }
+  },
+  "ok": true
+}

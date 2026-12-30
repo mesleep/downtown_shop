@@ -239,7 +239,7 @@ export class GameRuntime {
       [...config.getStoreLayoutDiagnostics(), ...collectedLayoutDiagnostics],
     );
     // TASK-011C：读档恢复布局后，同一份动态有效区域用于后续移动/交互/切场景；快照内容不变。
-    runtime.attachInitialStoreLayoutRuntime();
+    runtime.attachInitialStoreLayoutRuntime(false);
     // Post-construction invariant check before adopting: the real runtime's exports must equal
     // the already-validated snapshot section by section. This also proves no active service,
     // ledger row, reservation, employee task or sequence counter changed during restore.
@@ -265,6 +265,8 @@ export class GameRuntime {
     if (runtime.session.getPauseCount() !== 0 || runtime.isManualPauseActive()) {
       throw new GameSaveValidationError("SAVE_RESTORE_INVARIANT_FAILED", "$.session", "Restored runtime must not contain pause tokens; refusing to adopt paused restore state.");
     }
+    // 在原始快照逐段严格复核后，才做旧 025 锁区脚位的兼容处理。
+    runtime.recoverLegacyClosedAreaPlayerPosition();
     // TASK-010C：读档后对账活动事件→天气影响。同一事件包下这是幂等 no-op（不影响上面的快照复验）；
     // 若事件包已变化（事件被移除/新增天气效果），按 009C“未知事件保留记录、忽略效果”的语义在采用前修复天气投影。
     try {
@@ -312,8 +314,28 @@ export class GameRuntime {
    * TASK-011C：初始化运行时把已提交布局映射为玩家碰撞/交互有效区域（只存于 WorldNavigation 覆盖表，
    * 不修改区域注册表、配置或存档）。新局与读档都调用；重复调用幂等。
    */
-  public attachInitialStoreLayoutRuntime(): void {
-    this.navigation.setRegionOverride("scene_shop", buildStoreShopRegion(this.config, this.storeLayout));
+  public attachInitialStoreLayoutRuntime(recoverPlayer = true): void {
+    const region = buildStoreShopRegion(this.config, this.storeLayout);
+    this.navigation.setRegionOverride("scene_shop", region);
+    if (recoverPlayer) this.recoverLegacyClosedAreaPlayerPosition();
+  }
+
+  private recoverLegacyClosedAreaPlayerPosition(): void {
+    const region = this.navigation.getCurrentRegion();
+    if (region.id !== "scene_shop") return;
+    // 早期 v3 允许站在未开通的北区。只在加载该类冲突时寻找附近合法脚位。
+    const location = this.navigation.getLocationSnapshot();
+    if (location.regionId === region.id && !isWalkablePosition(region, location.position)) {
+      const { x, y } = location.position;
+      const closed = region.obstacles.find(o => o.id.startsWith("closed_") &&
+        x > o.x - region.collision.halfWidth && x < o.x + o.width + region.collision.halfWidth &&
+        y > o.y - region.collision.halfHeight && y < o.y + o.height + region.collision.halfHeight);
+      if (closed) {
+        const safe = [{ x, y: closed.y - 16 }, { x: 480, y: 150 }, { x: 480, y: 64 }]
+          .find(point => isWalkablePosition(region, point));
+        if (safe) this.navigation.ensurePlayerWalkable(safe);
+      }
+    }
   }
 
   /**
@@ -346,6 +368,31 @@ export class GameRuntime {
    * 候位点/通道）+ 货架容量/品类 + 余额预检；任何一项失败都不改正式布局、草稿、钱包或容器。
    * 成功时先提交布局，再以一次经营结算更新容量/品类并写费用账本；若结算意外失败则回滚布局与草稿。
    */
+  public getDraftCharges(): { targetId: string; amountCents: number }[] {
+    const draft = this.storeLayout.getDraft();
+    if (!draft) return [];
+    const candidate = draft.working;
+    const definition = this.storeLayout.getDefinition();
+    const baseById = new Map(draft.base.instances.map((instance) => [instance.id, instance] as const));
+    const fees: { targetId: string; amountCents: number }[] = [];
+    for (const instance of candidate.instances) {
+      if (instance.spaceId !== "shop_floor" || instance.kind !== "shelf") continue;
+      const before = baseById.get(instance.id);
+      if (before === undefined || before.catalogId === instance.catalogId) continue;
+      const entry = findStoreModuleCatalogEntry(definition, instance.catalogId);
+      const cost = entry?.shelfSpecCostCents ?? 0;
+      if (cost > 0) fees.push({ targetId: `shelf:${instance.id}:${instance.catalogId}`, amountCents: cost });
+    }
+    for (const extensionId of candidate.unlockedRegions) {
+      if (draft.base.unlockedRegions.includes(extensionId)) continue;
+      const extension = definition.extensions.find((item) => item.id === extensionId);
+      if (extension !== undefined && extension.costCents > 0) {
+        fees.push({ targetId: `extension:${extensionId}`, amountCents: extension.costCents });
+      }
+    }
+    return fees;
+  }
+
   public commitStoreLayoutDraft(): StoreLayoutCommitOutcome {
     const draft = this.storeLayout.getDraft();
     if (draft === null) {
@@ -405,23 +452,7 @@ export class GameRuntime {
     }
     if (issues.length > 0) return { ok: false, snapshot: null, issues };
 
-    const baseById = new Map(draft.base.instances.map((instance) => [instance.id, instance] as const));
-    const fees: { targetId: string; amountCents: number }[] = [];
-    for (const instance of candidate.instances) {
-      if (instance.spaceId !== "shop_floor" || instance.kind !== "shelf") continue;
-      const before = baseById.get(instance.id);
-      if (before === undefined || before.catalogId === instance.catalogId) continue;
-      const entry = findStoreModuleCatalogEntry(definition, instance.catalogId);
-      const cost = entry?.shelfSpecCostCents ?? 0;
-      if (cost > 0) fees.push({ targetId: `shelf:${instance.id}:${instance.catalogId}`, amountCents: cost });
-    }
-    for (const extensionId of candidate.unlockedRegions) {
-      if (draft.base.unlockedRegions.includes(extensionId)) continue;
-      const extension = definition.extensions.find((item) => item.id === extensionId);
-      if (extension !== undefined && extension.costCents > 0) {
-        fees.push({ targetId: `extension:${extensionId}`, amountCents: extension.costCents });
-      }
-    }
+    const fees = this.getDraftCharges();
     const totalFeeCents = fees.reduce((sum, fee) => sum + fee.amountCents, 0);
     if (totalFeeCents > this.economy.getWalletBalanceCents()) {
       return {

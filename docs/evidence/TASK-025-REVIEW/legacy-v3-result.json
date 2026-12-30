@@ -1,0 +1,382 @@
+{
+  "mode": "desktop",
+  "url": "http://127.0.0.1:18026/town-shop-025/",
+  "checks": [
+    {
+      "name": "old original locked v3 can stand north with live NPC",
+      "pass": true,
+      "detail": {
+        "old": {
+          "p": {
+            "x": 496.0000000000001,
+            "y": 634
+          },
+          "wallet": 93050,
+          "reach": 1391,
+          "vis": false
+        },
+        "cust": [
+          {
+            "id": "customer_000001",
+            "status": "walking_to_browse",
+            "journey": {
+              "path": [
+                "customer_entrance",
+                "customer_center"
+              ],
+              "targetIndex": 0,
+              "segmentProgress": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "legacy v3 active NPC save preserves stock, money, layout and customer IDs and relocates player safely",
+      "pass": true,
+      "detail": {
+        "before": {
+          "wallet": 93050,
+          "layout": {
+            "schemaVersion": 3,
+            "unlockedRegions": [],
+            "instances": [
+              {
+                "id": "ext_default_bench",
+                "catalogId": "ext_bench",
+                "kind": "decoration",
+                "area": "exterior",
+                "spaceId": "shop_frontage",
+                "slotId": null,
+                "gridX": 1,
+                "gridY": 0,
+                "rotation": 0,
+                "level": 1
+              },
+              {
+                "id": "ext_default_bike",
+                "catalogId": "ext_bike",
+                "kind": "decoration",
+                "area": "exterior",
+                "spaceId": "shop_frontage",
+                "slotId": null,
+                "gridX": 20,
+                "gridY": 2,
+                "rotation": 0,
+                "level": 1
+              },
+              {
+                "id": "ext_default_plant",
+                "catalogId": "ext_pot_plant",
+                "kind": "decoration",
+                "area": "exterior",
+                "spaceId": "shop_frontage",
+                "slotId": null,
+                "gridX": 1,
+                "gridY": 3,
+                "rotation": 0,
+                "level": 1
+              },
+              {
+                "id": "facade_awning",
+                "catalogId": "ext_awning_red",
+                "kind": "decoration",
+                "area": "exterior",
+                "spaceId": "shop_facade",
+                "slotId": "awning",
+                "gridX": 39,
+                "gridY": 58,
+                "rotation": 0,
+                "level": 1
+              },
+              {
+                "id": "facade_door_mat",
+                "catalogId": "ext_door_mat",
+                "kind": "decoration",
+                "area": "exterior",
+                "spaceId": "shop_facade",
+                "slotId": "door_mat",
+                "gridX": 42,
+                "gridY": 55,
+                "rotation": 0,
+                "level": 1
+              },
+              {
+                "id": "facade_doorlamp",
+                "catalogId": "ext_lamp_lantern",
+                "kind": "decoration",
+                "area": "exterior",
+                "spaceId": "shop_facade",
+                "slotId": "doorlamp",
+                "gridX": 40,
+                "gridY": 58,
+                "rotation": 0,
+                "level": 1
+              },
+              {
+                "id": "facade_signboard",
+                "catalogId": "ext_sign_warm",
+                "kind": "decoration",
+                "area": "exterior",
+                "spaceId": "shop_facade",
+                "slotId": "signboard",
+                "gridX": 40,
+                "gridY": 64,
+                "rotation": 0,
+                "level": 1
+              },
+              {
+                "id": "facade_window_left",
+                "catalogId": "ext_window_goods",
+                "kind": "decoration",
+                "area": "exterior",
+                "spaceId": "shop_facade",
+                "slotId": "window_left",
+                "gridX": 35,
+                "gridY": 58,
+                "rotation": 0,
+                "level": 1
+              },
+              {
+                "id": "facade_window_right",
+                "catalogId": "ext_window_goods",
+                "kind": "decoration",
+                "area": "exterior",
+                "spaceId": "shop_facade",
+                "slotId": "window_right",
+                "gridX": 49,
+                "gridY": 58,
+                "rotation": 0,
+                "level": 1
+              },
+              {
+                "id": "shelf_daily_main",
+                "catalogId": "shelf_daily",
+                "kind": "shelf",
+                "area": "interior",
+                "spaceId": "shop_floor",
+                "slotId": null,
+                "gridX": 30,
+                "gridY": 26,
+                "rotation": 0,
+                "level": 1
+              },
+              {
+                "id": "shelf_snacks_main",
+                "catalogId": "shelf_snacks",
+                "kind": "shelf",
+                "area": "interior",
+                "spaceId": "shop_floor",
+                "slotId": null,
+                "gridX": 9,
+                "gridY": 26,
+                "rotation": 0,
+                "level": 1
+              },
+              {
+                "id": "shelf_stationery_main",
+                "catalogId": "shelf_stationery",
+                "kind": "shelf",
+                "area": "interior",
+                "spaceId": "shop_floor",
+                "slotId": null,
+                "gridX": 47,
+                "gridY": 26,
+                "rotation": 0,
+                "level": 1
+              }
+            ]
+          },
+          "shelf": 50,
+          "customers": [
+            "customer_000001"
+          ]
+        },
+        "after": {
+          "wallet": 93050,
+          "layout": {
+            "schemaVersion": 3,
+            "unlockedRegions": [],
+            "instances": [
+              {
+                "id": "ext_default_bench",
+                "catalogId": "ext_bench",
+                "kind": "decoration",
+                "area": "exterior",
+                "spaceId": "shop_frontage",
+                "slotId": null,
+                "gridX": 1,
+                "gridY": 0,
+                "rotation": 0,
+                "level": 1
+              },
+              {
+                "id": "ext_default_bike",
+                "catalogId": "ext_bike",
+                "kind": "decoration",
+                "area": "exterior",
+                "spaceId": "shop_frontage",
+                "slotId": null,
+                "gridX": 20,
+                "gridY": 2,
+                "rotation": 0,
+                "level": 1
+              },
+              {
+                "id": "ext_default_plant",
+                "catalogId": "ext_pot_plant",
+                "kind": "decoration",
+                "area": "exterior",
+                "spaceId": "shop_frontage",
+                "slotId": null,
+                "gridX": 1,
+                "gridY": 3,
+                "rotation": 0,
+                "level": 1
+              },
+              {
+                "id": "facade_awning",
+                "catalogId": "ext_awning_red",
+                "kind": "decoration",
+                "area": "exterior",
+                "spaceId": "shop_facade",
+                "slotId": "awning",
+                "gridX": 39,
+                "gridY": 58,
+                "rotation": 0,
+                "level": 1
+              },
+              {
+                "id": "facade_door_mat",
+                "catalogId": "ext_door_mat",
+                "kind": "decoration",
+                "area": "exterior",
+                "spaceId": "shop_facade",
+                "slotId": "door_mat",
+                "gridX": 42,
+                "gridY": 55,
+                "rotation": 0,
+                "level": 1
+              },
+              {
+                "id": "facade_doorlamp",
+                "catalogId": "ext_lamp_lantern",
+                "kind": "decoration",
+                "area": "exterior",
+                "spaceId": "shop_facade",
+                "slotId": "doorlamp",
+                "gridX": 40,
+                "gridY": 58,
+                "rotation": 0,
+                "level": 1
+              },
+              {
+                "id": "facade_signboard",
+                "catalogId": "ext_sign_warm",
+                "kind": "decoration",
+                "area": "exterior",
+                "spaceId": "shop_facade",
+                "slotId": "signboard",
+                "gridX": 40,
+                "gridY": 64,
+                "rotation": 0,
+                "level": 1
+              },
+              {
+                "id": "facade_window_left",
+                "catalogId": "ext_window_goods",
+                "kind": "decoration",
+                "area": "exterior",
+                "spaceId": "shop_facade",
+                "slotId": "window_left",
+                "gridX": 35,
+                "gridY": 58,
+                "rotation": 0,
+                "level": 1
+              },
+              {
+                "id": "facade_window_right",
+                "catalogId": "ext_window_goods",
+                "kind": "decoration",
+                "area": "exterior",
+                "spaceId": "shop_facade",
+                "slotId": "window_right",
+                "gridX": 49,
+                "gridY": 58,
+                "rotation": 0,
+                "level": 1
+              },
+              {
+                "id": "shelf_daily_main",
+                "catalogId": "shelf_daily",
+                "kind": "shelf",
+                "area": "interior",
+                "spaceId": "shop_floor",
+                "slotId": null,
+                "gridX": 30,
+                "gridY": 26,
+                "rotation": 0,
+                "level": 1
+              },
+              {
+                "id": "shelf_snacks_main",
+                "catalogId": "shelf_snacks",
+                "kind": "shelf",
+                "area": "interior",
+                "spaceId": "shop_floor",
+                "slotId": null,
+                "gridX": 9,
+                "gridY": 26,
+                "rotation": 0,
+                "level": 1
+              },
+              {
+                "id": "shelf_stationery_main",
+                "catalogId": "shelf_stationery",
+                "kind": "shelf",
+                "area": "interior",
+                "spaceId": "shop_floor",
+                "slotId": null,
+                "gridX": 47,
+                "gridY": 26,
+                "rotation": 0,
+                "level": 1
+              }
+            ]
+          },
+          "shelf": 50,
+          "customers": [
+            "customer_000001"
+          ],
+          "player": {
+            "x": 496.0000000000001,
+            "y": 560
+          }
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "labels": {},
+  "viewport": {
+    "visible": {
+      "width": 1280,
+      "height": 720
+    },
+    "frame": {
+      "width": 1280,
+      "height": 720
+    },
+    "canvas": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 720,
+      "top": 0,
+      "right": 1280,
+      "bottom": 720,
+      "left": 0
+    }
+  },
+  "ok": true
+}

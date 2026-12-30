@@ -112,7 +112,12 @@ export class TownPresentationView {
     // TASK-011E：室内模块（shops_floor）独立解析；切场景/草稿预览变化时与外部状态一同驱动重建。
     const interiorState = region.id === "scene_shop" ? resolveShopInteriorRenderState(layoutSnapshot) : null;
     const invalidSignature = Array.from(invalidInstanceIds).sort().join(",");
-    const signature = `${region.id}|${townExteriorRenderSignature(state)}|${interiorState?.signature ?? ""}|${invalidSignature}`;
+    // 封闭区属于正式有效区域，纯扩建不会改变模块签名；必须在确认后驱动画面重建。
+    const closedAreaSignature = region.obstacles
+      .filter((obstacle) => obstacle.id.startsWith("closed_"))
+      .map(({ id, x, y, width, height }) => `${id}:${x},${y},${width},${height}`)
+      .sort().join(";");
+    const signature = `${region.id}|${townExteriorRenderSignature(state)}|${interiorState?.signature ?? ""}|${invalidSignature}|${closedAreaSignature}`;
     if (this.currentRegion?.id !== region.id || signature !== this.currentSignature) {
       this.rebuild(region, state, invalidInstanceIds, interiorState);
       this.currentRegion = region;
@@ -406,6 +411,24 @@ export class TownPresentationView {
       baseSprite.sizeMode = Sprite.SizeMode.CUSTOM;
       baseSprite.type = Sprite.Type.SIMPLE;
       baseSprite.spriteFrame = cleanBase;
+    }
+    for (const wall of region.obstacles.filter(o => o.id.startsWith("closed_"))) {
+      const node = this.addNode(new Node(TOWN_PROP_PREFIX + wall.id));
+      node.layer = this.parent.layer;
+      node.parent = this.parent;
+      node.setPosition(wall.x, wall.y, 0);
+      const g = node.addComponent(Graphics);
+      const { width, height } = wall;
+      g.fillColor = new Color(42, 53, 57); g.rect(0,0,width,height); g.fill();
+      for (let x = 3; x < width; x += 16) {
+        g.fillColor = new Color(61, 78, 78); g.rect(x,6,12,height-12); g.fill();
+      }
+      g.fillColor = new Color(139,87,47); g.rect(0,0,width,9); g.rect(0,height-9,width,9); g.fill();
+      g.fillColor = new Color(33,42,44); g.roundRect(12,height/2-19,width-24,38,6); g.fill();
+      const title = new Node("ClosedArea"); title.layer = node.layer; title.parent = node;
+      title.setPosition(width/2,height/2,0);
+      const label = title.addComponent(Label); label.fontSize = 20; label.lineHeight = 25;
+      label.color = new Color(255,220,147); label.string = "北区 · 待扩建";
     }
     for (const module of state.modules) {
       if (module.layer === "floor") this.addInteriorFloorModule(module, invalidInstanceIds);

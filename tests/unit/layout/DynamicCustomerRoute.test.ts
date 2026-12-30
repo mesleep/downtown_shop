@@ -30,7 +30,8 @@ import type {
 import { PRODUCTION_GAME_CONFIG } from "../../fixtures/config/ProductionConfigFixture";
 
 const definition = getBuiltinStoreLayoutDefinition();
-const defaultSnapshot = definition.defaultLayout;
+// 保留 011C 全开放面积的精确路线基准，另测新档锁区。
+const defaultSnapshot = { ...definition.defaultLayout, unlockedRegions: ["north_bay"] };
 
 const DEFAULT_SHELF_ACCESS = [
   { containerId: "shop_shelf_snacks", pointId: "shelf_access_snacks", browsePointId: "customer_west" },
