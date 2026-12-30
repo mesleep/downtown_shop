@@ -1,3 +1,4 @@
+import {EQUIPMENT_GROWTH_MAIN_KEY,EQUIPMENT_GROWTH_BACKUP_KEY} from "../domain/shop/CheckoutDeviceCatalog";
 import {ENDURANCE_MAIN_KEY,ENDURANCE_BACKUP_KEY,type EnduranceMode} from "../application/employee/EmploymentService";
 import {MANUAL_WORK_MAIN_KEY,MANUAL_WORK_BACKUP_KEY,SOLO_START_MAIN_KEY,SOLO_START_BACKUP_KEY,SCHEDULED_WORK_MAIN_KEY,SCHEDULED_WORK_BACKUP_KEY,type ManualWorkMode} from "../application/work/ManualWorkRuntime";
 import {PlayerManualWorkWorldView} from "../presentation/manual-work/PlayerManualWorkWorldView";
@@ -207,9 +208,13 @@ export class GameBootstrap extends Component {
   private manualCheckoutChipState="";
   private lastManualResult:string|null=null;
   private manualTargetCache:{jobId:string;name:string;rect:{x:number;y:number;width:number;height:number};interactionPoint:{x:number;y:number}|null}|null=null;
+  private equipmentGrowthMode():"equipment-growth-v1"|undefined{
+    if(typeof location==="undefined")return undefined;
+    return /\/town-shop-041d0\//.test(location.pathname)||/(?:^|[?&])equipmentGrowth=1(?:&|$)/.test(location.search)?"equipment-growth-v1":undefined;
+  }
   private enduranceMode():EnduranceMode|undefined{
     if(typeof location==="undefined")return undefined;
-    return /\/town-shop-039c1\//.test(location.pathname)||/(?:^|[?&])endurance=1(?:&|$)/.test(location.search)?"endurance-v1":undefined;
+    return this.equipmentGrowthMode()!==undefined||/\/town-shop-039c1\//.test(location.pathname)||/(?:^|[?&])endurance=1(?:&|$)/.test(location.search)?"endurance-v1":undefined;
   }
   private scheduledWorkMode():"scheduled-work-v1"|undefined{
     if(typeof location==="undefined")return undefined;
@@ -276,7 +281,7 @@ export class GameBootstrap extends Component {
         const businessRaw = await loadCocosWeatherBusinessRules();
         this.weatherBusinessRulesRaw = businessRaw;
         return businessRaw;
-      }, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode(),this.soloStartMode(),this.scheduledWorkMode(),this.enduranceMode());
+      }, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode(),this.soloStartMode(),this.scheduledWorkMode(),this.enduranceMode(),this.equipmentGrowthMode());
       if (this.destroyed || !this.node.isValid) {
         return;
       }
@@ -321,7 +326,7 @@ export class GameBootstrap extends Component {
       this.ensureAudioManager();
       this.statusView?.destroy();
       this.statusView = null;
-      this.saveSlotStore = new SaveSlotStore(new CocosSaveStorage(), runtime.config, { weatherRulesRaw: this.weatherRulesRaw,...(runtime.employment?.hasEndurance()?{mainKey:ENDURANCE_MAIN_KEY,backupKey:ENDURANCE_BACKUP_KEY}:runtime.manualWork?.scheduler?{mainKey:SCHEDULED_WORK_MAIN_KEY,backupKey:SCHEDULED_WORK_BACKUP_KEY}:runtime.employeeRoster?.isSoloRoster()?{mainKey:SOLO_START_MAIN_KEY,backupKey:SOLO_START_BACKUP_KEY}:runtime.manualWork?{mainKey:MANUAL_WORK_MAIN_KEY,backupKey:MANUAL_WORK_BACKUP_KEY}:{}) });
+      this.saveSlotStore = new SaveSlotStore(new CocosSaveStorage(), runtime.config, { weatherRulesRaw: this.weatherRulesRaw,...(runtime.checkoutDevices?{mainKey:EQUIPMENT_GROWTH_MAIN_KEY,backupKey:EQUIPMENT_GROWTH_BACKUP_KEY}:runtime.employment?.hasEndurance()?{mainKey:ENDURANCE_MAIN_KEY,backupKey:ENDURANCE_BACKUP_KEY}:runtime.manualWork?.scheduler?{mainKey:SCHEDULED_WORK_MAIN_KEY,backupKey:SCHEDULED_WORK_BACKUP_KEY}:runtime.employeeRoster?.isSoloRoster()?{mainKey:SOLO_START_MAIN_KEY,backupKey:SOLO_START_BACKUP_KEY}:runtime.manualWork?{mainKey:MANUAL_WORK_MAIN_KEY,backupKey:MANUAL_WORK_BACKUP_KEY}:{}) });
       if (GameBootstrap.skipStartMenuOnNextScene) {
         GameBootstrap.skipStartMenuOnNextScene = false;
         this.initializeScene(runtime);
@@ -687,7 +692,7 @@ export class GameBootstrap extends Component {
       return automation.getTask();
     },()=>{this.managementInputGuard=true;this.openManagementPanel("employees",true);});
     debugView.bindWorld(region.displayName, joystickState);
-    this.shopUi = new ShopUiController(runtime.session, runtime.economy, runtime.config, runtime.checkoutService, runtime.operatingFinance, (supplierId) => runtime.worldEvents.isSupplierAvailable(supplierId),()=>runtime.customerSimulation.getCustomerExperience(),runtime.manualWork??null);
+    this.shopUi = new ShopUiController(runtime.session, runtime.economy, runtime.config, runtime.checkoutService, runtime.operatingFinance, (supplierId) => runtime.worldEvents.isSupplierAvailable(supplierId),()=>runtime.customerSimulation.getCustomerExperience(),runtime.manualWork??null,runtime.checkoutDevices??null);
     // TASK-014C：经营面板专用事件（采购完成/补货完成/阻止/弹窗开合）→ 统一 AudioManager。
     this.shopUi.audioSink = (event) => this.emitSpecialAudio(event);
     // TASK-011D/012E：试营业订单与顾客共享同一有效售价（店内区域装饰加成→上下限裁剪）。
@@ -1433,11 +1438,24 @@ export class GameBootstrap extends Component {
       modal.addButton({ text: "关闭", x: 0, y: -100, width: 180, height: 44, onClick: () => this.closeShopOperationMenu() });
     }
     if(runtime.navigation.getCurrentRegion().id==="scene_shop"){
-      const hasFood=runtime.preparedFood!==undefined;
-      if(runtime.employeeRoster!==undefined&&runtime.employment!==undefined)modal.addButton({text:"员工管理",x:hasFood?-190:-145,y:-157,width:hasFood?175:260,height:40,fill:shopColor("inkPanel"),onClick:()=>this.openManagementPanel("employees")});
-      if(runtime.storeEnvironment!==undefined)modal.addButton({text:"环境装修 / 音响",x:hasFood?0:145,y:-157,width:hasFood?175:260,height:40,fill:shopColor("inkPanel"),onClick:()=>this.openManagementPanel("environment")});
-      if(hasFood)modal.addButton({text:"热食经营",x:190,y:-157,width:175,height:40,fill:shopColor("inkPanel"),onClick:()=>this.openManagementPanel("food")});
+      const hasFood=runtime.preparedFood!==undefined,hasDevices=runtime.checkoutDevices!==undefined;
+      if(runtime.employeeRoster!==undefined&&runtime.employment!==undefined)modal.addButton({text:"员工管理",x:hasDevices?-216:hasFood?-190:-145,y:-157,width:hasDevices?132:hasFood?175:260,height:40,fill:shopColor("inkPanel"),onClick:()=>this.openManagementPanel("employees")});
+      if(runtime.storeEnvironment!==undefined)modal.addButton({text:hasDevices?"装修 / 音响":"环境装修 / 音响",x:hasDevices?-72:hasFood?0:145,y:-157,width:hasDevices?132:hasFood?175:260,height:40,fill:shopColor("inkPanel"),onClick:()=>this.openManagementPanel("environment")});
+      if(hasFood)modal.addButton({text:"热食经营",x:hasDevices?72:190,y:-157,width:hasDevices?132:175,height:40,fill:shopColor("inkPanel"),onClick:()=>this.openManagementPanel("food")});
+      if(hasDevices)modal.addButton({text:"设备采购",x:216,y:-157,width:132,height:40,fill:shopColor("inkPanel"),onClick:()=>{this.closeShopOperationMenu();this.openCheckoutDevicePanel();}});
     }
+  }
+
+  private openCheckoutDevicePanel():void{
+    const rt=this.runtime,ui=this.shopUi;
+    if(!rt?.checkoutDevices||!ui||rt.navigation.getCurrentRegion().id!=="scene_shop"||this.isManagementPanelOpen()||
+      this.exteriorEditor?.isOpen||this.saveMenuView?.isOpen()||this.shopOperationModal||ui.isOpen())return;
+    if(!ui.openCheckoutDevices())return;
+    this.clearInput();this.fractionalMilliseconds=0;this.hideCustomerIntent();this.shopView?.render();this.refreshHud();
+  }
+
+  public getCheckoutDeviceDebugState(){
+    const r=this.runtime;return r?.checkoutDevices?{quote:r.checkoutDevices.quote(),installed:r.economy.getInstalledCheckoutDevices(),visible:this.townView?.isCheckoutDeviceRendered()??false}:null;
   }
 
   private handleShopClosedTransition(): void {
@@ -1798,7 +1816,10 @@ export class GameBootstrap extends Component {
       }
     }
     const invalidIds = this.readRenderableLayoutInvalidIds();
-    townView.sync(region, nearbyDoorId, this.readRenderableLayoutSnapshot(), invalidIds, runtime.storeLayout.getDefinition());
+    const device=runtime.config.getEquipmentGrowthCatalog()?.checkoutDevice;
+    // Validated equipmentIds is a strict projection of actual purchased/installed records. No separate UI state.
+    const installed=!!device&&runtime.economy.getEquipmentIds().includes(device.equipmentId);
+    townView.sync(region, nearbyDoorId, this.readRenderableLayoutSnapshot(), invalidIds, runtime.storeLayout.getDefinition(),installed);
     const environment=runtime.storeEnvironment;
     if(environment!==undefined&&region.id==="scene_shop"){
       const model=environment.getView();
@@ -2322,7 +2343,7 @@ export class GameBootstrap extends Component {
     this.saveMenuConfirmNew = false;
     this.startMenuError = null;
     try {
-      const fresh = GameRuntime.createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode(),this.soloStartMode(),this.scheduledWorkMode(),this.enduranceMode());
+      const fresh = GameRuntime.createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode(),this.soloStartMode(),this.scheduledWorkMode(),this.enduranceMode(),this.equipmentGrowthMode());
       this.hideSaveMenuModal();
       this.saveMenuKind = "in-game";
       this.lastAutoSaveMinute = -1;

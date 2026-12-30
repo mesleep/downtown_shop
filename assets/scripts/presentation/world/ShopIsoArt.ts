@@ -95,6 +95,16 @@ export function drawIsoProp(g:Graphics,rect:IsoRect,kind:string,key:string):void
     const x=rect.x+rect.width*.68,y=rect.y+rect.height*.46;
     boxRaised(g,{x:x-13,y:y-10,width:28,height:25},height,12,[new Color(50,65,66),new Color(42,52,56),new Color(33,43,48)]);
     const screen=projectShopPoint(x,y);g.fillColor=new Color(142,199,174);g.rect(screen.x-8,screen.y+height+7,16,9);g.fill();
+    if(key.includes(":qr-installed")){
+      const qx=rect.x+rect.width*.29,qy=rect.y+rect.height*.40,point=projectShopPoint(qx,qy);
+      boxRaised(g,{x:qx-9,y:qy-7,width:18,height:14},height,4,[new Color(45,124,111),new Color(37,82,78),new Color(31,64,65)]);
+      g.fillColor=new Color(25,100,91);g.strokeColor=new Color(29,53,52);g.lineWidth=1.2;
+      g.roundRect(point.x-9,point.y+height+4,18,21,2);g.fill();g.stroke();
+      g.fillColor=new Color(237,249,225);g.rect(point.x-6,point.y+height+8,12,12);g.fill();
+      // An abstract checker glyph, not a functional payment QR.
+      g.fillColor=new Color(35,83,69);
+      for(const [dx,dy] of [[0,0],[0,2],[2,0],[4,4],[6,0],[8,2],[10,0],[0,8],[2,6],[6,8],[8,6],[10,10]] as const){g.rect(point.x-6+dx,point.y+height+8+dy,2,2);g.fill();}
+    }
     return;
   }
   const center=projectShopPoint(rect.x+rect.width/2,rect.y+rect.height/2);

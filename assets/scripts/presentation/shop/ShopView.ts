@@ -118,7 +118,7 @@ export class ShopView {
         : kind === "shelf"
           ? "货架管理 · 陈列与定价"
           : this.controller.isOfficialCheckout()
-            ? this.controller.getCheckoutReportTab() === "bills" ? "收银台 · 经营账单" : "收银台 · 正式营业"
+            ? this.controller.getCheckoutReportTab() === "bills" ? "收银台 · 经营账单" : this.controller.getCheckoutReportTab()==="devices"?"收银设备 · 独立采购":"收银台 · 正式营业"
             : "收银台 · 试营业顾客";
     const { width, height } = view.getVisibleSize();
     if (width > 0 && height > 0) this.viewport = { width, height };
@@ -823,6 +823,11 @@ export class ShopView {
     const activeTab = this.controller.getCheckoutReportTab();
     const financeTotals = this.controller.getFinanceTotals();
     const unpaidText = financeTotals !== null && financeTotals.unpaidCents > 0 ? ` · 待付 ${formatYuan(financeTotals.unpaidCents)}` : "";
+    const deviceQuote=this.controller.getCheckoutDeviceQuote();
+    if(deviceQuote){
+      const tabs=[["CheckoutTabFront","收银与统计","checkout"],["CheckoutTabDaily","今日经营","daily"],["CheckoutTabBills","经营账单"+unpaidText,"bills"],["CheckoutTabDevices","设备采购","devices"]] as const;
+      tabs.forEach(([name,text,tab],i)=>addShopButton(modal.bodyRoot,{name,box:{x:(i-1.5)*w*.23,y:tabY,width:w*.214,height:38},text,fontSize:compact?15:18,tone:activeTab===tab?"primary":"ghost",onClick:()=>this.act(()=>this.controller.setCheckoutReportTab(tab))}));
+    }else{
     addShopButton(modal.bodyRoot, {
       name: "CheckoutTabFront", box: { x: -245, y: tabY, width: 230, height: 38 }, text: "收银与统计", fontSize: 18,
       tone: activeTab === "checkout" ? "primary" : "ghost",
@@ -838,15 +843,18 @@ export class ShopView {
       tone: activeTab === "daily" ? "primary" : "ghost",
       onClick: () => this.act(() => this.controller.setCheckoutReportTab("daily")),
     });
+    }
+    if(activeTab==="devices"&&deviceQuote){this.renderCheckoutDevice(top,deviceQuote,view);return;}
     if (activeTab === "daily") {
       const { summary: s, top: best, warehouse, shelves } = this.controller.getDailyReport();
-      const rows = [
+      const rows:[string,number,string,number][] = [
         ["营业额", s.salesRevenueCents, "进货支出", s.purchaseSpendingCents],
         ["售出成本", s.costOfGoodsSoldCents, "经营费用", s.operatingExpenseCents],
         ["毛利", s.grossProfitCents, "净利润", s.netProfitCents],
         ["现金净变动", s.netCashChangeCents, "现存货值", s.remainingInventoryValueCents],
-      ] as const;
-      const gap = Math.min(56, (top + modal.height / 2 - 105) / 7);
+      ];
+      if(deviceQuote)rows.push(["设备资本支出",s.equipmentCapitalSpendingCents??0,"当前现金",deviceQuote.walletCents]);
+      const gap = Math.min(56, (top + modal.height / 2 - 105) / (rows.length+3));
       rows.forEach(([label, amount, other, value], i) => {
         const y = top - (i + 0.6) * gap;
         for (const [side, name, cents] of [[-1, label, amount], [1, other, value]] as const) {
@@ -857,8 +865,8 @@ export class ShopView {
         }
       });
       [`今日销量前三   ${best || "暂无成交"}`, `当前库存   仓库 ${warehouse} 件    全店货架 ${shelves} 件（含预留）`,
-        "毛利扣经营费用得净利润。进货先减少现金，商品售出时才计成本。"].forEach((line, i) => {
-        modal.addLabel("DailyNote" + i, line, compact ? 15 : 18, 0, top - (i + 4.6) * gap, w - 70, 28,
+        deviceQuote?"设备资本支出单列，不计经营净利润；现金已真实扣除。":"毛利扣经营费用得净利润。进货先减少现金，商品售出时才计成本。"].forEach((line, i) => {
+        modal.addLabel("DailyNote" + i, line, compact ? 15 : 18, 0, top - (i + rows.length + .6) * gap, w - 70, 28,
           i === 0 ? GREEN : CREAM, Label.HorizontalAlign.CENTER);
       });
       return;
@@ -898,7 +906,7 @@ export class ShopView {
         modal.addLabel("Amount", formatYuan(line.unitPriceCents * line.quantity), titleSize, left, cy, inner, 26, TEXT, Label.HorizontalAlign.RIGHT);
       });
       modal.addLabel("Due", `应收  ${formatYuan(active.totalCents)}`, compact ? 22 : 30, left, y(0.62), inner, 38, GREEN, center);
-      modal.addLabel("Payment", `${active.paymentMethod === "cash" ? "现金" : "扫码"}   ${Math.floor(view.progressBps / 100)}%`,
+      modal.addLabel("Payment", `${active.paymentMethod === "cash" ? "现金" : "扫码"}   ${Math.floor(view.progressBps / 100)}%${deviceQuote?"  ·  "+active.lockedDurationMinutes+"分":""}`,
         titleSize, left, y(0.79), inner, 28, GOLD, center);
       addShopMeter(root, "PaymentProgress", { x: left, y: y(0.9), width: inner, height: 12 }, view.progressBps, 10000);
     }
@@ -939,13 +947,44 @@ export class ShopView {
     if(canCancelActive&&active)addShopButton(root,{name:"ManualCancelCheckout",box:{x:cancelX,y:buttonY,width:cancelWidth,height:buttonHeight},text:this.confirmCheckoutCancelOrderId===active.orderId?"确认取消本单":"取消本单",fontSize:compact?13:17,tone:"ghost",onClick:()=>{const orderId=this.controller.getOfficialCheckoutView()?.active?.orderId;if(orderId!==active.orderId){this.confirmCheckoutCancelOrderId=null;this.render();return;}if(this.confirmCheckoutCancelOrderId!==orderId){this.confirmCheckoutCancelOrderId=orderId;this.render();return;}this.confirmCheckoutCancelOrderId=null;this.act(()=>this.controller.confirmCancelManualCheckout());}});
     addShopButton(root, {
       name: "OfficialUpgradeShop", box: { x: right, y: buttonY, width, height: buttonHeight },
-      text: maxed ? "已达最高等级" : `升级门店   ${formatYuan(quote.costCents ?? 0)}`, fontSize: titleSize,
+      text: maxed ? "已达最高等级" : `${deviceQuote?"扩大规模":"升级门店"}   ${formatYuan(quote.costCents ?? 0)}`, fontSize: titleSize,
       tone: quote.eligible ? "primary" : "ghost", disabled: maxed,
       onClick: () => this.act(() => this.controller.upgradeShop()),
     });
     if (this.controller.getFeedback() === null) {
       modal.addLabel("StationNote", manual?(pending?"等待员工完成当前工作 · 时间继续 · 离开待岗点会取消":owner==="player"?(release==="draining"?"正在完成本单，结束后自动离岗":"你正在收银 · 关闭只安全离岗"):owner?"员工正在收银 · 此处只读":"收银台空闲 · 可开始收银"):active ? "离开或关闭会取消当前订单" : "收银期间时间照常流动",
         15, 0, -modal.height / 2 + 26, w - 100, 24, active ? GOLD : MUTED, center);
+    }
+  }
+
+  private renderCheckoutDevice(top:number,q:NonNullable<ReturnType<ShopUiController["getCheckoutDeviceQuote"]>>,view:NonNullable<ReturnType<ShopUiController["getOfficialCheckoutView"]>>):void{
+    const modal=this.modal;if(!modal)return;
+    const root=modal.bodyRoot,w=modal.width,compact=modal.height<640,bottom=-modal.height/2+(compact?90:112),h=top-bottom;
+    const xL=-w*.245,xR=w*.245,cardW=w*.46,cy=(top+bottom)/2;
+    const y=(f:number)=>top-h*f,center=Label.HorizontalAlign.CENTER;
+    addShopBox(root,"DeviceQuoteCard",{x:xL,y:cy,width:cardW,height:h},{fill:shopColor("inkPanel"),radius:12});
+    addShopBox(root,"DeviceEffectCard",{x:xR,y:cy,width:cardW,height:h},{fill:shopColor("inkPanel"),radius:12});
+    modal.addLabel("DeviceTitle","扫码设备",compact?21:27,xL,y(.11),cardW-36,36,TEXT,center);
+    modal.addLabel("DeviceState",q.installed?"已安装 · 无需再购买":"独立安装 · 不扩容",compact?16:21,xL,y(.24),cardW-36,34,q.installed?GREEN:GOLD,center);
+    modal.addLabel("DevicePrice",q.installed?"设备购置价  "+formatYuan(q.priceCents):"购买价  "+formatYuan(q.priceCents),compact?24:32,xL,y(.42),cardW-30,44,GOLD,center);
+    modal.addLabel("DeviceWallet","当前现金  "+formatYuan(q.walletCents),compact?19:24,xL,y(.60),cardW-36,30,TEXT,center);
+    modal.addLabel("DeviceRemaining",q.installed?"设备已生效":("安装后现金  "+formatYuan(q.remainingCents)),compact?18:23,xL,y(.73),cardW-34,32,q.belowReserve&&!q.installed?ORANGE:GREEN,center);
+    if(!q.installed)modal.addLabel("DeviceReserve",(q.belowReserve?"低于建议周转金 ":"建议保留周转金 ")+formatYuan(q.recommendedReserveCents),compact?14:17,xL,y(.87),cardW-35,28,q.belowReserve?ORANGE:MUTED,center);
+    modal.addLabel("DeviceEffectTitle","实际付款效率",compact?20:26,xR,y(.11),cardW-36,36,TEXT,center);
+    modal.addLabel("DeviceCash","现金顾客   "+q.cashServiceMinutes+"分（不变）",compact?18:22,xR,y(.29),cardW-42,32,TEXT,center);
+    addShopMeter(root,"DeviceCashBar",{x:xR,y:y(.36),width:cardW*.68,height:12},q.cashServiceMinutes,Math.max(q.cashServiceMinutes,q.scanServiceMinutes));
+    modal.addLabel("DeviceScan","扫码偏好   "+q.cashServiceMinutes+" → "+q.scanServiceMinutes+"分",compact?18:22,xR,y(.48),cardW-42,32,GREEN,center);
+    addShopMeter(root,"DeviceScanBar",{x:xR,y:y(.55),width:cardW*.68,height:12},q.scanServiceMinutes,Math.max(q.cashServiceMinutes,q.scanServiceMinutes));
+    modal.addLabel("DeviceNeedStaff","仍需玩家或员工真实收银",compact?16:20,xR,y(.69),cardW-35,30,GOLD,center);
+    modal.addLabel("DeviceEffectNote",q.installed?"按实际顾客偏好生效":"装前扫码偏好仍用现金；安装后可扫码",compact?14:17,xR,y(.83),cardW-36,28,MUTED,center);
+    const player=view.occupiedBy==="player",draining=this.controller.getManualCheckoutRelease()==="draining";
+    const pending=this.controller.isScheduledCheckoutPending();
+    const footerY=bottom-(compact?30:34),buttonH=compact?40:44;
+    addShopButton(root,{name:"DeviceBuyConfirm",box:{x:xL,y:footerY,width:cardW,height:buttonH},text:q.installed?"已安装":("确认安装  "+formatYuan(q.priceCents)),fontSize:compact?17:21,tone:q.eligible?"primary":"ghost",disabled:!q.eligible||q.installed,onClick:()=>this.act(()=>this.controller.purchaseCheckoutDevice())});
+    addShopButton(root,{name:"DeviceSafeRelease",box:{x:xR,y:footerY,width:cardW,height:buttonH},text:player?(draining?"正在完成本单，等待交接":"本单结束后安全离台"):pending?"等待员工安全交接":view.occupiedBy?"员工正在收银":"返回收银统计",fontSize:compact?16:20,tone:"wood",disabled:player?draining:pending||view.occupiedBy!==null,onClick:()=>this.act(()=>player?this.controller.requestCheckoutDeviceRelease():this.controller.setCheckoutReportTab("checkout"))});
+    if(this.controller.getFeedback()===null){
+      const reason=q.installed?"设备已实际安装；无需重复购买":q.eligible?"柜台空闲 · 确认后一次扣款":q.reasons.join("  ");
+      modal.addLabel("DeviceReason",reason,compact?13:16,0,-modal.height/2+25,w-75,27,q.eligible||q.installed?GREEN:ORANGE,center);
     }
   }
 

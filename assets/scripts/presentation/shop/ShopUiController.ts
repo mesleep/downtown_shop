@@ -1,3 +1,4 @@
+import type {CheckoutDeviceService} from "../../application/equipment/CheckoutDeviceService";
 import type {ManualWorkRuntime} from "../../application/work/ManualWorkRuntime";
 import type {PlayerRestockLine} from "../../application/work/PlayerWorkService";
 import {buildManualPlans,manualBlockedText} from "../manual-work/ManualWorkDisplayModel";
@@ -213,7 +214,7 @@ export interface CheckoutViewModel {
   readonly remainingInventoryQuantity: number;
 }
 
-export type CheckoutReportTab = "checkout" | "bills" | "daily";
+export type CheckoutReportTab = "checkout" | "bills" | "daily" | "devices";
 export type FinanceBillViewStatus = "paid" | "upcoming" | "pending" | "overdue";
 
 export interface FinanceBillView {
@@ -326,6 +327,7 @@ export class ShopUiController {
     private readonly isSupplierAvailable: ((supplierId: string) => boolean) | null = null,
     private readonly getExperience: (()=>{samples:number;average:number|null})|null=null,
     private readonly manualWork:ManualWorkRuntime|null=null,
+    private readonly checkoutDevices:CheckoutDeviceService|null=null,
   ) {}
 
   public isManualWork():boolean{return this.manualWork!==null;}
@@ -536,6 +538,26 @@ export class ShopUiController {
     return true;
   }
 
+  public getCheckoutDeviceQuote(){return this.checkoutDevices?.quote()??null;}
+  public openCheckoutDevices():boolean{
+    if(!this.checkoutDevices||!this.checkoutService)return false;
+    // Read-only quote and confirmation must not automatically occupy the cashier or freeze the clock.
+    this.beginModal("checkout",false);this.checkoutReportTab="devices";this.emitAudio("ui.click");return true;
+  }
+  public requestCheckoutDeviceRelease():boolean{
+    if(!this.checkoutDevices||!this.manualWork||!this.isOfficialCheckout()||this.checkoutReportTab!=="devices"||this.checkoutService?.getOperatorId()!=="player")return false;
+    const ok=this.manualWork.requestCheckoutRelease();this.feedback=ok?null:{kind:"error",message:"当前无法安全离台，请继续等待。"};return ok;
+  }
+  public purchaseCheckoutDevice():boolean{
+    if(!this.checkoutDevices||!this.isOfficialCheckout()||this.checkoutReportTab!=="devices")return false;
+    const q=this.checkoutDevices.quote();
+    if(!q.eligible){this.feedback={kind:"error",message:q.reasons.join(" ")};return false;}
+    try{
+      // D0 has one fixed attachment per shop; identity is permanent and retry-safe.
+      this.checkoutDevices.purchase("terminal:"+this.economy.shopId+":"+q.slotId,q.slotId,q.equipmentId);
+      this.feedback={kind:"success",message:"扫码设备已安装 · 支出 "+formatYuan(q.priceCents)};this.emitAudio("ui.click");return true;
+    }catch(error){this.feedback={kind:"error",message:describeEconomyError(error)};this.emitAudio("ui.blocked");return false;}
+  }
   public isOfficialCheckout(): boolean { return this.modal === "checkout" && this.checkoutService !== null; }
   public getOfficialCheckoutView(): CheckoutServiceView | null {
     return this.isOfficialCheckout() && this.checkoutService !== null ? this.checkoutService.getView() : null;
@@ -560,7 +582,7 @@ export class ShopUiController {
 
   public getCheckoutReportTab(): CheckoutReportTab { return this.checkoutReportTab; }
   public setCheckoutReportTab(tab: CheckoutReportTab): boolean {
-    if (!this.isOfficialCheckout()) return false;
+    if (!this.isOfficialCheckout()||(tab==="devices"&&!this.checkoutDevices)) return false;
     this.checkoutReportTab = tab;
     this.feedback = null;
     return true;

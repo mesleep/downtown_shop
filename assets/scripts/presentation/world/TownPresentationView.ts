@@ -106,12 +106,15 @@ export class TownPresentationView {
    * @param nearbyDoorId door currently within interaction range (for highlight/small prompt)
    * @param layoutSnapshot runtime.storeLayout renderable snapshot (committed or draft preview)
    */
+  private checkoutDeviceRendered=false;
+  public isCheckoutDeviceRendered():boolean{return this.checkoutDeviceRendered;}
   public sync(
     region: RegionDefinition,
     nearbyDoorId: string | null,
     layoutSnapshot: unknown,
     invalidInstanceIds: ReadonlySet<string> = new Set<string>(),
     layoutDefinition?: StoreLayoutDefinition,
+    checkoutDeviceInstalled=false,
   ): void {
     if (this.destroyed || !this.parent.isValid) return;
     const state = resolveTownExteriorRenderState(layoutSnapshot);
@@ -123,13 +126,13 @@ export class TownPresentationView {
       .filter((obstacle) => obstacle.id.startsWith("closed_"))
       .map(({ id, x, y, width, height }) => `${id}:${x},${y},${width},${height}`)
       .sort().join(";");
-    const signature = `${region.id}|${townExteriorRenderSignature(state)}|${interiorState?.signature ?? ""}|${invalidSignature}|${closedAreaSignature}`;
+    const signature = `${region.id}|${townExteriorRenderSignature(state)}|${interiorState?.signature ?? ""}|${invalidSignature}|${closedAreaSignature}|${checkoutDeviceInstalled?"qr-installed":""}`;
     if (this.currentRegion?.id !== region.id || signature !== this.currentSignature) {
       // Derive visible service and seating markers only on layout/region rebuild, never per frame.
       const foodSpace = region.id==="scene_shop" && layoutDefinition?.preparedFoodMode==="food-v1"
         && interiorState?.modules.some(m=>m.catalogId.includes("_hot_food")||m.catalogId.startsWith("deco_dining_"))
         ? resolvePreparedFoodSpace(layoutSnapshot as StoreLayoutSnapshot, layoutDefinition) : undefined;
-      this.rebuild(region, state, invalidInstanceIds, interiorState, foodSpace);
+      this.rebuild(region, state, invalidInstanceIds, interiorState, foodSpace,checkoutDeviceInstalled);
       this.currentRegion = region;
       this.currentSignature = signature;
     }
@@ -185,12 +188,14 @@ export class TownPresentationView {
     invalidInstanceIds: ReadonlySet<string> = new Set<string>(),
     interiorState: ShopInteriorRenderState | null = null,
     foodSpace?: PreparedFoodSpace,
+    checkoutDeviceInstalled=false,
   ): void {
     for (const node of this.nodes) if (node.isValid) node.destroy();
     this.nodes.length = 0;
+    this.checkoutDeviceRendered=false;
     if (region.id === "scene_old_street") this.buildStreet(region, state, invalidInstanceIds);
     else if (region.id === "scene_shop") {
-      if (isShopIsoRoot(this.parent)) this.buildIsoInterior(region, interiorState, invalidInstanceIds, foodSpace);
+      if (isShopIsoRoot(this.parent)) this.buildIsoInterior(region, interiorState, invalidInstanceIds, foodSpace,checkoutDeviceInstalled);
       else {
         this.buildInteriorLayout(region, interiorState, invalidInstanceIds);
         this.buildInteriorDoor(region, "shop_to_street", TOWN_ART.returnShop, "wood");
@@ -406,10 +411,12 @@ export class TownPresentationView {
   // ---------------------------------------------------------------------------------------------
 
   /** Actual hit/collision rectangles, not baked sprite bounds; preview candidate comes from layout draft. */
-  private buildIsoInterior(region: RegionDefinition, state: ShopInteriorRenderState | null, invalid: ReadonlySet<string>, foodSpace?:PreparedFoodSpace): void {
+  private buildIsoInterior(region: RegionDefinition, state: ShopInteriorRenderState | null, invalid: ReadonlySet<string>, foodSpace?:PreparedFoodSpace,checkoutDeviceInstalled=false): void {
     for (const obstacle of region.obstacles) {
       if (obstacle.kind === "counter" || obstacle.kind === "storage") {
-        this.addNode(addIsoProp(this.parent, TOWN_PROP_PREFIX + obstacle.id, obstacle, obstacle.kind, obstacle.id));
+        const terminal=obstacle.kind==="counter"&&checkoutDeviceInstalled;
+        this.addNode(addIsoProp(this.parent, TOWN_PROP_PREFIX + obstacle.id, obstacle, obstacle.kind, obstacle.id+(terminal?":qr-installed":"")));
+        if(terminal)this.checkoutDeviceRendered=true;
         this.addIsoLabel(obstacle.id, obstacle.displayName ?? "", obstacle.x + obstacle.width / 2, obstacle.y + obstacle.height / 2, shopPropHeight(obstacle.kind, obstacle.id) + 10);
       } else if (obstacle.id.startsWith("closed_")) {
         const closed = this.addNode(new Node(TOWN_BASE_PREFIX + obstacle.id));
