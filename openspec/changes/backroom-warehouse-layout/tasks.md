@@ -1,0 +1,5 @@
+- [x] Record user-requested warehouse partition and storage/rest strategy before edits.
+- [ ] Audit existing fixed regions, nav/access, stock capacity and save contracts; define detailed design.
+- [ ] Prototype legal tiled zones, partition/door, storage rack and rest slots.
+- [ ] Integrate real layout capacity, fees, inventory, loading and rest across official runtime, with save migration.
+- [ ] Verify desktop/touch real layout, customer/staff access, full/blocked warehouse and capacity conservation.

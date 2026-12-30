@@ -1,0 +1,2 @@
+# Backroom warehouse and configurable retail space
+Separate customer-facing area from storage/backroom using actual tiled geometry and staff access. Let the player allocate shared floor space, place capacity-bearing storage racks and staff rest facilities, and experience real loading routes. Reuse actual inventory and task ownership without duplicating stock. See TASK-042; first audit and prototype.
