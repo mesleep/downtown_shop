@@ -1,0 +1,3 @@
+- [x] Capture baseline, feedback and scope before edits.
+- [ ] Implement reusable actor speech anchor/view and deterministic actual customer speech policy.
+- [ ] Connect runtime and validate actual browser desktop/touch, no state changes.
