@@ -179,8 +179,8 @@ export class CheckoutService {
       || !Number.isSafeInteger(rules.scanServiceMinutes) || rules.scanServiceMinutes <= 0
       || rules.scanEquipmentId.trim() === "") throw new Error("CHECKOUT_RULES_INVALID");
   }
-  private canStartScheduled?: (id:string)=>boolean;
-  public setScheduledStartGuard(guard:(id:string)=>boolean):void{this.canStartScheduled=guard;}
+  private canStartScheduled?: (id:string,duration?:number)=>boolean;
+  public setScheduledStartGuard(guard:(id:string,duration?:number)=>boolean):void{this.canStartScheduled=guard;}
   private hasScanEquipment(): boolean {
     // 设备解锁状态由统一经济核心保存；初始仅基础收银，升级解锁扫码设备后生效。
     return this.economy.getEquipmentIds().includes(this.rules.scanEquipmentId);
@@ -262,7 +262,7 @@ export class CheckoutService {
       lock = { lockedSpeedBps: speed, lockedDurationMinutes: durationAtSpeed(baseDuration, speed) };
     }
     const duration = lock?.lockedDurationMinutes ?? baseDuration;
-    if (!Number.isSafeInteger(atMinute + duration)) return;
+    if (!Number.isSafeInteger(atMinute + duration)||this.canStartScheduled?.(this.occupiedBy??"",duration)===false) return;
     try {
       new BeginServingOrder(this.economy).execute({ orderId: order.orderId });
     } catch { return; }

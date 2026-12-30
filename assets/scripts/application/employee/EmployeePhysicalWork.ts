@@ -6,6 +6,7 @@ import {crowdSegmentClear,CUSTOMER_CROWD_DIAMETER} from "../../domain/customer/C
 import {CONSULTATION_REACH_PX,type ConsultationTarget} from "../customer/CustomerConsultationService";
 export interface EmployeeConsultationPort {
   getTargets():readonly ConsultationTarget[];
+  getAllTargets?():readonly ConsultationTarget[];
   getCustomers():readonly {id:string;position:StoreAccessPoint}[];
   hasRequest(requestId:string):boolean;
   claim(requestId:string):boolean;
@@ -166,6 +167,18 @@ export class EmployeePhysicalWork {
     this.reset(onDuty);this.trace=[];this.revision++;
   }
   public beginAdvance():void {this.trace=[];}
+  /** Conservative actual swept route length, with the existing minimum speed of 36px/min. */
+  private routeLength(from:StoreAccessPoint,to:StoreAccessCell|null):number{
+    const start=this.nearest(from,true);if(!start||!to)return Infinity;const cells=new Map(this.geometry.reachableCells.map(c=>[key(c),c]));
+    const queue=[start],lengths=new Map<string,number>([[key(start),distance(from,start)]]);
+    for(let i=0;i<queue.length;i++){const c=queue[i]!,d=lengths.get(key(c))!;if(key(c)===key(to))return d;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]] as const){const n=cells.get((c.gx+dx)+":"+(c.gy+dy));if(n&&!lengths.has(key(n))&&this.clear(c,n)){lengths.set(key(n),d+distance(c,n));queue.push(n);}}}return Infinity;
+  }
+  public estimateWorkUnits(role:EmployeeTask,target:string):number{
+    if(role==="restock"){const warehouse=this.service("to_storage"),shelf=this.service("to_shelf",target);if(!warehouse||!shelf)return Infinity;return 14*Math.ceil(this.routeLength(this.position,warehouse)/36)+24*Math.ceil(this.routeLength(warehouse,shelf)/36)+240;}
+    if(role==="cashier")return 14*Math.ceil(this.routeLength(this.position,this.service("to_checkout"))/36)+54;
+    if(role==="consultation"){const t=(this.consultPort?.getAllTargets?.()??this.consultPort?.getTargets())?.find(x=>x.requestId===target);if(!t)return Infinity;const path=this.consultationPath(t,this.consultPort?.getCustomers().map(c=>c.position)??[]);if(!path)return Infinity;let d=0,from=this.position;for(const p of path){d+=distance(from,p);from=p;}return 14*Math.ceil(d/36)+48;}
+    return Infinity;
+  }
   private start(phase:EmployeeWorkPhase):void {
     const target=this.service(phase),start=this.nearest(this.position,true);
     if(!target||!start){this.phase="blocked";this.route=[];this.targetShelfId=null;this.targetStationId=null;return;}

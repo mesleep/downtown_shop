@@ -1,3 +1,4 @@
+import {ENDURANCE_MAIN_KEY,ENDURANCE_BACKUP_KEY} from "../../application/employee/EmploymentService";
 import {MANUAL_WORK_MAIN_KEY,MANUAL_WORK_BACKUP_KEY,SOLO_START_MAIN_KEY,SOLO_START_BACKUP_KEY,SCHEDULED_WORK_MAIN_KEY,SCHEDULED_WORK_BACKUP_KEY} from "../../application/work/ManualWorkRuntime";
 import type { GameSaveSnapshot } from "../../application/save/GameSaveSnapshot";
 import type { GameSaveValidationErrorCode } from "../../application/save/GameSaveErrors";
@@ -205,7 +206,7 @@ export class SaveSlotStore {
     this.mainKey = options.mainKey ?? DEFAULT_SAVE_MAIN_KEY;
     this.backupKey = options.backupKey ?? DEFAULT_SAVE_BACKUP_KEY;
     this.weatherRulesRaw = options.weatherRulesRaw;
-    if((this.mainKey===MANUAL_WORK_MAIN_KEY)!==(this.backupKey===MANUAL_WORK_BACKUP_KEY)||(this.mainKey===SOLO_START_MAIN_KEY)!==(this.backupKey===SOLO_START_BACKUP_KEY)||(this.mainKey===SCHEDULED_WORK_MAIN_KEY)!==(this.backupKey===SCHEDULED_WORK_BACKUP_KEY))throw Error("MANUAL_WORK_SAVE_SLOT_KEYS_MISMATCH");
+    if((this.mainKey===MANUAL_WORK_MAIN_KEY)!==(this.backupKey===MANUAL_WORK_BACKUP_KEY)||(this.mainKey===SOLO_START_MAIN_KEY)!==(this.backupKey===SOLO_START_BACKUP_KEY)||(this.mainKey===SCHEDULED_WORK_MAIN_KEY)!==(this.backupKey===SCHEDULED_WORK_BACKUP_KEY)||(this.mainKey===ENDURANCE_MAIN_KEY)!==(this.backupKey===ENDURANCE_BACKUP_KEY))throw Error("MANUAL_WORK_SAVE_SLOT_KEYS_MISMATCH");
     if (this.mainKey.trim() === "" || this.backupKey.trim() === "" || this.mainKey === this.backupKey) {
       throw new Error("SAVE_SLOT_KEYS_INVALID");
     }
@@ -215,7 +216,8 @@ export class SaveSlotStore {
     const manual=this.mainKey===MANUAL_WORK_MAIN_KEY&&this.backupKey===MANUAL_WORK_BACKUP_KEY;
     const solo=this.mainKey===SOLO_START_MAIN_KEY&&this.backupKey===SOLO_START_BACKUP_KEY;
     const scheduled=this.mainKey===SCHEDULED_WORK_MAIN_KEY&&this.backupKey===SCHEDULED_WORK_BACKUP_KEY;
-    if((snapshot.schemaVersion===12)!==manual||(snapshot.schemaVersion===13)!==solo||(snapshot.schemaVersion===14)!==scheduled)throw new GameSaveValidationError("INVALID_SAVE_ROOT","$.schemaVersion","Manual-work saves are isolated from existing slots.");
+    const endurance=this.mainKey===ENDURANCE_MAIN_KEY&&this.backupKey===ENDURANCE_BACKUP_KEY;
+    if((snapshot.schemaVersion===12)!==manual||(snapshot.schemaVersion===13)!==solo||(snapshot.schemaVersion===14)!==scheduled||(snapshot.schemaVersion===15)!==endurance)throw new GameSaveValidationError("INVALID_SAVE_ROOT","$.schemaVersion","Manual-work saves are isolated from existing slots.");
   }
   private readSlot(key: string): SlotReadOutcome {
     let raw: string | null;

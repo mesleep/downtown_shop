@@ -18,7 +18,7 @@ import {
   GAME_SAVE_SCHEMA_VERSION,
   GAME_SAVE_SCHEMA_VERSION_COARSE,
   GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE,
-  GAME_SAVE_SCHEMA_VERSION_CROWD, GAME_SAVE_SCHEMA_VERSION_MANAGEMENT, GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD, GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK, GAME_SAVE_SCHEMA_VERSION_SOLO_START,GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK,
+  GAME_SAVE_SCHEMA_VERSION_CROWD, GAME_SAVE_SCHEMA_VERSION_MANAGEMENT, GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD, GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK, GAME_SAVE_SCHEMA_VERSION_SOLO_START,GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK,GAME_SAVE_SCHEMA_VERSION_ENDURANCE,
   GAME_SAVE_SCHEMA_VERSION_V2,
   GAME_SAVE_SCHEMA_VERSION_V3,
   GAME_SAVE_SCHEMA_VERSION_V4,
@@ -60,7 +60,7 @@ const SECTION_KEYS = [
   "shopOperation",
 ] as const;
 const MANAGEMENT_SECTIONS=["employment","employeeRoster","storeEnvironment"] as const;
-type SectionKey = (typeof SECTION_KEYS)[number]|(typeof MANAGEMENT_SECTIONS)[number]|"preparedFood"|"playerWork"|"workClaims"|"workScheduler";
+type SectionKey = (typeof SECTION_KEYS)[number]|(typeof MANAGEMENT_SECTIONS)[number]|"preparedFood"|"playerWork"|"workClaims"|"workScheduler"|"employeeEndurance";
 const LAYOUT_SECTION_KEY = "layout" as const;
 /** v5 必填根字段：除 layout 外的全部 section + 元数据。layout 缺失/非法走默认布局回退 + 诊断。 */
 const ROOT_REQUIRED_KEYS: readonly string[] = [
@@ -323,7 +323,7 @@ function validateCrossDomain(snapshot: GameSaveSnapshot, components: RestoredSav
   }
 
   // ---- Employee operator / restock sequence consistency ----------------------------------
-  const solo=snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_SOLO_START||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK;
+  const solo=snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_SOLO_START||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_ENDURANCE;
   const employees=snapshot.employeeRoster?.schemaVersion===2?snapshot.employeeRoster.workers:
     [...(snapshot.employee?[snapshot.employee]:[]),...(snapshot.employeeRoster?.schemaVersion===1?snapshot.employeeRoster.additional:[])];
   const operatorId = snapshot.checkout.occupiedBy;
@@ -577,7 +577,7 @@ export function validateGameSaveSnapshot(
   // rejected rather than guessed.
   let source: Record<string, unknown>;
   let migratedFromVersion: number | null = null;
-  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_SOLO_START || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_MANAGEMENT || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_CROWD || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_COARSE) {
+  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_ENDURANCE || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_SOLO_START || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_MANAGEMENT || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_CROWD || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_COARSE) {
     if (!isMarkedCoarseShopLayout(raw.layout)) fail("UNSUPPORTED_SAVE_SCHEMA_VERSION", "$.schemaVersion", "schemaVersion 7 requires a marked coarse layout v4.");
     source = raw;
   } else if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION) {
@@ -623,14 +623,15 @@ export function validateGameSaveSnapshot(
     );
   }
 
-  const scheduled=source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK;
+  const endurance=source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_ENDURANCE;
+  const scheduled=endurance||source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK;
   const solo=scheduled||source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_SOLO_START;
   const manual=solo||source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK;
   const food=manual||source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD;
   if(food)config=withPreparedFoodConfig(config);
   assertRootFields(
     source,
-    solo?[...ROOT_REQUIRED_KEYS.filter(k=>k!=="employee"),...MANAGEMENT_SECTIONS,"preparedFood","playerWork",scheduled?"workScheduler":"workClaims"]:manual?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS,"preparedFood","playerWork","workClaims"]:food?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS,"preparedFood"]:source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_MANAGEMENT?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS]:ROOT_REQUIRED_KEYS,
+    solo?[...ROOT_REQUIRED_KEYS.filter(k=>k!=="employee"),...MANAGEMENT_SECTIONS,"preparedFood","playerWork",scheduled?"workScheduler":"workClaims",...(endurance?["employeeEndurance"]:[])]:manual?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS,"preparedFood","playerWork","workClaims"]:food?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS,"preparedFood"]:source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_MANAGEMENT?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS]:ROOT_REQUIRED_KEYS,
     ROOT_OPTIONAL_KEYS,
     migratedFromVersion === null ? `schema v${String(source.schemaVersion)}` : `migrated schema v${migratedFromVersion}→v6`,
   );
@@ -662,6 +663,7 @@ export function validateGameSaveSnapshot(
   // 缺失/非法/旧档迁移都会产生诊断并回调。
   const managed=food||source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_MANAGEMENT;
   if(manual&&(!isPlainRecord(source.playerWork)||!isPlainRecord(scheduled?source.workScheduler:source.workClaims)))fail("INVALID_SAVE_SECTION","$.playerWork","Manual work sections required");
+  if(endurance&&!isPlainRecord(source.employeeEndurance))fail("INVALID_SAVE_SECTION","$.employeeEndurance","Endurance section required");
   if(food&&!isPlainRecord(source.preparedFood))fail("INVALID_SAVE_SECTION","$.preparedFood","Prepared food section required");
   if(managed)for(const key of MANAGEMENT_SECTIONS)if(!isPlainRecord(source[key]))fail("INVALID_SAVE_SECTION",`$.${key}`,"management section must be an object");
   const crowd=managed||source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_CROWD;
@@ -689,6 +691,7 @@ export function validateGameSaveSnapshot(
   for (const key of SECTION_KEYS) if(!(solo&&key==="employee"))assertSectionRoundTrips(key, snapshot[key], restoredSections[key]);
   if(managed)for(const key of MANAGEMENT_SECTIONS)assertSectionRoundTrips(key,snapshot[key],restoredSections[key]);
   if(food)assertSectionRoundTrips("preparedFood",snapshot.preparedFood,restoredSections.preparedFood);
+  if(endurance)assertSectionRoundTrips("employeeEndurance",snapshot.employeeEndurance,restoredSections.employeeEndurance);
   if(manual){assertSectionRoundTrips("playerWork",snapshot.playerWork,restoredSections.playerWork);if(scheduled)assertSectionRoundTrips("workScheduler",snapshot.workScheduler,restoredSections.workScheduler);else assertSectionRoundTrips("workClaims",snapshot.workClaims,restoredSections.workClaims);}
   validateCrossDomain(snapshot, components, config);
   validateUiSequenceCrossCheck(snapshot, uiSequences);

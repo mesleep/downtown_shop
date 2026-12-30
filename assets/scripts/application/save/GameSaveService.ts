@@ -49,7 +49,7 @@ import {
   GAME_SAVE_SCHEMA_VERSION_MANAGEMENT,
   GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD,
   GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK,
-  GAME_SAVE_SCHEMA_VERSION_SOLO_START,GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK,
+  GAME_SAVE_SCHEMA_VERSION_SOLO_START,GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK,GAME_SAVE_SCHEMA_VERSION_ENDURANCE,
   isValidIsoUtcTimestamp,
   isValidSaveId,
   validateUiSequences,
@@ -98,7 +98,7 @@ export function captureGameSaveSections(source: GameSaveCaptureSource): GameSave
     weather: source.weather.exportSnapshot(),
     layout: source.storeLayout.exportSnapshot(),
     shopOperation: source.shopOperation.exportSnapshot(),
-    ...(source.employment?{employment:source.employment.exportSnapshot()}:{}),
+    ...(source.employment?{employment:source.employment.exportSnapshot(),...(source.employment.hasEndurance()?{employeeEndurance:source.employment.exportEndurance()!}:{})}:{}),
     ...(source.employeeRoster?{employeeRoster:source.employeeRoster.exportSnapshot()}:{}),
     ...(source.storeEnvironment?{storeEnvironment:source.storeEnvironment.exportSnapshot()}:{}),
     ...(source.preparedFood?{preparedFood:source.preparedFood.exportSnapshot()}:{}),
@@ -127,7 +127,7 @@ export function captureGameSaveSnapshot(source: GameSaveCaptureSource, options: 
   const uiSequences = options.uiSequences === undefined ? undefined : validateUiSequences(options.uiSequences);
   const sections = captureGameSaveSections(source);
   const snapshot: GameSaveSnapshot = {
-    schemaVersion: sections.workScheduler?GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK:sections.employeeRoster?.schemaVersion===2?GAME_SAVE_SCHEMA_VERSION_SOLO_START:sections.playerWork&&sections.workClaims?GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK:sections.preparedFood?GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD:sections.employment&&sections.employeeRoster&&sections.storeEnvironment?GAME_SAVE_SCHEMA_VERSION_MANAGEMENT:sections.customerSimulation.schemaVersion===3?GAME_SAVE_SCHEMA_VERSION_CROWD:sections.employee?.schemaVersion===2?GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE:sections.layout.roomProfile === "coarse80-v1" ? GAME_SAVE_SCHEMA_VERSION_COARSE : GAME_SAVE_SCHEMA_VERSION,
+    schemaVersion: sections.employeeEndurance?GAME_SAVE_SCHEMA_VERSION_ENDURANCE:sections.workScheduler?GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK:sections.employeeRoster?.schemaVersion===2?GAME_SAVE_SCHEMA_VERSION_SOLO_START:sections.playerWork&&sections.workClaims?GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK:sections.preparedFood?GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD:sections.employment&&sections.employeeRoster&&sections.storeEnvironment?GAME_SAVE_SCHEMA_VERSION_MANAGEMENT:sections.customerSimulation.schemaVersion===3?GAME_SAVE_SCHEMA_VERSION_CROWD:sections.employee?.schemaVersion===2?GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE:sections.layout.roomProfile === "coarse80-v1" ? GAME_SAVE_SCHEMA_VERSION_COARSE : GAME_SAVE_SCHEMA_VERSION,
     saveId,
     contentVersion: source.config.getContentVersion(),
     configFingerprint: computeConfigFingerprint(source.config),
@@ -151,7 +151,7 @@ export type GameSaveComponentName =
   | "worldEvents"
   | "weather"
   | "layout"
-  | "shopOperation" | "employment" | "employeeRoster" | "storeEnvironment" | "preparedFood" | "playerWork" | "workClaims" | "workScheduler";
+  | "shopOperation" | "employment" | "employeeRoster" | "storeEnvironment" | "preparedFood" | "playerWork" | "workClaims" | "workScheduler" | "employeeEndurance";
 
 export class GameSaveRestoreStageError extends Error {
   public constructor(
@@ -299,8 +299,9 @@ export function createRestoredSaveComponents(
     return simulation;
   });
 
-  const employment=snapshot.employment?stage("employment",()=>{const s=new EmploymentService(economy,config.getFinanceRules(),createEmploymentCandidates(config),startAbsMinute);s.restoreSnapshot(snapshot.employment);return s;}):undefined;
-  const scheduled=snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK;
+  const endurance=snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_ENDURANCE;
+  const employment=snapshot.employment?stage("employment",()=>{const s=new EmploymentService(economy,config.getFinanceRules(),createEmploymentCandidates(config,endurance),startAbsMinute,endurance?"endurance-v1":undefined);s.restoreSnapshot(snapshot.employment);if(endurance)s.restoreEndurance(snapshot.employeeEndurance);return s;}):undefined;
+  const scheduled=endurance||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK;
   const soloMode=scheduled||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_SOLO_START;
   const manualMode=soloMode||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK;
   const manualWork=manualMode?stage("workClaims",()=>{

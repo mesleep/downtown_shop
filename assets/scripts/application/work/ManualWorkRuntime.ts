@@ -86,7 +86,7 @@ export class ManualWorkRuntime {
     return state?.task==="restock"&&state.onDuty&&work?.phase==="shelving"&&work.remainingMinutes===0&&work.targetShelfId===claim.targetId&&
       command.transferId.startsWith("employee_"+claim.actorId+"_"+(state.nextRestockSequence-1)+":transfer:");
   }
-  public attachCheckout(checkout:CheckoutService,roster:EmployeeWorkRoster):void{this.checkout=checkout;this.roster=roster;if(this.scheduler)checkout.setScheduledStartGuard(id=>{const c=this.claims.activeClaim(id);return c?.role==="cashier"&&c.phase!=="draining";});}
+  public attachCheckout(checkout:CheckoutService,roster:EmployeeWorkRoster):void{this.checkout=checkout;this.roster=roster;if(this.scheduler)checkout.setScheduledStartGuard((id,duration)=>{const c=this.claims.activeClaim(id);if(c?.role!=="cashier"||c.phase==="draining")return false;const e=roster.getEndurance(id);if(!e)return true;if(e.phase!=="available")return false;if(duration!==undefined&&(!roster.canStartEnduranceWork(id,(duration+1)*18)||(e.staminaUnits-18)*4<e.capacityUnits)){roster.requestEnduranceRest(id);return false;}return true;});}
   public bindSoloConsultations(service:CustomerConsultationService):void{
     this.consultations=service;
     if(this.scheduler){service.setScheduledOwner(requestId=>this.claims.resourceClaim("consult:"+requestId)?.actorId??null);service.setScheduledPlayerClaim((id,minute,answer)=>{const key="consult:"+id;const result=this.claims.tryClaim("player",{role:"consultation",jobKey:key,targetId:id,availableSinceMinute:minute,deadlineMinute:null},minute);if(!result.ok)return null;try{return answer();}finally{this.claims.release("player",key,minute,true);}});}
@@ -177,8 +177,15 @@ export class ManualWorkRuntime {
     const workers=this.roster.getAutomations().filter(w=>this.claims.hasActor(w.definition.id));
     const ref=jobs.map(({jobKey,targetId})=>({jobKey,targetId}));
     const observations=this.claims.getClaims().map(c=>this.observe(c));
+    const workerInputs=workers.map(w=>{const id=w.definition.id,e=this.roster!.getEndurance(id),available=w.scheduledAvailable(minute);if(!e)return {actorId:id,available,eligibleJobs:ref};
+      if(!available||e.phase!=="available")return {actorId:id,available:false,eligibleJobs:[]};
+      const roles=this.scheduler!.getPolicy(id)?.orderedRoles??[],eligible=jobs.filter(j=>j.role!=="rest"&&roles.some(role=>role===j.role)).map(j=>({job:j,units:w.estimateWorkUnits(j.role as "cashier"|"restock"|"consultation",j.targetId)}));
+      const affordable=eligible.filter(x=>this.roster!.canStartEnduranceWork(id,x.units));
+      if(!this.claims.activeClaim(id)&&eligible.some(x=>Number.isFinite(x.units)&&x.units*10<=e.capacityUnits*9)&&!affordable.length){this.roster!.requestEnduranceRest(id);return {actorId:id,available:false,eligibleJobs:[]};}
+      return {actorId:id,available,eligibleJobs:affordable.map(x=>({jobKey:x.job.jobKey,targetId:x.job.targetId}))};
+    });
     const playerEligible=!!this.scheduler.exportSnapshot().pendingPlayerRequest&&this.playerWork.getView().phase==="idle"&&!this.claims.activeClaim("player")&&this.atCheckout();
-    const commands=this.scheduler.advanceOneMinute({minute,jobs,observations,actors:[{actorId:"player",available:true,eligibleJobs:playerEligible?ref.filter(r=>r.jobKey===this.cashierKey()):[]},...workers.map(w=>({actorId:w.definition.id,available:w.scheduledAvailable(minute),eligibleJobs:ref}))]});
+    const commands=this.scheduler.advanceOneMinute({minute,jobs,observations,actors:[{actorId:"player",available:true,eligibleJobs:playerEligible?ref.filter(r=>r.jobKey===this.cashierKey()):[]},...workerInputs]});
     // Previously requested external player drains do not emit a second command. Apply every live drain idempotently.
     for(const c of this.claims.getClaims())if(c.phase==="draining"&&c.actorId!=="player"){
       const w=this.roster.getAutomation(c.actorId);if(!w)continue;
@@ -191,7 +198,7 @@ export class ManualWorkRuntime {
     for(const command of commands)if(command.kind==="release"&&command.claim.actorId!=="player")this.roster.getAutomation(command.claim.actorId)?.adoptScheduledTask("idle");
     for(const command of commands)if(command.kind==="assign"){if(command.claim.actorId==="player"){if(command.claim.role==="cashier"&&this.checkout?.enterStation(minute,"player"))this.claims.markEngaged("player",command.claim.jobKey,minute);else this.claims.release("player",command.claim.jobKey,minute,true);}else if(command.claim.role!=="rest")this.roster.getAutomation(command.claim.actorId)?.adoptScheduledTask(command.claim.role);}
   }
-  public finalizeScheduled(minute:number):void{if(this.scheduler&&this.claims.activeClaim("player")?.role==="cashier"&&this.checkout?.getOperatorId()!=="player")this.claims.release("player",this.cashierKey(),minute,true);}
+  public finalizeScheduled(minute:number,activeCashierId:string|null=null):void{this.roster?.finishEnduranceMinute(minute,activeCashierId);if(this.scheduler&&this.claims.activeClaim("player")?.role==="cashier"&&this.checkout?.getOperatorId()!=="player")this.claims.release("player",this.cashierKey(),minute,true);}
   public assertCrossDomain(employees:readonly EmployeeSnapshot[],minute:number):void{
     const view=this.playerWork.getView();
     if(this.playerWork.getCurrentMinute()!==minute)throw Error("MANUAL_WORK_CLOCK");
@@ -205,7 +212,7 @@ export class ManualWorkRuntime {
       const work=employee.work,active=!!work&&RESTOCK_WORK_PHASES.includes(work.phase);
       if(active?(!employee.onDuty||employee.task!=="restock"||claimant?.actorId!==employee.employeeId||claimant.targetId!==work!.targetShelfId):!this.scheduler&&claimant?.actorId===employee.employeeId)throw Error("MANUAL_WORK_EMPLOYEE_CLAIM_MISMATCH");
     }
-    if(this.scheduler){const snapshot=this.scheduler.exportSnapshot();if(this.scheduler.getLastProcessedMinute()!==minute)throw Error("SCHEDULED_CLOCK");if(snapshot.policies.some(p=>p.orderedRoles.includes("cook"))||snapshot.pendingPlayerRequest&&(snapshot.pendingPlayerRequest.jobKey!==this.cashierKey()||snapshot.pendingPlayerRequest.targetId!==this.checkoutTarget()))throw Error("SCHEDULED_UNSUPPORTED_POLICY");for(const e of employees){const c=this.claims.activeClaim(e.employeeId);if(e.task==="cook"||e.task!=="idle"&&c?.role!==e.task||e.work?.targetConsultationRequestId&&c?.targetId!==e.work.targetConsultationRequestId)throw Error("SCHEDULED_ACTUAL_ROLE");}for(const c of this.claims.getClaims())if(c.actorId!=="player"&&!employees.some(e=>e.employeeId===c.actorId))throw Error("SCHEDULED_UNKNOWN_ACTOR");const operator=this.checkout?.getOperatorId();if(operator&&this.claims.activeClaim(operator)?.role!=="cashier")throw Error("SCHEDULED_OPERATOR");}
+    if(this.scheduler){const snapshot=this.scheduler.exportSnapshot();for(const e of employees){const endurance=this.roster?.getEndurance(e.employeeId);if(endurance?.phase==="resting_here"&&(this.claims.activeClaim(e.employeeId)||e.task!=="idle"||this.checkout?.getOperatorId()===e.employeeId||e.work?.targetConsultationRequestId||e.work?.targetShelfId))throw Error("ENDURANCE_RESTING_WORK_CONFLICT");}if(this.scheduler.getLastProcessedMinute()!==minute)throw Error("SCHEDULED_CLOCK");if(snapshot.policies.some(p=>p.orderedRoles.includes("cook"))||snapshot.pendingPlayerRequest&&(snapshot.pendingPlayerRequest.jobKey!==this.cashierKey()||snapshot.pendingPlayerRequest.targetId!==this.checkoutTarget()))throw Error("SCHEDULED_UNSUPPORTED_POLICY");for(const e of employees){const c=this.claims.activeClaim(e.employeeId);if(e.task==="cook"||e.task!=="idle"&&c?.role!==e.task||e.work?.targetConsultationRequestId&&c?.targetId!==e.work.targetConsultationRequestId)throw Error("SCHEDULED_ACTUAL_ROLE");}for(const c of this.claims.getClaims())if(c.actorId!=="player"&&!employees.some(e=>e.employeeId===c.actorId))throw Error("SCHEDULED_UNKNOWN_ACTOR");const operator=this.checkout?.getOperatorId();if(operator&&this.claims.activeClaim(operator)?.role!=="cashier")throw Error("SCHEDULED_OPERATOR");}
     if(claimant&&claimant.actorId!=="player"&&!employees.some(e=>e.employeeId===claimant.actorId))throw Error("MANUAL_WORK_UNKNOWN_ACTOR");
     const batches=new Map<string,{target:string;quantity:number;items:Set<string>}>();
     for(const t of this.economy.exportSnapshot().transactions){

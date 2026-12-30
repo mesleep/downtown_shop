@@ -1,14 +1,19 @@
+import {EmployeeEndurance,type ActualActivity,type EnduranceProfile,type EnduranceSnapshot,type EnduranceView} from "../../domain/employee/EmployeeEndurance";
 import type { ShopEconomy } from "../../domain/shop/ShopEconomy";
 import type { FinanceRulesConfig } from "../../domain/shop/FinanceRules";
 import { validateEmployeeDefinition, type EmployeeDefinition } from "../../domain/employee/Employee";
 import { PayOperatingExpense } from "../economy/PayOperatingExpense";
 import type { OperatingBill } from "../finance/OperatingFinance";
 
+export type EnduranceMode="endurance-v1";
+export const ENDURANCE_MAIN_KEY="town_shop.save.endurance.main.v1", ENDURANCE_BACKUP_KEY="town_shop.save.endurance.backup.v1";
+export interface EmploymentEnduranceSnapshot{readonly schemaVersion:1;readonly employees:readonly EnduranceSnapshot[]}
 export type EmploymentRole = "idle"|"cashier"|"restock"|"consultation"|"cook"|"service";
 export interface EmploymentCandidate {
   readonly definition: EmployeeDefinition;
   readonly expectedWageCents: number;
   readonly skills: Readonly<Record<EmploymentRole,number>>;
+  readonly enduranceProfile?:EnduranceProfile;
 }
 export interface EmploymentContract {
   readonly employeeId:string; readonly hiredAtMinute:number; readonly firstPayDay:number;
@@ -25,6 +30,7 @@ export interface EmploymentProfile {
   canWork(id:string,minute:number):boolean;
   speedBps(id:string,role:EmploymentRole):number;
   recordActivity(id:string,minute:number,working:boolean):void;
+  getEndurance?(id:string):EnduranceView|null;
 }
 const roles:readonly EmploymentRole[]=["idle","cashier","restock","consultation","cook","service"];
 const integer=(n:unknown,min:number,max=Number.MAX_SAFE_INTEGER):n is number=>Number.isSafeInteger(n)&&Number(n)>=min&&Number(n)<=max;
@@ -40,19 +46,39 @@ const BILL_KEYS=["billId","kind","employeeId","dayIndex","amountCents","dueAtMin
 /** Real human-resources/payroll service. All money moves through the existing shop expense transaction. */
 export class EmploymentService implements EmploymentProfile {
   private lastMinute:number;
+  private endurance=new Map<string,EmployeeEndurance>();
+  public hasEndurance():boolean{return !!this.enduranceMode;}
+  public getEndurance(id:string):EnduranceView|null{return this.endurance.get(id)?.getView()??null;}
+  public getEnduranceProfile(id:string):EnduranceProfile|null{const profile=this.candidates.get(id)?.enduranceProfile;return this.enduranceMode&&profile?{...profile}:null;}
+  public requestRest(id:string):boolean{return this.endurance.get(id)?.requestRest()??false;}
+  public resumeRest(id:string):boolean{return this.endurance.get(id)?.resume()??false;}
+  public canStartWork(id:string,units:number):boolean{return this.endurance.get(id)?.canStartWork(units)??!this.enduranceMode;}
+  public enterRest(id:string):boolean{return this.endurance.get(id)?.enterRestAtSafeBoundary()??false;}
+  public recordActualMinute(id:string,minute:number,activity:ActualActivity):void{
+    const c=this.contracts.get(id),e=this.endurance.get(id);if(!this.enduranceMode||!c||!e||c.status==="resigned")return;
+    const result=e.recordMinute(minute,[activity],c.motivation);if(!result.processed)return;const view=e.getView(),settlement=result.settlement;
+    this.replace(c,{staminaBps:view.staminaBps,lastActivityMinute:minute,...(settlement?{motivation:clamp(c.motivation+settlement.motivationDelta,0,100),...(settlement.workloadResignationRisk?{status:"resignation_pending" as const}:{})}:{})});
+  }
+  public exportEndurance():EmploymentEnduranceSnapshot|undefined{return this.enduranceMode?{schemaVersion:1,employees:Array.from(this.endurance.values()).map(e=>e.exportSnapshot()).sort((a,b)=>a.employeeId.localeCompare(b.employeeId))}:undefined;}
+  public restoreEndurance(raw:unknown):void{
+    if(!this.enduranceMode||!exact(raw,["schemaVersion","employees"])||raw.schemaVersion!==1||!Array.isArray(raw.employees))throw Error("INVALID_EMPLOYMENT_ENDURANCE");
+    const next=new Map<string,EmployeeEndurance>();for(const value of raw.employees){const v=value as EnduranceSnapshot,c=this.contracts.get(v?.employeeId);if(!c||next.has(c.employeeId)||v.startedAtMinute!==c.hiredAtMinute||v.lastActivityMinute!==(c.resignedAtMinute??this.lastMinute)||v.lastActivityMinute!==c.lastActivityMinute||v.slotId!==null||v.phase==="to_rest"||v.phase==="resting_facility"||c.resting)throw Error("INVALID_EMPLOYMENT_ENDURANCE");
+      const e=new EmployeeEndurance(this.getEnduranceProfile(c.employeeId)!,c.hiredAtMinute);e.restoreSnapshot(value);if(e.getView().staminaBps!==c.staminaBps)throw Error("ENDURANCE_PROJECTION_MISMATCH");next.set(c.employeeId,e);}
+    if(next.size!==this.contracts.size)throw Error("ENDURANCE_ROSTER_MISMATCH");this.endurance=next;
+  }
   private contracts=new Map<string,EmploymentContract>();
   private bills:EmploymentWageBill[]=[];
   private readonly candidates=new Map<string,EmploymentCandidate>();
-  public constructor(private readonly economy:ShopEconomy,private readonly rules:FinanceRulesConfig,candidates:readonly EmploymentCandidate[],startMinute:number){
+  public constructor(private readonly economy:ShopEconomy,private readonly rules:FinanceRulesConfig,candidates:readonly EmploymentCandidate[],startMinute:number,private readonly enduranceMode?:EnduranceMode){
     if(!integer(startMinute,0)||!integer(rules.wageDueMinuteOfDay,0,1439)||!integer(rules.graceMinutes,0)||!integer(rules.firstBillDayIndex,0))throw Error("EMPLOYMENT_INVALID_START");
     this.lastMinute=startMinute;
     for(const c of candidates){
       validateEmployeeDefinition(c.definition);
-      if(this.candidates.has(c.definition.id)||!wage(c.expectedWageCents)||!roles.every(r=>integer(c.skills[r],6000,14000)))throw Error("EMPLOYMENT_INVALID_CANDIDATE");
-      this.candidates.set(c.definition.id,{definition:{...c.definition},expectedWageCents:c.expectedWageCents,skills:{...c.skills}});
+      if(this.candidates.has(c.definition.id)||!wage(c.expectedWageCents)||!roles.every(r=>integer(c.skills[r],6000,14000))||(this.enduranceMode&&(!c.enduranceProfile||c.enduranceProfile.employeeId!==c.definition.id||!c.enduranceProfile.profileRevision||!integer(c.enduranceProfile.capacityUnits,1000,100000)||!integer(c.enduranceProfile.restRecoveryMultiplierBps,5000,20000))))throw Error("EMPLOYMENT_INVALID_CANDIDATE");
+      this.candidates.set(c.definition.id,{definition:{...c.definition},expectedWageCents:c.expectedWageCents,skills:{...c.skills},...(c.enduranceProfile?{enduranceProfile:{...c.enduranceProfile}}:{})});
     }
   }
-  public getCandidates(){return Array.from(this.candidates.values()).map(c=>({...c,definition:{...c.definition},skills:{...c.skills}}));}
+  public getCandidates(){return Array.from(this.candidates.values()).map(c=>({...c,definition:{...c.definition},skills:{...c.skills},...(c.enduranceProfile?{enduranceProfile:{...c.enduranceProfile}}:{})}));}
   public getContracts(){return Array.from(this.contracts.values()).map(copy);}
   public getContract(id:string){const c=this.contracts.get(id);return c?copy(c):null;}
   public getBills():readonly EmploymentWageBill[]{return this.bills.map(b=>({...b}));}
@@ -61,7 +87,7 @@ export class EmploymentService implements EmploymentProfile {
   public getEmployeeFacts(id:string){
     const c=this.contracts.get(id),candidate=this.candidates.get(id);if(!c||!candidate)return null;
     return {employeeId:id,expectedWageCents:candidate.expectedWageCents,contractWageCents:c.wageCents,actualWageCents:c.lastActualWageCents,
-      motivation:c.motivation,trust:c.trust,staminaBps:c.staminaBps,lowWageDays:c.lowWageDays,contractDutyAvailable:this.canWork(id,this.lastMinute),
+      motivation:c.motivation,trust:c.trust,staminaBps:c.staminaBps,lowWageDays:c.lowWageDays,contractDutyAvailable:this.canWork(id,this.lastMinute)&&(!this.enduranceMode||this.getEndurance(id)?.phase==="available"),
       resignationRisk:c.status==="resignation_pending"||c.lowWageDays>=4,status:c.status};
   }
   private replace(c:EmploymentContract,patch:Partial<EmploymentContract>){this.contracts.set(c.employeeId,{...c,...patch});}
@@ -71,6 +97,7 @@ export class EmploymentService implements EmploymentProfile {
     const t=time(this.lastMinute);
     this.contracts.set(id,{employeeId:id,hiredAtMinute:this.lastMinute,firstPayDay:Math.max(this.rules.firstBillDayIndex,t.dayIndex+(t.minuteOfDay>=this.rules.wageDueMinuteOfDay?1:0)),
       wageCents:amountCents,scheduledWage:null,motivation:70,trust:0,staminaBps:10000,lowWageDays:0,lastActualWageCents:null,lastActivityMinute:this.lastMinute,resting:false,status:"employed",resignedAtMinute:null});
+    if(this.enduranceMode)this.endurance.set(id,new EmployeeEndurance(this.getEnduranceProfile(id)!,this.lastMinute));
     return true;
   }
   public scheduleWage(id:string,amountCents:number):boolean{
@@ -78,6 +105,7 @@ export class EmploymentService implements EmploymentProfile {
     this.replace(c,{scheduledWage:{amountCents,effectiveDay:time(this.lastMinute).dayIndex+1}});return true;
   }
   public setResting(id:string,value:boolean):boolean{
+    if(this.enduranceMode)return value?this.requestRest(id):this.resumeRest(id);
     const c=this.contracts.get(id);if(!c||c.status!=="employed")return false;
     this.replace(c,{resting:value});return true;
   }
@@ -86,6 +114,7 @@ export class EmploymentService implements EmploymentProfile {
     return !!c&&!!d&&c.status!=="resigned"&&!c.resting&&minute%1440>=d.workStartMinuteOfDay&&minute%1440<d.workEndMinuteOfDay;
   }
   public recordActivity(id:string,minute:number,working:boolean):void{
+    if(this.enduranceMode)return;
     const c=this.contracts.get(id);if(!c||!integer(minute,0)||minute<=c.lastActivityMinute||c.status==="resigned")return;
     // Call once per actual elapsed minute; no retrospective fabrication of attendance.
     this.replace(c,{lastActivityMinute:minute,staminaBps:clamp(c.staminaBps+(working?-8:24),0,10000)});
@@ -129,8 +158,8 @@ export class EmploymentService implements EmploymentProfile {
     const expected=this.candidates.get(c.employeeId)!.expectedWageCents,ratio=paid/expected,low=ratio<0.7;
     const days=low?c.lowWageDays+1:0;
     const delta=ratio>=1?Math.min(9,3+Math.round((ratio-1)*4)):ratio>=.7?-3:paid===0?-15:-10;
-    const morale=clamp(c.motivation+delta-(c.staminaBps<2500?3:0),0,100);
-    const status=days>=5&&morale<=35?"resignation_pending":c.status==="resignation_pending"&&ratio>=1&&morale>=40?"employed":c.status;
+    const morale=clamp(c.motivation+delta-(!this.enduranceMode&&c.staminaBps<2500?3:0),0,100);
+    const status=days>=5&&morale<=35?"resignation_pending":c.status==="resignation_pending"&&ratio>=1&&morale>=40&&(!this.enduranceMode||(this.getEndurance(c.employeeId)?.consecutiveOverloadDays??0)<3)?"employed":c.status;
     this.replace(c,{lastActualWageCents:paid,lowWageDays:days,motivation:morale,trust:clamp(c.trust+(ratio>=1?Math.min(4,1+Math.floor((ratio-1)*2)):low?-5:-1),-100,100),status});
   }
   public advanceTo(minute:number):void{

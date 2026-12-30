@@ -1,3 +1,4 @@
+import type {EmploymentEnduranceSnapshot} from "../employee/EmploymentService";
 import type {WorkSchedulerSnapshot} from "../work/WorkScheduler";
 import type {PlayerWorkSnapshot} from "../work/PlayerWorkService";
 import type {WorkClaimsSnapshot} from "../work/WorkClaims";
@@ -48,6 +49,7 @@ export const GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD=11 as const;
 export const GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK=12 as const;
 export const GAME_SAVE_SCHEMA_VERSION_SOLO_START=13 as const;
 export const GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK=14 as const;
+export const GAME_SAVE_SCHEMA_VERSION_ENDURANCE=15 as const;
 /** TASK-012D schema (layout v2 + exterior); accepted for additive v5→v6 upgrade. */
 export const GAME_SAVE_SCHEMA_VERSION_V5 = 5 as const;
 /** TASK-011A schema (layout schemaVersion 1, interior only); accepted for additive v4→v5 upgrade. */
@@ -105,13 +107,14 @@ export interface GameSaveSections {
   readonly playerWork?:PlayerWorkSnapshot;
   readonly workClaims?:WorkClaimsSnapshot;
   readonly workScheduler?:WorkSchedulerSnapshot;
+  readonly employeeEndurance?:EmploymentEnduranceSnapshot;
   readonly employment?: EmploymentSnapshot;
   readonly employeeRoster?: EmployeeRosterSnapshot;
   readonly storeEnvironment?: StoreEnvironmentSnapshot;
 }
 
 export interface GameSaveSnapshot extends GameSaveSections {
-  readonly schemaVersion: typeof GAME_SAVE_SCHEMA_VERSION | typeof GAME_SAVE_SCHEMA_VERSION_COARSE | typeof GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE | typeof GAME_SAVE_SCHEMA_VERSION_CROWD | typeof GAME_SAVE_SCHEMA_VERSION_MANAGEMENT | typeof GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD | typeof GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK | typeof GAME_SAVE_SCHEMA_VERSION_SOLO_START | typeof GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK;
+  readonly schemaVersion: typeof GAME_SAVE_SCHEMA_VERSION | typeof GAME_SAVE_SCHEMA_VERSION_COARSE | typeof GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE | typeof GAME_SAVE_SCHEMA_VERSION_CROWD | typeof GAME_SAVE_SCHEMA_VERSION_MANAGEMENT | typeof GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD | typeof GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK | typeof GAME_SAVE_SCHEMA_VERSION_SOLO_START | typeof GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK | typeof GAME_SAVE_SCHEMA_VERSION_ENDURANCE;
   readonly saveId: string;
   readonly contentVersion: string;
   readonly configFingerprint: string;

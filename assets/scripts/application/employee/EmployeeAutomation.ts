@@ -1,3 +1,4 @@
+import type {ActualActivity,EnduranceView} from "../../domain/employee/EmployeeEndurance";
 import {RESTOCK_WORK_PHASES,type EmployeeRestockLane} from "../work/ManualWorkRuntime";
 import type { EmployeeCookPort,FoodWorkerOffer } from "./EmployeeCookPort";
 import type { EmploymentProfile } from "./EmploymentService";
@@ -53,6 +54,7 @@ export class EmployeeAutomation {
     this.task = restockLane?.scheduler?"idle":definition.defaultTask; this.lastMinute = startMinute; this.onDuty = this.isWorkMinute(startMinute);
     if(physicalContext&&consultations)consultations.enablePhysicalConsultation(physicalContext);
     this.physical=physicalContext?new EmployeePhysicalWork(physicalContext,!!employment,cookPort,consultations?{
+      getAllTargets:()=>consultations.getPhysicalTargets(),
       getTargets:()=>consultations.getPhysicalTargets().filter(t=>!this.restockLane?.scheduler||this.restockLane.scheduler.getActiveClaim(this.definition.id)?.targetId===t.requestId),getCustomers:()=>consultations.getCustomerPositions(),
       hasRequest:id=>consultations.getRequests().some(r=>r.requestId===id),
       claim:id=>consultations.claimRequest(id,this.definition.id),release:id=>consultations.releaseRequest(id,this.definition.id),
@@ -64,6 +66,9 @@ export class EmployeeAutomation {
     const m = absMinute % 1440;
     return (!this.employment||this.employment.canWork(this.definition.id,absMinute)) && absMinute >= returnAt(history) && m >= this.definition.workStartMinuteOfDay && m < this.definition.workEndMinuteOfDay;
   }
+  private actualActivity:ActualActivity={kind:"idle"};
+  public getActualActivity():ActualActivity{return this.actualActivity;}
+  public estimateWorkUnits(role:EmployeeTask,target:string):number{return this.physical?.estimateWorkUnits(role,target)??Infinity;}
   public scheduledAvailable(minute:number):boolean{return this.isWorkMinute(minute);}
   public adoptScheduledTask(task:EmployeeTask):void{if(!this.restockLane?.scheduler)throw Error("WORK_NOT_SCHEDULED");this.physical?.reset(this.onDuty);this.task=task;}
   public canCook():boolean{return !!this.physical?.getAvailableCookStationId();}
@@ -80,9 +85,10 @@ export class EmployeeAutomation {
   public isOnDuty(): boolean { return this.onDuty; }
   public getLastProcessedMinute(): number { return this.lastMinute; }
   public getLastRestockResult(): AutomaticRestockResult | null { return this.lastRestock; }
-  public getPresentationState(): { readonly task: EmployeeTask; readonly onDuty: boolean; readonly stationedAtCheckout: boolean; readonly work?:EmployeeWorkView } {
-    const work=this.physical?.view();
-    return { task: this.task, onDuty: this.onDuty, stationedAtCheckout: this.checkout.getOperatorId() === this.definition.id, ...(work?{work:work.phase==="cook_ready"&&this.hasCookAssignment()?{...work,statusLabel:"制作中"}:work}:{}) };
+  public getPresentationState(): { readonly task: EmployeeTask; readonly onDuty: boolean; readonly stationedAtCheckout: boolean; readonly work?:EmployeeWorkView;readonly endurance?:EnduranceView } {
+    const rawWork=this.physical?.view(),endurance=this.employment?.getEndurance?.(this.definition.id);
+    const work=rawWork&&endurance?.phase==="resting_here"?{...rawWork,statusLabel:"原地休息"}:rawWork&&endurance?.phase==="draining"?{...rawWork,statusLabel:"交接后休息"}:rawWork;
+    return { ...(endurance?{endurance}:{}),task: this.task, onDuty: this.onDuty, stationedAtCheckout: this.checkout.getOperatorId() === this.definition.id, ...(work?{work:work.phase==="cook_ready"&&this.hasCookAssignment()?{...work,statusLabel:"制作中"}:work}:{}) };
   }
   /** 玩家选择当前工作任务；收银/待命/补货/咨询。离岗或换岗同一分钟即执行相应停止/取消策略。 */
   public assignTask(task: EmployeeTask): boolean {
@@ -120,13 +126,20 @@ export class EmployeeAutomation {
       this.lastMinute += 1;
       const scheduled=this.restockLane?.scheduler?.getActiveClaim(this.definition.id);
       this.onDuty = this.isWorkMinute(this.lastMinute)||!!(scheduled&&this.task!=="idle");
+      this.actualActivity={kind:this.onDuty?"idle":"off_shift"};
       if(this.restockLane?.scheduler&&(!scheduled||this.task==="idle")){this.physical?.reset(this.onDuty);this.employment?.recordActivity(this.definition.id,this.lastMinute,false);continue;}
       if(this.physical){
-        const prior=this.physical.view();
+        const prior=this.physical.view(),priorTask=this.task,priorRemaining=this.physical.snapshot().remainingMinutes;
         if(this.restockLane&&RESTOCK_WORK_PHASES.includes(prior.phase)&&(!prior.targetShelfId||!this.restockLane.owns(this.definition.id,prior.targetShelfId)))this.physical.reset(this.onDuty);
         this.physical.step(this.task,this.onDuty,()=>this.nextRestockShelf(),
           id=>this.runRestock(this.lastMinute,id),()=>{},this.employment?.speedBps(this.definition.id,this.task));
         const work=this.physical.view(),phase=work.phase;
+        if(priorTask==="cashier"||priorTask==="restock"||priorTask==="consultation"||priorTask==="cook"){
+          if(Math.hypot(work.position.x-prior.position.x,work.position.y-prior.position.y)>1e-7)this.actualActivity={kind:priorTask==="restock"&&prior.phase==="to_shelf"?"carrying":"walking",role:priorTask};
+          else if(priorTask==="restock"&&(prior.phase==="loading"||prior.phase==="shelving")&&(phase!==prior.phase||this.physical.snapshot().remainingMinutes<priorRemaining))this.actualActivity={kind:prior.phase,role:"restock"};
+          else if(priorTask==="cashier"&&prior.phase==="checkout_setup"&&(phase!==prior.phase||this.physical.snapshot().remainingMinutes<priorRemaining))this.actualActivity={kind:"cashier",role:"cashier"};
+          else if(priorTask==="consultation"&&this.physical.didConsultationWork())this.actualActivity={kind:"consulting",role:"consultation"};
+        }
         if(this.restockLane?.scheduler&&(this.task==="restock"||this.task==="consultation")&&(phase==="idle"||phase==="blocked")){this.task="idle";this.onDuty=this.isWorkMinute(this.lastMinute);this.physical.reset(this.onDuty);}
         if(RESTOCK_WORK_PHASES.includes(phase)&&work.targetShelfId)this.restockLane?.markProgress(this.definition.id,work.targetShelfId,this.lastMinute);
         this.releaseInactiveRestockLane();

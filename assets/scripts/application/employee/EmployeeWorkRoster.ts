@@ -68,12 +68,27 @@ export class EmployeeWorkRoster {
     if(!this.canAssign(id,role)||!isTask(role))return false;
     return this.restockLane?.scheduler?this.restockLane.scheduler.setPolicy(id,[role]):this.workers.get(id)!.assignTask(role);
   }
+  public getEndurance(id:string){return this.employment.getEndurance(id);}
+  public getEnduranceProfile(id:string){return this.employment.getEnduranceProfile(id);}
+  public canStartEnduranceWork(id:string,units:number):boolean{return this.employment.canStartWork(id,units);}
+  public requestEnduranceRest(id:string):boolean{return this.employment.requestRest(id);}
+  public finishEnduranceMinute(minute:number,activeCashierId:string|null):void{
+    if(!this.employment.hasEndurance())return;for(const worker of this.getAutomations()){const id=worker.definition.id;if(!this.isActive(id))continue;
+      const observed=worker.getActualActivity();if(id===activeCashierId&&observed.kind!=="idle"&&observed.kind!=="cashier")throw Error("ENDURANCE_CONFLICTING_CHECKOUT_ACTIVITY");
+      const sample=id===activeCashierId?{kind:"cashier" as const,role:"cashier" as const}:worker.getActualActivity();
+      this.employment.recordActualMinute(id,minute,sample);const view=this.employment.getEndurance(id)!;
+      if(view.phase==="draining"&&!this.restockLane?.scheduler?.getActiveClaim(id)&&worker.getTask()==="idle")this.employment.enterRest(id);
+      else if(view.canResume)this.employment.resumeRest(id);
+    }
+  }
   public getPolicy(id:string){return this.restockLane?.scheduler?.getPolicy(id)??null;}
   public setPolicy(id:string,roles:readonly import("../work/WorkScheduler").PolicyRole[]):boolean{return !!this.restockLane?.scheduler&&this.isActive(id)&&roles.every(r=>r!=="cook"&&this.canUseRole(r,id))&&this.restockLane.scheduler.setPolicy(id,roles);}
   public canSetResting(id:string,resting:boolean):boolean{
-    const c=this.employment.getContract(id);return !!this.workers.get(id)&&c?.status==="employed"&&(!resting||this.canRelease(id))&&(!this.restockLane?.scheduler||!this.restockLane.scheduler.getActiveClaim(id));
+    const c=this.employment.getContract(id);if(this.employment.hasEndurance()){const e=this.employment.getEndurance(id);return !!this.workers.get(id)&&c?.status==="employed"&&!!e&&(resting?e.phase==="available"||e.phase==="draining":e.canResume);}
+    return !!this.workers.get(id)&&c?.status==="employed"&&(!resting||this.canRelease(id))&&(!this.restockLane?.scheduler||!this.restockLane.scheduler.getActiveClaim(id));
   }
   public setResting(id:string,resting:boolean):boolean{
+    if(this.employment.hasEndurance())return this.canSetResting(id,resting)&&this.employment.setResting(id,resting);
     if(!this.canSetResting(id,resting)||(resting&&!this.workers.get(id)!.interruptCooking())||!this.employment.setResting(id,resting))return false;
     this.workers.get(id)!.reconcileEmploymentDuty();return true;
   }
