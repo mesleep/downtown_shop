@@ -7,7 +7,7 @@ import {ExecuteAutomaticRestock} from "../../../assets/scripts/application/shop/
 // Explicitly opt in: 54 x 7 real game days; not a default regression test.
 it.runIf(process.env.AUDIT_041 === "1")("seven-day real v11 sensitivity",()=>{
  const focus=process.env.AUDIT_041_FOCUS==="1";
- const seeds=[2654435769,3001,8009],pairs=focus?[[12000,7000],[12000,8000],[15000,9000]]:[[10000,3000],[12000,4500],[15000,5000]],strategies=["normal","conservative","poor"] as const;
+ const seeds=[2654435769,3001,8009],pairs:readonly (readonly [number,number])[]=focus?[[12000,7000],[12000,8000],[15000,9000]]:[[10000,3000],[12000,4500],[15000,5000]],strategies=["normal","conservative","poor"] as const;
  for(const mode of ["employee","solo_proxy"] as const)for(const strategy of strategies)for(const [funds,price] of pairs)for(const seed of seeds){
  if(focus&&!(mode==="solo_proxy"&&strategy!=="poor"||mode==="employee"&&strategy==="poor"&&price===7000))continue;
  const raw=readProductionConfigRaw(),collections=new Map(raw.collections),bal:any=collections.get("balance"),growth:any=collections.get("growth_rules"),finance:any=collections.get("finance_rules");

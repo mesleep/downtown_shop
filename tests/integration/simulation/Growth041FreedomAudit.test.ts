@@ -21,14 +21,14 @@ it.runIf(process.env.AUDIT_041_FREEDOM==="1")("real checkout and cash in protect
  const s=d*1440+480,end=d*1440+1200;if(d){r.session.advanceGameMinutes(s-(d-1)*1440-1200);r.advanceOperatingTo(s);cash();}
  let job:{start:number,bought:boolean}|null={start:s,bought:false},middayPending=true,loadUntil=0,nextRefill=s+60;
  let tripMin=0,loadMin=0,trips=1,freeMin=0,playerAt=0,employeeAt=0,exploreQueue=0,exploreBusy=0,exploreServed=0,exploreRevenue=0,explorePurchases=0,ordinaryRefillUnits=0,queuePeak=0,overrun=0;
- const travel=(m:number,tod:number)=>!!job&&m>=job.start&&m<job.start+35;
+ const travel=(m:number)=>!!job&&m>=job.start&&m<job.start+35;
  for(let m=s+1;m<=end;m++){
   const tod=m%1440,p=r.checkoutService.getView(),wantsMidday=middayPending&&tod>=660&&tod<=720;
   if(middayPending&&tod>720)middayPending=false;
   // Only begin trips or restock when player can physically leave station without cancelling a live order.
   if(wantsMidday&&!job&&m>loadUntil&&!p.busy){if(p.occupiedBy==="player")r.checkoutService.leaveStation("player");job={start:m-1,bought:false};middayPending=false;trips++;}
   if(tod<765&&!job&&m>loadUntil&&m>=nextRefill&&!p.busy){nextRefill=m+60;if(e.getWarehouseTotalQuantity()>0){if(p.occupiedBy==="player")r.checkoutService.leaveStation("player");loadUntil=m+7;}}
-  const unavailable=travel(m,tod)||m<=loadUntil||!!job||tod>=765;
+  const unavailable=travel(m)||m<=loadUntil||!!job||tod>=765;
   if(unavailable&&p.occupiedBy==="player"&&!p.busy)r.checkoutService.leaveStation("player");
   else if(!unavailable&&!p.stationOccupied)r.checkoutService.enterStation(m-1,"player");
   const before=r.checkoutService.getView();
