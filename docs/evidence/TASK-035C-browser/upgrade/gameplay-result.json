@@ -1,0 +1,90 @@
+{
+  "checks": [
+    {
+      "label": "new game actual coarse profile 8 by 7",
+      "pass": true,
+      "detail": {
+        "grid": {
+          "originX": 160,
+          "originY": 32,
+          "cellSize": 80,
+          "cols": 8,
+          "rows": 7
+        },
+        "layout": 4,
+        "roomProfile": "coarse80-v1"
+      }
+    },
+    {
+      "label": "real economy fixture purchases, 3 checked-out sales, legal upgrade to Lv2",
+      "pass": true,
+      "detail": {
+        "quote": {
+          "currentLevel": 1,
+          "currentName": "街边小卖部",
+          "nextLevel": 2,
+          "nextName": "社区杂货店",
+          "costCents": 20000,
+          "requiredCompletedSales": 3,
+          "completedSales": 3,
+          "eligible": true,
+          "reasons": [],
+          "unlocksEquipmentIds": [
+            "equipment_qr_payment"
+          ]
+        },
+        "result": {
+          "transactionId": "upgrade:environment-test-level2",
+          "upgradeId": "environment-test-level2",
+          "fromLevel": 1,
+          "toLevel": 2,
+          "costCents": 20000,
+          "idempotent": false
+        },
+        "level": 2,
+        "wallet": 78700
+      }
+    },
+    {
+      "label": "actual earned reward installed by UI",
+      "pass": true,
+      "detail": {
+        "schemaVersion": 1,
+        "wallpaperId": "original",
+        "floorMaterialId": "original",
+        "shelfAttachments": [
+          {
+            "hostId": "shelf_daily_main",
+            "kind": "sign"
+          }
+        ],
+        "wallDecorations": [],
+        "speaker": null
+      }
+    },
+    {
+      "label": "earned upgrade and mount restore",
+      "pass": true,
+      "detail": {
+        "schemaVersion": 1,
+        "wallpaperId": "original",
+        "floorMaterialId": "original",
+        "shelfAttachments": [
+          {
+            "hostId": "shelf_daily_main",
+            "kind": "sign"
+          }
+        ],
+        "wallDecorations": [],
+        "speaker": null
+      }
+    },
+    {
+      "label": "no page/network errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "url": "http://127.0.0.1:18036/town-shop-036/"
+}

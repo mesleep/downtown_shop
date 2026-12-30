@@ -1,0 +1,51 @@
+PASS new game actual coarse profile 8 by 7 {"grid":{"originX":160,"originY":32,"cellSize":80,"cols":8,"rows":7},"layout":4,"roomProfile":"coarse80-v1"}
+PASS environment opens and pauses {"schemaVersion":1,"wallpaperId":"original","floorMaterialId":"original","shelfAttachments":[],"wallDecorations":[],"speaker":null}
+PASS surface choices committed and comfort {"schemaVersion":1,"wallpaperId":"warm","floorMaterialId":"wood","shelfAttachments":[],"wallDecorations":[],"speaker":null}
+SHELF [
+  '你',
+  '店员·待命',
+  '收银台',
+  '库存区',
+  '待扩建',
+  '日用品货架',
+  '零食货架',
+  '文具货架',
+  '出口',
+  '第1年 · 春1日',
+  '08:00  晴',
+  '已暂停',
+  '资金 ¥1000.00 · 库存 0 件',
+  '恢复（空格）',
+  '调试 ▾',
+  '存档',
+  '店面',
+  '♪ 开',
+  '',
+  '',
+  '',
+  '店内装修',
+  '关闭',
+  '墙纸地砖',
+  '货架挂件',
+  '墙面挂饰',
+  '音响',
+  '‹ 上一架',
+  '日用品货架',
+  '下一架 ›',
+  '容量 40 · 真实门店 Lv1 · 不占格',
+  '🔒 Lv2 陈列招牌 +4%',
+  '🔒 Lv3 陈列灯 +6%',
+  '真实升级解锁 · 不额外收费、不减少容量与取货位置',
+  '仅影响兼容且有货的附近货架选择，拥堵仍会产生代价。',
+  '已应用 · 真实配置已更新'
+]
+PASS wall decoration actual legal placement {"schemaVersion":1,"wallpaperId":"warm","floorMaterialId":"wood","shelfAttachments":[],"wallDecorations":[{"wallId":"wall_bottom_left","slot":0,"kind":"frame"}],"speaker":null}
+PASS speaker actual persisted configuration {"schemaVersion":1,"wallpaperId":"warm","floorMaterialId":"wood","shelfAttachments":[],"wallDecorations":[{"wallId":"wall_bottom_left","slot":0,"kind":"frame"}],"speaker":{"wallId":"wall_bottom_left","slot":1,"quality":"premium","trackId":"town_shop","volume":60,"enabled":true}}
+AUDIO_ACTIVE {"p":{"x":480,"y":150},"speaker":{"position":{"wallId":"wall_bottom_left","slot":1,"point":{"x":280,"y":32},"side":"south","displayName":"南侧左墙 2段"},"radiusPx":320,"comfort":3,"trackAvailable":true},"factor":0.6,"audio":{"ready":true,"unlocked":true,"enabled":true,"musicVolume":0.4,"sfxVolume":0.7,"bgmIntendedPlaying":true,"bgmActualPlaying":true,"bgmCurrentTime":1.7685,"bgmSourceState":1,"bgmStartCount":1,"bgmResumeCount":1,"bgmPauseCount":1,"bgmRetryCount":0,"bgmUnlockAttempts":28,"bgmLastError":null,"sfxPlayCount":0,"activeSfx":0,"lastEvent":null,"recentEvents":[],"loadedClipCount":9,"missingClipPaths":[],"runtimePaused":false,"appHidden":false,"documentHidden":false,"persistentRoot":"PersistentAudioRoot","settingsStorageKey":"xiaocheng_audio_settings_v1","sfxSourceStates":[{"slot":0,"playing":false,"clip":null},{"slot":1,"playing":false,"clip":null},{"slot":2,"playing":false,"clip":null},{"slot":3,"playing":false,"clip":null},{"slot":4,"playing":false,"clip":null},{"slot":5,"playing":false,"clip":null},{"slot":6,"playing":false,"clip":null},{"slot":7,"playing":false,"clip":null}]}}
+PASS unavailable track explicitly zero music {"schemaVersion":1,"wallpaperId":"warm","floorMaterialId":"wood","shelfAttachments":[],"wallDecorations":[{"wallId":"wall_bottom_left","slot":0,"kind":"frame"}],"speaker":{"wallId":"wall_bottom_left","slot":1,"quality":"premium","trackId":"soft_jazz","volume":60,"enabled":true}}
+UNAVAILABLE_AUDIO {"factor":null,"audio":{"ready":true,"unlocked":true,"enabled":true,"musicVolume":0.4,"sfxVolume":0.7,"bgmIntendedPlaying":false,"bgmActualPlaying":false,"bgmCurrentTime":1.8345000000000007,"bgmSourceState":2,"bgmStartCount":1,"bgmResumeCount":1,"bgmPauseCount":2,"bgmRetryCount":0,"bgmUnlockAttempts":38,"bgmLastError":null,"sfxPlayCount":0,"activeSfx":0,"lastEvent":null,"recentEvents":[],"loadedClipCount":9,"missingClipPaths":[],"runtimePaused":true,"appHidden":false,"documentHidden":false,"persistentRoot":"PersistentAudioRoot","settingsStorageKey":"xiaocheng_audio_settings_v1","sfxSourceStates":[{"slot":0,"playing":false,"clip":null},{"slot":1,"playing":false,"clip":null},{"slot":2,"playing":false,"clip":null},{"slot":3,"playing":false,"clip":null},{"slot":4,"playing":false,"clip":null},{"slot":5,"playing":false,"clip":null},{"slot":6,"playing":false,"clip":null},{"slot":7,"playing":false,"clip":null}]}}
+PASS actual speaker disabling {"schemaVersion":1,"wallpaperId":"warm","floorMaterialId":"wood","shelfAttachments":[],"wallDecorations":[{"wallId":"wall_bottom_left","slot":0,"kind":"frame"}],"speaker":{"wallId":"wall_bottom_left","slot":1,"quality":"premium","trackId":"town_shop","volume":60,"enabled":false}}
+OFF_AUDIO {"factor":null,"audio":{"ready":true,"unlocked":true,"enabled":true,"musicVolume":0.4,"sfxVolume":0.7,"bgmIntendedPlaying":false,"bgmActualPlaying":false,"bgmCurrentTime":1.8345000000000007,"bgmSourceState":2,"bgmStartCount":1,"bgmResumeCount":1,"bgmPauseCount":2,"bgmRetryCount":0,"bgmUnlockAttempts":44,"bgmLastError":null,"sfxPlayCount":0,"activeSfx":0,"lastEvent":null,"recentEvents":[],"loadedClipCount":9,"missingClipPaths":[],"runtimePaused":true,"appHidden":false,"documentHidden":false,"persistentRoot":"PersistentAudioRoot","settingsStorageKey":"xiaocheng_audio_settings_v1","sfxSourceStates":[{"slot":0,"playing":false,"clip":null},{"slot":1,"playing":false,"clip":null},{"slot":2,"playing":false,"clip":null},{"slot":3,"playing":false,"clip":null},{"slot":4,"playing":false,"clip":null},{"slot":5,"playing":false,"clip":null},{"slot":6,"playing":false,"clip":null},{"slot":7,"playing":false,"clip":null}]}}
+PASS same-origin save reload environment {"schemaVersion":1,"wallpaperId":"warm","floorMaterialId":"wood","shelfAttachments":[],"wallDecorations":[{"wallId":"wall_bottom_left","slot":0,"kind":"frame"}],"speaker":{"wallId":"wall_bottom_left","slot":1,"quality":"premium","trackId":"town_shop","volume":60,"enabled":false}}
+PASS no page/network errors []
+RESULT 9 9 []

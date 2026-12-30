@@ -1,0 +1,168 @@
+{
+  "checks": [
+    {
+      "label": "new game actual coarse profile 8 by 7",
+      "pass": true,
+      "detail": {
+        "grid": {
+          "originX": 160,
+          "originY": 32,
+          "cellSize": 80,
+          "cols": 8,
+          "rows": 7
+        },
+        "layout": 4,
+        "roomProfile": "coarse80-v1"
+      }
+    },
+    {
+      "label": "environment opens and pauses",
+      "pass": true,
+      "detail": {
+        "schemaVersion": 1,
+        "wallpaperId": "original",
+        "floorMaterialId": "original",
+        "shelfAttachments": [],
+        "wallDecorations": [],
+        "speaker": null
+      }
+    },
+    {
+      "label": "surface choices committed and comfort",
+      "pass": true,
+      "detail": {
+        "schemaVersion": 1,
+        "wallpaperId": "warm",
+        "floorMaterialId": "wood",
+        "shelfAttachments": [],
+        "wallDecorations": [],
+        "speaker": null
+      }
+    },
+    {
+      "label": "wall decoration actual legal placement",
+      "pass": true,
+      "detail": {
+        "schemaVersion": 1,
+        "wallpaperId": "warm",
+        "floorMaterialId": "wood",
+        "shelfAttachments": [],
+        "wallDecorations": [
+          {
+            "wallId": "wall_bottom_left",
+            "slot": 0,
+            "kind": "frame"
+          }
+        ],
+        "speaker": null
+      }
+    },
+    {
+      "label": "speaker actual persisted configuration",
+      "pass": true,
+      "detail": {
+        "schemaVersion": 1,
+        "wallpaperId": "warm",
+        "floorMaterialId": "wood",
+        "shelfAttachments": [],
+        "wallDecorations": [
+          {
+            "wallId": "wall_bottom_left",
+            "slot": 0,
+            "kind": "frame"
+          }
+        ],
+        "speaker": {
+          "wallId": "wall_bottom_left",
+          "slot": 1,
+          "quality": "premium",
+          "trackId": "town_shop",
+          "volume": 60,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "label": "unavailable track explicitly zero music",
+      "pass": true,
+      "detail": {
+        "schemaVersion": 1,
+        "wallpaperId": "warm",
+        "floorMaterialId": "wood",
+        "shelfAttachments": [],
+        "wallDecorations": [
+          {
+            "wallId": "wall_bottom_left",
+            "slot": 0,
+            "kind": "frame"
+          }
+        ],
+        "speaker": {
+          "wallId": "wall_bottom_left",
+          "slot": 1,
+          "quality": "premium",
+          "trackId": "soft_jazz",
+          "volume": 60,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "label": "actual speaker disabling",
+      "pass": true,
+      "detail": {
+        "schemaVersion": 1,
+        "wallpaperId": "warm",
+        "floorMaterialId": "wood",
+        "shelfAttachments": [],
+        "wallDecorations": [
+          {
+            "wallId": "wall_bottom_left",
+            "slot": 0,
+            "kind": "frame"
+          }
+        ],
+        "speaker": {
+          "wallId": "wall_bottom_left",
+          "slot": 1,
+          "quality": "premium",
+          "trackId": "town_shop",
+          "volume": 60,
+          "enabled": false
+        }
+      }
+    },
+    {
+      "label": "same-origin save reload environment",
+      "pass": true,
+      "detail": {
+        "schemaVersion": 1,
+        "wallpaperId": "warm",
+        "floorMaterialId": "wood",
+        "shelfAttachments": [],
+        "wallDecorations": [
+          {
+            "wallId": "wall_bottom_left",
+            "slot": 0,
+            "kind": "frame"
+          }
+        ],
+        "speaker": {
+          "wallId": "wall_bottom_left",
+          "slot": 1,
+          "quality": "premium",
+          "trackId": "town_shop",
+          "volume": 60,
+          "enabled": false
+        }
+      }
+    },
+    {
+      "label": "no page/network errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "url": "http://127.0.0.1:18036/town-shop-036/"
+}
