@@ -1,5 +1,8 @@
 import {deriveCrowdShopDefinition} from "../domain/layout/CoarseShopSpace";
-import type {CustomerCrowdMode} from "../domain/customer/CustomerStoreSimulation";
+import { PreparedFoodRuntimeBridge } from "../application/prepared-food/PreparedFoodRuntimeBridge";
+import type { PreparedFoodService } from "../application/prepared-food/PreparedFoodService";
+import { withPreparedFoodConfig } from "../domain/prepared-food/PreparedFoodCatalog";
+import type {CustomerFoodMode,CustomerCrowdMode} from "../domain/customer/CustomerStoreSimulation";
 import type {EmployeeWorkMode} from "../application/employee/EmployeePhysicalWork";
 import type { StoreRoomProfile } from "../domain/layout/StoreLayoutTypes";
 import type { ConfigSource } from "../application/config/ConfigSource";
@@ -65,7 +68,7 @@ import type {
 } from "../domain/weather/WeatherTypes";
 
 const RUNTIME_SNAPSHOT_SECTION_KEYS = [
-  "session", "navigation", "economy", "customerSimulation", "checkout", "employee", "finance", "consultation", "worldEvents", "weather", "layout", "shopOperation", "employment","employeeRoster","storeEnvironment",
+  "session", "navigation", "economy", "customerSimulation", "checkout", "employee", "finance", "consultation", "worldEvents", "weather", "layout", "shopOperation", "employment","employeeRoster","storeEnvironment","preparedFood",
 ] as const;
 
 /**
@@ -101,10 +104,23 @@ export class GameRuntime {
     public readonly employment?:EmploymentService,
     public readonly employeeRoster?:EmployeeWorkRoster,
     public readonly storeEnvironment?:StoreEnvironmentService,
+    public readonly preparedFood?:PreparedFoodService,
+    public readonly foodBridge?:PreparedFoodRuntimeBridge,
   ) {
     this.eventWeatherInfluenceAdapter = new EventWeatherInfluenceAdapter(this.weather);
     this.storeLayoutEffects = createStoreEffectsService(this.config, this.storeLayout);
     this.customerSimulation.setSpawningEnabled(this.shopOperation.isOpen());
+  }
+
+  /** Advance all real operating domains once per game minute in v11. */
+  public advanceOperatingTo(targetMinute:number):void {
+    if(!Number.isSafeInteger(targetMinute)||targetMinute<this.customerSimulation.getCurrentMinute())throw Error("INVALID_OPERATING_ADVANCE");
+    for(let m=this.customerSimulation.getCurrentMinute()+1;m<=targetMinute;m++){
+      this.worldEvents.advanceTo(m);this.weather.advanceTo(m);this.syncEventWeatherInfluences();
+      this.preparedFood?.advanceTo(m);this.customerSimulation.advanceTo(m);this.consultationService.advanceTo(m);
+      if(this.employeeRoster)this.employeeRoster.advanceTo(m);else this.employeeAutomation.advanceTo(m);
+      this.checkoutService.advanceTo(m);this.operatingFinance.advanceTo(m);
+    }
   }
 
   /** TASK-015D：排空判定的唯一输入快照（只读；供 UI/存档校验/回归读取）。 */
@@ -171,6 +187,7 @@ export class GameRuntime {
     employeeWorkMode?:EmployeeWorkMode,
     customerCrowdMode?:CustomerCrowdMode,
     managementMode?:"management-v1",
+    foodMode?:CustomerFoodMode,
   ): Promise<GameRuntime> {
     if (GameRuntime.current !== null) {
       return GameRuntime.current;
@@ -190,7 +207,7 @@ export class GameRuntime {
       const weatherBusinessRulesRaw = typeof weatherBusinessRulesInput === "function"
         ? await (weatherBusinessRulesInput as () => Promise<unknown>)()
         : weatherBusinessRulesInput;
-      const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode,managementMode);
+      const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode,managementMode,foodMode);
       GameRuntime.current = runtime;
       return runtime;
     })();
@@ -214,8 +231,9 @@ export class GameRuntime {
     employeeWorkMode?:EmployeeWorkMode,
     customerCrowdMode?:CustomerCrowdMode,
     managementMode?:"management-v1",
+    foodMode?:CustomerFoodMode,
   ): GameRuntime {
-    const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode,managementMode);
+    const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode,managementMode,foodMode);
     GameRuntime.current = runtime;
     return runtime;
   }
@@ -234,6 +252,7 @@ export class GameRuntime {
     weatherBusinessRulesRaw?: unknown,
   ): GameRuntime {
     // TASK-011A：收集布局回退/迁移诊断（缺失/非法 layout → 默认布局 + 诊断，不拒绝整份存档）。
+    if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&raw.schemaVersion===11)config=withPreparedFoodConfig(config);
     const collectedLayoutDiagnostics: StoreLayoutDiagnostic[] = [];
     const snapshot = validateGameSaveSnapshot(raw, config, weatherRulesRaw, {
       onLayoutDiagnostic: (diagnostic) => collectedLayoutDiagnostics.push(diagnostic),
@@ -256,7 +275,7 @@ export class GameRuntime {
       components.shopOperation,
       snapshot.uiSequences ?? null,
       [...config.getStoreLayoutDiagnostics(), ...collectedLayoutDiagnostics],
-      components.employment,components.employeeRoster,components.storeEnvironment,
+      components.employment,components.employeeRoster,components.storeEnvironment,components.preparedFood,components.foodBridge,
     );
     // TASK-011C：读档恢复布局后，同一份动态有效区域用于后续移动/交互/切场景；快照内容不变。
     runtime.attachInitialStoreLayoutRuntime(false);
@@ -601,7 +620,9 @@ export class GameRuntime {
     employeeWorkMode?:EmployeeWorkMode,
     customerCrowdMode?:CustomerCrowdMode,
     managementMode?:"management-v1",
+    foodMode?:CustomerFoodMode,
   ): GameRuntime {
+    if(foodMode){if(!managementMode||!customerCrowdMode)throw Error("FOOD_REQUIRES_MANAGEMENT");config=withPreparedFoodConfig(config);}
     const balance = config.getBalance();
     const session = GameSession.createNew({
       calendarConfig: balance.calendar,
@@ -659,7 +680,7 @@ export class GameRuntime {
     // TASK-011D/012E：店内区域装饰/店外吸引力作为最外层 modifier 接入（基础事件→天气→季节后再乘布局层）。
     const demandPolicy = new StoreLayoutDemandPolicy(baseDemandPolicy, storeLayoutEffects,storeEnvironment?(containerId,itemId)=>storeEnvironment.additionalOfferAttractionBonusBps(containerId,itemId):undefined);
     const customerQuery: CustomerShopQuery = { getShelfOffers: (shopId: string): readonly ShelfOffer[] => readCustomerShelfOffers(economy, config, shopId, effectivePrice) };
-    const customerSimulation = new CustomerStoreSimulation({ shopId: economy.shopId, archetypes: config.getCustomerArchetypes(), spawnRules: config.getCustomerSpawnRules(), route: dynamicRoute,...(customerCrowdMode?{crowdMode:customerCrowdMode}:{}), knownCategoryIds: config.getCategories().map((x) => x.id), knownItemIds: config.getItems().map((x) => x.id), knownContainerIds: config.getShop(economy.shopId).shelfContainerIds }, {
+    const customerSimulation = new CustomerStoreSimulation({ shopId: economy.shopId, archetypes: config.getCustomerArchetypes(), spawnRules: config.getCustomerSpawnRules(), route: dynamicRoute,...(customerCrowdMode?{crowdMode:customerCrowdMode}:{}),...(foodMode?{foodMode}:{}), knownCategoryIds: config.getCategories().map((x) => x.id), knownItemIds: config.getItems().map((x) => x.id), knownContainerIds: config.getShop(economy.shopId).shelfContainerIds }, {
       nextUint32: () => session.nextRandomUint32(), nextFloat: () => session.nextRandomFloat(), snapshot: () => session.getSnapshot().random,
     }, customerQuery, new ShopEconomyCustomerGateway(economy, effectivePrice), initialAbs, demandPolicy);
     if(storeEnvironment)customerSimulation.setExperiencePolicy({observeComfortAt:position=>storeEnvironment.observeComfortAt(position),scoreAdjustment:(_c,reason,comfort)=>reason===null?comfort:0});
@@ -669,16 +690,19 @@ export class GameRuntime {
     const startAbs = initialTime.dayIndex * 1440 + initialTime.minuteOfDay;
     const consultationService = new CustomerConsultationService(economy, config, customerSimulation, economy.shopId, startAbs, effectivePrice);
     if(employeeWorkMode&&roomProfile!=="coarse80-v1")throw Error("EMPLOYEE_PHYSICAL_REQUIRES_COARSE");
+    const foodBridge=foodMode?new PreparedFoodRuntimeBridge(storeLayout,customerSimulation):undefined;
     const employment=managementMode?new EmploymentService(economy,config.getFinanceRules(),createEmploymentCandidates(config),startAbs):undefined;
     if(employment&&!employment.hire(employee.id,config.getFinanceRules().employeeDailyWageCents,()=>true))throw Error("INITIAL_EMPLOYMENT_FAILED");
-    const employeeAutomation = new EmployeeAutomation(economy, config, customerSimulation, checkoutService, employee, startAbs, consultationService,employeeWorkMode==="physical-v1"?storeLayout:undefined,employment);
-    const employeeRoster=employment?new EmployeeWorkRoster(employeeAutomation,employment,economy,config,customerSimulation,checkoutService,consultationService,storeLayout):undefined;
+    const employeeAutomation = new EmployeeAutomation(economy, config, customerSimulation, checkoutService, employee, startAbs, consultationService,employeeWorkMode==="physical-v1"?storeLayout:undefined,employment,foodBridge?.cookPort);
+    const employeeRoster=employment?new EmployeeWorkRoster(employeeAutomation,employment,economy,config,customerSimulation,checkoutService,consultationService,storeLayout,2,foodBridge?.cookPort):undefined;
+    if(foodBridge&&employeeRoster)foodBridge.attachRoster(employeeRoster);
+    const preparedFood=foodBridge?foodBridge.create(config,economy,startAbs):undefined;
     employeeAutomation.advanceTo(startAbs);
     // Align checkout's processed minute with the new session even when the employee's default
     // task is not cashier; a fresh runtime is then immediately a valid unified-save capture point.
     checkoutService.advanceTo(startAbs);
     const operatingFinance = new OperatingFinance(economy, config.getFinanceRules(), startAbs,employment);
-    const runtime = new GameRuntime(config, session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents, weather, weatherBusinessRules, storeLayout, ShopOperationService.createOpen(), null, config.getStoreLayoutDiagnostics(),employment,employeeRoster,storeEnvironment);
+    const runtime = new GameRuntime(config, session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents, weather, weatherBusinessRules, storeLayout, ShopOperationService.createOpen(), null, config.getStoreLayoutDiagnostics(),employment,employeeRoster,storeEnvironment,preparedFood,foodBridge);
     runtime.attachInitialStoreLayoutRuntime();
     // TASK-010C：新局在初始分钟也可能已有活动天气事件（自定义包）；构建完成即对账一次。
     runtime.syncEventWeatherInfluences();

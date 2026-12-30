@@ -28,6 +28,8 @@ import {
   createCustomerPriceResolver,
   createStoreEffectsService,
 } from "../layout/StoreLayoutRuntimeFactory";
+import { PreparedFoodRuntimeBridge } from "../prepared-food/PreparedFoodRuntimeBridge";
+import type { PreparedFoodService } from "../prepared-food/PreparedFoodService";
 import { EmploymentService } from "../employee/EmploymentService";
 import { createEmploymentCandidates } from "../employee/EmploymentCandidateCatalog";
 import { EmployeeWorkRoster } from "../employee/EmployeeWorkRoster";
@@ -43,6 +45,7 @@ import {
   GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE,
   GAME_SAVE_SCHEMA_VERSION_CROWD,
   GAME_SAVE_SCHEMA_VERSION_MANAGEMENT,
+  GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD,
   isValidIsoUtcTimestamp,
   isValidSaveId,
   validateUiSequences,
@@ -71,6 +74,8 @@ export interface GameSaveCaptureSource {
   readonly employment?:EmploymentService|undefined;
   readonly employeeRoster?:EmployeeWorkRoster|undefined;
   readonly storeEnvironment?:StoreEnvironmentService|undefined;
+  readonly preparedFood?:PreparedFoodService|undefined;
+  readonly foodBridge?:PreparedFoodRuntimeBridge|undefined;
 }
 
 /** Builds every pure-data section from the live services. No wall-clock or storage access. */
@@ -91,6 +96,7 @@ export function captureGameSaveSections(source: GameSaveCaptureSource): GameSave
     ...(source.employment?{employment:source.employment.exportSnapshot()}:{}),
     ...(source.employeeRoster?{employeeRoster:source.employeeRoster.exportSnapshot()}:{}),
     ...(source.storeEnvironment?{storeEnvironment:source.storeEnvironment.exportSnapshot()}:{}),
+    ...(source.preparedFood?{preparedFood:source.preparedFood.exportSnapshot()}:{}),
   };
 }
 
@@ -115,7 +121,7 @@ export function captureGameSaveSnapshot(source: GameSaveCaptureSource, options: 
   const uiSequences = options.uiSequences === undefined ? undefined : validateUiSequences(options.uiSequences);
   const sections = captureGameSaveSections(source);
   const snapshot: GameSaveSnapshot = {
-    schemaVersion: sections.employment&&sections.employeeRoster&&sections.storeEnvironment?GAME_SAVE_SCHEMA_VERSION_MANAGEMENT:sections.customerSimulation.schemaVersion===3?GAME_SAVE_SCHEMA_VERSION_CROWD:sections.employee.schemaVersion===2?GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE:sections.layout.roomProfile === "coarse80-v1" ? GAME_SAVE_SCHEMA_VERSION_COARSE : GAME_SAVE_SCHEMA_VERSION,
+    schemaVersion: sections.preparedFood?GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD:sections.employment&&sections.employeeRoster&&sections.storeEnvironment?GAME_SAVE_SCHEMA_VERSION_MANAGEMENT:sections.customerSimulation.schemaVersion===3?GAME_SAVE_SCHEMA_VERSION_CROWD:sections.employee.schemaVersion===2?GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE:sections.layout.roomProfile === "coarse80-v1" ? GAME_SAVE_SCHEMA_VERSION_COARSE : GAME_SAVE_SCHEMA_VERSION,
     saveId,
     contentVersion: source.config.getContentVersion(),
     configFingerprint: computeConfigFingerprint(source.config),
@@ -139,7 +145,7 @@ export type GameSaveComponentName =
   | "worldEvents"
   | "weather"
   | "layout"
-  | "shopOperation" | "employment" | "employeeRoster" | "storeEnvironment";
+  | "shopOperation" | "employment" | "employeeRoster" | "storeEnvironment" | "preparedFood";
 
 export class GameSaveRestoreStageError extends Error {
   public constructor(
@@ -204,6 +210,8 @@ export interface RestoredSaveComponents {
   readonly employment?:EmploymentService|undefined;
   readonly employeeRoster?:EmployeeWorkRoster|undefined;
   readonly storeEnvironment?:StoreEnvironmentService|undefined;
+  readonly preparedFood?:PreparedFoodService|undefined;
+  readonly foodBridge?:PreparedFoodRuntimeBridge|undefined;
 }
 
 /**
@@ -228,7 +236,7 @@ export function createRestoredSaveComponents(
     initialLocation: snapshot.navigation,
   }));
   // TASK-025：布局先于经营恢复——货架容量/品类限制由同一已提交布局派生（layout v3）。
-  const storeLayout = stage("layout", () => StoreLayoutService.restore(snapshot.layout, snapshot.customerSimulation.schemaVersion===3?deriveCrowdShopDefinition(config.getStoreLayout()):config.getStoreLayout()));
+  const storeLayout = stage("layout", () => StoreLayoutService.restore(snapshot.layout, snapshot.customerSimulation.schemaVersion>=3?deriveCrowdShopDefinition(config.getStoreLayout()):config.getStoreLayout()));
   const shelfSpecs = stage("layout", () => resolveStoreShelfSpecs(snapshot.layout, storeLayout.getDefinition()));
   const economy = stage("economy", () => ShopEconomy.restore(snapshot.economy, config, shelfSpecs));
   // 事件调度状态先恢复（不触发、不抽随机），再构造引用它的顾客策略；未知 eventId 保留记录、忽略效果。
@@ -264,7 +272,8 @@ export function createRestoredSaveComponents(
       archetypes: config.getCustomerArchetypes(),
       spawnRules: config.getCustomerSpawnRules(),
       route: dynamicRoute,
-      ...(snapshot.customerSimulation.schemaVersion===3?{crowdMode:"crowd-v1" as const}:{}),
+      ...(snapshot.customerSimulation.schemaVersion>=3?{crowdMode:"crowd-v1" as const}:{}),
+      ...(snapshot.customerSimulation.schemaVersion===4?{foodMode:"prepared-food-v1" as const}:{}),
       knownCategoryIds: config.getCategories().map((category) => category.id),
       knownItemIds: config.getItems().map((item) => item.id),
       knownContainerIds: config.getShop(economy.shopId).shelfContainerIds,
@@ -293,15 +302,18 @@ export function createRestoredSaveComponents(
     service.restoreSnapshot(snapshot.consultation);
     return service;
   });
+  const foodBridge=snapshot.preparedFood?new PreparedFoodRuntimeBridge(storeLayout,customerSimulation):undefined;
   const employment=snapshot.employment?stage("employment",()=>{const s=new EmploymentService(economy,config.getFinanceRules(),createEmploymentCandidates(config),startAbsMinute);s.restoreSnapshot(snapshot.employment);return s;}):undefined;
   const employeeAutomation = stage("employee", () => {
     const definition = config.getEmployees()[0];
     if (definition === undefined) throw new Error("EMPLOYEE_CONFIG_MISSING");
-    const automation = new EmployeeAutomation(economy, config, customerSimulation, checkoutService, definition, startAbsMinute, consultationService,snapshot.employee.schemaVersion===2?storeLayout:undefined,employment);
+    const automation = new EmployeeAutomation(economy, config, customerSimulation, checkoutService, definition, startAbsMinute, consultationService,snapshot.employee.schemaVersion===2?storeLayout:undefined,employment,foodBridge?.cookPort);
     automation.restoreSnapshot(snapshot.employee, false);
     return automation;
   });
-  const employeeRoster=snapshot.employeeRoster&&employment?stage("employeeRoster",()=>{const roster=new EmployeeWorkRoster(employeeAutomation,employment,economy,config,customerSimulation,checkoutService,consultationService,storeLayout);roster.restoreSnapshot(snapshot.employeeRoster);return roster;}):undefined;
+  const employeeRoster=snapshot.employeeRoster&&employment?stage("employeeRoster",()=>{const roster=new EmployeeWorkRoster(employeeAutomation,employment,economy,config,customerSimulation,checkoutService,consultationService,storeLayout,2,foodBridge?.cookPort);roster.restoreSnapshot(snapshot.employeeRoster);return roster;}):undefined;
+  if(foodBridge&&employeeRoster)foodBridge.attachRoster(employeeRoster);
+  const preparedFood=foodBridge?stage("preparedFood",()=>foodBridge.create(config,economy,startAbsMinute,snapshot.preparedFood)):undefined;
   const operatingFinance = stage("finance", () => {
     const finance = new OperatingFinance(economy, config.getFinanceRules(), startAbsMinute,employment);
     finance.restoreSnapshot(snapshot.finance);
@@ -310,5 +322,5 @@ export function createRestoredSaveComponents(
   // TASK-015D：营业状态独立于暂停令牌/时钟；仅恢复 open/closing/closed 意图。
   const shopOperation = stage("shopOperation", () => ShopOperationService.restore(snapshot.shopOperation));
 
-  return { session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents, weather, storeLayout, weatherBusinessRules, shopOperation,...(employment?{employment}:{}),...(employeeRoster?{employeeRoster}:{}),...(storeEnvironment?{storeEnvironment}:{}) };
+  return { session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents, weather, storeLayout, weatherBusinessRules, shopOperation,...(employment?{employment}:{}),...(employeeRoster?{employeeRoster}:{}),...(storeEnvironment?{storeEnvironment}:{}),...(preparedFood?{preparedFood}:{}),...(foodBridge?{foodBridge}:{}) };
 }

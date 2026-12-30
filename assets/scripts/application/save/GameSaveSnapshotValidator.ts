@@ -1,3 +1,4 @@
+import { withPreparedFoodConfig } from "../../domain/prepared-food/PreparedFoodCatalog";
 import type { GameConfigRegistry } from "../../domain/config/ConfigRegistry";
 import type { StoreLayoutDiagnostic } from "../../domain/layout/StoreLayoutTypes";
 import { resolveProfiledShopDefinition, isMarkedCoarseShopLayout, deriveCrowdShopDefinition } from "../../domain/layout/CoarseShopSpace";
@@ -17,7 +18,7 @@ import {
   GAME_SAVE_SCHEMA_VERSION,
   GAME_SAVE_SCHEMA_VERSION_COARSE,
   GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE,
-  GAME_SAVE_SCHEMA_VERSION_CROWD, GAME_SAVE_SCHEMA_VERSION_MANAGEMENT,
+  GAME_SAVE_SCHEMA_VERSION_CROWD, GAME_SAVE_SCHEMA_VERSION_MANAGEMENT, GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD,
   GAME_SAVE_SCHEMA_VERSION_V2,
   GAME_SAVE_SCHEMA_VERSION_V3,
   GAME_SAVE_SCHEMA_VERSION_V4,
@@ -59,7 +60,7 @@ const SECTION_KEYS = [
   "shopOperation",
 ] as const;
 const MANAGEMENT_SECTIONS=["employment","employeeRoster","storeEnvironment"] as const;
-type SectionKey = (typeof SECTION_KEYS)[number]|(typeof MANAGEMENT_SECTIONS)[number];
+type SectionKey = (typeof SECTION_KEYS)[number]|(typeof MANAGEMENT_SECTIONS)[number]|"preparedFood";
 const LAYOUT_SECTION_KEY = "layout" as const;
 /** v5 必填根字段：除 layout 外的全部 section + 元数据。layout 缺失/非法走默认布局回退 + 诊断。 */
 const ROOT_REQUIRED_KEYS: readonly string[] = [
@@ -248,11 +249,12 @@ function validateCrossDomain(snapshot: GameSaveSnapshot, components: RestoredSav
   // A served customer stays in `active` as `status: "leaving"` for a while after `served`
   // was already incremented; likewise a left customer's exit walk is still active. Only
   // customers that have not yet reached a terminal outcome are uncounted.
-  const activeInProgress = activeCustomers.filter((customer) => customer.status !== "leaving").length;
+  const activeInProgress = activeCustomers.filter((customer) => customer.status !== "leaving"&&!customer.foodJourney?.mealPaid).length;
   if (stats.arrivals !== stats.served + leftTotal + activeInProgress) {
     cross("$.customerSimulation.statistics", `arrivals ${stats.arrivals} must equal served ${stats.served} + left ${leftTotal} + active customers still in progress ${activeInProgress}.`);
   }
-  if (stats.served !== snapshot.checkout.completedCount) {
+  const addonSaleCount=snapshot.economy.orders.filter(order=>order.status==="completed"&&order.orderId.startsWith("food_addon_")).length;
+  if (stats.served !== snapshot.checkout.completedCount-addonSaleCount) {
     cross("$.checkout.completedCount", `checkout.completedCount ${snapshot.checkout.completedCount} must equal customerSimulation.statistics.served ${stats.served}.`);
   }
   const orders = snapshot.economy.orders;
@@ -275,7 +277,7 @@ function validateCrossDomain(snapshot: GameSaveSnapshot, components: RestoredSav
     if (!order.customerId.startsWith("customer_")) continue;
     if (order.status === "reserved") {
       const customer = activeById.get(order.customerId);
-      if (customer === undefined || customer.orderId !== order.orderId || (customer.status !== "walking_to_queue" && customer.status !== "queued")) {
+      if (customer === undefined || customer.orderId !== order.orderId || (customer.status !== "walking_to_queue" && customer.status !== "queued" && !(snapshot.preparedFood&&customer.status==="waiting_for_food"&&customer.foodJourney))) {
         cross(`$.economy.orders[${index}]`, `Reserved store-customer order ${order.orderId} has no matching active customer link (walking_to_queue/queued).`);
       }
     } else if (order.status === "serving") {
@@ -428,6 +430,7 @@ function validateCrossDomain(snapshot: GameSaveSnapshot, components: RestoredSav
     if (bill === undefined || bill.status !== "paid") cross("$.finance.bills", `Expense transaction "${expenseId}" has no matching paid bill.`);
   }
 
+  if(snapshot.preparedFood&&snapshot.preparedFood.minute!==now)cross("$.preparedFood.minute","Prepared food clock must match game minute.");
   if(snapshot.employment){
     if(snapshot.employment.lastProcessedMinute!==now)cross("$.employment.lastProcessedMinute","Employment clock must match game minute.");
     for(const bill of snapshot.employment.bills){const tx=expenseTxByBillId.get(bill.billId),row=expenseLedgerByBillId.get(bill.billId);if(bill.status==="paid"&&(!tx||!row||tx.category!=="wage"||tx.amountCents!==bill.amountCents||row.operatingExpenseCents!==bill.amountCents||row.paidMinute!==bill.paidAtMinute))cross("$.employment.bills","Paid wage must match real expense transaction and ledger."); if(bill.status!=="paid"&&(tx||row))cross("$.employment.bills","Unpaid wage must not have an expense transaction.");}
@@ -568,7 +571,7 @@ export function validateGameSaveSnapshot(
   // rejected rather than guessed.
   let source: Record<string, unknown>;
   let migratedFromVersion: number | null = null;
-  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_MANAGEMENT || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_CROWD || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_COARSE) {
+  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_MANAGEMENT || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_CROWD || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_COARSE) {
     if (!isMarkedCoarseShopLayout(raw.layout)) fail("UNSUPPORTED_SAVE_SCHEMA_VERSION", "$.schemaVersion", "schemaVersion 7 requires a marked coarse layout v4.");
     source = raw;
   } else if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION) {
@@ -614,9 +617,11 @@ export function validateGameSaveSnapshot(
     );
   }
 
+  const food=source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD;
+  if(food)config=withPreparedFoodConfig(config);
   assertRootFields(
     source,
-    source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_MANAGEMENT?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS]:ROOT_REQUIRED_KEYS,
+    food?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS,"preparedFood"]:source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_MANAGEMENT?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS]:ROOT_REQUIRED_KEYS,
     ROOT_OPTIONAL_KEYS,
     migratedFromVersion === null ? `schema v${String(source.schemaVersion)}` : `migrated schema v${migratedFromVersion}→v6`,
   );
@@ -646,11 +651,12 @@ export function validateGameSaveSnapshot(
   // TASK-011A/012D：layout 是唯一允许“缺失/非法→默认+诊断”的 section（经营数据不受影响）。
   // resolveStoreLayoutSectionForSave 返回规范化 v2 快照（分区回退：exterior 独立回退）；
   // 缺失/非法/旧档迁移都会产生诊断并回调。
-  const managed=source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_MANAGEMENT;
+  const managed=food||source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_MANAGEMENT;
+  if(food&&!isPlainRecord(source.preparedFood))fail("INVALID_SAVE_SECTION","$.preparedFood","Prepared food section required");
   if(managed)for(const key of MANAGEMENT_SECTIONS)if(!isPlainRecord(source[key]))fail("INVALID_SAVE_SECTION",`$.${key}`,"management section must be an object");
   const crowd=managed||source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_CROWD;
   const physical=crowd||source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE;
-  if(!isPlainRecord(source.customerSimulation)||(crowd?source.customerSimulation.schemaVersion!==3||source.customerSimulation.crowdMode!=="crowd-v1":source.customerSimulation.schemaVersion!==2||source.customerSimulation.crowdMode!==undefined)) fail("INVALID_SAVE_SECTION","$.customerSimulation","customer crowd profile mismatch");
+  if(!isPlainRecord(source.customerSimulation)||(crowd?source.customerSimulation.schemaVersion!==(food?4:3)||source.customerSimulation.crowdMode!=="crowd-v1"||(food?source.customerSimulation.foodMode!=="prepared-food-v1":source.customerSimulation.foodMode!==undefined):source.customerSimulation.schemaVersion!==2||source.customerSimulation.crowdMode!==undefined)) fail("INVALID_SAVE_SECTION","$.customerSimulation","customer crowd profile mismatch");
   if(!isPlainRecord(source.employee)||(physical?(source.employee.schemaVersion!==2||!isMarkedCoarseShopLayout(source.layout)):(source.employee.schemaVersion!==1||Object.prototype.hasOwnProperty.call(source.employee,"work"))))fail("INVALID_SAVE_SECTION","$.employee","employee work version must match save schema");
   const legacyOuterVersion = source.schemaVersion !== GAME_SAVE_SCHEMA_VERSION_COARSE && !physical;
   if (legacyOuterVersion && isPlainRecord(source.layout) && Object.prototype.hasOwnProperty.call(source.layout,"roomProfile")) {
@@ -669,6 +675,7 @@ export function validateGameSaveSnapshot(
   const restoredSections: GameSaveSections = captureGameSaveSections({ config, ...components });
   for (const key of SECTION_KEYS) assertSectionRoundTrips(key, snapshot[key], restoredSections[key]);
   if(managed)for(const key of MANAGEMENT_SECTIONS)assertSectionRoundTrips(key,snapshot[key],restoredSections[key]);
+  if(food)assertSectionRoundTrips("preparedFood",snapshot.preparedFood,restoredSections.preparedFood);
   validateCrossDomain(snapshot, components, config);
   validateUiSequenceCrossCheck(snapshot, uiSequences);
 

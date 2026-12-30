@@ -377,6 +377,7 @@ export class GameBootstrap extends Component {
       const gameTime = session.getTime();
       const absMinute = gameTime.dayIndex * 1440 + gameTime.minuteOfDay;
       // TASK-009C：事件先按同一游戏时间推进/到期/触发，顾客系统随后读取当前活动效果。
+      if(runtime.preparedFood)runtime.advanceOperatingTo(absMinute);else{
       runtime.worldEvents.advanceTo(absMinute);
       // TASK-010A：天气与事件/顾客使用同一绝对分钟推进；暂停分支在此之前 return，因此暂停不推进天气。
       runtime.weather.advanceTo(absMinute);
@@ -388,6 +389,7 @@ export class GameBootstrap extends Component {
       else runtime.employeeAutomation.advanceTo(absMinute);
       runtime.checkoutService.advanceTo(absMinute);
       runtime.operatingFinance.advanceTo(absMinute);
+      }
       if (this.shopUi?.isOfficialCheckout() === true && absMinute !== this.lastCheckoutRenderMinute && !this.shopView?.isCheckoutPressed()) {
         this.lastCheckoutRenderMinute = absMinute;
         this.shopView?.render();
