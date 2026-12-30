@@ -8,6 +8,9 @@ import {
   CustomerStatusIconView,
 } from "./CustomerStatusIconView";
 
+import {CustomerIntentMarkerView} from "./CustomerIntentMarkerView";
+import type {IntentMarkerModel} from "./CustomerIntentMarkerModel";
+
 const SHADOW_COLOR = new Color(23, 48, 68, 180);
 const ICON_WHITE = new Color(255, 255, 255, 255);
 /** 与 WorldDepthOrder 的标签层契约一致：CustomerLabel_* 永远绘制在所有角色之上。 */
@@ -28,6 +31,12 @@ export class CustomerStatusMarker {
   private lastCellIndex = -1;
   private lastOpacity = -1;
   private hasArt = false;
+  private intentView:CustomerIntentMarkerView|null=null;
+  public setIntent(model:IntentMarkerModel):void{
+    if(!this.node.isValid)return;
+    if(!this.intentView)this.intentView=new CustomerIntentMarkerView(this.node,this.art);
+    this.intentView.render(model);this.node.active=true;this.icon.enabled=false;this.shadow.enabled=false;
+  }
 
   public constructor(parent: Node, private readonly art: PixelArtLibrary | null, customerId: string, private readonly prototypeHeight?: number) {
     this.node = new Node(`${CUSTOMER_STATUS_MARKER_NODE_PREFIX}${customerId}`);
@@ -63,7 +72,7 @@ export class CustomerStatusMarker {
     if (!this.node.isValid) return;
     const pose = this.view.update(status, deltaSeconds);
     const frame = pose.opacity > 0 ? this.art?.getCustomerStatusIcon(pose.cellIndex) ?? null : null;
-    if (pose.opacity > 0 && frame === null) {
+    if (pose.opacity > 0 && frame === null && this.intentView===null) {
       // Art not ready/missing: hide (no text fallback); later frames lookup again.
       this.node.active = false;
       return;
@@ -87,6 +96,7 @@ export class CustomerStatusMarker {
       this.icon.spriteFrame = frame;
       this.shadow.spriteFrame = frame;
     }
+    if(this.intentView){this.icon.enabled=false;this.shadow.enabled=false;}
   }
 
   public get isValid(): boolean {

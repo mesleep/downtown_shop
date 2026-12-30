@@ -15,6 +15,8 @@ import { isShopIsoRoot, projectShopPoint, viewPoint, setIsoActorFoot, SHOP_ISO_A
 import { applyWorldDepthOrder } from "../world/WorldDepthOrder";
 import { resolveCustomerAppearance } from "../animation/CharacterAppearance";
 import { PrototypeCharacterView, prototypeAppearanceEnabled } from "../animation/PrototypeCharacterView";
+import {buildIntentMarkerModel,type CustomerIntentReads} from "./CustomerIntentMarkerModel";
+import {INTENT_MARKER_TOP_PX} from "./CustomerIntentMarkerView";
 import { CustomerSpeechPolicy } from "../speech/CustomerSpeechPolicy";
 import { WorldSpeechBubbleView } from "../speech/WorldSpeechBubbleView";
 import type { CustomerConsultationService } from "../../application/customer/CustomerConsultationService";
@@ -47,6 +49,7 @@ export class CustomerWorldView {
   private readonly poseKeys = new Map<string, string>();
   private destroyed = false;
   private readonly speechPolicy=new CustomerSpeechPolicy();
+  private markerDebug:readonly {id:string;model:ReturnType<typeof buildIntentMarkerModel>}[]=[];
   private readonly speechView:WorldSpeechBubbleView;
   public constructor(
     private readonly parent: Node,
@@ -54,6 +57,7 @@ export class CustomerWorldView {
     private readonly art: PixelArtLibrary | null = null,
     private readonly consultation:Pick<CustomerConsultationService,"getPending">|null=null,
     onConsultationTap?:(actorId:string,requestId:string)=>void,
+    private readonly intentReads:CustomerIntentReads|null=null,
   ) {
     this.speechView=new WorldSpeechBubbleView(parent,onConsultationTap);
     this.routePoints = simulation.getRoute().points.map((point) => ({
@@ -85,7 +89,7 @@ export class CustomerWorldView {
   public getCustomerSpeechAnchor(customerId:string,viewport:{readonly width:number;readonly height:number}):{x:number;y:number}|null{
     const foot=this.getCustomerVisualScreenPosition(customerId,viewport);if(!foot)return null;
     const body=this.prototypeBodies.get(customerId),scale=isShopIsoRoot(this.parent)?SHOP_ISO_ACTOR_SCALE:1;
-    const height=(body?body.profile.height+16:CUSTOMER_STATUS_ICON_ABOVE_HEAD_PX)*scale + 15;
+    const height=(body?body.profile.height+16:CUSTOMER_STATUS_ICON_ABOVE_HEAD_PX)*scale + INTENT_MARKER_TOP_PX+4;
     return {x:foot.x,y:foot.y+height};
   }
   public syncSpeech(viewport:{readonly width:number;readonly height:number},deltaSeconds:number,visible=true):void{
@@ -93,9 +97,15 @@ export class CustomerWorldView {
     const active=this.simulation.getActiveCustomers().flatMap(c=>{
       const location=this.simulation.getCustomerLocation(c.id);return location?[{...c,location,journeyArrived:isJourneyArrived(c.journey)}]:[];
     });
-    const candidates=this.speechPolicy.observe(this.simulation.getCurrentMinute(),active,this.consultation?.getPending()??[]);
+    const minute=this.simulation.getCurrentMinute(),pending=this.consultation?.getPending()??[];
+    const candidates=this.speechPolicy.observe(minute,active,pending);
+    const blocked=new Set(candidates.filter(c=>c.key.startsWith("crowd:")).map(c=>c.actorId));
+    const queue=this.simulation.getQueueEntries();
+    this.markerDebug=active.map(c=>({id:c.id,model:buildIntentMarkerModel({customer:c,minute,consultation:pending.find(q=>q.customerId===c.id)??null,queue:queue.find(q=>q.customerId===c.id)??null,order:c.orderId?this.intentReads?.getOrder(c.orderId)??null:null,foodVisit:this.intentReads?.getFoodVisit(c.id)??null,blocked:blocked.has(c.id)})}));
+    this.markerDebug.forEach(r=>this.markers.get(r.id)?.setIntent(r.model));
     this.speechView.sync(candidates,id=>this.getCustomerSpeechAnchor(id,viewport),viewport,deltaSeconds,visible);
   }
+  public getIntentMarkerDebugState(){return this.markerDebug.map(x=>({id:x.id,model:{...x.model,timer:x.model.timer?{...x.model.timer}:null}}));}
   public getSpeechDebugState(){return this.speechView.getDebugState();}
     /** TASK-009J diagnostics: current presentation waypoint target for a customer, or null. */
   public getPresentationRouteTarget(customerId: string): { x: number; y: number } | null {
@@ -216,6 +226,7 @@ export class CustomerWorldView {
     this.markers.forEach((marker) => marker.destroy());
     this.speechView.destroy();
     this.speechPolicy.clear();
+    this.markerDebug=[];
     this.nodes.clear();
     this.markers.clear();
     this.lastPositions.clear();
