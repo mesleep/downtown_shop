@@ -1,0 +1,5132 @@
+[
+  {
+    "minute": 480,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 481,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 482,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 483,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 484,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 485,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 486,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 487,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 488,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 489,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 490,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 491,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 492,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 493,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 494,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 495,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 496,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 497,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 498,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 499,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 500,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 501,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 502,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 503,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 504,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 505,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 506,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 507,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 508,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 509,
+    "bubbles": [],
+    "pending": [],
+    "customers": [],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 510,
+    "bubbles": [],
+    "pending": [],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "walking_to_browse",
+        "wait": 0,
+        "location": {
+          "x": 480,
+          "y": 64
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 511,
+    "bubbles": [],
+    "pending": [],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "walking_to_browse",
+        "wait": 0,
+        "location": {
+          "x": 488,
+          "y": 108.68629150101523
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 512,
+    "bubbles": [],
+    "pending": [],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "walking_to_browse",
+        "wait": 0,
+        "location": {
+          "x": 488,
+          "y": 172.68629150101523
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 513,
+    "bubbles": [],
+    "pending": [],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "walking_to_browse",
+        "wait": 0,
+        "location": {
+          "x": 492.68629150101526,
+          "y": 232
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 514,
+    "bubbles": [],
+    "pending": [],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "walking_to_browse",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 268.68629150101526
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 515,
+    "bubbles": [
+      {
+        "actorId": "customer_000001",
+        "key": "consult:consult_0001",
+        "text": "请问还有瓶装矿泉水吗？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 648.64,
+          "y": 343.13459715639806
+        },
+        "x": 648.64,
+        "y": 370.13459715639806,
+        "width": 246,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0001",
+        "customerId": "customer_000001",
+        "itemId": "item_bottled_water",
+        "kind": "availability",
+        "questionText": "请问还有瓶装矿泉水吗？",
+        "askedAtMinute": 515,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 527,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "browsing",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000001",
+        "text": "请问还有瓶装矿泉水吗？"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 516,
+    "bubbles": [
+      {
+        "actorId": "customer_000001",
+        "key": "consult:consult_0001",
+        "text": "请问还有瓶装矿泉水吗？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 648.64,
+          "y": 343.13459715639806
+        },
+        "x": 648.64,
+        "y": 370.13459715639806,
+        "width": 246,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0001",
+        "customerId": "customer_000001",
+        "itemId": "item_bottled_water",
+        "kind": "availability",
+        "questionText": "请问还有瓶装矿泉水吗？",
+        "askedAtMinute": 515,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 527,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "browsing",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000001",
+        "text": "请问还有瓶装矿泉水吗？"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 517,
+    "bubbles": [
+      {
+        "actorId": "customer_000001",
+        "key": "consult:consult_0001",
+        "text": "请问还有瓶装矿泉水吗？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 648.64,
+          "y": 343.13459715639806
+        },
+        "x": 648.64,
+        "y": 370.13459715639806,
+        "width": 246,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0001",
+        "customerId": "customer_000001",
+        "itemId": "item_bottled_water",
+        "kind": "availability",
+        "questionText": "请问还有瓶装矿泉水吗？",
+        "askedAtMinute": 515,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 527,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "browsing",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000001",
+        "text": "请问还有瓶装矿泉水吗？"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 518,
+    "bubbles": [
+      {
+        "actorId": "customer_000001",
+        "key": "consult:consult_0001",
+        "text": "请问还有瓶装矿泉水吗？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 648.64,
+          "y": 343.13459715639806
+        },
+        "x": 648.64,
+        "y": 370.13459715639806,
+        "width": 246,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0001",
+        "customerId": "customer_000001",
+        "itemId": "item_bottled_water",
+        "kind": "availability",
+        "questionText": "请问还有瓶装矿泉水吗？",
+        "askedAtMinute": 515,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 527,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "browsing",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000001",
+        "text": "请问还有瓶装矿泉水吗？"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 519,
+    "bubbles": [
+      {
+        "actorId": "customer_000001",
+        "key": "consult:consult_0001",
+        "text": "请问还有瓶装矿泉水吗？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 648.64,
+          "y": 343.13459715639806
+        },
+        "x": 648.64,
+        "y": 370.13459715639806,
+        "width": 246,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0001",
+        "customerId": "customer_000001",
+        "itemId": "item_bottled_water",
+        "kind": "availability",
+        "questionText": "请问还有瓶装矿泉水吗？",
+        "askedAtMinute": 515,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 527,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "browsing",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000001",
+        "text": "请问还有瓶装矿泉水吗？"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 520,
+    "bubbles": [
+      {
+        "actorId": "customer_000001",
+        "key": "consult:consult_0001",
+        "text": "请问还有瓶装矿泉水吗？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 641.2690431993408,
+          "y": 339.4491187560685
+        },
+        "x": 641.2690431993408,
+        "y": 366.4491187560685,
+        "width": 246,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0001",
+        "customerId": "customer_000001",
+        "itemId": "item_bottled_water",
+        "kind": "availability",
+        "questionText": "请问还有瓶装矿泉水吗？",
+        "askedAtMinute": 515,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 527,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "walking_to_shelf",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000001",
+        "text": "请问还有瓶装矿泉水吗？"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 521,
+    "bubbles": [],
+    "pending": [
+      {
+        "requestId": "consult_0001",
+        "customerId": "customer_000001",
+        "itemId": "item_bottled_water",
+        "kind": "availability",
+        "questionText": "请问还有瓶装矿泉水吗？",
+        "askedAtMinute": 515,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 527,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "walking_to_shelf",
+        "wait": 0,
+        "location": {
+          "x": 568,
+          "y": 312
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 522,
+    "bubbles": [],
+    "pending": [
+      {
+        "requestId": "consult_0001",
+        "customerId": "customer_000001",
+        "itemId": "item_bottled_water",
+        "kind": "availability",
+        "questionText": "请问还有瓶装矿泉水吗？",
+        "askedAtMinute": 515,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 527,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "selecting",
+        "wait": 0,
+        "location": {
+          "x": 632,
+          "y": 312
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 523,
+    "bubbles": [],
+    "pending": [
+      {
+        "requestId": "consult_0001",
+        "customerId": "customer_000001",
+        "itemId": "item_bottled_water",
+        "kind": "availability",
+        "questionText": "请问还有瓶装矿泉水吗？",
+        "askedAtMinute": 515,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 527,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "selecting",
+        "wait": 0,
+        "location": {
+          "x": 632,
+          "y": 312
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 524,
+    "bubbles": [],
+    "pending": [
+      {
+        "requestId": "consult_0001",
+        "customerId": "customer_000001",
+        "itemId": "item_bottled_water",
+        "kind": "availability",
+        "questionText": "请问还有瓶装矿泉水吗？",
+        "askedAtMinute": 515,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 527,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "selecting",
+        "wait": 0,
+        "location": {
+          "x": 632,
+          "y": 312
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 525,
+    "bubbles": [],
+    "pending": [
+      {
+        "requestId": "consult_0001",
+        "customerId": "customer_000001",
+        "itemId": "item_bottled_water",
+        "kind": "availability",
+        "questionText": "请问还有瓶装矿泉水吗？",
+        "askedAtMinute": 515,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 527,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "walking_to_queue",
+        "wait": 0,
+        "location": {
+          "x": 632,
+          "y": 312
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000002",
+        "status": "walking_to_browse",
+        "wait": 0,
+        "location": {
+          "x": 480,
+          "y": 64
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 526,
+    "bubbles": [],
+    "pending": [
+      {
+        "requestId": "consult_0001",
+        "customerId": "customer_000001",
+        "itemId": "item_bottled_water",
+        "kind": "availability",
+        "questionText": "请问还有瓶装矿泉水吗？",
+        "askedAtMinute": 515,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 527,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "walking_to_queue",
+        "wait": 0,
+        "location": {
+          "x": 600,
+          "y": 280
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000002",
+        "status": "walking_to_browse",
+        "wait": 0,
+        "location": {
+          "x": 488,
+          "y": 108.68629150101523
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 527,
+    "bubbles": [],
+    "pending": [],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "walking_to_queue",
+        "wait": 0,
+        "location": {
+          "x": 600,
+          "y": 216
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000002",
+        "status": "walking_to_browse",
+        "wait": 0,
+        "location": {
+          "x": 488,
+          "y": 172.68629150101523
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 528,
+    "bubbles": [],
+    "pending": [],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "walking_to_queue",
+        "wait": 0,
+        "location": {
+          "x": 600,
+          "y": 152
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000002",
+        "status": "walking_to_browse",
+        "wait": 0,
+        "location": {
+          "x": 492.68629150101526,
+          "y": 232
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 529,
+    "bubbles": [],
+    "pending": [],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "walking_to_queue",
+        "wait": 0,
+        "location": {
+          "x": 600,
+          "y": 88
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000002",
+        "status": "walking_to_browse",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 268.68629150101526
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 530,
+    "bubbles": [
+      {
+        "actorId": "customer_000002",
+        "key": "consult:consult_0002",
+        "text": "辣条多少钱？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 648.64,
+          "y": 343.13459715639806
+        },
+        "x": 648.64,
+        "y": 370.13459715639806,
+        "width": 146,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0002",
+        "customerId": "customer_000002",
+        "itemId": "item_spicy_snack",
+        "kind": "price",
+        "questionText": "辣条多少钱？",
+        "askedAtMinute": 530,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 542,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "walking_to_queue",
+        "wait": 0,
+        "location": {
+          "x": 648,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000002",
+        "status": "browsing",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000002",
+        "text": "辣条多少钱？"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 531,
+    "bubbles": [
+      {
+        "actorId": "customer_000002",
+        "key": "consult:consult_0002",
+        "text": "辣条多少钱？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 648.64,
+          "y": 343.13459715639806
+        },
+        "x": 648.64,
+        "y": 370.13459715639806,
+        "width": 146,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0002",
+        "customerId": "customer_000002",
+        "itemId": "item_spicy_snack",
+        "kind": "price",
+        "questionText": "辣条多少钱？",
+        "askedAtMinute": 530,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 542,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "queued",
+        "wait": 0,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000002",
+        "status": "browsing",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000002",
+        "text": "辣条多少钱？"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 532,
+    "bubbles": [
+      {
+        "actorId": "customer_000002",
+        "key": "consult:consult_0002",
+        "text": "辣条多少钱？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 648.64,
+          "y": 343.13459715639806
+        },
+        "x": 648.64,
+        "y": 370.13459715639806,
+        "width": 146,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0002",
+        "customerId": "customer_000002",
+        "itemId": "item_spicy_snack",
+        "kind": "price",
+        "questionText": "辣条多少钱？",
+        "askedAtMinute": 530,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 542,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "queued",
+        "wait": 0,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000002",
+        "status": "browsing",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000002",
+        "text": "辣条多少钱？"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 533,
+    "bubbles": [
+      {
+        "actorId": "customer_000002",
+        "key": "consult:consult_0002",
+        "text": "辣条多少钱？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 648.64,
+          "y": 343.13459715639806
+        },
+        "x": 648.64,
+        "y": 370.13459715639806,
+        "width": 146,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0002",
+        "customerId": "customer_000002",
+        "itemId": "item_spicy_snack",
+        "kind": "price",
+        "questionText": "辣条多少钱？",
+        "askedAtMinute": 530,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 542,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "queued",
+        "wait": 0,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000002",
+        "status": "browsing",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000002",
+        "text": "辣条多少钱？"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 534,
+    "bubbles": [
+      {
+        "actorId": "customer_000002",
+        "key": "consult:consult_0002",
+        "text": "辣条多少钱？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 648.64,
+          "y": 343.13459715639806
+        },
+        "x": 648.64,
+        "y": 370.13459715639806,
+        "width": 146,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0002",
+        "customerId": "customer_000002",
+        "itemId": "item_spicy_snack",
+        "kind": "price",
+        "questionText": "辣条多少钱？",
+        "askedAtMinute": 530,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 542,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "queued",
+        "wait": 0,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000002",
+        "status": "browsing",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000002",
+        "text": "辣条多少钱？"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 535,
+    "bubbles": [
+      {
+        "actorId": "customer_000002",
+        "key": "consult:consult_0002",
+        "text": "辣条多少钱？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 648.64,
+          "y": 343.13459715639806
+        },
+        "x": 648.64,
+        "y": 370.13459715639806,
+        "width": 146,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0002",
+        "customerId": "customer_000002",
+        "itemId": "item_spicy_snack",
+        "kind": "price",
+        "questionText": "辣条多少钱？",
+        "askedAtMinute": 530,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 542,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "queued",
+        "wait": 0,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000002",
+        "status": "browsing",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000002",
+        "text": "辣条多少钱？"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 536,
+    "bubbles": [],
+    "pending": [
+      {
+        "requestId": "consult_0002",
+        "customerId": "customer_000002",
+        "itemId": "item_spicy_snack",
+        "kind": "price",
+        "questionText": "辣条多少钱？",
+        "askedAtMinute": 530,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 542,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "queued",
+        "wait": 0,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000002",
+        "status": "browsing",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 537,
+    "bubbles": [],
+    "pending": [
+      {
+        "requestId": "consult_0002",
+        "customerId": "customer_000002",
+        "itemId": "item_spicy_snack",
+        "kind": "price",
+        "questionText": "辣条多少钱？",
+        "askedAtMinute": 530,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 542,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "queued",
+        "wait": 0,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000002",
+        "status": "walking_to_shelf",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 538,
+    "bubbles": [],
+    "pending": [
+      {
+        "requestId": "consult_0002",
+        "customerId": "customer_000002",
+        "itemId": "item_spicy_snack",
+        "kind": "price",
+        "questionText": "辣条多少钱？",
+        "askedAtMinute": 530,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 542,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "queued",
+        "wait": 0,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000002",
+        "status": "walking_to_shelf",
+        "wait": 0,
+        "location": {
+          "x": 504,
+          "y": 376
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 539,
+    "bubbles": [],
+    "pending": [
+      {
+        "requestId": "consult_0002",
+        "customerId": "customer_000002",
+        "itemId": "item_spicy_snack",
+        "kind": "price",
+        "questionText": "辣条多少钱？",
+        "askedAtMinute": 530,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 542,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "queued",
+        "wait": 0,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000002",
+        "status": "walking_to_shelf",
+        "wait": 0,
+        "location": {
+          "x": 456,
+          "y": 392
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 540,
+    "bubbles": [],
+    "pending": [
+      {
+        "requestId": "consult_0002",
+        "customerId": "customer_000002",
+        "itemId": "item_spicy_snack",
+        "kind": "price",
+        "questionText": "辣条多少钱？",
+        "askedAtMinute": 530,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 542,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "queued",
+        "wait": 0,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000002",
+        "status": "walking_to_shelf",
+        "wait": 0,
+        "location": {
+          "x": 392,
+          "y": 392
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_browse",
+        "wait": 0,
+        "location": {
+          "x": 480,
+          "y": 64
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 541,
+    "bubbles": [],
+    "pending": [
+      {
+        "requestId": "consult_0002",
+        "customerId": "customer_000002",
+        "itemId": "item_spicy_snack",
+        "kind": "price",
+        "questionText": "辣条多少钱？",
+        "askedAtMinute": 530,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 542,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "queued",
+        "wait": 0,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000002",
+        "status": "selecting",
+        "wait": 0,
+        "location": {
+          "x": 360,
+          "y": 392
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_browse",
+        "wait": 0,
+        "location": {
+          "x": 488,
+          "y": 108.68629150101523
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 542,
+    "bubbles": [],
+    "pending": [],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "queued",
+        "wait": 0,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000002",
+        "status": "selecting",
+        "wait": 0,
+        "location": {
+          "x": 360,
+          "y": 392
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_browse",
+        "wait": 0,
+        "location": {
+          "x": 488,
+          "y": 172.68629150101523
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 543,
+    "bubbles": [],
+    "pending": [],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "leaving",
+        "wait": 0,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000002",
+        "status": "selecting",
+        "wait": 0,
+        "location": {
+          "x": 360,
+          "y": 392
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_browse",
+        "wait": 0,
+        "location": {
+          "x": 492.68629150101526,
+          "y": 232
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 544,
+    "bubbles": [],
+    "pending": [],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "leaving",
+        "wait": 0,
+        "location": {
+          "x": 616,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000002",
+        "status": "walking_to_queue",
+        "wait": 0,
+        "location": {
+          "x": 360,
+          "y": 392
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_browse",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 268.68629150101526
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 545,
+    "bubbles": [
+      {
+        "actorId": "customer_000003",
+        "key": "consult:consult_0003",
+        "text": "袋装方便面在哪里？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 648.64,
+          "y": 343.13459715639806
+        },
+        "x": 648.64,
+        "y": 370.13459715639806,
+        "width": 206,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0003",
+        "customerId": "customer_000003",
+        "itemId": "item_instant_noodle",
+        "kind": "location",
+        "questionText": "袋装方便面在哪里？",
+        "askedAtMinute": 545,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 557,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "leaving",
+        "wait": 0,
+        "location": {
+          "x": 552,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000002",
+        "status": "walking_to_queue",
+        "wait": 0,
+        "location": {
+          "x": 424,
+          "y": 392
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "browsing",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000003",
+        "text": "袋装方便面在哪里？"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 546,
+    "bubbles": [
+      {
+        "actorId": "customer_000003",
+        "key": "consult:consult_0003",
+        "text": "袋装方便面在哪里？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 648.64,
+          "y": 343.13459715639806
+        },
+        "x": 648.64,
+        "y": 370.13459715639806,
+        "width": 206,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0003",
+        "customerId": "customer_000003",
+        "itemId": "item_instant_noodle",
+        "kind": "location",
+        "questionText": "袋装方便面在哪里？",
+        "askedAtMinute": 545,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 557,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000001",
+        "status": "leaving",
+        "wait": 0,
+        "location": {
+          "x": 488,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000002",
+        "status": "walking_to_queue",
+        "wait": 0,
+        "location": {
+          "x": 488,
+          "y": 392
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "browsing",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000003",
+        "text": "袋装方便面在哪里？"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 547,
+    "bubbles": [
+      {
+        "actorId": "customer_000003",
+        "key": "consult:consult_0003",
+        "text": "袋装方便面在哪里？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 648.64,
+          "y": 343.13459715639806
+        },
+        "x": 648.64,
+        "y": 370.13459715639806,
+        "width": 206,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0003",
+        "customerId": "customer_000003",
+        "itemId": "item_instant_noodle",
+        "kind": "location",
+        "questionText": "袋装方便面在哪里？",
+        "askedAtMinute": 545,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 557,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "walking_to_queue",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 360
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "browsing",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000003",
+        "text": "袋装方便面在哪里？"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 548,
+    "bubbles": [
+      {
+        "actorId": "customer_000003",
+        "key": "consult:consult_0003",
+        "text": "袋装方便面在哪里？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 648.64,
+          "y": 343.13459715639806
+        },
+        "x": 648.64,
+        "y": 370.13459715639806,
+        "width": 206,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0003",
+        "customerId": "customer_000003",
+        "itemId": "item_instant_noodle",
+        "kind": "location",
+        "questionText": "袋装方便面在哪里？",
+        "askedAtMinute": 545,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 557,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "walking_to_queue",
+        "wait": 1,
+        "location": {
+          "x": 520,
+          "y": 424
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "browsing",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000003",
+        "text": "袋装方便面在哪里？"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 549,
+    "bubbles": [
+      {
+        "actorId": "customer_000003",
+        "key": "consult:consult_0003",
+        "text": "袋装方便面在哪里？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 648.64,
+          "y": 343.13459715639806
+        },
+        "x": 648.64,
+        "y": 370.13459715639806,
+        "width": 206,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0003",
+        "customerId": "customer_000003",
+        "itemId": "item_instant_noodle",
+        "kind": "location",
+        "questionText": "袋装方便面在哪里？",
+        "askedAtMinute": 545,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 557,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "walking_to_queue",
+        "wait": 1,
+        "location": {
+          "x": 536,
+          "y": 472
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "browsing",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000003",
+        "text": "袋装方便面在哪里？"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 550,
+    "bubbles": [
+      {
+        "actorId": "customer_000003",
+        "key": "consult:consult_0003",
+        "text": "袋装方便面在哪里？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 649.552384,
+          "y": 343.59078915639805
+        },
+        "x": 649.552384,
+        "y": 370.59078915639805,
+        "width": 206,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0003",
+        "customerId": "customer_000003",
+        "itemId": "item_instant_noodle",
+        "kind": "location",
+        "questionText": "袋装方便面在哪里？",
+        "askedAtMinute": 545,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 557,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "walking_to_queue",
+        "wait": 1,
+        "location": {
+          "x": 600,
+          "y": 472
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_shelf",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000003",
+        "text": "袋装方便面在哪里？"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 551,
+    "bubbles": [],
+    "pending": [
+      {
+        "requestId": "consult_0003",
+        "customerId": "customer_000003",
+        "itemId": "item_instant_noodle",
+        "kind": "location",
+        "questionText": "袋装方便面在哪里？",
+        "askedAtMinute": 545,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 557,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "walking_to_queue",
+        "wait": 1,
+        "location": {
+          "x": 664,
+          "y": 472
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_shelf",
+        "wait": 0,
+        "location": {
+          "x": 504,
+          "y": 376
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 552,
+    "bubbles": [],
+    "pending": [
+      {
+        "requestId": "consult_0003",
+        "customerId": "customer_000003",
+        "itemId": "item_instant_noodle",
+        "kind": "location",
+        "questionText": "袋装方便面在哪里？",
+        "askedAtMinute": 545,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 557,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "walking_to_queue",
+        "wait": 1,
+        "location": {
+          "x": 728,
+          "y": 472
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_shelf",
+        "wait": 0,
+        "location": {
+          "x": 456,
+          "y": 392
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 553,
+    "bubbles": [],
+    "pending": [
+      {
+        "requestId": "consult_0003",
+        "customerId": "customer_000003",
+        "itemId": "item_instant_noodle",
+        "kind": "location",
+        "questionText": "袋装方便面在哪里？",
+        "askedAtMinute": 545,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 557,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "walking_to_queue",
+        "wait": 1,
+        "location": {
+          "x": 760,
+          "y": 440
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_shelf",
+        "wait": 0,
+        "location": {
+          "x": 392,
+          "y": 392
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 554,
+    "bubbles": [],
+    "pending": [
+      {
+        "requestId": "consult_0003",
+        "customerId": "customer_000003",
+        "itemId": "item_instant_noodle",
+        "kind": "location",
+        "questionText": "袋装方便面在哪里？",
+        "askedAtMinute": 545,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 557,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "walking_to_queue",
+        "wait": 1,
+        "location": {
+          "x": 760,
+          "y": 376
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "selecting",
+        "wait": 0,
+        "location": {
+          "x": 360,
+          "y": 392
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 555,
+    "bubbles": [],
+    "pending": [
+      {
+        "requestId": "consult_0003",
+        "customerId": "customer_000003",
+        "itemId": "item_instant_noodle",
+        "kind": "location",
+        "questionText": "袋装方便面在哪里？",
+        "askedAtMinute": 545,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 557,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "walking_to_queue",
+        "wait": 1,
+        "location": {
+          "x": 744,
+          "y": 328
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "selecting",
+        "wait": 0,
+        "location": {
+          "x": 360,
+          "y": 392
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_browse",
+        "wait": 0,
+        "location": {
+          "x": 480,
+          "y": 64
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 556,
+    "bubbles": [],
+    "pending": [
+      {
+        "requestId": "consult_0003",
+        "customerId": "customer_000003",
+        "itemId": "item_instant_noodle",
+        "kind": "location",
+        "questionText": "袋装方便面在哪里？",
+        "askedAtMinute": 545,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 557,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "walking_to_queue",
+        "wait": 1,
+        "location": {
+          "x": 696,
+          "y": 312
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "selecting",
+        "wait": 0,
+        "location": {
+          "x": 360,
+          "y": 392
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_browse",
+        "wait": 0,
+        "location": {
+          "x": 488,
+          "y": 108.68629150101523
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 557,
+    "bubbles": [],
+    "pending": [],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "walking_to_queue",
+        "wait": 1,
+        "location": {
+          "x": 632,
+          "y": 312
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 0,
+        "location": {
+          "x": 360,
+          "y": 392
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_browse",
+        "wait": 0,
+        "location": {
+          "x": 488,
+          "y": 172.68629150101523
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 558,
+    "bubbles": [],
+    "pending": [],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "walking_to_queue",
+        "wait": 1,
+        "location": {
+          "x": 600,
+          "y": 280
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 0,
+        "location": {
+          "x": 424,
+          "y": 392
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_browse",
+        "wait": 0,
+        "location": {
+          "x": 492.68629150101526,
+          "y": 232
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 559,
+    "bubbles": [],
+    "pending": [],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "walking_to_queue",
+        "wait": 1,
+        "location": {
+          "x": 600,
+          "y": 216
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 0,
+        "location": {
+          "x": 488,
+          "y": 392
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_browse",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 268.68629150101526
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 560,
+    "bubbles": [
+      {
+        "actorId": "customer_000004",
+        "key": "consult:consult_0004",
+        "text": "请问还有薯片吗？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 648.64,
+          "y": 343.13459715639806
+        },
+        "x": 648.64,
+        "y": 370.13459715639806,
+        "width": 186,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0004",
+        "customerId": "customer_000004",
+        "itemId": "item_potato_chips",
+        "kind": "availability",
+        "questionText": "请问还有薯片吗？",
+        "askedAtMinute": 560,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 572,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "walking_to_queue",
+        "wait": 1,
+        "location": {
+          "x": 600,
+          "y": 152
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 360
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "browsing",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000004",
+        "text": "请问还有薯片吗？"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 561,
+    "bubbles": [
+      {
+        "actorId": "customer_000004",
+        "key": "consult:consult_0004",
+        "text": "请问还有薯片吗？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 648.64,
+          "y": 343.13459715639806
+        },
+        "x": 648.64,
+        "y": 370.13459715639806,
+        "width": 186,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0004",
+        "customerId": "customer_000004",
+        "itemId": "item_potato_chips",
+        "kind": "availability",
+        "questionText": "请问还有薯片吗？",
+        "askedAtMinute": 560,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 572,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "walking_to_queue",
+        "wait": 1,
+        "location": {
+          "x": 600,
+          "y": 88
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 1,
+        "location": {
+          "x": 520,
+          "y": 376
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "browsing",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000004",
+        "text": "请问还有薯片吗？"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 562,
+    "bubbles": [
+      {
+        "actorId": "customer_000004",
+        "key": "consult:consult_0004",
+        "text": "请问还有薯片吗？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 648.64,
+          "y": 343.13459715639806
+        },
+        "x": 648.64,
+        "y": 370.13459715639806,
+        "width": 186,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0004",
+        "customerId": "customer_000004",
+        "itemId": "item_potato_chips",
+        "kind": "availability",
+        "questionText": "请问还有薯片吗？",
+        "askedAtMinute": 560,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 572,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "walking_to_queue",
+        "wait": 1,
+        "location": {
+          "x": 648,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 2,
+        "location": {
+          "x": 520,
+          "y": 376
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "browsing",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000004",
+        "text": "请问还有薯片吗？"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 563,
+    "bubbles": [
+      {
+        "actorId": "customer_000004",
+        "key": "consult:consult_0004",
+        "text": "请问还有薯片吗？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 648.64,
+          "y": 343.13459715639806
+        },
+        "x": 648.64,
+        "y": 370.13459715639806,
+        "width": 186,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0004",
+        "customerId": "customer_000004",
+        "itemId": "item_potato_chips",
+        "kind": "availability",
+        "questionText": "请问还有薯片吗？",
+        "askedAtMinute": 560,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 572,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "queued",
+        "wait": 1,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 3,
+        "location": {
+          "x": 520,
+          "y": 376
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "browsing",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000004",
+        "text": "请问还有薯片吗？"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 564,
+    "bubbles": [
+      {
+        "actorId": "customer_000004",
+        "key": "consult:consult_0004",
+        "text": "请问还有薯片吗？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 644.0283135980225,
+          "y": 340.8287539554093
+        },
+        "x": 644.0283135980225,
+        "y": 367.8287539554093,
+        "width": 186,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0004",
+        "customerId": "customer_000004",
+        "itemId": "item_potato_chips",
+        "kind": "availability",
+        "questionText": "请问还有薯片吗？",
+        "askedAtMinute": 560,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 572,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "queued",
+        "wait": 1,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 4,
+        "location": {
+          "x": 520,
+          "y": 376
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_shelf",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000004",
+        "text": "请问还有薯片吗？"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 565,
+    "bubbles": [
+      {
+        "actorId": "customer_000004",
+        "key": "consult:consult_0004",
+        "text": "请问还有薯片吗？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 671.8698496013183,
+          "y": 322.879672355739
+        },
+        "x": 671.8698496013183,
+        "y": 349.879672355739,
+        "width": 186,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0004",
+        "customerId": "customer_000004",
+        "itemId": "item_potato_chips",
+        "kind": "availability",
+        "questionText": "请问还有薯片吗？",
+        "askedAtMinute": 560,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 572,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "queued",
+        "wait": 1,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 5,
+        "location": {
+          "x": 520,
+          "y": 376
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_shelf",
+        "wait": 0,
+        "location": {
+          "x": 568,
+          "y": 312
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000004",
+        "text": "请问还有薯片吗？"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 566,
+    "bubbles": [],
+    "pending": [
+      {
+        "requestId": "consult_0004",
+        "customerId": "customer_000004",
+        "itemId": "item_potato_chips",
+        "kind": "availability",
+        "questionText": "请问还有薯片吗？",
+        "askedAtMinute": 560,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 572,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "queued",
+        "wait": 1,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 5,
+        "location": {
+          "x": 520,
+          "y": 312
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "selecting",
+        "wait": 0,
+        "location": {
+          "x": 632,
+          "y": 312
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 567,
+    "bubbles": [],
+    "pending": [
+      {
+        "requestId": "consult_0004",
+        "customerId": "customer_000004",
+        "itemId": "item_potato_chips",
+        "kind": "availability",
+        "questionText": "请问还有薯片吗？",
+        "askedAtMinute": 560,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 572,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "queued",
+        "wait": 1,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 5,
+        "location": {
+          "x": 520,
+          "y": 248
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "selecting",
+        "wait": 0,
+        "location": {
+          "x": 632,
+          "y": 312
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 568,
+    "bubbles": [],
+    "pending": [
+      {
+        "requestId": "consult_0004",
+        "customerId": "customer_000004",
+        "itemId": "item_potato_chips",
+        "kind": "availability",
+        "questionText": "请问还有薯片吗？",
+        "askedAtMinute": 560,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 572,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "queued",
+        "wait": 1,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 5,
+        "location": {
+          "x": 520,
+          "y": 184
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "selecting",
+        "wait": 0,
+        "location": {
+          "x": 632,
+          "y": 312
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 569,
+    "bubbles": [],
+    "pending": [
+      {
+        "requestId": "consult_0004",
+        "customerId": "customer_000004",
+        "itemId": "item_potato_chips",
+        "kind": "availability",
+        "questionText": "请问还有薯片吗？",
+        "askedAtMinute": 560,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 572,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "queued",
+        "wait": 1,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 5,
+        "location": {
+          "x": 520,
+          "y": 120
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_queue",
+        "wait": 0,
+        "location": {
+          "x": 632,
+          "y": 312
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 570,
+    "bubbles": [],
+    "pending": [
+      {
+        "requestId": "consult_0004",
+        "customerId": "customer_000004",
+        "itemId": "item_potato_chips",
+        "kind": "availability",
+        "questionText": "请问还有薯片吗？",
+        "askedAtMinute": 560,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 572,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "queued",
+        "wait": 1,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 5,
+        "location": {
+          "x": 536,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_queue",
+        "wait": 0,
+        "location": {
+          "x": 600,
+          "y": 280
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000005",
+        "status": "walking_to_browse",
+        "wait": 0,
+        "location": {
+          "x": 480,
+          "y": 64
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 571,
+    "bubbles": [],
+    "pending": [
+      {
+        "requestId": "consult_0004",
+        "customerId": "customer_000004",
+        "itemId": "item_potato_chips",
+        "kind": "availability",
+        "questionText": "请问还有薯片吗？",
+        "askedAtMinute": 560,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 572,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "queued",
+        "wait": 1,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 5,
+        "location": {
+          "x": 600,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_queue",
+        "wait": 0,
+        "location": {
+          "x": 600,
+          "y": 216
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000005",
+        "status": "walking_to_browse",
+        "wait": 0,
+        "location": {
+          "x": 488,
+          "y": 108.68629150101523
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 572,
+    "bubbles": [],
+    "pending": [],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "queued",
+        "wait": 1,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 6,
+        "location": {
+          "x": 632,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_queue",
+        "wait": 0,
+        "location": {
+          "x": 600,
+          "y": 152
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000005",
+        "status": "walking_to_browse",
+        "wait": 0,
+        "location": {
+          "x": 488,
+          "y": 172.68629150101523
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 573,
+    "bubbles": [],
+    "pending": [],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "queued",
+        "wait": 1,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 7,
+        "location": {
+          "x": 632,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_queue",
+        "wait": 0,
+        "location": {
+          "x": 600,
+          "y": 88
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000005",
+        "status": "walking_to_browse",
+        "wait": 0,
+        "location": {
+          "x": 492.68629150101526,
+          "y": 232
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 574,
+    "bubbles": [],
+    "pending": [],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "queued",
+        "wait": 1,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 8,
+        "location": {
+          "x": 632,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_queue",
+        "wait": 1,
+        "location": {
+          "x": 600,
+          "y": 88
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000005",
+        "status": "walking_to_browse",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 268.68629150101526
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 575,
+    "bubbles": [
+      {
+        "actorId": "customer_000005",
+        "key": "consult:consult_0005",
+        "text": "饼干多少钱？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 648.64,
+          "y": 343.13459715639806
+        },
+        "x": 648.64,
+        "y": 370.13459715639806,
+        "width": 146,
+        "height": 38,
+        "fontSize": 20
+      },
+      {
+        "actorId": "customer_000004",
+        "key": "crowd:customer_000004",
+        "text": "好挤啊，根本过不去",
+        "priority": 60,
+        "repeat": true,
+        "anchor": {
+          "x": 615.5677388795714,
+          "y": 221.43072771661235
+        },
+        "x": 615.5677388795714,
+        "y": 248.43072771661235,
+        "width": 206,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0005",
+        "customerId": "customer_000005",
+        "itemId": "item_biscuit",
+        "kind": "price",
+        "questionText": "饼干多少钱？",
+        "askedAtMinute": 575,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 587,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "leaving",
+        "wait": 1,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 9,
+        "location": {
+          "x": 632,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_queue",
+        "wait": 2,
+        "location": {
+          "x": 600,
+          "y": 88
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000005",
+        "status": "browsing",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000005",
+        "text": "饼干多少钱？"
+      },
+      {
+        "name": "WorldSpeech_customer_000004",
+        "text": "好挤啊，根本过不去"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 576,
+    "bubbles": [
+      {
+        "actorId": "customer_000005",
+        "key": "consult:consult_0005",
+        "text": "饼干多少钱？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 648.64,
+          "y": 343.13459715639806
+        },
+        "x": 648.64,
+        "y": 370.13459715639806,
+        "width": 146,
+        "height": 38,
+        "fontSize": 20
+      },
+      {
+        "actorId": "customer_000004",
+        "key": "crowd:customer_000004",
+        "text": "好挤啊，根本过不去",
+        "priority": 60,
+        "repeat": true,
+        "anchor": {
+          "x": 572.2588057617797,
+          "y": 243.08519427550823
+        },
+        "x": 572.2588057617797,
+        "y": 270.08519427550823,
+        "width": 206,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0005",
+        "customerId": "customer_000005",
+        "itemId": "item_biscuit",
+        "kind": "price",
+        "questionText": "饼干多少钱？",
+        "askedAtMinute": 575,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 587,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "leaving",
+        "wait": 2,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 10,
+        "location": {
+          "x": 632,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_queue",
+        "wait": 3,
+        "location": {
+          "x": 600,
+          "y": 88
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000005",
+        "status": "browsing",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000005",
+        "text": "饼干多少钱？"
+      },
+      {
+        "name": "WorldSpeech_customer_000004",
+        "text": "好挤啊，根本过不去"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 577,
+    "bubbles": [
+      {
+        "actorId": "customer_000005",
+        "key": "consult:consult_0005",
+        "text": "饼干多少钱？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 648.64,
+          "y": 343.13459715639806
+        },
+        "x": 648.64,
+        "y": 370.13459715639806,
+        "width": 146,
+        "height": 38,
+        "fontSize": 20
+      },
+      {
+        "actorId": "customer_000002",
+        "key": "crowd:customer_000002",
+        "text": "好挤啊，根本过不去",
+        "priority": 60,
+        "repeat": true,
+        "anchor": {
+          "x": 592.2214911993408,
+          "y": 233.10385155672765
+        },
+        "x": 592.2214911993408,
+        "y": 260.10385155672765,
+        "width": 206,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0005",
+        "customerId": "customer_000005",
+        "itemId": "item_biscuit",
+        "kind": "price",
+        "questionText": "饼干多少钱？",
+        "askedAtMinute": 575,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 587,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "leaving",
+        "wait": 3,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 11,
+        "location": {
+          "x": 632,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_queue",
+        "wait": 4,
+        "location": {
+          "x": 600,
+          "y": 88
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000005",
+        "status": "browsing",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000005",
+        "text": "饼干多少钱？"
+      },
+      {
+        "name": "WorldSpeech_customer_000002",
+        "text": "好挤啊，根本过不去"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 578,
+    "bubbles": [
+      {
+        "actorId": "customer_000005",
+        "key": "consult:consult_0005",
+        "text": "饼干多少钱？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 648.64,
+          "y": 343.13459715639806
+        },
+        "x": 648.64,
+        "y": 370.13459715639806,
+        "width": 146,
+        "height": 38,
+        "fontSize": 20
+      },
+      {
+        "actorId": "customer_000002",
+        "key": "crowd:customer_000002",
+        "text": "好挤啊，根本过不去",
+        "priority": 60,
+        "repeat": true,
+        "anchor": {
+          "x": 565.4692863986816,
+          "y": 246.4799539570573
+        },
+        "x": 565.4692863986816,
+        "y": 273.4799539570573,
+        "width": 206,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0005",
+        "customerId": "customer_000005",
+        "itemId": "item_biscuit",
+        "kind": "price",
+        "questionText": "饼干多少钱？",
+        "askedAtMinute": 575,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 587,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "leaving",
+        "wait": 4,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 12,
+        "location": {
+          "x": 632,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_queue",
+        "wait": 5,
+        "location": {
+          "x": 600,
+          "y": 88
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000005",
+        "status": "browsing",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000005",
+        "text": "饼干多少钱？"
+      },
+      {
+        "name": "WorldSpeech_customer_000002",
+        "text": "好挤啊，根本过不去"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 579,
+    "bubbles": [
+      {
+        "actorId": "customer_000005",
+        "key": "consult:consult_0005",
+        "text": "饼干多少钱？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 648.64,
+          "y": 343.13459715639806
+        },
+        "x": 648.64,
+        "y": 370.13459715639806,
+        "width": 146,
+        "height": 38,
+        "fontSize": 20
+      },
+      {
+        "actorId": "customer_000002",
+        "key": "crowd:customer_000002",
+        "text": "好挤啊，根本过不去",
+        "priority": 60,
+        "repeat": true,
+        "anchor": {
+          "x": 596.8,
+          "y": 230.81459715639807
+        },
+        "x": 596.8,
+        "y": 257.81459715639807,
+        "width": 206,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0005",
+        "customerId": "customer_000005",
+        "itemId": "item_biscuit",
+        "kind": "price",
+        "questionText": "饼干多少钱？",
+        "askedAtMinute": 575,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 587,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "leaving",
+        "wait": 5,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 13,
+        "location": {
+          "x": 632,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_queue",
+        "wait": 6,
+        "location": {
+          "x": 600,
+          "y": 88
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000005",
+        "status": "browsing",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000005",
+        "text": "饼干多少钱？"
+      },
+      {
+        "name": "WorldSpeech_customer_000002",
+        "text": "好挤啊，根本过不去"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 580,
+    "bubbles": [
+      {
+        "actorId": "customer_000005",
+        "key": "consult:consult_0005",
+        "text": "饼干多少钱？",
+        "priority": 100,
+        "repeat": true,
+        "anchor": {
+          "x": 648.64,
+          "y": 343.13459715639806
+        },
+        "x": 648.64,
+        "y": 370.13459715639806,
+        "width": 146,
+        "height": 38,
+        "fontSize": 20
+      },
+      {
+        "actorId": "customer_000002",
+        "key": "crowd:customer_000002",
+        "text": "好挤啊，根本过不去",
+        "priority": 60,
+        "repeat": true,
+        "anchor": {
+          "x": 561.7589248006591,
+          "y": 248.33513475606853
+        },
+        "x": 561.7589248006591,
+        "y": 275.33513475606856,
+        "width": 206,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0005",
+        "customerId": "customer_000005",
+        "itemId": "item_biscuit",
+        "kind": "price",
+        "questionText": "饼干多少钱？",
+        "askedAtMinute": 575,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 587,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "leaving",
+        "wait": 6,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 14,
+        "location": {
+          "x": 632,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_queue",
+        "wait": 7,
+        "location": {
+          "x": 600,
+          "y": 88
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000005",
+        "status": "browsing",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000005",
+        "text": "饼干多少钱？"
+      },
+      {
+        "name": "WorldSpeech_customer_000002",
+        "text": "好挤啊，根本过不去"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 581,
+    "bubbles": [
+      {
+        "actorId": "customer_000002",
+        "key": "crowd:customer_000002",
+        "text": "好挤啊，根本过不去",
+        "priority": 60,
+        "repeat": true,
+        "anchor": {
+          "x": 592.1938431993408,
+          "y": 233.11767555672768
+        },
+        "x": 592.1938431993408,
+        "y": 260.1176755567277,
+        "width": 206,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0005",
+        "customerId": "customer_000005",
+        "itemId": "item_biscuit",
+        "kind": "price",
+        "questionText": "饼干多少钱？",
+        "askedAtMinute": 575,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 587,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "leaving",
+        "wait": 7,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 15,
+        "location": {
+          "x": 632,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_queue",
+        "wait": 8,
+        "location": {
+          "x": 600,
+          "y": 88
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000005",
+        "status": "walking_to_shelf",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 328
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000002",
+        "text": "好挤啊，根本过不去"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 582,
+    "bubbles": [
+      {
+        "actorId": "customer_000002",
+        "key": "crowd:customer_000002",
+        "text": "好挤啊，根本过不去",
+        "priority": 60,
+        "repeat": true,
+        "anchor": {
+          "x": 555.9207731222411,
+          "y": 251.25421059527747
+        },
+        "x": 555.9207731222411,
+        "y": 278.25421059527747,
+        "width": 206,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0005",
+        "customerId": "customer_000005",
+        "itemId": "item_biscuit",
+        "kind": "price",
+        "questionText": "饼干多少钱？",
+        "askedAtMinute": 575,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 587,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "leaving",
+        "wait": 8,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 16,
+        "location": {
+          "x": 632,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_queue",
+        "wait": 9,
+        "location": {
+          "x": 600,
+          "y": 88
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000005",
+        "status": "walking_to_shelf",
+        "wait": 0,
+        "location": {
+          "x": 504,
+          "y": 376
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000002",
+        "text": "好挤啊，根本过不去"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 583,
+    "bubbles": [],
+    "pending": [
+      {
+        "requestId": "consult_0005",
+        "customerId": "customer_000005",
+        "itemId": "item_biscuit",
+        "kind": "price",
+        "questionText": "饼干多少钱？",
+        "askedAtMinute": 575,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 587,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "leaving",
+        "wait": 9,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 17,
+        "location": {
+          "x": 632,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_queue",
+        "wait": 10,
+        "location": {
+          "x": 600,
+          "y": 88
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000005",
+        "status": "walking_to_shelf",
+        "wait": 0,
+        "location": {
+          "x": 456,
+          "y": 392
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 584,
+    "bubbles": [],
+    "pending": [
+      {
+        "requestId": "consult_0005",
+        "customerId": "customer_000005",
+        "itemId": "item_biscuit",
+        "kind": "price",
+        "questionText": "饼干多少钱？",
+        "askedAtMinute": 575,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 587,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "leaving",
+        "wait": 10,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 18,
+        "location": {
+          "x": 632,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_queue",
+        "wait": 11,
+        "location": {
+          "x": 600,
+          "y": 88
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000005",
+        "status": "walking_to_shelf",
+        "wait": 0,
+        "location": {
+          "x": 392,
+          "y": 392
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 585,
+    "bubbles": [
+      {
+        "actorId": "customer_000003",
+        "key": "crowd:customer_000003",
+        "text": "好挤啊，根本过不去",
+        "priority": 60,
+        "repeat": true,
+        "anchor": {
+          "x": 596.8,
+          "y": 230.81459715639807
+        },
+        "x": 596.8,
+        "y": 257.81459715639807,
+        "width": 206,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0005",
+        "customerId": "customer_000005",
+        "itemId": "item_biscuit",
+        "kind": "price",
+        "questionText": "饼干多少钱？",
+        "askedAtMinute": 575,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 587,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "leaving",
+        "wait": 11,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 19,
+        "location": {
+          "x": 632,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_queue",
+        "wait": 12,
+        "location": {
+          "x": 600,
+          "y": 88
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000005",
+        "status": "selecting",
+        "wait": 0,
+        "location": {
+          "x": 360,
+          "y": 392
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000003",
+        "text": "好挤啊，根本过不去"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 586,
+    "bubbles": [
+      {
+        "actorId": "customer_000003",
+        "key": "crowd:customer_000003",
+        "text": "好挤啊，根本过不去",
+        "priority": 60,
+        "repeat": true,
+        "anchor": {
+          "x": 596.8,
+          "y": 230.81459715639807
+        },
+        "x": 596.8,
+        "y": 257.81459715639807,
+        "width": 206,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [
+      {
+        "requestId": "consult_0005",
+        "customerId": "customer_000005",
+        "itemId": "item_biscuit",
+        "kind": "price",
+        "questionText": "饼干多少钱？",
+        "askedAtMinute": 575,
+        "status": "pending",
+        "answerText": null,
+        "answeredBy": null,
+        "answeredAtMinute": null,
+        "expiresAtMinute": 587,
+        "closedAtMinute": null
+      }
+    ],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "leaving",
+        "wait": 12,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 20,
+        "location": {
+          "x": 632,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_queue",
+        "wait": 13,
+        "location": {
+          "x": 600,
+          "y": 88
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000005",
+        "status": "selecting",
+        "wait": 0,
+        "location": {
+          "x": 360,
+          "y": 392
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000003",
+        "text": "好挤啊，根本过不去"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 587,
+    "bubbles": [
+      {
+        "actorId": "customer_000003",
+        "key": "crowd:customer_000003",
+        "text": "好挤啊，根本过不去",
+        "priority": 60,
+        "repeat": true,
+        "anchor": {
+          "x": 596.8,
+          "y": 230.81459715639807
+        },
+        "x": 596.8,
+        "y": 257.81459715639807,
+        "width": 206,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "leaving",
+        "wait": 13,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 21,
+        "location": {
+          "x": 632,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_queue",
+        "wait": 14,
+        "location": {
+          "x": 600,
+          "y": 88
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000005",
+        "status": "selecting",
+        "wait": 0,
+        "location": {
+          "x": 360,
+          "y": 392
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000003",
+        "text": "好挤啊，根本过不去"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 588,
+    "bubbles": [
+      {
+        "actorId": "customer_000003",
+        "key": "crowd:customer_000003",
+        "text": "好挤啊，根本过不去",
+        "priority": 60,
+        "repeat": true,
+        "anchor": {
+          "x": 596.8,
+          "y": 230.81459715639807
+        },
+        "x": 596.8,
+        "y": 257.81459715639807,
+        "width": 206,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "leaving",
+        "wait": 14,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 22,
+        "location": {
+          "x": 632,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_queue",
+        "wait": 15,
+        "location": {
+          "x": 600,
+          "y": 88
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000005",
+        "status": "walking_to_queue",
+        "wait": 0,
+        "location": {
+          "x": 360,
+          "y": 392
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000003",
+        "text": "好挤啊，根本过不去"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 589,
+    "bubbles": [
+      {
+        "actorId": "customer_000003",
+        "key": "crowd:customer_000003",
+        "text": "好挤啊，根本过不去",
+        "priority": 60,
+        "repeat": true,
+        "anchor": {
+          "x": 596.8,
+          "y": 230.81459715639807
+        },
+        "x": 596.8,
+        "y": 257.81459715639807,
+        "width": 206,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "leaving",
+        "wait": 15,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 23,
+        "location": {
+          "x": 632,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_queue",
+        "wait": 16,
+        "location": {
+          "x": 600,
+          "y": 88
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000005",
+        "status": "walking_to_queue",
+        "wait": 0,
+        "location": {
+          "x": 424,
+          "y": 392
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000003",
+        "text": "好挤啊，根本过不去"
+      }
+    ],
+    "paused": false
+  },
+  {
+    "minute": 590,
+    "bubbles": [],
+    "pending": [],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "leaving",
+        "wait": 16,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 24,
+        "location": {
+          "x": 632,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_queue",
+        "wait": 17,
+        "location": {
+          "x": 600,
+          "y": 88
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000005",
+        "status": "walking_to_queue",
+        "wait": 0,
+        "location": {
+          "x": 488,
+          "y": 392
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 591,
+    "bubbles": [],
+    "pending": [],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "leaving",
+        "wait": 17,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 25,
+        "location": {
+          "x": 632,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_queue",
+        "wait": 18,
+        "location": {
+          "x": 600,
+          "y": 88
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000005",
+        "status": "walking_to_queue",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 360
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 592,
+    "bubbles": [],
+    "pending": [],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "leaving",
+        "wait": 18,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 26,
+        "location": {
+          "x": 632,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_queue",
+        "wait": 19,
+        "location": {
+          "x": 600,
+          "y": 88
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000005",
+        "status": "walking_to_queue",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 296
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 593,
+    "bubbles": [],
+    "pending": [],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "leaving",
+        "wait": 19,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 27,
+        "location": {
+          "x": 632,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "walking_to_queue",
+        "wait": 20,
+        "location": {
+          "x": 600,
+          "y": 88
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000005",
+        "status": "walking_to_queue",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 232
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [],
+    "paused": false
+  },
+  {
+    "minute": 594,
+    "bubbles": [
+      {
+        "actorId": "customer_000004",
+        "key": "leave:customer_000004:594",
+        "text": "排队太久了，先走吧。",
+        "priority": 80,
+        "anchor": {
+          "x": 604.370862314393,
+          "y": 228.416185668574
+        },
+        "x": 604.370862314393,
+        "y": 255.416185668574,
+        "width": 226,
+        "height": 38,
+        "fontSize": 20
+      }
+    ],
+    "pending": [],
+    "customers": [
+      {
+        "id": "customer_000002",
+        "status": "leaving",
+        "wait": 20,
+        "location": {
+          "x": 680,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000003",
+        "status": "walking_to_queue",
+        "wait": 28,
+        "location": {
+          "x": 632,
+          "y": 72
+        },
+        "leave": null
+      },
+      {
+        "id": "customer_000004",
+        "status": "leaving",
+        "wait": 21,
+        "location": {
+          "x": 600,
+          "y": 88
+        },
+        "leave": "queue_timeout"
+      },
+      {
+        "id": "customer_000005",
+        "status": "walking_to_queue",
+        "wait": 0,
+        "location": {
+          "x": 520,
+          "y": 168
+        },
+        "leave": null
+      }
+    ],
+    "viewNodes": [
+      {
+        "name": "WorldSpeech_customer_000004",
+        "text": "排队太久了，先走吧。"
+      }
+    ],
+    "paused": false
+  }
+]

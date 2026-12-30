@@ -1,0 +1,164 @@
+{
+  "checks": [
+    {
+      "label": "new game actual coarse profile 8 by 7",
+      "pass": true,
+      "detail": {
+        "grid": {
+          "originX": 160,
+          "originY": 32,
+          "cellSize": 80,
+          "cols": 8,
+          "rows": 7
+        },
+        "layout": 4,
+        "roomProfile": "coarse80-v1"
+      }
+    },
+    {
+      "label": "real consultation bubble exact question and active node",
+      "pass": true,
+      "detail": {
+        "bubble": {
+          "actorId": "customer_000001",
+          "key": "consult:consult_0001",
+          "text": "请问还有瓶装矿泉水吗？",
+          "priority": 100,
+          "repeat": true,
+          "anchor": {
+            "x": 648.64,
+            "y": 407.40000000000003
+          },
+          "x": 648.64,
+          "y": 434.40000000000003,
+          "width": 246,
+          "height": 38,
+          "fontSize": 20
+        },
+        "req": {
+          "requestId": "consult_0001",
+          "customerId": "customer_000001",
+          "itemId": "item_bottled_water",
+          "kind": "availability",
+          "questionText": "请问还有瓶装矿泉水吗？",
+          "askedAtMinute": 515,
+          "status": "pending",
+          "answerText": null,
+          "answeredBy": null,
+          "answeredAtMinute": null,
+          "expiresAtMinute": 527,
+          "closedAtMinute": null
+        },
+        "person": {
+          "id": "customer_000001",
+          "status": "browsing",
+          "wait": 0,
+          "location": {
+            "x": 520,
+            "y": 328
+          },
+          "leave": null
+        },
+        "minute": 515,
+        "nodes": [
+          {
+            "name": "WorldSpeech_customer_000001",
+            "text": "请问还有瓶装矿泉水吗？"
+          }
+        ]
+      }
+    },
+    {
+      "label": "real crowd bubble tied to active actual waiting customer",
+      "pass": true,
+      "detail": {
+        "bubble": {
+          "actorId": "customer_000003",
+          "key": "crowd:customer_000003",
+          "text": "好挤啊，根本过不去",
+          "priority": 60,
+          "repeat": true,
+          "anchor": {
+            "x": 671.7509631993407,
+            "y": 418.9554815996704
+          },
+          "x": 671.7509631993407,
+          "y": 445.9554815996704,
+          "width": 206,
+          "height": 38,
+          "fontSize": 20
+        },
+        "person": {
+          "id": "customer_000003",
+          "status": "walking_to_queue",
+          "wait": 5,
+          "location": {
+            "x": 520,
+            "y": 376
+          },
+          "leave": null
+        },
+        "minute": 565,
+        "nodes": [
+          {
+            "name": "WorldSpeech_customer_000003",
+            "text": "好挤啊，根本过不去"
+          }
+        ]
+      }
+    },
+    {
+      "label": "real leave bubble tied to actual leave reason",
+      "pass": true,
+      "detail": {
+        "bubble": {
+          "actorId": "customer_000004",
+          "key": "leave:customer_000004:594",
+          "text": "排队太久了，先走吧。",
+          "priority": 80,
+          "anchor": {
+            "x": 611.8179912876898,
+            "y": 287.8941484579137
+          },
+          "x": 611.8179912876898,
+          "y": 314.8941484579137,
+          "width": 226,
+          "height": 38,
+          "fontSize": 20
+        },
+        "person": {
+          "id": "customer_000004",
+          "status": "leaving",
+          "wait": 21,
+          "location": {
+            "x": 600,
+            "y": 88
+          },
+          "leave": "queue_timeout"
+        },
+        "minute": 594,
+        "nodes": [
+          {
+            "name": "WorldSpeech_customer_000004",
+            "text": "排队太久了，先走吧。"
+          }
+        ]
+      }
+    },
+    {
+      "label": "at most two visible bubbles without overlap",
+      "pass": true,
+      "detail": {
+        "max": 2,
+        "overlap": false
+      }
+    },
+    {
+      "label": "no page/network errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "url": "http://127.0.0.1:18039/web-mobile/"
+}
