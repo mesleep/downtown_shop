@@ -60,6 +60,10 @@ import { resolveContinuousCheckoutProgress } from "../presentation/checkout/Pres
 import { EmployeeControlView } from "../presentation/employee/EmployeeControlView";
 import { ConsultationControlView } from "../presentation/customer/ConsultationControlView";
 import { EmployeeWorldView } from "../presentation/employee/EmployeeWorldView";
+import { EmployeeManagementView } from "../presentation/employee/EmployeeManagementView";
+import { StoreEnvironmentPanel } from "../presentation/environment/StoreEnvironmentPanel";
+import { StoreEnvironmentWorldView } from "../presentation/environment/StoreEnvironmentWorldView";
+import { syncStoreEnvironmentAudio } from "../presentation/environment/StoreEnvironmentAudio";
 import { ShopUiController } from "../presentation/shop/ShopUiController";
 import { addShopBox, shopColor } from "../presentation/shop/ShopUiPrimitives";
 import { ShopView } from "../presentation/shop/ShopView";
@@ -129,6 +133,13 @@ export class GameBootstrap extends Component {
   /** TASK-009M：仅在弹窗被浏览器拦截时显示的 URL 复制面板。 */
   private eventStudioFallbackView: EventStudioFallbackView | null = null;
   private employeeWorldView: EmployeeWorldView | null = null;
+  private readonly additionalEmployeeWorldViews = new Map<string,EmployeeWorldView>();
+  private employeeManagementView: EmployeeManagementView | null = null;
+  private storeEnvironmentPanel: StoreEnvironmentPanel | null = null;
+  private storeEnvironmentWorldView: StoreEnvironmentWorldView | null = null;
+  private managementPauseToken: string | null = null;
+  /** Closing click must not become a world pointer event in the same frame. */
+  private managementInputGuard = false;
   /** TASK-009H：收银台上面的世界-space 进度条（只读 CheckoutServiceView）。 */
   private checkoutProgressView: CheckoutProgressView | null = null;
   /** TASK-009H：每笔新成交只处理一次；以场景进入时的 completedCount 为 baseline。 */
@@ -239,7 +250,7 @@ export class GameBootstrap extends Component {
         const businessRaw = await loadCocosWeatherBusinessRules();
         this.weatherBusinessRulesRaw = businessRaw;
         return businessRaw;
-      }, "coarse80-v1", "physical-v1","crowd-v1");
+      }, "coarse80-v1", "physical-v1","crowd-v1","management-v1");
       if (this.destroyed || !this.node.isValid) {
         return;
       }
@@ -319,6 +330,7 @@ export class GameBootstrap extends Component {
     if (runtime === null) {
       return;
     }
+    this.managementInputGuard = false;
     // TASK-015C：IJKL 平移镜头在暂停/装修面板/正常运行中都推进（镜头是表现层，不是世界时钟）。
     this.updateCameraKeyboard(deltaTime);
     if (!this.saveMenuView?.isOpen()) this.shopView?.refreshViewport();
@@ -372,7 +384,8 @@ export class GameBootstrap extends Component {
       runtime.syncEventWeatherInfluences();
       runtime.customerSimulation.advanceTo(absMinute);
       runtime.consultationService.advanceTo(absMinute);
-      runtime.employeeAutomation.advanceTo(absMinute);
+      if (runtime.employeeRoster !== undefined) runtime.employeeRoster.advanceTo(absMinute);
+      else runtime.employeeAutomation.advanceTo(absMinute);
       runtime.checkoutService.advanceTo(absMinute);
       runtime.operatingFinance.advanceTo(absMinute);
       if (this.shopUi?.isOfficialCheckout() === true && absMinute !== this.lastCheckoutRenderMinute && !this.shopView?.isCheckoutPressed()) {
@@ -391,6 +404,7 @@ export class GameBootstrap extends Component {
     this.syncCustomerIntent(deltaTime);
     const employeeRuntime = GameRuntime.peek();
     if (this.employeeWorldView !== null && employeeRuntime !== null) this.employeeWorldView.sync(employeeRuntime.employeeAutomation.getPresentationState(), deltaTime);
+    if (employeeRuntime !== null) this.syncAdditionalEmployeeWorldViews(employeeRuntime,deltaTime);
     // TASK-010B: paint seasonal tint/patches, day-night ambient light and weather particles from
     // authoritative session calendar + weather runtime; dt is real frame time only on active frames.
     this.refreshWorldEnvironment(deltaTime);
@@ -438,6 +452,11 @@ export class GameBootstrap extends Component {
     }
     this.shopOperationModal?.destroy();
     this.shopOperationModal = null;
+    this.closeManagementPanel(false);
+    this.destroyAdditionalEmployeeWorldViews();
+    this.storeEnvironmentWorldView?.destroy();
+    this.storeEnvironmentWorldView = null;
+    if (this.audioManager !== null) syncStoreEnvironmentAudio(this.audioManager,null,null,false);
     this.interactionMode = "gameplay";
     if (typeof window !== "undefined" && typeof window.removeEventListener === "function") {
       window.removeEventListener("blur", this.handleWindowBlur);
@@ -518,6 +537,10 @@ export class GameBootstrap extends Component {
       throw new Error(`Scene ${sceneName} does not match logical region ${currentRegion.id}.`);
     }
     const region: RegionDefinition = mappedRegion;
+    this.closeManagementPanel(false);
+    this.destroyAdditionalEmployeeWorldViews();
+    this.storeEnvironmentWorldView?.destroy();
+    this.storeEnvironmentWorldView = null;
     this.runtime = runtime;
     this.ensureAudioManager();
     this.audioManager?.setRuntimePaused(runtime.session.isPaused());
@@ -546,6 +569,7 @@ export class GameBootstrap extends Component {
     this.worldView = worldView;
     this.townView?.destroy();
     this.townView = new TownPresentationView(worldView.root, PixelArtLibrary.getCurrent());
+    if (region.id === "scene_shop" && runtime.storeEnvironment !== undefined) this.storeEnvironmentWorldView = new StoreEnvironmentWorldView(worldView.root);
     this.customerWorldView?.destroy();
     this.customerWorldView = null;
     this.employeeWorldView?.destroy();
@@ -559,6 +583,7 @@ export class GameBootstrap extends Component {
       this.employeeWorldView = new EmployeeWorldView(worldView.root, pixelArt, runtime.config.getBalance().realMillisecondsPerGameMinute);
       this.employeeWorldView.setCounterRegion(runtime.navigation.getCurrentRegion());
       this.employeeWorldView.sync(runtime.employeeAutomation.getPresentationState());
+      this.syncAdditionalEmployeeWorldViews(runtime,0);
       this.customerWorldView = new CustomerWorldView(worldView.root, runtime.customerSimulation, pixelArt);
       this.customerWorldView.sync();
     }
@@ -620,7 +645,11 @@ export class GameBootstrap extends Component {
     this.employeeControlView = new EmployeeControlView(this.node, viewport.width, viewport.height, (task) => {
       const automation = this.runtime?.employeeAutomation;
       if (automation === null || automation === undefined) return "idle";
-      automation.assignTask(task);
+      const roster = this.runtime?.employeeRoster;
+      if (roster !== undefined) {
+        if (!roster.assign(automation.definition.id,task)) this.debugView?.showMessage("该岗位已被占用或员工正在服务。");
+        else this.autoSaveIfSafe(true);
+      } else automation.assignTask(task);
       return automation.getTask();
     });
     this.consultationControlView?.destroy();
@@ -817,7 +846,7 @@ export class GameBootstrap extends Component {
       );
     }
     this.syncTownPresentation();
-    debugView.setGuidance(this.shopUi?.isOpen() || this.shopOperationModal !== null ? "" : this.shopUi?.getGuidance(runtime.navigation.getCurrentRegion().id) ?? "");
+    debugView.setGuidance(this.shopUi?.isOpen() || this.shopOperationModal !== null || this.isManagementPanelOpen() ? "" : this.shopUi?.getGuidance(runtime.navigation.getCurrentRegion().id) ?? "");
     this.customerDebugView?.refresh(runtime.customerSimulation);
     const events = runtime.worldEvents;
     const drinks = events.getCategoryDemandMultiplierBps("category_drinks");
@@ -831,8 +860,8 @@ export class GameBootstrap extends Component {
     const inConsultShop = runtime.navigation.getCurrentRegion().id === shopRegionId;
     const employee=runtime.employeeAutomation;
     this.employeeControlView?.refresh({...employee.getPresentationState(), trust:employee.getTrust(),
-      leave:Math.max(0,employee.getLeaveUntil()-employee.getLastProcessedMinute())}, inConsultShop);
-    this.consultationControlView?.refresh(inConsultShop ? runtime.consultationService.getPendingCount() : 0);
+      leave:Math.max(0,employee.getLeaveUntil()-employee.getLastProcessedMinute())}, inConsultShop && !this.isManagementPanelOpen());
+    this.consultationControlView?.refresh(inConsultShop && !this.isManagementPanelOpen() ? runtime.consultationService.getPendingCount() : 0);
     debugView.refresh();
   }
 
@@ -1020,6 +1049,16 @@ export class GameBootstrap extends Component {
     };
   }
 
+  public getManagementDebugState():unknown {
+    const runtime=this.runtime;
+    if(runtime===null)return null;
+    return {panel:this.employeeManagementView!==null?"employees":this.storeEnvironmentPanel!==null?"environment":null,
+      paused:runtime.session.isPaused(),extraEmployeeViews:[...this.additionalEmployeeWorldViews.keys()],
+      environment:runtime.storeEnvironment?.getView()??null,employeeContracts:runtime.employment?.getContracts()??[],
+      workers:runtime.employeeRoster?.getAutomations().map(w=>({id:w.definition.id,work:w.getPresentationState()}))??[],
+      storeMusicFactor:this.audioManager?.getStoreMusicOverride()??null};
+  }
+
   public getAudioDebugState(): ReturnType<AudioManager["getDebugState"]> | null {
     return this.audioManager?.getDebugState() ?? null;
   }
@@ -1098,7 +1137,7 @@ export class GameBootstrap extends Component {
   // ---------------------------------------------------------------------------
   private handleShopExteriorRequest(): void {
     const runtime = this.runtime;
-    if (runtime === null || this.exteriorEditor !== null) return;
+    if (runtime === null || this.exteriorEditor !== null || this.isManagementPanelOpen()) return;
     if (runtime.shopOperation.isOpen()) {
       this.openShopEditBlockedChoice();
       return;
@@ -1158,7 +1197,7 @@ export class GameBootstrap extends Component {
 
   private openShopOperationModal(title: string, height = 430): ModalController | null {
     const runtime = this.runtime;
-    if (runtime === null || this.shopOperationModal !== null) return null;
+    if (runtime === null || this.shopOperationModal !== null || this.isManagementPanelOpen()) return null;
     if (this.exteriorEditor?.isOpen === true || this.saveMenuView?.isOpen() === true || this.shopUi?.isOpen() === true) return null;
     this.hideCustomerIntent();
     this.rememberUiSequences();
@@ -1209,6 +1248,69 @@ export class GameBootstrap extends Component {
     modal.addButton({ text: "继续营业", x: 150, y: -90, width: 230, height: 48, onClick: () => { this.closeShopOperationMenu(); this.debugView?.showMessage("继续营业。"); } });
   }
 
+  private isManagementPanelOpen():boolean {
+    return this.employeeManagementView!==null||this.storeEnvironmentPanel!==null;
+  }
+
+  private openManagementPanel(kind:"employees"|"environment"):void {
+    const runtime=this.runtime;
+    if(runtime===null||runtime.navigation.getCurrentRegion().id!=="scene_shop"||this.isManagementPanelOpen()||
+      this.exteriorEditor?.isOpen===true||this.saveMenuView?.isOpen()===true||this.shopUi?.isOpen()===true)return;
+    const roster=runtime.employeeRoster,employment=runtime.employment,environment=runtime.storeEnvironment;
+    if((kind==="employees"&&(roster===undefined||employment===undefined))||(kind==="environment"&&environment===undefined))return;
+    if(this.shopOperationModal!==null)this.closeShopOperationMenu();
+    this.hideCustomerIntent();
+    this.clearInput();this.cameraHeldKeys.clear();this.cameraDrag=null;this.fractionalMilliseconds=0;
+    this.managementPauseToken=runtime.session.acquirePause("store-management-panel");
+    const onClose=()=>this.closeManagementPanel(true);
+    try {
+      if(kind==="employees"&&roster!==undefined&&employment!==undefined){
+        this.employeeManagementView=new EmployeeManagementView(this.node,this.getViewportSize(),employment,{
+          getWork:id=>roster.getWork(id),
+          canRecruit:candidate=>roster.canRecruit(candidate),
+          recruit:(candidate,wage)=>{const ok=roster.hire(candidate,wage);if(ok)this.syncAdditionalEmployeeWorldViews(runtime,0);return ok;},
+          canSetResting:(id,resting)=>roster.canSetResting(id,resting),
+          setResting:(id,resting)=>{const ok=roster.setResting(id,resting);if(ok)this.syncManagementWorld(runtime);return ok;},
+          canAssign:(id,role)=>roster.canAssign(id,role),
+          assign:(id,role)=>{const ok=roster.assign(id,role);if(ok)this.syncManagementWorld(runtime);return ok;},
+          canConfirmDeparture:id=>roster.canConfirmDeparture(id),
+          confirmDeparture:id=>{const ok=roster.confirmDeparture(id);if(ok)this.syncManagementWorld(runtime);return ok;},
+        },onClose);
+      }else if(environment!==undefined){
+        this.storeEnvironmentPanel=new StoreEnvironmentPanel(this.node,this.getViewportSize(),environment,onClose,()=>this.syncTownPresentation());
+      }
+      this.debugView?.setWorldControlsVisible(false);
+      this.refreshHud();
+    }catch(error){
+      this.closeManagementPanel(true);
+      console.error("[Management] open failed",error);
+    }
+  }
+
+  private syncManagementWorld(runtime:GameRuntime):void{
+    this.employeeWorldView?.sync(runtime.employeeAutomation.getPresentationState(),0);
+    this.syncAdditionalEmployeeWorldViews(runtime,0);
+  }
+
+  private closeManagementPanel(refresh:boolean):void{
+    const wasOpen=this.isManagementPanelOpen()||this.managementPauseToken!==null;
+    this.employeeManagementView?.destroy();this.employeeManagementView=null;
+    this.storeEnvironmentPanel?.destroy();this.storeEnvironmentPanel=null;
+    const runtime=this.runtime;
+    if(this.managementPauseToken!==null&&runtime!==null)runtime.session.releasePause(this.managementPauseToken);
+    this.managementPauseToken=null;
+    if(!wasOpen)return;
+    this.managementInputGuard=true;
+    this.clearInput();this.cameraHeldKeys.clear();this.cameraDrag=null;this.fractionalMilliseconds=0;
+    if(refresh&&runtime!==null){
+      this.syncManagementWorld(runtime);
+      this.debugView?.setWorldControlsVisible(true);
+      this.rememberUiSequences();
+      this.refreshHud();
+      this.autoSaveIfSafe(true);
+    }
+  }
+
   private openShopOperationMenu(): void {
     const runtime = this.runtime;
     if (runtime === null || this.exteriorEditor?.isOpen === true) return;
@@ -1245,6 +1347,10 @@ export class GameBootstrap extends Component {
       modal.addButton({ text: "店内 / 店面装修", x: 120, y: -30, width: 260, height: 48, onClick: () => { this.closeShopOperationMenu(); this.openShopExteriorEditor(); } });
       modal.addButton({ text: "关闭", x: 0, y: -100, width: 180, height: 44, onClick: () => this.closeShopOperationMenu() });
     }
+    if(runtime.navigation.getCurrentRegion().id==="scene_shop"){
+      if(runtime.employeeRoster!==undefined&&runtime.employment!==undefined)modal.addButton({text:"员工管理",x:-145,y:-157,width:260,height:40,fill:shopColor("inkPanel"),onClick:()=>this.openManagementPanel("employees")});
+      if(runtime.storeEnvironment!==undefined)modal.addButton({text:"环境装修 / 音响",x:145,y:-157,width:260,height:40,fill:shopColor("inkPanel"),onClick:()=>this.openManagementPanel("environment")});
+    }
   }
 
   private handleShopClosedTransition(): void {
@@ -1254,7 +1360,7 @@ export class GameBootstrap extends Component {
     this.debugView?.showMessage("已打烊：时间照常流动，可进行店内/店面装修；店门仍可进出。");
     if (this.pendingOpenEditorAfterClose) {
       this.pendingOpenEditorAfterClose = false;
-      if (this.exteriorEditor === null && this.shopOperationModal === null
+      if (this.exteriorEditor === null && this.shopOperationModal === null && !this.isManagementPanelOpen()
         && this.saveMenuView?.isOpen() !== true && this.shopUi?.isOpen() !== true) {
         this.openShopExteriorEditor();
         return;
@@ -1265,7 +1371,7 @@ export class GameBootstrap extends Component {
 
   private openShopExteriorEditor(): void {
     const runtime = this.runtime;
-    if (runtime === null || this.exteriorEditor !== null) return;
+    if (runtime === null || this.exteriorEditor !== null || this.isManagementPanelOpen()) return;
     if (!runtime.shopOperation.isClosed()) {
       this.handleShopExteriorRequest();
       return;
@@ -1333,6 +1439,9 @@ export class GameBootstrap extends Component {
         runtime.reconcileStoreLayoutAfterCommit();
         this.playerController?.snapToCurrentLocation();
         this.rebuildCustomerWorldView();
+        this.destroyAdditionalEmployeeWorldViews();
+        this.employeeWorldView?.setCounterRegion(runtime.navigation.getCurrentRegion());
+        this.syncManagementWorld(runtime);
       } catch (error: unknown) {
         reconcileError = error instanceof Error ? error.message : String(error);
         console.error("[TASK-011C] layout reconcile failed", error);
@@ -1369,7 +1478,35 @@ export class GameBootstrap extends Component {
     this.customerWorldView.sync();
   }
 
+  private destroyAdditionalEmployeeWorldViews():void {
+    for(const view of this.additionalEmployeeWorldViews.values())view.destroy();
+    this.additionalEmployeeWorldViews.clear();
+  }
+
+  private syncAdditionalEmployeeWorldViews(runtime:GameRuntime,deltaSeconds:number):void {
+    const roster=runtime.employeeRoster,root=this.worldRoot;
+    if(roster===undefined||root===null||runtime.navigation.getCurrentRegion().id!==runtime.customerSimulation.getRoute().regionId){
+      this.destroyAdditionalEmployeeWorldViews();return;
+    }
+    const primaryId=runtime.employeeAutomation.definition.id;
+    const seen=new Set<string>();
+    for(const worker of roster.getAutomations()){
+      const identity=worker.definition;
+      if(identity.id===primaryId||runtime.employment?.getContract(identity.id)?.status==="resigned")continue;
+      seen.add(identity.id);
+      let world=this.additionalEmployeeWorldViews.get(identity.id);
+      if(world===undefined){
+        world=new EmployeeWorldView(root,PixelArtLibrary.getCurrent(),runtime.config.getBalance().realMillisecondsPerGameMinute,{id:identity.id,displayName:identity.displayName});
+        world.setCounterRegion(runtime.navigation.getCurrentRegion());
+        this.additionalEmployeeWorldViews.set(identity.id,world);
+      }
+      world.sync(worker.getPresentationState(),deltaSeconds);
+    }
+    for(const [id,world] of this.additionalEmployeeWorldViews)if(!seen.has(id)){world.destroy();this.additionalEmployeeWorldViews.delete(id);}
+  }
+
   private handleEditorPointerStart(event: EventTouch): void {
+    if(this.isManagementPanelOpen()||this.managementInputGuard)return;
     const location = event.getUILocation();
     const editor = this.exteriorEditor;
     if (editor !== null && editor.isOpen) {
@@ -1393,6 +1530,7 @@ export class GameBootstrap extends Component {
   }
 
   private handleEditorPointerMove(event: EventTouch): void {
+    if(this.isManagementPanelOpen()||this.managementInputGuard)return;
     const location = event.getUILocation();
     if (this.cameraDrag !== null) {
       this.updateCameraDrag(location.x, location.y);
@@ -1430,6 +1568,7 @@ export class GameBootstrap extends Component {
   }
 
   private canStartWorldCameraDrag(uiX: number, uiY: number): boolean {
+    if(this.isManagementPanelOpen()||this.managementInputGuard)return false;
     if (this.saveMenuView?.isOpen() === true || this.shopUi?.isOpen() === true) return false;
     if (this.eventStudioFallbackView !== null) return false;
     const viewport = this.getViewportSize();
@@ -1461,6 +1600,10 @@ export class GameBootstrap extends Component {
   }
 
   private handleKeyDown(event: EventKeyboard): void {
+    if(this.isManagementPanelOpen()){
+      if(event.keyCode===KeyCode.ESCAPE)this.closeManagementPanel(true);
+      return;
+    }
     const cameraKey = event.keyCode === 73 || event.keyCode === 74 || event.keyCode === 75 || event.keyCode === 76;
     if (cameraKey && this.shopUi?.isOpen() !== true && this.saveMenuView?.isOpen() !== true) {
       this.cameraHeldKeys.add(event.keyCode);
@@ -1568,6 +1711,12 @@ export class GameBootstrap extends Component {
     }
     const invalidIds = this.readRenderableLayoutInvalidIds();
     townView.sync(region, nearbyDoorId, this.readRenderableLayoutSnapshot(), invalidIds, runtime.storeLayout.getDefinition());
+    const environment=runtime.storeEnvironment;
+    if(environment!==undefined&&region.id==="scene_shop"){
+      const model=environment.getView();
+      this.storeEnvironmentWorldView?.sync(region,runtime.storeLayout.getDefinition(),model,this.storeEnvironmentPanel!==null);
+      if(this.audioManager!==null)syncStoreEnvironmentAudio(this.audioManager,model,runtime.navigation.getLocationSnapshot().position,true);
+    }else if(this.audioManager!==null)syncStoreEnvironmentAudio(this.audioManager,null,null,false);
   }
 
   /** TASK-012D：把 layout 服务当前 preview/草稿的非法实例 id 交给表现层做红色预览。 */
@@ -1688,6 +1837,7 @@ export class GameBootstrap extends Component {
   }
 
   private handleWorldPointerEnd(event: EventTouch): void {
+    if(this.isManagementPanelOpen()||this.managementInputGuard)return;
     const location = event.getUILocation();
     if (this.cameraDrag !== null) {
       const moved = this.cameraDrag.moved;
@@ -1895,7 +2045,7 @@ export class GameBootstrap extends Component {
     const checkout = runtime.checkoutService;
     return {
       sceneTransitionPending: this.sceneTransitionPending,
-      shopModalOpen: this.shopUi?.isOpen() === true,
+      shopModalOpen: this.shopUi?.isOpen() === true || this.isManagementPanelOpen(),
       pendingTrialOrder: this.shopUi?.getPendingOrderId() != null,
       operatorId: checkout.getOperatorId(),
       activeCheckout: checkout.getActive() !== null,
@@ -1995,7 +2145,7 @@ export class GameBootstrap extends Component {
   private openInGameSaveMenu(): void {
     const runtime = this.runtime;
     if (runtime === null || this.saveSlotStore === null) return;
-    if (this.saveMenuView?.isOpen() === true) return;
+    if (this.saveMenuView?.isOpen() === true || this.isManagementPanelOpen()) return;
     // TASK-012D：店面改造草稿未确认前不叠开手动存档菜单（草稿不落盘）。
     if (this.exteriorEditor?.isOpen === true) return;
     this.saveMenuKind = "in-game";
@@ -2056,7 +2206,7 @@ export class GameBootstrap extends Component {
     this.saveMenuConfirmNew = false;
     this.startMenuError = null;
     try {
-      const fresh = GameRuntime.createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw, "coarse80-v1", "physical-v1","crowd-v1");
+      const fresh = GameRuntime.createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw, "coarse80-v1", "physical-v1","crowd-v1","management-v1");
       this.hideSaveMenuModal();
       this.saveMenuKind = "in-game";
       this.lastAutoSaveMinute = -1;
