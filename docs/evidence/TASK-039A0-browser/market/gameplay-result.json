@@ -1,0 +1,153 @@
+{
+  "checks": [
+    {
+      "label": "new game actual coarse profile 8 by 7",
+      "pass": true,
+      "detail": {
+        "grid": {
+          "originX": 160,
+          "originY": 32,
+          "cellSize": 80,
+          "cols": 8,
+          "rows": 7
+        },
+        "layout": 4,
+        "roomProfile": "coarse80-v1"
+      }
+    },
+    {
+      "label": "shop door routes to existing street scene",
+      "pass": true
+    },
+    {
+      "label": "street entrance routes to existing wholesale market",
+      "pass": true
+    },
+    {
+      "label": "actual 19 supplier items batch produces food ingredients without buying completed meals",
+      "pass": true,
+      "detail": {
+        "wallet": 86575,
+        "warehouse": 95,
+        "ingredient": [
+          {
+            "name": "汤底",
+            "quantity": 5
+          },
+          {
+            "name": "关东煮丸子",
+            "quantity": 5
+          },
+          {
+            "name": "香肠",
+            "quantity": 5
+          },
+          {
+            "name": "热狗面包",
+            "quantity": 5
+          },
+          {
+            "name": "待加热饭团",
+            "quantity": 5
+          },
+          {
+            "name": "面条份",
+            "quantity": 5
+          },
+          {
+            "name": "米饭份",
+            "quantity": 5
+          },
+          {
+            "name": "拌饭面配料",
+            "quantity": 5
+          }
+        ],
+        "prepared": [
+          {
+            "name": "关东煮",
+            "quantity": 0
+          },
+          {
+            "name": "热狗",
+            "quantity": 0
+          },
+          {
+            "name": "加热饭团",
+            "quantity": 0
+          },
+          {
+            "name": "热拌面",
+            "quantity": 0
+          },
+          {
+            "name": "热拌饭",
+            "quantity": 0
+          }
+        ]
+      }
+    },
+    {
+      "label": "explicit manual mode active with no invented warehouse movement",
+      "pass": true,
+      "detail": {
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": null,
+          "canMove": true,
+          "canExit": true,
+          "owner": "employee_young_clerk",
+          "release": "occupied"
+        },
+        "pos": {
+          "x": 480,
+          "y": 128
+        },
+        "warehouse": 95,
+        "shelves": 0,
+        "transactions": [],
+        "checkout": {
+          "stationOccupied": true,
+          "occupiedBy": "employee_young_clerk",
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 532,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 2,
+            "active": 1,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 1,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "pause": true
+      }
+    }
+  ],
+  "errors": [
+    "Error: waitFor timeout 09:38  晴|营业中 ▾|资金 ¥865.75 · 库存 95 件|暂停（空格）|调试 ▾|存档|店面|♪ 开||附近没有可交互目标。|2 / 3   从批发部向左上走，回小城杂货补货|交互 E\n    at waitFor (/private/tmp/isoa0-desk.cjs:9:163)\n    at async /private/tmp/isoa0-desk.cjs:32:68"
+  ],
+  "url": "http://127.0.0.1:18041/town-shop-039a0/"
+}
