@@ -1,4 +1,4 @@
 - [x] Record employment design and user decisions.
-- [ ] Implement validated compensation, motivation, status and genuine wage accounting.
+- [x] Implement validated compensation, motivation, status and genuine wage accounting.
 - [ ] Implement roster/assignments and management UI; connect duration and event conditions.
 - [ ] Verify multi-day behavior, save, real UI and employee operations.

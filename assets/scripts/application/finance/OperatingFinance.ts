@@ -1,3 +1,4 @@
+import type { EmploymentService } from "../employee/EmploymentService";
 import type { ShopEconomy } from "../../domain/shop/ShopEconomy";
 import type { GameTime } from "../../domain/time/GameTime";
 import type { FinanceRulesConfig } from "../../domain/shop/FinanceRules";
@@ -28,7 +29,7 @@ export class OperatingFinance {
   private lastMinute: number;
   private bills: OperatingBill[] = [];
   private lastError: string | null = null;
-  public constructor(private readonly economy: ShopEconomy, private readonly rules: FinanceRulesConfig, startMinute: number) {
+  public constructor(private readonly economy: ShopEconomy, private readonly rules: FinanceRulesConfig, startMinute: number, private readonly employment?:EmploymentService) {
     if (!Number.isSafeInteger(startMinute) || startMinute < 0) throw new Error("FINANCE_INVALID_START");
     if (!Number.isSafeInteger(rules.employeeDailyWageCents) || rules.employeeDailyWageCents <= 0
       || !Number.isSafeInteger(rules.dailyRentCents) || rules.dailyRentCents <= 0
@@ -36,12 +37,12 @@ export class OperatingFinance {
       || !Number.isSafeInteger(rules.firstBillDayIndex) || rules.firstBillDayIndex < 0) throw new Error("FINANCE_INVALID_RULES");
     this.lastMinute = startMinute;
   }
-  public getBills(): readonly OperatingBill[] { return this.bills.map((b) => Object.freeze({ ...b })); }
+  public getBills(): readonly OperatingBill[] { return [...this.bills,...(this.employment?.getBills()??[])].map((b) => Object.freeze({ ...b })); }
   public getLastError(): string | null { return this.lastError; }
   public getLastProcessedMinute(): number { return this.lastMinute; }
   public getTotals(): OperatingFinanceTotals {
     let wages = 0, rent = 0, unpaid = 0, overdue = 0, pendingBills = 0;
-    for (const b of this.bills) {
+    for (const b of this.getBills()) {
       if (b.status === "paid") { if (b.kind === "wage") wages += b.amountCents; else rent += b.amountCents; }
       else { unpaid += b.amountCents; pendingBills += 1; if (b.status === "overdue") overdue += b.amountCents; }
     }
@@ -57,14 +58,15 @@ export class OperatingFinance {
   private ensureDueBills(throughMinute: number): void {
     const throughDay = Math.floor(throughMinute / 1440);
     for (let day = this.rules.firstBillDayIndex; day <= throughDay; day += 1) {
-      this.ensureBill("rent", day); this.ensureBill("wage", day);
+      this.ensureBill("rent", day); if(!this.employment)this.ensureBill("wage", day);
     }
   }
   /** 玩家或自动流程明确付清某账单；金额只取账单本身，不能改金额。 */
   public payBill(billId: string, absMinute: number): boolean {
     if (!Number.isSafeInteger(absMinute) || absMinute < 0) return false;
     const bill = this.bills.find((b) => b.billId === billId);
-    if (bill === undefined || bill.status === "paid") return bill?.status === "paid";
+    if (bill === undefined) return this.employment?.payArrears(billId)??false;
+    if (bill.status === "paid") return true;
     try {
       new PayOperatingExpense(this.economy).execute({ expenseId: bill.billId, shopId: this.economy.shopId, category: bill.kind, amountCents: bill.amountCents }, timeOf(absMinute));
       this.bills = this.bills.map((b) => b.billId === billId ? Object.freeze({ ...b, status: "paid", paidAtMinute: absMinute }) : b);
@@ -75,6 +77,7 @@ export class OperatingFinance {
     if (!Number.isSafeInteger(absMinute) || absMinute < this.lastMinute) throw new Error("FINANCE_INVALID_ADVANCE");
     for (let m = this.lastMinute + 1; m <= absMinute; m += 1) {
       this.ensureDueBills(m);
+      this.employment?.advanceTo(m);
       for (const bill of this.bills) {
         if (bill.status === "paid" || m < bill.dueAtMinute) continue;
         if (bill.status === "pending") this.payBill(bill.billId, m);
@@ -94,7 +97,7 @@ export class OperatingFinance {
     for (const value of s.bills as unknown[]) {
       if (typeof value !== "object" || value === null || Array.isArray(value)) fail("bill");
       const b = value as Record<string, unknown>;
-      if (typeof b.billId !== "string" || ids.has(b.billId) || (b.kind !== "wage" && b.kind !== "rent") || !Number.isSafeInteger(b.amountCents) || (b.amountCents as number) <= 0
+      if ((this.employment&&b.kind==="wage") || typeof b.billId !== "string" || ids.has(b.billId) || (b.kind !== "wage" && b.kind !== "rent") || !Number.isSafeInteger(b.amountCents) || (b.amountCents as number) <= 0
         || !Number.isSafeInteger(b.dueAtMinute) || !Number.isSafeInteger(b.graceUntilMinute) || (b.graceUntilMinute as number) < (b.dueAtMinute as number)
         || (b.status !== "pending" && b.status !== "paid" && b.status !== "overdue")) fail("billFields");
       if (b.status === "paid" ? !Number.isSafeInteger(b.paidAtMinute) : b.paidAtMinute !== null) fail("paidAt");

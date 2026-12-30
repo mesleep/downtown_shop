@@ -1,3 +1,4 @@
+import type { EmploymentProfile } from "./EmploymentService";
 import {EmployeePhysicalWork, EMPLOYEE_BATCH_SIZE, type EmployeeWorkContext, type EmployeeWorkSnapshot, type EmployeeWorkView} from "./EmployeePhysicalWork";
 import { respond, restoreHistory, returnAt, trustOf, type Memory, type Reply, type Scene } from "../events/CharacterStory";
 import type { ShopEconomy } from "../../domain/shop/ShopEconomy";
@@ -45,15 +46,15 @@ export class EmployeeAutomation {
   public constructor(private readonly economy: ShopEconomy, private readonly config: GameConfigRegistry,
     _simulation: CustomerStoreSimulation, private readonly checkout: CheckoutService,
     public readonly definition: EmployeeDefinition, startMinute: number,
-    private readonly consultations: CustomerConsultationService | null = null, physicalContext?:EmployeeWorkContext) {
+    private readonly consultations: CustomerConsultationService | null = null, physicalContext?:EmployeeWorkContext, private readonly employment?:EmploymentProfile) {
     if (!Number.isSafeInteger(startMinute) || startMinute < 0) throw new Error("EMPLOYEE_INVALID_START_MINUTE");
     this.task = definition.defaultTask; this.lastMinute = startMinute; this.onDuty = this.isWorkMinute(startMinute);
-    this.physical=physicalContext?new EmployeePhysicalWork(physicalContext):null;
+    this.physical=physicalContext?new EmployeePhysicalWork(physicalContext,!!employment):null;
     this.physical?.reset(this.onDuty);
   }
   private isWorkMinute(absMinute: number, history = this.memories): boolean {
     const m = absMinute % 1440;
-    return absMinute >= returnAt(history) && m >= this.definition.workStartMinuteOfDay && m < this.definition.workEndMinuteOfDay;
+    return (!this.employment||this.employment.canWork(this.definition.id,absMinute)) && absMinute >= returnAt(history) && m >= this.definition.workStartMinuteOfDay && m < this.definition.workEndMinuteOfDay;
   }
   public getTask(): EmployeeTask { return this.task; }
   public isOnDuty(): boolean { return this.onDuty; }
@@ -83,7 +84,9 @@ export class EmployeeAutomation {
       this.onDuty = this.isWorkMinute(this.lastMinute);
       if(this.physical){
         this.physical.step(this.task,this.onDuty,()=>planAutomaticRestock(this.economy,this.config,this.economy.shopId,"keep").lines[0]?.toContainerId??null,
-          id=>this.runRestock(this.lastMinute,id),()=>{this.consultations?.answerOldest(this.definition.id,this.lastMinute);});
+          id=>this.runRestock(this.lastMinute,id),()=>{this.consultations?.answerOldest(this.definition.id,this.lastMinute);},this.employment?.speedBps(this.definition.id,this.task));
+        const phase=this.physical.view().phase;
+        this.employment?.recordActivity(this.definition.id,this.lastMinute,this.onDuty&&(phase.startsWith("to_")||phase==="loading"||phase==="shelving"||phase==="checkout_setup"||(phase==="cashier_ready"&&this.checkout.getOperatorId()===this.definition.id&&this.checkout.getActive()!==null)||phase==="consultation_ready"));
         this.applyCurrentTask();
         continue;
       }
@@ -95,6 +98,10 @@ export class EmployeeAutomation {
     }
     this.applyCurrentTask();
     return this.lastRestock;
+  }
+  public reconcileEmploymentDuty():void {
+    const duty=this.isWorkMinute(this.lastMinute);
+    if(duty!==this.onDuty){this.onDuty=duty;this.physical?.reset(duty);this.applyCurrentTask();}
   }
   public reconcilePhysicalWork():void {if(this.physical){this.physical.reconcile(this.onDuty);this.applyCurrentTask();}}
   private runRestock(absMinute: number, targetShelfId?:string): void {

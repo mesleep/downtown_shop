@@ -11,3 +11,15 @@
 
 ## 16:15 实施前澄清
 036A先真实单员工合同、工资、积极性、员工速度/状态与面板（未可调招聘容量应显示不可用）。036B再真实双员工：一个独占岗位一位员工起步，复用同一 ShopEconomy/CustomerStoreSimulation/CheckoutService/布局；稳定雇员ID的额外 automation 与真实渲染，工作状态逐分钟更新、收银/补货/咨询互斥，避免重复转移ID/订单/工资；阵容与合同/工作快照一起校验、归一。实体厨师需实际服务端口到站，不创建虚假的 worker count。
+
+### A 实施细化（先于代码）
+1. EmploymentService 单一合同/工资人事账：稳定候选配置 EmployeeDefinition + expectation/skills，已有员工 explicit hire(start)，新招聘仅由调度层有物理容量时调用（此服务不会隐式生成演员/顾客/销售）。工资合同 1..1000000 分；每次修改次日生效；发薪分钟依现有 FinanceRules，第一计费日沿用配置，招募当日已过发薪点则次日开始；每人每天同一 wage_<employeeId>_day_NNNN 账单及统一 PayOperatingExpense。欠薪整笔失败记 outstanding；日结只一次实际实付；补发不重算整日、只一次有界恢复。离职先预警再 pending，只有调度层确认安全释放岗位后才转 resigned，保留历史欠薪。
+2. 积极性0..100、信任-100..100、体力0..10000；工资达到期望健康恢复、超额边际递减、低于70%连续日扣分/预警，5日且低积极性触发待离职。工作分钟消耗体力，休息恢复；唯一 lastActivityMinute 防重复。速度=技能×积极性×体力（4500..14500bps），实际用到 EmployeePhysicalWork 路径预算和装卸/到位准备时长（开始时 ceil 基础时长/倍率；原模式10000不变）。收银服务实际时长、热食岗位互斥和多员工调度依正式 Runtime/Save 接线后续，不为绕开严格旧收银快照而造影子交易。
+3. OperatingFinance 可选 EmploymentService：关闭旧单人固定工资生成，仍走其原房租账单；展示 getBills/getTotals 合并人事账单，财务自身 snapshot 保持房租，employment 单独截面（旧模式不变）。严格 employment restore 验证字段、候选、工资账单 ID/日期/金额与同一个真实 economy ledger 对账，失配拒绝。存档整合由 root 对接，不并行修改共用 Runtime/Save。
+4. 独立 Cocos EmployeeManagementView 接受真实 service，显示全部合同、候选、工资/实付/体力/积极性/信任/岗位、预警、调薪/补发/休息与真实调度回调；未接通招聘/调岗能力不得展示成功。并行工作树，先纯TS运行和可独立验收的管理组件，正式入口须完成 root 接线后再真实浏览器验证，明确未验证项。
+
+### 036A 实际验证与整合契约（2026-12-30）
+- EmploymentService(economy,financeRules,candidates,startMinute) 支持 hire(id,cents,canActivate)、scheduleWage(id,cents)、payArrears(billId)、setResting、confirmDeparture、advanceTo、getEmployeeFacts、getContracts/getBills/getCandidates、speedBps、canWork/recordActivity、exportSnapshot/restoreSnapshot。恢复先装配 employment（同一 economy 已恢复）再 EmployeeAutomation/Finance；快照必须与真实工资账本交叉验证，finance 自身只存 rent；新构造前为首任员工创建合同，旧档不自动启用。唯一时钟由 OperatingFinance.advanceTo 驱动 employment，勿重复另推进；真实出勤/剧情可用性仍由 EmployeeAutomation 结合，事实字段 contractDutyAvailable 不冒称实际在岗。
+- OperatingFinance 第四参数传 employment，旧单人固定工资停止生成；getBills/getTotals 合并同一本工资账，手动 payBill 走欠薪补发。EmployeeAutomation 可选最后参数 employment（physicalContext 后）实际修改物理路径速度与工作开始时装卸/准备耗时。reconcileEmploymentDuty 在经过安全任务交接后同步休息/离职；切岗及交易仍走原流程。收银订单服务时长与制作到站尚待专门正式快照整合。
+- Cocos EmployeeManagementView(parent,viewport,service,actions,onClose) 读取真实合同/账单/技能/状态，工资草稿选择和明确确认次日生效、可支付逾期待付工资及实际岗位回调；未提供真实调度/capacity 的按钮禁用，非假招聘成功。根接线后验证实际面板/保存/角色。
+- 6 新集成 tests：同一期望工资6000分，实际5日低/常/高分别扣10000/30000/45000分，低薪预警及待离职，仅安全确认才离职；单日重复和次日改薪无双扣、欠薪失败不负账，真实成交增加资金后补发并仅一次恢复信任/积极性，严格恢复/破坏拒绝；两个稳定ID独立工资且招聘容量门禁；同商品同路径同员工，低薪3日后实际首次到货15游戏分，高薪11分，工作体力消耗、休息恢复、同分钟不重复。全量941/941，核心类型通过，Cocos 3.8.8 build Task Finished（CLI exit36），新 .meta 真实生成。标准全类型检查因既有 facility-prototype JSON import 未启用 resolveJsonModule 报两项错误，补该命令选项后成功；内容3/3，OpenSpec13/13。独立工作树尚未接入 GameBootstrap/Runtime/Save，不声称实际玩家入口可操作。

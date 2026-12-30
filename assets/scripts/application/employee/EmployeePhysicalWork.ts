@@ -22,9 +22,12 @@ export class EmployeePhysicalWork {
   private remainingMinutes=0;
   private trace:StoreAccessPoint[]=[];
   private revision=0;
+  private speedBps=10000;
+  private get workSpeed(){return EMPLOYEE_WORK_SPEED*this.speedBps/10000;}
+  private workMinutes(base:number){return Math.ceil(base*10000/this.speedBps);}
   private geometry:ReturnType<typeof buildStoreAccessNavigation>;
   private report:ReturnType<typeof validateStoreLayoutAccessibility>;
-  public constructor(private readonly context:EmployeeWorkContext) {
+  public constructor(private readonly context:EmployeeWorkContext,private readonly variableTiming=false) {
     const snapshot=context.getSnapshot(),definition=context.getDefinition();
     this.geometry=buildStoreAccessNavigation(snapshot,definition);
     this.report=validateStoreLayoutAccessibility(snapshot,definition);
@@ -88,13 +91,13 @@ export class EmployeePhysicalWork {
     if(!this.route.length)this.arrive();
   }
   private arrive():void {
-    if(this.phase==="to_storage"){this.phase="loading";this.remainingMinutes=2;}
-    else if(this.phase==="to_shelf"){this.phase="shelving";this.remainingMinutes=2;}
-    else if(this.phase==="to_checkout"){this.phase="checkout_setup";this.remainingMinutes=1;}
+    if(this.phase==="to_storage"){this.phase="loading";this.remainingMinutes=this.workMinutes(2);}
+    else if(this.phase==="to_shelf"){this.phase="shelving";this.remainingMinutes=this.workMinutes(2);}
+    else if(this.phase==="to_checkout"){this.phase="checkout_setup";this.remainingMinutes=this.workMinutes(1);}
     else if(this.phase==="to_consultation")this.phase="consultation_ready";
   }
   private walk():boolean {
-    let budget=EMPLOYEE_WORK_SPEED;
+    let budget=this.workSpeed;
     while(this.route.length&&budget>1e-7){
       const next=this.route[0]!,d=distance(this.position,next);
       if(!this.trace.length)this.trace.push(point(this.position));
@@ -104,7 +107,8 @@ export class EmployeePhysicalWork {
     }
     return !this.route.length;
   }
-  public step(task:EmployeeTask,onDuty:boolean,nextShelf:()=>string|null,restock:(id:string)=>void,consult:()=>void):void {
+  public step(task:EmployeeTask,onDuty:boolean,nextShelf:()=>string|null,restock:(id:string)=>void,consult:()=>void,speedBps=10000):void {
+    this.speedBps=this.variableTiming?Math.max(4500,Math.min(14500,speedBps)):10000;
     if(!onDuty){this.reset(false);return;}
     if(this.phase==="off_duty"||this.phase==="blocked")this.reset(true);
     if(this.phase==="idle"){
@@ -125,7 +129,7 @@ export class EmployeePhysicalWork {
   }
   public ready():boolean{return this.phase==="cashier_ready";}
   public snapshot():EmployeeWorkSnapshot{return {mode:"physical-v1",phase:this.phase,position:point(this.position),route:this.route.map(point),targetShelfId:this.targetShelfId,remainingMinutes:this.remainingMinutes};}
-  public view():EmployeeWorkView{return {phase:this.phase,position:point(this.position),motionRevision:this.revision,walkTrace:this.trace.map(point),walkSpeedPxPerMinute:EMPLOYEE_WORK_SPEED,targetShelfId:this.targetShelfId,targetName:this.report.shelves.find(x=>x.containerId===this.targetShelfId)?.displayName??null,statusLabel:labels[this.phase]};}
+  public view():EmployeeWorkView{return {phase:this.phase,position:point(this.position),motionRevision:this.revision,walkTrace:this.trace.map(point),walkSpeedPxPerMinute:this.workSpeed,targetShelfId:this.targetShelfId,targetName:this.report.shelves.find(x=>x.containerId===this.targetShelfId)?.displayName??null,statusLabel:labels[this.phase]};}
   public restore(raw:unknown,task:EmployeeTask,onDuty:boolean):void {
     const fail=()=>{throw Error("INVALID_EMPLOYEE_WORK_SNAPSHOT");};
     if(!raw||typeof raw!=="object"||Array.isArray(raw))return fail();
@@ -136,7 +140,8 @@ export class EmployeePhysicalWork {
     const cash=["to_checkout","checkout_setup","cashier_ready"].includes(s.phase);
     const consult=["to_consultation","consultation_ready"].includes(s.phase);
     if((rest&&task!=="restock")||(cash&&task!=="cashier")||(consult&&task!=="consultation")||(!onDuty&&s.phase!=="off_duty")||(onDuty&&s.phase==="off_duty")|| (rest?typeof s.targetShelfId!=="string"||!this.report.shelves.some(x=>x.containerId===s.targetShelfId):s.targetShelfId!==null))return fail();
-    const max=s.phase==="loading"||s.phase==="shelving"?2:s.phase==="checkout_setup"?1:0;
+    const base=s.phase==="loading"||s.phase==="shelving"?2:s.phase==="checkout_setup"?1:0;
+    const max=this.variableTiming?Math.ceil(base*10000/4500):base;
     if(max===0?s.remainingMinutes!==0:s.remainingMinutes<1||s.remainingMinutes>max)return fail();
     const target=this.service(s.phase,s.targetShelfId);
     if(s.phase.startsWith("to_")){
