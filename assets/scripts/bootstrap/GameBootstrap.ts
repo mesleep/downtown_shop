@@ -586,7 +586,7 @@ export class GameBootstrap extends Component {
       this.employeeWorldView.setCounterRegion(runtime.navigation.getCurrentRegion());
       this.employeeWorldView.sync(runtime.employeeAutomation.getPresentationState());
       this.syncAdditionalEmployeeWorldViews(runtime,0);
-      this.customerWorldView = new CustomerWorldView(worldView.root, runtime.customerSimulation, pixelArt,runtime.consultationService,(actorId,requestId)=>this.answerCustomerConsultation(actorId,requestId));
+      this.customerWorldView = new CustomerWorldView(worldView.root, runtime.customerSimulation, pixelArt,runtime.consultationService,(actorId,requestId)=>this.answerCustomerConsultation(actorId,requestId),{getOrder:id=>runtime.economy.getOrder(id),getFoodVisit:id=>runtime.preparedFood?.getVisit(id)??null});
       this.customerWorldView.sync();
     }
     // TASK-009H：收银进度条与完成追踪只读同一 runtime 的 CheckoutService；baseline=当前已完成笔数，
@@ -1469,7 +1469,7 @@ export class GameBootstrap extends Component {
     this.customerWorldView = null;
     const shopRegionId = runtime.config.getCustomerRoute(runtime.economy.shopId).regionId;
     if (runtime.navigation.getCurrentRegion().id !== shopRegionId) return;
-    this.customerWorldView = new CustomerWorldView(worldRoot, runtime.customerSimulation, PixelArtLibrary.getCurrent(),runtime.consultationService,(actorId,requestId)=>this.answerCustomerConsultation(actorId,requestId));
+    this.customerWorldView = new CustomerWorldView(worldRoot, runtime.customerSimulation, PixelArtLibrary.getCurrent(),runtime.consultationService,(actorId,requestId)=>this.answerCustomerConsultation(actorId,requestId),{getOrder:id=>runtime.economy.getOrder(id),getFoodVisit:id=>runtime.preparedFood?.getVisit(id)??null});
     this.customerWorldView.sync();
   }
 
@@ -1816,6 +1816,7 @@ export class GameBootstrap extends Component {
     return true;
   }
 
+  public getCustomerIntentMarkerDebugState(){return this.customerWorldView?.getIntentMarkerDebugState()??[];}
   public getWorldSpeechDebugState(){return this.customerWorldView?.getSpeechDebugState()??[];}
   private syncCustomerSpeech(deltaSeconds:number):void{
     this.customerWorldView?.syncSpeech(this.getViewportSize(),deltaSeconds, this.exteriorEditor?.isOpen!==true&&this.shopUi?.isOpen()!==true&&this.saveMenuView?.isOpen()!==true&&this.shopOperationModal===null&&!this.isManagementPanelOpen());
