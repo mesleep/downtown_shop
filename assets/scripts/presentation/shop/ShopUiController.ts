@@ -316,6 +316,7 @@ export class ShopUiController {
   private lastReceipt: CheckoutReceiptView | null = null;
   private lastSaleWasFirst = false;
   private checkoutReportTab: CheckoutReportTab = "checkout";
+  private checkoutReportOnly=false;
 
   public constructor(
     private readonly session: GameSession,
@@ -468,6 +469,7 @@ export class ShopUiController {
       this.closeModal();
     }
     this.modal = kind;
+    this.checkoutReportOnly=false;
     this.pauseToken = freezeWorld ? this.session.acquirePause("shop-ui-modal") : null;
     this.feedback = null;
     this.numericEditor = null;
@@ -539,11 +541,13 @@ export class ShopUiController {
   }
 
   public getCheckoutDeviceQuote(){return this.checkoutDevices?.quote()??null;}
-  public openCheckoutDevices():boolean{
+  public isCheckoutReportOnly():boolean{return this.checkoutReportOnly;}
+  public openCheckoutReports(tab:CheckoutReportTab="checkout"):boolean{
     if(!this.checkoutDevices||!this.checkoutService)return false;
-    // Read-only quote and confirmation must not automatically occupy the cashier or freeze the clock.
-    this.beginModal("checkout",false);this.checkoutReportTab="devices";this.emitAudio("ui.click");return true;
+    // Read-only reports must not automatically occupy or release the actual cashier.
+    this.beginModal("checkout",false);this.checkoutReportOnly=true;this.checkoutReportTab=tab;this.emitAudio("ui.click");return true;
   }
+  public openCheckoutDevices():boolean{return this.openCheckoutReports("devices");}
   public requestCheckoutDeviceRelease():boolean{
     if(!this.checkoutDevices||!this.manualWork||!this.isOfficialCheckout()||this.checkoutReportTab!=="devices"||this.checkoutService?.getOperatorId()!=="player")return false;
     const ok=this.manualWork.requestCheckoutRelease();this.feedback=ok?null:{kind:"error",message:"当前无法安全离台，请继续等待。"};return ok;
@@ -690,7 +694,7 @@ export class ShopUiController {
       return;
     }
     if (this.modal === "checkout" && this.checkoutService !== null) {
-      if(this.manualWork){if(this.checkoutService.getOperatorId()==="player")this.manualWork.requestCheckoutRelease();}else this.checkoutService.leaveStation();
+      if(this.manualWork){if(!this.checkoutReportOnly&&this.checkoutService.getOperatorId()==="player")this.manualWork.requestCheckoutRelease();}else this.checkoutService.leaveStation();
     } else if (this.modal === "checkout" && this.pendingOrderId !== null) {
       try {
         new CancelSaleOrder(this.economy).execute({ orderId: this.pendingOrderId });
@@ -700,6 +704,7 @@ export class ShopUiController {
       }
     }
     this.modal = null;
+    this.checkoutReportOnly=false;
     this.feedback = null;
     this.purchaseSupplierId = null;
     this.purchaseCategoryFilter = null;

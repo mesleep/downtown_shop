@@ -70,7 +70,7 @@ import { StoreEnvironmentPanel } from "../presentation/environment/StoreEnvironm
 import { StoreEnvironmentWorldView } from "../presentation/environment/StoreEnvironmentWorldView";
 import { syncStoreEnvironmentAudio } from "../presentation/environment/StoreEnvironmentAudio";
 import { ShopUiController } from "../presentation/shop/ShopUiController";
-import { addShopBox, addShopButton, shopColor } from "../presentation/shop/ShopUiPrimitives";
+import { addShopBox, addShopButton, addShopLabel, shopColor } from "../presentation/shop/ShopUiPrimitives";
 import { ShopView } from "../presentation/shop/ShopView";
 import { formatYuan } from "../presentation/ui/MoneyFormat";
 import { SaveMenuView, type SaveMenuButton, type SaveMenuParagraph, type SaveMenuState } from "../presentation/save/SaveMenuView";
@@ -206,6 +206,9 @@ export class GameBootstrap extends Component {
   private manualCancelChip:Node|null=null;
   private manualCheckoutChip:Node|null=null;
   private manualCheckoutChipState="";
+  private worldCheckoutPanel:Node|null=null;
+  private worldCheckoutPanelKey="";
+  private worldCancelOrderId:string|null=null;
   private lastManualResult:string|null=null;
   private manualTargetCache:{jobId:string;name:string;rect:{x:number;y:number;width:number;height:number};interactionPoint:{x:number;y:number}|null}|null=null;
   private equipmentGrowthMode():"equipment-growth-v1"|undefined{
@@ -489,7 +492,7 @@ export class GameBootstrap extends Component {
     this.shopOperationModal = null;
     this.closeManagementPanel(false);
     this.destroyAdditionalEmployeeWorldViews();
-    this.manualWorld?.destroy();this.manualWorld=null;this.manualCancelChip?.destroy();this.manualCancelChip=null;this.manualCheckoutChip?.destroy();this.manualCheckoutChip=null;this.manualCheckoutChipState="";
+    this.manualWorld?.destroy();this.manualWorld=null;this.manualCancelChip?.destroy();this.manualCancelChip=null;this.manualCheckoutChip?.destroy();this.manualCheckoutChip=null;this.manualCheckoutChipState="";this.worldCheckoutPanel?.destroy();this.worldCheckoutPanel=null;this.worldCheckoutPanelKey="";this.worldCancelOrderId=null;
     this.storeEnvironmentWorldView?.destroy();
     this.storeEnvironmentWorldView = null;
     if (this.audioManager !== null) syncStoreEnvironmentAudio(this.audioManager,null,null,false);
@@ -601,7 +604,7 @@ export class GameBootstrap extends Component {
     worldView.root.setSiblingIndex(0);
     this.worldRoot = worldView.root;
     this.worldView = worldView;
-    this.manualWorld?.destroy();this.manualWorld=null;this.manualCancelChip?.destroy();this.manualCancelChip=null;this.manualCheckoutChip?.destroy();this.manualCheckoutChip=null;this.manualCheckoutChipState="";
+    this.manualWorld?.destroy();this.manualWorld=null;this.manualCancelChip?.destroy();this.manualCancelChip=null;this.manualCheckoutChip?.destroy();this.manualCheckoutChip=null;this.manualCheckoutChipState="";this.worldCheckoutPanel?.destroy();this.worldCheckoutPanel=null;this.worldCheckoutPanelKey="";this.worldCancelOrderId=null;
     const playerNode=worldView.root.getChildByName("Player");
     if(runtime.manualWork&&region.id==="scene_shop"&&playerNode)this.manualWorld=new PlayerManualWorkWorldView(worldView.root,playerNode);
     this.townView?.destroy();
@@ -860,9 +863,61 @@ export class GameBootstrap extends Component {
     const pending=!!m.scheduler?.exportSnapshot().pendingPlayerRequest;
     const checkoutVisible=r.navigation.getCurrentRegion().id==="scene_shop"&&(r.checkoutService.getOperatorId()==="player"||pending)&&!r.session.isPaused()&&!this.shopUi?.isOpen()&&!this.saveMenuView?.isOpen()&&!this.shopOperationModal&&!this.isManagementPanelOpen();
     const release=r.checkoutService.getReleaseState(),state=pending?"等待接班 · 请留在收银台":release==="draining"?"本单完成后离岗…":"收银中 · 请求离岗";
+    if(r.checkoutDevices){
+      if(this.manualCheckoutChip)this.manualCheckoutChip.active=false;
+      this.syncWorldCheckoutPanel(r,checkoutVisible,pending);return;
+    }
     if(checkoutVisible&&(!this.manualCheckoutChip||this.manualCheckoutChipState!==state)){this.manualCheckoutChip?.destroy();this.manualCheckoutChipState=state;const vp=this.getViewportSize();this.manualCheckoutChip=addShopButton(this.node,{name:"ManualCheckoutReleaseHud",box:{x:-vp.width/2+130,y:vp.height/2-90,width:210,height:46},text:state,fontSize:16,tone:"wood",disabled:pending||release==="draining",onClick:()=>{this.managementInputGuard=true;if(this.runtime?.manualWork?.requestCheckoutRelease())this.debugView?.showMessage("完成当前成交后自动离岗");this.syncManualWorkPresentation();}});}
     if(this.manualCheckoutChip)this.manualCheckoutChip.active=checkoutVisible;
   }
+  private syncWorldCheckoutPanel(r:GameRuntime,visible:boolean,pending:boolean):void{
+    const service=r.checkoutService,v=service.getView(),active=v.active,player=v.occupiedBy==="player",release=service.getReleaseState();
+    if(!active||this.worldCancelOrderId!==active.orderId||!player||release==="draining")this.worldCancelOrderId=null;
+    if(!visible){if(this.worldCheckoutPanel)this.worldCheckoutPanel.active=false;return;}
+    const key=[pending,player,release,active?.orderId,active?.paymentMethod,active?.totalCents,this.worldCancelOrderId].join("|");
+    if(this.worldCheckoutPanel&&this.worldCheckoutPanelKey===key){this.worldCheckoutPanel.active=true;return;}
+    this.worldCheckoutPanel?.destroy();this.worldCheckoutPanelKey=key;
+    const vp=this.getViewportSize(),width=332,height=100;
+    const root=addShopBox(this.node,"WorldCheckoutPanel",{x:-vp.width/2+width/2+16,y:vp.height/2-115,width,height},{fill:shopColor("inkPanel"),stroke:shopColor("rowStroke"),radius:9});
+    this.worldCheckoutPanel=root;
+    const state=pending?"等待接班 · 请留在台位":release==="draining"?"完成本单后自动离岗":active?(active.paymentMethod==="scan"?"扫码":"现金")+" · "+formatYuan(active.totalCents)+" · "+active.lockedDurationMinutes+"分":"正在收银 · 等待顾客";
+    addShopLabel(root,"WorldCheckoutStatus",state,18,{x:0,y:23,width:width-18,height:28},shopColor("warmWhite"),Label.HorizontalAlign.CENTER);
+    if(pending){
+      addShopLabel(root,"WorldCheckoutPendingNote","完成员工当前单后接手 · 走离台位取消",14,{x:0,y:-17,width:width-18,height:28},shopColor("mutedText"),Label.HorizontalAlign.CENTER);
+      return;
+    }
+    const canCancel=player&&active!==null&&release!=="draining",left=canCancel?-48:0;
+    addShopButton(root,{name:"WorldCheckoutRelease",box:{x:left,y:-22,width:canCancel?202:width-26,height:40},text:release==="draining"?"正在安全交接":active?"本单完成后离岗":"离开收银台",fontSize:17,tone:"wood",disabled:!player||release==="draining",onClick:()=>this.releaseWorldCheckout(r)});
+    if(canCancel&&active)addShopButton(root,{name:"WorldCheckoutCancel",box:{x:109,y:-22,width:100,height:40},text:this.worldCancelOrderId===active.orderId?"确认取消":"取消本单",fontSize:15,tone:"ghost",onClick:()=>{
+      this.managementInputGuard=true;const now=r.checkoutService.getActive();
+      if(r.checkoutService.getOperatorId()!=="player"||r.checkoutService.getReleaseState()==="draining"||now?.orderId!==active.orderId){this.worldCancelOrderId=null;this.syncManualWorkPresentation();return;}
+      if(this.worldCancelOrderId!==active.orderId){this.worldCancelOrderId=active.orderId;this.syncManualWorkPresentation();return;}
+      this.worldCancelOrderId=null;if(r.manualWork?.cancelCheckout()){this.clearInput();this.debugView?.showMessage("已取消本单并离岗");this.autoSaveIfSafe(true);}this.syncManualWorkPresentation();
+    }});
+  }
+
+  private releaseWorldCheckout(r:GameRuntime):void{
+    this.managementInputGuard=true;this.worldCancelOrderId=null;
+    if(r.checkoutService.getOperatorId()==="player"&&r.checkoutService.getReleaseState()!=="draining"&&r.manualWork?.requestCheckoutRelease()){
+      this.clearInput();this.debugView?.showMessage(r.checkoutService.getOperatorId()==="player"?"当前交易结束后离岗":"已离开收银台");this.autoSaveIfSafe(true);
+    }
+    this.syncManualWorkPresentation();
+  }
+
+  private enterWorldCheckout(r:GameRuntime):void{
+    if(!r.manualWork)return;
+    this.clearInput();this.hideCustomerIntent();this.fractionalMilliseconds=0;
+    if(r.manualWork.scheduler?.exportSnapshot().pendingPlayerRequest){
+      this.debugView?.showMessage("等待接班，请留在收银台。");return;
+    }
+    const ok=r.manualWork.enterCheckout(),pending=!!r.manualWork.scheduler?.exportSnapshot().pendingPlayerRequest;
+    if(!ok&&!pending)this.debugView?.showMessage("请站到实际收银台空位，当前无法收银。");
+    else if(pending)this.debugView?.showMessage("已申请接班 · 等待当前工作完成");
+    this.refreshHud();this.autoSaveIfSafe(true);
+  }
+
+  public getWorldCheckoutDebugState(){return this.runtime?.checkoutDevices?{panelVisible:this.worldCheckoutPanel?.activeInHierarchy??false,shopModal:this.shopUi?.getActiveModal()??null,confirmOrderId:this.worldCancelOrderId,owner:this.runtime.checkoutService.getOperatorId(),release:this.runtime.checkoutService.getReleaseState(),pending:this.runtime.manualWork?.scheduler?.exportSnapshot().pendingPlayerRequest??null}:null;}
+
   private refreshHud(): void {
     const runtime = this.runtime;
     const debugView = this.debugView;
@@ -885,7 +940,7 @@ export class GameBootstrap extends Component {
         : runtime.manualWork && runtime.checkoutService.getOperatorId() === "player" ? "安全离岗"
         : candidate === null || isDoor ? null
         : runtime.manualWork && candidate.target.type === "storage" ? "选择装箱计划"
-        : runtime.manualWork && candidate.target.type === "checkout" ? "收银台工作"
+        : runtime.manualWork && candidate.target.type === "checkout" ? (runtime.checkoutDevices?"开始现场收银":"收银台工作")
         : getInteractionPrompt(candidate.target);
       debugView.setInteractionPrompt(prompt);
     }
@@ -926,7 +981,8 @@ export class GameBootstrap extends Component {
       const work=runtime.manualWork.playerWork.getView();
       if(work.phase==="loading"||work.phase==="shelving"){this.debugView?.showMessage("工作正在进行");return;}
       if(work.phase==="carrying"){const r=runtime.manualWork.beginShelving();this.clearInput();this.debugView?.showMessage(r.ok?"正在上架…":manualBlockedText(r.reason));this.autoSaveIfSafe(true);return;}
-      if(runtime.checkoutService.getOperatorId()==="player"){runtime.manualWork.requestCheckoutRelease();this.debugView?.showMessage("当前交易结束后离岗");return;}
+      if(runtime.checkoutService.getOperatorId()==="player"){if(runtime.checkoutDevices)this.releaseWorldCheckout(runtime);else{runtime.manualWork.requestCheckoutRelease();this.debugView?.showMessage("当前交易结束后离岗");}return;}
+      if(runtime.checkoutDevices&&runtime.manualWork.scheduler?.exportSnapshot().pendingPlayerRequest&&runtime.manualWork.atCheckout()){this.debugView?.showMessage("等待接班，请留在收银台。");return;}
     }
     if (candidate === null) {
       const position=runtime.navigation.getLocationSnapshot().position;
@@ -966,7 +1022,11 @@ export class GameBootstrap extends Component {
     if (target.type === "supplier") opened = ui.openPurchase(target.id);
     else if (target.type === "storage") opened = ui.openInventory();
     else if (target.type === "shelf") opened = ui.openShelf(target.id);
-    else if (target.type === "checkout") opened = ui.openCheckout();
+    else if (target.type === "checkout") {
+      const r=this.runtime;
+      if(r?.checkoutDevices){this.enterWorldCheckout(r);return;}
+      opened = ui.openCheckout();
+    }
     if (!opened) {
       this.emitSpecialAudio("ui.blocked");
       this.debugView?.showMessage(ui.getFeedback()?.message ?? getInteractionPlaceholderMessage(target));
@@ -1439,18 +1499,21 @@ export class GameBootstrap extends Component {
     }
     if(runtime.navigation.getCurrentRegion().id==="scene_shop"){
       const hasFood=runtime.preparedFood!==undefined,hasDevices=runtime.checkoutDevices!==undefined;
-      if(runtime.employeeRoster!==undefined&&runtime.employment!==undefined)modal.addButton({text:"员工管理",x:hasDevices?-216:hasFood?-190:-145,y:-157,width:hasDevices?132:hasFood?175:260,height:40,fill:shopColor("inkPanel"),onClick:()=>this.openManagementPanel("employees")});
-      if(runtime.storeEnvironment!==undefined)modal.addButton({text:hasDevices?"装修 / 音响":"环境装修 / 音响",x:hasDevices?-72:hasFood?0:145,y:-157,width:hasDevices?132:hasFood?175:260,height:40,fill:shopColor("inkPanel"),onClick:()=>this.openManagementPanel("environment")});
-      if(hasFood)modal.addButton({text:"热食经营",x:hasDevices?72:190,y:-157,width:hasDevices?132:175,height:40,fill:shopColor("inkPanel"),onClick:()=>this.openManagementPanel("food")});
-      if(hasDevices)modal.addButton({text:"设备采购",x:216,y:-157,width:132,height:40,fill:shopColor("inkPanel"),onClick:()=>{this.closeShopOperationMenu();this.openCheckoutDevicePanel();}});
+      if(runtime.employeeRoster!==undefined&&runtime.employment!==undefined)modal.addButton({text:"员工管理",x:hasDevices?-224:hasFood?-190:-145,y:-157,width:hasDevices?104:hasFood?175:260,height:40,fill:shopColor("inkPanel"),onClick:()=>this.openManagementPanel("employees")});
+      if(runtime.storeEnvironment!==undefined)modal.addButton({text:hasDevices?"装修 / 音响":"环境装修 / 音响",x:hasDevices?-112:hasFood?0:145,y:-157,width:hasDevices?104:hasFood?175:260,height:40,fill:shopColor("inkPanel"),onClick:()=>this.openManagementPanel("environment")});
+      if(hasFood)modal.addButton({text:"热食经营",x:hasDevices?0:190,y:-157,width:hasDevices?104:175,height:40,fill:shopColor("inkPanel"),onClick:()=>this.openManagementPanel("food")});
+      if(hasDevices){
+        modal.addButton({text:"设备采购",x:112,y:-157,width:104,height:40,fill:shopColor("inkPanel"),onClick:()=>{this.closeShopOperationMenu();this.openCheckoutDevicePanel();}});
+        modal.addButton({text:"经营报表",x:224,y:-157,width:104,height:40,fill:shopColor("inkPanel"),onClick:()=>{this.closeShopOperationMenu();this.openCheckoutDevicePanel(false);}});
+      }
     }
   }
 
-  private openCheckoutDevicePanel():void{
+  private openCheckoutDevicePanel(devices=true):void{
     const rt=this.runtime,ui=this.shopUi;
     if(!rt?.checkoutDevices||!ui||rt.navigation.getCurrentRegion().id!=="scene_shop"||this.isManagementPanelOpen()||
       this.exteriorEditor?.isOpen||this.saveMenuView?.isOpen()||this.shopOperationModal||ui.isOpen())return;
-    if(!ui.openCheckoutDevices())return;
+    if(!(devices?ui.openCheckoutDevices():ui.openCheckoutReports()))return;
     this.clearInput();this.fractionalMilliseconds=0;this.hideCustomerIntent();this.shopView?.render();this.refreshHud();
   }
 

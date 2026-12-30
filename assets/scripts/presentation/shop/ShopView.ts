@@ -935,14 +935,15 @@ export class ShopView {
     }
     const buttonY = bottom - (compact ? 30 : 38);
     const buttonHeight = compact ? 42 : 50;
-    const canCancelActive = manual && owner === "player" && active !== null && release !== "draining";
+    const reportOnly=this.controller.isCheckoutReportOnly();
+    const canCancelActive = manual && !reportOnly && owner === "player" && active !== null && release !== "draining";
     const footerGap = 8, cancelWidth = canCancelActive ? Math.floor((width-footerGap)*.36) : 0;
     const leaveWidth = canCancelActive ? width-footerGap-cancelWidth : width;
     const leaveX = left-width/2+leaveWidth/2;
     const cancelX = left+width/2-cancelWidth/2;
     addShopButton(root,{
-      name:"OfficialLeaveStation",box:{x:leaveX,y:buttonY,width:leaveWidth,height:buttonHeight},text:manual?(pending?"等待交接 · 返回现场":owner==="player"?(release==="draining"?"正在交接":active?"本单完成后离岗":"离开收银台"):owner?"员工收银中 · 关闭":"开始收银"):"离开收银台",fontSize:canCancelActive?(compact?14:20):titleSize,tone:"wood",
-      onClick:()=>{if(manual&&!owner&&!pending){this.act(()=>this.controller.enterManualCheckout());return;}this.controller.leaveCheckoutStation();this.afterAction();},
+      name:"OfficialLeaveStation",box:{x:leaveX,y:buttonY,width:leaveWidth,height:buttonHeight},text:reportOnly?"返回现场":manual?(pending?"等待交接 · 返回现场":owner==="player"?(release==="draining"?"正在交接":active?"本单完成后离岗":"离开收银台"):owner?"员工收银中 · 关闭":"开始收银"):"离开收银台",fontSize:canCancelActive?(compact?14:20):titleSize,tone:"wood",
+      onClick:()=>{if(manual&&!owner&&!pending&&!reportOnly){this.act(()=>this.controller.enterManualCheckout());return;}this.controller.leaveCheckoutStation();this.afterAction();},
     });
     if(canCancelActive&&active)addShopButton(root,{name:"ManualCancelCheckout",box:{x:cancelX,y:buttonY,width:cancelWidth,height:buttonHeight},text:this.confirmCheckoutCancelOrderId===active.orderId?"确认取消本单":"取消本单",fontSize:compact?13:17,tone:"ghost",onClick:()=>{const orderId=this.controller.getOfficialCheckoutView()?.active?.orderId;if(orderId!==active.orderId){this.confirmCheckoutCancelOrderId=null;this.render();return;}if(this.confirmCheckoutCancelOrderId!==orderId){this.confirmCheckoutCancelOrderId=orderId;this.render();return;}this.confirmCheckoutCancelOrderId=null;this.act(()=>this.controller.confirmCancelManualCheckout());}});
     addShopButton(root, {
@@ -952,7 +953,7 @@ export class ShopView {
       onClick: () => this.act(() => this.controller.upgradeShop()),
     });
     if (this.controller.getFeedback() === null) {
-      modal.addLabel("StationNote", manual?(pending?"等待员工完成当前工作 · 时间继续 · 离开待岗点会取消":owner==="player"?(release==="draining"?"正在完成本单，结束后自动离岗":"你正在收银 · 关闭只安全离岗"):owner?"员工正在收银 · 此处只读":"收银台空闲 · 可开始收银"):active ? "离开或关闭会取消当前订单" : "收银期间时间照常流动",
+      modal.addLabel("StationNote", reportOnly?"现场收银不受报表查看或关闭影响":manual?(pending?"等待员工完成当前工作 · 时间继续 · 离开待岗点会取消":owner==="player"?(release==="draining"?"正在完成本单，结束后自动离岗":"你正在收银 · 关闭只安全离岗"):owner?"员工正在收银 · 此处只读":"收银台空闲 · 可开始收银"):active ? "离开或关闭会取消当前订单" : "收银期间时间照常流动",
         15, 0, -modal.height / 2 + 26, w - 100, 24, active ? GOLD : MUTED, center);
     }
   }
