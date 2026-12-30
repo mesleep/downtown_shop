@@ -1,0 +1,2343 @@
+{
+  "checks": [
+    {
+      "label": "v18 actual initial reserved bay/no chair/no slot",
+      "pass": true,
+      "detail": {
+        "p": {
+          "x": 480,
+          "y": 150
+        },
+        "mode": "backroom-rest-v1",
+        "warehouse": 160,
+        "wallet": 12000,
+        "slots": [],
+        "facilities": [],
+        "receipt": null,
+        "ledger": [],
+        "nodes": [
+          "MapGraphics",
+          "SeasonDecorationLayer",
+          "TownBase_BackroomDoor",
+          "TownBase_BackroomLoading",
+          "TownBase_RestChairBay",
+          "TownBase_IsoDoor",
+          "TownProp_warehouse_base",
+          "TownProp_warehouse_small",
+          "TownProp_prototype_partition_0",
+          "TownProp_shelf_daily_main",
+          "TownProp_shelf_snacks_main",
+          "TownProp_warehouse_wide",
+          "TownProp_prototype_partition_1",
+          "TownProp_shelf_stationery_main",
+          "Player",
+          "TownProp_checkout_counter",
+          "PlayerLabel",
+          "TownLabel_BackroomDoor_label",
+          "TownLabel_warehouse_base_label",
+          "TownLabel_BackroomLoading_label",
+          "TownLabel_warehouse_small_label",
+          "TownLabel_warehouse_wide_label",
+          "TownLabel_BackroomZone_label",
+          "TownLabel_RestChairBay_label",
+          "TownLabel_checkout_counter_label",
+          "TownLabel_shelf_daily_main_label",
+          "TownLabel_shelf_snacks_main_label",
+          "TownLabel_shelf_stationery_main_label",
+          "TownLabel_IsoDoor_label",
+          "PlayerManualWorkLabel",
+          "PlayerWorkTarget",
+          "CheckoutProgressView",
+          "TownUpper_DoorHighlight",
+          "TownUpper_DoorPrompt",
+          "WorldSpeechBubbleLayer"
+        ],
+        "state": "open",
+        "paused": false,
+        "time": {
+          "dayIndex": 0,
+          "minuteOfDay": 480
+        },
+        "staff": [],
+        "claims": [],
+        "transfers": [],
+        "chairOpen": false
+      }
+    },
+    {
+      "label": "real nonpaused open far quote rejects and price15",
+      "pass": true,
+      "detail": {
+        "bayId": "backroom_rest_bay_01",
+        "instanceId": "controlled_rest_chair",
+        "priceCents": 1500,
+        "walletCents": 12000,
+        "remainingCents": 10500,
+        "installed": false,
+        "eligible": false,
+        "reasons": [
+          "请先打烊并等顾客及订单排空",
+          "请走到后场休息椅安装点"
+        ],
+        "rect": {
+          "x": 400,
+          "y": 512,
+          "width": 80,
+          "height": 80
+        },
+        "slotPosition": {
+          "x": 440,
+          "y": 472
+        },
+        "recoveryUnitsPerMinute": 120
+      }
+    },
+    {
+      "label": "far actual disabled buy no spend/receipt",
+      "pass": true,
+      "detail": {
+        "p": {
+          "x": 480,
+          "y": 150
+        },
+        "mode": "backroom-rest-v1",
+        "warehouse": 160,
+        "wallet": 12000,
+        "slots": [],
+        "facilities": [],
+        "receipt": null,
+        "ledger": [],
+        "nodes": [
+          "MapGraphics",
+          "SeasonDecorationLayer",
+          "TownBase_BackroomDoor",
+          "TownBase_BackroomLoading",
+          "TownBase_RestChairBay",
+          "TownBase_IsoDoor",
+          "TownProp_warehouse_base",
+          "TownProp_warehouse_small",
+          "TownProp_prototype_partition_0",
+          "TownProp_shelf_daily_main",
+          "TownProp_shelf_snacks_main",
+          "TownProp_warehouse_wide",
+          "TownProp_prototype_partition_1",
+          "TownProp_shelf_stationery_main",
+          "Player",
+          "TownProp_checkout_counter",
+          "PlayerLabel",
+          "TownLabel_BackroomDoor_label",
+          "TownLabel_warehouse_base_label",
+          "TownLabel_BackroomLoading_label",
+          "TownLabel_warehouse_small_label",
+          "TownLabel_warehouse_wide_label",
+          "TownLabel_BackroomZone_label",
+          "TownLabel_RestChairBay_label",
+          "TownLabel_checkout_counter_label",
+          "TownLabel_shelf_daily_main_label",
+          "TownLabel_shelf_snacks_main_label",
+          "TownLabel_shelf_stationery_main_label",
+          "TownLabel_IsoDoor_label",
+          "PlayerManualWorkLabel",
+          "PlayerWorkTarget",
+          "CheckoutProgressView",
+          "TownUpper_DoorHighlight",
+          "TownUpper_DoorPrompt",
+          "WorldSpeechBubbleLayer"
+        ],
+        "state": "open",
+        "paused": false,
+        "time": {
+          "dayIndex": 0,
+          "minuteOfDay": 482
+        },
+        "staff": [],
+        "claims": [],
+        "transfers": [],
+        "chairOpen": true
+      }
+    },
+    {
+      "label": "actual closed shop rear point eligible",
+      "pass": true,
+      "detail": {
+        "bayId": "backroom_rest_bay_01",
+        "instanceId": "controlled_rest_chair",
+        "priceCents": 1500,
+        "walletCents": 12000,
+        "remainingCents": 10500,
+        "installed": false,
+        "eligible": true,
+        "reasons": [],
+        "rect": {
+          "x": 400,
+          "y": 512,
+          "width": 80,
+          "height": 80
+        },
+        "slotPosition": {
+          "x": 440,
+          "y": 472
+        },
+        "recoveryUnitsPerMinute": 120
+      }
+    },
+    {
+      "label": "actual one purchase 15, real chair and single slot, stock unchanged",
+      "pass": true,
+      "detail": {
+        "p": {
+          "x": 444.627456639978,
+          "y": 476.9189588668709
+        },
+        "mode": "backroom-rest-v1",
+        "warehouse": 160,
+        "wallet": 10500,
+        "slots": [
+          {
+            "slotId": "controlled_rest_chair:slot_1",
+            "facilityId": "controlled_rest_chair",
+            "localId": "slot_1",
+            "position": {
+              "gx": 27,
+              "gy": 29,
+              "x": 440,
+              "y": 472
+            },
+            "recoveryUnitsPerMinute": 120,
+            "pathFromEntrance": [
+              "customer_entrance",
+              "nav_29_03",
+              "nav_28_03",
+              "nav_27_03",
+              "nav_27_04",
+              "nav_27_05",
+              "nav_27_06",
+              "nav_27_07",
+              "nav_27_08",
+              "nav_27_09",
+              "nav_27_10",
+              "nav_27_11",
+              "nav_27_12",
+              "nav_27_13",
+              "nav_27_14",
+              "nav_27_15",
+              "nav_27_16",
+              "nav_27_17",
+              "nav_27_18",
+              "nav_27_19",
+              "nav_28_19",
+              "customer_center",
+              "nav_30_19",
+              "nav_31_19",
+              "nav_32_19",
+              "nav_32_20",
+              "nav_32_21",
+              "nav_32_22",
+              "nav_32_23",
+              "nav_32_24",
+              "nav_31_24",
+              "nav_30_24",
+              "nav_29_24",
+              "nav_28_24",
+              "nav_27_24",
+              "nav_27_25",
+              "nav_27_26",
+              "nav_27_27",
+              "nav_27_28",
+              "nav_27_29"
+            ]
+          }
+        ],
+        "facilities": [
+          {
+            "instance": {
+              "id": "controlled_rest_chair",
+              "kind": "rest_chair",
+              "col": 3,
+              "row": 6,
+              "rotation": 0
+            },
+            "catalog": {
+              "kind": "rest_chair",
+              "name": "休息椅",
+              "cols": 1,
+              "rows": 1,
+              "slots": 1,
+              "recoveryUnitsPerMinute": 120,
+              "installCostCents": 1500
+            },
+            "rect": {
+              "x": 400,
+              "y": 512,
+              "width": 80,
+              "height": 80
+            },
+            "slots": [
+              {
+                "slotId": "controlled_rest_chair:slot_1",
+                "facilityId": "controlled_rest_chair",
+                "localId": "slot_1",
+                "position": {
+                  "gx": 27,
+                  "gy": 29,
+                  "x": 440,
+                  "y": 472
+                },
+                "recoveryUnitsPerMinute": 120,
+                "pathFromEntrance": [
+                  "customer_entrance",
+                  "nav_29_03",
+                  "nav_28_03",
+                  "nav_27_03",
+                  "nav_27_04",
+                  "nav_27_05",
+                  "nav_27_06",
+                  "nav_27_07",
+                  "nav_27_08",
+                  "nav_27_09",
+                  "nav_27_10",
+                  "nav_27_11",
+                  "nav_27_12",
+                  "nav_27_13",
+                  "nav_27_14",
+                  "nav_27_15",
+                  "nav_27_16",
+                  "nav_27_17",
+                  "nav_27_18",
+                  "nav_27_19",
+                  "nav_28_19",
+                  "customer_center",
+                  "nav_30_19",
+                  "nav_31_19",
+                  "nav_32_19",
+                  "nav_32_20",
+                  "nav_32_21",
+                  "nav_32_22",
+                  "nav_32_23",
+                  "nav_32_24",
+                  "nav_31_24",
+                  "nav_30_24",
+                  "nav_29_24",
+                  "nav_28_24",
+                  "nav_27_24",
+                  "nav_27_25",
+                  "nav_27_26",
+                  "nav_27_27",
+                  "nav_27_28",
+                  "nav_27_29"
+                ]
+              }
+            ]
+          }
+        ],
+        "receipt": "layout:0:rest-install:controlled_rest_chair:backroom_rest_bay_01:1500",
+        "ledger": [
+          {
+            "entryId": "entry:layout:0:rest-install:controlled_rest_chair:backroom_rest_bay_01:1500",
+            "transactionId": "layout:0:rest-install:controlled_rest_chair:backroom_rest_bay_01:1500",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 493
+            },
+            "type": "layout",
+            "cashDeltaCents": -1500,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "nodes": [
+          "MapGraphics",
+          "SeasonDecorationLayer",
+          "TownBase_BackroomDoor",
+          "TownBase_BackroomLoading",
+          "TownBase_RestChairSlot",
+          "TownBase_IsoDoor",
+          "TownProp_warehouse_base",
+          "TownProp_warehouse_small",
+          "TownProp_controlled_rest_chair",
+          "Player",
+          "TownProp_prototype_partition_0",
+          "TownProp_shelf_daily_main",
+          "TownProp_shelf_snacks_main",
+          "TownProp_warehouse_wide",
+          "TownProp_prototype_partition_1",
+          "TownProp_shelf_stationery_main",
+          "TownProp_checkout_counter",
+          "PlayerLabel",
+          "TownLabel_BackroomDoor_label",
+          "TownLabel_warehouse_base_label",
+          "TownLabel_BackroomLoading_label",
+          "TownLabel_warehouse_small_label",
+          "TownLabel_warehouse_wide_label",
+          "TownLabel_BackroomZone_label",
+          "TownLabel_RestChair_label",
+          "TownLabel_checkout_counter_label",
+          "TownLabel_shelf_daily_main_label",
+          "TownLabel_shelf_snacks_main_label",
+          "TownLabel_shelf_stationery_main_label",
+          "TownLabel_IsoDoor_label",
+          "PlayerManualWorkLabel",
+          "PlayerWorkTarget",
+          "CheckoutProgressView",
+          "TownUpper_DoorHighlight",
+          "TownUpper_DoorPrompt",
+          "WorldSpeechBubbleLayer"
+        ],
+        "state": "closed",
+        "paused": false,
+        "time": {
+          "dayIndex": 0,
+          "minuteOfDay": 494
+        },
+        "staff": [],
+        "claims": [],
+        "transfers": [],
+        "chairOpen": true
+      }
+    },
+    {
+      "label": "duplicate disabled button no further spend",
+      "pass": true,
+      "detail": {
+        "p": {
+          "x": 444.627456639978,
+          "y": 476.9189588668709
+        },
+        "mode": "backroom-rest-v1",
+        "warehouse": 160,
+        "wallet": 10500,
+        "slots": [
+          {
+            "slotId": "controlled_rest_chair:slot_1",
+            "facilityId": "controlled_rest_chair",
+            "localId": "slot_1",
+            "position": {
+              "gx": 27,
+              "gy": 29,
+              "x": 440,
+              "y": 472
+            },
+            "recoveryUnitsPerMinute": 120,
+            "pathFromEntrance": [
+              "customer_entrance",
+              "nav_29_03",
+              "nav_28_03",
+              "nav_27_03",
+              "nav_27_04",
+              "nav_27_05",
+              "nav_27_06",
+              "nav_27_07",
+              "nav_27_08",
+              "nav_27_09",
+              "nav_27_10",
+              "nav_27_11",
+              "nav_27_12",
+              "nav_27_13",
+              "nav_27_14",
+              "nav_27_15",
+              "nav_27_16",
+              "nav_27_17",
+              "nav_27_18",
+              "nav_27_19",
+              "nav_28_19",
+              "customer_center",
+              "nav_30_19",
+              "nav_31_19",
+              "nav_32_19",
+              "nav_32_20",
+              "nav_32_21",
+              "nav_32_22",
+              "nav_32_23",
+              "nav_32_24",
+              "nav_31_24",
+              "nav_30_24",
+              "nav_29_24",
+              "nav_28_24",
+              "nav_27_24",
+              "nav_27_25",
+              "nav_27_26",
+              "nav_27_27",
+              "nav_27_28",
+              "nav_27_29"
+            ]
+          }
+        ],
+        "facilities": [
+          {
+            "instance": {
+              "id": "controlled_rest_chair",
+              "kind": "rest_chair",
+              "col": 3,
+              "row": 6,
+              "rotation": 0
+            },
+            "catalog": {
+              "kind": "rest_chair",
+              "name": "休息椅",
+              "cols": 1,
+              "rows": 1,
+              "slots": 1,
+              "recoveryUnitsPerMinute": 120,
+              "installCostCents": 1500
+            },
+            "rect": {
+              "x": 400,
+              "y": 512,
+              "width": 80,
+              "height": 80
+            },
+            "slots": [
+              {
+                "slotId": "controlled_rest_chair:slot_1",
+                "facilityId": "controlled_rest_chair",
+                "localId": "slot_1",
+                "position": {
+                  "gx": 27,
+                  "gy": 29,
+                  "x": 440,
+                  "y": 472
+                },
+                "recoveryUnitsPerMinute": 120,
+                "pathFromEntrance": [
+                  "customer_entrance",
+                  "nav_29_03",
+                  "nav_28_03",
+                  "nav_27_03",
+                  "nav_27_04",
+                  "nav_27_05",
+                  "nav_27_06",
+                  "nav_27_07",
+                  "nav_27_08",
+                  "nav_27_09",
+                  "nav_27_10",
+                  "nav_27_11",
+                  "nav_27_12",
+                  "nav_27_13",
+                  "nav_27_14",
+                  "nav_27_15",
+                  "nav_27_16",
+                  "nav_27_17",
+                  "nav_27_18",
+                  "nav_27_19",
+                  "nav_28_19",
+                  "customer_center",
+                  "nav_30_19",
+                  "nav_31_19",
+                  "nav_32_19",
+                  "nav_32_20",
+                  "nav_32_21",
+                  "nav_32_22",
+                  "nav_32_23",
+                  "nav_32_24",
+                  "nav_31_24",
+                  "nav_30_24",
+                  "nav_29_24",
+                  "nav_28_24",
+                  "nav_27_24",
+                  "nav_27_25",
+                  "nav_27_26",
+                  "nav_27_27",
+                  "nav_27_28",
+                  "nav_27_29"
+                ]
+              }
+            ]
+          }
+        ],
+        "receipt": "layout:0:rest-install:controlled_rest_chair:backroom_rest_bay_01:1500",
+        "ledger": [
+          {
+            "entryId": "entry:layout:0:rest-install:controlled_rest_chair:backroom_rest_bay_01:1500",
+            "transactionId": "layout:0:rest-install:controlled_rest_chair:backroom_rest_bay_01:1500",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 493
+            },
+            "type": "layout",
+            "cashDeltaCents": -1500,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "nodes": [
+          "MapGraphics",
+          "SeasonDecorationLayer",
+          "TownBase_BackroomDoor",
+          "TownBase_BackroomLoading",
+          "TownBase_RestChairSlot",
+          "TownBase_IsoDoor",
+          "TownProp_warehouse_base",
+          "TownProp_warehouse_small",
+          "TownProp_controlled_rest_chair",
+          "Player",
+          "TownProp_prototype_partition_0",
+          "TownProp_shelf_daily_main",
+          "TownProp_shelf_snacks_main",
+          "TownProp_warehouse_wide",
+          "TownProp_prototype_partition_1",
+          "TownProp_shelf_stationery_main",
+          "TownProp_checkout_counter",
+          "PlayerLabel",
+          "TownLabel_BackroomDoor_label",
+          "TownLabel_warehouse_base_label",
+          "TownLabel_BackroomLoading_label",
+          "TownLabel_warehouse_small_label",
+          "TownLabel_warehouse_wide_label",
+          "TownLabel_BackroomZone_label",
+          "TownLabel_RestChair_label",
+          "TownLabel_checkout_counter_label",
+          "TownLabel_shelf_daily_main_label",
+          "TownLabel_shelf_snacks_main_label",
+          "TownLabel_shelf_stationery_main_label",
+          "TownLabel_IsoDoor_label",
+          "PlayerManualWorkLabel",
+          "PlayerWorkTarget",
+          "CheckoutProgressView",
+          "TownUpper_DoorHighlight",
+          "TownUpper_DoorPrompt",
+          "WorldSpeechBubbleLayer"
+        ],
+        "state": "closed",
+        "paused": false,
+        "time": {
+          "dayIndex": 0,
+          "minuteOfDay": 495
+        },
+        "staff": [],
+        "claims": [],
+        "transfers": [],
+        "chairOpen": true
+      }
+    },
+    {
+      "label": "actual chair geometry and real slot drawn, no placeholder",
+      "pass": true,
+      "detail": {
+        "p": {
+          "x": 444.627456639978,
+          "y": 476.9189588668709
+        },
+        "mode": "backroom-rest-v1",
+        "warehouse": 160,
+        "wallet": 10500,
+        "slots": [
+          {
+            "slotId": "controlled_rest_chair:slot_1",
+            "facilityId": "controlled_rest_chair",
+            "localId": "slot_1",
+            "position": {
+              "gx": 27,
+              "gy": 29,
+              "x": 440,
+              "y": 472
+            },
+            "recoveryUnitsPerMinute": 120,
+            "pathFromEntrance": [
+              "customer_entrance",
+              "nav_29_03",
+              "nav_28_03",
+              "nav_27_03",
+              "nav_27_04",
+              "nav_27_05",
+              "nav_27_06",
+              "nav_27_07",
+              "nav_27_08",
+              "nav_27_09",
+              "nav_27_10",
+              "nav_27_11",
+              "nav_27_12",
+              "nav_27_13",
+              "nav_27_14",
+              "nav_27_15",
+              "nav_27_16",
+              "nav_27_17",
+              "nav_27_18",
+              "nav_27_19",
+              "nav_28_19",
+              "customer_center",
+              "nav_30_19",
+              "nav_31_19",
+              "nav_32_19",
+              "nav_32_20",
+              "nav_32_21",
+              "nav_32_22",
+              "nav_32_23",
+              "nav_32_24",
+              "nav_31_24",
+              "nav_30_24",
+              "nav_29_24",
+              "nav_28_24",
+              "nav_27_24",
+              "nav_27_25",
+              "nav_27_26",
+              "nav_27_27",
+              "nav_27_28",
+              "nav_27_29"
+            ]
+          }
+        ],
+        "facilities": [
+          {
+            "instance": {
+              "id": "controlled_rest_chair",
+              "kind": "rest_chair",
+              "col": 3,
+              "row": 6,
+              "rotation": 0
+            },
+            "catalog": {
+              "kind": "rest_chair",
+              "name": "休息椅",
+              "cols": 1,
+              "rows": 1,
+              "slots": 1,
+              "recoveryUnitsPerMinute": 120,
+              "installCostCents": 1500
+            },
+            "rect": {
+              "x": 400,
+              "y": 512,
+              "width": 80,
+              "height": 80
+            },
+            "slots": [
+              {
+                "slotId": "controlled_rest_chair:slot_1",
+                "facilityId": "controlled_rest_chair",
+                "localId": "slot_1",
+                "position": {
+                  "gx": 27,
+                  "gy": 29,
+                  "x": 440,
+                  "y": 472
+                },
+                "recoveryUnitsPerMinute": 120,
+                "pathFromEntrance": [
+                  "customer_entrance",
+                  "nav_29_03",
+                  "nav_28_03",
+                  "nav_27_03",
+                  "nav_27_04",
+                  "nav_27_05",
+                  "nav_27_06",
+                  "nav_27_07",
+                  "nav_27_08",
+                  "nav_27_09",
+                  "nav_27_10",
+                  "nav_27_11",
+                  "nav_27_12",
+                  "nav_27_13",
+                  "nav_27_14",
+                  "nav_27_15",
+                  "nav_27_16",
+                  "nav_27_17",
+                  "nav_27_18",
+                  "nav_27_19",
+                  "nav_28_19",
+                  "customer_center",
+                  "nav_30_19",
+                  "nav_31_19",
+                  "nav_32_19",
+                  "nav_32_20",
+                  "nav_32_21",
+                  "nav_32_22",
+                  "nav_32_23",
+                  "nav_32_24",
+                  "nav_31_24",
+                  "nav_30_24",
+                  "nav_29_24",
+                  "nav_28_24",
+                  "nav_27_24",
+                  "nav_27_25",
+                  "nav_27_26",
+                  "nav_27_27",
+                  "nav_27_28",
+                  "nav_27_29"
+                ]
+              }
+            ]
+          }
+        ],
+        "receipt": "layout:0:rest-install:controlled_rest_chair:backroom_rest_bay_01:1500",
+        "ledger": [
+          {
+            "entryId": "entry:layout:0:rest-install:controlled_rest_chair:backroom_rest_bay_01:1500",
+            "transactionId": "layout:0:rest-install:controlled_rest_chair:backroom_rest_bay_01:1500",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 493
+            },
+            "type": "layout",
+            "cashDeltaCents": -1500,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "nodes": [
+          "MapGraphics",
+          "SeasonDecorationLayer",
+          "TownBase_BackroomDoor",
+          "TownBase_BackroomLoading",
+          "TownBase_RestChairSlot",
+          "TownBase_IsoDoor",
+          "TownProp_warehouse_base",
+          "TownProp_warehouse_small",
+          "TownProp_controlled_rest_chair",
+          "Player",
+          "TownProp_prototype_partition_0",
+          "TownProp_shelf_daily_main",
+          "TownProp_shelf_snacks_main",
+          "TownProp_warehouse_wide",
+          "TownProp_prototype_partition_1",
+          "TownProp_shelf_stationery_main",
+          "TownProp_checkout_counter",
+          "PlayerLabel",
+          "TownLabel_BackroomDoor_label",
+          "TownLabel_warehouse_base_label",
+          "TownLabel_BackroomLoading_label",
+          "TownLabel_warehouse_small_label",
+          "TownLabel_warehouse_wide_label",
+          "TownLabel_BackroomZone_label",
+          "TownLabel_RestChair_label",
+          "TownLabel_checkout_counter_label",
+          "TownLabel_shelf_daily_main_label",
+          "TownLabel_shelf_snacks_main_label",
+          "TownLabel_shelf_stationery_main_label",
+          "TownLabel_IsoDoor_label",
+          "PlayerManualWorkLabel",
+          "PlayerWorkTarget",
+          "CheckoutProgressView",
+          "TownUpper_DoorHighlight",
+          "TownUpper_DoorPrompt",
+          "WorldSpeechBubbleLayer"
+        ],
+        "state": "closed",
+        "paused": false,
+        "time": {
+          "dayIndex": 0,
+          "minuteOfDay": 496
+        },
+        "staff": [],
+        "claims": [],
+        "transfers": [],
+        "chairOpen": false
+      }
+    },
+    {
+      "label": "daily actual 15 layout capital shown separate",
+      "pass": true,
+      "detail": [
+        "你",
+        "后仓门",
+        "取货架 · 40",
+        "装箱 E",
+        "小仓架 · 40",
+        "大仓架 · 80",
+        "员工后仓 · 顾客止步",
+        "休息椅 · 1 位",
+        "收银台",
+        "日用品小架",
+        "零食小架",
+        "文具小架",
+        "出口",
+        "第1年 · 春1日",
+        "08:17  晴",
+        "已打烊 ▾",
+        "资金 ¥105.00 · 库存 0 件",
+        "暂停（空格）",
+        "调试 ▾",
+        "存档",
+        "店面",
+        "♪ 开",
+        "",
+        "",
+        "",
+        "交互 E",
+        "当前0员工 · 招聘",
+        "收银与统计",
+        "今日经营",
+        "经营账单",
+        "设备采购",
+        "营业额",
+        "¥0.00",
+        "进货支出",
+        "¥0.00",
+        "售出成本",
+        "¥0.00",
+        "经营费用",
+        "¥0.00",
+        "毛利",
+        "¥0.00",
+        "净利润",
+        "¥0.00",
+        "现金净变动",
+        "-¥15.00",
+        "现存货值",
+        "¥0.00",
+        "设备资本支出",
+        "¥0.00",
+        "当前现金",
+        "¥105.00",
+        "今日销量前三   暂无成交",
+        "当前库存   仓库 0 件    全店货架 0 件（含预留）",
+        "休息椅支出 ¥15.00（布局支出，不计经营净利）",
+        "收银台 · 正式营业",
+        "存档",
+        "关闭"
+      ]
+    },
+    {
+      "label": "actual v18 isolated saved marker and receipt",
+      "pass": true,
+      "detail": {
+        "schema": 18,
+        "marker": {
+          "schemaVersion": 1,
+          "mode": "backroom-rest-v1",
+          "installation": {
+            "instanceId": "controlled_rest_chair",
+            "bayId": "backroom_rest_bay_01",
+            "purchaseTransactionId": "layout:0:rest-install:controlled_rest_chair:backroom_rest_bay_01:1500"
+          }
+        },
+        "old": [
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "label": "actual v18 restored single paid chair and wallet105",
+      "pass": true,
+      "detail": {
+        "p": {
+          "x": 444.627456639978,
+          "y": 476.9189588668709
+        },
+        "mode": "backroom-rest-v1",
+        "warehouse": 160,
+        "wallet": 10500,
+        "slots": [
+          {
+            "slotId": "controlled_rest_chair:slot_1",
+            "facilityId": "controlled_rest_chair",
+            "localId": "slot_1",
+            "position": {
+              "gx": 27,
+              "gy": 29,
+              "x": 440,
+              "y": 472
+            },
+            "recoveryUnitsPerMinute": 120,
+            "pathFromEntrance": [
+              "customer_entrance",
+              "nav_29_03",
+              "nav_28_03",
+              "nav_27_03",
+              "nav_27_04",
+              "nav_27_05",
+              "nav_27_06",
+              "nav_27_07",
+              "nav_27_08",
+              "nav_27_09",
+              "nav_27_10",
+              "nav_27_11",
+              "nav_27_12",
+              "nav_27_13",
+              "nav_27_14",
+              "nav_27_15",
+              "nav_27_16",
+              "nav_27_17",
+              "nav_27_18",
+              "nav_27_19",
+              "nav_28_19",
+              "customer_center",
+              "nav_30_19",
+              "nav_31_19",
+              "nav_32_19",
+              "nav_32_20",
+              "nav_32_21",
+              "nav_32_22",
+              "nav_32_23",
+              "nav_32_24",
+              "nav_31_24",
+              "nav_30_24",
+              "nav_29_24",
+              "nav_28_24",
+              "nav_27_24",
+              "nav_27_25",
+              "nav_27_26",
+              "nav_27_27",
+              "nav_27_28",
+              "nav_27_29"
+            ]
+          }
+        ],
+        "facilities": [
+          {
+            "instance": {
+              "id": "controlled_rest_chair",
+              "kind": "rest_chair",
+              "col": 3,
+              "row": 6,
+              "rotation": 0
+            },
+            "catalog": {
+              "kind": "rest_chair",
+              "name": "休息椅",
+              "cols": 1,
+              "rows": 1,
+              "slots": 1,
+              "recoveryUnitsPerMinute": 120,
+              "installCostCents": 1500
+            },
+            "rect": {
+              "x": 400,
+              "y": 512,
+              "width": 80,
+              "height": 80
+            },
+            "slots": [
+              {
+                "slotId": "controlled_rest_chair:slot_1",
+                "facilityId": "controlled_rest_chair",
+                "localId": "slot_1",
+                "position": {
+                  "gx": 27,
+                  "gy": 29,
+                  "x": 440,
+                  "y": 472
+                },
+                "recoveryUnitsPerMinute": 120,
+                "pathFromEntrance": [
+                  "customer_entrance",
+                  "nav_29_03",
+                  "nav_28_03",
+                  "nav_27_03",
+                  "nav_27_04",
+                  "nav_27_05",
+                  "nav_27_06",
+                  "nav_27_07",
+                  "nav_27_08",
+                  "nav_27_09",
+                  "nav_27_10",
+                  "nav_27_11",
+                  "nav_27_12",
+                  "nav_27_13",
+                  "nav_27_14",
+                  "nav_27_15",
+                  "nav_27_16",
+                  "nav_27_17",
+                  "nav_27_18",
+                  "nav_27_19",
+                  "nav_28_19",
+                  "customer_center",
+                  "nav_30_19",
+                  "nav_31_19",
+                  "nav_32_19",
+                  "nav_32_20",
+                  "nav_32_21",
+                  "nav_32_22",
+                  "nav_32_23",
+                  "nav_32_24",
+                  "nav_31_24",
+                  "nav_30_24",
+                  "nav_29_24",
+                  "nav_28_24",
+                  "nav_27_24",
+                  "nav_27_25",
+                  "nav_27_26",
+                  "nav_27_27",
+                  "nav_27_28",
+                  "nav_27_29"
+                ]
+              }
+            ]
+          }
+        ],
+        "receipt": "layout:0:rest-install:controlled_rest_chair:backroom_rest_bay_01:1500",
+        "ledger": [
+          {
+            "entryId": "entry:layout:0:rest-install:controlled_rest_chair:backroom_rest_bay_01:1500",
+            "transactionId": "layout:0:rest-install:controlled_rest_chair:backroom_rest_bay_01:1500",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 493
+            },
+            "type": "layout",
+            "cashDeltaCents": -1500,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "nodes": [
+          "MapGraphics",
+          "SeasonDecorationLayer",
+          "TownBase_BackroomDoor",
+          "TownBase_BackroomLoading",
+          "TownBase_RestChairSlot",
+          "TownBase_IsoDoor",
+          "TownProp_warehouse_base",
+          "TownProp_warehouse_small",
+          "TownProp_controlled_rest_chair",
+          "Player",
+          "TownProp_prototype_partition_0",
+          "TownProp_shelf_daily_main",
+          "TownProp_shelf_snacks_main",
+          "TownProp_warehouse_wide",
+          "TownProp_prototype_partition_1",
+          "TownProp_shelf_stationery_main",
+          "TownProp_checkout_counter",
+          "PlayerLabel",
+          "TownLabel_BackroomDoor_label",
+          "TownLabel_warehouse_base_label",
+          "TownLabel_BackroomLoading_label",
+          "TownLabel_warehouse_small_label",
+          "TownLabel_warehouse_wide_label",
+          "TownLabel_BackroomZone_label",
+          "TownLabel_RestChair_label",
+          "TownLabel_checkout_counter_label",
+          "TownLabel_shelf_daily_main_label",
+          "TownLabel_shelf_snacks_main_label",
+          "TownLabel_shelf_stationery_main_label",
+          "TownLabel_IsoDoor_label",
+          "PlayerManualWorkLabel",
+          "PlayerWorkTarget",
+          "CheckoutProgressView",
+          "TownUpper_DoorHighlight",
+          "TownUpper_DoorPrompt",
+          "WorldSpeechBubbleLayer"
+        ],
+        "state": "closed",
+        "paused": false,
+        "time": {
+          "dayIndex": 0,
+          "minuteOfDay": 499
+        },
+        "staff": [],
+        "claims": [],
+        "transfers": [],
+        "chairOpen": false
+      }
+    },
+    {
+      "label": "real two employees hired separately via UI",
+      "pass": true,
+      "detail": [
+        {
+          "id": "employee_market_helper",
+          "name": "小林",
+          "e": {
+            "staminaUnits": 12000,
+            "capacityUnits": 12000,
+            "staminaBps": 10000,
+            "phase": "available",
+            "forcedRest": false,
+            "warning": false,
+            "reserveExhausted": false,
+            "restMinutes": 0,
+            "slotId": null,
+            "canResume": false,
+            "workload": {
+              "dayIndex": 0,
+              "activeMinutes": 0,
+              "loadUnits": 0,
+              "roleMinutes": {
+                "cashier": 0,
+                "restock": 0,
+                "consultation": 0,
+                "cook": 0,
+                "service": 0
+              },
+              "actualSwitches": 0,
+              "restMinutes": 0,
+              "lastWorkRole": null
+            },
+            "consecutiveOverloadDays": 0
+          },
+          "work": {
+            "phase": "idle",
+            "position": {
+              "x": 472,
+              "y": 56
+            },
+            "motionRevision": 0,
+            "walkTrace": [],
+            "walkSpeedPxPerMinute": 80,
+            "targetShelfId": null,
+            "targetName": null,
+            "statusLabel": "待命"
+          },
+          "task": "idle",
+          "policy": {
+            "actorId": "employee_market_helper",
+            "orderedRoles": [
+              "restock"
+            ],
+            "primaryUnavailableSinceMinute": null,
+            "returnPendingRole": null
+          },
+          "profile": {
+            "employeeId": "employee_market_helper",
+            "profileRevision": "starter-endurance-v1",
+            "capacityUnits": 12000,
+            "restRecoveryMultiplierBps": 9500
+          }
+        },
+        {
+          "id": "employee_young_clerk",
+          "name": "年轻店员",
+          "e": {
+            "staminaUnits": 10000,
+            "capacityUnits": 10000,
+            "staminaBps": 10000,
+            "phase": "available",
+            "forcedRest": false,
+            "warning": false,
+            "reserveExhausted": false,
+            "restMinutes": 0,
+            "slotId": null,
+            "canResume": false,
+            "workload": {
+              "dayIndex": 0,
+              "activeMinutes": 0,
+              "loadUnits": 0,
+              "roleMinutes": {
+                "cashier": 0,
+                "restock": 0,
+                "consultation": 0,
+                "cook": 0,
+                "service": 0
+              },
+              "actualSwitches": 0,
+              "restMinutes": 0,
+              "lastWorkRole": null
+            },
+            "consecutiveOverloadDays": 0
+          },
+          "work": {
+            "phase": "idle",
+            "position": {
+              "x": 472,
+              "y": 56
+            },
+            "motionRevision": 0,
+            "walkTrace": [],
+            "walkSpeedPxPerMinute": 80,
+            "targetShelfId": null,
+            "targetName": null,
+            "statusLabel": "待命"
+          },
+          "task": "idle",
+          "policy": {
+            "actorId": "employee_young_clerk",
+            "orderedRoles": [
+              "restock"
+            ],
+            "primaryUnavailableSinceMinute": null,
+            "returnPendingRole": null
+          },
+          "profile": {
+            "employeeId": "employee_young_clerk",
+            "profileRevision": "starter-endurance-v1",
+            "capacityUnits": 10000,
+            "restRecoveryMultiplierBps": 10000
+          }
+        }
+      ]
+    },
+    {
+      "label": "actual staff restock and cashier policies set by UI",
+      "pass": true,
+      "detail": [
+        {
+          "id": "employee_market_helper",
+          "name": "小林",
+          "e": {
+            "staminaUnits": 12000,
+            "capacityUnits": 12000,
+            "staminaBps": 10000,
+            "phase": "available",
+            "forcedRest": false,
+            "warning": false,
+            "reserveExhausted": false,
+            "restMinutes": 0,
+            "slotId": null,
+            "canResume": false,
+            "workload": {
+              "dayIndex": 0,
+              "activeMinutes": 0,
+              "loadUnits": 0,
+              "roleMinutes": {
+                "cashier": 0,
+                "restock": 0,
+                "consultation": 0,
+                "cook": 0,
+                "service": 0
+              },
+              "actualSwitches": 0,
+              "restMinutes": 0,
+              "lastWorkRole": null
+            },
+            "consecutiveOverloadDays": 0
+          },
+          "work": {
+            "phase": "idle",
+            "position": {
+              "x": 472,
+              "y": 56
+            },
+            "motionRevision": 0,
+            "walkTrace": [],
+            "walkSpeedPxPerMinute": 80,
+            "targetShelfId": null,
+            "targetName": null,
+            "statusLabel": "待命"
+          },
+          "task": "idle",
+          "policy": {
+            "actorId": "employee_market_helper",
+            "orderedRoles": [
+              "cashier"
+            ],
+            "primaryUnavailableSinceMinute": null,
+            "returnPendingRole": null
+          },
+          "profile": {
+            "employeeId": "employee_market_helper",
+            "profileRevision": "starter-endurance-v1",
+            "capacityUnits": 12000,
+            "restRecoveryMultiplierBps": 9500
+          }
+        },
+        {
+          "id": "employee_young_clerk",
+          "name": "年轻店员",
+          "e": {
+            "staminaUnits": 10000,
+            "capacityUnits": 10000,
+            "staminaBps": 10000,
+            "phase": "available",
+            "forcedRest": false,
+            "warning": false,
+            "reserveExhausted": false,
+            "restMinutes": 0,
+            "slotId": null,
+            "canResume": false,
+            "workload": {
+              "dayIndex": 0,
+              "activeMinutes": 0,
+              "loadUnits": 0,
+              "roleMinutes": {
+                "cashier": 0,
+                "restock": 0,
+                "consultation": 0,
+                "cook": 0,
+                "service": 0
+              },
+              "actualSwitches": 0,
+              "restMinutes": 0,
+              "lastWorkRole": null
+            },
+            "consecutiveOverloadDays": 0
+          },
+          "work": {
+            "phase": "idle",
+            "position": {
+              "x": 472,
+              "y": 56
+            },
+            "motionRevision": 0,
+            "walkTrace": [],
+            "walkSpeedPxPerMinute": 80,
+            "targetShelfId": null,
+            "targetName": null,
+            "statusLabel": "待命"
+          },
+          "task": "idle",
+          "policy": {
+            "actorId": "employee_young_clerk",
+            "orderedRoles": [
+              "restock"
+            ],
+            "primaryUnavailableSinceMinute": null,
+            "returnPendingRole": null
+          },
+          "profile": {
+            "employeeId": "employee_young_clerk",
+            "profileRevision": "starter-endurance-v1",
+            "capacityUnits": 10000,
+            "restRecoveryMultiplierBps": 10000
+          }
+        }
+      ]
+    },
+    {
+      "label": "actual work transfer and stamina used before rest",
+      "pass": true,
+      "detail": {
+        "p": {
+          "x": 440.04737854124386,
+          "y": 132.45243709969253
+        },
+        "mode": "backroom-rest-v1",
+        "warehouse": 160,
+        "wallet": 8160,
+        "slots": [
+          {
+            "slotId": "controlled_rest_chair:slot_1",
+            "facilityId": "controlled_rest_chair",
+            "localId": "slot_1",
+            "position": {
+              "gx": 27,
+              "gy": 29,
+              "x": 440,
+              "y": 472
+            },
+            "recoveryUnitsPerMinute": 120,
+            "pathFromEntrance": [
+              "customer_entrance",
+              "nav_29_03",
+              "nav_28_03",
+              "nav_27_03",
+              "nav_27_04",
+              "nav_27_05",
+              "nav_27_06",
+              "nav_27_07",
+              "nav_27_08",
+              "nav_27_09",
+              "nav_27_10",
+              "nav_27_11",
+              "nav_27_12",
+              "nav_27_13",
+              "nav_27_14",
+              "nav_27_15",
+              "nav_27_16",
+              "nav_27_17",
+              "nav_27_18",
+              "nav_27_19",
+              "nav_28_19",
+              "customer_center",
+              "nav_30_19",
+              "nav_31_19",
+              "nav_32_19",
+              "nav_32_20",
+              "nav_32_21",
+              "nav_32_22",
+              "nav_32_23",
+              "nav_32_24",
+              "nav_31_24",
+              "nav_30_24",
+              "nav_29_24",
+              "nav_28_24",
+              "nav_27_24",
+              "nav_27_25",
+              "nav_27_26",
+              "nav_27_27",
+              "nav_27_28",
+              "nav_27_29"
+            ]
+          }
+        ],
+        "facilities": [
+          {
+            "instance": {
+              "id": "controlled_rest_chair",
+              "kind": "rest_chair",
+              "col": 3,
+              "row": 6,
+              "rotation": 0
+            },
+            "catalog": {
+              "kind": "rest_chair",
+              "name": "休息椅",
+              "cols": 1,
+              "rows": 1,
+              "slots": 1,
+              "recoveryUnitsPerMinute": 120,
+              "installCostCents": 1500
+            },
+            "rect": {
+              "x": 400,
+              "y": 512,
+              "width": 80,
+              "height": 80
+            },
+            "slots": [
+              {
+                "slotId": "controlled_rest_chair:slot_1",
+                "facilityId": "controlled_rest_chair",
+                "localId": "slot_1",
+                "position": {
+                  "gx": 27,
+                  "gy": 29,
+                  "x": 440,
+                  "y": 472
+                },
+                "recoveryUnitsPerMinute": 120,
+                "pathFromEntrance": [
+                  "customer_entrance",
+                  "nav_29_03",
+                  "nav_28_03",
+                  "nav_27_03",
+                  "nav_27_04",
+                  "nav_27_05",
+                  "nav_27_06",
+                  "nav_27_07",
+                  "nav_27_08",
+                  "nav_27_09",
+                  "nav_27_10",
+                  "nav_27_11",
+                  "nav_27_12",
+                  "nav_27_13",
+                  "nav_27_14",
+                  "nav_27_15",
+                  "nav_27_16",
+                  "nav_27_17",
+                  "nav_27_18",
+                  "nav_27_19",
+                  "nav_28_19",
+                  "customer_center",
+                  "nav_30_19",
+                  "nav_31_19",
+                  "nav_32_19",
+                  "nav_32_20",
+                  "nav_32_21",
+                  "nav_32_22",
+                  "nav_32_23",
+                  "nav_32_24",
+                  "nav_31_24",
+                  "nav_30_24",
+                  "nav_29_24",
+                  "nav_28_24",
+                  "nav_27_24",
+                  "nav_27_25",
+                  "nav_27_26",
+                  "nav_27_27",
+                  "nav_27_28",
+                  "nav_27_29"
+                ]
+              }
+            ]
+          }
+        ],
+        "receipt": "layout:0:rest-install:controlled_rest_chair:backroom_rest_bay_01:1500",
+        "ledger": [
+          {
+            "entryId": "entry:layout:0:rest-install:controlled_rest_chair:backroom_rest_bay_01:1500",
+            "transactionId": "layout:0:rest-install:controlled_rest_chair:backroom_rest_bay_01:1500",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 493
+            },
+            "type": "layout",
+            "cashDeltaCents": -1500,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:purchase:rest-v18-h5-stock",
+            "transactionId": "purchase:rest-v18-h5-stock",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 508
+            },
+            "type": "purchase",
+            "cashDeltaCents": -2340,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "nodes": [
+          "MapGraphics",
+          "SeasonDecorationLayer",
+          "TownBase_BackroomDoor",
+          "TownBase_BackroomLoading",
+          "TownBase_RestChairSlot",
+          "TownBase_IsoDoor",
+          "TownProp_warehouse_base",
+          "TownProp_warehouse_small",
+          "TownProp_controlled_rest_chair",
+          "TownProp_prototype_partition_0",
+          "TownProp_shelf_daily_main",
+          "TownProp_shelf_snacks_main",
+          "TownProp_warehouse_wide",
+          "Employee_employee_young_clerk",
+          "Player",
+          "TownProp_prototype_partition_1",
+          "TownProp_shelf_stationery_main",
+          "Employee_employee_market_helper",
+          "TownProp_checkout_counter",
+          "Customer_customer_000002",
+          "PlayerLabel",
+          "TownLabel_BackroomDoor_label",
+          "TownLabel_warehouse_base_label",
+          "TownLabel_BackroomLoading_label",
+          "TownLabel_warehouse_small_label",
+          "TownLabel_warehouse_wide_label",
+          "TownLabel_BackroomZone_label",
+          "TownLabel_RestChair_label",
+          "TownLabel_checkout_counter_label",
+          "TownLabel_shelf_daily_main_label",
+          "TownLabel_shelf_snacks_main_label",
+          "TownLabel_shelf_stationery_main_label",
+          "TownLabel_IsoDoor_label",
+          "EmployeeLabel_employee_young_clerk",
+          "EmployeeLabel_employee_market_helper",
+          "CustomerLabel_customer_000002",
+          "PlayerManualWorkLabel",
+          "PlayerWorkTarget",
+          "CheckoutProgressView",
+          "TownUpper_DoorHighlight",
+          "TownUpper_DoorPrompt",
+          "WorldSpeechBubbleLayer"
+        ],
+        "state": "open",
+        "paused": false,
+        "time": {
+          "dayIndex": 0,
+          "minuteOfDay": 599
+        },
+        "staff": [
+          {
+            "id": "employee_market_helper",
+            "name": "小林",
+            "e": {
+              "staminaUnits": 11744,
+              "capacityUnits": 12000,
+              "staminaBps": 9787,
+              "phase": "available",
+              "forcedRest": false,
+              "warning": false,
+              "reserveExhausted": false,
+              "restMinutes": 0,
+              "slotId": null,
+              "canResume": false,
+              "workload": {
+                "dayIndex": 0,
+                "activeMinutes": 16,
+                "loadUnits": 256,
+                "roleMinutes": {
+                  "cashier": 16,
+                  "restock": 0,
+                  "consultation": 0,
+                  "cook": 0,
+                  "service": 0
+                },
+                "actualSwitches": 0,
+                "restMinutes": 0,
+                "lastWorkRole": "cashier"
+              },
+              "consecutiveOverloadDays": 0
+            },
+            "work": {
+              "phase": "cashier_ready",
+              "position": {
+                "x": 712,
+                "y": 312
+              },
+              "motionRevision": 42,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 71.504,
+              "targetShelfId": null,
+              "targetName": null,
+              "statusLabel": "在台"
+            },
+            "task": "cashier",
+            "policy": {
+              "actorId": "employee_market_helper",
+              "orderedRoles": [
+                "cashier"
+              ],
+              "primaryUnavailableSinceMinute": null,
+              "returnPendingRole": null
+            },
+            "profile": {
+              "employeeId": "employee_market_helper",
+              "profileRevision": "starter-endurance-v1",
+              "capacityUnits": 12000,
+              "restRecoveryMultiplierBps": 9500
+            }
+          },
+          {
+            "id": "employee_young_clerk",
+            "name": "年轻店员",
+            "e": {
+              "staminaUnits": 8790,
+              "capacityUnits": 10000,
+              "staminaBps": 8790,
+              "phase": "available",
+              "forcedRest": false,
+              "warning": false,
+              "reserveExhausted": false,
+              "restMinutes": 0,
+              "slotId": null,
+              "canResume": false,
+              "workload": {
+                "dayIndex": 0,
+                "activeMinutes": 60,
+                "loadUnits": 1210,
+                "roleMinutes": {
+                  "cashier": 0,
+                  "restock": 60,
+                  "consultation": 0,
+                  "cook": 0,
+                  "service": 0
+                },
+                "actualSwitches": 0,
+                "restMinutes": 0,
+                "lastWorkRole": "restock"
+              },
+              "consecutiveOverloadDays": 0
+            },
+            "work": {
+              "phase": "idle",
+              "position": {
+                "x": 280,
+                "y": 104
+              },
+              "motionRevision": 270,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 76.68,
+              "targetShelfId": null,
+              "targetName": null,
+              "statusLabel": "待命"
+            },
+            "task": "idle",
+            "policy": {
+              "actorId": "employee_young_clerk",
+              "orderedRoles": [
+                "restock"
+              ],
+              "primaryUnavailableSinceMinute": 570,
+              "returnPendingRole": null
+            },
+            "profile": {
+              "employeeId": "employee_young_clerk",
+              "profileRevision": "starter-endurance-v1",
+              "capacityUnits": 10000,
+              "restRecoveryMultiplierBps": 10000
+            }
+          }
+        ],
+        "claims": [
+          {
+            "actorId": "employee_market_helper",
+            "role": "cashier",
+            "jobKey": "checkout:shop_main",
+            "targetId": "checkout_counter",
+            "claimedAtMinute": 584,
+            "lastProgressMinute": 599,
+            "phase": "in_progress",
+            "drainReason": null
+          }
+        ],
+        "transfers": [
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_1:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_snacks\",12]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_snacks",
+            "quantity": 12,
+            "costCents": 780
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_2:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_snacks\",12]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_snacks",
+            "quantity": 12,
+            "costCents": 780
+          }
+        ],
+        "chairOpen": false
+      }
+    },
+    {
+      "label": "real employee route, one chair and peer fallback with actual recovery rates",
+      "pass": true,
+      "detail": {
+        "travelled": true,
+        "facility": true,
+        "peerHere": true,
+        "rateSeat": true,
+        "rateHere": true,
+        "records": [
+          {
+            "minute": 601,
+            "id": "employee_market_helper",
+            "phase": "draining",
+            "units": 11708,
+            "delta": -18,
+            "work": "cashier_ready",
+            "p": {
+              "x": 712,
+              "y": 312
+            },
+            "slot": null,
+            "claims": [
+              {
+                "actorId": "employee_young_clerk",
+                "role": "rest",
+                "jobKey": "rest:controlled_rest_chair:slot_1",
+                "targetId": "controlled_rest_chair:slot_1",
+                "claimedAtMinute": 601,
+                "lastProgressMinute": 601,
+                "phase": "claimed",
+                "drainReason": null
+              }
+            ]
+          },
+          {
+            "minute": 601,
+            "id": "employee_young_clerk",
+            "phase": "to_rest",
+            "units": 8790,
+            "delta": 0,
+            "work": "to_rest",
+            "p": {
+              "x": 280,
+              "y": 104
+            },
+            "slot": "controlled_rest_chair:slot_1",
+            "claims": [
+              {
+                "actorId": "employee_young_clerk",
+                "role": "rest",
+                "jobKey": "rest:controlled_rest_chair:slot_1",
+                "targetId": "controlled_rest_chair:slot_1",
+                "claimedAtMinute": 601,
+                "lastProgressMinute": 601,
+                "phase": "claimed",
+                "drainReason": null
+              }
+            ]
+          },
+          {
+            "minute": 602,
+            "id": "employee_market_helper",
+            "phase": "draining",
+            "units": 11690,
+            "delta": -18,
+            "work": "cashier_ready",
+            "p": {
+              "x": 712,
+              "y": 312
+            },
+            "slot": null,
+            "claims": [
+              {
+                "actorId": "employee_young_clerk",
+                "role": "rest",
+                "jobKey": "rest:controlled_rest_chair:slot_1",
+                "targetId": "controlled_rest_chair:slot_1",
+                "claimedAtMinute": 601,
+                "lastProgressMinute": 602,
+                "phase": "in_progress",
+                "drainReason": null
+              }
+            ]
+          },
+          {
+            "minute": 602,
+            "id": "employee_young_clerk",
+            "phase": "to_rest",
+            "units": 8776,
+            "delta": -14,
+            "work": "to_rest",
+            "p": {
+              "x": 327.361166004061,
+              "y": 152
+            },
+            "slot": "controlled_rest_chair:slot_1",
+            "claims": [
+              {
+                "actorId": "employee_young_clerk",
+                "role": "rest",
+                "jobKey": "rest:controlled_rest_chair:slot_1",
+                "targetId": "controlled_rest_chair:slot_1",
+                "claimedAtMinute": 601,
+                "lastProgressMinute": 602,
+                "phase": "in_progress",
+                "drainReason": null
+              }
+            ]
+          },
+          {
+            "minute": 603,
+            "id": "employee_market_helper",
+            "phase": "draining",
+            "units": 11672,
+            "delta": -18,
+            "work": "cashier_ready",
+            "p": {
+              "x": 712,
+              "y": 312
+            },
+            "slot": null,
+            "claims": [
+              {
+                "actorId": "employee_young_clerk",
+                "role": "rest",
+                "jobKey": "rest:controlled_rest_chair:slot_1",
+                "targetId": "controlled_rest_chair:slot_1",
+                "claimedAtMinute": 601,
+                "lastProgressMinute": 603,
+                "phase": "in_progress",
+                "drainReason": null
+              }
+            ]
+          },
+          {
+            "minute": 603,
+            "id": "employee_young_clerk",
+            "phase": "to_rest",
+            "units": 8762,
+            "delta": -14,
+            "work": "to_rest",
+            "p": {
+              "x": 403.93716600406094,
+              "y": 152
+            },
+            "slot": "controlled_rest_chair:slot_1",
+            "claims": [
+              {
+                "actorId": "employee_young_clerk",
+                "role": "rest",
+                "jobKey": "rest:controlled_rest_chair:slot_1",
+                "targetId": "controlled_rest_chair:slot_1",
+                "claimedAtMinute": 601,
+                "lastProgressMinute": 603,
+                "phase": "in_progress",
+                "drainReason": null
+              }
+            ]
+          },
+          {
+            "minute": 604,
+            "id": "employee_market_helper",
+            "phase": "draining",
+            "units": 11654,
+            "delta": -18,
+            "work": "cashier_ready",
+            "p": {
+              "x": 712,
+              "y": 312
+            },
+            "slot": null,
+            "claims": [
+              {
+                "actorId": "employee_young_clerk",
+                "role": "rest",
+                "jobKey": "rest:controlled_rest_chair:slot_1",
+                "targetId": "controlled_rest_chair:slot_1",
+                "claimedAtMinute": 601,
+                "lastProgressMinute": 604,
+                "phase": "in_progress",
+                "drainReason": null
+              }
+            ]
+          },
+          {
+            "minute": 604,
+            "id": "employee_young_clerk",
+            "phase": "to_rest",
+            "units": 8748,
+            "delta": -14,
+            "work": "to_rest",
+            "p": {
+              "x": 440,
+              "y": 192.47316600406094
+            },
+            "slot": "controlled_rest_chair:slot_1",
+            "claims": [
+              {
+                "actorId": "employee_young_clerk",
+                "role": "rest",
+                "jobKey": "rest:controlled_rest_chair:slot_1",
+                "targetId": "controlled_rest_chair:slot_1",
+                "claimedAtMinute": 601,
+                "lastProgressMinute": 604,
+                "phase": "in_progress",
+                "drainReason": null
+              }
+            ]
+          },
+          {
+            "minute": 605,
+            "id": "employee_market_helper",
+            "phase": "draining",
+            "units": 11636,
+            "delta": -18,
+            "work": "cashier_ready",
+            "p": {
+              "x": 712,
+              "y": 312
+            },
+            "slot": null,
+            "claims": [
+              {
+                "actorId": "employee_young_clerk",
+                "role": "rest",
+                "jobKey": "rest:controlled_rest_chair:slot_1",
+                "targetId": "controlled_rest_chair:slot_1",
+                "claimedAtMinute": 601,
+                "lastProgressMinute": 605,
+                "phase": "in_progress",
+                "drainReason": null
+              }
+            ]
+          },
+          {
+            "minute": 605,
+            "id": "employee_young_clerk",
+            "phase": "to_rest",
+            "units": 8734,
+            "delta": -14,
+            "work": "to_rest",
+            "p": {
+              "x": 440,
+              "y": 268.9691660040609
+            },
+            "slot": "controlled_rest_chair:slot_1",
+            "claims": [
+              {
+                "actorId": "employee_young_clerk",
+                "role": "rest",
+                "jobKey": "rest:controlled_rest_chair:slot_1",
+                "targetId": "controlled_rest_chair:slot_1",
+                "claimedAtMinute": 601,
+                "lastProgressMinute": 605,
+                "phase": "in_progress",
+                "drainReason": null
+              }
+            ]
+          },
+          {
+            "minute": 606,
+            "id": "employee_market_helper",
+            "phase": "draining",
+            "units": 11618,
+            "delta": -18,
+            "work": "cashier_ready",
+            "p": {
+              "x": 712,
+              "y": 312
+            },
+            "slot": null,
+            "claims": [
+              {
+                "actorId": "employee_young_clerk",
+                "role": "rest",
+                "jobKey": "rest:controlled_rest_chair:slot_1",
+                "targetId": "controlled_rest_chair:slot_1",
+                "claimedAtMinute": 601,
+                "lastProgressMinute": 606,
+                "phase": "in_progress",
+                "drainReason": null
+              }
+            ]
+          },
+          {
+            "minute": 606,
+            "id": "employee_young_clerk",
+            "phase": "to_rest",
+            "units": 8720,
+            "delta": -14,
+            "work": "to_rest",
+            "p": {
+              "x": 473.42516600406094,
+              "y": 312
+            },
+            "slot": "controlled_rest_chair:slot_1",
+            "claims": [
+              {
+                "actorId": "employee_young_clerk",
+                "role": "rest",
+                "jobKey": "rest:controlled_rest_chair:slot_1",
+                "targetId": "controlled_rest_chair:slot_1",
+                "claimedAtMinute": 601,
+                "lastProgressMinute": 606,
+                "phase": "in_progress",
+                "drainReason": null
+              }
+            ]
+          },
+          {
+            "minute": 607,
+            "id": "employee_market_helper",
+            "phase": "draining",
+            "units": 11600,
+            "delta": -18,
+            "work": "cashier_ready",
+            "p": {
+              "x": 712,
+              "y": 312
+            },
+            "slot": null,
+            "claims": [
+              {
+                "actorId": "employee_young_clerk",
+                "role": "rest",
+                "jobKey": "rest:controlled_rest_chair:slot_1",
+                "targetId": "controlled_rest_chair:slot_1",
+                "claimedAtMinute": 601,
+                "lastProgressMinute": 607,
+                "phase": "in_progress",
+                "drainReason": null
+              }
+            ]
+          },
+          {
+            "minute": 607,
+            "id": "employee_young_clerk",
+            "phase": "to_rest",
+            "units": 8706,
+            "delta": -14,
+            "work": "to_rest",
+            "p": {
+              "x": 520,
+              "y": 341.84116600406094
+            },
+            "slot": "controlled_rest_chair:slot_1",
+            "claims": [
+              {
+                "actorId": "employee_young_clerk",
+                "role": "rest",
+                "jobKey": "rest:controlled_rest_chair:slot_1",
+                "targetId": "controlled_rest_chair:slot_1",
+                "claimedAtMinute": 601,
+                "lastProgressMinute": 607,
+                "phase": "in_progress",
+                "drainReason": null
+              }
+            ]
+          },
+          {
+            "minute": 608,
+            "id": "employee_market_helper",
+            "phase": "resting_here",
+            "units": 11600,
+            "delta": 0,
+            "work": "idle",
+            "p": {
+              "x": 712,
+              "y": 312
+            },
+            "slot": null,
+            "claims": [
+              {
+                "actorId": "employee_young_clerk",
+                "role": "rest",
+                "jobKey": "rest:controlled_rest_chair:slot_1",
+                "targetId": "controlled_rest_chair:slot_1",
+                "claimedAtMinute": 601,
+                "lastProgressMinute": 608,
+                "phase": "in_progress",
+                "drainReason": null
+              }
+            ]
+          },
+          {
+            "minute": 608,
+            "id": "employee_young_clerk",
+            "phase": "to_rest",
+            "units": 8692,
+            "delta": -14,
+            "work": "to_rest",
+            "p": {
+              "x": 493.7828339959391,
+              "y": 392
+            },
+            "slot": "controlled_rest_chair:slot_1",
+            "claims": [
+              {
+                "actorId": "employee_young_clerk",
+                "role": "rest",
+                "jobKey": "rest:controlled_rest_chair:slot_1",
+                "targetId": "controlled_rest_chair:slot_1",
+                "claimedAtMinute": 601,
+                "lastProgressMinute": 608,
+                "phase": "in_progress",
+                "drainReason": null
+              }
+            ]
+          },
+          {
+            "minute": 609,
+            "id": "employee_market_helper",
+            "phase": "resting_here",
+            "units": 11676,
+            "delta": 76,
+            "work": "idle",
+            "p": {
+              "x": 712,
+              "y": 312
+            },
+            "slot": null,
+            "claims": [
+              {
+                "actorId": "employee_young_clerk",
+                "role": "rest",
+                "jobKey": "rest:controlled_rest_chair:slot_1",
+                "targetId": "controlled_rest_chair:slot_1",
+                "claimedAtMinute": 601,
+                "lastProgressMinute": 609,
+                "phase": "in_progress",
+                "drainReason": null
+              }
+            ]
+          },
+          {
+            "minute": 609,
+            "id": "employee_young_clerk",
+            "phase": "to_rest",
+            "units": 8678,
+            "delta": -14,
+            "work": "to_rest",
+            "p": {
+              "x": 440,
+              "y": 414.5531660040609
+            },
+            "slot": "controlled_rest_chair:slot_1",
+            "claims": [
+              {
+                "actorId": "employee_young_clerk",
+                "role": "rest",
+                "jobKey": "rest:controlled_rest_chair:slot_1",
+                "targetId": "controlled_rest_chair:slot_1",
+                "claimedAtMinute": 601,
+                "lastProgressMinute": 609,
+                "phase": "in_progress",
+                "drainReason": null
+              }
+            ]
+          },
+          {
+            "minute": 610,
+            "id": "employee_market_helper",
+            "phase": "resting_here",
+            "units": 11752,
+            "delta": 76,
+            "work": "idle",
+            "p": {
+              "x": 712,
+              "y": 312
+            },
+            "slot": null,
+            "claims": [
+              {
+                "actorId": "employee_young_clerk",
+                "role": "rest",
+                "jobKey": "rest:controlled_rest_chair:slot_1",
+                "targetId": "controlled_rest_chair:slot_1",
+                "claimedAtMinute": 601,
+                "lastProgressMinute": 610,
+                "phase": "in_progress",
+                "drainReason": null
+              }
+            ]
+          },
+          {
+            "minute": 610,
+            "id": "employee_young_clerk",
+            "phase": "resting_facility",
+            "units": 8664,
+            "delta": -14,
+            "work": "resting_facility",
+            "p": {
+              "x": 440,
+              "y": 472
+            },
+            "slot": "controlled_rest_chair:slot_1",
+            "claims": [
+              {
+                "actorId": "employee_young_clerk",
+                "role": "rest",
+                "jobKey": "rest:controlled_rest_chair:slot_1",
+                "targetId": "controlled_rest_chair:slot_1",
+                "claimedAtMinute": 601,
+                "lastProgressMinute": 610,
+                "phase": "in_progress",
+                "drainReason": null
+              }
+            ]
+          },
+          {
+            "minute": 612,
+            "id": "employee_market_helper",
+            "phase": "resting_here",
+            "units": 11904,
+            "delta": 152,
+            "work": "idle",
+            "p": {
+              "x": 712,
+              "y": 312
+            },
+            "slot": null,
+            "claims": [
+              {
+                "actorId": "employee_young_clerk",
+                "role": "rest",
+                "jobKey": "rest:controlled_rest_chair:slot_1",
+                "targetId": "controlled_rest_chair:slot_1",
+                "claimedAtMinute": 601,
+                "lastProgressMinute": 612,
+                "phase": "in_progress",
+                "drainReason": null
+              }
+            ]
+          },
+          {
+            "minute": 612,
+            "id": "employee_young_clerk",
+            "phase": "resting_facility",
+            "units": 8904,
+            "delta": 240,
+            "work": "resting_facility",
+            "p": {
+              "x": 440,
+              "y": 472
+            },
+            "slot": "controlled_rest_chair:slot_1",
+            "claims": [
+              {
+                "actorId": "employee_young_clerk",
+                "role": "rest",
+                "jobKey": "rest:controlled_rest_chair:slot_1",
+                "targetId": "controlled_rest_chair:slot_1",
+                "claimedAtMinute": 601,
+                "lastProgressMinute": 612,
+                "phase": "in_progress",
+                "drainReason": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "label": "no runtime or network error",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "url": "http://127.0.0.1:18037/town-shop-042c2/"
+}
