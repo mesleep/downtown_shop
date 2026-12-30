@@ -35,4 +35,24 @@ describe("035A production crowd visits",()=>{
    const exp=r.customerSimulation.getCustomerExperience();expect(exp.samples).toBeGreaterThan(0);expect(exp.samples).toBeLessThanOrEqual(20);expect(new Set(exp.recent.map(e=>e.customerId)).size).toBe(exp.samples);
    const before=r.exportSaveSnapshot(save);expect(before.schemaVersion).toBe(9);const restored=GameRuntime.restoreFromSave(before,config);advanceSaveRuntimeBy(r,20);advanceSaveRuntimeBy(restored,20);expect(restored.exportSaveSnapshot(save)).toEqual(r.exportSaveSnapshot(save));
  });
+
+ it("strict outer v9 rejects downgrades, missing profiles and malformed customer data",()=>{
+   const r=fresh(),snapshot=r.exportSaveSnapshot(save);
+   const clone=()=>JSON.parse(JSON.stringify(snapshot));
+   for(const alter of [(s:any)=>s.schemaVersion=8,(s:any)=>delete s.customerSimulation.crowdMode,(s:any)=>s.customerSimulation.schemaVersion=2,(s:any)=>s.customerSimulation.experience=[{customerId:"customer_000001",score:200}]]){
+     const changed=clone();alter(changed);expect(()=>GameRuntime.restoreFromSave(changed,config)).toThrow();
+   }
+   const old=GameRuntime.createNewFromConfig(config,undefined,undefined,undefined,"coarse80-v1","physical-v1");
+   const oldSave=old.exportSaveSnapshot(save);expect(oldSave.schemaVersion).toBe(8);expect(GameRuntime.restoreFromSave(oldSave,config).exportSaveSnapshot(save)).toEqual(oldSave);
+ });
+ it("actual comfort observation persists bounded, single final experience",()=>{
+   const r=fresh();stockShopForSales(r,5,{warehouseEach:1});
+   r.customerSimulation.setExperiencePolicy({observeComfortAt:()=>99,scoreAdjustment:()=>99});
+   advanceSaveRuntimeBy(r,80);
+   expect(r.customerSimulation.getActiveCustomers().some(c=>c.crowdComfort===7)).toBe(true);
+   const saved=r.exportSaveSnapshot(save),restored=GameRuntime.restoreFromSave(saved,config);
+   expect(restored.exportSaveSnapshot(save)).toEqual(saved);
+   advanceSaveRuntimeBy(r,160);
+   const ratings=r.customerSimulation.getCustomerExperience().recent;expect(ratings.length).toBeGreaterThan(0);expect(ratings.every(e=>e.comfort===7&&e.score>=0&&e.score<=100)).toBe(true);
+ });
 });
