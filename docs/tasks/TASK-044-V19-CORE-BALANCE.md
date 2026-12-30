@@ -28,3 +28,6 @@
 
 ## 根确认后的正式候选配置（修改前）
 根确认方案：v19独立小店租500分/日；以下10个原始基础进货 SKU 按原采购价85%四舍五入到分：item_bottled_water、item_spicy_snack、item_instant_noodle、item_potato_chips、item_biscuit、item_gel_pen、item_exercise_book、item_boxed_milk、item_eraser、item_chewing_gum。其余热食原料/成品、餐巾纸、零售价等不变；员工10元、现有首账日(dayIndex=1)、客流20/65%/3、120启动、扫码50均不变。使用现有 parseItems、parseFinanceRules 完整校验非负分值/合法配置，显式固定ID列表避免不小心降热食成本。仅 withDailyOperationsConfig 的第一次调用做正规覆盖，already enabled 再调用原样返回，不重复打折。不得为了鼓励补货填假销量。旧v16及v17/v18继续走其原overlay，价格及原fingerprint不变；v19候选未发版，新的配置指纹严格拒绝原未发布v19配置。后续 v20 建于真实daily模式同一价/费，不另减少。实际默认v19（无实验覆盖）必须逐字段复现已选策略的三种子真实7日账本，及回归原有模式。
+
+### 正式候选覆盖后验证
+无历史试验参数覆盖的 AUDIT_044_V19=1 默认正式v19，真七日三种子与选中 margin85_rent50_normal 记录逐字段完全相同（包括真实采购所付金额、顾客、营业人分钟、账单、余额）。另验证10个基础SKU实际成本、真实采购扣款，热食/纸巾/零售价不变，v16/v18原成本租金及指纹不变，未发布旧v19候选的原价原租指纹严格拒绝。历史其它策略复现在432de74的代码；当前审计入口专为实际v19默认值重跑，避免对批准的正式配置再次折扣。

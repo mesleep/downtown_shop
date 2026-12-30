@@ -1511,7 +1511,12 @@ export function withEquipmentGrowthConfig(base:GameConfigRegistry):GameConfigReg
 export function withDailyOperationsConfig(base:GameConfigRegistry):GameConfigRegistry{
  if(base.getDailyOperationsMode())return base;
  const catalog=base.getEquipmentGrowthCatalog();if(!catalog)throw Error("DAILY_OPERATIONS_REQUIRES_EQUIPMENT_GROWTH");
+ // Only the ten original shelf SKUs, not food materials, finished meals or later add-ons.
+ const openingIds=new Set(["item_bottled_water","item_spicy_snack","item_instant_noodle","item_potato_chips","item_biscuit","item_gel_pen","item_exercise_book","item_boxed_milk","item_eraser","item_chewing_gum"]);
+ for(const id of Array.from(openingIds))base.getItem(id);
+ const items=parseItems({schemaVersion:1,items:base.getItems().map(item=>openingIds.has(item.id)?{...item,basePurchasePriceCents:Math.max(1,Math.round(item.basePurchasePriceCents*8500/10000))}:item)});
+ const finance=parseFinanceRules({...base.getFinanceRules(),dailyRentCents:500});
  const manifest={...base.getManifest(),contentVersion:base.getContentVersion()+"+daily-operations-v1"};
- return new GameConfigRegistry(manifest,base.getBalance(),base.getCategories(),base.getItems(),base.getSuppliers(),base.getEquipment(),base.getShopLevels(),base.getShops(),base.getRegionRegistry(),
-  {schemaVersion:1,archetypes:base.getCustomerArchetypes()},base.getCustomerSpawnRules(),base.getCustomerRoutes(),base.getCheckoutRules(),base.getEmployees(),base.getFinanceRules(),base.getGrowthRules(),base.getStoreLayout(),base.getStoreLayoutDiagnostics(),catalog,"daily-operations-v1");
+ return new GameConfigRegistry(manifest,base.getBalance(),base.getCategories(),items,base.getSuppliers(),base.getEquipment(),base.getShopLevels(),base.getShops(),base.getRegionRegistry(),
+  {schemaVersion:1,archetypes:base.getCustomerArchetypes()},base.getCustomerSpawnRules(),base.getCustomerRoutes(),base.getCheckoutRules(),base.getEmployees(),finance,base.getGrowthRules(),base.getStoreLayout(),base.getStoreLayoutDiagnostics(),catalog,"daily-operations-v1");
 }

@@ -5,7 +5,10 @@ import {currentAbsMinute, EMPTY_UI_SEQUENCES} from "../../fixtures/save/SaveRunt
 import {buildStoreAccessNavigation,validateStoreLayoutAccessibility,isSegmentClearOfRects,type StoreAccessCell,type StoreAccessPoint} from "../../../assets/scripts/domain/layout/StoreAccessibility";
 import {SaveSlotStore} from "../../../assets/scripts/infrastructure/storage/SaveSlotStore";
 import {EQUIPMENT_GROWTH_MAIN_KEY,EQUIPMENT_GROWTH_BACKUP_KEY} from "../../../assets/scripts/domain/shop/CheckoutDeviceCatalog";
-import {buildGameConfigRegistry} from "../../../assets/scripts/domain/config/ConfigValidator";
+import {canonicalJson,collectConfigFingerprintData,fnv1a64Hex,computeConfigFingerprint} from "../../../assets/scripts/application/save/ConfigFingerprint";
+import {withPreparedFoodConfig} from "../../../assets/scripts/domain/prepared-food/PreparedFoodCatalog";
+import {withBackroomLayoutConfig,withBackroomRestConfig} from "../../../assets/scripts/domain/config/BackroomLayoutConfig";
+import {buildGameConfigRegistry,withDailyOperationsConfig,withEquipmentGrowthConfig} from "../../../assets/scripts/domain/config/ConfigValidator";
 import {DAILY_OPERATIONS_MAIN_KEY,DAILY_OPERATIONS_BACKUP_KEY} from "../../../assets/scripts/domain/shop/ShopOperation";
 const options={savedAt:"2026-12-30T09:00:00.000Z",saveId:"v16-device-test",uiSequences:EMPTY_UI_SEQUENCES};
 const old=()=>GameRuntime.createNewFromConfig(config,undefined,undefined,undefined,"coarse80-v1","physical-v1","crowd-v1","management-v1","prepared-food-v1","manual-work-v1","solo-start-v1","scheduled-work-v1","endurance-v1","equipment-growth-v1");
@@ -73,6 +76,32 @@ async function exit(r:GameRuntime,id:string){walkInteraction(r,id);await r.navig
 function until(r:GameRuntime,time:number){tick(r,time-currentAbsMinute(r));}
 
 describe("044 actual daily operations independent v19",()=>{
+ it("selected v19 opening cost only; v16/v18 and added recipes remain unchanged, earlier candidate fingerprint refused",()=>{
+   const v16=withEquipmentGrowthConfig(withPreparedFoodConfig(config));
+   const v18=withBackroomRestConfig(withBackroomLayoutConfig(v16)),old16Hash=computeConfigFingerprint(v16),old18Hash=computeConfigFingerprint(v18);
+   const modern=withDailyOperationsConfig(v16);
+   expect(modern.getFinanceRules()).toEqual({...v16.getFinanceRules(),dailyRentCents:500});
+   expect(modern.getCustomerSpawnRules()).toEqual(v16.getCustomerSpawnRules());
+   const opening=config.getItems().map(i=>i.id);
+   expect(opening).toHaveLength(10);
+   for(const item of v16.getItems()){
+     expect(v18.getItem(item.id)).toEqual(item);
+     expect(modern.getItem(item.id)).toEqual(opening.includes(item.id)?{...item,basePurchasePriceCents:Math.round(item.basePurchasePriceCents*.85)}:item);
+   }
+   expect(withDailyOperationsConfig(modern)).toBe(modern);
+   expect(v16.getFinanceRules().dailyRentCents).toBe(1000);expect(v18.getFinanceRules().dailyRentCents).toBe(1000);
+   expect(computeConfigFingerprint(v16)).toBe(old16Hash);expect(computeConfigFingerprint(v18)).toBe(old18Hash);
+   const r=fresh(),save=r.exportSaveSnapshot(options);
+   const earlier={...collectConfigFingerprintData(modern),getItems:v16.getItems(),getFinanceRules:v16.getFinanceRules()};
+   const oldCandidate="fnv1a64:"+fnv1a64Hex(canonicalJson(earlier));
+   expect(oldCandidate).not.toBe(save.configFingerprint);
+   expect(()=>GameRuntime.restoreFromSave({...save,configFingerprint:oldCandidate},config)).toThrow(/FINGERPRINT_MISMATCH/);
+   const cart=opening.map(itemId=>({itemId,quantity:3}));
+   const expected=cart.reduce((n,row)=>n+row.quantity*modern.getItem(row.itemId).basePurchasePriceCents,0);
+   const paid=r.economy.purchaseStock({purchaseId:"044-selected-cost",shopId:r.economy.shopId,supplierId:"supplier_market",lines:cart},r.session.getTime());
+   expect(paid.totalCostCents).toBe(expected);expect(r.economy.getWalletBalanceCents()).toBe(12000-expected);
+   restore(r);
+ });
  it("starts closed at 08 with a real paid cashier, permits market trip and shelf haul; open and safely drain real customer checkout",async()=>{
   let r=fresh();const first=r.employment!.getContracts()[0]!,id=first.employeeId;
   expect(r.shopOperation.getState()).toBe("closed");expect(r.getOperatingMinute()).toBe(480);
@@ -112,7 +141,7 @@ describe("044 actual daily operations independent v19",()=>{
   expect(()=>r.sleepUntilNextMorning()).toThrow();
   r=restore(r);expect(r.config.getDailyOperationsMode()).toBe("daily-operations-v1");
   expect(r.shopOperation.isClosed()).toBe(true);
-  const ledgerBefore=r.economy.getLedgerEntries().length;until(r,2040);expect(r.operatingFinance.getTotals().rentPaidCents).toBe(1000);expect(r.economy.getLedgerEntries().length).toBe(ledgerBefore+1);
+  const ledgerBefore=r.economy.getLedgerEntries().length;until(r,2040);expect(r.operatingFinance.getTotals().rentPaidCents).toBe(500);expect(r.economy.getLedgerEntries().length).toBe(ledgerBefore+1);
  });
  it("nighttime skip exactly equals minute-by-minute actual staff wages, rent, calendar and weather; already due remain debts, not discarded",()=>{
   const raw=readProductionConfigRaw(),collections=new Map(raw.collections),finance=collections.get("finance_rules") as Record<string,unknown>;
@@ -121,13 +150,13 @@ describe("044 actual daily operations independent v19",()=>{
   until(r,1200);until(reference,1200);expect(r.getSleepQuote()?.eligible).toBe(true);
   const start=r.economy.getWalletBalanceCents();r.sleepUntilNextMorning();until(reference,1920);
   expect(r.exportSaveSnapshot(options)).toEqual(reference.exportSaveSnapshot(options));
-  expect(r.operatingFinance.getTotals().rentPaidCents).toBe(1000);
+  expect(r.operatingFinance.getTotals().rentPaidCents).toBe(500);
   expect(r.operatingFinance.getTotals().wagesPaidCents).toBe(r.employment!.getContracts()[0]!.wageCents);
   expect(r.economy.getWalletBalanceCents()).toBe(start-r.operatingFinance.getTotals().totalPaidCents);
   const payRows=r.economy.getLedgerEntries();expect(payRows).toHaveLength(2);
   expect(r.shopOperation.isClosed()).toBe(true);
   // Start in closed shop, spend nearly all actual funds. The same nightly bill machinery keeps debt.
-  const poor=fresh(cfg),item=cfg.getItem(WATER);
+  const poor=fresh(cfg),item=poor.config.getItem(WATER);
   poor.economy.purchaseStock({purchaseId:"044-poor",shopId:poor.economy.shopId,supplierId:"supplier_market",lines:[{itemId:WATER,quantity:Math.min(poor.economy.getContainerCapacity(cfg.getPrimaryShop().warehouseContainerId),Math.floor(12000/item.basePurchasePriceCents))}]},poor.session.getTime());
   until(poor,1200);poor.sleepUntilNextMorning();expect(poor.operatingFinance.getTotals().unpaidCents).toBeGreaterThan(0);expect(poor.operatingFinance.getBills().some(b=>b.status==="overdue")).toBe(true);
  });
