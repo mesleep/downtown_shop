@@ -4,6 +4,12 @@
  * 顾客/收银/订单/预留的排空与一致性由调用方（GameRuntime）根据各自权威数据检查；
  * 这里仅保存状态并提供纯函数判定“是否满足进入 closed 的必要条件”。
  */
+export type DailyOperationsMode="daily-operations-v1";
+export const DAILY_OPERATIONS_MAIN_KEY="town_shop.save.daily-operations.main.v1";
+export const DAILY_OPERATIONS_BACKUP_KEY="town_shop.save.daily-operations.backup.v1";
+export const DAILY_OPERATIONS_MARKER=Object.freeze({schemaVersion:1 as const,mode:"daily-operations-v1" as const});
+export type DailyOperationsMarker=typeof DAILY_OPERATIONS_MARKER;
+export const DAILY_SLEEP_START_MINUTE=1200, DAILY_SLEEP_WAKE_MINUTE=480;
 export type ShopOperationState = "open" | "closing" | "closed";
 
 export interface ShopOperationSnapshot {
@@ -56,6 +62,8 @@ export class ShopOperationService {
     if (!STATES.includes(state)) throw new ShopOperationError("INVALID_SHOP_OPERATION_STATE", `Unknown shop operation state ${String(state)}.`);
     this.state = state;
   }
+
+  public static createClosed(): ShopOperationService { return new ShopOperationService("closed"); }
 
   public static createOpen(): ShopOperationService {
     return new ShopOperationService("open");

@@ -1506,3 +1506,12 @@ export function withEquipmentGrowthConfig(base:GameConfigRegistry):GameConfigReg
  return new GameConfigRegistry(manifest,balance,base.getCategories(),base.getItems(),base.getSuppliers(),base.getEquipment(),base.getShopLevels(),base.getShops(),base.getRegionRegistry(),
   {schemaVersion:1,archetypes:base.getCustomerArchetypes()},spawnRules,base.getCustomerRoutes(),base.getCheckoutRules(),base.getEmployees(),base.getFinanceRules(),growth,base.getStoreLayout(),base.getStoreLayoutDiagnostics(),catalog);
 }
+
+/** 044: independent full-layout v19; no existing mode or content configuration is mutated. */
+export function withDailyOperationsConfig(base:GameConfigRegistry):GameConfigRegistry{
+ if(base.getDailyOperationsMode())return base;
+ const catalog=base.getEquipmentGrowthCatalog();if(!catalog)throw Error("DAILY_OPERATIONS_REQUIRES_EQUIPMENT_GROWTH");
+ const manifest={...base.getManifest(),contentVersion:base.getContentVersion()+"+daily-operations-v1"};
+ return new GameConfigRegistry(manifest,base.getBalance(),base.getCategories(),base.getItems(),base.getSuppliers(),base.getEquipment(),base.getShopLevels(),base.getShops(),base.getRegionRegistry(),
+  {schemaVersion:1,archetypes:base.getCustomerArchetypes()},base.getCustomerSpawnRules(),base.getCustomerRoutes(),base.getCheckoutRules(),base.getEmployees(),base.getFinanceRules(),base.getGrowthRules(),base.getStoreLayout(),base.getStoreLayoutDiagnostics(),catalog,"daily-operations-v1");
+}
