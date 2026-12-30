@@ -57,3 +57,18 @@ export function buildIntentMarkerModel(input:IntentMarkerInput):IntentMarkerMode
   if(consultation&&c.status!=="leaving"){glyph="consult";itemId=consultation.itemId;question=true;if(!t)t=timer("consultation",m,consultation.expiresAtMinute,consultation.askedAtMinute);}
   return {glyph:blocked&&c.status!=="leaving"?"blocked":glyph,underlying:glyph,itemId,timer:t,question};
 }
+
+/** Screen-space icon collision resolution, stable by real actor ID. Keep each icon near its own head. */
+export interface IntentPlacementInput{readonly id:string;readonly model:IntentMarkerModel;readonly x:number;readonly y:number}
+export interface IntentPlacement{readonly id:string;readonly x:number;readonly y:number;readonly visible:boolean}
+export function layoutIntentMarkers(input:readonly IntentPlacementInput[]):readonly IntentPlacement[]{
+  const priority=(m:IntentMarkerModel)=>m.glyph==="blocked"?100:m.glyph==="consult"?90:m.timer?.kind==="patience"?60:m.glyph==="checkout"?40:20;
+  const offsets:readonly [number,number][]=[[0,0],[-30,0],[30,0],[-24,22],[24,22],[0,30]];
+  const result:IntentPlacement[]=[];
+  for(const entry of input.slice().sort((a,b)=>priority(b.model)-priority(a.model)||a.id.localeCompare(b.id))){
+    const found=offsets.find(([dx,dy])=>result.every(p=>!p.visible||Math.abs(entry.x+dx-p.x)>=39||Math.abs(entry.y+dy-p.y)>=43));
+    if(found)result.push({id:entry.id,x:entry.x+found[0],y:entry.y+found[1],visible:true});
+    else result.push({id:entry.id,x:entry.x,y:entry.y,visible:false});
+  }
+  return result;
+}

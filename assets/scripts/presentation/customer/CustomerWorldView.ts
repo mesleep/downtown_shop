@@ -15,7 +15,7 @@ import { isShopIsoRoot, projectShopPoint, viewPoint, setIsoActorFoot, SHOP_ISO_A
 import { applyWorldDepthOrder } from "../world/WorldDepthOrder";
 import { resolveCustomerAppearance } from "../animation/CharacterAppearance";
 import { PrototypeCharacterView, prototypeAppearanceEnabled } from "../animation/PrototypeCharacterView";
-import {buildIntentMarkerModel,type CustomerIntentReads} from "./CustomerIntentMarkerModel";
+import {buildIntentMarkerModel,layoutIntentMarkers,type CustomerIntentReads} from "./CustomerIntentMarkerModel";
 import {INTENT_MARKER_TOP_PX} from "./CustomerIntentMarkerView";
 import { CustomerSpeechPolicy } from "../speech/CustomerSpeechPolicy";
 import { WorldSpeechBubbleView } from "../speech/WorldSpeechBubbleView";
@@ -50,6 +50,7 @@ export class CustomerWorldView {
   private destroyed = false;
   private readonly speechPolicy=new CustomerSpeechPolicy();
   private markerDebug:readonly {id:string;model:ReturnType<typeof buildIntentMarkerModel>}[]=[];
+  private markerLayouts:ReturnType<typeof layoutIntentMarkers>=[];
   private readonly speechView:WorldSpeechBubbleView;
   public constructor(
     private readonly parent: Node,
@@ -90,7 +91,8 @@ export class CustomerWorldView {
     const foot=this.getCustomerVisualScreenPosition(customerId,viewport);if(!foot)return null;
     const body=this.prototypeBodies.get(customerId),scale=isShopIsoRoot(this.parent)?SHOP_ISO_ACTOR_SCALE:1;
     const height=(body?body.profile.height+16:CUSTOMER_STATUS_ICON_ABOVE_HEAD_PX)*scale + INTENT_MARKER_TOP_PX+4;
-    return {x:foot.x,y:foot.y+height};
+    const offset=this.markers.get(customerId)?.getIntentOffset()??{x:0,y:0};
+    return {x:foot.x+offset.x,y:foot.y+height+offset.y};
   }
   public syncSpeech(viewport:{readonly width:number;readonly height:number},deltaSeconds:number,visible=true):void{
     if(this.destroyed)return;
@@ -103,9 +105,11 @@ export class CustomerWorldView {
     const queue=this.simulation.getQueueEntries();
     this.markerDebug=active.map(c=>({id:c.id,model:buildIntentMarkerModel({customer:c,minute,consultation:pending.find(q=>q.customerId===c.id)??null,queue:queue.find(q=>q.customerId===c.id)??null,order:c.orderId?this.intentReads?.getOrder(c.orderId)??null:null,foodVisit:this.intentReads?.getFoodVisit(c.id)??null,blocked:blocked.has(c.id)})}));
     this.markerDebug.forEach(r=>this.markers.get(r.id)?.setIntent(r.model));
+    this.markerLayouts=layoutIntentMarkers(this.markerDebug.flatMap(r=>{const base=this.markers.get(r.id)?.getIntentBase();return base?[{...r,...base}]:[];}));
+    this.markerLayouts.forEach(r=>this.markers.get(r.id)?.applyIntentPlacement(r.x,r.y,r.visible));
     this.speechView.sync(candidates,id=>this.getCustomerSpeechAnchor(id,viewport),viewport,deltaSeconds,visible);
   }
-  public getIntentMarkerDebugState(){return this.markerDebug.map(x=>({id:x.id,model:{...x.model,timer:x.model.timer?{...x.model.timer}:null}}));}
+  public getIntentMarkerDebugState(){return this.markerDebug.map(x=>({id:x.id,model:{...x.model,timer:x.model.timer?{...x.model.timer}:null},placement:this.markerLayouts.find(p=>p.id===x.id)??null}));}
   public getSpeechDebugState(){return this.speechView.getDebugState();}
     /** TASK-009J diagnostics: current presentation waypoint target for a customer, or null. */
   public getPresentationRouteTarget(customerId: string): { x: number; y: number } | null {
@@ -227,6 +231,7 @@ export class CustomerWorldView {
     this.speechView.destroy();
     this.speechPolicy.clear();
     this.markerDebug=[];
+    this.markerLayouts=[];
     this.nodes.clear();
     this.markers.clear();
     this.lastPositions.clear();

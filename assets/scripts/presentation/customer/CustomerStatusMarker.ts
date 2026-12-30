@@ -32,6 +32,10 @@ export class CustomerStatusMarker {
   private lastOpacity = -1;
   private hasArt = false;
   private intentView:CustomerIntentMarkerView|null=null;
+  private base={x:0,y:0};
+  public getIntentBase(){return {...this.base};}
+  public getIntentOffset(){return {x:this.node.position.x-this.base.x,y:this.node.position.y-this.base.y};}
+  public applyIntentPlacement(x:number,y:number,visible:boolean):void{if(this.node.isValid){this.node.setPosition(x,y,0);if(this.intentView)this.intentView.node.active=visible;}}
   public setIntent(model:IntentMarkerModel):void{
     if(!this.node.isValid)return;
     if(!this.intentView)this.intentView=new CustomerIntentMarkerView(this.node,this.art);
@@ -83,6 +87,7 @@ export class CustomerStatusMarker {
       const visual=viewPoint(this.node.parent,footX,footY);
       this.node.setPosition(visual.x + pose.offsetX,visual.y + height*SHOP_ISO_ACTOR_SCALE + pose.offsetY,0);
     }else this.node.setPosition(footX + pose.offsetX,footY + height + pose.offsetY,0);
+    this.base={x:this.node.position.x,y:this.node.position.y};
     this.applyArt(frame);
     const alpha = Math.round(Math.max(0, Math.min(1, pose.opacity)) * 255);
     if (alpha !== this.lastOpacity) {

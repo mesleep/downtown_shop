@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {buildIntentMarkerModel,type IntentMarkerInput} from "../../../assets/scripts/presentation/customer/CustomerIntentMarkerModel";
+import {buildIntentMarkerModel,layoutIntentMarkers,type IntentMarkerInput} from "../../../assets/scripts/presentation/customer/CustomerIntentMarkerModel";
 import type {StoreCustomerRecord} from "../../../assets/scripts/domain/customer/CustomerStoreSimulation";
 import type {CustomerConsultationRequest} from "../../../assets/scripts/application/customer/CustomerConsultationService";
 import type {FoodVisit} from "../../../assets/scripts/application/prepared-food/PreparedFoodService";
@@ -9,6 +9,7 @@ const queue={customerId:"c",arrival:"arrived",joinedAtMinute:20} as const;
 const order={status:"reserved",lines:[{itemId:"water"}]};
 const project=(customer:Partial<StoreCustomerRecord>={},other:Partial<IntentMarkerInput>={})=>buildIntentMarkerModel({customer:{...base,...customer},minute:30,consultation:null,queue:null,order:null,foodVisit:null,blocked:false,...other});
 describe("actual customer marker semantics and authoritative timers",()=>{
+  it("prioritizes a blocked marker, keeps overlap-free bounded displacement, suppresses only lower priority if needed",()=>{const plain=project(),block=project({status:"walking_to_shelf",plan},{blocked:true});const x=layoutIntentMarkers([{id:"a",model:plain,x:110,y:100},{id:"b",model:block,x:100,y:100}]);expect(x[0]).toMatchObject({id:"b",x:100,y:100,visible:true});expect(x[1]?.visible).toBe(true);expect(Math.abs(x[1]!.x-110)).toBeLessThanOrEqual(30);expect(Math.abs(x[1]!.y-100)).toBeLessThanOrEqual(30);const dense=layoutIntentMarkers(Array.from({length:8},(_,i)=>({id:String(i),model:i===4?block:plain,x:100,y:100})));expect(dense[0]?.id).toBe("4");expect(dense.some(p=>!p.visible)).toBe(true);});
   it("normal browse/walk no countdown; real plan/search product; blocked current state distinct",()=>{
     expect(project()).toMatchObject({glyph:"browse",itemId:null,timer:null});
     expect(project({status:"walking_to_shelf",plan},{blocked:false})).toMatchObject({glyph:"search",itemId:"water",question:true,timer:null});
