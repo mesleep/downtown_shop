@@ -1,0 +1,872 @@
+{
+  "checks": [
+    {
+      "label": "new game actual coarse profile 8 by 7",
+      "pass": true,
+      "detail": {
+        "grid": {
+          "originX": 160,
+          "originY": 32,
+          "cellSize": 80,
+          "cols": 8,
+          "rows": 7
+        },
+        "layout": 4,
+        "roomProfile": "coarse80-v1"
+      }
+    },
+    {
+      "label": "actual hot food management panel opens with zero initial stations and visits",
+      "pass": true,
+      "detail": {
+        "stations": [],
+        "seats": [],
+        "workers": []
+      }
+    },
+    {
+      "label": "real hot cabinet draft selected",
+      "pass": true,
+      "detail": [
+        {
+          "id": "shelf_daily_main",
+          "catalogId": "shelf_daily_hot_food",
+          "displayName": "热食柜台 · 日用品大架",
+          "kind": "shelf",
+          "gridX": 30,
+          "gridY": 12,
+          "rotation": 0,
+          "rect": {
+            "x": 480,
+            "y": 192,
+            "width": 160,
+            "height": 80
+          }
+        },
+        {
+          "id": "shelf_snacks_main",
+          "catalogId": "shelf_snacks",
+          "displayName": "零食货架",
+          "kind": "shelf",
+          "gridX": 15,
+          "gridY": 17,
+          "rotation": 0,
+          "rect": {
+            "x": 240,
+            "y": 272,
+            "width": 240,
+            "height": 80
+          }
+        },
+        {
+          "id": "shelf_stationery_main",
+          "catalogId": "shelf_stationery",
+          "displayName": "文具货架",
+          "kind": "shelf",
+          "gridX": 20,
+          "gridY": 27,
+          "rotation": 0,
+          "rect": {
+            "x": 320,
+            "y": 432,
+            "width": 160,
+            "height": 80
+          }
+        }
+      ]
+    },
+    {
+      "label": "real four-seat table draft",
+      "pass": true,
+      "detail": [
+        {
+          "id": "deco_dining_table_1",
+          "catalogId": "deco_dining_table",
+          "displayName": "四座餐桌",
+          "kind": "decoration",
+          "gridX": 40,
+          "gridY": 17,
+          "rotation": 0,
+          "rect": {
+            "x": 640,
+            "y": 272,
+            "width": 160,
+            "height": 80
+          }
+        },
+        {
+          "id": "shelf_daily_main",
+          "catalogId": "shelf_daily_hot_food",
+          "displayName": "热食柜台 · 日用品大架",
+          "kind": "shelf",
+          "gridX": 30,
+          "gridY": 12,
+          "rotation": 0,
+          "rect": {
+            "x": 480,
+            "y": 192,
+            "width": 160,
+            "height": 80
+          }
+        },
+        {
+          "id": "shelf_snacks_main",
+          "catalogId": "shelf_snacks",
+          "displayName": "零食货架",
+          "kind": "shelf",
+          "gridX": 15,
+          "gridY": 17,
+          "rotation": 0,
+          "rect": {
+            "x": 240,
+            "y": 272,
+            "width": 240,
+            "height": 80
+          }
+        },
+        {
+          "id": "shelf_stationery_main",
+          "catalogId": "shelf_stationery",
+          "displayName": "文具货架",
+          "kind": "shelf",
+          "gridX": 20,
+          "gridY": 27,
+          "rotation": 0,
+          "rect": {
+            "x": 320,
+            "y": 432,
+            "width": 160,
+            "height": 80
+          }
+        }
+      ]
+    },
+    {
+      "label": "actual committed station and 2 accessible seats of nominal4, cabinet cost 8000",
+      "pass": true,
+      "detail": {
+        "editor": null,
+        "management": {
+          "panel": null,
+          "paused": false,
+          "extraEmployeeViews": [],
+          "environment": {
+            "snapshot": {
+              "schemaVersion": 1,
+              "wallpaperId": "original",
+              "floorMaterialId": "original",
+              "shelfAttachments": [],
+              "wallDecorations": [],
+              "speaker": null
+            },
+            "level": 1,
+            "surfaceComfort": 0,
+            "hosts": [
+              {
+                "id": "shelf_daily_main",
+                "containerId": "shop_shelf_daily",
+                "name": "热食柜台 · 日用品大架",
+                "rect": {
+                  "x": 480,
+                  "y": 192,
+                  "width": 160,
+                  "height": 80
+                },
+                "capacity": 8,
+                "artKey": "shelf_hot_food"
+              },
+              {
+                "id": "shelf_snacks_main",
+                "containerId": "shop_shelf_snacks",
+                "name": "零食货架",
+                "rect": {
+                  "x": 240,
+                  "y": 272,
+                  "width": 240,
+                  "height": 80
+                },
+                "capacity": 40,
+                "artKey": "shelf_snacks"
+              },
+              {
+                "id": "shelf_stationery_main",
+                "containerId": "shop_shelf_stationery",
+                "name": "文具货架",
+                "rect": {
+                  "x": 320,
+                  "y": 432,
+                  "width": 160,
+                  "height": 80
+                },
+                "capacity": 40,
+                "artKey": "shelf_stationery"
+              }
+            ],
+            "wallSlots": [
+              {
+                "wallId": "wall_bottom_left",
+                "slot": 0,
+                "point": {
+                  "x": 200,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧左墙 1段"
+              },
+              {
+                "wallId": "wall_bottom_left",
+                "slot": 1,
+                "point": {
+                  "x": 280,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧左墙 2段"
+              },
+              {
+                "wallId": "wall_bottom_left",
+                "slot": 2,
+                "point": {
+                  "x": 360,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧左墙 3段"
+              },
+              {
+                "wallId": "wall_bottom_right",
+                "slot": 0,
+                "point": {
+                  "x": 600,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧右墙 1段"
+              },
+              {
+                "wallId": "wall_bottom_right",
+                "slot": 1,
+                "point": {
+                  "x": 680,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧右墙 2段"
+              },
+              {
+                "wallId": "wall_bottom_right",
+                "slot": 2,
+                "point": {
+                  "x": 760,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧右墙 3段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 0,
+                "point": {
+                  "x": 160,
+                  "y": 72
+                },
+                "side": "west",
+                "displayName": "西侧墙体 1段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 1,
+                "point": {
+                  "x": 160,
+                  "y": 152
+                },
+                "side": "west",
+                "displayName": "西侧墙体 2段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 2,
+                "point": {
+                  "x": 160,
+                  "y": 232
+                },
+                "side": "west",
+                "displayName": "西侧墙体 3段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 3,
+                "point": {
+                  "x": 160,
+                  "y": 312
+                },
+                "side": "west",
+                "displayName": "西侧墙体 4段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 4,
+                "point": {
+                  "x": 160,
+                  "y": 392
+                },
+                "side": "west",
+                "displayName": "西侧墙体 5段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 5,
+                "point": {
+                  "x": 160,
+                  "y": 472
+                },
+                "side": "west",
+                "displayName": "西侧墙体 6段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 6,
+                "point": {
+                  "x": 160,
+                  "y": 552
+                },
+                "side": "west",
+                "displayName": "西侧墙体 7段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 7,
+                "point": {
+                  "x": 160,
+                  "y": 632
+                },
+                "side": "west",
+                "displayName": "西侧墙体 8段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 0,
+                "point": {
+                  "x": 800,
+                  "y": 72
+                },
+                "side": "east",
+                "displayName": "东侧墙体 1段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 1,
+                "point": {
+                  "x": 800,
+                  "y": 152
+                },
+                "side": "east",
+                "displayName": "东侧墙体 2段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 2,
+                "point": {
+                  "x": 800,
+                  "y": 232
+                },
+                "side": "east",
+                "displayName": "东侧墙体 3段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 3,
+                "point": {
+                  "x": 800,
+                  "y": 312
+                },
+                "side": "east",
+                "displayName": "东侧墙体 4段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 4,
+                "point": {
+                  "x": 800,
+                  "y": 392
+                },
+                "side": "east",
+                "displayName": "东侧墙体 5段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 5,
+                "point": {
+                  "x": 800,
+                  "y": 472
+                },
+                "side": "east",
+                "displayName": "东侧墙体 6段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 6,
+                "point": {
+                  "x": 800,
+                  "y": 552
+                },
+                "side": "east",
+                "displayName": "东侧墙体 7段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 7,
+                "point": {
+                  "x": 800,
+                  "y": 632
+                },
+                "side": "east",
+                "displayName": "东侧墙体 8段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 0,
+                "point": {
+                  "x": 200,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 1段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 1,
+                "point": {
+                  "x": 280,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 2段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 2,
+                "point": {
+                  "x": 360,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 3段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 3,
+                "point": {
+                  "x": 440,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 4段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 4,
+                "point": {
+                  "x": 520,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 5段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 5,
+                "point": {
+                  "x": 600,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 6段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 6,
+                "point": {
+                  "x": 680,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 7段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 7,
+                "point": {
+                  "x": 760,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 8段"
+              }
+            ],
+            "speaker": null
+          },
+          "employeeContracts": [
+            {
+              "employeeId": "employee_young_clerk",
+              "hiredAtMinute": 480,
+              "firstPayDay": 1,
+              "wageCents": 1000,
+              "scheduledWage": null,
+              "motivation": 70,
+              "trust": 0,
+              "staminaBps": 9992,
+              "lowWageDays": 0,
+              "lastActualWageCents": null,
+              "lastActivityMinute": 492,
+              "resting": false,
+              "status": "employed",
+              "resignedAtMinute": null
+            }
+          ],
+          "workers": [
+            {
+              "id": "employee_young_clerk",
+              "work": {
+                "task": "cashier",
+                "onDuty": true,
+                "stationedAtCheckout": false,
+                "work": {
+                  "phase": "to_checkout",
+                  "position": {
+                    "x": 632,
+                    "y": 392
+                  },
+                  "motionRevision": 42,
+                  "walkTrace": [
+                    {
+                      "x": 712,
+                      "y": 392
+                    },
+                    {
+                      "x": 696,
+                      "y": 392
+                    },
+                    {
+                      "x": 680,
+                      "y": 392
+                    },
+                    {
+                      "x": 664,
+                      "y": 392
+                    },
+                    {
+                      "x": 648,
+                      "y": 392
+                    },
+                    {
+                      "x": 632,
+                      "y": 392
+                    }
+                  ],
+                  "walkSpeedPxPerMinute": 80,
+                  "targetShelfId": null,
+                  "targetName": null,
+                  "statusLabel": "去收银台"
+                }
+              }
+            }
+          ],
+          "storeMusicFactor": null,
+          "preparedFood": {
+            "schemaVersion": 1,
+            "minute": 492,
+            "finalizedCustomerIds": [],
+            "visits": []
+          },
+          "foodSpace": {
+            "stations": [
+              {
+                "id": "shelf_daily_main",
+                "containerId": "shop_shelf_daily",
+                "orderPoint": {
+                  "x": 520,
+                  "y": 152
+                },
+                "pickupPoint": {
+                  "x": 600,
+                  "y": 152
+                },
+                "workerPoint": {
+                  "x": 552,
+                  "y": 312
+                },
+                "orderPointId": "nav_32_09",
+                "pickupPointId": "nav_37_09",
+                "workerPointId": "nav_34_19",
+                "rect": {
+                  "x": 480,
+                  "y": 192,
+                  "width": 160,
+                  "height": 80
+                }
+              }
+            ],
+            "seats": [
+              {
+                "id": "deco_dining_table_1:rear_1",
+                "facilityId": "deco_dining_table_1",
+                "slot": "rear_1",
+                "pointId": "nav_42_24",
+                "position": {
+                  "x": 680,
+                  "y": 392
+                }
+              },
+              {
+                "id": "deco_dining_table_1:rear_2",
+                "facilityId": "deco_dining_table_1",
+                "slot": "rear_2",
+                "pointId": "nav_47_24",
+                "position": {
+                  "x": 760,
+                  "y": 392
+                }
+              }
+            ],
+            "workers": []
+          }
+        },
+        "snapshot": {
+          "schemaVersion": 4,
+          "roomProfile": "coarse80-v1",
+          "unlockedRegions": [],
+          "instances": [
+            {
+              "id": "deco_dining_table_1",
+              "catalogId": "deco_dining_table",
+              "kind": "decoration",
+              "area": "interior",
+              "spaceId": "shop_floor",
+              "slotId": null,
+              "gridX": 40,
+              "gridY": 17,
+              "rotation": 0,
+              "level": 1
+            },
+            {
+              "id": "ext_default_bench",
+              "catalogId": "ext_bench",
+              "kind": "decoration",
+              "area": "exterior",
+              "spaceId": "shop_frontage",
+              "slotId": null,
+              "gridX": 1,
+              "gridY": 0,
+              "rotation": 0,
+              "level": 1
+            },
+            {
+              "id": "ext_default_bike",
+              "catalogId": "ext_bike",
+              "kind": "decoration",
+              "area": "exterior",
+              "spaceId": "shop_frontage",
+              "slotId": null,
+              "gridX": 20,
+              "gridY": 2,
+              "rotation": 0,
+              "level": 1
+            },
+            {
+              "id": "ext_default_plant",
+              "catalogId": "ext_pot_plant",
+              "kind": "decoration",
+              "area": "exterior",
+              "spaceId": "shop_frontage",
+              "slotId": null,
+              "gridX": 1,
+              "gridY": 3,
+              "rotation": 0,
+              "level": 1
+            },
+            {
+              "id": "facade_awning",
+              "catalogId": "ext_awning_red",
+              "kind": "decoration",
+              "area": "exterior",
+              "spaceId": "shop_facade",
+              "slotId": "awning",
+              "gridX": 39,
+              "gridY": 58,
+              "rotation": 0,
+              "level": 1
+            },
+            {
+              "id": "facade_door_mat",
+              "catalogId": "ext_door_mat",
+              "kind": "decoration",
+              "area": "exterior",
+              "spaceId": "shop_facade",
+              "slotId": "door_mat",
+              "gridX": 42,
+              "gridY": 55,
+              "rotation": 0,
+              "level": 1
+            },
+            {
+              "id": "facade_doorlamp",
+              "catalogId": "ext_lamp_lantern",
+              "kind": "decoration",
+              "area": "exterior",
+              "spaceId": "shop_facade",
+              "slotId": "doorlamp",
+              "gridX": 40,
+              "gridY": 58,
+              "rotation": 0,
+              "level": 1
+            },
+            {
+              "id": "facade_signboard",
+              "catalogId": "ext_sign_warm",
+              "kind": "decoration",
+              "area": "exterior",
+              "spaceId": "shop_facade",
+              "slotId": "signboard",
+              "gridX": 40,
+              "gridY": 64,
+              "rotation": 0,
+              "level": 1
+            },
+            {
+              "id": "facade_window_left",
+              "catalogId": "ext_window_goods",
+              "kind": "decoration",
+              "area": "exterior",
+              "spaceId": "shop_facade",
+              "slotId": "window_left",
+              "gridX": 35,
+              "gridY": 58,
+              "rotation": 0,
+              "level": 1
+            },
+            {
+              "id": "facade_window_right",
+              "catalogId": "ext_window_goods",
+              "kind": "decoration",
+              "area": "exterior",
+              "spaceId": "shop_facade",
+              "slotId": "window_right",
+              "gridX": 49,
+              "gridY": 58,
+              "rotation": 0,
+              "level": 1
+            },
+            {
+              "id": "shelf_daily_main",
+              "catalogId": "shelf_daily_hot_food",
+              "kind": "shelf",
+              "area": "interior",
+              "spaceId": "shop_floor",
+              "slotId": null,
+              "gridX": 30,
+              "gridY": 12,
+              "rotation": 0,
+              "level": 1
+            },
+            {
+              "id": "shelf_snacks_main",
+              "catalogId": "shelf_snacks",
+              "kind": "shelf",
+              "area": "interior",
+              "spaceId": "shop_floor",
+              "slotId": null,
+              "gridX": 15,
+              "gridY": 17,
+              "rotation": 0,
+              "level": 1
+            },
+            {
+              "id": "shelf_stationery_main",
+              "catalogId": "shelf_stationery",
+              "kind": "shelf",
+              "area": "interior",
+              "spaceId": "shop_floor",
+              "slotId": null,
+              "gridX": 20,
+              "gridY": 27,
+              "rotation": 0,
+              "level": 1
+            }
+          ]
+        },
+        "draft": null,
+        "wallet": 92000,
+        "op": "closed",
+        "root": {
+          "x": -449.28000000000003,
+          "y": 8.560000000000002,
+          "z": 0
+        }
+      }
+    },
+    {
+      "label": "actual saved food layout restored",
+      "pass": true,
+      "detail": {
+        "stations": [
+          {
+            "id": "shelf_daily_main",
+            "containerId": "shop_shelf_daily",
+            "orderPoint": {
+              "x": 520,
+              "y": 152
+            },
+            "pickupPoint": {
+              "x": 600,
+              "y": 152
+            },
+            "workerPoint": {
+              "x": 552,
+              "y": 312
+            },
+            "orderPointId": "nav_32_09",
+            "pickupPointId": "nav_37_09",
+            "workerPointId": "nav_34_19",
+            "rect": {
+              "x": 480,
+              "y": 192,
+              "width": 160,
+              "height": 80
+            }
+          }
+        ],
+        "seats": [
+          {
+            "id": "deco_dining_table_1:rear_1",
+            "facilityId": "deco_dining_table_1",
+            "slot": "rear_1",
+            "pointId": "nav_42_24",
+            "position": {
+              "x": 680,
+              "y": 392
+            }
+          },
+          {
+            "id": "deco_dining_table_1:rear_2",
+            "facilityId": "deco_dining_table_1",
+            "slot": "rear_2",
+            "pointId": "nav_47_24",
+            "position": {
+              "x": 760,
+              "y": 392
+            }
+          }
+        ],
+        "workers": []
+      }
+    },
+    {
+      "label": "no page/network errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "url": "http://127.0.0.1:18037/town-shop-037/"
+}

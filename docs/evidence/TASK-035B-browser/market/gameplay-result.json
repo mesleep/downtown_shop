@@ -1,0 +1,113 @@
+{
+  "checks": [
+    {
+      "label": "new game actual coarse profile 8 by 7",
+      "pass": true,
+      "detail": {
+        "grid": {
+          "originX": 160,
+          "originY": 32,
+          "cellSize": 80,
+          "cols": 8,
+          "rows": 7
+        },
+        "layout": 4,
+        "roomProfile": "coarse80-v1"
+      }
+    },
+    {
+      "label": "shop door routes to existing street scene",
+      "pass": true
+    },
+    {
+      "label": "street entrance routes to existing wholesale market",
+      "pass": true
+    },
+    {
+      "label": "actual 19 supplier items batch produces food ingredients without buying completed meals",
+      "pass": true,
+      "detail": {
+        "wallet": 86575,
+        "warehouse": 95,
+        "ingredient": [
+          {
+            "name": "汤底",
+            "quantity": 5
+          },
+          {
+            "name": "关东煮丸子",
+            "quantity": 5
+          },
+          {
+            "name": "香肠",
+            "quantity": 5
+          },
+          {
+            "name": "热狗面包",
+            "quantity": 5
+          },
+          {
+            "name": "待加热饭团",
+            "quantity": 5
+          },
+          {
+            "name": "面条份",
+            "quantity": 5
+          },
+          {
+            "name": "米饭份",
+            "quantity": 5
+          },
+          {
+            "name": "拌饭面配料",
+            "quantity": 5
+          }
+        ],
+        "prepared": [
+          {
+            "name": "关东煮",
+            "quantity": 0
+          },
+          {
+            "name": "热狗",
+            "quantity": 0
+          },
+          {
+            "name": "加热饭团",
+            "quantity": 0
+          },
+          {
+            "name": "热拌面",
+            "quantity": 0
+          },
+          {
+            "name": "热拌饭",
+            "quantity": 0
+          }
+        ]
+      }
+    },
+    {
+      "label": "actual menu food stock supports 2 oden portions and 5 hotdogs",
+      "pass": true,
+      "detail": [
+        "餐品 / 售价 / 可制作份数 / 配方库存",
+        "关东煮 · ¥7.50 · 2 份",
+        "热狗 · ¥6.50 · 5 份",
+        "加热饭团 · ¥5.50 · 5 份",
+        "热拌面 · ¥12.50 · 5 份",
+        "面条份 5/1  ·  拌饭面配料 5/1",
+        "热拌饭 · ¥13.50 · 5 份",
+        "米饭份 5/1  ·  拌饭面配料 5/1",
+        "数量为仓库可用 / 每份要求；成品以真实订单与库存为准。"
+      ]
+    },
+    {
+      "label": "no page/network errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "url": "http://127.0.0.1:18037/town-shop-037/"
+}
