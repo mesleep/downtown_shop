@@ -19,7 +19,7 @@ export function redirectCrowdJourney(route:CustomerRouteDefinition,current:Custo
  const prefix=current.path.slice(0,current.targetIndex+(partial?1:0));
  return {path:[...prefix,...suffix],targetIndex:current.targetIndex,segmentProgress:partial?current.segmentProgress:0};
 }
-export function advanceCrowdJourney(route:CustomerRouteDefinition,current:CustomerJourneyState,others:readonly WorldPosition[],allowNodeYield=false):{journey:CustomerJourneyState;blocked:boolean;trace:WorldPosition[]} {
+export function advanceCrowdJourney(route:CustomerRouteDefinition,current:CustomerJourneyState,others:readonly WorldPosition[],allowNodeYield=false,shouldYield?:(from:WorldPosition,to:WorldPosition)=>boolean):{journey:CustomerJourneyState;blocked:boolean;trace:WorldPosition[]} {
  const points=new Map(route.points.map(p=>[p.id,p.position]));
  let j=current,budget=64,blocked=false,replanned=false;
  const trace=[sampleJourneyPosition(route,j)];
@@ -36,6 +36,19 @@ export function advanceCrowdJourney(route:CustomerRouteDefinition,current:Custom
        const path=findCustomerRoutePath(filtered,start,target);
        if(j.segmentProgress>EPS){
          const next=j.path[j.targetIndex+1]!;
+         if(allowNodeYield){
+           // A retreat is its own minute. Preserve the traversed prefix and exact fractional
+           // location; continuing towards the blocked target now repeats the same half-edge.
+           const origin=points.get(start)!;
+           if((path!==null||!shouldYield||shouldYield(a,p))&&crowdSegmentClear(a,origin,others)){
+             const edgeLength=distance(origin,b),back=Math.min(budget,distance(a,origin));
+             const progress=Math.max(0,j.segmentProgress-back/edgeLength);
+             const retreat={x:origin.x+(b.x-origin.x)*progress,y:origin.y+(b.y-origin.y)*progress};
+             j={...j,segmentProgress:progress<EPS?0:progress};
+             trace.push(retreat);
+           }
+           break;
+         }
          if(crowdSegmentClear(a,points.get(start)!,others)){
            const suffix=path??j.path.slice(j.targetIndex);
            j={path:[next,...suffix],targetIndex:0,segmentProgress:1-j.segmentProgress};continue;

@@ -1,4 +1,4 @@
-import {advanceCrowdJourney, redirectCrowdJourney, CUSTOMER_CROWD_DIAMETER} from "./CustomerCrowdMovement";
+import {advanceCrowdJourney, redirectCrowdJourney, crowdSegmentClear, CUSTOMER_CROWD_DIAMETER} from "./CustomerCrowdMovement";
 import type { DeterministicRandom } from "../random/DeterministicRandom";
 import type { WorldPosition } from "../world/WorldPosition";
 import { CustomerCheckoutQueue, type CustomerQueueEntry } from "./CustomerCheckoutQueue";
@@ -193,8 +193,26 @@ export class CustomerStoreSimulation {
   }
   private move(c:StoreCustomerRecord):StoreCustomerRecord {
     if(!this.crowd)return {...c,journey:advanceCustomerJourney(this.route,c.journey,1)};
-    const other=Array.from(this.crowdPositions.entries()).filter(([id])=>id!==c.id).map(([,p])=>p);
-    const result=advanceCrowdJourney(this.route,c.journey,[...other,...this.crowdTrails],this.foodMode);
+    const otherEntries=Array.from(this.crowdPositions.entries()).filter(([id])=>id!==c.id);
+    const other=otherEntries.map(([,p])=>p);
+    const priority=(v:StoreCustomerRecord):number=>{
+      if(v.status==="leaving")return 0;
+      if(v.status==="walking_to_queue"||v.status==="walking_to_food_pickup"||v.status==="walking_to_food_seat")return 1;
+      if(v.status==="walking_to_shelf"||v.status==="walking_to_food_order"||v.status==="walking_to_food_addon")return 2;
+      return 3;
+    };
+    const shouldYield=(a:WorldPosition,b:WorldPosition):boolean=>otherEntries.some(([id,p])=>{
+      if(crowdSegmentClear(a,b,[p]))return false;
+      const actor=this.active.find(x=>x.id===id);
+      if(!actor)return false;
+      const nextId=actor.journey.path[actor.journey.targetIndex+1],next=this.route.points.find(q=>q.id===nextId)?.position;
+      // Rank breaks a genuinely opposing moving conflict. A stationary/parallel blocker
+      // cannot be ordered to yield; let this actor retreat and seek a bypass.
+      if(!next||(b.x-a.x)*(next.x-p.x)+(b.y-a.y)*(next.y-p.y)>=-1e-6)return true;
+      const mine=priority(c),theirs=priority(actor);
+      return theirs<mine||theirs===mine&&id<c.id;
+    });
+    const result=advanceCrowdJourney(this.route,c.journey,[...other,...this.crowdTrails],this.foodMode,this.foodMode?shouldYield:undefined);
     this.crowdPositions.set(c.id,result.trace.at(-1)!);this.crowdTrails.push(...result.trace.slice(0,-1));
     return {...c,journey:result.journey,crowdWaitMinutes:(c.crowdWaitMinutes??0)+(result.blocked?1:0)};
   }
