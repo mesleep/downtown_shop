@@ -9,3 +9,5 @@
 - Runtime新末参数solo-start-v1、真实空roster与独立时钟；getEmployeeAutomations/getOperatingMinute、legacyEmployeeAutomation nullable（旧getter明确拒绝v13）、Roster.isSoloRoster/getLastProcessedMinute。既有非空 EmploymentService 已天然支持零合同并关闭 legacy固定工资，无需改变财务规则。招聘候选可首次原店员/小林，真实合同、物理演员与WorkClaims actor登记。无员工Food offer为空；新player现场答疑API和真实位置/员工身份/工作互斥检查，拒绝不在场或冒充员工；人物故事仍按真实Roster交给后续UI接线。v13独立键、roster v2唯一演员集合，v11/v12原结构原字节均保留。
 - 专项4/4：真空员工/合同、actor仅player、空档恢复；采购后真实导航搬12件、实际顾客咨询一次、自己真实收银成交一次；按统一真实分钟推进完整7日，从480→10560，起始100000分、余额89440分，租金6000分、工资0、1笔真实sale、1次玩家回答，钱包与账本守恒，结束恢复一致。该试验只证明时间/工资/账本稳定，未持续7日手工经营，不能推论041平衡。另两种候选分别先招、实际物理上架、标准合同日薪按到期真实扣一次、重复分钟无双扣、再招第二人并恢复；空假员工、坏clock、未知operator、旧section和错误slot均拒绝。旧v11与v12的storage字节未变。
 - typecheck:core通过；全量153文件1043/1043通过、3个既有Growth041长审计用例默认skip（未在本任务开启）。旧fixture仅增加类型收窄以匹配employee可选及roster union，不改断言语义。尚未新UI、触屏或真实浏览器验收，不宣称用户可玩；041资金/空店布局/多业态与B/C未做，v13用独立入口和新档，既有040不动。未增加新Cocos脚本资源，无需新的.meta。
+
+- 实际 Cocos Creator 3.8.8 Web Mobile 构建日志 Finished in 7s（既有 CLI exit36），此独立分支仍默认旧入口；无新资源.meta，无新模式浏览器验收。
