@@ -19,3 +19,27 @@
 
 ## 17:02 用户确认：零装修也能完成完整休息链路
 无合法可用休息设施（没有资金/空间、满座或无法到达）时，员工直接在当前工位原地摸鱼休息，采用基础较慢恢复，不接任何新工作，已占用的收银/货箱/制作/咨询先遵守安全交接规则。玩家或其他员工可接班；不能因休息设施缺失停摆，也不能在显示休息时暗中继续生产。合法可达休息设施才带来更快恢复；先用占位原型可视化正常工作→疲劳→原地休息→恢复→继续工作，前期也能看到完整循环。验收无设施、满座、阻塞和更高品质设施的真实分钟/体力曲线。
+## 审计结论（5a7164d，2026-12-30 17:00；038 尚在独立开发）
+以下只读取代码/既有验收，不把静态分析写成新实测。038 的现场咨询接口/版本可能改动，039A 实施前务必对最终 038 commit 复核，禁止复制旧咨询。
+| 模块 | 当前真实能力及风险 | 039 所需 |
+|---|---|---|
+| 玩家采购/仓库 | GameBootstrap.handleInteract → WorldNavigation.getNearbyInteraction → openPurchase/openInventory，现场入口；ShopUiController.beginModal 默认暂停，采购经真实事务。库存页没有物理取货状态。 | 采购/查看不改经营账。仓库提供选批搬运及目标货架，实际加载/移动/上架按游戏分钟。 |
+| 玩家货架 | ShopUiController.restockSelected 从仓直接 TransferStock；executeStoreAutoRestock 从任一货架瞬补全店，暂停期间也成功，默认 reference 会重置价格。 | 不能声称已现场搬货。新模式物理化，保留旧版本瞬补、定价管理；新默认 keep。不绕过仓库/实际货架或共享认领。 |
+| 玩家收银 | 现场 E → openCheckout（不暂停），enterStation 未检查返回值：别人占台也打开管理窗口；服务只有一个 operator/active，按锁定速度到点结算；leaveStation(player) 若活跃则 CancelSaleOrder、顾客离店，当前服务自动连续开始下一单。save safety 拒绝玩家在途收银但允许空闲站台。 | 读表与实际服务分离；检查归属；加 drain-after-current，不再自动接下一单，完成后释放。显式取消才用原取消账，禁止靠关闭面板丢单。 |
+| 咨询 | 基线 HUD answerOldest(player) 只校验店内，不校验实际顾客距离；EmployeePhysicalWork 在入口 consultation_ready 后调用 answerOldest，非现场。038 正修真实 request/nearby/路径。 | 只复用038实际按 requestId 接单、在顾客身边、回答一次及实际耐心效果；所有角色共享请求仲裁，不重造。 |
+| 热食 | PreparedFoodService 真实工位/点餐/制作/取餐/订单；仅 EmployeeWorkRoster.getFoodWorkerOffers 输出 cook_ready 员工、收费走原收银。玩家暂无工位 offer 或制餐交互。员工换岗可 interruptWorker 并真实损耗。 | 新玩家实际工位、统一制作 offer/订单；单人完成一份后可安全去收银，不能在外场/两处同时服务。 |
+| 员工 | EmployeeWorkRoster.canUseRole 在已配置 task 层独占，员工没客也站在主岗；EmployeeAutomation.assignTask 重置 physical，若厨师 busy 可中断；自动 leave 会取消收银；物理 restock 到位才转12件，未预扣，执行前重算。 | 配置优先级与实际 active role 分开；真正工作拥有者独占同一资源，等待、到达、不可中断阶段、drain、释放、切回有明确边界。 |
+| 体力/工资 | EmploymentService.recordActivity 单布尔 working -8 或 +24，每分钟至多一次；idle/站岗/离岗都恢复，移动/装卸/实际收银/忙厨师部分算真实工作。staminaBps=10000上限对所有人一样；resting bool 令 canWork=false、EmployeeWorldView 隐藏，无真实休息点/强制阈值；工资日结已有低体力额外 -3。 | 新版能力上限、消耗、实际休息、疲劳负荷分开；工位原地基本休息不死锁；低体力强制休息及安全接班；休息可见、设施加速与真实容量，不重复扣疲劳。 |
+| 初始员工/保存 | GameRuntime.buildNewRuntime managementMode 自动 hire config.getEmployees()[0]，Roster 强制 primary 合同，GameSaveSections.employee 必填、多个 validator 依赖其分钟；v11 有额外员工、就业、热食；旧 v1–v11 和同源历史档保留。 | 不伪造“无员工”，先完成手工功能，随后显式新模式允许空 roster，去除假主员工，统一真实 roster/time。 |
+| 统一时钟/竞争 | GameRuntime.advanceOperatingTo 逐分钟 food→customer→consultation→roster→checkout→finance；动态多职必须明确仲裁和执行顺序。PreparedFoodRuntimeBridge 对 shift/lateness 额外过滤。 | 确定性 scheduler phase，先禁止接新任务/发放租约、推进真实路径并校验到位，再服务执行及结算，避免同分钟交接重复。 |
+静态文件检查以上明确。新分支未运行游戏测试/修改任何源码。
+
+## 039分段（实施边界）
+- A0：合入038、冻结新版baseline，修正收银owner/安全drain并实现玩家物理搬运、同一收费、038现场咨询、玩家真制作。旧instant便利保留历史模式；新局“自己经营/先雇人”只有空roster支持完成后才开放。
+- A1：显式新游戏可零员工，候选招聘复用现有真实合同与工资；顾客、店铺、所有菜单在staff=[]正常运行，保存/加载及UI时间用session而非primary。
+- B：主岗+最多3备岗（去重复），可多角色同主岗但资源唯一；实际工作策略/认领与执行分开，确定性仲裁、安全交接、UI显示正在做与下一岗位。完成前不引入新岗位。
+- C1：体力能力差异/真实休息（阈值、最低时长、工位原地基本休息），实际负荷/切岗日累计及可解释后果，工资与积极性继续影响真实时长。
+- C2：设施休息槽位/真实恢复强度/费用和占地。每一步单独验收，未做的后续不能报DONE。
+
+## 用户追加确认（17:00–17:02）
+体力必须为员工属性、持续实际工作消耗，到阈值必须实际休息，不能只降效率或玩家强制无限工作。员工高体力有招聘价值。普通椅、员工专用休息区、高级设施可装修获得更高恢复效率，有实际占地、可达性、成本与同时使用容量。没有任何可用设施时，员工直接在当前工位原地摸鱼休息（较慢），不用新空间/花钱；必须先在安全边界释放服务对象/请求接班，暂停接新任务，不得仍在生产。有可用设施才实际走路过去休息，避免必须装修才可恢复的初期死锁。详细状态、TUNING 与验收见 OpenSpec design/tasks。

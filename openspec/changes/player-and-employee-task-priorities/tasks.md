@@ -1,6 +1,35 @@
-- [x] Record user intent and scope before source edits.
-- [ ] Audit existing player work loops and employee scheduling; refine design and affected spec deltas after TASK-038.
-- [ ] Implement manual work completion and safe switching using actual service state.
-- [ ] Implement employee ordered role priorities, job ownership, and safe preemption.
-- [ ] Integrate real load and role skill with existing employee motivation/stamina and management UI.
-- [ ] Verify real production cases, save compatibility, desktop/touch and document evidence.
+## 0. 设计与接续
+- [x] 用户需求及基线文档（5a7164d）
+- [x] 静态审计真实入口、资源冲突、体力和保存，独立设计；未运行游戏或改源码
+- [ ] 等待038实际合入；核实咨询最终API/快照/实体、实际运行顺序、当前最高外档schema、既有回归，记录设计偏差再改（不要覆盖038）
+## A0. 真实玩家服务（旧模式原样）
+- [ ] 设计/测试统一 WorkClaims 最小玩家/现有员工互斥；PlayerWorkService 纯TS state/view/snapshot、真实位置port
+- [ ] 仓取→持箱→目标货架放置12限量、loading/shelving实际分钟/重新校验真实库存/原转移；途中取消无丢货、目标变化/空批安全；新UI快补入口改为搬运计划，定价不被默认reference重置
+- [ ] Checkout enterStation owner检查、读表独立；实际drain-after-current在途不接新单，显式取消原事务；旧active锁速保存及阻止条件不回归
+- [ ] 只用038实际nearby requestId回答；玩家/员工同时尝试仅成功一次、过期/离开拒绝
+- [ ] 玩家实际cook工位/offer、在制完成后释放去收银、明确损耗取消，唯一标准订单；主动去另一角色不会抢当前任务
+- [ ] 实际H5桌面+横屏touch，无员工/停用员工条件下采购→自己搬运→收费→再搬运→就地咨询；热食模式做一餐/付款/收集、真实账本。A0若仍有带薪待命员工，结论只能“手工作业已通过”，不是零员工
+## A1. 真正空员工新局
+- [ ] 显式独立版本 solo/starter-clerk 开局，roster clock/actors[]与旧primary分离，空工资/空员工HUD/故事/食物与顾客正常
+- [ ] 招聘实际合同/演员/岗位，first hire不会强制重建世界、重复工资；旧已有员工正常保留
+- [ ] 新schemaN和迁移副本（旧v10/v11/038按实际employees合并）；同源保存保留、旧入口拒新且不清档
+## B. 工作优先级
+- [ ] orderedRoles唯一主+0..3备岗、配置与activeRole分离，实际主岗空3分钟才备岗；已有claim安全片段保留、returnPending与实际下一任务
+- [ ] checkout/shop、restock/shop、consult/request、cook/station唯一owner，严格同步原服务；主岗rank/global仲裁，deadline/等待/ID确定性（两个主收银员不抢同一队首；两补货竞争同仓）
+- [ ] 安全preemption/drain/manual取消、移动重规划、工位关闭/离岗、布局变更、active锁速；唯一工作执行/释放，真实玩家优先仅安全资源
+- [ ] 管理UI主岗+备岗排序/删、实际正在做/待返主岗/无任务原因，禁用未实现角色；不强迫重复点击岗位
+- [ ] 逐分钟与advanceTo(N)等价，真实路径测试；读档中途继续同一批/订单/请求，拒绝duplicate claim/未知角色/错target/ref/财务不一致
+## C1. 体力/实际休息及负荷
+- [ ] 候选体力上限/恢复倍率；能量units与派生bps兼容工资事件，按真实活动一次/min扣，等待不自动回血，休息/班外恢复，定量阈值/安全储备、技能真实时长比较
+- [ ] 低体力强制暂停接单、drain已启动交易，释放service后工位原地摸鱼（较慢，不用设施/新空间/钱），休息可见且无生产、玩家不能强制取消；最短15且强制恢复>=70%，班外不离线
+- [ ] 每日真实负荷/实际切岗/休息分钟/连续过载、只结算一次，替换原低体力额外处罚，不罚备用勾选；情绪/留任风险/速度可解释，与工资信任区别
+- [ ] 高/低容量、重/轻工作实际运行到阈值、有接班/无人接班、无人可休时原地恢复、多日过载与合理负荷、存档强制休息中断继续；旧档换成能量比例无跳值
+## C2. 休息设施
+- [ ] catalog声明实际普通椅/员工休息区/高级设施，真实coarse footprint/collision/rotation/解锁，可达实际槽位、同时容量互斥、不同恢复速率，当前真实用户预算内成本由统一布局结算
+- [ ] 实际指派员工走到合法设施slot，途中不回血；只到位才加速；设施忙/移除/不可达/太远时安全原地摸鱼，永不依赖设施解锁；不占顾客真实餐座
+- [ ] 首次付费、移位旋转不重复、取消/非法/余额不足不扣，实际布局及slot状态保存恢复，UI标可用/标称容量、费用、恢复速率、拥堵/到点
+- [ ] 实际H5同员工同重负对照：基础原地与不同真实设施到点恢复所需游戏分钟与路程，2员工竞争1椅，2槽占用，装修前后真实空间/成本/运营权衡
+## 最终交付
+- [ ] 实施每段先记录当前状态/计划/接口、真实核心与全项目typecheck、资源校验、OpenSpec strict；实际Creator H5独立新入口旧preview/用户档不动
+- [ ] 真实 desktop/touch、角色到位/工作休息图形截图/日志（录屏不提交）；实际订单/库存/工资/日负荷结果，失败和未验证项明确，不把core/fixture写成真实玩家通关
+- [ ] 用户主观试玩及Android/微信真机单独待验收，Git按授权本地提交
