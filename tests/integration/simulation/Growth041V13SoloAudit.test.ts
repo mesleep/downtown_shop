@@ -27,14 +27,19 @@ function pathTo(region:RegionDefinition,current:WorldPosition,goal:(p:WorldPosit
 it.runIf(process.env.AUDIT_041_V13==="1"||process.env.AUDIT_041_V16==="1")("real manual work, market trips, 7-day self-operation",async()=>{
  const independent=process.env.AUDIT_041_V16==="1";
  const scanPrice=independent||process.env.AUDIT_041_V13_PRICE==="50"?5000:7000, reserve=5000;
+ const flow=process.env.AUDIT_043_FLOW?.split(",").map(Number);
  const seeds=process.env.AUDIT_041_V13_ONE==="1"?[2654435769]:[2654435769,3001,8009];
  for(const seed of seeds){
  const raw=readProductionConfigRaw(),collections=new Map(raw.collections),bal=collections.get("balance") as {balance:{initialRandomSeed:number;initialFundsCents:number}},growth=collections.get("growth_rules") as {rules:{upgradeCostCents:number;warehouseCapacityBonus:number;shelfCapacityBonus:number}[]};
+ if(flow){const rules=collections.get("customer_spawn_rules") as Record<string,unknown>;rules.checkIntervalMinutes=flow[0];rules.spawnProbabilityBps=flow[1];rules.maxActiveCustomers=flow[2];}
  bal.balance.initialRandomSeed=seed;bal.balance.initialFundsCents=12000;if(!independent){growth.rules[0]!.upgradeCostCents=scanPrice;growth.rules[0]!.warehouseCapacityBonus=0;growth.rules[0]!.shelfCapacityBonus=0;}
  const config=buildGameConfigRegistry(raw.manifest,collections),r=GameRuntime.createNewFromConfig(config,undefined,undefined,undefined,"coarse80-v1","physical-v1","crowd-v1","management-v1","prepared-food-v1","manual-work-v1","solo-start-v1",independent?"scheduled-work-v1":undefined,independent?"endurance-v1":undefined,independent?"equipment-growth-v1":undefined),e=r.economy,shop=config.getPrimaryShop(),items=config.getItems().filter(x=>x.unlockShopLevel===1);
  const work=r.manualWork!,buckets=emptyBuckets(),dayRows:unknown[]=[],trips:{out:number;buy:number;back:number;quantity:number;cost:number}[]=[];
  let minimum=12000,dayMin=12000,firstEligible:number|null=null,firstAffordable:number|null=null,boughtAt:number|null=null,afterUpgrade:number|null=null,purchases=0,units=0,partial=0,denied=0,hauls=0,haulUnits=0,answered=0,previous=r.customerSimulation.getOperatingStatistics();
  const startWallet=e.getWalletBalanceCents();
+ const actualRules=r.customerSimulation.getRegistry().config.spawnRules;
+ if(flow){expect(actualRules.checkIntervalMinutes).toBe(flow[0]);expect(actualRules.spawnProbabilityBps).toBe(flow[1]);expect(r.customerSimulation.getEffectiveActiveLimit()).toBe(Math.min(4,flow[2]!));}
+ let peakActive=0,peakQueue=0,queuedMinutes=0,queueCustomerMinutes=0;
  const minute=()=>currentAbsMinute(r);
  const cash=()=>{minimum=Math.min(minimum,e.getWalletBalanceCents());dayMin=Math.min(dayMin,e.getWalletBalanceCents());};
  const eligibility=()=>{
@@ -47,6 +52,8 @@ it.runIf(process.env.AUDIT_041_V13==="1"||process.env.AUDIT_041_V16==="1")("real
    if(ms===undefined)r.session.advanceGameMinutes(1);else r.session.advanceRealTime(ms);
    const now=minute();if(now===before)return;
    r.advanceOperatingTo(now);buckets[bucket==="checkout_wait"&&active?"checkout_active":bucket]+=now-before;cash();eligibility();
+   const st=r.customerSimulation.getOperatingStatistics();
+   peakActive=Math.max(peakActive,st.active);peakQueue=Math.max(peakQueue,st.waiting);queuedMinutes+=(st.waiting>0?now-before:0);queueCustomerMinutes+=st.waiting*(now-before);
  }
  function tick(n:number,bucket:Bucket){for(let i=0;i<n;i++)advance(bucket);}
  function walk(goal:(p:WorldPosition)=>boolean,bucket:Bucket){
@@ -128,7 +135,7 @@ it.runIf(process.env.AUDIT_041_V13==="1"||process.env.AUDIT_041_V16==="1")("real
  for(let day=0;day<7;day++){
    const start=day*1440+480,end=day*1440+1200;
    if(minute()<start)tick(start-minute(),"off_hours");
-   const beforeBuckets={...buckets};dayMin=e.getWalletBalanceCents();
+   const beforeBuckets={...buckets};dayMin=e.getWalletBalanceCents();peakActive=0;peakQueue=0;queuedMinutes=0;queueCustomerMinutes=0;
    await procure();restock();consult();stand();let midday=false,nextRefill=Math.floor(minute()/30)*30+30;
    while(minute()<end){
      if(!midday&&minute()>=day*1440+720){midday=true;await procure();restock();consult();stand();}
@@ -136,11 +143,11 @@ it.runIf(process.env.AUDIT_041_V13==="1"||process.env.AUDIT_041_V16==="1")("real
      maybeBuy();stand();advance("checkout_wait");
    }
    drain();const st=r.customerSimulation.getOperatingStatistics(),ledger=e.getLedgerEntries().filter(x=>x.gameTime.dayIndex===day),sum=(key:"revenueCents"|"costOfGoodsSoldCents"|"operatingExpenseCents")=>ledger.reduce((n,row)=>n+row[key],0);
-   dayRows.push({day:day+1,end:minute(),cash:e.getWalletBalanceCents(),minimum:dayMin,revenue:sum("revenueCents"),cogs:sum("costOfGoodsSoldCents"),expense:sum("operatingExpenseCents"),arrivals:st.arrivals-previous.arrivals,served:st.served-previous.served,outOfStock:st.leftByReason.out_of_stock-previous.leftByReason.out_of_stock,timeout:st.leftByReason.queue_timeout-previous.leftByReason.queue_timeout,buckets:Object.fromEntries(Object.keys(buckets).map(k=>[k,buckets[k as Bucket]-beforeBuckets[k as Bucket]]))});previous=st;
+   dayRows.push({peakActive,peakQueue,queuedMinutes,queueCustomerMinutes,leftByReason:Object.fromEntries(Object.keys(st.leftByReason).map(k=>[k,st.leftByReason[k as keyof typeof st.leftByReason]-previous.leftByReason[k as keyof typeof st.leftByReason]])),day:day+1,end:minute(),cash:e.getWalletBalanceCents(),minimum:dayMin,revenue:sum("revenueCents"),cogs:sum("costOfGoodsSoldCents"),expense:sum("operatingExpenseCents"),arrivals:st.arrivals-previous.arrivals,served:st.served-previous.served,outOfStock:st.leftByReason.out_of_stock-previous.leftByReason.out_of_stock,timeout:st.leftByReason.queue_timeout-previous.leftByReason.queue_timeout,buckets:Object.fromEntries(Object.keys(buckets).map(k=>[k,buckets[k as Bucket]-beforeBuckets[k as Bucket]]))});previous=st;
  }
  expect(r.employment!.getContracts()).toHaveLength(0);expect(r.employment!.getBills()).toHaveLength(0);
  const ledger=e.getLedgerEntries(),sum=(key:"revenueCents"|"costOfGoodsSoldCents"|"operatingExpenseCents"|"cashDeltaCents")=>ledger.reduce((n,row)=>n+row[key],0);
  expect(startWallet+sum("cashDeltaCents")).toBe(e.getWalletBalanceCents());
- console.log(independent?"SOLO041V16":"SOLO041V13",JSON.stringify({seed,scanPrice,reserve,minimum,finalCash:e.getWalletBalanceCents(),firstEligible,firstAffordable,boughtAt,afterUpgrade,purchases,units,partial,denied,hauls,haulUnits,answered,revenue:sum("revenueCents"),cogs:sum("costOfGoodsSoldCents"),expense:sum("operatingExpenseCents"),cashDelta:sum("cashDeltaCents"),sales:ledger.filter(x=>x.type==="sale").length,buckets,trips,dayRows}));
+ console.log(independent?"SOLO041V16":"SOLO041V13",JSON.stringify({flow:[actualRules.checkIntervalMinutes,actualRules.spawnProbabilityBps,r.customerSimulation.getEffectiveActiveLimit()],seed,scanPrice,reserve,minimum,finalCash:e.getWalletBalanceCents(),firstEligible,firstAffordable,boughtAt,afterUpgrade,purchases,units,partial,denied,hauls,haulUnits,answered,revenue:sum("revenueCents"),cogs:sum("costOfGoodsSoldCents"),expense:sum("operatingExpenseCents"),cashDelta:sum("cashDeltaCents"),sales:ledger.filter(x=>x.type==="sale").length,buckets,trips,dayRows}));
  }
 },180000);
