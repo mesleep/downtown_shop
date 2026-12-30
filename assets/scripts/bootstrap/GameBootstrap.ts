@@ -556,7 +556,7 @@ export class GameBootstrap extends Component {
     this.environmentView = null;
     const pixelArt = PixelArtLibrary.getCurrent();
     if (region.id === runtime.customerSimulation.getRoute().regionId) {
-      this.employeeWorldView = new EmployeeWorldView(worldView.root, pixelArt);
+      this.employeeWorldView = new EmployeeWorldView(worldView.root, pixelArt, runtime.config.getBalance().realMillisecondsPerGameMinute);
       this.employeeWorldView.setCounterRegion(runtime.navigation.getCurrentRegion());
       this.employeeWorldView.sync(runtime.employeeAutomation.getPresentationState());
       this.customerWorldView = new CustomerWorldView(worldView.root, runtime.customerSimulation, pixelArt);

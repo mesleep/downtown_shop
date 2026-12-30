@@ -49,12 +49,12 @@ export class EmployeeControlView {
       this.choices.forEach(n => { n.active = open; });
     });
   }
-  public refresh(display?: { readonly task: EmployeeTask; readonly onDuty: boolean; readonly stationedAtCheckout: boolean; trust?:number; leave?:number }, visible = true): void {
+  public refresh(display?: { readonly task: EmployeeTask; readonly onDuty: boolean; readonly stationedAtCheckout: boolean; trust?:number; leave?:number; work?: {readonly statusLabel:string} }, visible = true): void {
     if (this.destroyed) return;
     this.root.active = visible;
     if (!visible) this.choices.forEach(n => { n.active = false; });
     if (display !== undefined) {
-      this.label.string = display.leave ? `请假中 · 余${display.leave}分 · 信任${display.trust} ▾` : `店员：${TASK_TEXT[display.task]}${display.onDuty ? (display.stationedAtCheckout ? " · 收银台" : " · 在岗") : " · 下班"}${display.trust ? " · 信任"+display.trust : ""} ▾`;
+      this.label.string = display.leave ? `请假中 · 余${display.leave}分 · 信任${display.trust} ▾` : `店员：${TASK_TEXT[display.task]}${display.onDuty ? (display.work ? " · "+display.work.statusLabel : display.stationedAtCheckout ? " · 收银台" : " · 在岗") : " · 下班"}${display.trust ? " · 信任"+display.trust : ""} ▾`;
       this.label.color = display.onDuty ? new Color(225, 242, 248, 255) : new Color(155, 170, 180, 255);
     }
   }

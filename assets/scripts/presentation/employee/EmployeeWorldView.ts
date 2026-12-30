@@ -4,7 +4,8 @@ import type { EmployeeTask } from "../../domain/employee/Employee";
 import { PIXEL_ART_CELL_HEIGHT, PIXEL_ART_CELL_WIDTH, type PixelArtLibrary } from "../art/PixelArtLibrary";
 import { CharacterAnimationController } from "../animation/CharacterAnimationController";
 import { resolveWalkCycle } from "../animation/WalkCycle";
-import { isShopIsoRoot, viewPoint, setIsoActorFoot, SHOP_ISO_ACTOR_SCALE } from "../world/ShopIsoProjection";
+import { isShopIsoRoot, projectShopPoint, viewPoint, setIsoActorFoot, SHOP_ISO_ACTOR_SCALE } from "../world/ShopIsoProjection";
+import { EmployeePresentationTrace, type EmployeeWorkPresentation } from "../animation/EmployeePresentationTrace";
 import { applyWorldDepthOrder } from "../world/WorldDepthOrder";
 
 const TASK_LABEL: Readonly<Record<EmployeeTask, string>> = { idle: "待命", cashier: "收银", restock: "补货", consultation: "咨询" };
@@ -21,12 +22,14 @@ export class EmployeeWorldView {
   private readonly markerNode: Node;
   private readonly marker: Label;
   private readonly sprite: Sprite | null = null;
-  /** Reuses the unified controller; employee has no logical movement, so it only ever shows idle. */
+  /** Actual physical-work trace drives the same displacement-based gait as other characters. */
   private readonly animator: CharacterAnimationController | null;
   private poseKey = "";
+  private column = 0;
+  private readonly trace = new EmployeePresentationTrace();
   private destroyed = false;
 
-  public constructor(parent: Node, private readonly art: PixelArtLibrary | null = null) {
+  public constructor(parent: Node, private readonly art: PixelArtLibrary | null = null, private readonly minuteMs = 625) {
     this.node = new Node("Employee"); this.node.layer = parent.layer; this.node.parent = parent;
     this.node.addComponent(UITransform);
     const foot=viewPoint(parent,EMPLOYEE_NODE_X,EMPLOYEE_NODE_Y);
@@ -75,28 +78,38 @@ export class EmployeeWorldView {
     }else this.markerNode.setPosition(x,y+EMPLOYEE_MARKER_OFFSET_Y,0);
   }
 
-  /**
-   * @param deltaSeconds real frame delta (idle time never accumulates into a walk).
-   * Employee presentation has no logical displacement; per TASK-009E we do not fabricate movement,
-   * but still route the idle pose through the same CharacterAnimationController / sheet layout.
-   */
+  /** Read-only visual sync; 0dt preserves the current pose and consumes no path. */
   public sync(
-    display: { readonly task: EmployeeTask; readonly onDuty: boolean; readonly stationedAtCheckout: boolean },
+    display: { readonly task: EmployeeTask; readonly onDuty: boolean; readonly stationedAtCheckout: boolean; readonly work?: EmployeeWorkPresentation },
     deltaSeconds = 0,
   ): void {
     if (this.destroyed) return;
     this.node.active = display.onDuty;
     this.markerNode.active = display.onDuty;
     this.marker.string = `店员·${TASK_LABEL[display.task]}${display.stationedAtCheckout ? "·在台" : ""}`;
-    if (this.sprite !== null && this.animator !== null) {
-      const pose = this.animator.update(0, false, deltaSeconds, 0);
+    let travel=0, reset=false;
+    if(display.work !== undefined){
+      const step=this.trace.sync(display.work,display.onDuty,deltaSeconds,this.minuteMs);
+      travel=step.travel; reset=step.reset;
+      const parent=this.node.parent, foot=viewPoint(parent,step.x,step.y);
+      this.node.setPosition(foot.x,foot.y,0);
+      if(isShopIsoRoot(parent)){
+        setIsoActorFoot(this.node,step.x,step.y);
+        this.markerNode.setPosition(foot.x,foot.y+PIXEL_ART_CELL_HEIGHT*SHOP_ISO_ACTOR_SCALE+6,0);
+      }else this.markerNode.setPosition(foot.x,foot.y+EMPLOYEE_MARKER_OFFSET_Y,0);
+      const heading=isShopIsoRoot(parent)?projectShopPoint(step.headingX,step.headingY):{x:step.headingX,y:step.headingY};
+      if(travel>0.0001)this.column=((Math.round((-Math.atan2(heading.y,heading.x)*180/Math.PI-90)/45)%8)+8)%8;
+      this.marker.string=`店员·${step.pending||travel>0 ? "行走"+(display.work.targetName?"·"+display.work.targetName:"") : display.work.statusLabel}`;
+    }
+    if (this.sprite !== null && this.animator !== null && (deltaSeconds>0 || reset || !this.poseKey)) {
+      const pose = this.animator.update(this.column, travel>0, deltaSeconds, travel);
       const poseKey = `${pose.column}:${pose.row}`;
       if (poseKey !== this.poseKey) {
         this.poseKey = poseKey;
         this.sprite.spriteFrame = this.art?.getCharacterCell("employee", pose.column, pose.row) ?? this.sprite.spriteFrame;
       }
     }
-    // 员工始终原地，但激活/位置变化后仍重排一次（只在不一致时 setSiblingIndex，开销可忽略）。
+    // Actual visible foot participates in the same footprint depth order as every actor.
     applyWorldDepthOrder(this.node.parent?.children ?? []);
   }
 
