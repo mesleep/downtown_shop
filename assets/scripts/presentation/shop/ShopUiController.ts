@@ -338,10 +338,11 @@ export class ShopUiController {
     if(!result.ok){this.pauseToken=this.session.acquirePause("shop-ui-modal");this.feedback={kind:"error",message:result.reason==="checkout_busy"?"请先离开收银台":manualBlockedText(result.reason)};return false;}
     this.closeModal();return true;
   }
+  public isScheduledCheckoutPending():boolean{return !!this.manualWork?.scheduler?.exportSnapshot().pendingPlayerRequest;}
   public getManualCheckoutRelease(){return this.checkoutService?.getReleaseState()??"unoccupied";}
   public enterManualCheckout():boolean{
     if(!this.manualWork||!this.isOfficialCheckout())return false;
-    const ok=this.manualWork.enterCheckout();if(!ok)this.feedback={kind:"info",message:"收银台已有员工或当前不能收银"};return ok;
+    const ok=this.manualWork.enterCheckout();if(!ok&&!this.isScheduledCheckoutPending())this.feedback={kind:"info",message:"收银台已有员工或当前不能收银"};else this.feedback=null;return ok;
   }
   public confirmCancelManualCheckout():boolean{if(!this.manualWork||this.checkoutService?.getOperatorId()!=="player")return false;const ok=this.manualWork.cancelCheckout();if(ok)this.closeModal();return ok;}
   public getActiveModal(): ShopModalKind | null {

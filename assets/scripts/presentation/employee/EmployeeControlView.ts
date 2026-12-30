@@ -61,6 +61,10 @@ export class EmployeeControlView {
       this.label.color = display.onDuty ? new Color(225, 242, 248, 255) : new Color(155, 170, 180, 255);
     }
   }
+  public refreshScheduled(label:string,visible:boolean):void{
+    if(this.destroyed)return;this.soloEmpty=true;this.root.active=visible;
+    this.choices.forEach(n=>{n.active=false;});this.label.string=label;this.label.color=new Color(225,242,248,255);
+  }
   public refreshSoloEmpty(visible:boolean):void{
     if(this.destroyed)return;this.soloEmpty=true;this.root.active=visible;
     this.choices.forEach(n=>{n.active=false;});this.label.string="当前0员工 · 招聘";this.label.color=new Color(225,242,248,255);

@@ -1,4 +1,4 @@
-import {MANUAL_WORK_MAIN_KEY,MANUAL_WORK_BACKUP_KEY,SOLO_START_MAIN_KEY,SOLO_START_BACKUP_KEY,type ManualWorkMode} from "../application/work/ManualWorkRuntime";
+import {MANUAL_WORK_MAIN_KEY,MANUAL_WORK_BACKUP_KEY,SOLO_START_MAIN_KEY,SOLO_START_BACKUP_KEY,SCHEDULED_WORK_MAIN_KEY,SCHEDULED_WORK_BACKUP_KEY,type ManualWorkMode} from "../application/work/ManualWorkRuntime";
 import {PlayerManualWorkWorldView} from "../presentation/manual-work/PlayerManualWorkWorldView";
 import {manualBlockedText} from "../presentation/manual-work/ManualWorkDisplayModel";
 import { validateStories, type Stories } from "../application/events/CharacterStory";
@@ -206,9 +206,13 @@ export class GameBootstrap extends Component {
   private manualCheckoutChipState="";
   private lastManualResult:string|null=null;
   private manualTargetCache:{jobId:string;name:string;rect:{x:number;y:number;width:number;height:number};interactionPoint:{x:number;y:number}|null}|null=null;
+  private scheduledWorkMode():"scheduled-work-v1"|undefined{
+    if(typeof location==="undefined")return undefined;
+    return /\/town-shop-039b1\//.test(location.pathname)||/(?:^|[?&])scheduledWork=1(?:&|$)/.test(location.search)?"scheduled-work-v1":undefined;
+  }
   private soloStartMode():"solo-start-v1"|undefined{
     if(typeof location==="undefined")return undefined;
-    return /\/town-shop-039a1\//.test(location.pathname)||/(?:^|[?&])soloStart=1(?:&|$)/.test(location.search)?"solo-start-v1":undefined;
+    return this.scheduledWorkMode()!==undefined||/\/town-shop-039a1\//.test(location.pathname)||/(?:^|[?&])soloStart=1(?:&|$)/.test(location.search)?"solo-start-v1":undefined;
   }
   private manualWorkMode():ManualWorkMode|undefined{
     if(typeof location==="undefined")return undefined;
@@ -267,7 +271,7 @@ export class GameBootstrap extends Component {
         const businessRaw = await loadCocosWeatherBusinessRules();
         this.weatherBusinessRulesRaw = businessRaw;
         return businessRaw;
-      }, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode(),this.soloStartMode());
+      }, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode(),this.soloStartMode(),this.scheduledWorkMode());
       if (this.destroyed || !this.node.isValid) {
         return;
       }
@@ -312,7 +316,7 @@ export class GameBootstrap extends Component {
       this.ensureAudioManager();
       this.statusView?.destroy();
       this.statusView = null;
-      this.saveSlotStore = new SaveSlotStore(new CocosSaveStorage(), runtime.config, { weatherRulesRaw: this.weatherRulesRaw,...(runtime.employeeRoster?.isSoloRoster()?{mainKey:SOLO_START_MAIN_KEY,backupKey:SOLO_START_BACKUP_KEY}:runtime.manualWork?{mainKey:MANUAL_WORK_MAIN_KEY,backupKey:MANUAL_WORK_BACKUP_KEY}:{}) });
+      this.saveSlotStore = new SaveSlotStore(new CocosSaveStorage(), runtime.config, { weatherRulesRaw: this.weatherRulesRaw,...(runtime.manualWork?.scheduler?{mainKey:SCHEDULED_WORK_MAIN_KEY,backupKey:SCHEDULED_WORK_BACKUP_KEY}:runtime.employeeRoster?.isSoloRoster()?{mainKey:SOLO_START_MAIN_KEY,backupKey:SOLO_START_BACKUP_KEY}:runtime.manualWork?{mainKey:MANUAL_WORK_MAIN_KEY,backupKey:MANUAL_WORK_BACKUP_KEY}:{}) });
       if (GameBootstrap.skipStartMenuOnNextScene) {
         GameBootstrap.skipStartMenuOnNextScene = false;
         this.initializeScene(runtime);
@@ -676,7 +680,7 @@ export class GameBootstrap extends Component {
         else this.autoSaveIfSafe(true);
       } else automation.assignTask(task);
       return automation.getTask();
-    },()=>{this.managementInputGuard=true;this.openManagementPanel("employees");});
+    },()=>{this.managementInputGuard=true;this.openManagementPanel("employees",true);});
     debugView.bindWorld(region.displayName, joystickState);
     this.shopUi = new ShopUiController(runtime.session, runtime.economy, runtime.config, runtime.checkoutService, runtime.operatingFinance, (supplierId) => runtime.worldEvents.isSupplierAvailable(supplierId),()=>runtime.customerSimulation.getCustomerExperience(),runtime.manualWork??null);
     // TASK-014C：经营面板专用事件（采购完成/补货完成/阻止/弹窗开合）→ 统一 AudioManager。
@@ -831,7 +835,7 @@ export class GameBootstrap extends Component {
     }
   }
 
-  public getManualWorkDebugState(){const r=this.runtime;return r?.manualWork?{work:r.manualWork.playerWork.getView(),view:this.manualWorld?.getDebugState()??null,canMove:r.manualWork.canMovePlayer(),canExit:r.manualWork.canExitStore(),owner:r.checkoutService.getOperatorId(),release:r.checkoutService.getReleaseState()}:null;}
+  public getManualWorkDebugState(){const r=this.runtime;return r?.manualWork?{work:r.manualWork.playerWork.getView(),view:this.manualWorld?.getDebugState()??null,canMove:r.manualWork.canMovePlayer(),canExit:r.manualWork.canExitStore(),owner:r.checkoutService.getOperatorId(),release:r.checkoutService.getReleaseState(),scheduled:r.manualWork.scheduler?.exportSnapshot()??null}:null;}
   private syncManualWorkPresentation():void{
     const r=this.runtime,m=r?.manualWork;if(!r||!m)return;
     const w=m.playerWork.getView(),pose=this.worldView?.getPlayerAnimationDebugState();
@@ -843,9 +847,10 @@ export class GameBootstrap extends Component {
     const visible=r.navigation.getCurrentRegion().id==="scene_shop"&&!r.session.isPaused()&&w.canCancel&&!this.shopUi?.isOpen()&&!this.saveMenuView?.isOpen()&&!this.shopOperationModal&&!this.isManagementPanelOpen()&&!this.exteriorEditor?.isOpen;
     if(visible&&!this.manualCancelChip){const vp=this.getViewportSize();this.manualCancelChip=addShopButton(this.node,{name:"ManualCancelWork",box:{x:-vp.width/2+130,y:vp.height/2-90,width:200,height:46},text:"取消搬运",fontSize:18,tone:"wood",onClick:()=>{this.managementInputGuard=true;const work=this.runtime?.manualWork;if(work?.cancelRestock()){this.clearInput();this.debugView?.showMessage("已取消搬运 · 未转移库存");this.autoSaveIfSafe(true);}this.syncManualWorkPresentation();}});}
     if(this.manualCancelChip)this.manualCancelChip.active=visible;
-    const checkoutVisible=r.navigation.getCurrentRegion().id==="scene_shop"&&r.checkoutService.getOperatorId()==="player"&&!r.session.isPaused()&&!this.shopUi?.isOpen()&&!this.saveMenuView?.isOpen()&&!this.shopOperationModal&&!this.isManagementPanelOpen();
-    const release=r.checkoutService.getReleaseState(),state=release==="draining"?"本单完成后离岗…":"收银中 · 请求离岗";
-    if(checkoutVisible&&(!this.manualCheckoutChip||this.manualCheckoutChipState!==state)){this.manualCheckoutChip?.destroy();this.manualCheckoutChipState=state;const vp=this.getViewportSize();this.manualCheckoutChip=addShopButton(this.node,{name:"ManualCheckoutReleaseHud",box:{x:-vp.width/2+130,y:vp.height/2-90,width:210,height:46},text:state,fontSize:16,tone:"wood",disabled:release==="draining",onClick:()=>{this.managementInputGuard=true;if(this.runtime?.manualWork?.requestCheckoutRelease())this.debugView?.showMessage("完成当前成交后自动离岗");this.syncManualWorkPresentation();}});}
+    const pending=!!m.scheduler?.exportSnapshot().pendingPlayerRequest;
+    const checkoutVisible=r.navigation.getCurrentRegion().id==="scene_shop"&&(r.checkoutService.getOperatorId()==="player"||pending)&&!r.session.isPaused()&&!this.shopUi?.isOpen()&&!this.saveMenuView?.isOpen()&&!this.shopOperationModal&&!this.isManagementPanelOpen();
+    const release=r.checkoutService.getReleaseState(),state=pending?"等待接班 · 请留在收银台":release==="draining"?"本单完成后离岗…":"收银中 · 请求离岗";
+    if(checkoutVisible&&(!this.manualCheckoutChip||this.manualCheckoutChipState!==state)){this.manualCheckoutChip?.destroy();this.manualCheckoutChipState=state;const vp=this.getViewportSize();this.manualCheckoutChip=addShopButton(this.node,{name:"ManualCheckoutReleaseHud",box:{x:-vp.width/2+130,y:vp.height/2-90,width:210,height:46},text:state,fontSize:16,tone:"wood",disabled:pending||release==="draining",onClick:()=>{this.managementInputGuard=true;if(this.runtime?.manualWork?.requestCheckoutRelease())this.debugView?.showMessage("完成当前成交后自动离岗");this.syncManualWorkPresentation();}});}
     if(this.manualCheckoutChip)this.manualCheckoutChip.active=checkoutVisible;
   }
   private refreshHud(): void {
@@ -864,7 +869,8 @@ export class GameBootstrap extends Component {
       const doors = ((region as unknown as { doors?: readonly { id: string; enabled?: boolean }[] }).doors ?? []);
       const isDoor = candidate !== null && doors.some((door) => door.id === candidate.target.id && door.enabled !== false);
       const work = runtime.manualWork?.playerWork.getView();
-      const prompt = work && (work.phase === "loading" || work.phase === "shelving") ? null
+      const pending=!!runtime.manualWork?.scheduler?.exportSnapshot().pendingPlayerRequest;
+      const prompt = pending || work && (work.phase === "loading" || work.phase === "shelving") ? null
         : work?.phase === "carrying" ? (candidate?.target.type === "shelf" ? "目标货架旁上架" : null)
         : runtime.manualWork && runtime.checkoutService.getOperatorId() === "player" ? "安全离岗"
         : candidate === null || isDoor ? null
@@ -888,7 +894,11 @@ export class GameBootstrap extends Component {
     const shopRegionId = runtime.config.getCustomerRoute(runtime.economy.shopId).regionId;
     const inConsultShop = runtime.navigation.getCurrentRegion().id === shopRegionId;
     const employee=this.getControlEmployee(runtime), employeeVisible=inConsultShop&&!this.isManagementPanelOpen();
-    if(employee)this.employeeControlView?.refresh({...employee.getPresentationState(), trust:employee.getTrust(),
+    if(employee&&runtime.manualWork?.scheduler){
+      const roleText={cashier:"收银",restock:"补货",consultation:"咨询",idle:"待命",cook:"制作"} as const;
+      const policy=runtime.employeeRoster?.getPolicy(employee.definition.id),actual=employee.getPresentationState();
+      this.employeeControlView?.refreshScheduled("主："+roleText[policy?.orderedRoles[0]??"idle"]+" · 实："+roleText[actual.task]+" ▾",employeeVisible);
+    }else if(employee)this.employeeControlView?.refresh({...employee.getPresentationState(), trust:employee.getTrust(),
       leave:Math.max(0,employee.getLeaveUntil()-employee.getLastProcessedMinute())},employeeVisible);
     else if(runtime.employeeRoster?.isSoloRoster())this.employeeControlView?.refreshSoloEmpty(employeeVisible);
     else this.employeeControlView?.refresh(undefined,false);
@@ -1095,7 +1105,7 @@ export class GameBootstrap extends Component {
     return {panel:this.employeeManagementView!==null?"employees":this.storeEnvironmentPanel!==null?"environment":this.preparedFoodPanel!==null?"food":null,
       paused:runtime.session.isPaused(),extraEmployeeViews:Array.from(this.additionalEmployeeWorldViews.keys()),
       environment:runtime.storeEnvironment?.getView()??null,employeeContracts:runtime.employment?.getContracts()??[],
-      workers:runtime.getEmployeeAutomations().map(w=>({id:w.definition.id,work:w.getPresentationState()})),soloStart:runtime.employeeRoster?.isSoloRoster()??false,legacyActor:runtime.legacyEmployeeAutomation?.definition.id??null,actorViewIds:Array.from(this.additionalEmployeeWorldViews.keys()),
+      workers:runtime.getEmployeeAutomations().map(w=>({id:w.definition.id,work:w.getPresentationState()})),soloStart:runtime.employeeRoster?.isSoloRoster()??false,legacyActor:runtime.legacyEmployeeAutomation?.definition.id??null,actorViewIds:Array.from(this.additionalEmployeeWorldViews.keys()),scheduledWork:runtime.manualWork?.scheduler?.exportSnapshot()??null,
       storeMusicFactor:this.audioManager?.getStoreMusicOverride()??null,preparedFood:runtime.preparedFood?.exportSnapshot()??null,foodSpace:runtime.foodBridge?{stations:runtime.foodBridge.getSpace().stations,seats:runtime.foodBridge.getSpace().seats,workers:runtime.employeeRoster?.getFoodWorkerOffers()}:null};
   }
 
@@ -1299,7 +1309,7 @@ export class GameBootstrap extends Component {
     return this.employeeManagementView!==null||this.storeEnvironmentPanel!==null||this.preparedFoodPanel!==null;
   }
 
-  private openManagementPanel(kind:"employees"|"environment"|"food"):void {
+  private openManagementPanel(kind:"employees"|"environment"|"food",openPolicy=false):void {
     const runtime=this.runtime;
     if(runtime===null||runtime.navigation.getCurrentRegion().id!=="scene_shop"||this.isManagementPanelOpen()||
       this.exteriorEditor?.isOpen===true||this.saveMenuView?.isOpen()===true||this.shopUi?.isOpen()===true)return;
@@ -1314,6 +1324,10 @@ export class GameBootstrap extends Component {
       if(kind==="employees"&&roster!==undefined&&employment!==undefined){
         this.employeeManagementView=new EmployeeManagementView(this.node,this.getViewportSize(),employment,{
           soloStart:roster.isSoloRoster(),
+          scheduled:!!runtime.manualWork?.scheduler,
+          getPolicy:id=>roster.getPolicy(id),
+          setPolicy:(id,roles)=>roster.setPolicy(id,roles),
+          isDraining:id=>runtime.manualWork?.scheduler?.getActiveClaim(id)?.phase==="draining",
           getWork:id=>roster.getWork(id),
           canRecruit:candidate=>roster.canRecruit(candidate),
           recruit:(candidate,wage)=>{const ok=roster.hire(candidate,wage);if(ok)this.syncManagementWorld(runtime);return ok;},
@@ -1323,7 +1337,7 @@ export class GameBootstrap extends Component {
           assign:(id,role)=>{const ok=roster.assign(id,role);if(ok)this.syncManagementWorld(runtime);return ok;},
           canConfirmDeparture:id=>roster.canConfirmDeparture(id),
           confirmDeparture:id=>{const ok=roster.confirmDeparture(id);if(ok)this.syncManagementWorld(runtime);return ok;},
-        },onClose);
+        },onClose,openPolicy);
       }else if(kind==="environment"&&environment!==undefined){
         this.storeEnvironmentPanel=new StoreEnvironmentPanel(this.node,this.getViewportSize(),environment,onClose,()=>this.syncTownPresentation());
       }else if(kind==="food"&&runtime.preparedFood&&runtime.foodBridge){
@@ -2292,7 +2306,7 @@ export class GameBootstrap extends Component {
     this.saveMenuConfirmNew = false;
     this.startMenuError = null;
     try {
-      const fresh = GameRuntime.createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode(),this.soloStartMode());
+      const fresh = GameRuntime.createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode(),this.soloStartMode(),this.scheduledWorkMode());
       this.hideSaveMenuModal();
       this.saveMenuKind = "in-game";
       this.lastAutoSaveMinute = -1;

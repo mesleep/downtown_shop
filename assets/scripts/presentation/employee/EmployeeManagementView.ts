@@ -1,12 +1,17 @@
 import { Color,Label,Node } from "cc";
 import type { CameraViewport } from "../../application/world/WorldNavigation";
 import { type EmploymentCandidate, type EmploymentRole, EmploymentService } from "../../application/employee/EmploymentService";
+import type { PolicyRole,WorkActorPolicy } from "../../application/work/WorkScheduler";
 import { ModalController } from "../ui/ModalController";
 const ROLE_TEXT:Readonly<Record<EmploymentRole,string>>={idle:"待命",cashier:"收银",restock:"补货",consultation:"咨询",cook:"制作",service:"服务"};
 const money=(c:number|null)=>c===null?"未发薪":`¥${(c/100).toFixed(2)}`;
 /** Dispatch operations are supplied by the real runtime; absent capacity/actions are visibly disabled. */
 export interface EmployeeManagementActions {
   readonly soloStart?:boolean;
+  readonly scheduled?:boolean;
+  getPolicy?(id:string):WorkActorPolicy|null;
+  setPolicy?(id:string,roles:readonly PolicyRole[]):boolean;
+  isDraining?(id:string):boolean;
   getWork(id:string): {readonly role:EmploymentRole;readonly actualStatus:string}|null;
   canRecruit?(candidate:EmploymentCandidate):boolean;
   recruit?(candidate:EmploymentCandidate,amountCents:number):boolean;
@@ -23,13 +28,15 @@ export class EmployeeManagementView {
   private selected=0;
   private salaryDraft:number|null=null;
   private message="";
-  private mode:"staff"|"candidates"="staff";
-  public constructor(parent:Node,viewport:CameraViewport,private readonly service:EmploymentService,private readonly actions:EmployeeManagementActions,onClose:()=>void){
+  private mode:"staff"|"candidates"|"policy"="staff";
+  private policyDraft:PolicyRole[]|null=null;
+  public constructor(parent:Node,viewport:CameraViewport,private readonly service:EmploymentService,private readonly actions:EmployeeManagementActions,onClose:()=>void,openPolicy=false){
     this.modal=new ModalController(parent,viewport,"员工管理",()=>{this.destroy();onClose();});
     if(this.actions.soloStart&&this.service.getContracts().length===0)this.mode="candidates";
+    else if(this.actions.scheduled&&openPolicy)this.mode="policy";
     this.render();
   }
-  private select(mode:"staff"|"candidates",index=0){this.mode=mode;this.selected=index;this.salaryDraft=null;this.message="";this.render();}
+  private select(mode:"staff"|"candidates"|"policy",index=0){this.mode=mode;this.selected=index;this.salaryDraft=null;this.policyDraft=null;this.message="";this.render();}
   public render():void{
     const m=this.modal;m.clearBody();
     const w=m.width,h=m.height,left=-w/2+24,top=h/2-90,row=Math.max(30,Math.min(44,(h-145)/12));
@@ -39,11 +46,17 @@ export class EmployeeManagementView {
     const active=contracts.filter(c=>c.status!=="resigned");
     const wages=active.reduce((sum,c)=>sum+c.wageCents,0),arrears=this.service.getBills().filter(b=>b.status!=="paid").reduce((sum,b)=>sum+b.amountCents,0);
     text("PayrollSummary",`资金 ${money(this.service.getWalletCents())}    日薪 ${money(wages)}    欠薪 ${money(arrears)}`,top);
-    button("在职／历史",-w*.24,top-row,w*.42,()=>this.select("staff"),this.mode==="staff");
-    button("招聘候选",w*.24,top-row,w*.42,()=>this.select("candidates"),this.mode==="candidates");
+    if(this.actions.scheduled){
+      button("在职／历史",-w*.32,top-row,w*.29,()=>this.select("staff"),this.mode==="staff");
+      button("招聘候选",0,top-row,w*.29,()=>this.select("candidates"),this.mode==="candidates");
+      button("岗位策略",w*.32,top-row,w*.29,()=>this.select("policy"),this.mode==="policy");
+    }else{
+      button("在职／历史",-w*.24,top-row,w*.42,()=>this.select("staff"),this.mode==="staff");
+      button("招聘候选",w*.24,top-row,w*.42,()=>this.select("candidates"),this.mode==="candidates");
+    }
     const candidates=this.service.getCandidates();
-    const entries=this.mode==="staff"?contracts.map(c=>c.employeeId):candidates.filter(c=>!contracts.some(x=>x.employeeId===c.definition.id)).map(c=>c.definition.id);
-    if(!entries.length){text("EmptyEmployment",this.actions.soloStart&&this.mode==="staff"?"当前独自经营 · 可打开招聘候选":"暂无"+(this.mode==="staff"?"员工":"候选人"),top-row*3);return;}
+    const entries=this.mode==="policy"?active.map(c=>c.employeeId):this.mode==="staff"?contracts.map(c=>c.employeeId):candidates.filter(c=>!contracts.some(x=>x.employeeId===c.definition.id)).map(c=>c.definition.id);
+    if(!entries.length){text("EmptyEmployment",this.mode==="policy"?"暂无可配置员工 · 请先招聘":this.actions.soloStart&&this.mode==="staff"?"当前独自经营 · 可打开招聘候选":"暂无"+(this.mode==="staff"?"员工":"候选人"),top-row*3);return;}
     this.selected=Math.max(0,Math.min(entries.length-1,this.selected));
     const id=entries[this.selected]!,candidate=candidates.find(c=>c.definition.id===id)!;
     const c=this.service.getContract(id);
@@ -51,6 +64,34 @@ export class EmployeeManagementView {
     button("‹",left+26,nameY,48,()=>this.select(this.mode,this.selected-1),this.selected===0);
     text("EmployeeName",candidate.definition.displayName+`  (${this.selected+1}/${entries.length})`,nameY,0,w-180,undefined,23);
     button("›",-left-26,nameY,48,()=>this.select(this.mode,this.selected+1),this.selected===entries.length-1);
+    if(this.mode==="policy"){
+      const policy=this.actions.getPolicy?.(id);
+      if(!policy){text("NoActualPolicy","没有实际策略",top-row*3);return;}
+      const real=this.actions.getWork(id),draining=this.actions.isDraining?.(id)===true;
+      const display=(roles:readonly PolicyRole[])=>roles.map((role,i)=>(i===0?"主岗 ":"备"+i+" ")+ROLE_TEXT[role]).join(" → ");
+      text("PolicyApplied","已应用："+display(policy.orderedRoles),top-row*3,0,w-55,ACCENT,17);
+      text("PolicyActual",real?"实际："+ROLE_TEXT[real.role]+" · "+real.actualStatus:"尚无实际工作",top-row*4,0,w-55,DIM,18);
+      text("PolicyTransition",policy.returnPendingRole?"正安全完成当前工作 → "+ROLE_TEXT[policy.returnPendingRole]:draining?"正在安全交接当前工作":"主岗无任务满3游戏分钟后再尝试备用",top-row*5,0,w-55,draining||policy.returnPendingRole?WARN:DIM,15);
+      const roles=this.policyDraft??[...policy.orderedRoles];this.policyDraft=roles;
+      const edit=(next:PolicyRole[])=>{this.policyDraft=next;this.message="";this.render();};
+      text("PolicyDraft","编辑顺序（先主岗，再依次备用）",top-row*6,0,w-55,undefined,17);
+      roles.forEach((role,i)=>{
+        const x=(i-(roles.length-1)/2)*w*.29,y=top-row*7,bw=w*.27;
+        m.addRect("PolicySlot"+i,x,y,bw,row-4,i===0?new Color(34,116,107):BG);
+        text("PolicySlotLabel"+i,(i===0?"主岗":"备"+i)+" · "+ROLE_TEXT[role],y,x,bw,undefined,18);
+        const cy=y-row;
+        button("←"+ROLE_TEXT[role],x-bw*.31,cy,bw*.32,()=>{const next=roles.slice();[next[i-1],next[i]]=[next[i]!,next[i-1]!];edit(next);},i===0);
+        button(ROLE_TEXT[role]+"→",x,cy,bw*.32,()=>{const next=roles.slice();[next[i+1],next[i]]=[next[i]!,next[i+1]!];edit(next);},i===roles.length-1);
+        button("×"+ROLE_TEXT[role],x+bw*.31,cy,bw*.32,()=>edit(roles.filter((_,j)=>j!==i)),roles.length===1);
+      });
+      const addRoles:PolicyRole[]=["cashier","restock","consultation","idle","cook"];
+      addRoles.forEach((role,i)=>button("+"+ROLE_TEXT[role],w*(i-2)*.187,top-row*9,w*.174,()=>edit(role==="idle"?["idle"]:roles[0]==="idle"?[role]:[...roles,role]),role==="cook"||roles.includes(role)||roles.length>=4));
+      text("PolicyLimit",this.message||"待命单独设置 · 制作暂未接入调度",top-row*10,0,w-60,this.message?(this.message.startsWith("未")?WARN:ACCENT):DIM,15);
+      const different=roles.join(",")!==policy.orderedRoles.join(",");
+      button("应用策略",-w*.22,top-row*11,w*.39,()=>{const ok=this.actions.setPolicy?.(id,roles)===true;this.message=ok?"策略已应用 · 按实际工作交接":"未应用 · 当前岗位或设施不可用";if(ok)this.policyDraft=null;this.render();},!different);
+      button("还原已应用",w*.22,top-row*11,w*.39,()=>{this.policyDraft=null;this.message="";this.render();},!different);
+      return;
+    }
     const expected=candidate.expectedWageCents,base=c?.scheduledWage?.amountCents??c?.wageCents??expected;
     const draft=this.salaryDraft??base;
     text("WageComparison",c?`期望 ${money(expected)} / 合同 ${money(c.wageCents)} / 最近实发 ${money(c.lastActualWageCents)}`:`期望日薪 ${money(expected)}`,top-row*3);
@@ -84,8 +125,13 @@ export class EmployeeManagementView {
       button(available?`补发 ${money(available.amountCents)}`:"无欠薪",-w*.31,top-row*9,w*.29,()=>{this.message=available&&this.service.payArrears(available.billId)?"补发成功":"资金不足";this.render();},!available);
       button(c.resting?"恢复工作":"安排休息",0,top-row*9,w*.29,()=>{this.message=this.actions.setResting?.(id,!c.resting)?"已调整":"正在服务，暂不能调整";this.render();},!this.actions.canSetResting?.(id,!c.resting));
       button("确认离职",w*.31,top-row*9,w*.29,()=>{this.message=this.actions.confirmDeparture?.(id)?"已完成交接":"尚未安全释放工作";this.render();},c.status!=="resignation_pending"||!this.actions.canConfirmDeparture?.(id));
-      const roles:EmploymentRole[]=["idle","cashier","restock","consultation","cook","service"];
-      roles.forEach((role,i)=>button(ROLE_TEXT[role],w*(i-2.5)*.148,top-row*10,w*.14,()=>{this.message=this.actions.assign?.(id,role)?"岗位已调整":"岗位不可用";this.render();},!this.actions.canAssign?.(id,role)));
+      if(this.actions.scheduled){
+        const main=this.actions.getPolicy?.(id)?.orderedRoles[0];
+        button(main?"主岗："+ROLE_TEXT[main]+" · 编辑岗位策略":"编辑岗位策略",0,top-row*10,w*.65,()=>this.select("policy",Math.max(0,active.findIndex(x=>x.employeeId===id))),c.status==="resigned");
+      }else{
+        const roles:EmploymentRole[]=["idle","cashier","restock","consultation","cook","service"];
+        roles.forEach((role,i)=>button(ROLE_TEXT[role],w*(i-2.5)*.148,top-row*10,w*.14,()=>{this.message=this.actions.assign?.(id,role)?"岗位已调整":"岗位不可用";this.render();},!this.actions.canAssign?.(id,role)));
+      }
     }
     if(this.message)text("EmploymentResult",this.message,top-row*11,0,w-55,ACCENT);
   }
