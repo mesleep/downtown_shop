@@ -1,3 +1,5 @@
+import {withBackroomLayoutConfig} from "../domain/config/BackroomLayoutConfig";
+import {matchesControlledBackroomFloor,isControlledBackroom} from "../domain/layout/BackroomControlledProfile";
 import {withEquipmentGrowthConfig} from "../domain/config/ConfigValidator";
 import {CheckoutDeviceService} from "../application/equipment/CheckoutDeviceService";
 import {ManualWorkRuntime,type ManualWorkMode} from "../application/work/ManualWorkRuntime";
@@ -71,7 +73,7 @@ import type {
 } from "../domain/weather/WeatherTypes";
 
 const RUNTIME_SNAPSHOT_SECTION_KEYS = [
-  "session", "navigation", "economy", "customerSimulation", "checkout", "employee", "finance", "consultation", "worldEvents", "weather", "layout", "shopOperation", "employment","employeeRoster","storeEnvironment","preparedFood","playerWork","workClaims","workScheduler","employeeEndurance",
+  "session", "navigation", "economy", "customerSimulation", "checkout", "employee", "finance", "consultation", "worldEvents", "weather", "layout", "shopOperation", "employment","employeeRoster","storeEnvironment","preparedFood","playerWork","workClaims","workScheduler","employeeEndurance","backroom",
 ] as const;
 
 /**
@@ -215,6 +217,7 @@ export class GameRuntime {
     scheduledMode?:"scheduled-work-v1",
     enduranceMode?:"endurance-v1",
     equipmentGrowthMode?:"equipment-growth-v1",
+    backroomLayoutMode?:"backroom-layout-v1",
   ): Promise<GameRuntime> {
     if (GameRuntime.current !== null) {
       return GameRuntime.current;
@@ -234,7 +237,7 @@ export class GameRuntime {
       const weatherBusinessRulesRaw = typeof weatherBusinessRulesInput === "function"
         ? await (weatherBusinessRulesInput as () => Promise<unknown>)()
         : weatherBusinessRulesInput;
-      const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode,managementMode,foodMode,manualWorkMode,soloStartMode,scheduledMode,enduranceMode,equipmentGrowthMode);
+      const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode,managementMode,foodMode,manualWorkMode,soloStartMode,scheduledMode,enduranceMode,equipmentGrowthMode,backroomLayoutMode);
       GameRuntime.current = runtime;
       return runtime;
     })();
@@ -264,8 +267,9 @@ export class GameRuntime {
     scheduledMode?:"scheduled-work-v1",
     enduranceMode?:"endurance-v1",
     equipmentGrowthMode?:"equipment-growth-v1",
+    backroomLayoutMode?:"backroom-layout-v1",
   ): GameRuntime {
-    const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode,managementMode,foodMode,manualWorkMode,soloStartMode,scheduledMode,enduranceMode,equipmentGrowthMode);
+    const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode,managementMode,foodMode,manualWorkMode,soloStartMode,scheduledMode,enduranceMode,equipmentGrowthMode,backroomLayoutMode);
     GameRuntime.current = runtime;
     return runtime;
   }
@@ -284,8 +288,9 @@ export class GameRuntime {
     weatherBusinessRulesRaw?: unknown,
   ): GameRuntime {
     // TASK-011A：收集布局回退/迁移诊断（缺失/非法 layout → 默认布局 + 诊断，不拒绝整份存档）。
-    if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&(raw.schemaVersion===11||raw.schemaVersion===12||raw.schemaVersion===13||raw.schemaVersion===14||raw.schemaVersion===15||raw.schemaVersion===16))config=withPreparedFoodConfig(config);
-    if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&raw.schemaVersion===16)config=withEquipmentGrowthConfig(config);
+    if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&(raw.schemaVersion===11||raw.schemaVersion===12||raw.schemaVersion===13||raw.schemaVersion===14||raw.schemaVersion===15||raw.schemaVersion===16||raw.schemaVersion===17))config=withPreparedFoodConfig(config);
+    if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&(raw.schemaVersion===16||raw.schemaVersion===17))config=withEquipmentGrowthConfig(config);
+    if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&raw.schemaVersion===17)config=withBackroomLayoutConfig(config);
     const collectedLayoutDiagnostics: StoreLayoutDiagnostic[] = [];
     const snapshot = validateGameSaveSnapshot(raw, config, weatherRulesRaw, {
       onLayoutDiagnostic: (diagnostic) => collectedLayoutDiagnostics.push(diagnostic),
@@ -480,6 +485,7 @@ export class GameRuntime {
     const candidateOutcome = buildCommittedLayoutCandidate(draft, definition);
     if (!candidateOutcome.ok) return candidateOutcome;
     const candidate = candidateOutcome.snapshot;
+    if(!matchesControlledBackroomFloor(candidate,definition))return {ok:false,snapshot:null,issues:[{code:"LAYOUT_CROWD_ACTIVE",path:"$.layout",message:"后场试验暂固定室内格与仓架；仅允许外观装修。"}]};
 
     const location = this.navigation.getLocationSnapshot();
     const shopRegion = this.config.getRegion("scene_shop");
@@ -660,7 +666,10 @@ export class GameRuntime {
     scheduledMode?:"scheduled-work-v1",
     enduranceMode?:"endurance-v1",
     equipmentGrowthMode?:"equipment-growth-v1",
+    backroomLayoutMode?:"backroom-layout-v1",
   ): GameRuntime {
+    if(backroomLayoutMode&&!equipmentGrowthMode)throw Error("BACKROOM_REQUIRES_EQUIPMENT_GROWTH");
+    if(!backroomLayoutMode&&isControlledBackroom(config.getStoreLayout()))throw Error("BACKROOM_MODE_REQUIRED");
     if(equipmentGrowthMode&&!enduranceMode)throw Error("EQUIPMENT_GROWTH_REQUIRES_ENDURANCE");
     if(!equipmentGrowthMode&&config.getEquipmentGrowthCatalog())throw Error("EQUIPMENT_GROWTH_MODE_REQUIRED");
     if(enduranceMode&&!scheduledMode)throw Error("ENDURANCE_REQUIRES_SCHEDULER");
@@ -669,6 +678,7 @@ export class GameRuntime {
     if(manualWorkMode&&(!foodMode||!managementMode||!customerCrowdMode||employeeWorkMode!=="physical-v1"||roomProfile!=="coarse80-v1"))throw Error("MANUAL_WORK_REQUIRES_PREPARED_FOOD");
     if(foodMode){if(!managementMode||!customerCrowdMode)throw Error("FOOD_REQUIRES_MANAGEMENT");config=withPreparedFoodConfig(config);}
     if(equipmentGrowthMode)config=withEquipmentGrowthConfig(config);
+    if(backroomLayoutMode)config=withBackroomLayoutConfig(config);
     const balance = config.getBalance();
     const session = GameSession.createNew({
       calendarConfig: balance.calendar,

@@ -1,3 +1,4 @@
+import {matchesControlledBackroomFloor,isControlledBackroom} from "../../domain/layout/BackroomControlledProfile";
 /**
  * TASK-011A / TASK-012D — StoreLayout 应用服务。
  *
@@ -417,6 +418,7 @@ export class StoreLayoutService {
   public static restore(snapshot: StoreLayoutSnapshot, definition: StoreLayoutDefinition): StoreLayoutService {
     definition = resolveProfiledShopDefinition(snapshot, definition);
     const validation = validateStoreLayoutSnapshot(snapshot, definition);
+    if(!matchesControlledBackroomFloor(snapshot,definition))throw new Error("BACKROOM_FIXED_FLOOR_REQUIRED");
     if (!validation.ok) throw new StoreLayoutValidationError(validation.issues);
     if(definition.preparedFoodMode){
       const accessibility=validateStoreLayoutAccessibility(validation.snapshot,definition);
@@ -427,6 +429,7 @@ export class StoreLayoutService {
 
   /** 带回退的恢复（独立于 validator 的入口）：缺失/非法 → 默认 + 分区回退诊断挂到服务上。 */
   public static restoreOrFallback(rawLayout: unknown, definition: StoreLayoutDefinition): StoreLayoutRestoreResult {
+    if(isControlledBackroom(definition)){const v=validateStoreLayoutSnapshot(rawLayout,definition);if(!v.ok||!matchesControlledBackroomFloor(v.snapshot,definition))throw Error("BACKROOM_FIXED_FLOOR_REQUIRED");return {service:new StoreLayoutService(definition,v.snapshot,[]),diagnostics:[]};}
     const resolution = resolveStoreLayoutSectionForSave(rawLayout, definition);
     const service = new StoreLayoutService(resolveProfiledShopDefinition(resolution.snapshot, definition), resolution.snapshot, resolution.diagnostics);
     return { service, diagnostics: resolution.diagnostics };
@@ -437,6 +440,7 @@ export class StoreLayoutService {
    * 用它把正式布局与草稿恢复到提交前，避免出现“布局生效但未扣费/未涨容量”的半提交状态。
    */
   public rollbackCommittedSnapshot(snapshot: StoreLayoutSnapshot, draft: StoreLayoutDraft | null = null): void {
+    if(!matchesControlledBackroomFloor(snapshot,this.definition))throw Error("BACKROOM_FIXED_FLOOR_REQUIRED");
     const validation = validateStoreLayoutSnapshot(snapshot, this.definition);
     if (!validation.ok) throw new StoreLayoutValidationError(validation.issues);
     this.committed = validation.snapshot;
@@ -1140,6 +1144,7 @@ export class StoreLayoutService {
       };
     }
     const outcome = commitStoreLayoutDraft(this.draft, this.definition);
+    if(outcome.ok&&!matchesControlledBackroomFloor(outcome.snapshot,this.definition))return {ok:false,snapshot:null,issues:[{code:"LAYOUT_CROWD_ACTIVE",path:"$.layout",message:"当前后场试验固定室内格与仓架；暂仅允许外观装修。"}]};
     if (!outcome.ok) return outcome;
     // TASK-011C：确认装修时必须验证入口/货架交互点/收银队列/收银台/库存区/出口可达且通道净宽 ≥64px；
     // 失败时正式布局与草稿都保持不变（草稿可继续调整或取消）。

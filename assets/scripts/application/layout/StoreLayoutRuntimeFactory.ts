@@ -1,3 +1,6 @@
+import {safeRoute} from "../../domain/layout/BackroomGeometryPrototype";
+import {buildStoreAccessNavigation,STORE_ACCESS_ROUTE_CLEARANCE_PX} from "../../domain/layout/StoreAccessibility";
+import {controlledCustomerDefinition,isControlledBackroom} from "../../domain/layout/BackroomControlledProfile";
 /**
  * TASK-011C/011D/012E — 运行时布局派生对象的统一工厂（纯装配，无 cc/DOM/随机）。
  * GameRuntime 新局与 GameSaveService 读档共用，保证两条路径生成完全一致的：
@@ -63,7 +66,8 @@ export function buildStoreDynamicRoute(
 ): CustomerRouteDefinition {
   const baseRoute = config.getCustomerRoute(shopId);
   const anchors = customerRouteAnchors(baseRoute);
-  return buildDynamicCustomerRoute(storeLayout.getSnapshot(), storeLayout.getDefinition(), {
+  const snapshot=storeLayout.getSnapshot(),definition=controlledCustomerDefinition(snapshot,storeLayout.getDefinition());
+  const route=buildDynamicCustomerRoute(snapshot, definition, {
     crowdMode:storeLayout.getDefinition().customerCrowdMode==="crowd-v1",
     shopId: baseRoute.shopId,
     regionId: baseRoute.regionId,
@@ -71,6 +75,7 @@ export function buildStoreDynamicRoute(
     exitPoint: anchors.exitPoint,
     queueCapacity: anchors.queueCapacity,
   });
+  return isControlledBackroom(definition)?safeRoute(route,buildStoreAccessNavigation(snapshot,definition,anchors.entrancePoint).blockers,STORE_ACCESS_ROUTE_CLEARANCE_PX):route;
 }
 
 export function buildStoreShopRegion(

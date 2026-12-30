@@ -66,7 +66,7 @@ function allowedUse(catalogId:string,kind:string):readonly BackroomPublicUse[]{
 }
 const frontUse=(p:BackroomPartition,x:number,y:number)=>p.publicUses.find(u=>u.col===x&&u.row===y)?.use??"shared";
 /** Same real generated graph, narrowed to swept-safe edges; no alternative BFS. */
-function safeRoute(route:CustomerRouteDefinition,blockers:readonly StoreRect[],clearance:number):CustomerRouteDefinition {
+export function safeRoute(route:CustomerRouteDefinition,blockers:readonly StoreRect[],clearance:number):CustomerRouteDefinition {
  const points=new Map(route.points.map(p=>[p.id,p.position]));
  return {...route,edges:route.edges.filter(e=>{const a=points.get(e.fromId),b=points.get(e.toId);return !!a&&!!b&&isSegmentClearOfRects(a,b,blockers,clearance);})};
 }

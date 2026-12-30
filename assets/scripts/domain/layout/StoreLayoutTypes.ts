@@ -258,6 +258,8 @@ export interface StoreLayoutDefinition {
   readonly customerCrowdMode?:"crowd-v1";
   /** Explicit new mode only: permits prepared station/dining fixture variants. Not stored in old layout snapshots. */
   readonly preparedFoodMode?:"food-v1";
+  /** Fixed, explicit v17-only spatial template. Not a new v4 save marker. */
+  readonly backroomLayoutMode?:"backroom-layout-v1";
   /** 室内世界（shop_floor）尺寸：960×704。 */
   readonly world: { readonly width: number; readonly height: number };
   readonly fixedRegions: readonly StoreFixedRegion[];
