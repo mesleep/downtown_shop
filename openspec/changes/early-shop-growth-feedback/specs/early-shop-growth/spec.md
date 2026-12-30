@@ -15,3 +15,9 @@ The player SHALL be free to prioritize scale, automation, or staffing in early g
 #### Scenario: Choosing staff instead of equipment
 - **WHEN** a player elects to recruit instead of buying the first checkout upgrade
 - **THEN** the choice remains available with real wage costs and service capacity, rather than an artificial progression lock.
+
+### Requirement: Progress creates personal time
+Progress SHALL enable the player to spend more discretionary time on activities outside immediate shop work by investing in actual automation, staffing, or efficient layout. Key capability equipment may require longer accumulation than minor upgrades.
+#### Scenario: Leaving the shop for discovery
+- **WHEN** the player safely delegates shop duties and chooses to leave for a period of discretionary time
+- **THEN** actual operating outcomes during their absence are measurable and no simulated player work is counted as free time.
