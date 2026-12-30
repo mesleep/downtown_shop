@@ -1,0 +1,729 @@
+{
+  "checks": [
+    {
+      "label": "new game actual coarse profile 8 by 7",
+      "pass": true,
+      "detail": {
+        "grid": {
+          "originX": 160,
+          "originY": 32,
+          "cellSize": 80,
+          "cols": 8,
+          "rows": 7
+        },
+        "layout": 4,
+        "roomProfile": "coarse80-v1"
+      }
+    },
+    {
+      "label": "actual v11 editor with prepared-food mode",
+      "pass": true,
+      "detail": {
+        "mods": [
+          {
+            "id": "shelf_daily_main",
+            "catalogId": "shelf_daily",
+            "rect": {
+              "x": 560,
+              "y": 352,
+              "width": 160,
+              "height": 80
+            },
+            "gx": 35,
+            "gy": 22
+          },
+          {
+            "id": "shelf_snacks_main",
+            "catalogId": "shelf_snacks",
+            "rect": {
+              "x": 240,
+              "y": 272,
+              "width": 240,
+              "height": 80
+            },
+            "gx": 15,
+            "gy": 17
+          },
+          {
+            "id": "shelf_stationery_main",
+            "catalogId": "shelf_stationery",
+            "rect": {
+              "x": 320,
+              "y": 432,
+              "width": 160,
+              "height": 80
+            },
+            "gx": 20,
+            "gy": 27
+          }
+        ],
+        "editor": {
+          "open": true,
+          "mode": "interior",
+          "panelRect": {
+            "x": 874,
+            "y": 104,
+            "width": 398,
+            "height": 548
+          },
+          "selectedPaletteCatalogId": "deco_plant",
+          "selectedModuleId": null,
+          "gridInfo": null,
+          "notice": "",
+          "noticeIsError": false,
+          "draftActive": true,
+          "dirty": false,
+          "previewActive": false,
+          "revision": 0,
+          "issues": [],
+          "exteriorEffects": {
+            "lines": [
+              "到店 +13% ← 木长椅、欢迎门垫、灯笼门灯、盆栽绿植、自行车、暖色木招牌"
+            ],
+            "text": "到店 +13% ← 木长椅、欢迎门垫、灯笼门灯、盆栽绿植、自行车、暖色木招牌",
+            "ok": true
+          },
+          "interiorModules": [
+            {
+              "id": "shelf_daily_main",
+              "catalogId": "shelf_daily",
+              "displayName": "日用品货架",
+              "kind": "shelf",
+              "gridX": 35,
+              "gridY": 22,
+              "rotation": 0,
+              "rect": {
+                "x": 560,
+                "y": 352,
+                "width": 160,
+                "height": 80
+              }
+            },
+            {
+              "id": "shelf_snacks_main",
+              "catalogId": "shelf_snacks",
+              "displayName": "零食货架",
+              "kind": "shelf",
+              "gridX": 15,
+              "gridY": 17,
+              "rotation": 0,
+              "rect": {
+                "x": 240,
+                "y": 272,
+                "width": 240,
+                "height": 80
+              }
+            },
+            {
+              "id": "shelf_stationery_main",
+              "catalogId": "shelf_stationery",
+              "displayName": "文具货架",
+              "kind": "shelf",
+              "gridX": 20,
+              "gridY": 27,
+              "rotation": 0,
+              "rect": {
+                "x": 320,
+                "y": 432,
+                "width": 160,
+                "height": 80
+              }
+            }
+          ],
+          "accessibility": {
+            "ok": true,
+            "issues": []
+          },
+          "effects": {
+            "lines": [],
+            "ok": false
+          }
+        },
+        "wallet": 100000,
+        "stations": [],
+        "prepared": true
+      }
+    },
+    {
+      "label": "actual shelf variant switched to hot food",
+      "pass": true,
+      "detail": {
+        "mods": [
+          {
+            "id": "shelf_daily_main",
+            "catalogId": "shelf_daily_hot_food",
+            "rect": {
+              "x": 480,
+              "y": 192,
+              "width": 160,
+              "height": 80
+            },
+            "gx": 30,
+            "gy": 12
+          },
+          {
+            "id": "shelf_snacks_main",
+            "catalogId": "shelf_snacks",
+            "rect": {
+              "x": 240,
+              "y": 272,
+              "width": 240,
+              "height": 80
+            },
+            "gx": 15,
+            "gy": 17
+          },
+          {
+            "id": "shelf_stationery_main",
+            "catalogId": "shelf_stationery",
+            "rect": {
+              "x": 320,
+              "y": 432,
+              "width": 160,
+              "height": 80
+            },
+            "gx": 20,
+            "gy": 27
+          }
+        ],
+        "editor": {
+          "open": true,
+          "mode": "interior",
+          "panelRect": {
+            "x": 874,
+            "y": 104,
+            "width": 398,
+            "height": 548
+          },
+          "selectedPaletteCatalogId": null,
+          "selectedModuleId": "shelf_daily_main",
+          "gridInfo": {
+            "gridX": 4,
+            "gridY": 2,
+            "rotation": 0,
+            "cellsX": 2,
+            "cellsY": 1,
+            "col": 5,
+            "row": 3,
+            "valid": true,
+            "reason": ""
+          },
+          "notice": "已换型：库存、单价、成本保留；确认时计费（不符品类先下架）",
+          "noticeIsError": false,
+          "draftActive": true,
+          "dirty": true,
+          "previewActive": false,
+          "revision": 2,
+          "issues": [],
+          "exteriorEffects": {
+            "lines": [
+              "到店 +13% ← 木长椅、欢迎门垫、灯笼门灯、盆栽绿植、自行车、暖色木招牌"
+            ],
+            "text": "到店 +13% ← 木长椅、欢迎门垫、灯笼门灯、盆栽绿植、自行车、暖色木招牌",
+            "ok": true
+          },
+          "interiorModules": [
+            {
+              "id": "shelf_daily_main",
+              "catalogId": "shelf_daily_hot_food",
+              "displayName": "热食柜台 · 日用品大架",
+              "kind": "shelf",
+              "gridX": 30,
+              "gridY": 12,
+              "rotation": 0,
+              "rect": {
+                "x": 480,
+                "y": 192,
+                "width": 160,
+                "height": 80
+              }
+            },
+            {
+              "id": "shelf_snacks_main",
+              "catalogId": "shelf_snacks",
+              "displayName": "零食货架",
+              "kind": "shelf",
+              "gridX": 15,
+              "gridY": 17,
+              "rotation": 0,
+              "rect": {
+                "x": 240,
+                "y": 272,
+                "width": 240,
+                "height": 80
+              }
+            },
+            {
+              "id": "shelf_stationery_main",
+              "catalogId": "shelf_stationery",
+              "displayName": "文具货架",
+              "kind": "shelf",
+              "gridX": 20,
+              "gridY": 27,
+              "rotation": 0,
+              "rect": {
+                "x": 320,
+                "y": 432,
+                "width": 160,
+                "height": 80
+              }
+            }
+          ],
+          "accessibility": {
+            "ok": true,
+            "issues": []
+          },
+          "effects": {
+            "lines": [],
+            "ok": false
+          }
+        },
+        "wallet": 100000,
+        "stations": [],
+        "prepared": true
+      }
+    },
+    {
+      "label": "actual committed food station geometry",
+      "pass": true,
+      "detail": [
+        {
+          "id": "shelf_daily_main",
+          "containerId": "shop_shelf_daily",
+          "orderPoint": {
+            "x": 520,
+            "y": 152
+          },
+          "pickupPoint": {
+            "x": 600,
+            "y": 152
+          },
+          "workerPoint": {
+            "x": 552,
+            "y": 312
+          },
+          "orderPointId": "nav_32_09",
+          "pickupPointId": "nav_37_09",
+          "workerPointId": "nav_34_19",
+          "rect": {
+            "x": 480,
+            "y": 192,
+            "width": 160,
+            "height": 80
+          }
+        }
+      ]
+    },
+    {
+      "label": "actual recruited cook not remotely at workpoint",
+      "pass": true,
+      "detail": {
+        "state": {
+          "task": "cook",
+          "onDuty": true,
+          "stationedAtCheckout": false,
+          "work": {
+            "phase": "idle",
+            "position": {
+              "x": 472,
+              "y": 56
+            },
+            "motionRevision": 0,
+            "walkTrace": [],
+            "walkSpeedPxPerMinute": 80,
+            "targetShelfId": null,
+            "targetName": null,
+            "statusLabel": "待命"
+          }
+        },
+        "offers": [],
+        "station": {
+          "id": "shelf_daily_main",
+          "containerId": "shop_shelf_daily",
+          "orderPoint": {
+            "x": 520,
+            "y": 152
+          },
+          "pickupPoint": {
+            "x": 600,
+            "y": 152
+          },
+          "workerPoint": {
+            "x": 552,
+            "y": 312
+          },
+          "orderPointId": "nav_32_09",
+          "pickupPointId": "nav_37_09",
+          "workerPointId": "nav_34_19",
+          "rect": {
+            "x": 480,
+            "y": 192,
+            "width": 160,
+            "height": 80
+          }
+        },
+        "visits": [],
+        "shop": "closed",
+        "warehouse": 0,
+        "sales": 0,
+        "mealSales": 0,
+        "minute": 486
+      }
+    },
+    {
+      "label": "actual cook walks to exact station before offer",
+      "pass": true,
+      "detail": {
+        "state": {
+          "task": "cook",
+          "onDuty": true,
+          "stationedAtCheckout": false,
+          "work": {
+            "phase": "cook_ready",
+            "position": {
+              "x": 552,
+              "y": 312
+            },
+            "motionRevision": 78,
+            "walkTrace": [],
+            "walkSpeedPxPerMinute": 75.68,
+            "targetShelfId": null,
+            "targetStationId": "shelf_daily_main",
+            "targetName": null,
+            "statusLabel": "在制作台"
+          }
+        },
+        "offers": [
+          {
+            "id": "employee_market_helper",
+            "stationId": "shelf_daily_main",
+            "atWorkPoint": true,
+            "available": true,
+            "efficiencyBps": 9468
+          }
+        ],
+        "station": {
+          "id": "shelf_daily_main",
+          "containerId": "shop_shelf_daily",
+          "orderPoint": {
+            "x": 520,
+            "y": 152
+          },
+          "pickupPoint": {
+            "x": 600,
+            "y": 152
+          },
+          "workerPoint": {
+            "x": 552,
+            "y": 312
+          },
+          "orderPointId": "nav_32_09",
+          "pickupPointId": "nav_37_09",
+          "workerPointId": "nav_34_19",
+          "rect": {
+            "x": 480,
+            "y": 192,
+            "width": 160,
+            "height": 80
+          }
+        },
+        "visits": [],
+        "shop": "closed",
+        "warehouse": 0,
+        "sales": 0,
+        "mealSales": 0,
+        "minute": 502
+      }
+    },
+    {
+      "label": "shop door routes to existing street scene",
+      "pass": true
+    },
+    {
+      "label": "street entrance routes to existing wholesale market",
+      "pass": true
+    },
+    {
+      "label": "actual purchase UI bought 10 goods x5",
+      "pass": true,
+      "detail": {
+        "wallet": 78575,
+        "warehouse": 95,
+        "shelves": 0,
+        "ledger": 1
+      }
+    },
+    {
+      "label": "market/street/shop full round trip",
+      "pass": true
+    },
+    {
+      "label": "actual market bought food and other stock",
+      "pass": true,
+      "detail": {
+        "state": {
+          "task": "cook",
+          "onDuty": true,
+          "stationedAtCheckout": false,
+          "work": {
+            "phase": "cook_ready",
+            "position": {
+              "x": 552,
+              "y": 312
+            },
+            "motionRevision": 78,
+            "walkTrace": [],
+            "walkSpeedPxPerMinute": 76,
+            "targetShelfId": null,
+            "targetStationId": "shelf_daily_main",
+            "targetName": null,
+            "statusLabel": "在制作台"
+          }
+        },
+        "offers": [
+          {
+            "id": "employee_market_helper",
+            "stationId": "shelf_daily_main",
+            "atWorkPoint": true,
+            "available": true,
+            "efficiencyBps": 9500
+          }
+        ],
+        "station": {
+          "id": "shelf_daily_main",
+          "containerId": "shop_shelf_daily",
+          "orderPoint": {
+            "x": 520,
+            "y": 152
+          },
+          "pickupPoint": {
+            "x": 600,
+            "y": 152
+          },
+          "workerPoint": {
+            "x": 552,
+            "y": 312
+          },
+          "orderPointId": "nav_32_09",
+          "pickupPointId": "nav_37_09",
+          "workerPointId": "nav_34_19",
+          "rect": {
+            "x": 480,
+            "y": 192,
+            "width": 160,
+            "height": 80
+          }
+        },
+        "visits": [],
+        "shop": "open",
+        "warehouse": 95,
+        "sales": 0,
+        "mealSales": 0,
+        "minute": 551
+      }
+    },
+    {
+      "label": "actual prepared-food customer sale observed",
+      "pass": false,
+      "detail": {
+        "phases": [],
+        "last": {
+          "state": {
+            "task": "cook",
+            "onDuty": true,
+            "stationedAtCheckout": false,
+            "work": {
+              "phase": "cook_ready",
+              "position": {
+                "x": 552,
+                "y": 312
+              },
+              "motionRevision": 78,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 76,
+              "targetShelfId": null,
+              "targetStationId": "shelf_daily_main",
+              "targetName": null,
+              "statusLabel": "在制作台"
+            }
+          },
+          "offers": [
+            {
+              "id": "employee_market_helper",
+              "stationId": "shelf_daily_main",
+              "atWorkPoint": true,
+              "available": true,
+              "efficiencyBps": 9500
+            }
+          ],
+          "station": {
+            "id": "shelf_daily_main",
+            "containerId": "shop_shelf_daily",
+            "orderPoint": {
+              "x": 520,
+              "y": 152
+            },
+            "pickupPoint": {
+              "x": 600,
+              "y": 152
+            },
+            "workerPoint": {
+              "x": 552,
+              "y": 312
+            },
+            "orderPointId": "nav_32_09",
+            "pickupPointId": "nav_37_09",
+            "workerPointId": "nav_34_19",
+            "rect": {
+              "x": 480,
+              "y": 192,
+              "width": 160,
+              "height": 80
+            }
+          },
+          "visits": [],
+          "shop": "open",
+          "warehouse": 95,
+          "sales": 0,
+          "mealSales": 0,
+          "minute": 695
+        }
+      }
+    },
+    {
+      "label": "actual cook and station persist save/reload",
+      "pass": true,
+      "detail": {
+        "saved": {
+          "state": {
+            "task": "cook",
+            "onDuty": true,
+            "stationedAtCheckout": false,
+            "work": {
+              "phase": "cook_ready",
+              "position": {
+                "x": 552,
+                "y": 312
+              },
+              "motionRevision": 78,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 76,
+              "targetShelfId": null,
+              "targetStationId": "shelf_daily_main",
+              "targetName": null,
+              "statusLabel": "在制作台"
+            }
+          },
+          "offers": [
+            {
+              "id": "employee_market_helper",
+              "stationId": "shelf_daily_main",
+              "atWorkPoint": true,
+              "available": true,
+              "efficiencyBps": 9500
+            }
+          ],
+          "station": {
+            "id": "shelf_daily_main",
+            "containerId": "shop_shelf_daily",
+            "orderPoint": {
+              "x": 520,
+              "y": 152
+            },
+            "pickupPoint": {
+              "x": 600,
+              "y": 152
+            },
+            "workerPoint": {
+              "x": 552,
+              "y": 312
+            },
+            "orderPointId": "nav_32_09",
+            "pickupPointId": "nav_37_09",
+            "workerPointId": "nav_34_19",
+            "rect": {
+              "x": 480,
+              "y": 192,
+              "width": 160,
+              "height": 80
+            }
+          },
+          "visits": [],
+          "shop": "open",
+          "warehouse": 95,
+          "sales": 0,
+          "mealSales": 0,
+          "minute": 696
+        },
+        "restored": {
+          "state": {
+            "task": "cook",
+            "onDuty": true,
+            "stationedAtCheckout": false,
+            "work": {
+              "phase": "cook_ready",
+              "position": {
+                "x": 552,
+                "y": 312
+              },
+              "motionRevision": 0,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 76,
+              "targetShelfId": null,
+              "targetStationId": "shelf_daily_main",
+              "targetName": null,
+              "statusLabel": "在制作台"
+            }
+          },
+          "offers": [
+            {
+              "id": "employee_market_helper",
+              "stationId": "shelf_daily_main",
+              "atWorkPoint": true,
+              "available": true,
+              "efficiencyBps": 9500
+            }
+          ],
+          "station": {
+            "id": "shelf_daily_main",
+            "containerId": "shop_shelf_daily",
+            "orderPoint": {
+              "x": 520,
+              "y": 152
+            },
+            "pickupPoint": {
+              "x": 600,
+              "y": 152
+            },
+            "workerPoint": {
+              "x": 552,
+              "y": 312
+            },
+            "orderPointId": "nav_32_09",
+            "pickupPointId": "nav_37_09",
+            "workerPointId": "nav_34_19",
+            "rect": {
+              "x": 480,
+              "y": 192,
+              "width": 160,
+              "height": 80
+            }
+          },
+          "visits": [],
+          "shop": "open",
+          "warehouse": 95,
+          "sales": 0,
+          "mealSales": 0,
+          "minute": 697
+        }
+      }
+    },
+    {
+      "label": "no page/network errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "url": "http://127.0.0.1:18037/town-shop-037/"
+}
