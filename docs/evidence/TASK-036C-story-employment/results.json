@@ -1,0 +1,64 @@
+{
+  "checks": [
+    {
+      "label": "positive scene requires real employment facts",
+      "pass": true,
+      "detail": "✓ 规则有效 · 当前模拟就业事实未满足本幕条件"
+    },
+    {
+      "label": "simulated fact inputs enable positive dialogue only when all match",
+      "pass": true,
+      "detail": "✓ 校验通过 · 就业事实与剧情关系条件分别判断 · 回访需要再次见面或跨日"
+    },
+    {
+      "label": "edited higher threshold hides dialogue",
+      "pass": true,
+      "detail": "✓ 规则有效 · 当前模拟就业事实未满足本幕条件"
+    },
+    {
+      "label": "edited threshold restores preview",
+      "pass": true,
+      "detail": "✓ 校验通过 · 就业事实与剧情关系条件分别判断 · 回访需要再次见面或跨日"
+    },
+    {
+      "label": "continuous low wage preview is independently gated",
+      "pass": true,
+      "detail": "✓ 校验通过 · 就业事实与剧情关系条件分别判断 · 回访需要再次见面或跨日"
+    },
+    {
+      "label": "actual employment status condition preview",
+      "pass": true,
+      "detail": "✓ 校验通过 · 就业事实与剧情关系条件分别判断 · 回访需要再次见面或跨日"
+    },
+    {
+      "label": "edited exported JSON carries all validated conditions",
+      "pass": true,
+      "detail": 6
+    },
+    {
+      "label": "actual reimport accepts exported package",
+      "pass": true,
+      "detail": "校验通过，已导入 6 幕。当前仅启用这个包。"
+    },
+    {
+      "label": "unsafe imported condition rejected and previous pack preserved",
+      "pass": true,
+      "detail": "导入失败，保留原草稿 · 非法就业事实字段或比较"
+    },
+    {
+      "label": "narrow editor no horizontal overflow",
+      "pass": true,
+      "detail": [
+        390,
+        390
+      ]
+    },
+    {
+      "label": "no page/network errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "url": "http://127.0.0.1:7461/#story"
+}

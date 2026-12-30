@@ -1,0 +1,1 @@
+Scene 属性 employmentConditions 为可选 AND 数组，限定事实类型/比较运算符/数值范围；读稳定 actor ID 对应 EmploymentService.getEmployeeFacts，未招聘/旧档/缺实际工资/错误ID不触发。旧 minTrust/maxTrust 是剧情关系，wageTrust 是薪资信任。判断经 WorldEventRuntime.nextConversation 可选最后事实参数；根在真实对话扫描传当前员工真实事实，逐一匹配实际在岗安全员工。选项仍记剧情 trust/leave，不人为直接发钱、不改工资信任。工坊使用同一 transpile 出的 rules.js，带显式测试数据输入而非伪造游戏运行；用户可导出并传隔离新版试玩入口，旧独立 024 不加载新条件。

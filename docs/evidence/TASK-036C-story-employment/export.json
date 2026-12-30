@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "scenes": [
+    {
+      "id": "family_request",
+      "actor": "employee_young_clerk",
+      "place": "scene_shop",
+      "minute": 485,
+      "minTrust": -240,
+      "maxTrust": 240,
+      "after": "",
+      "delay": 0,
+      "text": "店长，家里临时有事。我想请半小时假，收银台能请你先照看一下吗？",
+      "options": [
+        {
+          "id": "yes",
+          "label": "去吧，我来接班",
+          "trust": 2,
+          "leave": 30
+        },
+        {
+          "id": "no",
+          "label": "今天得留你值班",
+          "trust": -1,
+          "leave": 0
+        }
+      ]
+    },
+    {
+      "id": "family_thanks",
+      "actor": "employee_young_clerk",
+      "place": "scene_shop",
+      "minute": 480,
+      "minTrust": 1,
+      "maxTrust": 240,
+      "after": "family_request.yes",
+      "delay": 30,
+      "text": "上次多亏你替我守了半小时。家里的事办妥了，今天我来盯着收银台吧。",
+      "options": [
+        {
+          "id": "heard",
+          "label": "辛苦了",
+          "trust": 0,
+          "leave": 0
+        }
+      ]
+    },
+    {
+      "id": "family_notice",
+      "actor": "employee_young_clerk",
+      "place": "scene_shop",
+      "minute": 480,
+      "minTrust": -240,
+      "maxTrust": 0,
+      "after": "family_request.no",
+      "delay": 30,
+      "text": "上回我留在店里，家里请邻居帮了忙。以后遇到急事，我们能提前商量换班吗？",
+      "options": [
+        {
+          "id": "heard",
+          "label": "下次提前商量",
+          "trust": 0,
+          "leave": 0
+        }
+      ]
+    },
+    {
+      "id": "wage_resignation_talk",
+      "actor": "employee_young_clerk",
+      "place": "scene_shop",
+      "minute": 480,
+      "minTrust": -240,
+      "maxTrust": 240,
+      "after": "",
+      "delay": 0,
+      "employmentConditions": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "resignation_pending"
+        }
+      ],
+      "text": "店长，这份工资我实在撑不下去了。我想先把手头工作交接好，再考虑离开。",
+      "options": [
+        {
+          "id": "listen",
+          "label": "我们谈谈待遇",
+          "trust": 2,
+          "leave": 0
+        },
+        {
+          "id": "understand",
+          "label": "我尊重你的决定",
+          "trust": 1,
+          "leave": 0
+        }
+      ]
+    },
+    {
+      "id": "wage_low_warning",
+      "actor": "employee_young_clerk",
+      "place": "scene_shop",
+      "minute": 480,
+      "minTrust": -240,
+      "maxTrust": 240,
+      "after": "",
+      "delay": 0,
+      "employmentConditions": [
+        {
+          "field": "lowWageDays",
+          "op": "gte",
+          "value": 2
+        },
+        {
+          "field": "motivation",
+          "op": "lte",
+          "value": 55
+        }
+      ],
+      "text": "店长，最近工资比我预期低，做事也有点提不起劲。能抽空一起看看待遇吗？",
+      "options": [
+        {
+          "id": "consider",
+          "label": "我会认真考虑",
+          "trust": 2,
+          "leave": 0
+        },
+        {
+          "id": "heard",
+          "label": "我知道了",
+          "trust": -1,
+          "leave": 0
+        }
+      ]
+    },
+    {
+      "id": "wage_positive",
+      "actor": "employee_young_clerk",
+      "place": "scene_shop",
+      "minute": 480,
+      "minTrust": -240,
+      "maxTrust": 240,
+      "after": "",
+      "delay": 0,
+      "employmentConditions": [
+        {
+          "field": "motivation",
+          "op": "gte",
+          "value": 80
+        },
+        {
+          "field": "wageTrust",
+          "op": "gte",
+          "value": 3
+        },
+        {
+          "field": "actualWageCents",
+          "op": "gte",
+          "value": 1
+        }
+      ],
+      "text": "这几天工资照常发，我心里踏实多了。店里的生意也有奔头，我想一起把它做好。",
+      "options": [
+        {
+          "id": "thanks",
+          "label": "咱们一起努力",
+          "trust": 2,
+          "leave": 0
+        },
+        {
+          "id": "heard",
+          "label": "辛苦你了",
+          "trust": 1,
+          "leave": 0
+        }
+      ]
+    }
+  ]
+}

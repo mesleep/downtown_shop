@@ -20,3 +20,5 @@
 .story-panel p{font-size:14px;margin:10px 0;color:#51635f}.story-panel blockquote{background:#205554;color:#fff;padding:14px;margin:10px 0;border-radius:10px}
 .story-panel article{margin:10px 0;background:#f6f1e5}.story-panel strong{color:#9c4b2d}
 @media(max-width:940px){.st-layout{grid-template-columns:1fr}.st-options{grid-template-columns:1fr 1fr}}
+.st-employment{display:grid;gap:8px;grid-template-columns:1.6fr .8fr 1fr auto;align-items:end;margin-bottom:8px}
+@media(max-width:940px){.st-employment{grid-template-columns:1fr 1fr}}

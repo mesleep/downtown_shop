@@ -30,3 +30,12 @@
 ### 036B 独立核心/表现适配验证
 EmployeeWorkRoster(primary, employment, economy, config, customers, checkout, consultation, storeLayout, capacity=2) 提供 getAutomations/getAutomation/getWork、canRecruit/hire、canAssign/assign、canSetResting/setResting、canConfirmDeparture/confirmDeparture、advanceTo、reconcilePhysicalWork、exportSnapshot/restoreSnapshot。CandidateCatalog.createEmploymentCandidates(config) 首员工沿原 config，新增 prototype 候选 employee_market_helper（小林、期望原日薪95%、补货技能115%），不改变旧配置 fingerprint。新增真实员工从已有合法入口，独占真实角色，沿共同物理网工作；新增真实名牌/深度排序节点 Employee_<id>/EmployeeLabel_<id>，EmployeeWorldView optional 4th identity. 一个共享 CheckoutService，工资和库存不重复，active checkout 不允许手动抢岗/离职。额外员工 snapshot 检查 transfer:employee_<id>_<sequence>:transfer:<index> 序号小于 nextRestockSequence、实际 operator 对应在岗到位收银；根 unified validator 仍须对照 primary+additional 和工资帐。
 第7项集成测试：实际招聘、两独立 EmployeeAutomation、拒绝重复岗位与重复招聘；主员工真实到位占收银台，第二员工沿逐段净空32的实际路网真正补货，库存事务只归其独立ID；附加状态平等恢复、非法角色冲突拒绝、节点分类正确。表现新增身份节点沿用原层级；根正式UI/存档与真实玩家入口待接通，不能将独立测试当作浏览器验收。
+
+### 036C 人物事件增量（实施前）
+保留现有故事包 v1，Scene 可选 employmentConditions 仅 AND 比较：motivation、wageTrust（独立劳动薪资信任）、lowWageDays、实际/合同/期望工资分、staminaBps、status。数值限定有界整数、gte/lte/eq；status 仅 eq 三状态。facts 必须属于 actor 稳定员工ID，缺字段/未实际发薪/legacy无employment条件不触发。剧情 minTrust/maxTrust 和回答 trust 仍独立剧情关系，工资只经正式工资事务决定；事件不造薪资交易。默认增加年轻店员真实低薪2日预警、真实高积极性/薪资信任回访和待离职劝谈；招聘小林也可经稳定ID编写/配置。
+WorldEventRuntime.nextConversation(..., facts?) 接入共享 eligible；根真实逐员工扫描，传 employment.getEmployeeFacts(actor)，非实际在岗/有未完成工作照旧禁止或安全交接，不直接改共用 Bootstrap/Runtime/Save。工坊场景增删条件、下拉白名单字段及运算、数值范围、模拟事实面板，标明只是隔离输入，导出/导入同一规则；带新条件不自动打开旧024游戏试玩入口（新版隔离入口由根提供）；保留旧故事规则。
+
+### 036C 人物事件核心/工坊验收（2026-12-30）
+真实工资测试使用同一 ShopEconomy 与 EmploymentService 发放2日低薪/3日高薪，WorldEventRuntime.nextConversation(...,facts?) 实际匹配警告与高积极性感谢；5日低薪真实待离职才匹配离职谈话。旧档/缺真实工资/错误员工ID不命中，非法条件拒绝。回答只改已有剧情信任，工资信任与ledger不变。5项人物集成测试含旧剧情两分支存档正常。
+独立工坊 7461/#story，stage-036-employee-stories.mjs 从生产同一 TS 转译 rules.js；真实浏览器11/11，实际选择场景、模拟积极性/薪资信任/实付/状态、改阈值80→95阻止触发再恢复、低薪/离职条件、导出6幕并重导、恶意字段拒绝保留草稿、390px无横溢、零错误。证据 docs/evidence/TASK-036C-story-employment。旧工坊与试玩服务保留，带就业条件的包仅允许显式新版独立本地试玩入口（或导出），不向旧024送新包。
+根读取 rt.employment?.getEmployeeFacts(actorId) 传 nextConversation 最后参数，按实际员工 onDuty 和当前真实忙碌服务安全选择；原剧情信任明确标记，不与工资信任混淆。实际游戏挂接、事件真实出现及保存回访等待根最终验证。
