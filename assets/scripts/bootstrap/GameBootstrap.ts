@@ -60,6 +60,7 @@ import { resolveContinuousCheckoutProgress } from "../presentation/checkout/Pres
 import { EmployeeControlView } from "../presentation/employee/EmployeeControlView";
 import { ConsultationControlView } from "../presentation/customer/ConsultationControlView";
 import { EmployeeWorldView } from "../presentation/employee/EmployeeWorldView";
+import { PreparedFoodManagementView } from "../presentation/prepared-food/PreparedFoodManagementView";
 import { EmployeeManagementView } from "../presentation/employee/EmployeeManagementView";
 import { StoreEnvironmentPanel } from "../presentation/environment/StoreEnvironmentPanel";
 import { StoreEnvironmentWorldView } from "../presentation/environment/StoreEnvironmentWorldView";
@@ -136,6 +137,7 @@ export class GameBootstrap extends Component {
   private readonly additionalEmployeeWorldViews = new Map<string,EmployeeWorldView>();
   private employeeManagementView: EmployeeManagementView | null = null;
   private storeEnvironmentPanel: StoreEnvironmentPanel | null = null;
+  private preparedFoodPanel:PreparedFoodManagementView|null=null;
   private storeEnvironmentWorldView: StoreEnvironmentWorldView | null = null;
   private managementPauseToken: string | null = null;
   /** Closing click must not become a world pointer event in the same frame. */
@@ -250,7 +252,7 @@ export class GameBootstrap extends Component {
         const businessRaw = await loadCocosWeatherBusinessRules();
         this.weatherBusinessRulesRaw = businessRaw;
         return businessRaw;
-      }, "coarse80-v1", "physical-v1","crowd-v1","management-v1");
+      }, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1");
       if (this.destroyed || !this.node.isValid) {
         return;
       }
@@ -1054,11 +1056,11 @@ export class GameBootstrap extends Component {
   public getManagementDebugState():unknown {
     const runtime=this.runtime;
     if(runtime===null)return null;
-    return {panel:this.employeeManagementView!==null?"employees":this.storeEnvironmentPanel!==null?"environment":null,
+    return {panel:this.employeeManagementView!==null?"employees":this.storeEnvironmentPanel!==null?"environment":this.preparedFoodPanel!==null?"food":null,
       paused:runtime.session.isPaused(),extraEmployeeViews:Array.from(this.additionalEmployeeWorldViews.keys()),
       environment:runtime.storeEnvironment?.getView()??null,employeeContracts:runtime.employment?.getContracts()??[],
       workers:runtime.employeeRoster?.getAutomations().map(w=>({id:w.definition.id,work:w.getPresentationState()}))??[],
-      storeMusicFactor:this.audioManager?.getStoreMusicOverride()??null};
+      storeMusicFactor:this.audioManager?.getStoreMusicOverride()??null,preparedFood:runtime.preparedFood?.exportSnapshot()??null,foodSpace:runtime.foodBridge?{stations:runtime.foodBridge.getSpace().stations,seats:runtime.foodBridge.getSpace().seats,workers:runtime.employeeRoster?.getFoodWorkerOffers()}:null};
   }
 
   public getAudioDebugState(): ReturnType<AudioManager["getDebugState"]> | null {
@@ -1251,15 +1253,15 @@ export class GameBootstrap extends Component {
   }
 
   private isManagementPanelOpen():boolean {
-    return this.employeeManagementView!==null||this.storeEnvironmentPanel!==null;
+    return this.employeeManagementView!==null||this.storeEnvironmentPanel!==null||this.preparedFoodPanel!==null;
   }
 
-  private openManagementPanel(kind:"employees"|"environment"):void {
+  private openManagementPanel(kind:"employees"|"environment"|"food"):void {
     const runtime=this.runtime;
     if(runtime===null||runtime.navigation.getCurrentRegion().id!=="scene_shop"||this.isManagementPanelOpen()||
       this.exteriorEditor?.isOpen===true||this.saveMenuView?.isOpen()===true||this.shopUi?.isOpen()===true)return;
     const roster=runtime.employeeRoster,employment=runtime.employment,environment=runtime.storeEnvironment;
-    if((kind==="employees"&&(roster===undefined||employment===undefined))||(kind==="environment"&&environment===undefined))return;
+    if((kind==="employees"&&(roster===undefined||employment===undefined))||(kind==="environment"&&environment===undefined)||(kind==="food"&&(!runtime.preparedFood||!runtime.foodBridge)))return;
     if(this.shopOperationModal!==null)this.closeShopOperationMenu();
     this.hideCustomerIntent();
     this.clearInput();this.cameraHeldKeys.clear();this.cameraDrag=null;this.fractionalMilliseconds=0;
@@ -1278,8 +1280,10 @@ export class GameBootstrap extends Component {
           canConfirmDeparture:id=>roster.canConfirmDeparture(id),
           confirmDeparture:id=>{const ok=roster.confirmDeparture(id);if(ok)this.syncManagementWorld(runtime);return ok;},
         },onClose);
-      }else if(environment!==undefined){
+      }else if(kind==="environment"&&environment!==undefined){
         this.storeEnvironmentPanel=new StoreEnvironmentPanel(this.node,this.getViewportSize(),environment,onClose,()=>this.syncTownPresentation());
+      }else if(kind==="food"&&runtime.preparedFood&&runtime.foodBridge){
+        this.preparedFoodPanel=new PreparedFoodManagementView(this.node,this.getViewportSize(),runtime.preparedFood,runtime.economy,runtime.config,runtime.foodBridge.spatial,runtime.session.getTime().dayIndex,onClose,{openDecoration:()=>{this.closeManagementPanel(true);this.handleShopExteriorRequest();},openEmployees:()=>{this.closeManagementPanel(true);this.openManagementPanel("employees");}});
       }
       this.debugView?.setWorldControlsVisible(false);
       this.refreshHud();
@@ -1298,6 +1302,7 @@ export class GameBootstrap extends Component {
     const wasOpen=this.isManagementPanelOpen()||this.managementPauseToken!==null;
     this.employeeManagementView?.destroy();this.employeeManagementView=null;
     this.storeEnvironmentPanel?.destroy();this.storeEnvironmentPanel=null;
+    this.preparedFoodPanel?.destroy();this.preparedFoodPanel=null;
     const runtime=this.runtime;
     if(this.managementPauseToken!==null&&runtime!==null)runtime.session.releasePause(this.managementPauseToken);
     this.managementPauseToken=null;
@@ -1350,8 +1355,10 @@ export class GameBootstrap extends Component {
       modal.addButton({ text: "关闭", x: 0, y: -100, width: 180, height: 44, onClick: () => this.closeShopOperationMenu() });
     }
     if(runtime.navigation.getCurrentRegion().id==="scene_shop"){
-      if(runtime.employeeRoster!==undefined&&runtime.employment!==undefined)modal.addButton({text:"员工管理",x:-145,y:-157,width:260,height:40,fill:shopColor("inkPanel"),onClick:()=>this.openManagementPanel("employees")});
-      if(runtime.storeEnvironment!==undefined)modal.addButton({text:"环境装修 / 音响",x:145,y:-157,width:260,height:40,fill:shopColor("inkPanel"),onClick:()=>this.openManagementPanel("environment")});
+      const hasFood=runtime.preparedFood!==undefined;
+      if(runtime.employeeRoster!==undefined&&runtime.employment!==undefined)modal.addButton({text:"员工管理",x:hasFood?-190:-145,y:-157,width:hasFood?175:260,height:40,fill:shopColor("inkPanel"),onClick:()=>this.openManagementPanel("employees")});
+      if(runtime.storeEnvironment!==undefined)modal.addButton({text:"环境装修 / 音响",x:hasFood?0:145,y:-157,width:hasFood?175:260,height:40,fill:shopColor("inkPanel"),onClick:()=>this.openManagementPanel("environment")});
+      if(hasFood)modal.addButton({text:"热食经营",x:190,y:-157,width:175,height:40,fill:shopColor("inkPanel"),onClick:()=>this.openManagementPanel("food")});
     }
   }
 
@@ -2208,7 +2215,7 @@ export class GameBootstrap extends Component {
     this.saveMenuConfirmNew = false;
     this.startMenuError = null;
     try {
-      const fresh = GameRuntime.createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw, "coarse80-v1", "physical-v1","crowd-v1","management-v1");
+      const fresh = GameRuntime.createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1");
       this.hideSaveMenuModal();
       this.saveMenuKind = "in-game";
       this.lastAutoSaveMinute = -1;

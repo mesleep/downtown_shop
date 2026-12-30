@@ -32,7 +32,7 @@ export class PreparedFoodRuntimeBridge {
   public readonly spatial:FoodSpatialPort={
     getStations:()=>this.getSpace().getStations(),
     getSeats:()=>this.getSpace().getSeats(),
-    getWorkerOffers:()=>this.roster?.getFoodWorkerOffers()??[],
+    getWorkerOffers:()=>{const minute=this.service?.getCurrentMinute();return (this.roster?.getFoodWorkerOffers()??[]).filter(o=>{const worker=this.roster?.getAutomation(o.id);if(minute===undefined||!worker)return true;const t=minute%1440;return t>=worker.definition.workStartMinuteOfDay&&t<worker.definition.workEndMinuteOfDay&&minute>=worker.getLeaveUntil();});},
     getCustomerPosition:id=>this.customers.getCustomerLocation(id),
     getAddonAccessPoints:id=>this.getSpace().getAddonAccessPoints(id),
   };
