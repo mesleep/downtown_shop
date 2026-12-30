@@ -1,3 +1,4 @@
 - [x] Capture baseline, feedback and scope before edits.
 - [ ] Implement reusable actor speech anchor/view and deterministic actual customer speech policy.
 - [ ] Connect runtime and validate actual browser desktop/touch, no state changes.
+- [ ] Remove legacy HUD consultation count/control and verify specific actual-customer response by bubble/actor.
