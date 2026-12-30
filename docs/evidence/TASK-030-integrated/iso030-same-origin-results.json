@@ -1,0 +1,102 @@
+{
+  "checks": [
+    {
+      "name": "029 actual legacy v8 in-flight work fixture",
+      "pass": true,
+      "detail": {
+        "work": {
+          "phase": "to_shelf",
+          "position": {
+            "x": 232,
+            "y": 72
+          },
+          "motionRevision": 16,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 80,
+          "targetShelfId": "shop_shelf_snacks",
+          "targetName": "零食货架",
+          "statusLabel": "搬货"
+        },
+        "wallet": 93050
+      }
+    },
+    {
+      "name": "030 geometry mode continues 029 v8 with same wallet and layout, physical work intact",
+      "pass": true,
+      "detail": {
+        "saved": {
+          "warehouse": 50,
+          "shelves": 0,
+          "phase": "to_shelf"
+        },
+        "after": {
+          "warehouse": 50,
+          "shelves": 0,
+          "phase": "to_shelf"
+        },
+        "body": [
+          {
+            "name": "Employee",
+            "children": [
+              "PrototypeBody_employee_prototype",
+              "EmployeeCarryCrate"
+            ]
+          },
+          {
+            "name": "Player",
+            "children": [
+              "PrototypeBody_player_prototype",
+              "FacingIndicator"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "030 geometry uses same player and employee identity and body nodes",
+      "pass": true,
+      "detail": [
+        {
+          "name": "Employee",
+          "children": [
+            "PrototypeBody_employee_prototype",
+            "EmployeeCarryCrate"
+          ]
+        },
+        {
+          "name": "Player",
+          "children": [
+            "PrototypeBody_player_prototype",
+            "FacingIndicator"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "030 default still original pixel sprites, same v8 physical work",
+      "pass": true,
+      "detail": [
+        {
+          "name": "Employee",
+          "children": [
+            "BodySprite",
+            "EmployeeCarryCrate"
+          ]
+        },
+        {
+          "name": "Player",
+          "children": [
+            "PlayerSprite",
+            "FacingIndicator"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "no JS errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": []
+}

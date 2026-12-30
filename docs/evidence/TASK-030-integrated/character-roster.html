@@ -1,0 +1,125 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小城有间店 · 角色外观原型</title>
+<style>
+*{box-sizing:border-box}body{font:16px system-ui,sans-serif;margin:0;background:#f5f0e7;color:#353b3a}main{max-width:1160px;margin:auto;padding:22px}h1{font-size:25px;margin:0 0 5px}p{margin:4px 0 15px;color:#666}header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #d8cbb8;padding-bottom:14px}button,select{font:inherit;padding:7px 11px;border:1px solid #c2b9a6;border-radius:6px;background:white;color:inherit}section{display:grid;grid-template-columns:132px repeat(3,minmax(0,1fr));gap:8px;align-items:center;margin:8px 0}.label{font-size:17px;font-weight:700}.sub{font-size:12px;font-weight:normal;color:#76736c}.card{background:#fffdf8;border:1px solid #d9d1c3;display:grid;grid-template-columns:100px 1fr;align-items:center;border-radius:8px;padding:6px;min-width:0}.card svg{width:100px;height:120px;display:block}.id{font:12px monospace;color:#727b78}.name{font-size:14px;font-weight:650}.dimensions{font-size:12px;color:#686761}.foot{stroke:#c2b9aa;stroke-dasharray:2 2;stroke-width:.6}footer{font-size:13px;color:#6a675f;margin-top:12px}@media(max-width:800px){main{padding:12px}section{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.label{grid-column:1/-1}.card{display:flex;flex-direction:column;align-items:center;text-align:center}.card svg{height:105px;width:100%}}
+</style><main><h1>小城有间店 · 15 款几何角色原型</h1><p>只验证身高、体型、八向朝向、脚底轴心与步态。并非最终美术。</p><header><label>朝向 <select id="direction"></select></label><button id="walk">开始走路预览</button><label>步相 <input type="range" id="phase" min="0" max="1000" value="0"></label><span id="phaseLabel">0.00</span></header><div id="roster"></div><footer>尺寸均为原始 48×72 逻辑角色单元；虚线为统一脚底轴心。游戏与本页共用同一个纯几何生成器。</footer></main>
+<script>
+const profiles=[{"id":"office_01","family":"office","displayName":"白衬衫","age":"成年","height":60,"bodyWidth":18,"headHeight":16,"headWidth":15,"shirt":"#e5e8df","trousers":"#334968","hair":"#44362e","accent":"#607e9e","accessory":"tie","skin":"#e7b591","footAnchor":{"x":0,"y":0},"spriteAssetKey":"appearance/office_01"},{"id":"office_02","family":"office","displayName":"通勤西装","age":"成年","height":64,"bodyWidth":19,"headHeight":17,"headWidth":16,"shirt":"#66748f","trousers":"#3c4d63","hair":"#322f32","accent":"#d7c6a4","accessory":"collar","skin":"#e7b591","footAnchor":{"x":0,"y":0},"spriteAssetKey":"appearance/office_02"},{"id":"office_03","family":"office","displayName":"针织通勤","age":"成年","height":57,"bodyWidth":18,"headHeight":16,"headWidth":15,"shirt":"#b38a79","trousers":"#51465d","hair":"#554037","accent":"#eee3d6","accessory":"bag","skin":"#e7b591","footAnchor":{"x":0,"y":0},"spriteAssetKey":"appearance/office_03"},{"id":"sporty_01","family":"sporty","displayName":"运动青年·蓝","age":"青年","height":62,"bodyWidth":17,"headHeight":16,"headWidth":15,"shirt":"#4789aa","trousers":"#36485c","hair":"#3a3535","accent":"#d3eef0","accessory":"stripe","skin":"#e7b591","footAnchor":{"x":0,"y":0},"spriteAssetKey":"appearance/sporty_01"},{"id":"sporty_02","family":"sporty","displayName":"运动青年·橙","age":"青年","height":58,"bodyWidth":17,"headHeight":16,"headWidth":15,"shirt":"#d98c4f","trousers":"#485065","hair":"#553e2d","accent":"#fff1bc","accessory":"stripe","skin":"#e7b591","footAnchor":{"x":0,"y":0},"spriteAssetKey":"appearance/sporty_02"},{"id":"sporty_03","family":"sporty","displayName":"运动青年·绿","age":"青年","height":65,"bodyWidth":20,"headHeight":17,"headWidth":16,"shirt":"#779b71","trousers":"#42595a","hair":"#3b3531","accent":"#ebdfaf","accessory":"stripe","skin":"#e7b591","footAnchor":{"x":0,"y":0},"spriteAssetKey":"appearance/sporty_03"},{"id":"middle_01","family":"middle","displayName":"针织衫中年","age":"中年","height":58,"bodyWidth":24,"headHeight":16,"headWidth":15,"shirt":"#b58a59","trousers":"#5b5150","hair":"#6a5142","accent":"#e5bc82","accessory":"collar","skin":"#e7b591","footAnchor":{"x":0,"y":0},"spriteAssetKey":"appearance/middle_01"},{"id":"middle_02","family":"middle","displayName":"格衫中年","age":"中年","height":61,"bodyWidth":26,"headHeight":17,"headWidth":16,"shirt":"#8b9c7c","trousers":"#555d60","hair":"#474047","accent":"#d2d2af","accessory":"collar","skin":"#dca483","footAnchor":{"x":0,"y":0},"spriteAssetKey":"appearance/middle_02"},{"id":"middle_03","family":"middle","displayName":"宽松衫中年","age":"中年","height":55,"bodyWidth":23,"headHeight":15,"headWidth":14,"shirt":"#ac7778","trousers":"#5b4d64","hair":"#655048","accent":"#e4ccbc","accessory":"none","skin":"#e7b591","footAnchor":{"x":0,"y":0},"spriteAssetKey":"appearance/middle_03"},{"id":"student_01","family":"student","displayName":"小学生","age":"儿童","height":44,"bodyWidth":15,"headHeight":14,"headWidth":13,"shirt":"#e9c15c","trousers":"#31567d","hair":"#4a342a","accent":"#e27952","accessory":"bag","skin":"#e7b591","footAnchor":{"x":0,"y":0},"spriteAssetKey":"appearance/student_01"},{"id":"student_02","family":"student","displayName":"初中生","age":"少年","height":50,"bodyWidth":16,"headHeight":15,"headWidth":14,"shirt":"#71a1c0","trousers":"#405771","hair":"#3d3031","accent":"#e7b45c","accessory":"bag","skin":"#e7b591","footAnchor":{"x":0,"y":0},"spriteAssetKey":"appearance/student_02"},{"id":"student_03","family":"student","displayName":"高中生","age":"青少年","height":55,"bodyWidth":17,"headHeight":16,"headWidth":15,"shirt":"#e5e2d5","trousers":"#3b566d","hair":"#413b37","accent":"#69859e","accessory":"collar","skin":"#e7b591","footAnchor":{"x":0,"y":0},"spriteAssetKey":"appearance/student_03"},{"id":"elder_01","family":"elder","displayName":"老年人·长衫","age":"老年","height":52,"bodyWidth":20,"headHeight":14,"headWidth":13,"shirt":"#99756b","trousers":"#5c5251","hair":"#bab7b0","accent":"#e7c19b","accessory":"glasses","skin":"#e7b591","footAnchor":{"x":0,"y":0},"spriteAssetKey":"appearance/elder_01"},{"id":"elder_02","family":"elder","displayName":"老年人·夹克","age":"老年","height":55,"bodyWidth":20,"headHeight":15,"headWidth":14,"shirt":"#788c88","trousers":"#4f6064","hair":"#9e9c93","accent":"#dce1d2","accessory":"collar","skin":"#e7b591","footAnchor":{"x":0,"y":0},"spriteAssetKey":"appearance/elder_02"},{"id":"elder_03","family":"elder","displayName":"老年人·针织","age":"老年","height":49,"bodyWidth":18,"headHeight":14,"headWidth":13,"shirt":"#ad9b84","trousers":"#675b64","hair":"#d4d0c5","accent":"#d9cab2","accessory":"glasses","skin":"#e7b591","footAnchor":{"x":0,"y":0},"spriteAssetKey":"appearance/elder_03"}];
+const buildCharacterGeometry=function buildCharacterGeometry(p                   , pose              )                    {
+  const angle = -Math.PI / 2 - (Math.round(pose.column) % 8) * Math.PI / 4;
+  const fx = Math.cos(angle), fy = Math.sin(angle);
+  const front = -fy;
+  const side = Math.abs(fx);
+  const phase = pose.moving ? Math.sin(pose.phaseCycles * Math.PI * 2) : 0;
+  const swing = phase * p.height * 0.105;
+  const bodyWidth = p.bodyWidth * (1 - 0.23 * side);
+  const headWidth = p.headWidth * (1 - 0.10 * side);
+  const headTop = p.height - (pose.moving ? 0.55 * Math.abs(phase) : 0);
+  const head = headTop - p.headHeight / 2;
+  const shoulders = headTop - p.headHeight - 1.8;
+  const waist = p.height * 0.43;
+  const hip = waist + 1.4;
+  const outline = "#393b42", shoe = "#383c45";
+  const shapes          = [];
+  const ellipse = (part        , color        , x        , y        , rx        , ry        ) => {
+    shapes.push({ type:"ellipse", part, color, x, y, rx, ry });
+  };
+  const poly = (part        , color        , points                  ) => shapes.push({ type:"polygon", part, color, points });
+  const segment = (part        , color        , a       , b       , width        ) => {
+    const [dx, dy] = [b[0]-a[0], b[1]-a[1]];
+    const length = Math.hypot(dx,dy) || 1;
+    const ox = -dy/length*width/2, oy = dx/length*width/2;
+    poly(part,color,[[a[0]+ox,a[1]+oy],[b[0]+ox,b[1]+oy],[b[0]-ox,b[1]-oy],[a[0]-ox,a[1]-oy]]);
+  };
+  // Front/back depth projection separates steps even head-on. One shoe supports the ground at every phase.
+  const rawY = [fy*swing*.52 + Math.max(0,-phase)*2.2, -fy*swing*.52 + Math.max(0,phase)*2.2]         ;
+  const ground = Math.min(...rawY);
+  const shoeWidth = p.bodyWidth * .30;
+  const legGap = p.bodyWidth * (1 - side*.52) * .22;
+  const feet                = [
+    [-legGap + fx*swing, rawY[0]-ground],
+    [legGap - fx*swing, rawY[1]-ground],
+  ];
+  const leg = (legIndex     ) => {
+    const s = legIndex===0?-1:1;
+    const foot = feet[legIndex];
+    const ankle        = [foot[0], foot[1]+2.5];
+    segment("leg"+legIndex, p.trousers, [s*legGap,hip], ankle, p.bodyWidth*.36);
+    ellipse("shoe"+legIndex, shoe, foot[0]+fx*.9, foot[1]+1.6, shoeWidth*.63,1.6);
+  };
+  const arm = (armIndex     ) => {
+    const s = armIndex===0?-1:1;
+    const sx = s*bodyWidth*.49;
+    const sy = shoulders-3;
+    const hand        = pose.carrying
+      ? [sx*.62+fx*5, waist+5]
+      : [sx+s*1.3 +fx*s*phase*p.height*.045,waist+1+fy*s*phase*2.6];
+    const elbow        = [(sx+hand[0])/2+s*.7,(sy+hand[1])/2];
+    const width = p.bodyWidth*.23;
+    segment("sleeve"+armIndex,p.shirt,[sx,sy],elbow,width+1);
+    segment("arm"+armIndex,p.skin,elbow,hand,width*.8);
+    ellipse("hand"+armIndex,p.skin,hand[0],hand[1],width*.45,width*.52);
+  };
+  // The visible side switches with facing; feet compare projected position before drawing.
+  const nearArm      = fx < 0 ? 1 : 0;
+  const farArm      = nearArm===0?1:0;
+  const farLeg      = feet[0][1] >= feet[1][1] ? 0 : 1;
+  ellipse("shadow","#77756b",0,1,p.bodyWidth*.61,1.5);
+  leg(farLeg); leg(farLeg===0?1:0);
+  arm(farArm);
+  poly("torso",p.shirt,[[-bodyWidth/2,waist],[-bodyWidth*.46,shoulders-4],[-bodyWidth*.29,shoulders],[bodyWidth*.29,shoulders],[bodyWidth*.46,shoulders-4],[bodyWidth/2,waist]]);
+  if (p.accessory==="bag" && front<.65) {
+    ellipse("bag",p.accent,-fx*3,(waist+shoulders)/2,bodyWidth*.36,(shoulders-waist)*.40);
+  } else if (p.accessory==="apron" && front>-.3) {
+    poly("apron",p.accent,[[-bodyWidth*.32,waist],[bodyWidth*.32,waist],[bodyWidth*.23,shoulders-4],[-bodyWidth*.23,shoulders-4]]);
+  } else if (p.accessory==="tie" && front>.25) {
+    poly("tie",p.accent,[[fx*2-1,shoulders-2],[fx*2+1,shoulders-2],[fx*2+2,waist+4],[fx*2,waist+2],[fx*2-2,waist+4]]);
+  } else if (p.accessory==="stripe") {
+    segment("stripe",p.accent,[-bodyWidth*.38,shoulders-4],[bodyWidth*.38,waist+3],2);
+  } else if (p.accessory==="collar" && front>.1) {
+    poly("collar",p.accent,[[-bodyWidth*.24,shoulders],[0,shoulders-5],[bodyWidth*.24,shoulders]]);
+  } else if (p.accessory==="bag" && front>=.65) {
+    segment("bag-strap",p.accent,[-bodyWidth*.31,shoulders],[bodyWidth*.31,waist],2);
+  }
+  arm(nearArm);
+  ellipse("neck",p.skin,fx*.75,shoulders+1,headWidth*.23,2.6);
+  ellipse("head",p.skin,fx*.9,head,headWidth/2,p.headHeight/2);
+  if(front<-.5){
+    ellipse("back-hair",p.hair,fx*.9,head+.7,headWidth*.49,p.headHeight*.46);
+  } else {
+    ellipse("hair",p.hair,fx*.4,head+p.headHeight*.30,headWidth*.49,p.headHeight*.20);
+    const eyeX = fx*headWidth*.32;
+    if(side<.8){
+      ellipse("eye0",outline,eyeX-headWidth*.19,head+.15,.85,.95);
+      ellipse("eye1",outline,eyeX+headWidth*.19,head+.15,.85,.95);
+      if(p.accessory==="glasses")segment("glasses",outline,[eyeX-headWidth*.27,head+.15],[eyeX+headWidth*.27,head+.15],1.5);
+    }else ellipse("eye",outline,eyeX,head+.15,.90,.95);
+  }
+  return {shapes,feet,headTop,anchor:[0,0]};
+};
+const groups=[["office","普通上班族","成人 · 通勤"],["sporty","运动青年","青年 · 轻快"],["middle","微胖中年人","成人 · 宽体型"],["student","学生","儿童 / 少年 / 青少年"],["elder","老年人","较矮 · 成熟"]];
+const roster=document.querySelector("#roster"), direction=document.querySelector("#direction"), phase=document.querySelector("#phase"), phaseLabel=document.querySelector("#phaseLabel"), walk=document.querySelector("#walk");
+for(const [column,name] of ["下","左下","左","左上","上","右上","右","右下"].entries()){const item=document.createElement("option");item.value=column;item.textContent=name;direction.append(item)}
+const nodes=[];
+for(const [family,title,sub] of groups){
+ const section=document.createElement("section");section.innerHTML="<div class=label>"+title+"<div class=sub>"+sub+"</div></div>";
+ for(const p of profiles.filter(p=>p.family===family)){
+  const card=document.createElement("article");card.className="card";
+  card.innerHTML='<svg viewBox="-28 -74 56 84" aria-label="'+p.displayName+'"><path class="foot" d="M -24 0 H 24"/><g class="body" transform="scale(1,-1)"></g></svg><div><div class="name">'+p.displayName+'</div><div class="id">'+p.id+'</div><div class="dimensions">'+p.age+' · 身高 '+p.height+' / 躯宽 '+p.bodyWidth+'</div></div>';
+  nodes.push([card.querySelector(".body"),p]);section.append(card);
+ }roster.append(section);
+}
+let active=false,manual=false,start=0;
+function draw(value,moving){
+ const column=Number(direction.value);
+ phaseLabel.textContent=value.toFixed(2);
+ for(const [node,p] of nodes){
+  const g=buildCharacterGeometry(p,{column,moving,phaseCycles:value});
+  node.innerHTML=g.shapes.map(s=>s.type==="ellipse"?'<ellipse cx="'+s.x+'" cy="'+s.y+'" rx="'+s.rx+'" ry="'+s.ry+'" fill="'+s.color+'"/>':'<polygon points="'+s.points.map(v=>v.join(",")).join(" ")+'" fill="'+s.color+'"/>').join("");
+ }
+}
+function tick(t){if(!active)return;const value=((t-start)/900)%1;phase.value=Math.floor(value*1000);draw(value,true);requestAnimationFrame(tick)}
+walk.onclick=()=>{active=!active;manual=false;walk.textContent=active?"停止走路预览":"开始走路预览";if(active){start=performance.now();requestAnimationFrame(tick)}else{phase.value=0;draw(0,false)}};
+phase.oninput=()=>{active=false;manual=true;walk.textContent="开始走路预览";draw(Number(phase.value)/1000,true)};
+direction.onchange=()=>draw(Number(phase.value)/1000,active||manual);
+draw(0,false);
+</script>
