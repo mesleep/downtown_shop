@@ -927,11 +927,16 @@ export class ShopView {
     }
     const buttonY = bottom - (compact ? 30 : 38);
     const buttonHeight = compact ? 42 : 50;
+    const canCancelActive = manual && owner === "player" && active !== null && release !== "draining";
+    const footerGap = 8, cancelWidth = canCancelActive ? Math.floor((width-footerGap)*.36) : 0;
+    const leaveWidth = canCancelActive ? width-footerGap-cancelWidth : width;
+    const leaveX = left-width/2+leaveWidth/2;
+    const cancelX = left+width/2-cancelWidth/2;
     addShopButton(root,{
-      name:"OfficialLeaveStation",box:{x:left,y:buttonY,width,height:buttonHeight},text:manual?(owner==="player"?(release==="draining"?"正在交接":active?"本单完成后离岗":"离开收银台"):owner?"员工收银中 · 关闭":"开始收银"):"离开收银台",fontSize:titleSize,tone:"wood",
+      name:"OfficialLeaveStation",box:{x:leaveX,y:buttonY,width:leaveWidth,height:buttonHeight},text:manual?(owner==="player"?(release==="draining"?"正在交接":active?"本单完成后离岗":"离开收银台"):owner?"员工收银中 · 关闭":"开始收银"):"离开收银台",fontSize:canCancelActive?(compact?14:20):titleSize,tone:"wood",
       onClick:()=>{if(manual&&!owner){this.act(()=>this.controller.enterManualCheckout());return;}this.controller.leaveCheckoutStation();this.afterAction();},
     });
-    if(manual&&owner==="player"&&active&&release!=="draining")addShopButton(root,{name:"ManualCancelCheckout",box:{x:0,y:buttonY,width:158,height:buttonHeight-4},text:this.confirmCheckoutCancelOrderId===active.orderId?"确认取消本单":"取消本单",fontSize:14,tone:"ghost",onClick:()=>{const orderId=this.controller.getOfficialCheckoutView()?.active?.orderId;if(orderId!==active.orderId){this.confirmCheckoutCancelOrderId=null;this.render();return;}if(this.confirmCheckoutCancelOrderId!==orderId){this.confirmCheckoutCancelOrderId=orderId;this.render();return;}this.confirmCheckoutCancelOrderId=null;this.act(()=>this.controller.confirmCancelManualCheckout());}});
+    if(canCancelActive&&active)addShopButton(root,{name:"ManualCancelCheckout",box:{x:cancelX,y:buttonY,width:cancelWidth,height:buttonHeight},text:this.confirmCheckoutCancelOrderId===active.orderId?"确认取消本单":"取消本单",fontSize:compact?13:17,tone:"ghost",onClick:()=>{const orderId=this.controller.getOfficialCheckoutView()?.active?.orderId;if(orderId!==active.orderId){this.confirmCheckoutCancelOrderId=null;this.render();return;}if(this.confirmCheckoutCancelOrderId!==orderId){this.confirmCheckoutCancelOrderId=orderId;this.render();return;}this.confirmCheckoutCancelOrderId=null;this.act(()=>this.controller.confirmCancelManualCheckout());}});
     addShopButton(root, {
       name: "OfficialUpgradeShop", box: { x: right, y: buttonY, width, height: buttonHeight },
       text: maxed ? "已达最高等级" : `升级门店   ${formatYuan(quote.costCents ?? 0)}`, fontSize: titleSize,
