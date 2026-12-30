@@ -28,3 +28,10 @@ B：实际 Creator 3.8.8 Web Mobile 新独立18030 /town-shop-029/，桌面及�
 实际比较同一商品、同一仓库、同一新局配置：默认零食架 first delivery 12游戏分钟；将同一架移至粗格 (col5,row6) 仍通过完整布局/顾客可达性验证，实际 first delivery 19分钟，折线路程更长。测试逐段确认与所有真实障碍净空32，只有 shelving 完成才减仓且每趟<=12。
 实际 7 项专门测试通过（包含 deterministic multi-minute、mid-walk exact save/restore、active checkout exact replay、角色切换、空仓/离岗、错误 v8 marker/路线拒绝、legacy v7 不变）；此前 6 项时全量 926/926，通过核心类型检查及内容3/3。最终全量另记。未运行 Creator UI，不伪造 Cocos meta；由合并分支真实 Editor 导入生成 EmployeePhysicalWork.ts.meta。单员工物理模式，不宣称多员工/技能/体力。
 最终全量实测：130文件、927/927通过（7.25s）；TypeScript核心检查成功、内容校验3/3。独立核心无浏览器/Cocos构建，合并视觉验收仍待父任务。
+
+### B 最终整合与真实试玩（NEEDS_REVIEW，2026-12-30）
+- 新局显式 coarse80-v1 + physical-v1；旧档按自身 schema 恢复并保持原模式，独立 18030，不触及现存 18029/更早浏览器存档。实际 Cocos Creator 3.8.8 Web Mobile 日志 build Task Finished（CLI exit36 的既有行为），实际 HTTP200 与 H5 场景/资源加载通过；18029/town-shop-028/ 仍返回200。直接从新入口开始新游戏： http://127.0.0.1:18030/town-shop-029/
+- 集成全量 131 文件、930/930 tests；core/full TypeScript 成功；内容校验3/3；OpenSpec strict8/8（含并行新设计）。实际 Editor 生成 employee physical work、presentation trace 两个 .meta。原天气/美术 source-wiring 断言仅更新为显式新模式及实际步态调用，旧行为其余断言保留。
+- 桌面真实 H5 14/14：从店→老街→批发市场购买10种50件¥69.50→回店；真实分配补货后77移动样本、五阶段、多个方向与帧；98采样中36搬箱/62不搬箱严格符合阶段。首次完成上架12件（仓38架12），搬运中无预扣。游戏分钟552在途存档/刷新继续，实际工作阶段、逻辑脚点(360,152)、时间、库存完全一致。分钟554切换收银不远程占台，564真实到位(712,312)，583真实成交¥3（仓38架11，总49），无页面/网络错误。真实截图已检查。
+- 844×390 模拟触控 9/9：岗位选择、3×1货架旋转为1×3、提交新碰撞、员工位置合法且核心重规划 revision增加、取消、存档刷新和零故障。Root额外独立 H5 8/8（通过正常经济接口装入测试库存，不假称实际采购），60个真实逻辑/可见位置样本零穿占地。详见 docs/evidence/TASK-029-physical-work 与 TASK-029-root-independent。
+- 相较单纯站柜/秒补，核心测试同一商品同一布局移动货架前后首次到货12→19分钟；后续可在经营内用距离、速度、搬量衡量真实岗位效率。本次不包含招聘、技能、体力、多员工、事件扩展；正式抱箱素材未制作，仅几何示意箱。实际物理Android/微信未测，用户观感尚待验收。

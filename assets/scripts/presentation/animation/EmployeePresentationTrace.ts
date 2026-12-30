@@ -37,7 +37,7 @@ export class EmployeePresentationTrace {
       ? dt * 1000 * work.walkSpeedPxPerMinute / minuteMs : 0;
     while (budget > 0 && this.pending.length) {
       const next = this.pending[0]!;
-      const dx = next.x-this.position.x, dy = next.y-this.position.y, distance = Math.hypot(dx,dy);
+      const dx: number = next.x-this.position.x, dy: number = next.y-this.position.y, distance = Math.hypot(dx,dy);
       if (distance < 1e-7) { this.position=next; this.pending.shift(); continue; }
       const step = Math.min(distance,budget);
       headingX=dx; headingY=dy;

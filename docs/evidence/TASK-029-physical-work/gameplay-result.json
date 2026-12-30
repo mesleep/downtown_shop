@@ -1,0 +1,470 @@
+{
+  "checks": [
+    {
+      "label": "new game actual coarse profile 8 by 7",
+      "pass": true,
+      "detail": {
+        "grid": {
+          "originX": 160,
+          "originY": 32,
+          "cellSize": 80,
+          "cols": 8,
+          "rows": 7
+        },
+        "layout": 4,
+        "roomProfile": "coarse80-v1"
+      }
+    },
+    {
+      "label": "shop door routes to existing street scene",
+      "pass": true
+    },
+    {
+      "label": "street entrance routes to existing wholesale market",
+      "pass": true
+    },
+    {
+      "label": "actual purchase UI bought 10 goods x5",
+      "pass": true,
+      "detail": {
+        "wallet": 93050,
+        "warehouse": 50,
+        "shelves": 0,
+        "ledger": 1
+      }
+    },
+    {
+      "label": "market/street/shop full round trip",
+      "pass": true
+    },
+    {
+      "label": "physical mode active in new coarse game",
+      "pass": true,
+      "detail": {
+        "work": {
+          "phase": "cashier_ready",
+          "position": {
+            "x": 712,
+            "y": 312
+          },
+          "motionRevision": 31,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 80,
+          "targetShelfId": null,
+          "targetName": null,
+          "statusLabel": "在台"
+        },
+        "task": "cashier",
+        "onDuty": true,
+        "stationed": true,
+        "warehouse": 50,
+        "shelves": 0,
+        "sales": 0,
+        "minute": 533,
+        "crate": false,
+        "foot": {
+          "x": 552.96,
+          "y": -108
+        },
+        "frame": {
+          "x": 0,
+          "y": 0
+        },
+        "layout": 4
+      }
+    },
+    {
+      "label": "employee physically walks before first transfer",
+      "pass": true,
+      "detail": {
+        "moving": 77,
+        "phases": [
+          "idle",
+          "to_storage",
+          "loading",
+          "to_shelf",
+          "shelving"
+        ],
+        "frames": [
+          "{\"x\":0,\"y\":0}",
+          "{\"x\":144,\"y\":72}",
+          "{\"x\":144,\"y\":216}",
+          "{\"x\":144,\"y\":288}",
+          "{\"x\":144,\"y\":432}",
+          "{\"x\":144,\"y\":576}",
+          "{\"x\":144,\"y\":144}",
+          "{\"x\":144,\"y\":360}",
+          "{\"x\":144,\"y\":504}",
+          "{\"x\":48,\"y\":72}",
+          "{\"x\":48,\"y\":216}",
+          "{\"x\":48,\"y\":288}",
+          "{\"x\":48,\"y\":432}",
+          "{\"x\":48,\"y\":576}",
+          "{\"x\":48,\"y\":504}",
+          "{\"x\":48,\"y\":144}",
+          "{\"x\":48,\"y\":360}",
+          "{\"x\":144,\"y\":0}",
+          "{\"x\":336,\"y\":144}",
+          "{\"x\":336,\"y\":288}",
+          "{\"x\":336,\"y\":360}",
+          "{\"x\":336,\"y\":504}",
+          "{\"x\":336,\"y\":72}",
+          "{\"x\":336,\"y\":432}",
+          "{\"x\":240,\"y\":72}",
+          "{\"x\":240,\"y\":144}",
+          "{\"x\":240,\"y\":288}",
+          "{\"x\":240,\"y\":432}",
+          "{\"x\":240,\"y\":576}",
+          "{\"x\":240,\"y\":216}",
+          "{\"x\":240,\"y\":360}",
+          "{\"x\":240,\"y\":0}"
+        ],
+        "firstTransfer": {
+          "work": {
+            "phase": "idle",
+            "position": {
+              "x": 360,
+              "y": 232
+            },
+            "motionRevision": 94,
+            "walkTrace": [],
+            "walkSpeedPxPerMinute": 80,
+            "targetShelfId": null,
+            "targetName": null,
+            "statusLabel": "待命"
+          },
+          "task": "restock",
+          "onDuty": true,
+          "stationed": false,
+          "warehouse": 38,
+          "shelves": 12,
+          "sales": 0,
+          "minute": 551,
+          "crate": false,
+          "foot": {
+            "x": 319.68,
+            "y": -34.56
+          },
+          "frame": {
+            "x": 240,
+            "y": 0
+          },
+          "layout": 4
+        }
+      }
+    },
+    {
+      "label": "crate only displayed in carrying and shelving phases",
+      "pass": true,
+      "detail": {
+        "carrying": 36,
+        "other": 62
+      }
+    },
+    {
+      "label": "first employee batch <=12, inventory conserved",
+      "pass": true,
+      "detail": {
+        "before": {
+          "work": {
+            "phase": "cashier_ready",
+            "position": {
+              "x": 712,
+              "y": 312
+            },
+            "motionRevision": 31,
+            "walkTrace": [],
+            "walkSpeedPxPerMinute": 80,
+            "targetShelfId": null,
+            "targetName": null,
+            "statusLabel": "在台"
+          },
+          "task": "cashier",
+          "onDuty": true,
+          "stationed": true,
+          "warehouse": 50,
+          "shelves": 0,
+          "sales": 0,
+          "minute": 533,
+          "crate": false,
+          "foot": {
+            "x": 552.96,
+            "y": -108
+          },
+          "frame": {
+            "x": 0,
+            "y": 0
+          },
+          "layout": 4
+        },
+        "firstTransfer": {
+          "work": {
+            "phase": "idle",
+            "position": {
+              "x": 360,
+              "y": 232
+            },
+            "motionRevision": 94,
+            "walkTrace": [],
+            "walkSpeedPxPerMinute": 80,
+            "targetShelfId": null,
+            "targetName": null,
+            "statusLabel": "待命"
+          },
+          "task": "restock",
+          "onDuty": true,
+          "stationed": false,
+          "warehouse": 38,
+          "shelves": 12,
+          "sales": 0,
+          "minute": 551,
+          "crate": false,
+          "foot": {
+            "x": 319.68,
+            "y": -34.56
+          },
+          "frame": {
+            "x": 240,
+            "y": 0
+          },
+          "layout": 4
+        }
+      }
+    },
+    {
+      "label": "physical employee work restores mid-job",
+      "pass": true,
+      "detail": {
+        "saved": {
+          "work": {
+            "phase": "to_storage",
+            "position": {
+              "x": 360,
+              "y": 152
+            },
+            "motionRevision": 99,
+            "walkTrace": [
+              {
+                "x": 360,
+                "y": 232
+              },
+              {
+                "x": 360,
+                "y": 216
+              },
+              {
+                "x": 360,
+                "y": 200
+              },
+              {
+                "x": 360,
+                "y": 184
+              },
+              {
+                "x": 360,
+                "y": 168
+              },
+              {
+                "x": 360,
+                "y": 152
+              }
+            ],
+            "walkSpeedPxPerMinute": 80,
+            "targetShelfId": "shop_shelf_snacks",
+            "targetName": "零食货架",
+            "statusLabel": "去仓库"
+          },
+          "task": "restock",
+          "onDuty": true,
+          "stationed": false,
+          "warehouse": 38,
+          "shelves": 12,
+          "sales": 0,
+          "minute": 552,
+          "crate": false,
+          "foot": {
+            "x": 308.15769600082405,
+            "y": -40.321151999588
+          },
+          "frame": {
+            "x": 48,
+            "y": 216
+          },
+          "layout": 4
+        },
+        "restored": {
+          "work": {
+            "phase": "to_storage",
+            "position": {
+              "x": 360,
+              "y": 152
+            },
+            "motionRevision": 0,
+            "walkTrace": [],
+            "walkSpeedPxPerMinute": 80,
+            "targetShelfId": "shop_shelf_snacks",
+            "targetName": "零食货架",
+            "statusLabel": "去仓库"
+          },
+          "task": "restock",
+          "onDuty": true,
+          "stationed": false,
+          "warehouse": 38,
+          "shelves": 12,
+          "sales": 0,
+          "minute": 552,
+          "crate": false,
+          "foot": {
+            "x": 276.48,
+            "y": -56.160000000000004
+          },
+          "frame": {
+            "x": 0,
+            "y": 0
+          },
+          "layout": 4
+        }
+      }
+    },
+    {
+      "label": "cashier not remotely stationed on assignment",
+      "pass": true,
+      "detail": {
+        "work": {
+          "phase": "idle",
+          "position": {
+            "x": 280,
+            "y": 72
+          },
+          "motionRevision": 10,
+          "walkTrace": [
+            {
+              "x": 344,
+              "y": 88
+            },
+            {
+              "x": 344,
+              "y": 72
+            },
+            {
+              "x": 328,
+              "y": 72
+            },
+            {
+              "x": 312,
+              "y": 72
+            },
+            {
+              "x": 296,
+              "y": 72
+            },
+            {
+              "x": 280,
+              "y": 72
+            }
+          ],
+          "walkSpeedPxPerMinute": 80,
+          "targetShelfId": null,
+          "targetName": null,
+          "statusLabel": "待命"
+        },
+        "task": "cashier",
+        "onDuty": true,
+        "stationed": false,
+        "warehouse": 38,
+        "shelves": 12,
+        "sales": 0,
+        "minute": 554,
+        "crate": false,
+        "foot": {
+          "x": 202.34880000000007,
+          "y": -62.294400000000024
+        },
+        "frame": {
+          "x": 144,
+          "y": 144
+        },
+        "layout": 4
+      }
+    },
+    {
+      "label": "employee physically reaches cashier",
+      "pass": true,
+      "detail": {
+        "work": {
+          "phase": "cashier_ready",
+          "position": {
+            "x": 712,
+            "y": 312
+          },
+          "motionRevision": 52,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 80,
+          "targetShelfId": null,
+          "targetName": null,
+          "statusLabel": "在台"
+        },
+        "task": "cashier",
+        "onDuty": true,
+        "stationed": true,
+        "warehouse": 38,
+        "shelves": 12,
+        "sales": 0,
+        "minute": 564,
+        "crate": false,
+        "foot": {
+          "x": 552.96,
+          "y": -108
+        },
+        "frame": {
+          "x": 336,
+          "y": 0
+        },
+        "layout": 4
+      }
+    },
+    {
+      "label": "customer sale after employee physically ready",
+      "pass": true,
+      "detail": {
+        "work": {
+          "phase": "cashier_ready",
+          "position": {
+            "x": 712,
+            "y": 312
+          },
+          "motionRevision": 52,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 80,
+          "targetShelfId": null,
+          "targetName": null,
+          "statusLabel": "在台"
+        },
+        "task": "cashier",
+        "onDuty": true,
+        "stationed": true,
+        "warehouse": 38,
+        "shelves": 11,
+        "sales": 1,
+        "minute": 583,
+        "crate": false,
+        "foot": {
+          "x": 552.96,
+          "y": -108
+        },
+        "frame": {
+          "x": 336,
+          "y": 0
+        },
+        "layout": 4
+      }
+    },
+    {
+      "label": "no page/network errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "url": "http://127.0.0.1:18030/town-shop-029/"
+}

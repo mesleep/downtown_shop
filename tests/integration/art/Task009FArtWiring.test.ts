@@ -203,7 +203,7 @@ describe("TASK-009F 世界层排序接线（背景 < 角色按 y < 标签；HUD/
     expect(customer).toContain("const pose = animator.update(column, moved, deltaSeconds, step.snapped ? Math.max(visualDistance, 121) : visualDistance);");
   });
 
-  it("EmployeeWorldView：店员名牌独立为 root 标签层 EmployeeLabel，随 onDuty 显隐；保留员工位置 (755,210) 与 idle 控制器", () => {
+  it("EmployeeWorldView：店员名牌独立为 root 标签层 EmployeeLabel，随 onDuty 显隐；保留 legacy 员工位置 (755,210)，物理模式按真实轨迹驱动步态", () => {
     const employee = code("assets/scripts/presentation/employee/EmployeeWorldView.ts");
     expect(employee).toContain('from "../world/WorldDepthOrder"');
     expect(employee).toContain('new Node("EmployeeLabel")');
@@ -214,7 +214,7 @@ describe("TASK-009F 世界层排序接线（背景 < 角色按 y < 标签；HUD/
     expect(employee).toContain("const EMPLOYEE_MARKER_OFFSET_Y = -25;");
     expect(employee).toContain("this.markerNode.active = display.onDuty;");
     expect(employee).toContain("applyWorldDepthOrder(");
-    expect(employee).toContain("this.animator.update(0, false, deltaSeconds, 0)");
+    expect(employee).toContain("this.animator.update(this.column, travel>0, deltaSeconds, travel)");
     expect(employee).toContain("spriteNode.setPosition(0, PIXEL_ART_CELL_HEIGHT / 2 - 4, 0);");
   });
 
@@ -222,7 +222,7 @@ describe("TASK-009F 世界层排序接线（背景 < 角色按 y < 标签；HUD/
     const bootstrap = code("assets/scripts/bootstrap/GameBootstrap.ts");
     expect(bootstrap).toContain("worldView.root.setSiblingIndex(0);");
     expect(bootstrap).toContain("titleNode.setSiblingIndex(this.node.children.length - 1);");
-    expect(bootstrap).toContain("this.employeeWorldView = new EmployeeWorldView(worldView.root, pixelArt);");
+    expect(bootstrap).toContain("this.employeeWorldView = new EmployeeWorldView(worldView.root, pixelArt, runtime.config.getBalance().realMillisecondsPerGameMinute);");
     expect(bootstrap).toContain("this.customerWorldView = new CustomerWorldView(worldView.root, runtime.customerSimulation, pixelArt);");
     const hud = code("assets/scripts/presentation/debug/ClockDebugView.ts");
     expect(hud).not.toContain("WorldDepthOrder");

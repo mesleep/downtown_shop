@@ -1,0 +1,5040 @@
+[
+  {
+    "work": {
+      "phase": "idle",
+      "position": {
+        "x": 712,
+        "y": 312
+      },
+      "motionRevision": 31,
+      "walkTrace": [],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": null,
+      "targetName": null,
+      "statusLabel": "待命"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 534,
+    "crate": false,
+    "foot": {
+      "x": 552.96,
+      "y": -108
+    },
+    "frame": {
+      "x": 0,
+      "y": 0
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 632,
+        "y": 312
+      },
+      "motionRevision": 36,
+      "walkTrace": [
+        {
+          "x": 712,
+          "y": 312
+        },
+        {
+          "x": 696,
+          "y": 312
+        },
+        {
+          "x": 680,
+          "y": 312
+        },
+        {
+          "x": 664,
+          "y": 312
+        },
+        {
+          "x": 648,
+          "y": 312
+        },
+        {
+          "x": 632,
+          "y": 312
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 535,
+    "crate": false,
+    "foot": {
+      "x": 549.78048,
+      "y": -106.41024
+    },
+    "frame": {
+      "x": 144,
+      "y": 72
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 632,
+        "y": 312
+      },
+      "motionRevision": 36,
+      "walkTrace": [
+        {
+          "x": 712,
+          "y": 312
+        },
+        {
+          "x": 696,
+          "y": 312
+        },
+        {
+          "x": 680,
+          "y": 312
+        },
+        {
+          "x": 664,
+          "y": 312
+        },
+        {
+          "x": 648,
+          "y": 312
+        },
+        {
+          "x": 632,
+          "y": 312
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 535,
+    "crate": false,
+    "foot": {
+      "x": 542.55744,
+      "y": -102.79872
+    },
+    "frame": {
+      "x": 144,
+      "y": 216
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 632,
+        "y": 312
+      },
+      "motionRevision": 36,
+      "walkTrace": [
+        {
+          "x": 712,
+          "y": 312
+        },
+        {
+          "x": 696,
+          "y": 312
+        },
+        {
+          "x": 680,
+          "y": 312
+        },
+        {
+          "x": 664,
+          "y": 312
+        },
+        {
+          "x": 648,
+          "y": 312
+        },
+        {
+          "x": 632,
+          "y": 312
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 535,
+    "crate": false,
+    "foot": {
+      "x": 535.721471997528,
+      "y": -99.38073599876404
+    },
+    "frame": {
+      "x": 144,
+      "y": 288
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 632,
+        "y": 312
+      },
+      "motionRevision": 36,
+      "walkTrace": [
+        {
+          "x": 712,
+          "y": 312
+        },
+        {
+          "x": 696,
+          "y": 312
+        },
+        {
+          "x": 680,
+          "y": 312
+        },
+        {
+          "x": 664,
+          "y": 312
+        },
+        {
+          "x": 648,
+          "y": 312
+        },
+        {
+          "x": 632,
+          "y": 312
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 535,
+    "crate": false,
+    "foot": {
+      "x": 528.8163839991762,
+      "y": -95.92819199958807
+    },
+    "frame": {
+      "x": 144,
+      "y": 432
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 632,
+        "y": 312
+      },
+      "motionRevision": 36,
+      "walkTrace": [
+        {
+          "x": 712,
+          "y": 312
+        },
+        {
+          "x": 696,
+          "y": 312
+        },
+        {
+          "x": 680,
+          "y": 312
+        },
+        {
+          "x": 664,
+          "y": 312
+        },
+        {
+          "x": 648,
+          "y": 312
+        },
+        {
+          "x": 632,
+          "y": 312
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 535,
+    "crate": false,
+    "foot": {
+      "x": 521.8629119975282,
+      "y": -92.45145599876408
+    },
+    "frame": {
+      "x": 144,
+      "y": 576
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 632,
+        "y": 312
+      },
+      "motionRevision": 36,
+      "walkTrace": [
+        {
+          "x": 712,
+          "y": 312
+        },
+        {
+          "x": 696,
+          "y": 312
+        },
+        {
+          "x": 680,
+          "y": 312
+        },
+        {
+          "x": 664,
+          "y": 312
+        },
+        {
+          "x": 648,
+          "y": 312
+        },
+        {
+          "x": 632,
+          "y": 312
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 535,
+    "crate": false,
+    "foot": {
+      "x": 513.8380800000001,
+      "y": -88.43904000000005
+    },
+    "frame": {
+      "x": 144,
+      "y": 144
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 552,
+        "y": 312
+      },
+      "motionRevision": 41,
+      "walkTrace": [
+        {
+          "x": 632,
+          "y": 312
+        },
+        {
+          "x": 616,
+          "y": 312
+        },
+        {
+          "x": 600,
+          "y": 312
+        },
+        {
+          "x": 584,
+          "y": 312
+        },
+        {
+          "x": 568,
+          "y": 312
+        },
+        {
+          "x": 552,
+          "y": 312
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 536,
+    "crate": false,
+    "foot": {
+      "x": 506.9053439991762,
+      "y": -84.97267199958809
+    },
+    "frame": {
+      "x": 144,
+      "y": 216
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 552,
+        "y": 312
+      },
+      "motionRevision": 41,
+      "walkTrace": [
+        {
+          "x": 632,
+          "y": 312
+        },
+        {
+          "x": 616,
+          "y": 312
+        },
+        {
+          "x": 600,
+          "y": 312
+        },
+        {
+          "x": 584,
+          "y": 312
+        },
+        {
+          "x": 568,
+          "y": 312
+        },
+        {
+          "x": 552,
+          "y": 312
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 536,
+    "crate": false,
+    "foot": {
+      "x": 499.97952000000015,
+      "y": -81.50976000000007
+    },
+    "frame": {
+      "x": 144,
+      "y": 360
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 552,
+        "y": 312
+      },
+      "motionRevision": 41,
+      "walkTrace": [
+        {
+          "x": 632,
+          "y": 312
+        },
+        {
+          "x": 616,
+          "y": 312
+        },
+        {
+          "x": 600,
+          "y": 312
+        },
+        {
+          "x": 584,
+          "y": 312
+        },
+        {
+          "x": 568,
+          "y": 312
+        },
+        {
+          "x": 552,
+          "y": 312
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 536,
+    "crate": false,
+    "foot": {
+      "x": 493.0675200000002,
+      "y": -78.05376000000008
+    },
+    "frame": {
+      "x": 144,
+      "y": 432
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 552,
+        "y": 312
+      },
+      "motionRevision": 41,
+      "walkTrace": [
+        {
+          "x": 632,
+          "y": 312
+        },
+        {
+          "x": 616,
+          "y": 312
+        },
+        {
+          "x": 600,
+          "y": 312
+        },
+        {
+          "x": 584,
+          "y": 312
+        },
+        {
+          "x": 568,
+          "y": 312
+        },
+        {
+          "x": 552,
+          "y": 312
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 536,
+    "crate": false,
+    "foot": {
+      "x": 482.6926079983523,
+      "y": -72.86630399917613
+    },
+    "frame": {
+      "x": 144,
+      "y": 72
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 552,
+        "y": 312
+      },
+      "motionRevision": 41,
+      "walkTrace": [
+        {
+          "x": 632,
+          "y": 312
+        },
+        {
+          "x": 616,
+          "y": 312
+        },
+        {
+          "x": 600,
+          "y": 312
+        },
+        {
+          "x": 584,
+          "y": 312
+        },
+        {
+          "x": 568,
+          "y": 312
+        },
+        {
+          "x": 552,
+          "y": 312
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 536,
+    "crate": false,
+    "foot": {
+      "x": 475.81516799835225,
+      "y": -69.42758399917612
+    },
+    "frame": {
+      "x": 144,
+      "y": 144
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 552,
+        "y": 312
+      },
+      "motionRevision": 41,
+      "walkTrace": [
+        {
+          "x": 632,
+          "y": 312
+        },
+        {
+          "x": 616,
+          "y": 312
+        },
+        {
+          "x": 600,
+          "y": 312
+        },
+        {
+          "x": 584,
+          "y": 312
+        },
+        {
+          "x": 568,
+          "y": 312
+        },
+        {
+          "x": 552,
+          "y": 312
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 536,
+    "crate": false,
+    "foot": {
+      "x": 468.9308160008242,
+      "y": -65.9854080004121
+    },
+    "frame": {
+      "x": 144,
+      "y": 288
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 520,
+        "y": 264
+      },
+      "motionRevision": 46,
+      "walkTrace": [
+        {
+          "x": 552,
+          "y": 312
+        },
+        {
+          "x": 536,
+          "y": 312
+        },
+        {
+          "x": 520,
+          "y": 312
+        },
+        {
+          "x": 520,
+          "y": 296
+        },
+        {
+          "x": 520,
+          "y": 280
+        },
+        {
+          "x": 520,
+          "y": 264
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 537,
+    "crate": false,
+    "foot": {
+      "x": 462.01190399917624,
+      "y": -62.52595199958812
+    },
+    "frame": {
+      "x": 144,
+      "y": 432
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 520,
+        "y": 264
+      },
+      "motionRevision": 46,
+      "walkTrace": [
+        {
+          "x": 552,
+          "y": 312
+        },
+        {
+          "x": 536,
+          "y": 312
+        },
+        {
+          "x": 520,
+          "y": 312
+        },
+        {
+          "x": 520,
+          "y": 296
+        },
+        {
+          "x": 520,
+          "y": 280
+        },
+        {
+          "x": 520,
+          "y": 264
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 537,
+    "crate": false,
+    "foot": {
+      "x": 453.90412799835235,
+      "y": -58.47206399917615
+    },
+    "frame": {
+      "x": 144,
+      "y": 504
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 520,
+        "y": 264
+      },
+      "motionRevision": 46,
+      "walkTrace": [
+        {
+          "x": 552,
+          "y": 312
+        },
+        {
+          "x": 536,
+          "y": 312
+        },
+        {
+          "x": 520,
+          "y": 312
+        },
+        {
+          "x": 520,
+          "y": 296
+        },
+        {
+          "x": 520,
+          "y": 280
+        },
+        {
+          "x": 520,
+          "y": 264
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 537,
+    "crate": false,
+    "foot": {
+      "x": 446.98521600082427,
+      "y": -57.307391999587885
+    },
+    "frame": {
+      "x": 48,
+      "y": 72
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 520,
+        "y": 264
+      },
+      "motionRevision": 46,
+      "walkTrace": [
+        {
+          "x": 552,
+          "y": 312
+        },
+        {
+          "x": 536,
+          "y": 312
+        },
+        {
+          "x": 520,
+          "y": 312
+        },
+        {
+          "x": 520,
+          "y": 296
+        },
+        {
+          "x": 520,
+          "y": 280
+        },
+        {
+          "x": 520,
+          "y": 264
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 537,
+    "crate": false,
+    "foot": {
+      "x": 440.0732160008243,
+      "y": -60.763391999587874
+    },
+    "frame": {
+      "x": 48,
+      "y": 216
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 520,
+        "y": 264
+      },
+      "motionRevision": 46,
+      "walkTrace": [
+        {
+          "x": 552,
+          "y": 312
+        },
+        {
+          "x": 536,
+          "y": 312
+        },
+        {
+          "x": 520,
+          "y": 312
+        },
+        {
+          "x": 520,
+          "y": 296
+        },
+        {
+          "x": 520,
+          "y": 280
+        },
+        {
+          "x": 520,
+          "y": 264
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 537,
+    "crate": false,
+    "foot": {
+      "x": 433.16121600082425,
+      "y": -64.21939199958787
+    },
+    "frame": {
+      "x": 48,
+      "y": 288
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 520,
+        "y": 264
+      },
+      "motionRevision": 46,
+      "walkTrace": [
+        {
+          "x": 552,
+          "y": 312
+        },
+        {
+          "x": 536,
+          "y": 312
+        },
+        {
+          "x": 520,
+          "y": 312
+        },
+        {
+          "x": 520,
+          "y": 296
+        },
+        {
+          "x": 520,
+          "y": 280
+        },
+        {
+          "x": 520,
+          "y": 264
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 537,
+    "crate": false,
+    "foot": {
+      "x": 425.10182399917636,
+      "y": -68.24908800041185
+    },
+    "frame": {
+      "x": 48,
+      "y": 432
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 472,
+        "y": 232
+      },
+      "motionRevision": 51,
+      "walkTrace": [
+        {
+          "x": 520,
+          "y": 264
+        },
+        {
+          "x": 520,
+          "y": 248
+        },
+        {
+          "x": 504,
+          "y": 248
+        },
+        {
+          "x": 504,
+          "y": 232
+        },
+        {
+          "x": 488,
+          "y": 232
+        },
+        {
+          "x": 472,
+          "y": 232
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 538,
+    "crate": false,
+    "foot": {
+      "x": 418.2243839991763,
+      "y": -71.68780800041185
+    },
+    "frame": {
+      "x": 48,
+      "y": 576
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 472,
+        "y": 232
+      },
+      "motionRevision": 51,
+      "walkTrace": [
+        {
+          "x": 520,
+          "y": 264
+        },
+        {
+          "x": 520,
+          "y": 248
+        },
+        {
+          "x": 504,
+          "y": 248
+        },
+        {
+          "x": 504,
+          "y": 232
+        },
+        {
+          "x": 488,
+          "y": 232
+        },
+        {
+          "x": 472,
+          "y": 232
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 538,
+    "crate": false,
+    "foot": {
+      "x": 411.2916479983524,
+      "y": -71.7258239991762
+    },
+    "frame": {
+      "x": 144,
+      "y": 72
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 472,
+        "y": 232
+      },
+      "motionRevision": 51,
+      "walkTrace": [
+        {
+          "x": 520,
+          "y": 264
+        },
+        {
+          "x": 520,
+          "y": 248
+        },
+        {
+          "x": 504,
+          "y": 248
+        },
+        {
+          "x": 504,
+          "y": 232
+        },
+        {
+          "x": 488,
+          "y": 232
+        },
+        {
+          "x": 472,
+          "y": 232
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 538,
+    "crate": false,
+    "foot": {
+      "x": 404.4072960008244,
+      "y": -69.95635199958782
+    },
+    "frame": {
+      "x": 48,
+      "y": 216
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 472,
+        "y": 232
+      },
+      "motionRevision": 51,
+      "walkTrace": [
+        {
+          "x": 520,
+          "y": 264
+        },
+        {
+          "x": 520,
+          "y": 248
+        },
+        {
+          "x": 504,
+          "y": 248
+        },
+        {
+          "x": 504,
+          "y": 232
+        },
+        {
+          "x": 488,
+          "y": 232
+        },
+        {
+          "x": 472,
+          "y": 232
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 538,
+    "crate": false,
+    "foot": {
+      "x": 397.43308799835245,
+      "y": -73.43654399917622
+    },
+    "frame": {
+      "x": 144,
+      "y": 360
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 472,
+        "y": 232
+      },
+      "motionRevision": 51,
+      "walkTrace": [
+        {
+          "x": 520,
+          "y": 264
+        },
+        {
+          "x": 520,
+          "y": 248
+        },
+        {
+          "x": 504,
+          "y": 248
+        },
+        {
+          "x": 504,
+          "y": 232
+        },
+        {
+          "x": 488,
+          "y": 232
+        },
+        {
+          "x": 472,
+          "y": 232
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 538,
+    "crate": false,
+    "foot": {
+      "x": 389.3875200000004,
+      "y": -69.4137600000002
+    },
+    "frame": {
+      "x": 144,
+      "y": 432
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 472,
+        "y": 232
+      },
+      "motionRevision": 51,
+      "walkTrace": [
+        {
+          "x": 520,
+          "y": 264
+        },
+        {
+          "x": 520,
+          "y": 248
+        },
+        {
+          "x": 504,
+          "y": 248
+        },
+        {
+          "x": 504,
+          "y": 232
+        },
+        {
+          "x": 488,
+          "y": 232
+        },
+        {
+          "x": 472,
+          "y": 232
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 538,
+    "crate": false,
+    "foot": {
+      "x": 382.4755200000004,
+      "y": -65.95776000000019
+    },
+    "frame": {
+      "x": 144,
+      "y": 576
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 392,
+        "y": 232
+      },
+      "motionRevision": 56,
+      "walkTrace": [
+        {
+          "x": 472,
+          "y": 232
+        },
+        {
+          "x": 456,
+          "y": 232
+        },
+        {
+          "x": 440,
+          "y": 232
+        },
+        {
+          "x": 424,
+          "y": 232
+        },
+        {
+          "x": 408,
+          "y": 232
+        },
+        {
+          "x": 392,
+          "y": 232
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 539,
+    "crate": false,
+    "foot": {
+      "x": 375.56352000000044,
+      "y": -62.50176000000019
+    },
+    "frame": {
+      "x": 144,
+      "y": 144
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 392,
+        "y": 232
+      },
+      "motionRevision": 56,
+      "walkTrace": [
+        {
+          "x": 472,
+          "y": 232
+        },
+        {
+          "x": 456,
+          "y": 232
+        },
+        {
+          "x": 440,
+          "y": 232
+        },
+        {
+          "x": 424,
+          "y": 232
+        },
+        {
+          "x": 408,
+          "y": 232
+        },
+        {
+          "x": 392,
+          "y": 232
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 539,
+    "crate": false,
+    "foot": {
+      "x": 368.74137600082435,
+      "y": -59.090688000412165
+    },
+    "frame": {
+      "x": 144,
+      "y": 216
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 392,
+        "y": 232
+      },
+      "motionRevision": 56,
+      "walkTrace": [
+        {
+          "x": 472,
+          "y": 232
+        },
+        {
+          "x": 456,
+          "y": 232
+        },
+        {
+          "x": 440,
+          "y": 232
+        },
+        {
+          "x": 424,
+          "y": 232
+        },
+        {
+          "x": 408,
+          "y": 232
+        },
+        {
+          "x": 392,
+          "y": 232
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 539,
+    "crate": false,
+    "foot": {
+      "x": 361.73260799835236,
+      "y": -55.5863039991762
+    },
+    "frame": {
+      "x": 144,
+      "y": 360
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 392,
+        "y": 232
+      },
+      "motionRevision": 56,
+      "walkTrace": [
+        {
+          "x": 472,
+          "y": 232
+        },
+        {
+          "x": 456,
+          "y": 232
+        },
+        {
+          "x": 440,
+          "y": 232
+        },
+        {
+          "x": 424,
+          "y": 232
+        },
+        {
+          "x": 408,
+          "y": 232
+        },
+        {
+          "x": 392,
+          "y": 232
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 539,
+    "crate": false,
+    "foot": {
+      "x": 353.6801279983525,
+      "y": -51.56006399917622
+    },
+    "frame": {
+      "x": 144,
+      "y": 504
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 392,
+        "y": 232
+      },
+      "motionRevision": 56,
+      "walkTrace": [
+        {
+          "x": 472,
+          "y": 232
+        },
+        {
+          "x": 456,
+          "y": 232
+        },
+        {
+          "x": 440,
+          "y": 232
+        },
+        {
+          "x": 424,
+          "y": 232
+        },
+        {
+          "x": 408,
+          "y": 232
+        },
+        {
+          "x": 392,
+          "y": 232
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 539,
+    "crate": false,
+    "foot": {
+      "x": 346.7888639991764,
+      "y": -48.11443199958819
+    },
+    "frame": {
+      "x": 144,
+      "y": 576
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 392,
+        "y": 232
+      },
+      "motionRevision": 56,
+      "walkTrace": [
+        {
+          "x": 472,
+          "y": 232
+        },
+        {
+          "x": 456,
+          "y": 232
+        },
+        {
+          "x": 440,
+          "y": 232
+        },
+        {
+          "x": 424,
+          "y": 232
+        },
+        {
+          "x": 408,
+          "y": 232
+        },
+        {
+          "x": 392,
+          "y": 232
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 539,
+    "crate": false,
+    "foot": {
+      "x": 339.84921600082436,
+      "y": -44.64460800041216
+    },
+    "frame": {
+      "x": 144,
+      "y": 144
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 360,
+        "y": 184
+      },
+      "motionRevision": 61,
+      "walkTrace": [
+        {
+          "x": 392,
+          "y": 232
+        },
+        {
+          "x": 376,
+          "y": 232
+        },
+        {
+          "x": 360,
+          "y": 232
+        },
+        {
+          "x": 360,
+          "y": 216
+        },
+        {
+          "x": 360,
+          "y": 200
+        },
+        {
+          "x": 360,
+          "y": 184
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 540,
+    "crate": false,
+    "foot": {
+      "x": 332.9717760008243,
+      "y": -41.205888000412166
+    },
+    "frame": {
+      "x": 144,
+      "y": 216
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 360,
+        "y": 184
+      },
+      "motionRevision": 61,
+      "walkTrace": [
+        {
+          "x": 392,
+          "y": 232
+        },
+        {
+          "x": 376,
+          "y": 232
+        },
+        {
+          "x": 360,
+          "y": 232
+        },
+        {
+          "x": 360,
+          "y": 216
+        },
+        {
+          "x": 360,
+          "y": 200
+        },
+        {
+          "x": 360,
+          "y": 184
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 540,
+    "crate": false,
+    "foot": {
+      "x": 326.05977600082434,
+      "y": -37.74988800041216
+    },
+    "frame": {
+      "x": 144,
+      "y": 360
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 360,
+        "y": 184
+      },
+      "motionRevision": 61,
+      "walkTrace": [
+        {
+          "x": 392,
+          "y": 232
+        },
+        {
+          "x": 376,
+          "y": 232
+        },
+        {
+          "x": 360,
+          "y": 232
+        },
+        {
+          "x": 360,
+          "y": 216
+        },
+        {
+          "x": 360,
+          "y": 200
+        },
+        {
+          "x": 360,
+          "y": 184
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 540,
+    "crate": false,
+    "foot": {
+      "x": 317.97273600082434,
+      "y": -35.413631999587835
+    },
+    "frame": {
+      "x": 48,
+      "y": 504
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 360,
+        "y": 184
+      },
+      "motionRevision": 61,
+      "walkTrace": [
+        {
+          "x": 392,
+          "y": 232
+        },
+        {
+          "x": 376,
+          "y": 232
+        },
+        {
+          "x": 360,
+          "y": 232
+        },
+        {
+          "x": 360,
+          "y": 216
+        },
+        {
+          "x": 360,
+          "y": 200
+        },
+        {
+          "x": 360,
+          "y": 184
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 540,
+    "crate": false,
+    "foot": {
+      "x": 311.04,
+      "y": -38.88
+    },
+    "frame": {
+      "x": 48,
+      "y": 576
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 360,
+        "y": 184
+      },
+      "motionRevision": 61,
+      "walkTrace": [
+        {
+          "x": 392,
+          "y": 232
+        },
+        {
+          "x": 376,
+          "y": 232
+        },
+        {
+          "x": 360,
+          "y": 232
+        },
+        {
+          "x": 360,
+          "y": 216
+        },
+        {
+          "x": 360,
+          "y": 200
+        },
+        {
+          "x": 360,
+          "y": 184
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 540,
+    "crate": false,
+    "foot": {
+      "x": 304.2247679983521,
+      "y": -42.287616000823974
+    },
+    "frame": {
+      "x": 48,
+      "y": 144
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 360,
+        "y": 184
+      },
+      "motionRevision": 61,
+      "walkTrace": [
+        {
+          "x": 392,
+          "y": 232
+        },
+        {
+          "x": 376,
+          "y": 232
+        },
+        {
+          "x": 360,
+          "y": 232
+        },
+        {
+          "x": 360,
+          "y": 216
+        },
+        {
+          "x": 360,
+          "y": 200
+        },
+        {
+          "x": 360,
+          "y": 184
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 540,
+    "crate": false,
+    "foot": {
+      "x": 297.2574719975281,
+      "y": -45.77126400123596
+    },
+    "frame": {
+      "x": 48,
+      "y": 288
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 360,
+        "y": 104
+      },
+      "motionRevision": 66,
+      "walkTrace": [
+        {
+          "x": 360,
+          "y": 184
+        },
+        {
+          "x": 360,
+          "y": 168
+        },
+        {
+          "x": 360,
+          "y": 152
+        },
+        {
+          "x": 360,
+          "y": 136
+        },
+        {
+          "x": 360,
+          "y": 120
+        },
+        {
+          "x": 360,
+          "y": 104
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 541,
+    "crate": false,
+    "foot": {
+      "x": 290.31091199752814,
+      "y": -49.24454400123596
+    },
+    "frame": {
+      "x": 48,
+      "y": 360
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 360,
+        "y": 104
+      },
+      "motionRevision": 66,
+      "walkTrace": [
+        {
+          "x": 360,
+          "y": 184
+        },
+        {
+          "x": 360,
+          "y": 168
+        },
+        {
+          "x": 360,
+          "y": 152
+        },
+        {
+          "x": 360,
+          "y": 136
+        },
+        {
+          "x": 360,
+          "y": 120
+        },
+        {
+          "x": 360,
+          "y": 104
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 541,
+    "crate": false,
+    "foot": {
+      "x": 282.28608,
+      "y": -53.25695999999999
+    },
+    "frame": {
+      "x": 48,
+      "y": 504
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 360,
+        "y": 104
+      },
+      "motionRevision": 66,
+      "walkTrace": [
+        {
+          "x": 360,
+          "y": 184
+        },
+        {
+          "x": 360,
+          "y": 168
+        },
+        {
+          "x": 360,
+          "y": 152
+        },
+        {
+          "x": 360,
+          "y": 136
+        },
+        {
+          "x": 360,
+          "y": 120
+        },
+        {
+          "x": 360,
+          "y": 104
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 541,
+    "crate": false,
+    "foot": {
+      "x": 275.3671679983521,
+      "y": -56.716416000823955
+    },
+    "frame": {
+      "x": 48,
+      "y": 72
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 360,
+        "y": 104
+      },
+      "motionRevision": 66,
+      "walkTrace": [
+        {
+          "x": 360,
+          "y": 184
+        },
+        {
+          "x": 360,
+          "y": 168
+        },
+        {
+          "x": 360,
+          "y": 152
+        },
+        {
+          "x": 360,
+          "y": 136
+        },
+        {
+          "x": 360,
+          "y": 120
+        },
+        {
+          "x": 360,
+          "y": 104
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 541,
+    "crate": false,
+    "foot": {
+      "x": 268.4275200000001,
+      "y": -60.18623999999997
+    },
+    "frame": {
+      "x": 48,
+      "y": 144
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 360,
+        "y": 104
+      },
+      "motionRevision": 66,
+      "walkTrace": [
+        {
+          "x": 360,
+          "y": 184
+        },
+        {
+          "x": 360,
+          "y": 168
+        },
+        {
+          "x": 360,
+          "y": 152
+        },
+        {
+          "x": 360,
+          "y": 136
+        },
+        {
+          "x": 360,
+          "y": 120
+        },
+        {
+          "x": 360,
+          "y": 104
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 541,
+    "crate": false,
+    "foot": {
+      "x": 261.5155200000001,
+      "y": -63.64223999999996
+    },
+    "frame": {
+      "x": 48,
+      "y": 288
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 360,
+        "y": 104
+      },
+      "motionRevision": 66,
+      "walkTrace": [
+        {
+          "x": 360,
+          "y": 184
+        },
+        {
+          "x": 360,
+          "y": 168
+        },
+        {
+          "x": 360,
+          "y": 152
+        },
+        {
+          "x": 360,
+          "y": 136
+        },
+        {
+          "x": 360,
+          "y": 120
+        },
+        {
+          "x": 360,
+          "y": 104
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 541,
+    "crate": false,
+    "foot": {
+      "x": 253.47686399917615,
+      "y": -67.66156800041195
+    },
+    "frame": {
+      "x": 48,
+      "y": 432
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 312,
+        "y": 72
+      },
+      "motionRevision": 71,
+      "walkTrace": [
+        {
+          "x": 360,
+          "y": 104
+        },
+        {
+          "x": 360,
+          "y": 88
+        },
+        {
+          "x": 344,
+          "y": 88
+        },
+        {
+          "x": 344,
+          "y": 72
+        },
+        {
+          "x": 328,
+          "y": 72
+        },
+        {
+          "x": 312,
+          "y": 72
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 542,
+    "crate": false,
+    "foot": {
+      "x": 246.56486399917617,
+      "y": -71.11756800041194
+    },
+    "frame": {
+      "x": 48,
+      "y": 504
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 312,
+        "y": 72
+      },
+      "motionRevision": 71,
+      "walkTrace": [
+        {
+          "x": 360,
+          "y": 104
+        },
+        {
+          "x": 360,
+          "y": 88
+        },
+        {
+          "x": 344,
+          "y": 88
+        },
+        {
+          "x": 344,
+          "y": 72
+        },
+        {
+          "x": 328,
+          "y": 72
+        },
+        {
+          "x": 312,
+          "y": 72
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 542,
+    "crate": false,
+    "foot": {
+      "x": 239.6252160008241,
+      "y": -72.29260800041205
+    },
+    "frame": {
+      "x": 144,
+      "y": 72
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 312,
+        "y": 72
+      },
+      "motionRevision": 71,
+      "walkTrace": [
+        {
+          "x": 360,
+          "y": 104
+        },
+        {
+          "x": 360,
+          "y": 88
+        },
+        {
+          "x": 344,
+          "y": 88
+        },
+        {
+          "x": 344,
+          "y": 72
+        },
+        {
+          "x": 328,
+          "y": 72
+        },
+        {
+          "x": 312,
+          "y": 72
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 542,
+    "crate": false,
+    "foot": {
+      "x": 231.6280319975282,
+      "y": -69.9459840012359
+    },
+    "frame": {
+      "x": 48,
+      "y": 216
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 312,
+        "y": 72
+      },
+      "motionRevision": 71,
+      "walkTrace": [
+        {
+          "x": 360,
+          "y": 104
+        },
+        {
+          "x": 360,
+          "y": 88
+        },
+        {
+          "x": 344,
+          "y": 88
+        },
+        {
+          "x": 344,
+          "y": 72
+        },
+        {
+          "x": 328,
+          "y": 72
+        },
+        {
+          "x": 312,
+          "y": 72
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 542,
+    "crate": false,
+    "foot": {
+      "x": 224.65382399917618,
+      "y": -73.43308800041193
+    },
+    "frame": {
+      "x": 48,
+      "y": 288
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 312,
+        "y": 72
+      },
+      "motionRevision": 71,
+      "walkTrace": [
+        {
+          "x": 360,
+          "y": 104
+        },
+        {
+          "x": 360,
+          "y": 88
+        },
+        {
+          "x": 344,
+          "y": 88
+        },
+        {
+          "x": 344,
+          "y": 72
+        },
+        {
+          "x": 328,
+          "y": 72
+        },
+        {
+          "x": 312,
+          "y": 72
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 542,
+    "crate": false,
+    "foot": {
+      "x": 217.74182399917618,
+      "y": -69.99091199958808
+    },
+    "frame": {
+      "x": 144,
+      "y": 432
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_storage",
+      "position": {
+        "x": 312,
+        "y": 72
+      },
+      "motionRevision": 71,
+      "walkTrace": [
+        {
+          "x": 360,
+          "y": 104
+        },
+        {
+          "x": 360,
+          "y": 88
+        },
+        {
+          "x": 344,
+          "y": 88
+        },
+        {
+          "x": 344,
+          "y": 72
+        },
+        {
+          "x": 328,
+          "y": 72
+        },
+        {
+          "x": 312,
+          "y": 72
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "去仓库"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 542,
+    "crate": false,
+    "foot": {
+      "x": 210.8229119975282,
+      "y": -66.5314559987641
+    },
+    "frame": {
+      "x": 144,
+      "y": 576
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "loading",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "motionRevision": 76,
+      "walkTrace": [
+        {
+          "x": 312,
+          "y": 72
+        },
+        {
+          "x": 296,
+          "y": 72
+        },
+        {
+          "x": 280,
+          "y": 72
+        },
+        {
+          "x": 264,
+          "y": 72
+        },
+        {
+          "x": 248,
+          "y": 72
+        },
+        {
+          "x": 232,
+          "y": 72
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "取货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 543,
+    "crate": false,
+    "foot": {
+      "x": 203.94547199752822,
+      "y": -63.092735998764105
+    },
+    "frame": {
+      "x": 144,
+      "y": 72
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "loading",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "motionRevision": 76,
+      "walkTrace": [
+        {
+          "x": 312,
+          "y": 72
+        },
+        {
+          "x": 296,
+          "y": 72
+        },
+        {
+          "x": 280,
+          "y": 72
+        },
+        {
+          "x": 264,
+          "y": 72
+        },
+        {
+          "x": 248,
+          "y": 72
+        },
+        {
+          "x": 232,
+          "y": 72
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "取货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 543,
+    "crate": false,
+    "foot": {
+      "x": 195.94828799835219,
+      "y": -59.09414399917608
+    },
+    "frame": {
+      "x": 144,
+      "y": 216
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "loading",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "motionRevision": 76,
+      "walkTrace": [
+        {
+          "x": 312,
+          "y": 72
+        },
+        {
+          "x": 296,
+          "y": 72
+        },
+        {
+          "x": 280,
+          "y": 72
+        },
+        {
+          "x": 264,
+          "y": 72
+        },
+        {
+          "x": 248,
+          "y": 72
+        },
+        {
+          "x": 232,
+          "y": 72
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "取货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 543,
+    "crate": false,
+    "foot": {
+      "x": 188.93952000000013,
+      "y": -55.58976000000006
+    },
+    "frame": {
+      "x": 144,
+      "y": 360
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "loading",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "motionRevision": 76,
+      "walkTrace": [
+        {
+          "x": 312,
+          "y": 72
+        },
+        {
+          "x": 296,
+          "y": 72
+        },
+        {
+          "x": 280,
+          "y": 72
+        },
+        {
+          "x": 264,
+          "y": 72
+        },
+        {
+          "x": 248,
+          "y": 72
+        },
+        {
+          "x": 232,
+          "y": 72
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "取货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 543,
+    "crate": false,
+    "foot": {
+      "x": 182.02752000000012,
+      "y": -52.13376000000005
+    },
+    "frame": {
+      "x": 144,
+      "y": 432
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "loading",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "motionRevision": 76,
+      "walkTrace": [
+        {
+          "x": 312,
+          "y": 72
+        },
+        {
+          "x": 296,
+          "y": 72
+        },
+        {
+          "x": 280,
+          "y": 72
+        },
+        {
+          "x": 264,
+          "y": 72
+        },
+        {
+          "x": 248,
+          "y": 72
+        },
+        {
+          "x": 232,
+          "y": 72
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "取货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 543,
+    "crate": false,
+    "foot": {
+      "x": 175.1431679983522,
+      "y": -48.691583999176096
+    },
+    "frame": {
+      "x": 144,
+      "y": 576
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "loading",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "motionRevision": 76,
+      "walkTrace": [
+        {
+          "x": 312,
+          "y": 72
+        },
+        {
+          "x": 296,
+          "y": 72
+        },
+        {
+          "x": 280,
+          "y": 72
+        },
+        {
+          "x": 264,
+          "y": 72
+        },
+        {
+          "x": 248,
+          "y": 72
+        },
+        {
+          "x": 232,
+          "y": 72
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "取货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 543,
+    "crate": false,
+    "foot": {
+      "x": 168.20352000000017,
+      "y": -45.221760000000074
+    },
+    "frame": {
+      "x": 144,
+      "y": 144
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "loading",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "motionRevision": 76,
+      "walkTrace": [],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "取货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 544,
+    "crate": false,
+    "foot": {
+      "x": 164.16000000000003,
+      "y": -43.2
+    },
+    "frame": {
+      "x": 144,
+      "y": 0
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "loading",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "motionRevision": 76,
+      "walkTrace": [],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "取货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 544,
+    "crate": false,
+    "foot": {
+      "x": 164.16000000000003,
+      "y": -43.2
+    },
+    "frame": {
+      "x": 144,
+      "y": 0
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "loading",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "motionRevision": 76,
+      "walkTrace": [],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "取货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 544,
+    "crate": false,
+    "foot": {
+      "x": 164.16000000000003,
+      "y": -43.2
+    },
+    "frame": {
+      "x": 144,
+      "y": 0
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "loading",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "motionRevision": 76,
+      "walkTrace": [],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "取货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 544,
+    "crate": false,
+    "foot": {
+      "x": 164.16000000000003,
+      "y": -43.2
+    },
+    "frame": {
+      "x": 144,
+      "y": 0
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "loading",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "motionRevision": 76,
+      "walkTrace": [],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "取货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 544,
+    "crate": false,
+    "foot": {
+      "x": 164.16000000000003,
+      "y": -43.2
+    },
+    "frame": {
+      "x": 144,
+      "y": 0
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "loading",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "motionRevision": 76,
+      "walkTrace": [],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "取货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 544,
+    "crate": false,
+    "foot": {
+      "x": 164.16000000000003,
+      "y": -43.2
+    },
+    "frame": {
+      "x": 144,
+      "y": 0
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_shelf",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "motionRevision": 76,
+      "walkTrace": [],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "搬货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 545,
+    "crate": true,
+    "foot": {
+      "x": 164.16000000000003,
+      "y": -43.2
+    },
+    "frame": {
+      "x": 144,
+      "y": 0
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_shelf",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "motionRevision": 76,
+      "walkTrace": [],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "搬货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 545,
+    "crate": true,
+    "foot": {
+      "x": 164.16000000000003,
+      "y": -43.2
+    },
+    "frame": {
+      "x": 144,
+      "y": 0
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_shelf",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "motionRevision": 76,
+      "walkTrace": [],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "搬货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 545,
+    "crate": true,
+    "foot": {
+      "x": 164.16000000000003,
+      "y": -43.2
+    },
+    "frame": {
+      "x": 144,
+      "y": 0
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_shelf",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "motionRevision": 76,
+      "walkTrace": [],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "搬货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 545,
+    "crate": true,
+    "foot": {
+      "x": 164.16000000000003,
+      "y": -43.2
+    },
+    "frame": {
+      "x": 144,
+      "y": 0
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_shelf",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "motionRevision": 76,
+      "walkTrace": [],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "搬货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 545,
+    "crate": true,
+    "foot": {
+      "x": 164.16000000000003,
+      "y": -43.2
+    },
+    "frame": {
+      "x": 144,
+      "y": 0
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_shelf",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "motionRevision": 76,
+      "walkTrace": [],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "搬货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 545,
+    "crate": true,
+    "foot": {
+      "x": 164.16000000000003,
+      "y": -43.2
+    },
+    "frame": {
+      "x": 144,
+      "y": 0
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_shelf",
+      "position": {
+        "x": 312,
+        "y": 72
+      },
+      "motionRevision": 81,
+      "walkTrace": [
+        {
+          "x": 232,
+          "y": 72
+        },
+        {
+          "x": 248,
+          "y": 72
+        },
+        {
+          "x": 264,
+          "y": 72
+        },
+        {
+          "x": 280,
+          "y": 72
+        },
+        {
+          "x": 296,
+          "y": 72
+        },
+        {
+          "x": 312,
+          "y": 72
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "搬货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 546,
+    "crate": true,
+    "foot": {
+      "x": 171.06508800247198,
+      "y": -46.652544001235974
+    },
+    "frame": {
+      "x": 336,
+      "y": 144
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_shelf",
+      "position": {
+        "x": 312,
+        "y": 72
+      },
+      "motionRevision": 81,
+      "walkTrace": [
+        {
+          "x": 232,
+          "y": 72
+        },
+        {
+          "x": 248,
+          "y": 72
+        },
+        {
+          "x": 264,
+          "y": 72
+        },
+        {
+          "x": 280,
+          "y": 72
+        },
+        {
+          "x": 296,
+          "y": 72
+        },
+        {
+          "x": 312,
+          "y": 72
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "搬货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 546,
+    "crate": true,
+    "foot": {
+      "x": 177.98400000000004,
+      "y": -50.11200000000001
+    },
+    "frame": {
+      "x": 336,
+      "y": 288
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_shelf",
+      "position": {
+        "x": 312,
+        "y": 72
+      },
+      "motionRevision": 81,
+      "walkTrace": [
+        {
+          "x": 232,
+          "y": 72
+        },
+        {
+          "x": 248,
+          "y": 72
+        },
+        {
+          "x": 264,
+          "y": 72
+        },
+        {
+          "x": 280,
+          "y": 72
+        },
+        {
+          "x": 296,
+          "y": 72
+        },
+        {
+          "x": 312,
+          "y": 72
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "搬货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 546,
+    "crate": true,
+    "foot": {
+      "x": 184.79232,
+      "y": -53.51615999999999
+    },
+    "frame": {
+      "x": 336,
+      "y": 360
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_shelf",
+      "position": {
+        "x": 312,
+        "y": 72
+      },
+      "motionRevision": 81,
+      "walkTrace": [
+        {
+          "x": 232,
+          "y": 72
+        },
+        {
+          "x": 248,
+          "y": 72
+        },
+        {
+          "x": 264,
+          "y": 72
+        },
+        {
+          "x": 280,
+          "y": 72
+        },
+        {
+          "x": 296,
+          "y": 72
+        },
+        {
+          "x": 312,
+          "y": 72
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "搬货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 546,
+    "crate": true,
+    "foot": {
+      "x": 192.858623999176,
+      "y": -57.54931199958799
+    },
+    "frame": {
+      "x": 336,
+      "y": 504
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_shelf",
+      "position": {
+        "x": 312,
+        "y": 72
+      },
+      "motionRevision": 81,
+      "walkTrace": [
+        {
+          "x": 232,
+          "y": 72
+        },
+        {
+          "x": 248,
+          "y": 72
+        },
+        {
+          "x": 264,
+          "y": 72
+        },
+        {
+          "x": 280,
+          "y": 72
+        },
+        {
+          "x": 296,
+          "y": 72
+        },
+        {
+          "x": 312,
+          "y": 72
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "搬货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 546,
+    "crate": true,
+    "foot": {
+      "x": 199.88121600082394,
+      "y": -61.06060800041197
+    },
+    "frame": {
+      "x": 336,
+      "y": 72
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_shelf",
+      "position": {
+        "x": 312,
+        "y": 72
+      },
+      "motionRevision": 81,
+      "walkTrace": [
+        {
+          "x": 232,
+          "y": 72
+        },
+        {
+          "x": 248,
+          "y": 72
+        },
+        {
+          "x": 264,
+          "y": 72
+        },
+        {
+          "x": 280,
+          "y": 72
+        },
+        {
+          "x": 296,
+          "y": 72
+        },
+        {
+          "x": 312,
+          "y": 72
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "搬货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 546,
+    "crate": true,
+    "foot": {
+      "x": 206.77939200164786,
+      "y": -64.50969600082394
+    },
+    "frame": {
+      "x": 336,
+      "y": 144
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_shelf",
+      "position": {
+        "x": 360,
+        "y": 104
+      },
+      "motionRevision": 86,
+      "walkTrace": [
+        {
+          "x": 312,
+          "y": 72
+        },
+        {
+          "x": 328,
+          "y": 72
+        },
+        {
+          "x": 344,
+          "y": 72
+        },
+        {
+          "x": 360,
+          "y": 72
+        },
+        {
+          "x": 360,
+          "y": 88
+        },
+        {
+          "x": 360,
+          "y": 104
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "搬货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 547,
+    "crate": true,
+    "foot": {
+      "x": 213.05548799835205,
+      "y": -67.64774399917603
+    },
+    "frame": {
+      "x": 336,
+      "y": 288
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_shelf",
+      "position": {
+        "x": 360,
+        "y": 104
+      },
+      "motionRevision": 86,
+      "walkTrace": [
+        {
+          "x": 312,
+          "y": 72
+        },
+        {
+          "x": 328,
+          "y": 72
+        },
+        {
+          "x": 344,
+          "y": 72
+        },
+        {
+          "x": 360,
+          "y": 72
+        },
+        {
+          "x": 360,
+          "y": 88
+        },
+        {
+          "x": 360,
+          "y": 104
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "搬货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 547,
+    "crate": true,
+    "foot": {
+      "x": 221.18400000000003,
+      "y": -71.71200000000002
+    },
+    "frame": {
+      "x": 336,
+      "y": 432
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_shelf",
+      "position": {
+        "x": 360,
+        "y": 104
+      },
+      "motionRevision": 86,
+      "walkTrace": [
+        {
+          "x": 312,
+          "y": 72
+        },
+        {
+          "x": 328,
+          "y": 72
+        },
+        {
+          "x": 344,
+          "y": 72
+        },
+        {
+          "x": 360,
+          "y": 72
+        },
+        {
+          "x": 360,
+          "y": 88
+        },
+        {
+          "x": 360,
+          "y": 104
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "搬货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 547,
+    "crate": true,
+    "foot": {
+      "x": 228.096,
+      "y": -75.16799999999999
+    },
+    "frame": {
+      "x": 336,
+      "y": 504
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_shelf",
+      "position": {
+        "x": 360,
+        "y": 104
+      },
+      "motionRevision": 86,
+      "walkTrace": [
+        {
+          "x": 312,
+          "y": 72
+        },
+        {
+          "x": 328,
+          "y": 72
+        },
+        {
+          "x": 344,
+          "y": 72
+        },
+        {
+          "x": 360,
+          "y": 72
+        },
+        {
+          "x": 360,
+          "y": 88
+        },
+        {
+          "x": 360,
+          "y": 104
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "搬货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 547,
+    "crate": true,
+    "foot": {
+      "x": 235.00799999999998,
+      "y": -76.89600000000003
+    },
+    "frame": {
+      "x": 240,
+      "y": 72
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_shelf",
+      "position": {
+        "x": 360,
+        "y": 104
+      },
+      "motionRevision": 86,
+      "walkTrace": [
+        {
+          "x": 312,
+          "y": 72
+        },
+        {
+          "x": 328,
+          "y": 72
+        },
+        {
+          "x": 344,
+          "y": 72
+        },
+        {
+          "x": 360,
+          "y": 72
+        },
+        {
+          "x": 360,
+          "y": 88
+        },
+        {
+          "x": 360,
+          "y": 104
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "搬货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 547,
+    "crate": true,
+    "foot": {
+      "x": 241.8232320016479,
+      "y": -73.48838399917605
+    },
+    "frame": {
+      "x": 240,
+      "y": 144
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_shelf",
+      "position": {
+        "x": 360,
+        "y": 104
+      },
+      "motionRevision": 86,
+      "walkTrace": [
+        {
+          "x": 312,
+          "y": 72
+        },
+        {
+          "x": 328,
+          "y": 72
+        },
+        {
+          "x": 344,
+          "y": 72
+        },
+        {
+          "x": 360,
+          "y": 72
+        },
+        {
+          "x": 360,
+          "y": 88
+        },
+        {
+          "x": 360,
+          "y": 104
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "搬货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 547,
+    "crate": true,
+    "foot": {
+      "x": 249.9793920016479,
+      "y": -69.41030399917607
+    },
+    "frame": {
+      "x": 240,
+      "y": 288
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_shelf",
+      "position": {
+        "x": 360,
+        "y": 184
+      },
+      "motionRevision": 91,
+      "walkTrace": [
+        {
+          "x": 360,
+          "y": 104
+        },
+        {
+          "x": 360,
+          "y": 120
+        },
+        {
+          "x": 360,
+          "y": 136
+        },
+        {
+          "x": 360,
+          "y": 152
+        },
+        {
+          "x": 360,
+          "y": 168
+        },
+        {
+          "x": 360,
+          "y": 184
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "搬货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 548,
+    "crate": true,
+    "foot": {
+      "x": 256.898303999176,
+      "y": -65.95084800041202
+    },
+    "frame": {
+      "x": 240,
+      "y": 432
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_shelf",
+      "position": {
+        "x": 360,
+        "y": 184
+      },
+      "motionRevision": 91,
+      "walkTrace": [
+        {
+          "x": 360,
+          "y": 104
+        },
+        {
+          "x": 360,
+          "y": 120
+        },
+        {
+          "x": 360,
+          "y": 136
+        },
+        {
+          "x": 360,
+          "y": 152
+        },
+        {
+          "x": 360,
+          "y": 168
+        },
+        {
+          "x": 360,
+          "y": 184
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "搬货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 548,
+    "crate": true,
+    "foot": {
+      "x": 263.81030399917597,
+      "y": -62.49484800041201
+    },
+    "frame": {
+      "x": 240,
+      "y": 576
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_shelf",
+      "position": {
+        "x": 360,
+        "y": 184
+      },
+      "motionRevision": 91,
+      "walkTrace": [
+        {
+          "x": 360,
+          "y": 104
+        },
+        {
+          "x": 360,
+          "y": 120
+        },
+        {
+          "x": 360,
+          "y": 136
+        },
+        {
+          "x": 360,
+          "y": 152
+        },
+        {
+          "x": 360,
+          "y": 168
+        },
+        {
+          "x": 360,
+          "y": 184
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "搬货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 548,
+    "crate": true,
+    "foot": {
+      "x": 270.7153920016479,
+      "y": -59.04230399917606
+    },
+    "frame": {
+      "x": 240,
+      "y": 72
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_shelf",
+      "position": {
+        "x": 360,
+        "y": 184
+      },
+      "motionRevision": 91,
+      "walkTrace": [
+        {
+          "x": 360,
+          "y": 104
+        },
+        {
+          "x": 360,
+          "y": 120
+        },
+        {
+          "x": 360,
+          "y": 136
+        },
+        {
+          "x": 360,
+          "y": 152
+        },
+        {
+          "x": 360,
+          "y": 168
+        },
+        {
+          "x": 360,
+          "y": 184
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "搬货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 548,
+    "crate": true,
+    "foot": {
+      "x": 278.78169600082396,
+      "y": -55.00915199958801
+    },
+    "frame": {
+      "x": 240,
+      "y": 216
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_shelf",
+      "position": {
+        "x": 360,
+        "y": 184
+      },
+      "motionRevision": 91,
+      "walkTrace": [
+        {
+          "x": 360,
+          "y": 104
+        },
+        {
+          "x": 360,
+          "y": 120
+        },
+        {
+          "x": 360,
+          "y": 136
+        },
+        {
+          "x": 360,
+          "y": 152
+        },
+        {
+          "x": 360,
+          "y": 168
+        },
+        {
+          "x": 360,
+          "y": 184
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "搬货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 548,
+    "crate": true,
+    "foot": {
+      "x": 285.69369600082393,
+      "y": -51.553151999588025
+    },
+    "frame": {
+      "x": 240,
+      "y": 360
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "to_shelf",
+      "position": {
+        "x": 360,
+        "y": 184
+      },
+      "motionRevision": 91,
+      "walkTrace": [
+        {
+          "x": 360,
+          "y": 104
+        },
+        {
+          "x": 360,
+          "y": 120
+        },
+        {
+          "x": 360,
+          "y": 136
+        },
+        {
+          "x": 360,
+          "y": 152
+        },
+        {
+          "x": 360,
+          "y": 168
+        },
+        {
+          "x": 360,
+          "y": 184
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "搬货"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 548,
+    "crate": true,
+    "foot": {
+      "x": 292.60569600082397,
+      "y": -48.09715199958802
+    },
+    "frame": {
+      "x": 240,
+      "y": 432
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "shelving",
+      "position": {
+        "x": 360,
+        "y": 232
+      },
+      "motionRevision": 94,
+      "walkTrace": [
+        {
+          "x": 360,
+          "y": 184
+        },
+        {
+          "x": 360,
+          "y": 200
+        },
+        {
+          "x": 360,
+          "y": 216
+        },
+        {
+          "x": 360,
+          "y": 232
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "上架"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 549,
+    "crate": true,
+    "foot": {
+      "x": 299.51769600082395,
+      "y": -44.64115199958802
+    },
+    "frame": {
+      "x": 240,
+      "y": 576
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "shelving",
+      "position": {
+        "x": 360,
+        "y": 232
+      },
+      "motionRevision": 94,
+      "walkTrace": [
+        {
+          "x": 360,
+          "y": 184
+        },
+        {
+          "x": 360,
+          "y": 200
+        },
+        {
+          "x": 360,
+          "y": 216
+        },
+        {
+          "x": 360,
+          "y": 232
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "上架"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 549,
+    "crate": true,
+    "foot": {
+      "x": 306.43660799835203,
+      "y": -41.18169600082399
+    },
+    "frame": {
+      "x": 240,
+      "y": 72
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "shelving",
+      "position": {
+        "x": 360,
+        "y": 232
+      },
+      "motionRevision": 94,
+      "walkTrace": [
+        {
+          "x": 360,
+          "y": 184
+        },
+        {
+          "x": 360,
+          "y": 200
+        },
+        {
+          "x": 360,
+          "y": 216
+        },
+        {
+          "x": 360,
+          "y": 232
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "上架"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 549,
+    "crate": true,
+    "foot": {
+      "x": 314.5029120016479,
+      "y": -37.14854399917605
+    },
+    "frame": {
+      "x": 240,
+      "y": 216
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "shelving",
+      "position": {
+        "x": 360,
+        "y": 232
+      },
+      "motionRevision": 94,
+      "walkTrace": [
+        {
+          "x": 360,
+          "y": 184
+        },
+        {
+          "x": 360,
+          "y": 200
+        },
+        {
+          "x": 360,
+          "y": 216
+        },
+        {
+          "x": 360,
+          "y": 232
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "上架"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 549,
+    "crate": true,
+    "foot": {
+      "x": 319.68,
+      "y": -34.56
+    },
+    "frame": {
+      "x": 240,
+      "y": 0
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "shelving",
+      "position": {
+        "x": 360,
+        "y": 232
+      },
+      "motionRevision": 94,
+      "walkTrace": [
+        {
+          "x": 360,
+          "y": 184
+        },
+        {
+          "x": 360,
+          "y": 200
+        },
+        {
+          "x": 360,
+          "y": 216
+        },
+        {
+          "x": 360,
+          "y": 232
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "上架"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 549,
+    "crate": true,
+    "foot": {
+      "x": 319.68,
+      "y": -34.56
+    },
+    "frame": {
+      "x": 240,
+      "y": 0
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "shelving",
+      "position": {
+        "x": 360,
+        "y": 232
+      },
+      "motionRevision": 94,
+      "walkTrace": [
+        {
+          "x": 360,
+          "y": 184
+        },
+        {
+          "x": 360,
+          "y": 200
+        },
+        {
+          "x": 360,
+          "y": 216
+        },
+        {
+          "x": 360,
+          "y": 232
+        }
+      ],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "上架"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 549,
+    "crate": true,
+    "foot": {
+      "x": 319.68,
+      "y": -34.56
+    },
+    "frame": {
+      "x": 240,
+      "y": 0
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "shelving",
+      "position": {
+        "x": 360,
+        "y": 232
+      },
+      "motionRevision": 94,
+      "walkTrace": [],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "上架"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 550,
+    "crate": true,
+    "foot": {
+      "x": 319.68,
+      "y": -34.56
+    },
+    "frame": {
+      "x": 240,
+      "y": 0
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "shelving",
+      "position": {
+        "x": 360,
+        "y": 232
+      },
+      "motionRevision": 94,
+      "walkTrace": [],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "上架"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 550,
+    "crate": true,
+    "foot": {
+      "x": 319.68,
+      "y": -34.56
+    },
+    "frame": {
+      "x": 240,
+      "y": 0
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "shelving",
+      "position": {
+        "x": 360,
+        "y": 232
+      },
+      "motionRevision": 94,
+      "walkTrace": [],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "上架"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 550,
+    "crate": true,
+    "foot": {
+      "x": 319.68,
+      "y": -34.56
+    },
+    "frame": {
+      "x": 240,
+      "y": 0
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "shelving",
+      "position": {
+        "x": 360,
+        "y": 232
+      },
+      "motionRevision": 94,
+      "walkTrace": [],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "上架"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 550,
+    "crate": true,
+    "foot": {
+      "x": 319.68,
+      "y": -34.56
+    },
+    "frame": {
+      "x": 240,
+      "y": 0
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "shelving",
+      "position": {
+        "x": 360,
+        "y": 232
+      },
+      "motionRevision": 94,
+      "walkTrace": [],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "上架"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 550,
+    "crate": true,
+    "foot": {
+      "x": 319.68,
+      "y": -34.56
+    },
+    "frame": {
+      "x": 240,
+      "y": 0
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "shelving",
+      "position": {
+        "x": 360,
+        "y": 232
+      },
+      "motionRevision": 94,
+      "walkTrace": [],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": "shop_shelf_snacks",
+      "targetName": "零食货架",
+      "statusLabel": "上架"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 50,
+    "shelves": 0,
+    "sales": 0,
+    "minute": 550,
+    "crate": true,
+    "foot": {
+      "x": 319.68,
+      "y": -34.56
+    },
+    "frame": {
+      "x": 240,
+      "y": 0
+    },
+    "layout": 4
+  },
+  {
+    "work": {
+      "phase": "idle",
+      "position": {
+        "x": 360,
+        "y": 232
+      },
+      "motionRevision": 94,
+      "walkTrace": [],
+      "walkSpeedPxPerMinute": 80,
+      "targetShelfId": null,
+      "targetName": null,
+      "statusLabel": "待命"
+    },
+    "task": "restock",
+    "onDuty": true,
+    "stationed": false,
+    "warehouse": 38,
+    "shelves": 12,
+    "sales": 0,
+    "minute": 551,
+    "crate": false,
+    "foot": {
+      "x": 319.68,
+      "y": -34.56
+    },
+    "frame": {
+      "x": 240,
+      "y": 0
+    },
+    "layout": 4
+  }
+]

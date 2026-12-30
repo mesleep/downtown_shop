@@ -1,0 +1,1691 @@
+{
+  "url": "http://127.0.0.1:18030/town-shop-029/",
+  "checks": [
+    {
+      "name": "real new game employee work profile enabled",
+      "pass": true,
+      "detail": {
+        "work": {
+          "phase": "idle",
+          "position": {
+            "x": 472,
+            "y": 56
+          },
+          "motionRevision": 0,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 80,
+          "targetShelfId": null,
+          "targetName": null,
+          "statusLabel": "待命"
+        },
+        "version": 2
+      }
+    },
+    {
+      "name": "test fixture purchase command gives 50 warehouse units",
+      "pass": true,
+      "detail": {
+        "warehouse": 50,
+        "wallet": 93050
+      }
+    },
+    {
+      "name": "employee goes to warehouse, loads, carries to shelf and shelves before stock transfer",
+      "pass": true,
+      "detail": {
+        "phases": [
+          "idle",
+          "to_storage",
+          "loading",
+          "to_shelf",
+          "shelving"
+        ],
+        "firstTransfer": {
+          "prev": "shelving",
+          "now": "idle",
+          "warehouse": 38,
+          "shelves": 12,
+          "minute": 493
+        }
+      }
+    },
+    {
+      "name": "no remote bulk transfer, first trip at most 12",
+      "pass": true,
+      "detail": {
+        "firstTransfer": {
+          "prev": "shelving",
+          "now": "idle",
+          "warehouse": 38,
+          "shelves": 12,
+          "minute": 493
+        },
+        "deltaMax": 12
+      }
+    },
+    {
+      "name": "actual employee logical and visible centers never cross occupied footprint",
+      "pass": true,
+      "detail": {
+        "samples": 60,
+        "logicalCross": 0,
+        "visualCross": 0
+      }
+    },
+    {
+      "name": "cashier assignment does not start station remotely unless legitimately already there",
+      "pass": true,
+      "detail": {
+        "before": {
+          "phase": "idle",
+          "position": {
+            "x": 360,
+            "y": 232
+          },
+          "motionRevision": 42,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 80,
+          "targetShelfId": null,
+          "targetName": null,
+          "statusLabel": "待命"
+        },
+        "after": {
+          "phase": "idle",
+          "position": {
+            "x": 360,
+            "y": 232
+          },
+          "motionRevision": 42,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 80,
+          "targetShelfId": null,
+          "targetName": null,
+          "statusLabel": "待命"
+        },
+        "station": false
+      }
+    },
+    {
+      "name": "cashier physically walks and only occupies after ready",
+      "pass": true,
+      "detail": {
+        "walking": true,
+        "phase": "cashier_ready",
+        "station": true,
+        "stationPremature": false,
+        "position": {
+          "x": 712,
+          "y": 312
+        }
+      }
+    },
+    {
+      "name": "no page/network errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "samples": [
+    {
+      "minute": 481,
+      "phase": "idle",
+      "position": {
+        "x": 536,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 318.5118720016478,
+        "y": -129.01593600082393,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": false
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 481,
+      "phase": "idle",
+      "position": {
+        "x": 536,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 326.5989120016478,
+        "y": -126.1405439991761,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": false
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 482,
+      "phase": "to_storage",
+      "position": {
+        "x": 456,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 322.58304,
+        "y": -122.41152,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": false
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 482,
+      "phase": "to_storage",
+      "position": {
+        "x": 456,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 315.67104,
+        "y": -118.95552,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": false
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 482,
+      "phase": "to_storage",
+      "position": {
+        "x": 456,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 306.45734399917603,
+        "y": -114.34867199958802,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": false
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 482,
+      "phase": "to_storage",
+      "position": {
+        "x": 456,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 300.67891200164803,
+        "y": -111.459456000824,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": false
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 482,
+      "phase": "to_storage",
+      "position": {
+        "x": 456,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 291.44448,
+        "y": -106.84224000000002,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": false
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 483,
+      "phase": "to_storage",
+      "position": {
+        "x": 376,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 283.392,
+        "y": -102.81600000000002,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": false
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 483,
+      "phase": "to_storage",
+      "position": {
+        "x": 376,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 276.45235200164797,
+        "y": -99.34617600082399,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": false
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 483,
+      "phase": "to_storage",
+      "position": {
+        "x": 376,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 267.2455679983521,
+        "y": -94.74278399917604,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": false
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 483,
+      "phase": "to_storage",
+      "position": {
+        "x": 376,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 260.38886399917607,
+        "y": -91.31443199958804,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": false
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 483,
+      "phase": "to_storage",
+      "position": {
+        "x": 376,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 252.32256000000007,
+        "y": -87.28128000000002,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": false
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 483,
+      "phase": "to_storage",
+      "position": {
+        "x": 376,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 245.37600000000003,
+        "y": -83.80800000000002,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": false
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 484,
+      "phase": "to_storage",
+      "position": {
+        "x": 296,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 236.203776000824,
+        "y": -79.221888000412,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": false
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 484,
+      "phase": "to_storage",
+      "position": {
+        "x": 296,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 228.082176000824,
+        "y": -75.161088000412,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": false
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 484,
+      "phase": "to_storage",
+      "position": {
+        "x": 296,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 220.05734399917603,
+        "y": -71.148671999588,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": false
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 484,
+      "phase": "to_storage",
+      "position": {
+        "x": 296,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 213.10387200164794,
+        "y": -67.67193600082398,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": false
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 484,
+      "phase": "to_storage",
+      "position": {
+        "x": 296,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 205.08595200164797,
+        "y": -63.66297600082399,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": false
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 485,
+      "phase": "loading",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 183.1818239991761,
+        "y": -52.710911999588035,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": false
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 485,
+      "phase": "loading",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 171.69408,
+        "y": -46.967040000000004,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": false
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 485,
+      "phase": "loading",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 164.76134399917603,
+        "y": -43.50067199958802,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": false
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 485,
+      "phase": "loading",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 164.16000000000003,
+        "y": -43.2,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": false
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 486,
+      "phase": "loading",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 164.16000000000003,
+        "y": -43.2,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": false
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 486,
+      "phase": "loading",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 164.16000000000003,
+        "y": -43.2,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": false
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 486,
+      "phase": "loading",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 164.16000000000003,
+        "y": -43.2,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": false
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 486,
+      "phase": "loading",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 164.16000000000003,
+        "y": -43.2,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": false
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 486,
+      "phase": "loading",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 164.16000000000003,
+        "y": -43.2,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": false
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 487,
+      "phase": "to_shelf",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 164.16000000000003,
+        "y": -43.2,
+        "children": [
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          },
+          {
+            "name": "BodySprite",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 487,
+      "phase": "to_shelf",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 164.16000000000003,
+        "y": -43.2,
+        "children": [
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          },
+          {
+            "name": "BodySprite",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 487,
+      "phase": "to_shelf",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 164.16000000000003,
+        "y": -43.2,
+        "children": [
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          },
+          {
+            "name": "BodySprite",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 487,
+      "phase": "to_shelf",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 164.16000000000003,
+        "y": -43.2,
+        "children": [
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          },
+          {
+            "name": "BodySprite",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 487,
+      "phase": "to_shelf",
+      "position": {
+        "x": 232,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 164.16000000000003,
+        "y": -43.2,
+        "children": [
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          },
+          {
+            "name": "BodySprite",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 488,
+      "phase": "to_shelf",
+      "position": {
+        "x": 312,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 168.71500799835206,
+        "y": -45.47750399917603,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 488,
+      "phase": "to_shelf",
+      "position": {
+        "x": 312,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 176.80204799835204,
+        "y": -49.52102399917602,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 488,
+      "phase": "to_shelf",
+      "position": {
+        "x": 312,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 183.672576000824,
+        "y": -52.95628800041199,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 488,
+      "phase": "to_shelf",
+      "position": {
+        "x": 312,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 191.74579200164794,
+        "y": -56.99289600082397,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 488,
+      "phase": "to_shelf",
+      "position": {
+        "x": 312,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 198.72000000000003,
+        "y": -60.480000000000004,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 488,
+      "phase": "to_shelf",
+      "position": {
+        "x": 312,
+        "y": 72
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 207.36,
+        "y": -64.80000000000001,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 489,
+      "phase": "to_shelf",
+      "position": {
+        "x": 360,
+        "y": 104
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 215.44704000000002,
+        "y": -68.84352,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 489,
+      "phase": "to_shelf",
+      "position": {
+        "x": 360,
+        "y": 104
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 223.55481600082402,
+        "y": -72.897408000412,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 489,
+      "phase": "to_shelf",
+      "position": {
+        "x": 360,
+        "y": 104
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 231.61420799835204,
+        "y": -76.92710399917603,
+        "children": [
+          {
+            "name": "BodySprite",
+            "active": true
+          },
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 489,
+      "phase": "to_shelf",
+      "position": {
+        "x": 360,
+        "y": 104
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 238.53312,
+        "y": -75.13344000000002,
+        "children": [
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          },
+          {
+            "name": "BodySprite",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 489,
+      "phase": "to_shelf",
+      "position": {
+        "x": 360,
+        "y": 104
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 246.5856,
+        "y": -71.1072,
+        "children": [
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          },
+          {
+            "name": "BodySprite",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 490,
+      "phase": "to_shelf",
+      "position": {
+        "x": 360,
+        "y": 184
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 253.933056000824,
+        "y": -67.43347199958802,
+        "children": [
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          },
+          {
+            "name": "BodySprite",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 490,
+      "phase": "to_shelf",
+      "position": {
+        "x": 360,
+        "y": 184
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 262.082303999176,
+        "y": -63.358848000411996,
+        "children": [
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          },
+          {
+            "name": "BodySprite",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 490,
+      "phase": "to_shelf",
+      "position": {
+        "x": 360,
+        "y": 184
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 270.1347839991761,
+        "y": -59.33260800041199,
+        "children": [
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          },
+          {
+            "name": "BodySprite",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 490,
+      "phase": "to_shelf",
+      "position": {
+        "x": 360,
+        "y": 184
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 278.13888000000003,
+        "y": -55.33056000000001,
+        "children": [
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          },
+          {
+            "name": "BodySprite",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 490,
+      "phase": "to_shelf",
+      "position": {
+        "x": 360,
+        "y": 184
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 285.10617600082395,
+        "y": -51.84691199958803,
+        "children": [
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          },
+          {
+            "name": "BodySprite",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 490,
+      "phase": "to_shelf",
+      "position": {
+        "x": 360,
+        "y": 184
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 293.17939200164795,
+        "y": -47.81030399917605,
+        "children": [
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          },
+          {
+            "name": "BodySprite",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 491,
+      "phase": "shelving",
+      "position": {
+        "x": 360,
+        "y": 232
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 301.10745600082396,
+        "y": -43.84627199958805,
+        "children": [
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          },
+          {
+            "name": "BodySprite",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 491,
+      "phase": "shelving",
+      "position": {
+        "x": 360,
+        "y": 232
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 309.22905600082396,
+        "y": -39.78547199958805,
+        "children": [
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          },
+          {
+            "name": "BodySprite",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 491,
+      "phase": "shelving",
+      "position": {
+        "x": 360,
+        "y": 232
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 317.3230080024719,
+        "y": -35.73849599876407,
+        "children": [
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          },
+          {
+            "name": "BodySprite",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 491,
+      "phase": "shelving",
+      "position": {
+        "x": 360,
+        "y": 232
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 319.68,
+        "y": -34.56,
+        "children": [
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          },
+          {
+            "name": "BodySprite",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 491,
+      "phase": "shelving",
+      "position": {
+        "x": 360,
+        "y": 232
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 319.68,
+        "y": -34.56,
+        "children": [
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          },
+          {
+            "name": "BodySprite",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 492,
+      "phase": "shelving",
+      "position": {
+        "x": 360,
+        "y": 232
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 319.68,
+        "y": -34.56,
+        "children": [
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          },
+          {
+            "name": "BodySprite",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 492,
+      "phase": "shelving",
+      "position": {
+        "x": 360,
+        "y": 232
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 319.68,
+        "y": -34.56,
+        "children": [
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          },
+          {
+            "name": "BodySprite",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 492,
+      "phase": "shelving",
+      "position": {
+        "x": 360,
+        "y": 232
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 319.68,
+        "y": -34.56,
+        "children": [
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          },
+          {
+            "name": "BodySprite",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 492,
+      "phase": "shelving",
+      "position": {
+        "x": 360,
+        "y": 232
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 319.68,
+        "y": -34.56,
+        "children": [
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          },
+          {
+            "name": "BodySprite",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 492,
+      "phase": "shelving",
+      "position": {
+        "x": 360,
+        "y": 232
+      },
+      "warehouse": 50,
+      "shelves": 0,
+      "visual": {
+        "x": 319.68,
+        "y": -34.56,
+        "children": [
+          {
+            "name": "EmployeeCarryCrate",
+            "active": true
+          },
+          {
+            "name": "BodySprite",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    },
+    {
+      "minute": 493,
+      "phase": "idle",
+      "position": {
+        "x": 360,
+        "y": 232
+      },
+      "warehouse": 38,
+      "shelves": 12,
+      "visual": {
+        "x": 319.68,
+        "y": -34.56,
+        "children": [
+          {
+            "name": "EmployeeCarryCrate",
+            "active": false
+          },
+          {
+            "name": "BodySprite",
+            "active": true
+          }
+        ]
+      },
+      "station": false,
+      "sales": 0
+    }
+  ]
+}
