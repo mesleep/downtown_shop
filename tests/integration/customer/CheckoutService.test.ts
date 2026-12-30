@@ -14,7 +14,7 @@ import { createTestSession } from "../../fixtures/config/ProductionConfigFixture
 import { PRODUCTION_GAME_CONFIG } from "../../fixtures/config/ProductionConfigFixture";
 import { createEconomy, purchase, SNACK_SHELF, transfer, WAREHOUSE_ID, WATER } from "../../fixtures/economy/EconomyFixture";
 
-function setup(options: { maxActive?: number; visitEndMinute?: number; scanPreferenceBps?: number; scanUnlocked?: boolean; rules?: ConstructorParameters<typeof CheckoutService>[3] } = {}) {
+function setup(options: { maxActive?: number; visitEndMinute?: number; scanPreferenceBps?: number; scanUnlocked?: boolean; rules?: ConstructorParameters<typeof CheckoutService>[3]; speed?: ConstructorParameters<typeof CheckoutService>[5] } = {}) {
   const economy = createEconomy(PRODUCTION_GAME_CONFIG);
   purchase(economy, "co-buy", [{ itemId: WATER, quantity: 10 }]);
   transfer(economy, "co-shelf", WATER, WAREHOUSE_ID, SNACK_SHELF, 6);
@@ -29,7 +29,7 @@ function setup(options: { maxActive?: number; visitEndMinute?: number; scanPrefe
     spawnRules: { checkIntervalMinutes: 1, spawnProbabilityBps: 10000, maxActiveCustomers: options.maxActive ?? 6, visitStartMinuteOfDay: 0, visitEndMinuteOfDay: options.visitEndMinute ?? 482, maxSpawnPerCheck: 1 } },
     XorShift32Random.fromSeed(7), { getShelfOffers: (id) => readCustomerShelfOffers(economy, PRODUCTION_GAME_CONFIG, id) },
     new ShopEconomyCustomerGateway(economy), 480);
-  const checkout = new CheckoutService(economy, sim, PRODUCTION_GAME_CONFIG, options.rules, () => options.scanUnlocked === true);
+  const checkout = new CheckoutService(economy, sim, PRODUCTION_GAME_CONFIG, options.rules, () => options.scanUnlocked === true, options.speed);
   return { economy, sim, checkout };
 }
 describe("TASK-007C 正式收银与真实销售", () => {
@@ -241,5 +241,75 @@ describe("TASK-007C 正式收银与真实销售", () => {
     expect(economy.getOrder("store_order_shop_main_customer_000001_1")?.status).toBe("completed");
     expect(checkout.getActive()).toBeNull();
     expect(sim.getOperatingStatistics()).toMatchObject({ served: 1 });
+  });
+});
+
+describe("TASK-036 真实员工收银效率", () => {
+  it.each([
+    [4500, false, 27], [10000, false, 12], [14500, false, 9],
+    [4500, true, 14], [10000, true, 6], [14500, true, 5],
+  ] as const)("倍率 %i 扫码 %s：真实收入在 %i 分钟且仅一次", (speed, scan, duration) => {
+    const operator = PRODUCTION_GAME_CONFIG.getEmployee("employee_young_clerk").id;
+    const { economy, sim, checkout } = setup({ scanPreferenceBps: scan ? 10000 : 0, scanUnlocked: scan,
+      speed: (id, role) => { expect(id).toBe(operator); expect(role).toBe("cashier"); return speed; } });
+    sim.advanceTo(505); sim.getCheckoutQueue().markArrived("customer_000001");
+    const wallet = economy.getWalletBalanceCents();
+    checkout.enterStation(505, operator);
+    expect(checkout.getActive()).toMatchObject({ lockedSpeedBps: speed, lockedDurationMinutes: duration, completesAtMinute: 505 + duration });
+    expect(checkout.advanceTo(505 + duration - 1)).toBeNull();
+    expect(economy.getWalletBalanceCents()).toBe(wallet);
+    expect(checkout.advanceTo(505 + duration)).toMatchObject({ orderId: "store_order_shop_main_customer_000001_1", revenueCents: 300, completedAtMinute: 505 + duration });
+    expect(checkout.advanceTo(505 + duration)).toBeNull();
+    expect(economy.getWalletBalanceCents()).toBe(wallet + 300);
+    expect(economy.getLedgerEntries().filter(e => e.type === "sale")).toHaveLength(1);
+  });
+  it("当前倍率不重写在途计时；新模式严格恢复锁定值，旧模式拒绝新字段", () => {
+    let speed = 14500; let calls = 0;
+    const resolver = () => { calls++; return speed; };
+    const { economy, sim, checkout } = setup({ speed: resolver });
+    sim.advanceTo(505); sim.getCheckoutQueue().markArrived("customer_000001");
+    checkout.enterStation(505, "employee_young_clerk");
+    speed = 4500;
+    checkout.advanceTo(509);
+    const snap = checkout.exportSnapshot();
+    expect(snap.active?.lockedSpeedBps).toBe(14500);
+    const restored = new CheckoutService(economy, sim, PRODUCTION_GAME_CONFIG, undefined, undefined, resolver);
+    restored.restoreSnapshot(JSON.parse(JSON.stringify(snap)));
+    expect(calls).toBe(1);
+    expect(restored.exportSnapshot()).toEqual(snap);
+    for (const change of [
+      { lockedSpeedBps: 0 }, { lockedSpeedBps: 14500.5 }, { lockedSpeedBps: 4500 },
+      { lockedDurationMinutes: 8 }, { completesAtMinute: 513 }, { lockedDurationMinutes: undefined },
+    ]) {
+      const bad = JSON.parse(JSON.stringify({ ...snap, active: { ...snap.active, ...change } }));
+      expect(() => restored.restoreSnapshot(bad)).toThrow("INVALID_CHECKOUT_SNAPSHOT");
+      expect(restored.exportSnapshot()).toEqual(snap);
+    }
+    expect(() => new CheckoutService(economy, sim, PRODUCTION_GAME_CONFIG).restoreSnapshot(snap)).toThrow("INVALID_CHECKOUT_SNAPSHOT");
+    expect(restored.advanceTo(513)).toBeNull();
+    expect(restored.advanceTo(514)).toMatchObject({ completedAtMinute: 514, revenueCents: 300 });
+    expect(restored.advanceTo(514)).toBeNull();
+    expect(economy.getLedgerEntries().filter(e => e.type === "sale")).toHaveLength(1);
+  });
+  it("正式模式恢复无倍率旧在途订单而不重计时；玩家恒速，非法员工倍率不启动订单", () => {
+    const { economy, sim, checkout } = setup();
+    sim.advanceTo(505); sim.getCheckoutQueue().markArrived("customer_000001");
+    checkout.enterStation(505, "employee_young_clerk");
+    const old = checkout.exportSnapshot();
+    expect(old.active).not.toHaveProperty("lockedSpeedBps");
+    const enabled = new CheckoutService(economy, sim, PRODUCTION_GAME_CONFIG, undefined, undefined,
+      () => { throw new Error("current speed must not be used for restore"); });
+    enabled.restoreSnapshot(old);
+    expect(enabled.getActive()?.completesAtMinute).toBe(517);
+    expect(enabled.advanceTo(517)?.completedAtMinute).toBe(517);
+    const player = setup({ speed: () => { throw new Error("player never uses employee speed"); } });
+    player.sim.advanceTo(505); player.sim.getCheckoutQueue().markArrived("customer_000001");
+    player.checkout.enterStation(505);
+    expect(player.checkout.getActive()).toMatchObject({ lockedSpeedBps: 10000, lockedDurationMinutes: 12 });
+    const invalid = setup({ speed: () => NaN });
+    invalid.sim.advanceTo(505); invalid.sim.getCheckoutQueue().markArrived("customer_000001");
+    invalid.checkout.enterStation(505, "employee_young_clerk");
+    expect(invalid.checkout.getActive()).toBeNull();
+    expect(invalid.economy.getOrder("store_order_shop_main_customer_000001_1")?.status).toBe("reserved");
   });
 });

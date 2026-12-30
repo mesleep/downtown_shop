@@ -8,12 +8,23 @@ import { CheckoutOrder } from "../economy/CheckoutOrder";
 
 export type CustomerPaymentMethod = "cash" | "scan";
 export type CheckoutRules = CheckoutRulesConfig;
+export type CheckoutOperatorSpeedResolver = (operatorId: string, role: "cashier") => number;
+const MIN_OPERATOR_SPEED_BPS = 4500;
+const MAX_OPERATOR_SPEED_BPS = 14500;
+function validOperatorSpeedBps(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= MIN_OPERATOR_SPEED_BPS && value <= MAX_OPERATOR_SPEED_BPS;
+}
+function durationAtSpeed(base: number, speedBps: number): number {
+  return Math.max(1, Math.ceil(base * 10000 / speedBps));
+}
 export interface ActiveCheckoutService {
   readonly customerId: string;
   readonly orderId: string;
   readonly paymentMethod: CustomerPaymentMethod;
   readonly startedAtMinute: number;
   readonly completesAtMinute: number;
+  readonly lockedSpeedBps?: number;
+  readonly lockedDurationMinutes?: number;
   readonly totalCents: number;
   readonly lines: readonly { readonly itemId: string; readonly quantity: number; readonly unitPriceCents: number }[];
 }
@@ -71,10 +82,13 @@ function requireExactKeys(record: Record<string, unknown>, keys: readonly string
   }
 }
 
-function readSnapshotActive(raw: unknown, rules: CheckoutRulesConfig): ActiveCheckoutService | null {
+function readSnapshotActive(raw: unknown, rules: CheckoutRulesConfig, speedEnabled: boolean, operatorId: string | null): ActiveCheckoutService | null {
   if (raw === null) return null;
   if (!isPlainRecord(raw)) failCheckoutSnapshot("active must be an object or null.");
-  requireExactKeys(raw, ACTIVE_CHECKOUT_KEYS, "active");
+  const hasSpeed = Object.prototype.hasOwnProperty.call(raw, "lockedSpeedBps");
+  const hasDuration = Object.prototype.hasOwnProperty.call(raw, "lockedDurationMinutes");
+  if (hasSpeed !== hasDuration || (!speedEnabled && hasSpeed)) failCheckoutSnapshot("active speed lock fields must be paired and only present in efficiency mode.");
+  requireExactKeys(raw, hasSpeed ? [...ACTIVE_CHECKOUT_KEYS, "lockedSpeedBps", "lockedDurationMinutes"] : ACTIVE_CHECKOUT_KEYS, "active");
   if (typeof raw.customerId !== "string" || !/^customer_\d{6}$/.test(raw.customerId)) failCheckoutSnapshot("active.customerId must be a customer_NNNNNN id.");
   if (typeof raw.orderId !== "string" || raw.orderId.trim() === "") failCheckoutSnapshot("active.orderId must be a non-empty string.");
   if (raw.paymentMethod !== "cash" && raw.paymentMethod !== "scan") failCheckoutSnapshot("active.paymentMethod must be cash or scan.");
@@ -82,7 +96,15 @@ function readSnapshotActive(raw: unknown, rules: CheckoutRulesConfig): ActiveChe
   const startedAtMinute = raw.startedAtMinute;
   const completesAtMinute = raw.completesAtMinute;
   if (!Number.isSafeInteger(startedAtMinute) || (startedAtMinute as number) < 0) failCheckoutSnapshot("active.startedAtMinute must be a non-negative safe integer.");
-  const duration = paymentMethod === "cash" ? rules.cashServiceMinutes : rules.scanServiceMinutes;
+  const baseDuration = paymentMethod === "cash" ? rules.cashServiceMinutes : rules.scanServiceMinutes;
+  let lock: { lockedSpeedBps: number; lockedDurationMinutes: number } | undefined;
+  if (hasSpeed) {
+    if (!validOperatorSpeedBps(raw.lockedSpeedBps) || (operatorId === "player" && raw.lockedSpeedBps !== 10000)) failCheckoutSnapshot("active.lockedSpeedBps is invalid for operator.");
+    const lockedDurationMinutes = durationAtSpeed(baseDuration, raw.lockedSpeedBps);
+    if (!Number.isSafeInteger(lockedDurationMinutes) || raw.lockedDurationMinutes !== lockedDurationMinutes) failCheckoutSnapshot("active.lockedDurationMinutes does not match the locked speed.");
+    lock = { lockedSpeedBps: raw.lockedSpeedBps, lockedDurationMinutes };
+  }
+  const duration = lock?.lockedDurationMinutes ?? baseDuration;
   if (!Number.isSafeInteger(completesAtMinute) || completesAtMinute !== (startedAtMinute as number) + duration) {
     failCheckoutSnapshot(`active.completesAtMinute must equal startedAtMinute + ${paymentMethod} service duration ${duration}.`);
   }
@@ -104,7 +126,7 @@ function readSnapshotActive(raw: unknown, rules: CheckoutRulesConfig): ActiveChe
   return Object.freeze({
     customerId: raw.customerId as string, orderId: raw.orderId as string, paymentMethod,
     startedAtMinute: startedAtMinute as number, completesAtMinute: completesAtMinute as number,
-    totalCents, lines: Object.freeze(lines),
+    totalCents, lines: Object.freeze(lines), ...(lock ?? {}),
   });
 }
 
@@ -144,6 +166,7 @@ export class CheckoutService {
     _config: GameConfigRegistry,
     private readonly rules: CheckoutRulesConfig = DEFAULT_CHECKOUT_RULES,
     private readonly isScanUnlocked: () => boolean = () => this.hasScanEquipment(),
+    private readonly resolveOperatorSpeedBps?: CheckoutOperatorSpeedResolver,
   ) {
     if (!Number.isSafeInteger(rules.cashServiceMinutes) || rules.cashServiceMinutes <= 0
       || !Number.isSafeInteger(rules.scanServiceMinutes) || rules.scanServiceMinutes <= 0
@@ -200,13 +223,23 @@ export class CheckoutService {
     if (order === null || order.status !== "reserved" || order.shopId !== this.shopId || order.customerId !== customer.id) return;
     const paymentMethod = this.choosePaymentFor(customer.id, customer.archetypeId);
     if (paymentMethod === null) return;
+    const baseDuration = paymentMethod === "cash" ? this.rules.cashServiceMinutes : this.rules.scanServiceMinutes;
+    let lock: { lockedSpeedBps: number; lockedDurationMinutes: number } | undefined;
+    if (this.resolveOperatorSpeedBps !== undefined) {
+      const operatorId = this.occupiedBy;
+      if (operatorId === null) return;
+      const speed = operatorId === "player" ? 10000 : this.resolveOperatorSpeedBps(operatorId, "cashier");
+      if (!validOperatorSpeedBps(speed)) return;
+      lock = { lockedSpeedBps: speed, lockedDurationMinutes: durationAtSpeed(baseDuration, speed) };
+    }
+    const duration = lock?.lockedDurationMinutes ?? baseDuration;
+    if (!Number.isSafeInteger(atMinute + duration)) return;
     try {
       new BeginServingOrder(this.economy).execute({ orderId: order.orderId });
     } catch { return; }
-    const duration = paymentMethod === "cash" ? this.rules.cashServiceMinutes : this.rules.scanServiceMinutes;
     this.active = Object.freeze({
       customerId: customer.id, orderId: order.orderId, paymentMethod, startedAtMinute: atMinute, completesAtMinute: atMinute + duration,
-      totalCents: order.lines.reduce((sum, line) => sum + line.quantity * line.unitPriceCents, 0),
+      ...(lock ?? {}), totalCents: order.lines.reduce((sum, line) => sum + line.quantity * line.unitPriceCents, 0),
       lines: Object.freeze(order.lines.map((line) => Object.freeze({ itemId: line.itemId, quantity: line.quantity, unitPriceCents: line.unitPriceCents }))),
     });
   }
@@ -287,7 +320,7 @@ export class CheckoutService {
     const completedCount = raw.completedCount as number;
     const firstSale = raw.firstSale;
     const currentMinute = raw.currentMinute as number;
-    const active = readSnapshotActive(raw.active, this.rules);
+    const active = readSnapshotActive(raw.active, this.rules, this.resolveOperatorSpeedBps !== undefined, occupiedBy);
     const lastResult = readSnapshotResult(raw.lastResult);
 
     if (active !== null) {
