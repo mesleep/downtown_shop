@@ -8,6 +8,7 @@ import { CheckoutOrder } from "../economy/CheckoutOrder";
 
 export type CustomerPaymentMethod = "cash" | "scan";
 export type CheckoutRules = CheckoutRulesConfig;
+export type CheckoutReleaseState = "unoccupied" | "occupied" | "draining";
 export type CheckoutOperatorSpeedResolver = (operatorId: string, role: "cashier") => number;
 const MIN_OPERATOR_SPEED_BPS = 4500;
 const MAX_OPERATOR_SPEED_BPS = 14500;
@@ -43,6 +44,8 @@ export interface CheckoutServiceSnapshot {
   readonly occupied: boolean;
   readonly occupiedBy: string | null;
   readonly active: ActiveCheckoutService | null;
+  readonly releaseAfterCurrent?: true;
+  readonly handoffAvailableAtMinute?: number;
   readonly completedCount: number;
   readonly lastResult: CheckoutServiceResult | null;
   readonly firstSale: boolean;
@@ -155,6 +158,8 @@ export class CheckoutService {
   private occupied = false;
   private occupiedBy: string | null = null;
   private active: ActiveCheckoutService | null = null;
+  private releaseAfterCurrent = false;
+  private handoffAvailableAtMinute: number | undefined;
   private completedCount = 0;
   private lastResult: CheckoutServiceResult | null = null;
   private firstSale = false;
@@ -167,6 +172,7 @@ export class CheckoutService {
     private readonly rules: CheckoutRulesConfig = DEFAULT_CHECKOUT_RULES,
     private readonly isScanUnlocked: () => boolean = () => this.hasScanEquipment(),
     private readonly resolveOperatorSpeedBps?: CheckoutOperatorSpeedResolver,
+    private readonly enableSafeRelease = false,
   ) {
     if (!Number.isSafeInteger(rules.cashServiceMinutes) || rules.cashServiceMinutes <= 0
       || !Number.isSafeInteger(rules.scanServiceMinutes) || rules.scanServiceMinutes <= 0
@@ -181,6 +187,21 @@ export class CheckoutService {
 
   public isOccupied(): boolean { return this.occupied; }
   public getOperatorId(): string | null { return this.occupiedBy; }
+  public getReleaseState(): CheckoutReleaseState {
+    return this.releaseAfterCurrent ? "draining" : this.occupied ? "occupied" : "unoccupied";
+  }
+  /** Safe handoff deliberately does not cancel an existing sale. Caller must remain physically available until released. */
+  public requestReleaseAfterCurrent(operatorId: string): boolean {
+    if (!this.enableSafeRelease || !this.occupied || this.occupiedBy !== operatorId) return false;
+    if (this.active === null) {
+      this.occupied = false;
+      this.occupiedBy = null;
+      this.releaseAfterCurrent = false;
+    } else {
+      this.releaseAfterCurrent = true;
+    }
+    return true;
+  }
   public getActive(): ActiveCheckoutService | null { return this.active === null ? null : { ...this.active, lines: this.active.lines.map((l) => ({ ...l })) }; }
   public getLastResult(): CheckoutServiceResult | null { return this.lastResult; }
   public getView(): CheckoutServiceView {
@@ -205,6 +226,11 @@ export class CheckoutService {
   /** 玩家到达收银岗位；可反复调用保持原服务。 */
   public enterStation(atMinute: number, operatorId = "player"): boolean {
     if (!Number.isSafeInteger(atMinute) || atMinute < 0) return false;
+    if (this.enableSafeRelease) {
+      if (atMinute < this.currentMinute || (this.handoffAvailableAtMinute !== undefined && atMinute < this.handoffAvailableAtMinute)) return false;
+      if (this.occupied) return this.occupiedBy === operatorId;
+      this.handoffAvailableAtMinute = undefined;
+    }
     this.currentMinute = atMinute;
     if (this.occupied) return this.occupiedBy === operatorId;
     this.occupied = true;
@@ -214,7 +240,7 @@ export class CheckoutService {
   }
   /** 唯一合法启动入口：仅实际到达队首且拥有真实 reserved 订单。 */
   private tryStartNext(atMinute: number): void {
-    if (!this.occupied || this.active !== null) return;
+    if (!this.occupied || this.active !== null || this.releaseAfterCurrent) return;
     const head = this.simulation.getCheckoutQueue().getServiceableHead();
     if (head === null) return;
     const customer = this.simulation.getActiveCustomers().find((c) => c.id === head.customerId);
@@ -246,6 +272,10 @@ export class CheckoutService {
   /** 统一游戏分钟驱动：计时到点自动调用现有 CheckoutOrder 一次并结算；连续接待下一位。 */
   public advanceTo(absMinute: number): CheckoutServiceResult | null {
     if (!Number.isSafeInteger(absMinute) || absMinute < 0) return null;
+    if (this.enableSafeRelease) {
+      if (absMinute < this.currentMinute) return null;
+      if (this.handoffAvailableAtMinute !== undefined && absMinute >= this.handoffAvailableAtMinute) this.handoffAvailableAtMinute = undefined;
+    }
     this.currentMinute = absMinute;
     if (!this.occupied) return null;
     if (this.active === null) { this.tryStartNext(absMinute); return null; }
@@ -263,7 +293,15 @@ export class CheckoutService {
     this.firstSale = this.firstSale || !this.economy.getLedgerEntries().slice(0, -1).some((e) => e.type === "sale");
     this.lastResult = Object.freeze({ orderId: active.orderId, customerId: active.customerId, paymentMethod: active.paymentMethod,
       revenueCents: result.revenueCents, completedAtMinute, firstSale: this.firstSale });
-    this.tryStartNext(completedAtMinute);
+    if (this.releaseAfterCurrent) {
+      this.releaseAfterCurrent = false;
+      this.occupied = false;
+      this.occupiedBy = null;
+      // A subsequent actor can claim the till from the next actual game minute, including after a same-minute save.
+      if (this.currentMinute === completedAtMinute) this.handoffAvailableAtMinute = completedAtMinute + 1;
+    } else {
+      this.tryStartNext(completedAtMinute);
+    }
     return this.lastResult;
   }
   /**
@@ -274,6 +312,7 @@ export class CheckoutService {
     if (!this.occupied || this.occupiedBy !== operatorId) return false;
     this.occupied = false;
     this.occupiedBy = null;
+    this.releaseAfterCurrent = false;
     const active = this.active;
     if (active !== null) {
       new CancelSaleOrder(this.economy).execute({ orderId: active.orderId });
@@ -290,6 +329,8 @@ export class CheckoutService {
       occupied: this.occupied,
       occupiedBy: this.occupiedBy,
       active: this.getActive(),
+      ...(this.releaseAfterCurrent ? { releaseAfterCurrent: true as const } : {}),
+      ...(this.handoffAvailableAtMinute !== undefined ? { handoffAvailableAtMinute: this.handoffAvailableAtMinute } : {}),
       completedCount: this.completedCount,
       lastResult: this.lastResult === null ? null : { ...this.lastResult },
       firstSale: this.firstSale,
@@ -306,7 +347,11 @@ export class CheckoutService {
   public restoreSnapshot(raw: unknown): void {
     if (!isPlainRecord(raw)) failCheckoutSnapshot("root must be an object.");
     if (raw.schemaVersion !== CHECKOUT_SNAPSHOT_SCHEMA_VERSION) failCheckoutSnapshot(`schemaVersion must be ${CHECKOUT_SNAPSHOT_SCHEMA_VERSION}.`);
-    requireExactKeys(raw, CHECKOUT_SNAPSHOT_ROOT_KEYS, "root");
+    const hasDrain = Object.prototype.hasOwnProperty.call(raw, "releaseAfterCurrent");
+    const hasHandoff = Object.prototype.hasOwnProperty.call(raw, "handoffAvailableAtMinute");
+    if ((!this.enableSafeRelease && (hasDrain || hasHandoff)) || (hasDrain && hasHandoff)) failCheckoutSnapshot("safe release fields require the enabled mode and are mutually exclusive.");
+    requireExactKeys(raw, [...CHECKOUT_SNAPSHOT_ROOT_KEYS,
+      ...(hasDrain ? ["releaseAfterCurrent"] : []), ...(hasHandoff ? ["handoffAvailableAtMinute"] : [])], "root");
     if (typeof raw.occupied !== "boolean") failCheckoutSnapshot("occupied must be a boolean.");
     if (raw.occupiedBy !== null && (typeof raw.occupiedBy !== "string" || raw.occupiedBy.trim() === "")) {
       failCheckoutSnapshot("occupiedBy must be null or a non-empty string.");
@@ -322,6 +367,13 @@ export class CheckoutService {
     const currentMinute = raw.currentMinute as number;
     const active = readSnapshotActive(raw.active, this.rules, this.resolveOperatorSpeedBps !== undefined, occupiedBy);
     const lastResult = readSnapshotResult(raw.lastResult);
+    if (hasDrain && (raw.releaseAfterCurrent !== true || !occupied || active === null)) {
+      failCheckoutSnapshot("releaseAfterCurrent must be true for an occupied station with active service.");
+    }
+    if (hasHandoff && (!Number.isSafeInteger(raw.handoffAvailableAtMinute) || raw.handoffAvailableAtMinute !== currentMinute + 1
+      || occupied || active !== null || lastResult === null || lastResult.completedAtMinute !== currentMinute)) {
+      failCheckoutSnapshot("handoffAvailableAtMinute must be next minute after a real same-minute completed service, at an unoccupied station.");
+    }
 
     if (active !== null) {
       if (!occupied) failCheckoutSnapshot("an active service requires an occupied station.");
@@ -382,6 +434,8 @@ export class CheckoutService {
     this.occupied = occupied;
     this.occupiedBy = occupiedBy;
     this.active = active;
+    this.releaseAfterCurrent = hasDrain;
+    this.handoffAvailableAtMinute = hasHandoff ? raw.handoffAvailableAtMinute as number : undefined;
     this.completedCount = completedCount;
     this.lastResult = lastResult;
     this.firstSale = firstSale;

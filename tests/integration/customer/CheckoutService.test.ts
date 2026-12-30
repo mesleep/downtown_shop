@@ -14,7 +14,7 @@ import { createTestSession } from "../../fixtures/config/ProductionConfigFixture
 import { PRODUCTION_GAME_CONFIG } from "../../fixtures/config/ProductionConfigFixture";
 import { createEconomy, purchase, SNACK_SHELF, transfer, WAREHOUSE_ID, WATER } from "../../fixtures/economy/EconomyFixture";
 
-function setup(options: { maxActive?: number; visitEndMinute?: number; scanPreferenceBps?: number; scanUnlocked?: boolean; rules?: ConstructorParameters<typeof CheckoutService>[3]; speed?: ConstructorParameters<typeof CheckoutService>[5] } = {}) {
+function setup(options: { maxActive?: number; visitEndMinute?: number; scanPreferenceBps?: number; scanUnlocked?: boolean; rules?: ConstructorParameters<typeof CheckoutService>[3]; speed?: ConstructorParameters<typeof CheckoutService>[5]; safeRelease?: boolean } = {}) {
   const economy = createEconomy(PRODUCTION_GAME_CONFIG);
   purchase(economy, "co-buy", [{ itemId: WATER, quantity: 10 }]);
   transfer(economy, "co-shelf", WATER, WAREHOUSE_ID, SNACK_SHELF, 6);
@@ -29,7 +29,7 @@ function setup(options: { maxActive?: number; visitEndMinute?: number; scanPrefe
     spawnRules: { checkIntervalMinutes: 1, spawnProbabilityBps: 10000, maxActiveCustomers: options.maxActive ?? 6, visitStartMinuteOfDay: 0, visitEndMinuteOfDay: options.visitEndMinute ?? 482, maxSpawnPerCheck: 1 } },
     XorShift32Random.fromSeed(7), { getShelfOffers: (id) => readCustomerShelfOffers(economy, PRODUCTION_GAME_CONFIG, id) },
     new ShopEconomyCustomerGateway(economy), 480);
-  const checkout = new CheckoutService(economy, sim, PRODUCTION_GAME_CONFIG, options.rules, () => options.scanUnlocked === true, options.speed);
+  const checkout = new CheckoutService(economy, sim, PRODUCTION_GAME_CONFIG, options.rules, () => options.scanUnlocked === true, options.speed, options.safeRelease);
   return { economy, sim, checkout };
 }
 describe("TASK-007C 正式收银与真实销售", () => {
@@ -311,5 +311,105 @@ describe("TASK-036 真实员工收银效率", () => {
     invalid.checkout.enterStation(505, "employee_young_clerk");
     expect(invalid.checkout.getActive()).toBeNull();
     expect(invalid.economy.getOrder("store_order_shop_main_customer_000001_1")?.status).toBe("reserved");
+  });
+});
+
+describe("TASK-039A0 当前真实订单完成后安全交接", () => {
+  it("两位真实顾客、锁定速度：本单收入一次，禁止当前分钟抢占，下一分钟接手第二单", () => {
+    let speed = 14500;
+    const { economy, sim, checkout } = setup({ maxActive: 2, visitEndMinute: 483, scanPreferenceBps: 10000, scanUnlocked: true, speed: () => speed, safeRelease: true });
+    sim.advanceTo(512);
+    const startWallet = economy.getWalletBalanceCents();
+    expect(checkout.enterStation(512, "employee_young_clerk")).toBe(true);
+    expect(checkout.getReleaseState()).toBe("occupied");
+    expect(checkout.getActive()).toMatchObject({ lockedSpeedBps: 14500, lockedDurationMinutes: 5, completesAtMinute: 517 });
+    const before = checkout.exportSnapshot();
+    expect(checkout.requestReleaseAfterCurrent("player")).toBe(false);
+    expect(checkout.exportSnapshot()).toEqual(before);
+    expect(checkout.requestReleaseAfterCurrent("employee_young_clerk")).toBe(true);
+    expect(checkout.requestReleaseAfterCurrent("employee_young_clerk")).toBe(true);
+    expect(checkout.getReleaseState()).toBe("draining");
+    speed = 4500;
+    expect(checkout.enterStation(513, "player")).toBe(false);
+    expect(checkout.enterStation(513, "employee_young_clerk")).toBe(true);
+    for (let m = 513; m < 517; m++) { sim.advanceTo(m); expect(checkout.advanceTo(m)).toBeNull(); }
+    expect(economy.getWalletBalanceCents()).toBe(startWallet);
+    sim.advanceTo(517);
+    expect(checkout.advanceTo(517)).toMatchObject({ revenueCents: 300, completedAtMinute: 517 });
+    expect(checkout.getReleaseState()).toBe("unoccupied");
+    expect(checkout.getOperatorId()).toBeNull();
+    expect(checkout.getActive()).toBeNull();
+    expect(checkout.enterStation(517, "player")).toBe(false);
+    expect(checkout.advanceTo(517)).toBeNull();
+    expect(economy.getWalletBalanceCents()).toBe(startWallet + 300);
+    expect(economy.getOrders().filter(o => o.status === "reserved")).toHaveLength(1);
+    sim.advanceTo(518);
+    expect(checkout.enterStation(518, "player")).toBe(true);
+    expect(checkout.getActive()).toMatchObject({ customerId: "customer_000002", lockedSpeedBps: 10000, lockedDurationMinutes: 6, completesAtMinute: 524 });
+    for (let m = 518; m <= 524; m++) { sim.advanceTo(m); checkout.advanceTo(m); }
+    expect(checkout.advanceTo(524)).toBeNull();
+    expect(economy.getWalletBalanceCents()).toBe(startWallet + 600);
+    expect(economy.getLedgerEntries().filter(e => e.type === "sale")).toHaveLength(2);
+  });
+  it("空闲台立即释放；未启用维持旧模式；主动取消仍清订单且无收入", () => {
+    const old = setup();
+    old.checkout.enterStation(480);
+    expect(old.checkout.requestReleaseAfterCurrent("player")).toBe(false);
+    expect(old.checkout.getReleaseState()).toBe("occupied");
+    const { economy, sim, checkout } = setup({ safeRelease: true });
+    expect(checkout.enterStation(480, "employee_young_clerk")).toBe(true);
+    expect(checkout.requestReleaseAfterCurrent("employee_young_clerk")).toBe(true);
+    expect(checkout.getReleaseState()).toBe("unoccupied");
+    expect(checkout.enterStation(480)).toBe(true);
+    sim.advanceTo(505); sim.getCheckoutQueue().markArrived("customer_000001"); checkout.advanceTo(505);
+    expect(checkout.requestReleaseAfterCurrent("player")).toBe(true);
+    const wallet = economy.getWalletBalanceCents();
+    expect(checkout.leaveStation("player")).toBe(true);
+    expect(checkout.getReleaseState()).toBe("unoccupied");
+    expect(checkout.exportSnapshot()).not.toHaveProperty("releaseAfterCurrent");
+    expect(economy.getOrders().filter(o => o.status === "cancelled")).toHaveLength(1);
+    expect(checkout.advanceTo(517)).toBeNull();
+    expect(economy.getWalletBalanceCents()).toBe(wallet);
+  });
+  it("draining真实恢复、边界锁持久化、旧或损坏快照拒绝且不改状态", () => {
+    const { economy, sim, checkout } = setup({ safeRelease: true, speed: () => 14500 });
+    sim.advanceTo(505); sim.getCheckoutQueue().markArrived("customer_000001");
+    checkout.enterStation(505, "employee_young_clerk");
+    checkout.requestReleaseAfterCurrent("employee_young_clerk");
+    checkout.advanceTo(509);
+    const snapshot = JSON.parse(JSON.stringify(checkout.exportSnapshot()));
+    expect(snapshot.releaseAfterCurrent).toBe(true);
+    const restored = new CheckoutService(economy, sim, PRODUCTION_GAME_CONFIG, undefined, undefined, () => 4500, true);
+    restored.restoreSnapshot(snapshot);
+    expect(restored.getReleaseState()).toBe("draining");
+    expect(restored.getActive()).toMatchObject({ lockedSpeedBps: 14500, lockedDurationMinutes: 9, completesAtMinute: 514 });
+    for (const patch of [{ releaseAfterCurrent: false }, { releaseAfterCurrent: null },
+      { active: null }, { handoffAvailableAtMinute: 510 }, { occupiedBy: null }]) {
+      expect(() => restored.restoreSnapshot({ ...snapshot, ...patch })).toThrow("INVALID_CHECKOUT_SNAPSHOT");
+      expect(restored.exportSnapshot()).toEqual(snapshot);
+    }
+    const oldMode = new CheckoutService(economy, sim, PRODUCTION_GAME_CONFIG, undefined, undefined, () => 14500);
+    expect(() => oldMode.restoreSnapshot(snapshot)).toThrow("INVALID_CHECKOUT_SNAPSHOT");
+    expect(restored.advanceTo(514)).toMatchObject({ revenueCents: 300, completedAtMinute: 514 });
+    const completed = JSON.parse(JSON.stringify(restored.exportSnapshot()));
+    expect(completed.handoffAvailableAtMinute).toBe(515);
+    expect(completed).not.toHaveProperty("releaseAfterCurrent");
+    const after = new CheckoutService(economy, sim, PRODUCTION_GAME_CONFIG, undefined, undefined, () => 4500, true);
+    after.restoreSnapshot(completed);
+    expect(after.enterStation(514, "player")).toBe(false);
+    for (const patch of [{ handoffAvailableAtMinute: 516 }, { handoffAvailableAtMinute: null },
+      { occupied: true, occupiedBy: "player" }, { releaseAfterCurrent: true }]) {
+      expect(() => after.restoreSnapshot({ ...completed, ...patch })).toThrow("INVALID_CHECKOUT_SNAPSHOT");
+      expect(after.exportSnapshot()).toEqual(completed);
+    }
+    expect(after.advanceTo(514)).toBeNull();
+    expect(after.enterStation(515, "player")).toBe(true);
+    expect(after.exportSnapshot()).not.toHaveProperty("handoffAvailableAtMinute");
+    expect(economy.getLedgerEntries().filter(e => e.type === "sale")).toHaveLength(1);
+    const noLock = setup({ safeRelease: false });
+    noLock.checkout.enterStation(480);
+    const compatible = new CheckoutService(noLock.economy, noLock.sim, PRODUCTION_GAME_CONFIG, undefined, undefined, undefined, true);
+    compatible.restoreSnapshot(noLock.checkout.exportSnapshot());
+    expect(compatible.getReleaseState()).toBe("occupied");
   });
 });
