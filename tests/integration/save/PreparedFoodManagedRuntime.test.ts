@@ -2,6 +2,7 @@ import {describe,it,expect} from "vitest";
 import { GameRuntime } from "../../../assets/scripts/bootstrap/GameRuntime";
 import { PRODUCTION_GAME_CONFIG } from "../../fixtures/config/ProductionConfigFixture";
 import { EMPTY_UI_SEQUENCES,currentAbsMinute } from "../../fixtures/save/SaveRuntimeFixture";
+import {FOOD_RECIPES,FOOD_TISSUE_ITEM,FOOD_DRINK_ITEM} from "../../../assets/scripts/domain/prepared-food/PreparedFoodCatalog";
 const config=PRODUCTION_GAME_CONFIG;
 const fresh=()=>GameRuntime.createNewFromConfig(config,undefined,undefined,undefined,"coarse80-v1","physical-v1","crowd-v1","management-v1","prepared-food-v1");
 const save={savedAt:"2026-12-30T08:00:00.000Z",saveId:"v11-food",uiSequences:EMPTY_UI_SEQUENCES};
@@ -40,4 +41,25 @@ describe("v11 prepared food live management graph",()=>{
   expect(restored.exportSaveSnapshot(save)).toEqual(r.exportSaveSnapshot(save));
   expect(r.employeeRoster!.getFoodWorkerOffers().length).toBeGreaterThan(0);
  });
+ it("actual normal customer traffic, real cooking and checkout, in-flight v11 save roundtrip",()=>{
+  const r=fresh();draw(r);
+  const materials=Array.from(new Set(FOOD_RECIPES.flatMap(x=>x.ingredients.map(i=>i.itemId))));
+  const items=[...materials.map(itemId=>({itemId,quantity:8})),{itemId:FOOD_TISSUE_ITEM,quantity:8},{itemId:FOOD_DRINK_ITEM,quantity:12},{itemId:"item_spicy_snack",quantity:8}];
+  const warehouse=r.config.getPrimaryShop().warehouseContainerId;
+  r.economy.purchaseStock({purchaseId:"food-integration",shopId:r.economy.shopId,supplierId:"supplier_market",lines:items},r.session.getTime());
+  for(const i of items.filter(x=>!materials.includes(x.itemId)))r.economy.transferStock({transferId:"food-integrate-"+i.itemId,shopId:r.economy.shopId,itemId:i.itemId,quantity:i.quantity,fromContainerId:warehouse,toContainerId:"shop_shelf_snacks"});
+  let restored=false;const seen=new Set<string>();
+  for(let n=0;n<700;n++){
+   tick(r,1);
+   for(const visit of r.preparedFood!.getVisits())seen.add(visit.status);
+   if(!restored&&r.preparedFood!.getVisits().some(v=>v.status==="cooking"||v.status==="ready")){
+    const snapshot=r.exportSaveSnapshot(save);expect(GameRuntime.restoreFromSave(snapshot,config).exportSaveSnapshot(save)).toEqual(snapshot);restored=true;
+   }
+  }
+  const meals=r.economy.getOrders().filter(o=>o.orderId.startsWith("food_order_")&&o.status==="completed");
+  console.info("actual v11 full runtime",Array.from(seen),meals.length,r.customerSimulation.getOperatingStatistics());
+  expect(restored).toBe(true);expect(meals.length).toBeGreaterThan(0);expect(seen.has("cooking")).toBe(true);
+  const final=r.exportSaveSnapshot(save);expect(GameRuntime.restoreFromSave(final,config).exportSaveSnapshot(save)).toEqual(final);
+ });
+
 });

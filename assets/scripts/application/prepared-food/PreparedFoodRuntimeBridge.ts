@@ -34,6 +34,7 @@ export class PreparedFoodRuntimeBridge {
     getSeats:()=>this.getSpace().getSeats(),
     getWorkerOffers:()=>{const minute=this.service?.getCurrentMinute();return (this.roster?.getFoodWorkerOffers()??[]).filter(o=>{const worker=this.roster?.getAutomation(o.id);if(minute===undefined||!worker)return true;const t=minute%1440;return t>=worker.definition.workStartMinuteOfDay&&t<worker.definition.workEndMinuteOfDay&&minute>=worker.getLeaveUntil();});},
     getCustomerPosition:id=>this.customers.getCustomerLocation(id),
+    getSeatTravelMinutes:(id,seatId)=>{const seat=this.getSpace().seats.find(s=>s.id===seatId);return seat?this.customers.estimateTravelMinutes(id,seat.pointId):null;},
     getAddonAccessPoints:id=>this.getSpace().getAddonAccessPoints(id),
   };
   public attachRoster(roster:EmployeeWorkRoster):void{this.roster=roster;}
