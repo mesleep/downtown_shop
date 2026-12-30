@@ -21,6 +21,7 @@ export class EmployeeWorldView {
   /** TASK-009F：员工名牌独立放在 root 标签层（在所有角色之上），不随员工节点被其它角色盖住。 */
   private readonly markerNode: Node;
   private readonly marker: Label;
+  private readonly crate: Node;
   private readonly sprite: Sprite | null = null;
   /** Actual physical-work trace drives the same displacement-based gait as other characters. */
   private readonly animator: CharacterAnimationController | null;
@@ -52,6 +53,17 @@ export class EmployeeWorldView {
       const body = this.node.addComponent(Graphics); body.fillColor = new Color(235, 170, 95, 255); body.strokeColor = new Color(70, 45, 25, 255); body.lineWidth = 2;
       body.circle(0, 0, 16); body.fill(); body.stroke();
     }
+    // TASK-029 prototype: simple carried box, not a separate inventory object or world overlay.
+    this.crate = new Node("EmployeeCarryCrate");
+    this.crate.layer = parent.layer; this.crate.parent = this.node;
+    this.crate.addComponent(UITransform).setContentSize(22,16);
+    const box = this.crate.addComponent(Graphics);
+    box.fillColor = new Color(181,126,71,255); box.strokeColor = new Color(81,53,33,255); box.lineWidth=1.5;
+    box.rect(-10,-6,20,12); box.fill(); box.stroke();
+    box.fillColor = new Color(226,180,113,255);
+    box.moveTo(-10,6); box.lineTo(-7,10); box.lineTo(12,10); box.lineTo(10,6); box.close(); box.fill(); box.stroke();
+    box.fillColor = new Color(246,214,154,255); box.rect(-2,-6,4,16); box.fill();
+    this.crate.active=false;
     const markerNode = new Node("EmployeeLabel"); markerNode.layer = parent.layer; markerNode.parent = parent;
     markerNode.addComponent(UITransform).setContentSize(150, 24);
     if(isShopIsoRoot(parent))markerNode.setPosition(foot.x,foot.y+PIXEL_ART_CELL_HEIGHT*SHOP_ISO_ACTOR_SCALE+6,0);
@@ -108,6 +120,15 @@ export class EmployeeWorldView {
         this.poseKey = poseKey;
         this.sprite.spriteFrame = this.art?.getCharacterCell("employee", pose.column, pose.row) ?? this.sprite.spriteFrame;
       }
+    }
+    const carrying = display.onDuty && (display.work?.phase === "to_shelf" || display.work?.phase === "shelving");
+    this.crate.active = carrying;
+    if(carrying){
+      const left = this.column>=1 && this.column<=3, right=this.column>=5 && this.column<=7;
+      const back=this.column>=3 && this.column<=5;
+      const bob = this.animator?.isMoving ? Math.sin(this.animator.phaseCycles*4*Math.PI)*0.75 : 0;
+      this.crate.setPosition(left?-10:right?10:0,24+bob,0);
+      this.crate.setSiblingIndex(back?0:this.node.children.length-1);
     }
     // Actual visible foot participates in the same footprint depth order as every actor.
     applyWorldDepthOrder(this.node.parent?.children ?? []);
