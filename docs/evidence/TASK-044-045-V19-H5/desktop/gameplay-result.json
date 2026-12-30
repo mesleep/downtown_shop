@@ -1,0 +1,3739 @@
+{
+  "checks": [
+    {
+      "label": "actual v19 new starts closed day1 08 and paid real cashier",
+      "pass": true,
+      "detail": {
+        "mode": "daily-operations-v1",
+        "backroom": null,
+        "shop": "closed",
+        "time": {
+          "dayIndex": 0,
+          "minuteOfDay": 480
+        },
+        "date": {
+          "year": 1,
+          "seasonId": "spring",
+          "dayOfSeason": 1,
+          "hour": 8,
+          "minute": 0
+        },
+        "wallet": 12000,
+        "warehouse": 200,
+        "qty": 0,
+        "shelf": 0,
+        "staff": [
+          {
+            "id": "employee_young_clerk",
+            "duty": true,
+            "task": "idle",
+            "work": {
+              "phase": "idle",
+              "position": {
+                "x": 472,
+                "y": 56
+              },
+              "motionRevision": 0,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 80,
+              "targetShelfId": null,
+              "targetName": null,
+              "statusLabel": "待命"
+            },
+            "e": {
+              "staminaUnits": 10000,
+              "capacityUnits": 10000,
+              "staminaBps": 10000,
+              "phase": "available",
+              "forcedRest": false,
+              "warning": false,
+              "reserveExhausted": false,
+              "restMinutes": 0,
+              "slotId": null,
+              "canResume": false,
+              "workload": {
+                "dayIndex": 0,
+                "activeMinutes": 0,
+                "loadUnits": 0,
+                "roleMinutes": {
+                  "cashier": 0,
+                  "restock": 0,
+                  "consultation": 0,
+                  "cook": 0,
+                  "service": 0
+                },
+                "actualSwitches": 0,
+                "restMinutes": 0,
+                "lastWorkRole": null
+              },
+              "consecutiveOverloadDays": 0
+            },
+            "policy": {
+              "actorId": "employee_young_clerk",
+              "orderedRoles": [
+                "cashier"
+              ],
+              "primaryUnavailableSinceMinute": null,
+              "returnPendingRole": null
+            },
+            "contract": {
+              "employeeId": "employee_young_clerk",
+              "hiredAtMinute": 480,
+              "firstPayDay": 1,
+              "wageCents": 1000,
+              "scheduledWage": null,
+              "motivation": 70,
+              "trust": 0,
+              "staminaBps": 10000,
+              "lowWageDays": 0,
+              "lastActualWageCents": null,
+              "lastActivityMinute": 480,
+              "resting": false,
+              "status": "employed",
+              "resignedAtMinute": null
+            }
+          }
+        ],
+        "candidates": [
+          {
+            "id": "employee_young_clerk",
+            "name": "年轻店员",
+            "wage": 1000,
+            "skills": {
+              "idle": 10000,
+              "cashier": 10000,
+              "restock": 10000,
+              "consultation": 10000,
+              "cook": 10000,
+              "service": 10000
+            },
+            "profile": {
+              "employeeId": "employee_young_clerk",
+              "profileRevision": "starter-endurance-v1",
+              "capacityUnits": 10000,
+              "restRecoveryMultiplierBps": 10000
+            }
+          },
+          {
+            "id": "employee_market_helper",
+            "name": "小林",
+            "wage": 950,
+            "skills": {
+              "idle": 10000,
+              "cashier": 9000,
+              "restock": 11500,
+              "consultation": 10000,
+              "cook": 9500,
+              "service": 10500
+            },
+            "profile": {
+              "employeeId": "employee_market_helper",
+              "profileRevision": "starter-endurance-v1",
+              "capacityUnits": 12000,
+              "restRecoveryMultiplierBps": 9500
+            }
+          }
+        ],
+        "stats": {
+          "arrivals": 0,
+          "active": 0,
+          "served": 0,
+          "waiting": 0,
+          "leftByReason": {
+            "out_of_stock": 0,
+            "price_too_high": 0,
+            "budget_insufficient": 0,
+            "no_matching_items": 0,
+            "patience_exhausted": 0,
+            "queue_timeout": 0,
+            "service_interrupted": 0,
+            "store_closing": 0
+          }
+        },
+        "ledger": [],
+        "summary": {
+          "shopId": "shop_main",
+          "dayIndex": 0,
+          "purchaseSpendingCents": 0,
+          "salesRevenueCents": 0,
+          "costOfGoodsSoldCents": 0,
+          "grossProfitCents": 0,
+          "operatingExpenseCents": 0,
+          "netProfitCents": 0,
+          "foodWasteCents": 0,
+          "equipmentCapitalSpendingCents": 0,
+          "netCashChangeCents": 0,
+          "remainingInventoryValueCents": 0
+        },
+        "paused": false,
+        "sleepOpen": false,
+        "managementOpen": false,
+        "save": {
+          "outcome": "saved",
+          "stage": "storage_main",
+          "errorCode": "SAVE_OK",
+          "message": "主存档已写入。",
+          "savedAt": "2026-12-30T11:18:28.750Z",
+          "saveId": "save-2026-12-30T11:18:28.750Z",
+          "backupUpdated": false
+        },
+        "operatingMinute": 480,
+        "finance": {
+          "wagesPaidCents": 0,
+          "rentPaidCents": 0,
+          "totalPaidCents": 0,
+          "unpaidCents": 0,
+          "overdueCents": 0,
+          "pendingBills": 0
+        },
+        "bills": [],
+        "financeMinute": 480,
+        "weatherMinute": 480,
+        "financeRules": {
+          "schemaVersion": 1,
+          "employeeDailyWageCents": 1000,
+          "dailyRentCents": 1000,
+          "wageDueMinuteOfDay": 1140,
+          "rentDueMinuteOfDay": 600,
+          "graceMinutes": 180,
+          "firstBillDayIndex": 1
+        }
+      }
+    },
+    {
+      "label": "actual daytime sleep forbidden, no pause and readable reason",
+      "pass": true,
+      "detail": {
+        "eligible": false,
+        "reasons": [
+          "20:00 后才可睡觉",
+          "请等待员工安全下班"
+        ],
+        "fromMinute": 481,
+        "targetMinute": null,
+        "targetTime": null,
+        "minutesToSkip": 0
+      }
+    },
+    {
+      "label": "disabled day-sleep cannot advance day",
+      "pass": true,
+      "detail": {
+        "mode": "daily-operations-v1",
+        "backroom": null,
+        "shop": "closed",
+        "time": {
+          "dayIndex": 0,
+          "minuteOfDay": 482
+        },
+        "date": {
+          "year": 1,
+          "seasonId": "spring",
+          "dayOfSeason": 1,
+          "hour": 8,
+          "minute": 2
+        },
+        "wallet": 12000,
+        "warehouse": 200,
+        "qty": 0,
+        "shelf": 0,
+        "staff": [
+          {
+            "id": "employee_young_clerk",
+            "duty": true,
+            "task": "idle",
+            "work": {
+              "phase": "idle",
+              "position": {
+                "x": 472,
+                "y": 56
+              },
+              "motionRevision": 0,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 80,
+              "targetShelfId": null,
+              "targetName": null,
+              "statusLabel": "待命"
+            },
+            "e": {
+              "staminaUnits": 10000,
+              "capacityUnits": 10000,
+              "staminaBps": 10000,
+              "phase": "available",
+              "forcedRest": false,
+              "warning": false,
+              "reserveExhausted": false,
+              "restMinutes": 0,
+              "slotId": null,
+              "canResume": false,
+              "workload": {
+                "dayIndex": 0,
+                "activeMinutes": 0,
+                "loadUnits": 0,
+                "roleMinutes": {
+                  "cashier": 0,
+                  "restock": 0,
+                  "consultation": 0,
+                  "cook": 0,
+                  "service": 0
+                },
+                "actualSwitches": 0,
+                "restMinutes": 0,
+                "lastWorkRole": null
+              },
+              "consecutiveOverloadDays": 0
+            },
+            "policy": {
+              "actorId": "employee_young_clerk",
+              "orderedRoles": [
+                "cashier"
+              ],
+              "primaryUnavailableSinceMinute": 481,
+              "returnPendingRole": null
+            },
+            "contract": {
+              "employeeId": "employee_young_clerk",
+              "hiredAtMinute": 480,
+              "firstPayDay": 1,
+              "wageCents": 1000,
+              "scheduledWage": null,
+              "motivation": 70,
+              "trust": 0,
+              "staminaBps": 10000,
+              "lowWageDays": 0,
+              "lastActualWageCents": null,
+              "lastActivityMinute": 482,
+              "resting": false,
+              "status": "employed",
+              "resignedAtMinute": null
+            }
+          }
+        ],
+        "candidates": [
+          {
+            "id": "employee_young_clerk",
+            "name": "年轻店员",
+            "wage": 1000,
+            "skills": {
+              "idle": 10000,
+              "cashier": 10000,
+              "restock": 10000,
+              "consultation": 10000,
+              "cook": 10000,
+              "service": 10000
+            },
+            "profile": {
+              "employeeId": "employee_young_clerk",
+              "profileRevision": "starter-endurance-v1",
+              "capacityUnits": 10000,
+              "restRecoveryMultiplierBps": 10000
+            }
+          },
+          {
+            "id": "employee_market_helper",
+            "name": "小林",
+            "wage": 950,
+            "skills": {
+              "idle": 10000,
+              "cashier": 9000,
+              "restock": 11500,
+              "consultation": 10000,
+              "cook": 9500,
+              "service": 10500
+            },
+            "profile": {
+              "employeeId": "employee_market_helper",
+              "profileRevision": "starter-endurance-v1",
+              "capacityUnits": 12000,
+              "restRecoveryMultiplierBps": 9500
+            }
+          }
+        ],
+        "stats": {
+          "arrivals": 0,
+          "active": 0,
+          "served": 0,
+          "waiting": 0,
+          "leftByReason": {
+            "out_of_stock": 0,
+            "price_too_high": 0,
+            "budget_insufficient": 0,
+            "no_matching_items": 0,
+            "patience_exhausted": 0,
+            "queue_timeout": 0,
+            "service_interrupted": 0,
+            "store_closing": 0
+          }
+        },
+        "ledger": [],
+        "summary": {
+          "shopId": "shop_main",
+          "dayIndex": 0,
+          "purchaseSpendingCents": 0,
+          "salesRevenueCents": 0,
+          "costOfGoodsSoldCents": 0,
+          "grossProfitCents": 0,
+          "operatingExpenseCents": 0,
+          "netProfitCents": 0,
+          "foodWasteCents": 0,
+          "equipmentCapitalSpendingCents": 0,
+          "netCashChangeCents": 0,
+          "remainingInventoryValueCents": 0
+        },
+        "paused": false,
+        "sleepOpen": true,
+        "managementOpen": false,
+        "save": {
+          "outcome": "saved",
+          "stage": "storage_main",
+          "errorCode": "SAVE_OK",
+          "message": "主存档已写入。",
+          "savedAt": "2026-12-30T11:18:28.750Z",
+          "saveId": "save-2026-12-30T11:18:28.750Z",
+          "backupUpdated": false
+        },
+        "operatingMinute": 482,
+        "finance": {
+          "wagesPaidCents": 0,
+          "rentPaidCents": 0,
+          "totalPaidCents": 0,
+          "unpaidCents": 0,
+          "overdueCents": 0,
+          "pendingBills": 0
+        },
+        "bills": [],
+        "financeMinute": 482,
+        "weatherMinute": 482,
+        "financeRules": {
+          "schemaVersion": 1,
+          "employeeDailyWageCents": 1000,
+          "dailyRentCents": 1000,
+          "wageDueMinuteOfDay": 1140,
+          "rentDueMinuteOfDay": 600,
+          "graceMinutes": 180,
+          "firstBillDayIndex": 1
+        }
+      }
+    },
+    {
+      "label": "actual visual staff portrait and real stamina bars displayed",
+      "pass": true,
+      "detail": [
+        "你",
+        "年轻店员·待命",
+        "收银台",
+        "库存区",
+        "待扩建",
+        "日用品货架",
+        "零食货架",
+        "文具货架",
+        "出口",
+        "第1年 · 春1日",
+        "08:02  晴",
+        "已暂停",
+        "资金 ¥120.00 · 库存 0 件",
+        "恢复（空格）",
+        "调试 ▾",
+        "存档",
+        "店面",
+        "♪ 开",
+        "",
+        "",
+        "",
+        "员工管理",
+        "资金 ¥120.00    日薪合计 ¥10.00",
+        "在职",
+        "招聘",
+        "岗位策略",
+        "年轻店员",
+        "年轻店员",
+        "在职员工",
+        "日薪 ¥10.00",
+        "体力",
+        "10000/10000",
+        "积极性",
+        "70%",
+        "信任",
+        "0",
+        "待命",
+        "主 收银",
+        "今日工作 0分 · 休息 0分",
+        "安排休息",
+        "编辑岗位",
+        "合同详情",
+        "关闭"
+      ]
+    },
+    {
+      "label": "actual staff salary adjusted only next day",
+      "pass": true,
+      "detail": {
+        "employeeId": "employee_young_clerk",
+        "hiredAtMinute": 480,
+        "firstPayDay": 1,
+        "wageCents": 1000,
+        "scheduledWage": {
+          "amountCents": 1100,
+          "effectiveDay": 1
+        },
+        "motivation": 70,
+        "trust": 0,
+        "staminaBps": 10000,
+        "lowWageDays": 0,
+        "lastActualWageCents": null,
+        "lastActivityMinute": 482,
+        "resting": false,
+        "status": "employed",
+        "resignedAtMinute": null
+      }
+    },
+    {
+      "label": "actual second identity candidate visual skills and capacity",
+      "pass": true,
+      "detail": [
+        "你",
+        "年轻店员·待命",
+        "收银台",
+        "库存区",
+        "待扩建",
+        "日用品货架",
+        "零食货架",
+        "文具货架",
+        "出口",
+        "第1年 · 春1日",
+        "08:02  晴",
+        "已暂停",
+        "资金 ¥120.00 · 库存 0 件",
+        "恢复（空格）",
+        "调试 ▾",
+        "存档",
+        "店面",
+        "♪ 开",
+        "",
+        "",
+        "",
+        "员工管理",
+        "资金 ¥120.00    日薪合计 ¥10.00",
+        "在职",
+        "招聘",
+        "岗位策略",
+        "小林",
+        "小林",
+        "招聘候选",
+        "体力容量 12000",
+        "恢复倍率 95%",
+        "能力",
+        "收银",
+        "90%",
+        "补货",
+        "115%",
+        "制作",
+        "95%",
+        "服务",
+        "105%",
+        "期望 ¥9.50 / 日    拟付 ¥9.50 / 日",
+        "− ¥1",
+        "+ ¥1",
+        "− ¥5",
+        "+ ¥5",
+        "确认招聘",
+        "关闭"
+      ]
+    },
+    {
+      "label": "actual candidate hired at chosen wage and real two contracts",
+      "pass": true,
+      "detail": [
+        {
+          "id": "employee_market_helper",
+          "duty": true,
+          "task": "idle",
+          "work": {
+            "phase": "idle",
+            "position": {
+              "x": 472,
+              "y": 56
+            },
+            "motionRevision": 0,
+            "walkTrace": [],
+            "walkSpeedPxPerMinute": 80,
+            "targetShelfId": null,
+            "targetName": null,
+            "statusLabel": "待命"
+          },
+          "e": {
+            "staminaUnits": 12000,
+            "capacityUnits": 12000,
+            "staminaBps": 10000,
+            "phase": "available",
+            "forcedRest": false,
+            "warning": false,
+            "reserveExhausted": false,
+            "restMinutes": 0,
+            "slotId": null,
+            "canResume": false,
+            "workload": {
+              "dayIndex": 0,
+              "activeMinutes": 0,
+              "loadUnits": 0,
+              "roleMinutes": {
+                "cashier": 0,
+                "restock": 0,
+                "consultation": 0,
+                "cook": 0,
+                "service": 0
+              },
+              "actualSwitches": 0,
+              "restMinutes": 0,
+              "lastWorkRole": null
+            },
+            "consecutiveOverloadDays": 0
+          },
+          "policy": {
+            "actorId": "employee_market_helper",
+            "orderedRoles": [
+              "restock"
+            ],
+            "primaryUnavailableSinceMinute": null,
+            "returnPendingRole": null
+          },
+          "contract": {
+            "employeeId": "employee_market_helper",
+            "hiredAtMinute": 482,
+            "firstPayDay": 1,
+            "wageCents": 1050,
+            "scheduledWage": null,
+            "motivation": 70,
+            "trust": 0,
+            "staminaBps": 10000,
+            "lowWageDays": 0,
+            "lastActualWageCents": null,
+            "lastActivityMinute": 482,
+            "resting": false,
+            "status": "employed",
+            "resignedAtMinute": null
+          }
+        },
+        {
+          "id": "employee_young_clerk",
+          "duty": true,
+          "task": "idle",
+          "work": {
+            "phase": "idle",
+            "position": {
+              "x": 472,
+              "y": 56
+            },
+            "motionRevision": 0,
+            "walkTrace": [],
+            "walkSpeedPxPerMinute": 80,
+            "targetShelfId": null,
+            "targetName": null,
+            "statusLabel": "待命"
+          },
+          "e": {
+            "staminaUnits": 10000,
+            "capacityUnits": 10000,
+            "staminaBps": 10000,
+            "phase": "available",
+            "forcedRest": false,
+            "warning": false,
+            "reserveExhausted": false,
+            "restMinutes": 0,
+            "slotId": null,
+            "canResume": false,
+            "workload": {
+              "dayIndex": 0,
+              "activeMinutes": 0,
+              "loadUnits": 0,
+              "roleMinutes": {
+                "cashier": 0,
+                "restock": 0,
+                "consultation": 0,
+                "cook": 0,
+                "service": 0
+              },
+              "actualSwitches": 0,
+              "restMinutes": 0,
+              "lastWorkRole": null
+            },
+            "consecutiveOverloadDays": 0
+          },
+          "policy": {
+            "actorId": "employee_young_clerk",
+            "orderedRoles": [
+              "cashier"
+            ],
+            "primaryUnavailableSinceMinute": 481,
+            "returnPendingRole": null
+          },
+          "contract": {
+            "employeeId": "employee_young_clerk",
+            "hiredAtMinute": 480,
+            "firstPayDay": 1,
+            "wageCents": 1000,
+            "scheduledWage": {
+              "amountCents": 1100,
+              "effectiveDay": 1
+            },
+            "motivation": 70,
+            "trust": 0,
+            "staminaBps": 10000,
+            "lowWageDays": 0,
+            "lastActualWageCents": null,
+            "lastActivityMinute": 482,
+            "resting": false,
+            "status": "employed",
+            "resignedAtMinute": null
+          }
+        }
+      ]
+    },
+    {
+      "label": "real policies one cashier one stocker",
+      "pass": true,
+      "detail": [
+        {
+          "id": "employee_market_helper",
+          "duty": true,
+          "task": "idle",
+          "work": {
+            "phase": "idle",
+            "position": {
+              "x": 472,
+              "y": 56
+            },
+            "motionRevision": 0,
+            "walkTrace": [],
+            "walkSpeedPxPerMinute": 80,
+            "targetShelfId": null,
+            "targetName": null,
+            "statusLabel": "待命"
+          },
+          "e": {
+            "staminaUnits": 12000,
+            "capacityUnits": 12000,
+            "staminaBps": 10000,
+            "phase": "available",
+            "forcedRest": false,
+            "warning": false,
+            "reserveExhausted": false,
+            "restMinutes": 0,
+            "slotId": null,
+            "canResume": false,
+            "workload": {
+              "dayIndex": 0,
+              "activeMinutes": 0,
+              "loadUnits": 0,
+              "roleMinutes": {
+                "cashier": 0,
+                "restock": 0,
+                "consultation": 0,
+                "cook": 0,
+                "service": 0
+              },
+              "actualSwitches": 0,
+              "restMinutes": 0,
+              "lastWorkRole": null
+            },
+            "consecutiveOverloadDays": 0
+          },
+          "policy": {
+            "actorId": "employee_market_helper",
+            "orderedRoles": [
+              "restock"
+            ],
+            "primaryUnavailableSinceMinute": null,
+            "returnPendingRole": null
+          },
+          "contract": {
+            "employeeId": "employee_market_helper",
+            "hiredAtMinute": 482,
+            "firstPayDay": 1,
+            "wageCents": 1050,
+            "scheduledWage": null,
+            "motivation": 70,
+            "trust": 0,
+            "staminaBps": 10000,
+            "lowWageDays": 0,
+            "lastActualWageCents": null,
+            "lastActivityMinute": 482,
+            "resting": false,
+            "status": "employed",
+            "resignedAtMinute": null
+          }
+        },
+        {
+          "id": "employee_young_clerk",
+          "duty": true,
+          "task": "idle",
+          "work": {
+            "phase": "idle",
+            "position": {
+              "x": 472,
+              "y": 56
+            },
+            "motionRevision": 0,
+            "walkTrace": [],
+            "walkSpeedPxPerMinute": 80,
+            "targetShelfId": null,
+            "targetName": null,
+            "statusLabel": "待命"
+          },
+          "e": {
+            "staminaUnits": 10000,
+            "capacityUnits": 10000,
+            "staminaBps": 10000,
+            "phase": "available",
+            "forcedRest": false,
+            "warning": false,
+            "reserveExhausted": false,
+            "restMinutes": 0,
+            "slotId": null,
+            "canResume": false,
+            "workload": {
+              "dayIndex": 0,
+              "activeMinutes": 0,
+              "loadUnits": 0,
+              "roleMinutes": {
+                "cashier": 0,
+                "restock": 0,
+                "consultation": 0,
+                "cook": 0,
+                "service": 0
+              },
+              "actualSwitches": 0,
+              "restMinutes": 0,
+              "lastWorkRole": null
+            },
+            "consecutiveOverloadDays": 0
+          },
+          "policy": {
+            "actorId": "employee_young_clerk",
+            "orderedRoles": [
+              "cashier"
+            ],
+            "primaryUnavailableSinceMinute": 481,
+            "returnPendingRole": null
+          },
+          "contract": {
+            "employeeId": "employee_young_clerk",
+            "hiredAtMinute": 480,
+            "firstPayDay": 1,
+            "wageCents": 1000,
+            "scheduledWage": {
+              "amountCents": 1100,
+              "effectiveDay": 1
+            },
+            "motivation": 70,
+            "trust": 0,
+            "staminaBps": 10000,
+            "lowWageDays": 0,
+            "lastActualWageCents": null,
+            "lastActivityMinute": 482,
+            "resting": false,
+            "status": "employed",
+            "resignedAtMinute": null
+          }
+        }
+      ]
+    },
+    {
+      "label": "actual closed preparation purchases and no arrivals while clock advances",
+      "pass": true,
+      "detail": {
+        "mode": "daily-operations-v1",
+        "backroom": null,
+        "shop": "closed",
+        "time": {
+          "dayIndex": 0,
+          "minuteOfDay": 528
+        },
+        "date": {
+          "year": 1,
+          "seasonId": "spring",
+          "dayOfSeason": 1,
+          "hour": 8,
+          "minute": 48
+        },
+        "wallet": 11220,
+        "warehouse": 200,
+        "qty": 4,
+        "shelf": 8,
+        "staff": [
+          {
+            "id": "employee_market_helper",
+            "duty": true,
+            "task": "restock",
+            "work": {
+              "phase": "shelving",
+              "position": {
+                "x": 392,
+                "y": 392
+              },
+              "motionRevision": 207,
+              "walkTrace": [
+                {
+                  "x": 409.136,
+                  "y": 392
+                },
+                {
+                  "x": 408,
+                  "y": 392
+                },
+                {
+                  "x": 392,
+                  "y": 392
+                }
+              ],
+              "walkSpeedPxPerMinute": 89.568,
+              "targetShelfId": "shop_shelf_stationery",
+              "targetName": "文具货架",
+              "statusLabel": "上架"
+            },
+            "e": {
+              "staminaUnits": 11070,
+              "capacityUnits": 12000,
+              "staminaBps": 9225,
+              "phase": "available",
+              "forcedRest": false,
+              "warning": false,
+              "reserveExhausted": false,
+              "restMinutes": 0,
+              "slotId": null,
+              "canResume": false,
+              "workload": {
+                "dayIndex": 0,
+                "activeMinutes": 45,
+                "loadUnits": 930,
+                "roleMinutes": {
+                  "cashier": 0,
+                  "restock": 45,
+                  "consultation": 0,
+                  "cook": 0,
+                  "service": 0
+                },
+                "actualSwitches": 0,
+                "restMinutes": 0,
+                "lastWorkRole": "restock"
+              },
+              "consecutiveOverloadDays": 0
+            },
+            "policy": {
+              "actorId": "employee_market_helper",
+              "orderedRoles": [
+                "restock"
+              ],
+              "primaryUnavailableSinceMinute": null,
+              "returnPendingRole": null
+            },
+            "contract": {
+              "employeeId": "employee_market_helper",
+              "hiredAtMinute": 482,
+              "firstPayDay": 1,
+              "wageCents": 1050,
+              "scheduledWage": null,
+              "motivation": 70,
+              "trust": 0,
+              "staminaBps": 9225,
+              "lowWageDays": 0,
+              "lastActualWageCents": null,
+              "lastActivityMinute": 528,
+              "resting": false,
+              "status": "employed",
+              "resignedAtMinute": null
+            }
+          },
+          {
+            "id": "employee_young_clerk",
+            "duty": true,
+            "task": "idle",
+            "work": {
+              "phase": "idle",
+              "position": {
+                "x": 472,
+                "y": 56
+              },
+              "motionRevision": 0,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 80,
+              "targetShelfId": null,
+              "targetName": null,
+              "statusLabel": "待命"
+            },
+            "e": {
+              "staminaUnits": 10000,
+              "capacityUnits": 10000,
+              "staminaBps": 10000,
+              "phase": "available",
+              "forcedRest": false,
+              "warning": false,
+              "reserveExhausted": false,
+              "restMinutes": 0,
+              "slotId": null,
+              "canResume": false,
+              "workload": {
+                "dayIndex": 0,
+                "activeMinutes": 0,
+                "loadUnits": 0,
+                "roleMinutes": {
+                  "cashier": 0,
+                  "restock": 0,
+                  "consultation": 0,
+                  "cook": 0,
+                  "service": 0
+                },
+                "actualSwitches": 0,
+                "restMinutes": 0,
+                "lastWorkRole": null
+              },
+              "consecutiveOverloadDays": 0
+            },
+            "policy": {
+              "actorId": "employee_young_clerk",
+              "orderedRoles": [
+                "cashier"
+              ],
+              "primaryUnavailableSinceMinute": 481,
+              "returnPendingRole": null
+            },
+            "contract": {
+              "employeeId": "employee_young_clerk",
+              "hiredAtMinute": 480,
+              "firstPayDay": 1,
+              "wageCents": 1000,
+              "scheduledWage": {
+                "amountCents": 1100,
+                "effectiveDay": 1
+              },
+              "motivation": 70,
+              "trust": 0,
+              "staminaBps": 10000,
+              "lowWageDays": 0,
+              "lastActualWageCents": null,
+              "lastActivityMinute": 528,
+              "resting": false,
+              "status": "employed",
+              "resignedAtMinute": null
+            }
+          }
+        ],
+        "candidates": [
+          {
+            "id": "employee_young_clerk",
+            "name": "年轻店员",
+            "wage": 1000,
+            "skills": {
+              "idle": 10000,
+              "cashier": 10000,
+              "restock": 10000,
+              "consultation": 10000,
+              "cook": 10000,
+              "service": 10000
+            },
+            "profile": {
+              "employeeId": "employee_young_clerk",
+              "profileRevision": "starter-endurance-v1",
+              "capacityUnits": 10000,
+              "restRecoveryMultiplierBps": 10000
+            }
+          },
+          {
+            "id": "employee_market_helper",
+            "name": "小林",
+            "wage": 950,
+            "skills": {
+              "idle": 10000,
+              "cashier": 9000,
+              "restock": 11500,
+              "consultation": 10000,
+              "cook": 9500,
+              "service": 10500
+            },
+            "profile": {
+              "employeeId": "employee_market_helper",
+              "profileRevision": "starter-endurance-v1",
+              "capacityUnits": 12000,
+              "restRecoveryMultiplierBps": 9500
+            }
+          }
+        ],
+        "stats": {
+          "arrivals": 0,
+          "active": 0,
+          "served": 0,
+          "waiting": 0,
+          "leftByReason": {
+            "out_of_stock": 0,
+            "price_too_high": 0,
+            "budget_insufficient": 0,
+            "no_matching_items": 0,
+            "patience_exhausted": 0,
+            "queue_timeout": 0,
+            "service_interrupted": 0,
+            "store_closing": 0
+          }
+        },
+        "ledger": [
+          {
+            "entryId": "entry:purchase:daily-ui-prepare",
+            "transactionId": "purchase:daily-ui-prepare",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 483
+            },
+            "type": "purchase",
+            "cashDeltaCents": -780,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "summary": {
+          "shopId": "shop_main",
+          "dayIndex": 0,
+          "purchaseSpendingCents": 780,
+          "salesRevenueCents": 0,
+          "costOfGoodsSoldCents": 0,
+          "grossProfitCents": 0,
+          "operatingExpenseCents": 0,
+          "netProfitCents": 0,
+          "foodWasteCents": 0,
+          "equipmentCapitalSpendingCents": 0,
+          "netCashChangeCents": -780,
+          "remainingInventoryValueCents": 780
+        },
+        "paused": false,
+        "sleepOpen": false,
+        "managementOpen": false,
+        "save": {
+          "outcome": "saved",
+          "stage": "storage_main",
+          "errorCode": "SAVE_OK",
+          "message": "主存档已写入，上一份有效存档已保留为备份。",
+          "savedAt": "2026-12-30T11:18:35.019Z",
+          "saveId": "save-2026-12-30T11:18:35.019Z",
+          "backupUpdated": true
+        },
+        "operatingMinute": 528,
+        "finance": {
+          "wagesPaidCents": 0,
+          "rentPaidCents": 0,
+          "totalPaidCents": 0,
+          "unpaidCents": 0,
+          "overdueCents": 0,
+          "pendingBills": 0
+        },
+        "bills": [],
+        "financeMinute": 528,
+        "weatherMinute": 528,
+        "financeRules": {
+          "schemaVersion": 1,
+          "employeeDailyWageCents": 1000,
+          "dailyRentCents": 1000,
+          "wageDueMinuteOfDay": 1140,
+          "rentDueMinuteOfDay": 600,
+          "graceMinutes": 180,
+          "firstBillDayIndex": 1
+        }
+      }
+    },
+    {
+      "label": "actual dedicated operation opens shop without management or decoration",
+      "pass": true,
+      "detail": {
+        "labels": [
+          "你",
+          "年轻店员·待命",
+          "收银台",
+          "库存区",
+          "待扩建",
+          "日用品货架",
+          "零食货架",
+          "文具货架",
+          "出口",
+          "小林·上架",
+          "第1年 · 春1日",
+          "08:48  晴",
+          "已暂停",
+          "资金 ¥112.20 · 库存 12 件",
+          "恢复（空格）",
+          "调试 ▾",
+          "存档",
+          "店面",
+          "♪ 开",
+          "",
+          "已开门营业。",
+          "",
+          "交互 E",
+          "主：补货 · 实：补货 ▾",
+          "年轻店员",
+          "关闭",
+          "店长，家里临时有事。我想请半小时假，收银台能请你先照看一下吗？",
+          "剧情信任 0  /  薪资信任 0    ·    对话中时间暂停",
+          "信任 +2  ·  离岗 30 分钟",
+          "去吧，我来接班",
+          "信任 -1  ·  继续值班",
+          "今天得留你值班",
+          "关闭可稍后回答，10 分钟后再询问"
+        ],
+        "story": true,
+        "state": {
+          "mode": "daily-operations-v1",
+          "backroom": null,
+          "shop": "open",
+          "time": {
+            "dayIndex": 0,
+            "minuteOfDay": 528
+          },
+          "date": {
+            "year": 1,
+            "seasonId": "spring",
+            "dayOfSeason": 1,
+            "hour": 8,
+            "minute": 48
+          },
+          "wallet": 11220,
+          "warehouse": 200,
+          "qty": 4,
+          "shelf": 8,
+          "staff": [
+            {
+              "id": "employee_market_helper",
+              "duty": true,
+              "task": "restock",
+              "work": {
+                "phase": "shelving",
+                "position": {
+                  "x": 392,
+                  "y": 392
+                },
+                "motionRevision": 207,
+                "walkTrace": [
+                  {
+                    "x": 409.136,
+                    "y": 392
+                  },
+                  {
+                    "x": 408,
+                    "y": 392
+                  },
+                  {
+                    "x": 392,
+                    "y": 392
+                  }
+                ],
+                "walkSpeedPxPerMinute": 89.568,
+                "targetShelfId": "shop_shelf_stationery",
+                "targetName": "文具货架",
+                "statusLabel": "上架"
+              },
+              "e": {
+                "staminaUnits": 11070,
+                "capacityUnits": 12000,
+                "staminaBps": 9225,
+                "phase": "available",
+                "forcedRest": false,
+                "warning": false,
+                "reserveExhausted": false,
+                "restMinutes": 0,
+                "slotId": null,
+                "canResume": false,
+                "workload": {
+                  "dayIndex": 0,
+                  "activeMinutes": 45,
+                  "loadUnits": 930,
+                  "roleMinutes": {
+                    "cashier": 0,
+                    "restock": 45,
+                    "consultation": 0,
+                    "cook": 0,
+                    "service": 0
+                  },
+                  "actualSwitches": 0,
+                  "restMinutes": 0,
+                  "lastWorkRole": "restock"
+                },
+                "consecutiveOverloadDays": 0
+              },
+              "policy": {
+                "actorId": "employee_market_helper",
+                "orderedRoles": [
+                  "restock"
+                ],
+                "primaryUnavailableSinceMinute": null,
+                "returnPendingRole": null
+              },
+              "contract": {
+                "employeeId": "employee_market_helper",
+                "hiredAtMinute": 482,
+                "firstPayDay": 1,
+                "wageCents": 1050,
+                "scheduledWage": null,
+                "motivation": 70,
+                "trust": 0,
+                "staminaBps": 9225,
+                "lowWageDays": 0,
+                "lastActualWageCents": null,
+                "lastActivityMinute": 528,
+                "resting": false,
+                "status": "employed",
+                "resignedAtMinute": null
+              }
+            },
+            {
+              "id": "employee_young_clerk",
+              "duty": true,
+              "task": "idle",
+              "work": {
+                "phase": "idle",
+                "position": {
+                  "x": 472,
+                  "y": 56
+                },
+                "motionRevision": 0,
+                "walkTrace": [],
+                "walkSpeedPxPerMinute": 80,
+                "targetShelfId": null,
+                "targetName": null,
+                "statusLabel": "待命"
+              },
+              "e": {
+                "staminaUnits": 10000,
+                "capacityUnits": 10000,
+                "staminaBps": 10000,
+                "phase": "available",
+                "forcedRest": false,
+                "warning": false,
+                "reserveExhausted": false,
+                "restMinutes": 0,
+                "slotId": null,
+                "canResume": false,
+                "workload": {
+                  "dayIndex": 0,
+                  "activeMinutes": 0,
+                  "loadUnits": 0,
+                  "roleMinutes": {
+                    "cashier": 0,
+                    "restock": 0,
+                    "consultation": 0,
+                    "cook": 0,
+                    "service": 0
+                  },
+                  "actualSwitches": 0,
+                  "restMinutes": 0,
+                  "lastWorkRole": null
+                },
+                "consecutiveOverloadDays": 0
+              },
+              "policy": {
+                "actorId": "employee_young_clerk",
+                "orderedRoles": [
+                  "cashier"
+                ],
+                "primaryUnavailableSinceMinute": 481,
+                "returnPendingRole": null
+              },
+              "contract": {
+                "employeeId": "employee_young_clerk",
+                "hiredAtMinute": 480,
+                "firstPayDay": 1,
+                "wageCents": 1000,
+                "scheduledWage": {
+                  "amountCents": 1100,
+                  "effectiveDay": 1
+                },
+                "motivation": 70,
+                "trust": 0,
+                "staminaBps": 10000,
+                "lowWageDays": 0,
+                "lastActualWageCents": null,
+                "lastActivityMinute": 528,
+                "resting": false,
+                "status": "employed",
+                "resignedAtMinute": null
+              }
+            }
+          ],
+          "candidates": [
+            {
+              "id": "employee_young_clerk",
+              "name": "年轻店员",
+              "wage": 1000,
+              "skills": {
+                "idle": 10000,
+                "cashier": 10000,
+                "restock": 10000,
+                "consultation": 10000,
+                "cook": 10000,
+                "service": 10000
+              },
+              "profile": {
+                "employeeId": "employee_young_clerk",
+                "profileRevision": "starter-endurance-v1",
+                "capacityUnits": 10000,
+                "restRecoveryMultiplierBps": 10000
+              }
+            },
+            {
+              "id": "employee_market_helper",
+              "name": "小林",
+              "wage": 950,
+              "skills": {
+                "idle": 10000,
+                "cashier": 9000,
+                "restock": 11500,
+                "consultation": 10000,
+                "cook": 9500,
+                "service": 10500
+              },
+              "profile": {
+                "employeeId": "employee_market_helper",
+                "profileRevision": "starter-endurance-v1",
+                "capacityUnits": 12000,
+                "restRecoveryMultiplierBps": 9500
+              }
+            }
+          ],
+          "stats": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          },
+          "ledger": [
+            {
+              "entryId": "entry:purchase:daily-ui-prepare",
+              "transactionId": "purchase:daily-ui-prepare",
+              "shopId": "shop_main",
+              "gameTime": {
+                "dayIndex": 0,
+                "minuteOfDay": 483
+              },
+              "type": "purchase",
+              "cashDeltaCents": -780,
+              "revenueCents": 0,
+              "costOfGoodsSoldCents": 0,
+              "operatingExpenseCents": 0
+            }
+          ],
+          "summary": {
+            "shopId": "shop_main",
+            "dayIndex": 0,
+            "purchaseSpendingCents": 780,
+            "salesRevenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "grossProfitCents": 0,
+            "operatingExpenseCents": 0,
+            "netProfitCents": 0,
+            "foodWasteCents": 0,
+            "equipmentCapitalSpendingCents": 0,
+            "netCashChangeCents": -780,
+            "remainingInventoryValueCents": 780
+          },
+          "paused": true,
+          "sleepOpen": false,
+          "managementOpen": true,
+          "save": {
+            "outcome": "saved",
+            "stage": "storage_main",
+            "errorCode": "SAVE_OK",
+            "message": "主存档已写入，上一份有效存档已保留为备份。",
+            "savedAt": "2026-12-30T11:18:35.019Z",
+            "saveId": "save-2026-12-30T11:18:35.019Z",
+            "backupUpdated": true
+          },
+          "operatingMinute": 528,
+          "finance": {
+            "wagesPaidCents": 0,
+            "rentPaidCents": 0,
+            "totalPaidCents": 0,
+            "unpaidCents": 0,
+            "overdueCents": 0,
+            "pendingBills": 0
+          },
+          "bills": [],
+          "financeMinute": 528,
+          "weatherMinute": 528,
+          "financeRules": {
+            "schemaVersion": 1,
+            "employeeDailyWageCents": 1000,
+            "dailyRentCents": 1000,
+            "wageDueMinuteOfDay": 1140,
+            "rentDueMinuteOfDay": 600,
+            "graceMinutes": 180,
+            "firstBillDayIndex": 1
+          }
+        }
+      }
+    },
+    {
+      "label": "real actual open customer arrival and normal sale",
+      "pass": true,
+      "detail": {
+        "mode": "daily-operations-v1",
+        "backroom": null,
+        "shop": "open",
+        "time": {
+          "dayIndex": 0,
+          "minuteOfDay": 624
+        },
+        "date": {
+          "year": 1,
+          "seasonId": "spring",
+          "dayOfSeason": 1,
+          "hour": 10,
+          "minute": 24
+        },
+        "wallet": 11520,
+        "warehouse": 200,
+        "qty": 0,
+        "shelf": 9,
+        "staff": [
+          {
+            "id": "employee_market_helper",
+            "duty": true,
+            "task": "idle",
+            "work": {
+              "phase": "idle",
+              "position": {
+                "x": 392,
+                "y": 392
+              },
+              "motionRevision": 207,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 89.44,
+              "targetShelfId": null,
+              "targetName": null,
+              "statusLabel": "待命"
+            },
+            "e": {
+              "staminaUnits": 11022,
+              "capacityUnits": 12000,
+              "staminaBps": 9185,
+              "phase": "available",
+              "forcedRest": false,
+              "warning": false,
+              "reserveExhausted": false,
+              "restMinutes": 0,
+              "slotId": null,
+              "canResume": false,
+              "workload": {
+                "dayIndex": 0,
+                "activeMinutes": 47,
+                "loadUnits": 978,
+                "roleMinutes": {
+                  "cashier": 0,
+                  "restock": 47,
+                  "consultation": 0,
+                  "cook": 0,
+                  "service": 0
+                },
+                "actualSwitches": 0,
+                "restMinutes": 0,
+                "lastWorkRole": "restock"
+              },
+              "consecutiveOverloadDays": 0
+            },
+            "policy": {
+              "actorId": "employee_market_helper",
+              "orderedRoles": [
+                "restock"
+              ],
+              "primaryUnavailableSinceMinute": 531,
+              "returnPendingRole": null
+            },
+            "contract": {
+              "employeeId": "employee_market_helper",
+              "hiredAtMinute": 482,
+              "firstPayDay": 1,
+              "wageCents": 1050,
+              "scheduledWage": null,
+              "motivation": 70,
+              "trust": 0,
+              "staminaBps": 9185,
+              "lowWageDays": 0,
+              "lastActualWageCents": null,
+              "lastActivityMinute": 624,
+              "resting": false,
+              "status": "employed",
+              "resignedAtMinute": null
+            }
+          },
+          {
+            "id": "employee_young_clerk",
+            "duty": true,
+            "task": "cashier",
+            "work": {
+              "phase": "cashier_ready",
+              "position": {
+                "x": 712,
+                "y": 312
+              },
+              "motionRevision": 36,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 79.024,
+              "targetShelfId": null,
+              "targetName": null,
+              "statusLabel": "在台"
+            },
+            "e": {
+              "staminaUnits": 9632,
+              "capacityUnits": 10000,
+              "staminaBps": 9632,
+              "phase": "available",
+              "forcedRest": false,
+              "warning": false,
+              "reserveExhausted": false,
+              "restMinutes": 0,
+              "slotId": null,
+              "canResume": false,
+              "workload": {
+                "dayIndex": 0,
+                "activeMinutes": 22,
+                "loadUnits": 368,
+                "roleMinutes": {
+                  "cashier": 22,
+                  "restock": 0,
+                  "consultation": 0,
+                  "cook": 0,
+                  "service": 0
+                },
+                "actualSwitches": 0,
+                "restMinutes": 0,
+                "lastWorkRole": "cashier"
+              },
+              "consecutiveOverloadDays": 0
+            },
+            "policy": {
+              "actorId": "employee_young_clerk",
+              "orderedRoles": [
+                "cashier"
+              ],
+              "primaryUnavailableSinceMinute": null,
+              "returnPendingRole": null
+            },
+            "contract": {
+              "employeeId": "employee_young_clerk",
+              "hiredAtMinute": 480,
+              "firstPayDay": 1,
+              "wageCents": 1000,
+              "scheduledWage": {
+                "amountCents": 1100,
+                "effectiveDay": 1
+              },
+              "motivation": 70,
+              "trust": 0,
+              "staminaBps": 9632,
+              "lowWageDays": 0,
+              "lastActualWageCents": null,
+              "lastActivityMinute": 624,
+              "resting": false,
+              "status": "employed",
+              "resignedAtMinute": null
+            }
+          }
+        ],
+        "candidates": [
+          {
+            "id": "employee_young_clerk",
+            "name": "年轻店员",
+            "wage": 1000,
+            "skills": {
+              "idle": 10000,
+              "cashier": 10000,
+              "restock": 10000,
+              "consultation": 10000,
+              "cook": 10000,
+              "service": 10000
+            },
+            "profile": {
+              "employeeId": "employee_young_clerk",
+              "profileRevision": "starter-endurance-v1",
+              "capacityUnits": 10000,
+              "restRecoveryMultiplierBps": 10000
+            }
+          },
+          {
+            "id": "employee_market_helper",
+            "name": "小林",
+            "wage": 950,
+            "skills": {
+              "idle": 10000,
+              "cashier": 9000,
+              "restock": 11500,
+              "consultation": 10000,
+              "cook": 9500,
+              "service": 10500
+            },
+            "profile": {
+              "employeeId": "employee_market_helper",
+              "profileRevision": "starter-endurance-v1",
+              "capacityUnits": 12000,
+              "restRecoveryMultiplierBps": 9500
+            }
+          }
+        ],
+        "stats": {
+          "arrivals": 3,
+          "active": 2,
+          "served": 1,
+          "waiting": 0,
+          "leftByReason": {
+            "out_of_stock": 1,
+            "price_too_high": 0,
+            "budget_insufficient": 0,
+            "no_matching_items": 0,
+            "patience_exhausted": 0,
+            "queue_timeout": 0,
+            "service_interrupted": 0,
+            "store_closing": 0
+          }
+        },
+        "ledger": [
+          {
+            "entryId": "entry:purchase:daily-ui-prepare",
+            "transactionId": "purchase:daily-ui-prepare",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 483
+            },
+            "type": "purchase",
+            "cashDeltaCents": -780,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000002_1",
+            "transactionId": "sale:store_order_shop_main_customer_000002_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 624
+            },
+            "type": "sale",
+            "cashDeltaCents": 300,
+            "revenueCents": 300,
+            "costOfGoodsSoldCents": 195,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "summary": {
+          "shopId": "shop_main",
+          "dayIndex": 0,
+          "purchaseSpendingCents": 780,
+          "salesRevenueCents": 300,
+          "costOfGoodsSoldCents": 195,
+          "grossProfitCents": 105,
+          "operatingExpenseCents": 0,
+          "netProfitCents": 105,
+          "foodWasteCents": 0,
+          "equipmentCapitalSpendingCents": 0,
+          "netCashChangeCents": -480,
+          "remainingInventoryValueCents": 585
+        },
+        "paused": false,
+        "sleepOpen": false,
+        "managementOpen": false,
+        "save": {
+          "outcome": "saved",
+          "stage": "storage_main",
+          "errorCode": "SAVE_OK",
+          "message": "主存档已写入，上一份有效存档已保留为备份。",
+          "savedAt": "2026-12-30T11:18:35.019Z",
+          "saveId": "save-2026-12-30T11:18:35.019Z",
+          "backupUpdated": true
+        },
+        "operatingMinute": 624,
+        "finance": {
+          "wagesPaidCents": 0,
+          "rentPaidCents": 0,
+          "totalPaidCents": 0,
+          "unpaidCents": 0,
+          "overdueCents": 0,
+          "pendingBills": 0
+        },
+        "bills": [],
+        "financeMinute": 624,
+        "weatherMinute": 624,
+        "financeRules": {
+          "schemaVersion": 1,
+          "employeeDailyWageCents": 1000,
+          "dailyRentCents": 1000,
+          "wageDueMinuteOfDay": 1140,
+          "rentDueMinuteOfDay": 600,
+          "graceMinutes": 180,
+          "firstBillDayIndex": 1
+        }
+      }
+    },
+    {
+      "label": "actual independent close drains and no new arrivals",
+      "pass": true,
+      "detail": {
+        "mode": "daily-operations-v1",
+        "backroom": null,
+        "shop": "closed",
+        "time": {
+          "dayIndex": 0,
+          "minuteOfDay": 630
+        },
+        "date": {
+          "year": 1,
+          "seasonId": "spring",
+          "dayOfSeason": 1,
+          "hour": 10,
+          "minute": 30
+        },
+        "wallet": 11520,
+        "warehouse": 200,
+        "qty": 0,
+        "shelf": 9,
+        "staff": [
+          {
+            "id": "employee_market_helper",
+            "duty": true,
+            "task": "idle",
+            "work": {
+              "phase": "idle",
+              "position": {
+                "x": 392,
+                "y": 392
+              },
+              "motionRevision": 207,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 89.44,
+              "targetShelfId": null,
+              "targetName": null,
+              "statusLabel": "待命"
+            },
+            "e": {
+              "staminaUnits": 11022,
+              "capacityUnits": 12000,
+              "staminaBps": 9185,
+              "phase": "available",
+              "forcedRest": false,
+              "warning": false,
+              "reserveExhausted": false,
+              "restMinutes": 0,
+              "slotId": null,
+              "canResume": false,
+              "workload": {
+                "dayIndex": 0,
+                "activeMinutes": 47,
+                "loadUnits": 978,
+                "roleMinutes": {
+                  "cashier": 0,
+                  "restock": 47,
+                  "consultation": 0,
+                  "cook": 0,
+                  "service": 0
+                },
+                "actualSwitches": 0,
+                "restMinutes": 0,
+                "lastWorkRole": "restock"
+              },
+              "consecutiveOverloadDays": 0
+            },
+            "policy": {
+              "actorId": "employee_market_helper",
+              "orderedRoles": [
+                "restock"
+              ],
+              "primaryUnavailableSinceMinute": 531,
+              "returnPendingRole": null
+            },
+            "contract": {
+              "employeeId": "employee_market_helper",
+              "hiredAtMinute": 482,
+              "firstPayDay": 1,
+              "wageCents": 1050,
+              "scheduledWage": null,
+              "motivation": 70,
+              "trust": 0,
+              "staminaBps": 9185,
+              "lowWageDays": 0,
+              "lastActualWageCents": null,
+              "lastActivityMinute": 630,
+              "resting": false,
+              "status": "employed",
+              "resignedAtMinute": null
+            }
+          },
+          {
+            "id": "employee_young_clerk",
+            "duty": true,
+            "task": "idle",
+            "work": {
+              "phase": "idle",
+              "position": {
+                "x": 712,
+                "y": 312
+              },
+              "motionRevision": 36,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 79.024,
+              "targetShelfId": null,
+              "targetName": null,
+              "statusLabel": "待命"
+            },
+            "e": {
+              "staminaUnits": 9632,
+              "capacityUnits": 10000,
+              "staminaBps": 9632,
+              "phase": "available",
+              "forcedRest": false,
+              "warning": false,
+              "reserveExhausted": false,
+              "restMinutes": 0,
+              "slotId": null,
+              "canResume": false,
+              "workload": {
+                "dayIndex": 0,
+                "activeMinutes": 22,
+                "loadUnits": 368,
+                "roleMinutes": {
+                  "cashier": 22,
+                  "restock": 0,
+                  "consultation": 0,
+                  "cook": 0,
+                  "service": 0
+                },
+                "actualSwitches": 0,
+                "restMinutes": 0,
+                "lastWorkRole": "cashier"
+              },
+              "consecutiveOverloadDays": 0
+            },
+            "policy": {
+              "actorId": "employee_young_clerk",
+              "orderedRoles": [
+                "cashier"
+              ],
+              "primaryUnavailableSinceMinute": 625,
+              "returnPendingRole": null
+            },
+            "contract": {
+              "employeeId": "employee_young_clerk",
+              "hiredAtMinute": 480,
+              "firstPayDay": 1,
+              "wageCents": 1000,
+              "scheduledWage": {
+                "amountCents": 1100,
+                "effectiveDay": 1
+              },
+              "motivation": 70,
+              "trust": 0,
+              "staminaBps": 9632,
+              "lowWageDays": 0,
+              "lastActualWageCents": null,
+              "lastActivityMinute": 630,
+              "resting": false,
+              "status": "employed",
+              "resignedAtMinute": null
+            }
+          }
+        ],
+        "candidates": [
+          {
+            "id": "employee_young_clerk",
+            "name": "年轻店员",
+            "wage": 1000,
+            "skills": {
+              "idle": 10000,
+              "cashier": 10000,
+              "restock": 10000,
+              "consultation": 10000,
+              "cook": 10000,
+              "service": 10000
+            },
+            "profile": {
+              "employeeId": "employee_young_clerk",
+              "profileRevision": "starter-endurance-v1",
+              "capacityUnits": 10000,
+              "restRecoveryMultiplierBps": 10000
+            }
+          },
+          {
+            "id": "employee_market_helper",
+            "name": "小林",
+            "wage": 950,
+            "skills": {
+              "idle": 10000,
+              "cashier": 9000,
+              "restock": 11500,
+              "consultation": 10000,
+              "cook": 9500,
+              "service": 10500
+            },
+            "profile": {
+              "employeeId": "employee_market_helper",
+              "profileRevision": "starter-endurance-v1",
+              "capacityUnits": 12000,
+              "restRecoveryMultiplierBps": 9500
+            }
+          }
+        ],
+        "stats": {
+          "arrivals": 3,
+          "active": 0,
+          "served": 1,
+          "waiting": 0,
+          "leftByReason": {
+            "out_of_stock": 1,
+            "price_too_high": 0,
+            "budget_insufficient": 0,
+            "no_matching_items": 0,
+            "patience_exhausted": 0,
+            "queue_timeout": 0,
+            "service_interrupted": 0,
+            "store_closing": 1
+          }
+        },
+        "ledger": [
+          {
+            "entryId": "entry:purchase:daily-ui-prepare",
+            "transactionId": "purchase:daily-ui-prepare",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 483
+            },
+            "type": "purchase",
+            "cashDeltaCents": -780,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000002_1",
+            "transactionId": "sale:store_order_shop_main_customer_000002_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 624
+            },
+            "type": "sale",
+            "cashDeltaCents": 300,
+            "revenueCents": 300,
+            "costOfGoodsSoldCents": 195,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "summary": {
+          "shopId": "shop_main",
+          "dayIndex": 0,
+          "purchaseSpendingCents": 780,
+          "salesRevenueCents": 300,
+          "costOfGoodsSoldCents": 195,
+          "grossProfitCents": 105,
+          "operatingExpenseCents": 0,
+          "netProfitCents": 105,
+          "foodWasteCents": 0,
+          "equipmentCapitalSpendingCents": 0,
+          "netCashChangeCents": -480,
+          "remainingInventoryValueCents": 585
+        },
+        "paused": false,
+        "sleepOpen": false,
+        "managementOpen": false,
+        "save": {
+          "outcome": "saved",
+          "stage": "storage_main",
+          "errorCode": "SAVE_OK",
+          "message": "主存档已写入，上一份有效存档已保留为备份。",
+          "savedAt": "2026-12-30T11:18:36.854Z",
+          "saveId": "save-2026-12-30T11:18:36.854Z",
+          "backupUpdated": true
+        },
+        "operatingMinute": 630,
+        "finance": {
+          "wagesPaidCents": 0,
+          "rentPaidCents": 0,
+          "totalPaidCents": 0,
+          "unpaidCents": 0,
+          "overdueCents": 0,
+          "pendingBills": 0
+        },
+        "bills": [],
+        "financeMinute": 630,
+        "weatherMinute": 630,
+        "financeRules": {
+          "schemaVersion": 1,
+          "employeeDailyWageCents": 1000,
+          "dailyRentCents": 1000,
+          "wageDueMinuteOfDay": 1140,
+          "rentDueMinuteOfDay": 600,
+          "graceMinutes": 180,
+          "firstBillDayIndex": 1
+        }
+      }
+    },
+    {
+      "label": "night real clock & staff off duty",
+      "pass": true,
+      "detail": {
+        "mode": "daily-operations-v1",
+        "backroom": null,
+        "shop": "closed",
+        "time": {
+          "dayIndex": 0,
+          "minuteOfDay": 1201
+        },
+        "date": {
+          "year": 1,
+          "seasonId": "spring",
+          "dayOfSeason": 1,
+          "hour": 20,
+          "minute": 1
+        },
+        "wallet": 11520,
+        "warehouse": 200,
+        "qty": 0,
+        "shelf": 9,
+        "staff": [
+          {
+            "id": "employee_market_helper",
+            "duty": false,
+            "task": "idle",
+            "work": {
+              "phase": "off_duty",
+              "position": {
+                "x": 392,
+                "y": 392
+              },
+              "motionRevision": 207,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 89.44,
+              "targetShelfId": null,
+              "targetName": null,
+              "statusLabel": "离岗"
+            },
+            "e": {
+              "staminaUnits": 11082,
+              "capacityUnits": 12000,
+              "staminaBps": 9235,
+              "phase": "available",
+              "forcedRest": false,
+              "warning": false,
+              "reserveExhausted": false,
+              "restMinutes": 0,
+              "slotId": null,
+              "canResume": false,
+              "workload": {
+                "dayIndex": 0,
+                "activeMinutes": 47,
+                "loadUnits": 978,
+                "roleMinutes": {
+                  "cashier": 0,
+                  "restock": 47,
+                  "consultation": 0,
+                  "cook": 0,
+                  "service": 0
+                },
+                "actualSwitches": 0,
+                "restMinutes": 0,
+                "lastWorkRole": "restock"
+              },
+              "consecutiveOverloadDays": 0
+            },
+            "policy": {
+              "actorId": "employee_market_helper",
+              "orderedRoles": [
+                "restock"
+              ],
+              "primaryUnavailableSinceMinute": null,
+              "returnPendingRole": null
+            },
+            "contract": {
+              "employeeId": "employee_market_helper",
+              "hiredAtMinute": 482,
+              "firstPayDay": 1,
+              "wageCents": 1050,
+              "scheduledWage": null,
+              "motivation": 70,
+              "trust": 0,
+              "staminaBps": 9235,
+              "lowWageDays": 0,
+              "lastActualWageCents": null,
+              "lastActivityMinute": 1201,
+              "resting": false,
+              "status": "employed",
+              "resignedAtMinute": null
+            }
+          },
+          {
+            "id": "employee_young_clerk",
+            "duty": false,
+            "task": "idle",
+            "work": {
+              "phase": "off_duty",
+              "position": {
+                "x": 712,
+                "y": 312
+              },
+              "motionRevision": 36,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 79.024,
+              "targetShelfId": null,
+              "targetName": null,
+              "statusLabel": "离岗"
+            },
+            "e": {
+              "staminaUnits": 9696,
+              "capacityUnits": 10000,
+              "staminaBps": 9696,
+              "phase": "available",
+              "forcedRest": false,
+              "warning": false,
+              "reserveExhausted": false,
+              "restMinutes": 0,
+              "slotId": null,
+              "canResume": false,
+              "workload": {
+                "dayIndex": 0,
+                "activeMinutes": 22,
+                "loadUnits": 368,
+                "roleMinutes": {
+                  "cashier": 22,
+                  "restock": 0,
+                  "consultation": 0,
+                  "cook": 0,
+                  "service": 0
+                },
+                "actualSwitches": 0,
+                "restMinutes": 0,
+                "lastWorkRole": "cashier"
+              },
+              "consecutiveOverloadDays": 0
+            },
+            "policy": {
+              "actorId": "employee_young_clerk",
+              "orderedRoles": [
+                "cashier"
+              ],
+              "primaryUnavailableSinceMinute": null,
+              "returnPendingRole": null
+            },
+            "contract": {
+              "employeeId": "employee_young_clerk",
+              "hiredAtMinute": 480,
+              "firstPayDay": 1,
+              "wageCents": 1000,
+              "scheduledWage": {
+                "amountCents": 1100,
+                "effectiveDay": 1
+              },
+              "motivation": 70,
+              "trust": 0,
+              "staminaBps": 9696,
+              "lowWageDays": 0,
+              "lastActualWageCents": null,
+              "lastActivityMinute": 1201,
+              "resting": false,
+              "status": "employed",
+              "resignedAtMinute": null
+            }
+          }
+        ],
+        "candidates": [
+          {
+            "id": "employee_young_clerk",
+            "name": "年轻店员",
+            "wage": 1000,
+            "skills": {
+              "idle": 10000,
+              "cashier": 10000,
+              "restock": 10000,
+              "consultation": 10000,
+              "cook": 10000,
+              "service": 10000
+            },
+            "profile": {
+              "employeeId": "employee_young_clerk",
+              "profileRevision": "starter-endurance-v1",
+              "capacityUnits": 10000,
+              "restRecoveryMultiplierBps": 10000
+            }
+          },
+          {
+            "id": "employee_market_helper",
+            "name": "小林",
+            "wage": 950,
+            "skills": {
+              "idle": 10000,
+              "cashier": 9000,
+              "restock": 11500,
+              "consultation": 10000,
+              "cook": 9500,
+              "service": 10500
+            },
+            "profile": {
+              "employeeId": "employee_market_helper",
+              "profileRevision": "starter-endurance-v1",
+              "capacityUnits": 12000,
+              "restRecoveryMultiplierBps": 9500
+            }
+          }
+        ],
+        "stats": {
+          "arrivals": 3,
+          "active": 0,
+          "served": 1,
+          "waiting": 0,
+          "leftByReason": {
+            "out_of_stock": 1,
+            "price_too_high": 0,
+            "budget_insufficient": 0,
+            "no_matching_items": 0,
+            "patience_exhausted": 0,
+            "queue_timeout": 0,
+            "service_interrupted": 0,
+            "store_closing": 1
+          }
+        },
+        "ledger": [
+          {
+            "entryId": "entry:purchase:daily-ui-prepare",
+            "transactionId": "purchase:daily-ui-prepare",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 483
+            },
+            "type": "purchase",
+            "cashDeltaCents": -780,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000002_1",
+            "transactionId": "sale:store_order_shop_main_customer_000002_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 624
+            },
+            "type": "sale",
+            "cashDeltaCents": 300,
+            "revenueCents": 300,
+            "costOfGoodsSoldCents": 195,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "summary": {
+          "shopId": "shop_main",
+          "dayIndex": 0,
+          "purchaseSpendingCents": 780,
+          "salesRevenueCents": 300,
+          "costOfGoodsSoldCents": 195,
+          "grossProfitCents": 105,
+          "operatingExpenseCents": 0,
+          "netProfitCents": 105,
+          "foodWasteCents": 0,
+          "equipmentCapitalSpendingCents": 0,
+          "netCashChangeCents": -480,
+          "remainingInventoryValueCents": 585
+        },
+        "paused": false,
+        "sleepOpen": false,
+        "managementOpen": false,
+        "save": {
+          "outcome": "saved",
+          "stage": "storage_main",
+          "errorCode": "SAVE_OK",
+          "message": "主存档已写入，上一份有效存档已保留为备份。",
+          "savedAt": "2026-12-30T11:18:36.854Z",
+          "saveId": "save-2026-12-30T11:18:36.854Z",
+          "backupUpdated": true
+        },
+        "operatingMinute": 1201,
+        "finance": {
+          "wagesPaidCents": 0,
+          "rentPaidCents": 0,
+          "totalPaidCents": 0,
+          "unpaidCents": 0,
+          "overdueCents": 0,
+          "pendingBills": 0
+        },
+        "bills": [],
+        "financeMinute": 1201,
+        "weatherMinute": 1201,
+        "financeRules": {
+          "schemaVersion": 1,
+          "employeeDailyWageCents": 1000,
+          "dailyRentCents": 1000,
+          "wageDueMinuteOfDay": 1140,
+          "rentDueMinuteOfDay": 600,
+          "graceMinutes": 180,
+          "firstBillDayIndex": 1
+        }
+      }
+    },
+    {
+      "label": "real sleep eligible and exact next morning",
+      "pass": true,
+      "detail": {
+        "eligible": true,
+        "reasons": [],
+        "fromMinute": 1201,
+        "targetMinute": 1920,
+        "targetTime": {
+          "dayIndex": 1,
+          "minuteOfDay": 480
+        },
+        "minutesToSkip": 719
+      }
+    },
+    {
+      "label": "actual sleep advances unified next morning weather and finance, bills not due yet",
+      "pass": true,
+      "detail": {
+        "mode": "daily-operations-v1",
+        "backroom": null,
+        "shop": "closed",
+        "time": {
+          "dayIndex": 1,
+          "minuteOfDay": 481
+        },
+        "date": {
+          "year": 1,
+          "seasonId": "spring",
+          "dayOfSeason": 2,
+          "hour": 8,
+          "minute": 1
+        },
+        "wallet": 11520,
+        "warehouse": 200,
+        "qty": 0,
+        "shelf": 9,
+        "staff": [
+          {
+            "id": "employee_market_helper",
+            "duty": true,
+            "task": "idle",
+            "work": {
+              "phase": "idle",
+              "position": {
+                "x": 392,
+                "y": 392
+              },
+              "motionRevision": 207,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 89.44,
+              "targetShelfId": null,
+              "targetName": null,
+              "statusLabel": "待命"
+            },
+            "e": {
+              "staminaUnits": 12000,
+              "capacityUnits": 12000,
+              "staminaBps": 10000,
+              "phase": "available",
+              "forcedRest": false,
+              "warning": false,
+              "reserveExhausted": false,
+              "restMinutes": 0,
+              "slotId": null,
+              "canResume": false,
+              "workload": {
+                "dayIndex": 1,
+                "activeMinutes": 0,
+                "loadUnits": 0,
+                "roleMinutes": {
+                  "cashier": 0,
+                  "restock": 0,
+                  "consultation": 0,
+                  "cook": 0,
+                  "service": 0
+                },
+                "actualSwitches": 0,
+                "restMinutes": 0,
+                "lastWorkRole": null
+              },
+              "consecutiveOverloadDays": 0
+            },
+            "policy": {
+              "actorId": "employee_market_helper",
+              "orderedRoles": [
+                "restock"
+              ],
+              "primaryUnavailableSinceMinute": 1920,
+              "returnPendingRole": null
+            },
+            "contract": {
+              "employeeId": "employee_market_helper",
+              "hiredAtMinute": 482,
+              "firstPayDay": 1,
+              "wageCents": 1050,
+              "scheduledWage": null,
+              "motivation": 70,
+              "trust": 0,
+              "staminaBps": 10000,
+              "lowWageDays": 0,
+              "lastActualWageCents": null,
+              "lastActivityMinute": 1921,
+              "resting": false,
+              "status": "employed",
+              "resignedAtMinute": null
+            }
+          },
+          {
+            "id": "employee_young_clerk",
+            "duty": true,
+            "task": "idle",
+            "work": {
+              "phase": "idle",
+              "position": {
+                "x": 712,
+                "y": 312
+              },
+              "motionRevision": 36,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 79.024,
+              "targetShelfId": null,
+              "targetName": null,
+              "statusLabel": "待命"
+            },
+            "e": {
+              "staminaUnits": 10000,
+              "capacityUnits": 10000,
+              "staminaBps": 10000,
+              "phase": "available",
+              "forcedRest": false,
+              "warning": false,
+              "reserveExhausted": false,
+              "restMinutes": 0,
+              "slotId": null,
+              "canResume": false,
+              "workload": {
+                "dayIndex": 1,
+                "activeMinutes": 0,
+                "loadUnits": 0,
+                "roleMinutes": {
+                  "cashier": 0,
+                  "restock": 0,
+                  "consultation": 0,
+                  "cook": 0,
+                  "service": 0
+                },
+                "actualSwitches": 0,
+                "restMinutes": 0,
+                "lastWorkRole": null
+              },
+              "consecutiveOverloadDays": 0
+            },
+            "policy": {
+              "actorId": "employee_young_clerk",
+              "orderedRoles": [
+                "cashier"
+              ],
+              "primaryUnavailableSinceMinute": 1920,
+              "returnPendingRole": null
+            },
+            "contract": {
+              "employeeId": "employee_young_clerk",
+              "hiredAtMinute": 480,
+              "firstPayDay": 1,
+              "wageCents": 1100,
+              "scheduledWage": null,
+              "motivation": 70,
+              "trust": 0,
+              "staminaBps": 10000,
+              "lowWageDays": 0,
+              "lastActualWageCents": null,
+              "lastActivityMinute": 1921,
+              "resting": false,
+              "status": "employed",
+              "resignedAtMinute": null
+            }
+          }
+        ],
+        "candidates": [
+          {
+            "id": "employee_young_clerk",
+            "name": "年轻店员",
+            "wage": 1000,
+            "skills": {
+              "idle": 10000,
+              "cashier": 10000,
+              "restock": 10000,
+              "consultation": 10000,
+              "cook": 10000,
+              "service": 10000
+            },
+            "profile": {
+              "employeeId": "employee_young_clerk",
+              "profileRevision": "starter-endurance-v1",
+              "capacityUnits": 10000,
+              "restRecoveryMultiplierBps": 10000
+            }
+          },
+          {
+            "id": "employee_market_helper",
+            "name": "小林",
+            "wage": 950,
+            "skills": {
+              "idle": 10000,
+              "cashier": 9000,
+              "restock": 11500,
+              "consultation": 10000,
+              "cook": 9500,
+              "service": 10500
+            },
+            "profile": {
+              "employeeId": "employee_market_helper",
+              "profileRevision": "starter-endurance-v1",
+              "capacityUnits": 12000,
+              "restRecoveryMultiplierBps": 9500
+            }
+          }
+        ],
+        "stats": {
+          "arrivals": 3,
+          "active": 0,
+          "served": 1,
+          "waiting": 0,
+          "leftByReason": {
+            "out_of_stock": 1,
+            "price_too_high": 0,
+            "budget_insufficient": 0,
+            "no_matching_items": 0,
+            "patience_exhausted": 0,
+            "queue_timeout": 0,
+            "service_interrupted": 0,
+            "store_closing": 1
+          }
+        },
+        "ledger": [
+          {
+            "entryId": "entry:purchase:daily-ui-prepare",
+            "transactionId": "purchase:daily-ui-prepare",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 483
+            },
+            "type": "purchase",
+            "cashDeltaCents": -780,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000002_1",
+            "transactionId": "sale:store_order_shop_main_customer_000002_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 624
+            },
+            "type": "sale",
+            "cashDeltaCents": 300,
+            "revenueCents": 300,
+            "costOfGoodsSoldCents": 195,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "summary": {
+          "shopId": "shop_main",
+          "dayIndex": 1,
+          "purchaseSpendingCents": 0,
+          "salesRevenueCents": 0,
+          "costOfGoodsSoldCents": 0,
+          "grossProfitCents": 0,
+          "operatingExpenseCents": 0,
+          "netProfitCents": 0,
+          "foodWasteCents": 0,
+          "equipmentCapitalSpendingCents": 0,
+          "netCashChangeCents": 0,
+          "remainingInventoryValueCents": 585
+        },
+        "paused": false,
+        "sleepOpen": false,
+        "managementOpen": false,
+        "save": {
+          "outcome": "saved",
+          "stage": "storage_main",
+          "errorCode": "SAVE_OK",
+          "message": "主存档已写入，上一份有效存档已保留为备份。",
+          "savedAt": "2026-12-30T11:18:36.854Z",
+          "saveId": "save-2026-12-30T11:18:36.854Z",
+          "backupUpdated": true
+        },
+        "operatingMinute": 1921,
+        "finance": {
+          "wagesPaidCents": 0,
+          "rentPaidCents": 0,
+          "totalPaidCents": 0,
+          "unpaidCents": 1000,
+          "overdueCents": 0,
+          "pendingBills": 1
+        },
+        "bills": [
+          {
+            "billId": "rent_shop_main_day_0001",
+            "kind": "rent",
+            "amountCents": 1000,
+            "dueAtMinute": 2040,
+            "graceUntilMinute": 2220,
+            "status": "pending",
+            "paidAtMinute": null
+          }
+        ],
+        "financeMinute": 1921,
+        "weatherMinute": 1921,
+        "financeRules": {
+          "schemaVersion": 1,
+          "employeeDailyWageCents": 1000,
+          "dailyRentCents": 1000,
+          "wageDueMinuteOfDay": 1140,
+          "rentDueMinuteOfDay": 600,
+          "graceMinutes": 180,
+          "firstBillDayIndex": 1
+        }
+      }
+    },
+    {
+      "label": "actual schema19 daily save and old slots isolated",
+      "pass": true,
+      "detail": {
+        "schema": 19,
+        "marker": {
+          "schemaVersion": 1,
+          "mode": "daily-operations-v1"
+        },
+        "old": [
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "label": "actual refreshed new morning and staff contracts",
+      "pass": true,
+      "detail": {
+        "mode": "daily-operations-v1",
+        "backroom": null,
+        "shop": "closed",
+        "time": {
+          "dayIndex": 1,
+          "minuteOfDay": 482
+        },
+        "date": {
+          "year": 1,
+          "seasonId": "spring",
+          "dayOfSeason": 2,
+          "hour": 8,
+          "minute": 2
+        },
+        "wallet": 11520,
+        "warehouse": 200,
+        "qty": 0,
+        "shelf": 9,
+        "staff": [
+          {
+            "id": "employee_market_helper",
+            "duty": true,
+            "task": "idle",
+            "work": {
+              "phase": "idle",
+              "position": {
+                "x": 392,
+                "y": 392
+              },
+              "motionRevision": 0,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 80,
+              "targetShelfId": null,
+              "targetName": null,
+              "statusLabel": "待命"
+            },
+            "e": {
+              "staminaUnits": 12000,
+              "capacityUnits": 12000,
+              "staminaBps": 10000,
+              "phase": "available",
+              "forcedRest": false,
+              "warning": false,
+              "reserveExhausted": false,
+              "restMinutes": 0,
+              "slotId": null,
+              "canResume": false,
+              "workload": {
+                "dayIndex": 1,
+                "activeMinutes": 0,
+                "loadUnits": 0,
+                "roleMinutes": {
+                  "cashier": 0,
+                  "restock": 0,
+                  "consultation": 0,
+                  "cook": 0,
+                  "service": 0
+                },
+                "actualSwitches": 0,
+                "restMinutes": 0,
+                "lastWorkRole": null
+              },
+              "consecutiveOverloadDays": 0
+            },
+            "policy": {
+              "actorId": "employee_market_helper",
+              "orderedRoles": [
+                "restock"
+              ],
+              "primaryUnavailableSinceMinute": 1920,
+              "returnPendingRole": null
+            },
+            "contract": {
+              "employeeId": "employee_market_helper",
+              "hiredAtMinute": 482,
+              "firstPayDay": 1,
+              "wageCents": 1050,
+              "scheduledWage": null,
+              "motivation": 70,
+              "trust": 0,
+              "staminaBps": 10000,
+              "lowWageDays": 0,
+              "lastActualWageCents": null,
+              "lastActivityMinute": 1922,
+              "resting": false,
+              "status": "employed",
+              "resignedAtMinute": null
+            }
+          },
+          {
+            "id": "employee_young_clerk",
+            "duty": true,
+            "task": "idle",
+            "work": {
+              "phase": "idle",
+              "position": {
+                "x": 712,
+                "y": 312
+              },
+              "motionRevision": 0,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 80,
+              "targetShelfId": null,
+              "targetName": null,
+              "statusLabel": "待命"
+            },
+            "e": {
+              "staminaUnits": 10000,
+              "capacityUnits": 10000,
+              "staminaBps": 10000,
+              "phase": "available",
+              "forcedRest": false,
+              "warning": false,
+              "reserveExhausted": false,
+              "restMinutes": 0,
+              "slotId": null,
+              "canResume": false,
+              "workload": {
+                "dayIndex": 1,
+                "activeMinutes": 0,
+                "loadUnits": 0,
+                "roleMinutes": {
+                  "cashier": 0,
+                  "restock": 0,
+                  "consultation": 0,
+                  "cook": 0,
+                  "service": 0
+                },
+                "actualSwitches": 0,
+                "restMinutes": 0,
+                "lastWorkRole": null
+              },
+              "consecutiveOverloadDays": 0
+            },
+            "policy": {
+              "actorId": "employee_young_clerk",
+              "orderedRoles": [
+                "cashier"
+              ],
+              "primaryUnavailableSinceMinute": 1920,
+              "returnPendingRole": null
+            },
+            "contract": {
+              "employeeId": "employee_young_clerk",
+              "hiredAtMinute": 480,
+              "firstPayDay": 1,
+              "wageCents": 1100,
+              "scheduledWage": null,
+              "motivation": 70,
+              "trust": 0,
+              "staminaBps": 10000,
+              "lowWageDays": 0,
+              "lastActualWageCents": null,
+              "lastActivityMinute": 1922,
+              "resting": false,
+              "status": "employed",
+              "resignedAtMinute": null
+            }
+          }
+        ],
+        "candidates": [
+          {
+            "id": "employee_young_clerk",
+            "name": "年轻店员",
+            "wage": 1000,
+            "skills": {
+              "idle": 10000,
+              "cashier": 10000,
+              "restock": 10000,
+              "consultation": 10000,
+              "cook": 10000,
+              "service": 10000
+            },
+            "profile": {
+              "employeeId": "employee_young_clerk",
+              "profileRevision": "starter-endurance-v1",
+              "capacityUnits": 10000,
+              "restRecoveryMultiplierBps": 10000
+            }
+          },
+          {
+            "id": "employee_market_helper",
+            "name": "小林",
+            "wage": 950,
+            "skills": {
+              "idle": 10000,
+              "cashier": 9000,
+              "restock": 11500,
+              "consultation": 10000,
+              "cook": 9500,
+              "service": 10500
+            },
+            "profile": {
+              "employeeId": "employee_market_helper",
+              "profileRevision": "starter-endurance-v1",
+              "capacityUnits": 12000,
+              "restRecoveryMultiplierBps": 9500
+            }
+          }
+        ],
+        "stats": {
+          "arrivals": 3,
+          "active": 0,
+          "served": 1,
+          "waiting": 0,
+          "leftByReason": {
+            "out_of_stock": 1,
+            "price_too_high": 0,
+            "budget_insufficient": 0,
+            "no_matching_items": 0,
+            "patience_exhausted": 0,
+            "queue_timeout": 0,
+            "service_interrupted": 0,
+            "store_closing": 1
+          }
+        },
+        "ledger": [
+          {
+            "entryId": "entry:purchase:daily-ui-prepare",
+            "transactionId": "purchase:daily-ui-prepare",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 483
+            },
+            "type": "purchase",
+            "cashDeltaCents": -780,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000002_1",
+            "transactionId": "sale:store_order_shop_main_customer_000002_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 624
+            },
+            "type": "sale",
+            "cashDeltaCents": 300,
+            "revenueCents": 300,
+            "costOfGoodsSoldCents": 195,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "summary": {
+          "shopId": "shop_main",
+          "dayIndex": 1,
+          "purchaseSpendingCents": 0,
+          "salesRevenueCents": 0,
+          "costOfGoodsSoldCents": 0,
+          "grossProfitCents": 0,
+          "operatingExpenseCents": 0,
+          "netProfitCents": 0,
+          "foodWasteCents": 0,
+          "equipmentCapitalSpendingCents": 0,
+          "netCashChangeCents": 0,
+          "remainingInventoryValueCents": 585
+        },
+        "paused": false,
+        "sleepOpen": false,
+        "managementOpen": false,
+        "save": {
+          "outcome": "saved",
+          "stage": "storage_main",
+          "errorCode": "SAVE_OK",
+          "message": "主存档已写入，上一份有效存档已保留为备份。",
+          "savedAt": "2026-12-30T11:18:42.690Z",
+          "saveId": "save-2026-12-30T11:18:42.690Z",
+          "backupUpdated": true
+        },
+        "operatingMinute": 1922,
+        "finance": {
+          "wagesPaidCents": 0,
+          "rentPaidCents": 0,
+          "totalPaidCents": 0,
+          "unpaidCents": 1000,
+          "overdueCents": 0,
+          "pendingBills": 1
+        },
+        "bills": [
+          {
+            "billId": "rent_shop_main_day_0001",
+            "kind": "rent",
+            "amountCents": 1000,
+            "dueAtMinute": 2040,
+            "graceUntilMinute": 2220,
+            "status": "pending",
+            "paidAtMinute": null
+          }
+        ],
+        "financeMinute": 1922,
+        "weatherMinute": 1922,
+        "financeRules": {
+          "schemaVersion": 1,
+          "employeeDailyWageCents": 1000,
+          "dailyRentCents": 1000,
+          "wageDueMinuteOfDay": 1140,
+          "rentDueMinuteOfDay": 600,
+          "graceMinutes": 180,
+          "firstBillDayIndex": 1
+        }
+      }
+    },
+    {
+      "label": "actual next day rent due deducted once at configured amount",
+      "pass": true,
+      "detail": {
+        "mode": "daily-operations-v1",
+        "backroom": null,
+        "shop": "closed",
+        "time": {
+          "dayIndex": 1,
+          "minuteOfDay": 602
+        },
+        "date": {
+          "year": 1,
+          "seasonId": "spring",
+          "dayOfSeason": 2,
+          "hour": 10,
+          "minute": 2
+        },
+        "wallet": 10520,
+        "warehouse": 200,
+        "qty": 0,
+        "shelf": 9,
+        "staff": [
+          {
+            "id": "employee_market_helper",
+            "duty": true,
+            "task": "idle",
+            "work": {
+              "phase": "idle",
+              "position": {
+                "x": 392,
+                "y": 392
+              },
+              "motionRevision": 0,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 80,
+              "targetShelfId": null,
+              "targetName": null,
+              "statusLabel": "待命"
+            },
+            "e": {
+              "staminaUnits": 12000,
+              "capacityUnits": 12000,
+              "staminaBps": 10000,
+              "phase": "available",
+              "forcedRest": false,
+              "warning": false,
+              "reserveExhausted": false,
+              "restMinutes": 0,
+              "slotId": null,
+              "canResume": false,
+              "workload": {
+                "dayIndex": 1,
+                "activeMinutes": 0,
+                "loadUnits": 0,
+                "roleMinutes": {
+                  "cashier": 0,
+                  "restock": 0,
+                  "consultation": 0,
+                  "cook": 0,
+                  "service": 0
+                },
+                "actualSwitches": 0,
+                "restMinutes": 0,
+                "lastWorkRole": null
+              },
+              "consecutiveOverloadDays": 0
+            },
+            "policy": {
+              "actorId": "employee_market_helper",
+              "orderedRoles": [
+                "restock"
+              ],
+              "primaryUnavailableSinceMinute": 1920,
+              "returnPendingRole": null
+            },
+            "contract": {
+              "employeeId": "employee_market_helper",
+              "hiredAtMinute": 482,
+              "firstPayDay": 1,
+              "wageCents": 1050,
+              "scheduledWage": null,
+              "motivation": 70,
+              "trust": 0,
+              "staminaBps": 10000,
+              "lowWageDays": 0,
+              "lastActualWageCents": null,
+              "lastActivityMinute": 2042,
+              "resting": false,
+              "status": "employed",
+              "resignedAtMinute": null
+            }
+          },
+          {
+            "id": "employee_young_clerk",
+            "duty": true,
+            "task": "idle",
+            "work": {
+              "phase": "idle",
+              "position": {
+                "x": 712,
+                "y": 312
+              },
+              "motionRevision": 0,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 80,
+              "targetShelfId": null,
+              "targetName": null,
+              "statusLabel": "待命"
+            },
+            "e": {
+              "staminaUnits": 10000,
+              "capacityUnits": 10000,
+              "staminaBps": 10000,
+              "phase": "available",
+              "forcedRest": false,
+              "warning": false,
+              "reserveExhausted": false,
+              "restMinutes": 0,
+              "slotId": null,
+              "canResume": false,
+              "workload": {
+                "dayIndex": 1,
+                "activeMinutes": 0,
+                "loadUnits": 0,
+                "roleMinutes": {
+                  "cashier": 0,
+                  "restock": 0,
+                  "consultation": 0,
+                  "cook": 0,
+                  "service": 0
+                },
+                "actualSwitches": 0,
+                "restMinutes": 0,
+                "lastWorkRole": null
+              },
+              "consecutiveOverloadDays": 0
+            },
+            "policy": {
+              "actorId": "employee_young_clerk",
+              "orderedRoles": [
+                "cashier"
+              ],
+              "primaryUnavailableSinceMinute": 1920,
+              "returnPendingRole": null
+            },
+            "contract": {
+              "employeeId": "employee_young_clerk",
+              "hiredAtMinute": 480,
+              "firstPayDay": 1,
+              "wageCents": 1100,
+              "scheduledWage": null,
+              "motivation": 70,
+              "trust": 0,
+              "staminaBps": 10000,
+              "lowWageDays": 0,
+              "lastActualWageCents": null,
+              "lastActivityMinute": 2042,
+              "resting": false,
+              "status": "employed",
+              "resignedAtMinute": null
+            }
+          }
+        ],
+        "candidates": [
+          {
+            "id": "employee_young_clerk",
+            "name": "年轻店员",
+            "wage": 1000,
+            "skills": {
+              "idle": 10000,
+              "cashier": 10000,
+              "restock": 10000,
+              "consultation": 10000,
+              "cook": 10000,
+              "service": 10000
+            },
+            "profile": {
+              "employeeId": "employee_young_clerk",
+              "profileRevision": "starter-endurance-v1",
+              "capacityUnits": 10000,
+              "restRecoveryMultiplierBps": 10000
+            }
+          },
+          {
+            "id": "employee_market_helper",
+            "name": "小林",
+            "wage": 950,
+            "skills": {
+              "idle": 10000,
+              "cashier": 9000,
+              "restock": 11500,
+              "consultation": 10000,
+              "cook": 9500,
+              "service": 10500
+            },
+            "profile": {
+              "employeeId": "employee_market_helper",
+              "profileRevision": "starter-endurance-v1",
+              "capacityUnits": 12000,
+              "restRecoveryMultiplierBps": 9500
+            }
+          }
+        ],
+        "stats": {
+          "arrivals": 3,
+          "active": 0,
+          "served": 1,
+          "waiting": 0,
+          "leftByReason": {
+            "out_of_stock": 1,
+            "price_too_high": 0,
+            "budget_insufficient": 0,
+            "no_matching_items": 0,
+            "patience_exhausted": 0,
+            "queue_timeout": 0,
+            "service_interrupted": 0,
+            "store_closing": 1
+          }
+        },
+        "ledger": [
+          {
+            "entryId": "entry:purchase:daily-ui-prepare",
+            "transactionId": "purchase:daily-ui-prepare",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 483
+            },
+            "type": "purchase",
+            "cashDeltaCents": -780,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000002_1",
+            "transactionId": "sale:store_order_shop_main_customer_000002_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 624
+            },
+            "type": "sale",
+            "cashDeltaCents": 300,
+            "revenueCents": 300,
+            "costOfGoodsSoldCents": 195,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:expense:rent_shop_main_day_0001",
+            "transactionId": "expense:rent_shop_main_day_0001",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 1,
+              "minuteOfDay": 600
+            },
+            "type": "expense",
+            "cashDeltaCents": -1000,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 1000
+          }
+        ],
+        "summary": {
+          "shopId": "shop_main",
+          "dayIndex": 1,
+          "purchaseSpendingCents": 0,
+          "salesRevenueCents": 0,
+          "costOfGoodsSoldCents": 0,
+          "grossProfitCents": 0,
+          "operatingExpenseCents": 1000,
+          "netProfitCents": -1000,
+          "foodWasteCents": 0,
+          "equipmentCapitalSpendingCents": 0,
+          "netCashChangeCents": -1000,
+          "remainingInventoryValueCents": 585
+        },
+        "paused": false,
+        "sleepOpen": false,
+        "managementOpen": false,
+        "save": {
+          "outcome": "saved",
+          "stage": "storage_main",
+          "errorCode": "SAVE_OK",
+          "message": "主存档已写入，上一份有效存档已保留为备份。",
+          "savedAt": "2026-12-30T11:18:42.690Z",
+          "saveId": "save-2026-12-30T11:18:42.690Z",
+          "backupUpdated": true
+        },
+        "operatingMinute": 2042,
+        "finance": {
+          "wagesPaidCents": 0,
+          "rentPaidCents": 1000,
+          "totalPaidCents": 1000,
+          "unpaidCents": 0,
+          "overdueCents": 0,
+          "pendingBills": 0
+        },
+        "bills": [
+          {
+            "billId": "rent_shop_main_day_0001",
+            "kind": "rent",
+            "amountCents": 1000,
+            "dueAtMinute": 2040,
+            "graceUntilMinute": 2220,
+            "status": "paid",
+            "paidAtMinute": 2040
+          }
+        ],
+        "financeMinute": 2042,
+        "weatherMinute": 2042,
+        "financeRules": {
+          "schemaVersion": 1,
+          "employeeDailyWageCents": 1000,
+          "dailyRentCents": 1000,
+          "wageDueMinuteOfDay": 1140,
+          "rentDueMinuteOfDay": 600,
+          "graceMinutes": 180,
+          "firstBillDayIndex": 1
+        }
+      }
+    },
+    {
+      "label": "actual two employee wages paid at normal due time, no skipped charges",
+      "pass": true,
+      "detail": {
+        "mode": "daily-operations-v1",
+        "backroom": null,
+        "shop": "closed",
+        "time": {
+          "dayIndex": 1,
+          "minuteOfDay": 1142
+        },
+        "date": {
+          "year": 1,
+          "seasonId": "spring",
+          "dayOfSeason": 2,
+          "hour": 19,
+          "minute": 2
+        },
+        "wallet": 8370,
+        "warehouse": 200,
+        "qty": 0,
+        "shelf": 9,
+        "staff": [
+          {
+            "id": "employee_market_helper",
+            "duty": true,
+            "task": "idle",
+            "work": {
+              "phase": "idle",
+              "position": {
+                "x": 392,
+                "y": 392
+              },
+              "motionRevision": 0,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 80,
+              "targetShelfId": null,
+              "targetName": null,
+              "statusLabel": "待命"
+            },
+            "e": {
+              "staminaUnits": 12000,
+              "capacityUnits": 12000,
+              "staminaBps": 10000,
+              "phase": "available",
+              "forcedRest": false,
+              "warning": false,
+              "reserveExhausted": false,
+              "restMinutes": 0,
+              "slotId": null,
+              "canResume": false,
+              "workload": {
+                "dayIndex": 1,
+                "activeMinutes": 0,
+                "loadUnits": 0,
+                "roleMinutes": {
+                  "cashier": 0,
+                  "restock": 0,
+                  "consultation": 0,
+                  "cook": 0,
+                  "service": 0
+                },
+                "actualSwitches": 0,
+                "restMinutes": 0,
+                "lastWorkRole": null
+              },
+              "consecutiveOverloadDays": 0
+            },
+            "policy": {
+              "actorId": "employee_market_helper",
+              "orderedRoles": [
+                "restock"
+              ],
+              "primaryUnavailableSinceMinute": 1920,
+              "returnPendingRole": null
+            },
+            "contract": {
+              "employeeId": "employee_market_helper",
+              "hiredAtMinute": 482,
+              "firstPayDay": 1,
+              "wageCents": 1050,
+              "scheduledWage": null,
+              "motivation": 73,
+              "trust": 1,
+              "staminaBps": 10000,
+              "lowWageDays": 0,
+              "lastActualWageCents": 1050,
+              "lastActivityMinute": 2582,
+              "resting": false,
+              "status": "employed",
+              "resignedAtMinute": null
+            }
+          },
+          {
+            "id": "employee_young_clerk",
+            "duty": true,
+            "task": "idle",
+            "work": {
+              "phase": "idle",
+              "position": {
+                "x": 712,
+                "y": 312
+              },
+              "motionRevision": 0,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 80,
+              "targetShelfId": null,
+              "targetName": null,
+              "statusLabel": "待命"
+            },
+            "e": {
+              "staminaUnits": 10000,
+              "capacityUnits": 10000,
+              "staminaBps": 10000,
+              "phase": "available",
+              "forcedRest": false,
+              "warning": false,
+              "reserveExhausted": false,
+              "restMinutes": 0,
+              "slotId": null,
+              "canResume": false,
+              "workload": {
+                "dayIndex": 1,
+                "activeMinutes": 0,
+                "loadUnits": 0,
+                "roleMinutes": {
+                  "cashier": 0,
+                  "restock": 0,
+                  "consultation": 0,
+                  "cook": 0,
+                  "service": 0
+                },
+                "actualSwitches": 0,
+                "restMinutes": 0,
+                "lastWorkRole": null
+              },
+              "consecutiveOverloadDays": 0
+            },
+            "policy": {
+              "actorId": "employee_young_clerk",
+              "orderedRoles": [
+                "cashier"
+              ],
+              "primaryUnavailableSinceMinute": 1920,
+              "returnPendingRole": null
+            },
+            "contract": {
+              "employeeId": "employee_young_clerk",
+              "hiredAtMinute": 480,
+              "firstPayDay": 1,
+              "wageCents": 1100,
+              "scheduledWage": null,
+              "motivation": 73,
+              "trust": 1,
+              "staminaBps": 10000,
+              "lowWageDays": 0,
+              "lastActualWageCents": 1100,
+              "lastActivityMinute": 2582,
+              "resting": false,
+              "status": "employed",
+              "resignedAtMinute": null
+            }
+          }
+        ],
+        "candidates": [
+          {
+            "id": "employee_young_clerk",
+            "name": "年轻店员",
+            "wage": 1000,
+            "skills": {
+              "idle": 10000,
+              "cashier": 10000,
+              "restock": 10000,
+              "consultation": 10000,
+              "cook": 10000,
+              "service": 10000
+            },
+            "profile": {
+              "employeeId": "employee_young_clerk",
+              "profileRevision": "starter-endurance-v1",
+              "capacityUnits": 10000,
+              "restRecoveryMultiplierBps": 10000
+            }
+          },
+          {
+            "id": "employee_market_helper",
+            "name": "小林",
+            "wage": 950,
+            "skills": {
+              "idle": 10000,
+              "cashier": 9000,
+              "restock": 11500,
+              "consultation": 10000,
+              "cook": 9500,
+              "service": 10500
+            },
+            "profile": {
+              "employeeId": "employee_market_helper",
+              "profileRevision": "starter-endurance-v1",
+              "capacityUnits": 12000,
+              "restRecoveryMultiplierBps": 9500
+            }
+          }
+        ],
+        "stats": {
+          "arrivals": 3,
+          "active": 0,
+          "served": 1,
+          "waiting": 0,
+          "leftByReason": {
+            "out_of_stock": 1,
+            "price_too_high": 0,
+            "budget_insufficient": 0,
+            "no_matching_items": 0,
+            "patience_exhausted": 0,
+            "queue_timeout": 0,
+            "service_interrupted": 0,
+            "store_closing": 1
+          }
+        },
+        "ledger": [
+          {
+            "entryId": "entry:purchase:daily-ui-prepare",
+            "transactionId": "purchase:daily-ui-prepare",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 483
+            },
+            "type": "purchase",
+            "cashDeltaCents": -780,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000002_1",
+            "transactionId": "sale:store_order_shop_main_customer_000002_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 624
+            },
+            "type": "sale",
+            "cashDeltaCents": 300,
+            "revenueCents": 300,
+            "costOfGoodsSoldCents": 195,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:expense:rent_shop_main_day_0001",
+            "transactionId": "expense:rent_shop_main_day_0001",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 1,
+              "minuteOfDay": 600
+            },
+            "type": "expense",
+            "cashDeltaCents": -1000,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 1000
+          },
+          {
+            "entryId": "entry:expense:wage_employee_young_clerk_day_0001",
+            "transactionId": "expense:wage_employee_young_clerk_day_0001",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 1,
+              "minuteOfDay": 1140
+            },
+            "type": "expense",
+            "cashDeltaCents": -1100,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 1100
+          },
+          {
+            "entryId": "entry:expense:wage_employee_market_helper_day_0001",
+            "transactionId": "expense:wage_employee_market_helper_day_0001",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 1,
+              "minuteOfDay": 1140
+            },
+            "type": "expense",
+            "cashDeltaCents": -1050,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 1050
+          }
+        ],
+        "summary": {
+          "shopId": "shop_main",
+          "dayIndex": 1,
+          "purchaseSpendingCents": 0,
+          "salesRevenueCents": 0,
+          "costOfGoodsSoldCents": 0,
+          "grossProfitCents": 0,
+          "operatingExpenseCents": 3150,
+          "netProfitCents": -3150,
+          "foodWasteCents": 0,
+          "equipmentCapitalSpendingCents": 0,
+          "netCashChangeCents": -3150,
+          "remainingInventoryValueCents": 585
+        },
+        "paused": false,
+        "sleepOpen": false,
+        "managementOpen": false,
+        "save": {
+          "outcome": "saved",
+          "stage": "storage_main",
+          "errorCode": "SAVE_OK",
+          "message": "主存档已写入，上一份有效存档已保留为备份。",
+          "savedAt": "2026-12-30T11:18:42.690Z",
+          "saveId": "save-2026-12-30T11:18:42.690Z",
+          "backupUpdated": true
+        },
+        "operatingMinute": 2582,
+        "finance": {
+          "wagesPaidCents": 2150,
+          "rentPaidCents": 1000,
+          "totalPaidCents": 3150,
+          "unpaidCents": 0,
+          "overdueCents": 0,
+          "pendingBills": 0
+        },
+        "bills": [
+          {
+            "billId": "rent_shop_main_day_0001",
+            "kind": "rent",
+            "amountCents": 1000,
+            "dueAtMinute": 2040,
+            "graceUntilMinute": 2220,
+            "status": "paid",
+            "paidAtMinute": 2040
+          },
+          {
+            "billId": "wage_employee_young_clerk_day_0001",
+            "kind": "wage",
+            "employeeId": "employee_young_clerk",
+            "dayIndex": 1,
+            "amountCents": 1100,
+            "dueAtMinute": 2580,
+            "graceUntilMinute": 2760,
+            "status": "paid",
+            "paidAtMinute": 2580
+          },
+          {
+            "billId": "wage_employee_market_helper_day_0001",
+            "kind": "wage",
+            "employeeId": "employee_market_helper",
+            "dayIndex": 1,
+            "amountCents": 1050,
+            "dueAtMinute": 2580,
+            "graceUntilMinute": 2760,
+            "status": "paid",
+            "paidAtMinute": 2580
+          }
+        ],
+        "financeMinute": 2582,
+        "weatherMinute": 2582,
+        "financeRules": {
+          "schemaVersion": 1,
+          "employeeDailyWageCents": 1000,
+          "dailyRentCents": 1000,
+          "wageDueMinuteOfDay": 1140,
+          "rentDueMinuteOfDay": 600,
+          "graceMinutes": 180,
+          "firstBillDayIndex": 1
+        }
+      }
+    },
+    {
+      "label": "no runtime or network errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "url": "http://127.0.0.1:18048/town-shop-044/"
+}
