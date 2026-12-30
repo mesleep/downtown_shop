@@ -1549,7 +1549,7 @@ export class GameBootstrap extends Component {
     if(!this.dailyActionAllowed()){this.debugView?.showMessage("请回到店内现场并解除暂停后操作。");return;}
     const state=r.shopOperation.getState();this.pendingOpenEditorAfterClose=false;
     const ok=state==="open"?r.requestShopClosing():state==="closing"?r.cancelShopClosing():r.reopenShop();
-    if(ok){if(state!=="open")this.retryStoryAt=Math.max(this.retryStoryAt,r.getOperatingMinute()+10);if(state==="open"&&r.tryFinishShopClosing())this.handleShopClosedTransition();else this.debugView?.showMessage(state==="open"?"停止接新客，现有顾客安全离店。":"已开门营业。");this.autoSaveIfSafe(true);}else this.debugView?.showMessage("当前无法改变营业状态，请完成工作或装修。");
+    if(ok){if(state==="open"&&r.tryFinishShopClosing())this.handleShopClosedTransition();else this.debugView?.showMessage(state==="open"?"停止接新客，现有顾客安全离店。":"已开门营业。");this.autoSaveIfSafe(true);}else this.debugView?.showMessage("当前无法改变营业状态，请完成工作或装修。");
     this.clearInput();this.managementInputGuard=true;this.refreshHud();
   }
   private openDailySleepPanel():void{
