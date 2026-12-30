@@ -1530,7 +1530,7 @@ export class GameBootstrap extends Component {
     const runtime=this.runtime;
     if(!runtime||!isControlledBackroomRest(runtime.storeLayout.getDefinition())||runtime.navigation.getCurrentRegion().id!=="scene_shop"||this.isManagementPanelOpen())return;
     this.closeShopOperationMenu();this.hideCustomerIntent();this.clearInput();this.fractionalMilliseconds=0;
-    this.restChairPanel=new ModalController(this.node,this.getViewportSize(),"后仓休息椅 · 现场安装",()=>this.closeManagementPanel(true),undefined,{width:640,height:450});
+    this.restChairPanel=new ModalController(this.node,this.getViewportSize(),"休息椅",()=>this.closeManagementPanel(true),undefined,{width:640,height:450});
     this.renderRestChairPanel();this.refreshHud();
   }
   /** Quote is expensive geometry validation; only read on open, explicit refresh or attempted purchase. */
