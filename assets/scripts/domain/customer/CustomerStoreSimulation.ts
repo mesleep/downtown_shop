@@ -139,6 +139,8 @@ export class CustomerStoreSimulation {
   }
   public isCrowdMode():boolean{return this.crowd;}
   public isPreparedFoodMode():boolean{return this.foodMode;}
+  /** Admission cap; already-restored visitors may finish before the next admission. */
+  public getEffectiveActiveLimit():number{return this.foodMode?Math.min(4,this.registry.config.spawnRules.maxActiveCustomers):this.registry.config.spawnRules.maxActiveCustomers;}
   public estimateTravelMinutes(customerId:string,targetPointId:string):number|null {
     const c=this.active.find(v=>v.id===customerId);if(!c)return null;
     const journey=redirectCrowdJourney(this.route,c.journey,targetPointId);
@@ -346,7 +348,8 @@ export class CustomerStoreSimulation {
       if (browseUntilMinute !== c.browseUntilMinute) this.active[index] = copy({ ...c, browseUntilMinute });
       return true;
     }
-    const patienceDeadlineMinute = Math.min(c.patienceDeadlineMinute + bonusMinutes, c.statusSinceMinute + a.patienceMinutesMax + CONSULTATION_HELP_MAX_BONUS_MINUTES);
+    const deadline = Math.min(c.patienceDeadlineMinute + bonusMinutes, c.statusSinceMinute + a.patienceMinutesMax + CONSULTATION_HELP_MAX_BONUS_MINUTES+(this.foodMode?60:0));
+    const patienceDeadlineMinute = this.foodMode?Math.max(c.patienceDeadlineMinute,deadline):deadline;
     if (patienceDeadlineMinute !== c.patienceDeadlineMinute) this.active[index] = copy({ ...c, patienceDeadlineMinute });
     return true;
   }
@@ -427,6 +430,10 @@ export class CustomerStoreSimulation {
     this.reconcileQueue();
   }
 
+  /** Only the explicit v11 mode excludes a bounded, estimated normal walk from waiting patience. */
+  private travelAllowance(journey:CustomerJourneyState):number{
+    return this.foodMode?Math.min(30,Math.ceil(remainingJourneyDistance(this.route,journey)/64)):0;
+  }
   private foodClaim(c:StoreCustomerRecord,pointIds:readonly string[]):string|null{
     return this.claimPoint(pointIds,c.id,c.journey.path[c.journey.targetIndex]!);
   }
@@ -462,7 +469,8 @@ export class CustomerStoreSimulation {
       if(!moved)return this.foodWait(c);
       c=moved;
       if(!isJourneyArrived(c.journey))return c;
-      const v=food.requestMeal({customerId:c.id,stationId:f.stationId,recipeId:f.recipeId,budgetCents:c.budgetCents,dineIn:f.dineIn,patienceMinutes:c.patienceMinutes},t);
+      const queueWalk=Math.max(0,...this.route.queuePointIds.map(id=>this.travelAllowance(this.redirect(c,id))));
+      const v=food.requestMeal({customerId:c.id,stationId:f.stationId,recipeId:f.recipeId,budgetCents:c.budgetCents,dineIn:f.dineIn,patienceMinutes:c.patienceMinutes+queueWalk},t);
       return {...c,status:"waiting_for_food",statusSinceMinute:t,patienceDeadlineMinute:v.deadline};
     }
     if(!visit)throw Error("CUSTOMER_FOOD_VISIT_MISSING");
@@ -504,12 +512,14 @@ export class CustomerStoreSimulation {
       for(const offer of offers){
         const access=this.route.shelfAccessPoints.find(a=>a.containerId===offer.containerId);
         const target=access?this.foodClaim(c,access.ports?.map(p=>p.pointId)??[access.pointId]):null;
-        if(target)return {...c,foodJourney:{...f,addonOffer:offer},journey:this.redirect(c,target)};
+        if(target){const journey=this.redirect(c,target);
+          return {...c,foodJourney:{...f,addonOffer:offer},journey,patienceDeadlineMinute:Math.min(c.statusSinceMinute+c.patienceMinutes+60,c.patienceDeadlineMinute+this.travelAllowance(journey))};
+        }
       }
       if(offers.length>0)return this.foodWait(c);
       if(this.queue.isFull())return this.foodWait(c);
       const order=food.reserveAddonOrder(c.id,t);
-      return order?this.queueFoodOrder(c,t,order.orderId,t+c.patienceMinutes):this.departPaidFood(c,t);
+      return order?this.queueFoodOrder(c,t,order.orderId,t+c.patienceMinutes+Math.max(0,...this.route.queuePointIds.map(id=>this.travelAllowance(this.redirect(c,id))))):this.departPaidFood(c,t);
     }
     throw Error("CUSTOMER_FOOD_PHASE");
   }
@@ -554,8 +564,11 @@ export class CustomerStoreSimulation {
       if(recipe){
         const targets=this.foodTargets().stations;
         const id=this.claimPoint(targets.map(x=>x.orderPointId),c.id,c.journey.path[c.journey.targetIndex]!);
-        const station=targets.find(x=>x.orderPointId===id);
-        if(station&&id)return {...c,status:"walking_to_food_order",statusSinceMinute:t,patienceDeadlineMinute:t+c.patienceMinutes,foodJourney:{stationId:station.id,recipeId:recipe.id,dineIn:recipe.kind==="main"||this.food.getAvailableSeats().length>0&&this.random.nextUint32()%100<70,mealPaid:false,addonOffer:null},journey:this.redirect(c,id)};
+        const station=targets.find(x=>x.orderPointId===id)??targets.slice().sort((a,b)=>this.travelAllowance(this.redirect(c,a.orderPointId))-this.travelAllowance(this.redirect(c,b.orderPointId))||a.id.localeCompare(b.id))[0];
+        if(station){
+          const allowance=this.travelAllowance(this.redirect(c,station.orderPointId));
+          return {...c,status:"walking_to_food_order",statusSinceMinute:t,patienceDeadlineMinute:t+c.patienceMinutes+allowance,foodJourney:{stationId:station.id,recipeId:recipe.id,dineIn:recipe.kind==="main"||this.food.getAvailableSeats().length>0&&this.random.nextUint32()%100<70,mealPaid:false,addonOffer:null},journey:id?this.redirect(c,id):c.journey};
+        }
       }
     }
     const a = this.registry.getArchetype(c.archetypeId)!; const offers = this.query.getShelfOffers(c.shopId);
@@ -596,13 +609,16 @@ export class CustomerStoreSimulation {
     const from=c.journey.path[c.journey.targetIndex]!;
     const target=this.crowd?this.claimPoint(access.ports?.map(p=>p.pointId)??[access.pointId],c.id,from):access.pointId;
     if(target===null)return {...c,intent,plan,patienceDeadlineMinute:planPatienceDeadlineMinute,crowdWaitMinutes:(c.crowdWaitMinutes??0)+1};
-    return { ...c, status: "walking_to_shelf", statusSinceMinute: t, intent, plan, patienceDeadlineMinute: planPatienceDeadlineMinute,
-      journey: this.redirect(c,target) };
+    const journey=this.redirect(c,target);
+    return { ...c, status: "walking_to_shelf", statusSinceMinute: t, intent, plan, patienceDeadlineMinute: planPatienceDeadlineMinute+this.travelAllowance(journey),
+      journey };
   }
   private crowdSeekShelf(c:StoreCustomerRecord,t:number):StoreCustomerRecord {
     const access=this.route.shelfAccessPoints.find(x=>x.containerId===c.plan?.lines[0]?.containerId);
     const target=access?this.claimPoint(access.ports?.map(p=>p.pointId)??[access.pointId],c.id,c.journey.path[c.journey.targetIndex]!):null;
-    return target?{...c,status:"walking_to_shelf",statusSinceMinute:t,journey:this.redirect(c,target)}:{...c,crowdWaitMinutes:(c.crowdWaitMinutes??0)+1};
+    if(!target)return {...c,crowdWaitMinutes:(c.crowdWaitMinutes??0)+1};
+    const journey=this.redirect(c,target);
+    return {...c,status:"walking_to_shelf",statusSinceMinute:t,journey,patienceDeadlineMinute:c.patienceDeadlineMinute+this.travelAllowance(journey)};
   }
   private accepts(c: StoreCustomerRecord, o: ShelfOffer): boolean {
     const assessment = this.policy.assess(c.shopId, o);
@@ -631,7 +647,8 @@ export class CustomerStoreSimulation {
     const seat = this.queue.join(c.id, t);
     if (seat < 0) { try { this.gateway.cancel(orderId); } catch { /* 不吞掉孤立预留 */ } return { ...c, status: "waiting_for_queue", statusSinceMinute: t, nextOrderAttempt: attempt + 1 }; }
     const queuePointId = this.queue.getQueuePointId(c.id)!;
-    return { ...c, status: "walking_to_queue", statusSinceMinute: t, orderId, nextOrderAttempt: attempt + 1, journey: this.redirect(c,queuePointId) };
+    const journey=this.redirect(c,queuePointId);
+    return { ...c, status: "walking_to_queue", statusSinceMinute: t, orderId, nextOrderAttempt: attempt + 1, journey,patienceDeadlineMinute:c.patienceDeadlineMinute+this.travelAllowance(journey) };
   }
   private reconcileQueue(): void {
     // 队首离开后仅让后续顾客在到达当前点时逐段前移；绝不瞬移、不改变FIFO顺序。
@@ -691,12 +708,13 @@ export class CustomerStoreSimulation {
   private maybeSpawn(): void {
     if (!this.spawningEnabled) return; // TASK-015D：打烊中/已打烊不生成新顾客（不消费随机）
     const r = this.registry.config.spawnRules;
+    const activeLimit=this.getEffectiveActiveLimit();
     if (this.atMinute % r.checkIntervalMinutes !== 0) return;
     const minuteOfDay = this.atMinute % 1440;
-    if (minuteOfDay < r.visitStartMinuteOfDay || minuteOfDay >= r.visitEndMinuteOfDay || this.active.length >= r.maxActiveCustomers) return;
+    if (minuteOfDay < r.visitStartMinuteOfDay || minuteOfDay >= r.visitEndMinuteOfDay || this.active.length >= activeLimit) return;
     const spawnMultiplierBps = Math.max(0, this.policy.spawnProbabilityMultiplierBps?.(this.registry.config.shopId) ?? 10000);
     const effectiveSpawnProbabilityBps = Math.max(0, Math.min(10000, Math.round(r.spawnProbabilityBps * spawnMultiplierBps / 10000)));
-    for (let i = 0; i < r.maxSpawnPerCheck && this.active.length < r.maxActiveCustomers; i += 1) {
+    for (let i = 0; i < r.maxSpawnPerCheck && this.active.length < activeLimit; i += 1) {
       let crowdBrowse:string|null=null;
       if(this.crowd){
         const entry=this.route.points.find(p=>p.id===this.route.entrancePointId)!.position;
@@ -799,7 +817,7 @@ export class CustomerStoreSimulation {
         || !Number.isSafeInteger(c.browseUntilMinute) || c.browseUntilMinute < 0
         || c.browseUntilMinute > (this.crowd?last:c.arrivedAtMinute) + a!.browsingMinutesMax + CONSULTATION_HELP_MAX_BONUS_MINUTES
         || !Number.isSafeInteger(c.patienceDeadlineMinute) || c.patienceDeadlineMinute < 0
-        || c.patienceDeadlineMinute > c.statusSinceMinute + a!.patienceMinutesMax + CONSULTATION_HELP_MAX_BONUS_MINUTES) fail("durations");
+        || c.patienceDeadlineMinute > c.statusSinceMinute + a!.patienceMinutesMax + CONSULTATION_HELP_MAX_BONUS_MINUTES+(this.foodMode?60:0)) fail("durations");
       let journey: CustomerJourneyState; try { journey = validateCustomerJourney(this.route, c.journey); } catch { return fail("journey"); }
       if (!this.crowd&&c.status === "walking_to_browse" && journey.path[0] !== this.route.entrancePointId) fail("walkStart");
       if (!Number.isSafeInteger(c.nextOrderAttempt) || c.nextOrderAttempt < 1) fail("attempt");

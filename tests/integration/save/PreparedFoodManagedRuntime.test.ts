@@ -48,17 +48,32 @@ describe("v11 prepared food live management graph",()=>{
   const warehouse=r.config.getPrimaryShop().warehouseContainerId;
   r.economy.purchaseStock({purchaseId:"food-integration",shopId:r.economy.shopId,supplierId:"supplier_market",lines:items},r.session.getTime());
   for(const i of items.filter(x=>!materials.includes(x.itemId)))r.economy.transferStock({transferId:"food-integrate-"+i.itemId,shopId:r.economy.shopId,itemId:i.itemId,quantity:i.quantity,fromContainerId:warehouse,toContainerId:"shop_shelf_snacks"});
-  let restored=false;const seen=new Set<string>();
+  let restored=false;const seen=new Set<string>();let peak=0,dining=false,paidRecovery=false;
   for(let n=0;n<700;n++){
    tick(r,1);
-   for(const visit of r.preparedFood!.getVisits())seen.add(visit.status);
+   const active=r.customerSimulation.getActiveCustomers();
+   peak=Math.max(peak,active.length);
+   for(const c of active)for(const other of active.filter(v=>v.id<c.id)){
+     const a=r.customerSimulation.getCustomerLocation(c.id)!,b=r.customerSimulation.getCustomerLocation(other.id)!;
+     expect(Math.hypot(a.x-b.x,a.y-b.y)).toBeGreaterThanOrEqual(32-1e-6);
+   }
+   for(const visit of r.preparedFood!.getVisits()){
+     seen.add(visit.status);
+     if(visit.status==="dining"){
+       const seat=r.foodBridge!.getSpace().seats.find(s=>s.id===visit.seatId)!;
+       const position=r.customerSimulation.getCustomerLocation(visit.customerId)!;
+       expect(Math.hypot(seat.position.x-position.x,seat.position.y-position.y)).toBeLessThanOrEqual(12);
+       dining=true;
+       if(!paidRecovery){const snapshot=r.exportSaveSnapshot(save);expect(GameRuntime.restoreFromSave(snapshot,config).exportSaveSnapshot(save)).toEqual(snapshot);paidRecovery=true;}
+     }
+   }
    if(!restored&&r.preparedFood!.getVisits().some(v=>v.status==="cooking"||v.status==="ready")){
     const snapshot=r.exportSaveSnapshot(save);expect(GameRuntime.restoreFromSave(snapshot,config).exportSaveSnapshot(save)).toEqual(snapshot);restored=true;
    }
   }
   const meals=r.economy.getOrders().filter(o=>o.orderId.startsWith("food_order_")&&o.status==="completed");
-  console.info("actual v11 full runtime",Array.from(seen),meals.length,r.customerSimulation.getOperatingStatistics());
-  expect(restored).toBe(true);expect(meals.length).toBeGreaterThan(0);expect(seen.has("cooking")).toBe(true);
+  console.info("actual v11 full runtime",Array.from(seen),meals.length,{peak,dining,paidRecovery,stats:r.customerSimulation.getOperatingStatistics()});
+  expect(restored).toBe(true);expect(paidRecovery).toBe(true);expect(meals.length).toBeGreaterThanOrEqual(2);expect(seen.has("cooking")).toBe(true);expect(dining).toBe(true);expect(peak).toBeGreaterThan(1);expect(peak).toBeLessThanOrEqual(4);
   const final=r.exportSaveSnapshot(save);expect(GameRuntime.restoreFromSave(final,config).exportSaveSnapshot(save)).toEqual(final);
  });
 

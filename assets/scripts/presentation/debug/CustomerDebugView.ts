@@ -73,7 +73,7 @@ export class CustomerDebugView {
     const counts: Record<string, number> = {};
     for (const c of active) counts[c.status] = (counts[c.status] ?? 0) + 1;
     const lines: string[] = [
-      `运行中  当前顾客 ${active.length}/${simulation.getRegistry().config.spawnRules.maxActiveCustomers}`,
+      `运行中  当前顾客 ${active.length}/${("getEffectiveActiveLimit" in simulation?simulation.getEffectiveActiveLimit():simulation.getRegistry().config.spawnRules.maxActiveCustomers)}`,
       `浏览 ${counts.browsing ?? 0} · 选购/候补 ${(counts.walking_to_shelf ?? 0) + (counts.selecting ?? 0) + (counts.waiting_for_queue ?? 0)} · 排队 ${(counts.walking_to_queue ?? 0) + (counts.queued ?? 0)} · 离店 ${counts.leaving ?? 0}`,
       "",
     ];
