@@ -1,0 +1,855 @@
+{
+  "samples": [
+    {
+      "who": "worker",
+      "label": "worker-initial",
+      "position": {
+        "x": 1,
+        "y": 2
+      },
+      "depth": {
+        "order": [
+          "store",
+          "@worker",
+          "large",
+          "plant",
+          "small1",
+          "small2",
+          "cash",
+          "@player"
+        ],
+        "cycles": []
+      },
+      "head": [
+        43,
+        76,
+        73
+      ],
+      "face": [
+        241,
+        196,
+        161
+      ],
+      "body": [
+        230,
+        214,
+        182
+      ],
+      "leftFoot": [
+        200,
+        164,
+        120
+      ],
+      "rightFoot": [
+        200,
+        164,
+        120
+      ],
+      "headVisible": true,
+      "faceVisible": true,
+      "bodyVisible": true,
+      "feetVisible": false
+    },
+    {
+      "who": "player",
+      "label": "player-middle-edge",
+      "position": {
+        "x": 3,
+        "y": 2
+      },
+      "depth": {
+        "order": [
+          "store",
+          "@worker",
+          "large",
+          "@player",
+          "plant",
+          "small1",
+          "small2",
+          "cash"
+        ],
+        "cycles": []
+      },
+      "head": [
+        76,
+        53,
+        45
+      ],
+      "face": [
+        241,
+        196,
+        161
+      ],
+      "body": [
+        184,
+        123,
+        85
+      ],
+      "leftFoot": [
+        71,
+        62,
+        53
+      ],
+      "rightFoot": [
+        71,
+        62,
+        53
+      ],
+      "headVisible": true,
+      "faceVisible": true,
+      "bodyVisible": true,
+      "feetVisible": true
+    },
+    {
+      "who": "player",
+      "label": "player-middle",
+      "position": {
+        "x": 2,
+        "y": 2
+      },
+      "depth": {
+        "order": [
+          "store",
+          "@worker",
+          "large",
+          "@player",
+          "plant",
+          "small1",
+          "small2",
+          "cash"
+        ],
+        "cycles": []
+      },
+      "head": [
+        76,
+        53,
+        45
+      ],
+      "face": [
+        241,
+        196,
+        161
+      ],
+      "body": [
+        184,
+        123,
+        85
+      ],
+      "leftFoot": [
+        200,
+        164,
+        120
+      ],
+      "rightFoot": [
+        200,
+        164,
+        120
+      ],
+      "headVisible": true,
+      "faceVisible": true,
+      "bodyVisible": true,
+      "feetVisible": false
+    },
+    {
+      "who": "player",
+      "label": "player-front",
+      "position": {
+        "x": 3,
+        "y": 4
+      },
+      "depth": {
+        "order": [
+          "store",
+          "@worker",
+          "large",
+          "plant",
+          "small1",
+          "@player",
+          "small2",
+          "cash"
+        ],
+        "cycles": []
+      },
+      "head": [
+        76,
+        53,
+        45
+      ],
+      "face": [
+        241,
+        196,
+        161
+      ],
+      "body": [
+        184,
+        123,
+        85
+      ],
+      "leftFoot": [
+        71,
+        62,
+        53
+      ],
+      "rightFoot": [
+        71,
+        62,
+        53
+      ],
+      "headVisible": true,
+      "faceVisible": true,
+      "bodyVisible": true,
+      "feetVisible": true
+    },
+    {
+      "who": "player",
+      "label": "player-behind",
+      "position": {
+        "x": 3,
+        "y": 0
+      },
+      "depth": {
+        "order": [
+          "store",
+          "@player",
+          "@worker",
+          "large",
+          "plant",
+          "small1",
+          "small2",
+          "cash"
+        ],
+        "cycles": []
+      },
+      "head": [
+        76,
+        53,
+        45
+      ],
+      "face": [
+        241,
+        196,
+        161
+      ],
+      "body": [
+        184,
+        123,
+        85
+      ],
+      "leftFoot": [
+        200,
+        164,
+        120
+      ],
+      "rightFoot": [
+        200,
+        164,
+        120
+      ],
+      "headVisible": true,
+      "faceVisible": true,
+      "bodyVisible": true,
+      "feetVisible": false
+    },
+    {
+      "who": "player",
+      "label": "player-right",
+      "position": {
+        "x": 5,
+        "y": 2
+      },
+      "depth": {
+        "order": [
+          "store",
+          "@worker",
+          "large",
+          "plant",
+          "small1",
+          "@player",
+          "small2",
+          "cash"
+        ],
+        "cycles": []
+      },
+      "head": [
+        76,
+        53,
+        45
+      ],
+      "face": [
+        241,
+        196,
+        161
+      ],
+      "body": [
+        184,
+        123,
+        85
+      ],
+      "leftFoot": [
+        200,
+        164,
+        120
+      ],
+      "rightFoot": [
+        200,
+        164,
+        120
+      ],
+      "headVisible": true,
+      "faceVisible": true,
+      "bodyVisible": true,
+      "feetVisible": false
+    },
+    {
+      "who": "player",
+      "label": "player-left",
+      "position": {
+        "x": 1,
+        "y": 3
+      },
+      "depth": {
+        "order": [
+          "store",
+          "@worker",
+          "@player",
+          "large",
+          "plant",
+          "small1",
+          "small2",
+          "cash"
+        ],
+        "cycles": []
+      },
+      "head": [
+        76,
+        53,
+        45
+      ],
+      "face": [
+        241,
+        196,
+        161
+      ],
+      "body": [
+        184,
+        123,
+        85
+      ],
+      "leftFoot": [
+        71,
+        62,
+        53
+      ],
+      "rightFoot": [
+        70,
+        61,
+        51
+      ],
+      "headVisible": true,
+      "faceVisible": true,
+      "bodyVisible": true,
+      "feetVisible": false
+    },
+    {
+      "who": "worker",
+      "label": "worker-moving-0",
+      "position": {
+        "x": 1,
+        "y": 2
+      },
+      "depth": {
+        "order": [
+          "store",
+          "@worker",
+          "large",
+          "plant",
+          "small1",
+          "small2",
+          "cash",
+          "@player"
+        ],
+        "cycles": []
+      },
+      "head": [
+        43,
+        76,
+        73
+      ],
+      "face": [
+        241,
+        196,
+        161
+      ],
+      "body": [
+        230,
+        214,
+        182
+      ],
+      "leftFoot": [
+        200,
+        164,
+        120
+      ],
+      "rightFoot": [
+        200,
+        164,
+        120
+      ],
+      "headVisible": true,
+      "faceVisible": true,
+      "bodyVisible": true,
+      "feetVisible": false
+    },
+    {
+      "who": "worker",
+      "label": "worker-moving-1",
+      "position": {
+        "x": 1.3750750000000018,
+        "y": 2
+      },
+      "depth": {
+        "order": [
+          "store",
+          "@worker",
+          "large",
+          "plant",
+          "small1",
+          "small2",
+          "cash",
+          "@player"
+        ],
+        "cycles": []
+      },
+      "head": [
+        43,
+        76,
+        73
+      ],
+      "face": [
+        241,
+        196,
+        161
+      ],
+      "body": [
+        230,
+        214,
+        182
+      ],
+      "leftFoot": [
+        200,
+        164,
+        120
+      ],
+      "rightFoot": [
+        200,
+        164,
+        120
+      ],
+      "headVisible": true,
+      "faceVisible": true,
+      "bodyVisible": true,
+      "feetVisible": false
+    },
+    {
+      "who": "worker",
+      "label": "worker-moving-2",
+      "position": {
+        "x": 2,
+        "y": 2
+      },
+      "depth": {
+        "order": [
+          "store",
+          "large",
+          "@worker",
+          "plant",
+          "small1",
+          "small2",
+          "cash",
+          "@player"
+        ],
+        "cycles": []
+      },
+      "head": [
+        43,
+        76,
+        73
+      ],
+      "face": [
+        241,
+        196,
+        161
+      ],
+      "body": [
+        230,
+        214,
+        182
+      ],
+      "leftFoot": [
+        200,
+        164,
+        120
+      ],
+      "rightFoot": [
+        200,
+        164,
+        120
+      ],
+      "headVisible": true,
+      "faceVisible": true,
+      "bodyVisible": true,
+      "feetVisible": false
+    },
+    {
+      "who": "worker",
+      "label": "worker-moving-3",
+      "position": {
+        "x": 2,
+        "y": 2
+      },
+      "depth": {
+        "order": [
+          "store",
+          "large",
+          "@worker",
+          "plant",
+          "small1",
+          "small2",
+          "cash",
+          "@player"
+        ],
+        "cycles": []
+      },
+      "head": [
+        43,
+        76,
+        73
+      ],
+      "face": [
+        241,
+        196,
+        161
+      ],
+      "body": [
+        230,
+        214,
+        182
+      ],
+      "leftFoot": [
+        200,
+        164,
+        120
+      ],
+      "rightFoot": [
+        200,
+        164,
+        120
+      ],
+      "headVisible": true,
+      "faceVisible": true,
+      "bodyVisible": true,
+      "feetVisible": false
+    },
+    {
+      "who": "worker",
+      "label": "worker-moving-4",
+      "position": {
+        "x": 2.3750749999999985,
+        "y": 2
+      },
+      "depth": {
+        "order": [
+          "store",
+          "large",
+          "@worker",
+          "plant",
+          "small1",
+          "small2",
+          "cash",
+          "@player"
+        ],
+        "cycles": []
+      },
+      "head": [
+        43,
+        76,
+        73
+      ],
+      "face": [
+        241,
+        196,
+        161
+      ],
+      "body": [
+        230,
+        214,
+        182
+      ],
+      "leftFoot": [
+        200,
+        164,
+        120
+      ],
+      "rightFoot": [
+        200,
+        164,
+        120
+      ],
+      "headVisible": true,
+      "faceVisible": true,
+      "bodyVisible": true,
+      "feetVisible": false
+    },
+    {
+      "who": "worker",
+      "label": "worker-moving-5",
+      "position": {
+        "x": 3.187424999999999,
+        "y": 2
+      },
+      "depth": {
+        "order": [
+          "store",
+          "large",
+          "plant",
+          "@worker",
+          "small1",
+          "small2",
+          "cash",
+          "@player"
+        ],
+        "cycles": []
+      },
+      "head": [
+        43,
+        76,
+        73
+      ],
+      "face": [
+        241,
+        196,
+        161
+      ],
+      "body": [
+        230,
+        214,
+        182
+      ],
+      "leftFoot": [
+        71,
+        62,
+        53
+      ],
+      "rightFoot": [
+        71,
+        62,
+        53
+      ],
+      "headVisible": true,
+      "faceVisible": true,
+      "bodyVisible": true,
+      "feetVisible": true
+    },
+    {
+      "who": "worker",
+      "label": "worker-moving-6",
+      "position": {
+        "x": 4,
+        "y": 2
+      },
+      "depth": {
+        "order": [
+          "store",
+          "large",
+          "plant",
+          "small1",
+          "@worker",
+          "small2",
+          "cash",
+          "@player"
+        ],
+        "cycles": []
+      },
+      "head": [
+        43,
+        76,
+        73
+      ],
+      "face": [
+        241,
+        196,
+        161
+      ],
+      "body": [
+        230,
+        214,
+        182
+      ],
+      "leftFoot": [
+        200,
+        164,
+        120
+      ],
+      "rightFoot": [
+        200,
+        164,
+        120
+      ],
+      "headVisible": true,
+      "faceVisible": true,
+      "bodyVisible": true,
+      "feetVisible": false
+    },
+    {
+      "who": "worker",
+      "label": "worker-moving-7",
+      "position": {
+        "x": 4,
+        "y": 2.8250750000000022
+      },
+      "depth": {
+        "order": [
+          "store",
+          "large",
+          "plant",
+          "small1",
+          "@worker",
+          "small2",
+          "cash",
+          "@player"
+        ],
+        "cycles": []
+      },
+      "head": [
+        43,
+        76,
+        73
+      ],
+      "face": [
+        241,
+        196,
+        161
+      ],
+      "body": [
+        230,
+        214,
+        182
+      ],
+      "leftFoot": [
+        71,
+        62,
+        53
+      ],
+      "rightFoot": [
+        125,
+        172,
+        198
+      ],
+      "headVisible": true,
+      "faceVisible": true,
+      "bodyVisible": true,
+      "feetVisible": false
+    },
+    {
+      "who": "player",
+      "label": "rotated-behind",
+      "position": {
+        "x": 1,
+        "y": 3
+      },
+      "depth": {
+        "order": [
+          "store",
+          "@player",
+          "large",
+          "plant",
+          "small1",
+          "@worker",
+          "small2",
+          "cash"
+        ],
+        "cycles": []
+      },
+      "head": [
+        76,
+        53,
+        45
+      ],
+      "face": [
+        241,
+        196,
+        161
+      ],
+      "body": [
+        184,
+        123,
+        85
+      ],
+      "leftFoot": [
+        200,
+        164,
+        120
+      ],
+      "rightFoot": [
+        200,
+        164,
+        120
+      ],
+      "headVisible": true,
+      "faceVisible": true,
+      "bodyVisible": true,
+      "feetVisible": false
+    },
+    {
+      "who": "player",
+      "label": "rotated-front",
+      "position": {
+        "x": 3,
+        "y": 3
+      },
+      "depth": {
+        "order": [
+          "store",
+          "large",
+          "plant",
+          "small1",
+          "@player",
+          "@worker",
+          "small2",
+          "cash"
+        ],
+        "cycles": []
+      },
+      "head": [
+        76,
+        53,
+        45
+      ],
+      "face": [
+        241,
+        196,
+        161
+      ],
+      "body": [
+        184,
+        123,
+        85
+      ],
+      "leftFoot": [
+        71,
+        62,
+        53
+      ],
+      "rightFoot": [
+        71,
+        62,
+        53
+      ],
+      "headVisible": true,
+      "faceVisible": true,
+      "bodyVisible": true,
+      "feetVisible": true
+    }
+  ],
+  "errors": []
+}

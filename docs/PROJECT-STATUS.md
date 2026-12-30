@@ -70,3 +70,5 @@ node_modules/.bin/tsc -p tsconfig.json
 
 ## 2026-12-30 · TASK-026A · NEEDS_REVIEW
 [等距粗格独立原型](tasks/TASK-026-ISO.md)，9 项核心测试、30 项浏览器实测通过；独立单 HTML 可跨设备打开，原 025 保留。
+
+等距原型真实遮挡修订：家具与人物按占地/脚点的前后依赖统一绘制，替换整人置顶方案。14 项核心、12 项实际遮挡、30 项桌面/模拟触摸回归通过，详见 [验收证据](evidence/TASK-026A-natural-depth/README.md)。尚未迁入正式游戏，待主观确认。

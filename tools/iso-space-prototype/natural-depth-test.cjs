@@ -1,0 +1,28 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url');
+const {chromium}=require(process.env.PLAYWRIGHT_CORE||'/Users/a1-6/aiworkplace/.roottools/playwright-core');
+const url=process.env.ISO_URL||pathToFileURL(path.resolve(__dirname,'../../build/iso-space-prototype/index.html')).href;
+const dir=process.env.ISO_EVIDENCE||path.resolve(__dirname,'../../docs/evidence/TASK-026A-natural-depth');fs.mkdirSync(dir,{recursive:true});
+(async()=>{const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});const p=await b.newPage({viewport:{width:1280,height:760}});let samples=[],errors=[];p.on('pageerror',e=>errors.push(e.message));try{
+ await p.goto(url);await p.waitForFunction(()=>window.__iso);await p.waitForTimeout(250);
+ const sample=async(who,label)=>{const d=await p.evaluate(({who})=>{const debug=window.__iso.getDebug(),a=debug[who],c=document.querySelector('canvas'),ctx=c.getContext('2d'),q=window.__iso.project(a.x+.5,a.y+.5);const x=Math.round(q[0]),y=Math.round(q[1]),px=(dx,dy)=>Array.from(ctx.getImageData(x+dx,y+dy,1,1).data).slice(0,3);return {position:a,depth:debug.depth,head:px(0,-46),face:px(0,-35),body:px(0,-20),leftFoot:px(-5,-4),rightFoot:px(5,-4)}},{who});const eq=(a,b)=>String(a)===String(b);const expected=who==='player'?[[76,53,45],[241,196,161],[184,123,85]]:[[43,76,73],[241,196,161],[230,214,182]];const result={...d,headVisible:eq(d.head,expected[0]),faceVisible:eq(d.face,expected[1]),bodyVisible:eq(d.body,expected[2]),feetVisible:eq(d.leftFoot,[71,62,53])&&eq(d.rightFoot,[71,62,53])};samples.push({who,label,...result});console.log(label,JSON.stringify(result));await p.screenshot({path:path.join(dir,label+'.png')});return result;};
+ const clickTile=async(x,y)=>{const z=await p.evaluate(([x,y])=>{const a=window.__iso.project(x+.5,y+.5),r=document.querySelector('canvas').getBoundingClientRect();return [r.x+a[0]*r.width/820,r.y+a[1]*r.height/550]},[x,y]);await p.mouse.click(...z)};
+ const tile=async(x,y)=>{await clickTile(x,y);await p.waitForFunction(([x,y])=>{const a=window.__iso.getDebug().player;return Math.abs(a.x-x)<.015&&Math.abs(a.y-y)<.015},[x,y],{timeout:12000});await p.waitForTimeout(100)};
+ const check=[];const record=(name,yes)=>{check.push({name,pass:!!yes});console.log(yes?'PASS':'FAIL',name)};
+ await sample('worker','worker-initial');
+ await tile(3,2);const edge=await sample('player','player-middle-edge');record('aisle edge not falsely covered by rear long shelf',edge.headVisible&&edge.faceVisible&&edge.feetVisible);
+ await tile(2,2);const middle=await sample('player','player-middle');record('middle aisle correct back shelf > actor > front shelf draw order',middle.depth.order.indexOf('large')<middle.depth.order.indexOf('@player')&&middle.depth.order.indexOf('@player')<middle.depth.order.indexOf('small1'));record('middle aisle actual overlapping lower body naturally occluded',middle.headVisible&&middle.faceVisible&&!middle.feetVisible);
+ await tile(3,4);const front=await sample('player','player-front');record('standing in front of shelf full body visible',front.headVisible&&front.faceVisible&&front.bodyVisible&&front.feetVisible);
+ await tile(3,0);const back=await sample('player','player-behind');record('behind long shelf feet occluded, head visible',back.headVisible&&back.faceVisible&&!back.feetVisible);
+ await tile(5,2);await sample('player','player-right');
+ await tile(1,3);await sample('player','player-left');
+ const old=await p.evaluate(()=>window.__iso.getDebug().player);await clickTile(3,1);await p.waitForTimeout(350);const now=await p.evaluate(()=>window.__iso.getDebug());record('occupied shelf cell still not walkable',now.bad&&Math.hypot(now.player.x-old.x,now.player.y-old.y)<.02);
+ await tile(7,5);await p.locator('#work').click();
+ for(let i=0;i<8;i++){await p.waitForTimeout(280);await sample('worker','worker-moving-'+i);}
+ const workers=samples.filter(a=>a.label.startsWith('worker-moving'));record('worker movement shared correct depth and lower body occlusion',workers.some(a=>a.headVisible&&a.faceVisible&&!a.feetVisible)&&workers.every(a=>a.depth.cycles.length===0));
+ await p.locator('#work').click();await p.locator('#edit').click();await clickTile(2,3);await p.locator('#rotate').click();
+ const rotated=await p.evaluate(()=>window.__iso.getState().objects.find(o=>o.id==='small1'));record('actual existing shelf rotated to perpendicular footprint',rotated.rot===1);
+ await p.locator('#walk').click();await tile(1,3);const left=await sample('player','rotated-behind');record('rotated shelf occludes approaching character when physically overlapping',left.depth.order.indexOf('@player')<left.depth.order.indexOf('small1')&&left.headVisible&&left.faceVisible&&!left.feetVisible);
+ await tile(3,3);const right=await sample('player','rotated-front');record('rotated shelf in back, standing in front is visibly unobstructed',right.depth.order.indexOf('small1')<right.depth.order.indexOf('@player')&&right.headVisible&&right.faceVisible&&right.bodyVisible&&right.feetVisible);
+ record('all tested depth graph orders acyclic',samples.every(a=>a.depth.cycles.length===0));record('no console exceptions',errors.length===0);
+ fs.writeFileSync(path.join(dir,'checks.json'),JSON.stringify(check,null,2));console.log('RESULT',JSON.stringify({passed:check.filter(c=>c.pass).length,total:check.length,errors}));assert.ok(check.every(c=>c.pass));
+ }finally{fs.writeFileSync(path.join(dir,'depth-results.json'),JSON.stringify({samples,errors},null,2));await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

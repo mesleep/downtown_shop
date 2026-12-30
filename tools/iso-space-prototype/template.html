@@ -18,7 +18,7 @@ const G=IsoGrid,$=id=>document.getElementById(id),canvas=$('room'),ctx=canvas.ge
 const TW=84,TH=42,HEIGHT=550,WIDTH=820;
 let state=G.initial(),mode='walk',showGrid=true,showRoute=false,selection=null,pending=null,ghost=null,history=[],seq=0,hover=null,drag=null,hit=[],notice='点击空地让主角走动，或进入装修调整货架',bad=false;
 let player={pos:{...state.entry},target:null,path:[],progress:0,color:'#b87b55'},worker={pos:{x:1,y:2},path:[],progress:0,color:'#5d9991',wait:0,step:0};
-let last=performance.now(),clock=0,routes=[];
+let last=performance.now(),clock=0,routes=[],depthDebug={order:[],cycles:[]};
 const origin=()=>({x:(WIDTH+(state.rows-state.cols)*TW/2)/2,y:114});
 const project=(x,y,z=0)=>{const o=origin(),p=G.project(x,y,o.x,o.y,TW,TH);return [p.x,p.y-z]};
 const tileAt=(sx,sy)=>{const o=origin(),p=G.unproject(sx,sy,o.x,o.y,TW,TH);return {x:Math.floor(p.x),y:Math.floor(p.y)};};
@@ -68,7 +68,8 @@ function drawFurniture(o){const {w,h}=G.size(o),x=o.x,y=o.y,style=G.types[o.type
  if(selection===o.id){polygon(points,'#64b7a233','#d8f1bf',2.8)}
  if(mode==='edit'||o.type==='cashier'||o.type==='storage'){const p=project(x+w/2,y+h/2,o.type==='plant'?53:47);pill(style.name,p[0],p[1]-4,true);}
 }
-function drawActor(actor,workerFlag){const p=project(actor.pos.x+.5,actor.pos.y+.5),x=Math.round(p[0]),y=Math.round(p[1]),moving=actor.path.length>0,step=moving?Math.sin(clock/85)*3:0;ctx.fillStyle='#34443770';ctx.beginPath();ctx.ellipse(x,y+2,13,6,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#473e35';ctx.fillRect(x-8,y-10+step,6,10-step);ctx.fillRect(x+2,y-10-step,6,10+step);ctx.fillStyle=actor.color;ctx.fillRect(x-10,y-30,20,22);ctx.fillStyle='#e0ac85';ctx.fillRect(x-13,y-27,4,13);ctx.fillRect(x+9,y-27,4,13);ctx.fillStyle='#f1c4a1';ctx.fillRect(x-9,y-48,18,20);ctx.fillStyle=workerFlag?'#2b4c49':'#4c352d';ctx.fillRect(x-10,y-49,20,7);ctx.fillRect(x-10,y-45,5,7);ctx.fillRect(x+6,y-45,4,6);ctx.fillStyle='#2d352e';ctx.fillRect(x-5,y-37,2,3);ctx.fillRect(x+4,y-37,2,3);if(workerFlag){ctx.fillStyle='#e6d6b6';ctx.fillRect(x-7,y-25,14,11)}pill(workerFlag?'店员':'你',x,y-57,true)}
+function drawActor(actor,workerFlag){const p=project(actor.pos.x+.5,actor.pos.y+.5),x=Math.round(p[0]),y=Math.round(p[1]),moving=actor.path.length>0,step=moving?Math.sin(clock/85)*3:0;ctx.fillStyle='#34443770';ctx.beginPath();ctx.ellipse(x,y+2,13,6,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#473e35';ctx.fillRect(x-8,y-10+step,6,10-step);ctx.fillRect(x+2,y-10-step,6,10+step);ctx.fillStyle=actor.color;ctx.fillRect(x-10,y-30,20,22);ctx.fillStyle='#e0ac85';ctx.fillRect(x-13,y-27,4,13);ctx.fillRect(x+9,y-27,4,13);ctx.fillStyle='#f1c4a1';ctx.fillRect(x-9,y-48,18,20);ctx.fillStyle=workerFlag?'#2b4c49':'#4c352d';ctx.fillRect(x-10,y-49,20,7);ctx.fillRect(x-10,y-45,5,7);ctx.fillRect(x+6,y-45,4,6);ctx.fillStyle='#2d352e';ctx.fillRect(x-5,y-37,2,3);ctx.fillRect(x+4,y-37,2,3);if(workerFlag){ctx.fillStyle='#e6d6b6';ctx.fillRect(x-7,y-25,14,11)}}
+function drawActorLabel(actor,workerFlag){const p=project(actor.pos.x+.5,actor.pos.y+.5);pill(workerFlag?'店员':'你',Math.round(p[0]),Math.round(p[1])-57,true)}
 function drawGhost(o){if(!o)return;const v=G.candidate(state,o);for(const cell of G.cells(o)){const p=quad(cell.x,cell.y,1,1);polygon(p,v.ok?'#9decc372':'#e46e6280',v.ok?'#d6ffc8':'#ffb5a3',2);if(!v.ok){line([p[0],p[2]],'#ffa791',2);line([p[1],p[3]],'#ffa791',2)}}const {w,h}=G.size(o);const p=project(o.x+w/2,o.y+h/2,10);pill(v.ok?G.types[o.type].name+' '+w+'×'+h:v.reason,p[0],p[1]);}
 function draw(){
  ctx.clearRect(0,0,WIDTH,HEIGHT);ctx.fillStyle='#203a32';ctx.fillRect(0,0,WIDTH,HEIGHT);
@@ -83,13 +84,14 @@ function draw(){
  if(showGrid&&mode==='edit'){for(let y=0;y<state.rows;y++){const p=project(-.15,y+.5);txt(String(y+1),p[0]-10,p[1],11,'#efe0b6')}for(let x=0;x<state.cols;x++){const p=project(x+.5,-.14);txt(String(x+1),p[0]+9,p[1],11,'#efe0b6')}}
  if(showRoute){for(const r of routes){const p=r.path.map(c=>project(c.x+.5,c.y+.5,1));if(p.length>1){line(p,'#3f5b50',6);line(p,'#b6e4a7',3)}for(const t of p){ctx.fillStyle='#c8eaa5';ctx.beginPath();ctx.arc(t[0],t[1],3.1,0,Math.PI*2);ctx.fill()}}}
  if(hover&&G.inside(state,hover.x,hover.y)&&mode==='walk')polygon(quad(hover.x,hover.y,1,1),'#f2eebc44','#f1d486',2);
- hit=[];const entries=state.objects.map(o=>({d:o.x+o.y+G.size(o).w+G.size(o).h-.03,fn:()=>drawFurniture(o)}));
- // Furniture keeps its own depth order. Actor silhouette is a priority legibility layer;
- // even in overlapping projected positions, furniture/preview never paints over a character.
- entries.sort((a,b)=>a.d-b.d).forEach(e=>e.fn());if(ghost)drawGhost(ghost);
- const actors=[{actor:player,isWorker:false},{actor:worker,isWorker:true}];
- actors.sort((a,b)=>(a.actor.pos.x+a.actor.pos.y)-(b.actor.pos.x+b.actor.pos.y));
- for(const item of actors)drawActor(item.actor,item.isWorker);
+ // One shared back-to-front queue for real furniture and character bodies.
+ // The occupied ground rectangle and feet determine the order, not the top of the art.
+ hit=[];const entries=state.objects.map(o=>({bounds:G.furnitureBounds(o),fn:()=>drawFurniture(o)}));
+ entries.push({bounds:G.actorBounds('@player',player.pos),fn:()=>drawActor(player,false)},{bounds:G.actorBounds('@worker',worker.pos),fn:()=>drawActor(worker,true)});
+ depthDebug=G.depthOrder(entries.map(e=>e.bounds));const byId=new Map(entries.map(e=>[e.bounds.id,e]));
+ for(const id of depthDebug.order)byId.get(id).fn();
+ // Editor candidate and overhead labels are UI only; never redraw actor bodies here.
+ if(ghost)drawGhost(ghost);drawActorLabel(player,false);drawActorLabel(worker,true);
 }
 function setHint(s,isBad=false){notice=s;bad=isBad;$('hint').textContent=s;$('hint').classList.toggle('bad',bad)}
 function recompute(){const from={x:Math.round(worker.pos.x),y:Math.round(worker.pos.y)};routes=G.workRoute(state,G.blocked(state,from.x,from.y)?state.entry:from);worker.step=0;const v=G.validate(state);$('dimensions').textContent=state.cols+'×'+state.rows;$('free').textContent=v.free+' 格';$('reach').textContent=v.reachable+' 格';$('route').textContent='示范动线：'+routes.map(r=>r.name+' '+r.steps+' 格').join(' → ')+'｜总长 '+routes.reduce((a,r)=>a+r.steps,0)+' 格';$('expand').disabled=state.rows>=10;$('expand').textContent=state.rows>=10?'示例已扩到上限':'扩建一排 +'+state.cols+' 格';const sel=state.objects.find(o=>o.id===selection);$('selection').textContent=pending?'待放置：'+G.types[pending.type].name+' · '+G.size(pending).w+'×'+G.size(pending).h+' 格':sel?G.types[sel.type].name+' · '+G.size(sel).w+'×'+G.size(sel).h+' 格'+(G.types[sel.type].capacity?' · 容量 '+G.types[sel.type].capacity+' 件':''):'点击家具选中，再点空格移动；或从上方选择新增。';$('rotate').disabled=!sel&&!pending;$('remove').disabled=!sel||['cashier','storage'].includes(sel.type);$('undo').disabled=history.length===0&&!ghost;for(const b of $('palette').children)b.classList.toggle('active',pending?.type===b.dataset.type);}
@@ -118,7 +120,7 @@ window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r'&&mode==='edit
 function move(a,dt,speed){if(!a.path.length)return true;const n=a.path[0],dx=n.x-a.pos.x,dy=n.y-a.pos.y,d=Math.hypot(dx,dy);if(d<speed*dt){a.pos={...n};a.path.shift();return !a.path.length;}a.pos={x:a.pos.x+dx/d*speed*dt,y:a.pos.y+dy/d*speed*dt};return false;}
 function work(dt){if(!showRoute||mode==='edit')return;if(worker.path.length){if(move(worker,dt,2.25))worker.wait=.65;return;}if(worker.wait>0){worker.wait-=dt;return;}if(worker.step>=routes.length)recompute();const segment=routes[worker.step++];if(segment){worker.path=segment.path.slice(1);worker.wait=.45;}else worker.wait=.5;}
 function frame(now){const dt=Math.min(.055,(now-last)/1000);last=now;clock=now;move(player,dt,3.2);work(dt);draw();requestAnimationFrame(frame)}
-window.__iso={getState:()=>G.clone(state),getDebug:()=>({mode,selection,pending,ghost,notice,bad,showGrid,showRoute,player:G.clone(player.pos),worker:G.clone(worker.pos),routes:G.clone(routes)}),project:(x,y,z)=>project(x,y,z),tileAt,canvasSize:{width:WIDTH,height:HEIGHT}};
+window.__iso={getState:()=>G.clone(state),getDebug:()=>({mode,selection,pending,ghost,notice,bad,showGrid,showRoute,player:G.clone(player.pos),worker:G.clone(worker.pos),routes:G.clone(routes),depth:G.clone(depthDebug)}),project:(x,y,z)=>project(x,y,z),tileAt,canvasSize:{width:WIDTH,height:HEIGHT}};
 recompute();requestAnimationFrame(frame);
 })();
 </script></body></html>

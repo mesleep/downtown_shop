@@ -1,0 +1,50 @@
+[
+  {
+    "name": "aisle edge not falsely covered by rear long shelf",
+    "pass": true
+  },
+  {
+    "name": "middle aisle correct back shelf > actor > front shelf draw order",
+    "pass": true
+  },
+  {
+    "name": "middle aisle actual overlapping lower body naturally occluded",
+    "pass": true
+  },
+  {
+    "name": "standing in front of shelf full body visible",
+    "pass": true
+  },
+  {
+    "name": "behind long shelf feet occluded, head visible",
+    "pass": true
+  },
+  {
+    "name": "occupied shelf cell still not walkable",
+    "pass": true
+  },
+  {
+    "name": "worker movement shared correct depth and lower body occlusion",
+    "pass": true
+  },
+  {
+    "name": "actual existing shelf rotated to perpendicular footprint",
+    "pass": true
+  },
+  {
+    "name": "rotated shelf occludes approaching character when physically overlapping",
+    "pass": true
+  },
+  {
+    "name": "rotated shelf in back, standing in front is visibly unobstructed",
+    "pass": true
+  },
+  {
+    "name": "all tested depth graph orders acyclic",
+    "pass": true
+  },
+  {
+    "name": "no console exceptions",
+    "pass": true
+  }
+]
