@@ -29,3 +29,9 @@ Use optional customer mode `crowd-v1`, v9 outer + customer section v3; old v1–
 - 035A H5 实建失败证据：Creator 3.8.8 Web Mobile 默认转译把 `[...new Set(...) ]` 降成 `[].concat(Set)`，导致新局配置导入取不到货架 variant，核心 Node 测试无法复现。改用显式 Array.from，重新构建及验收。
 
 - 035A 第二次浏览器走到08:37时，Creator同样错误转译两个直接 Map spread（crowdPositions/crowdClaims）；明确改 Array.from(map.entries())，不会将 Map 对象误当坐标。
+
+## 16:28 v11 热食正式接线约定（实施前）
+- v10已实际构建并单独18036隔离验收；v11 新入口只能在完成联合验收后单独18037发布。新增 food-v1 layout派生和 prepared-food-v1 商品扩展参与同一 configFingerprint，旧模式不载入食品扩展。新/继续选择明确，独立origin避免破坏旧档；不同配置指纹的跨版本导入明确拒绝，旧入口仍可继续，不猜测迁移。
+- Restaurant 或热食模块不是第二家店。统一工厂用 committed layout+实际route解析 PreparedFoodSpace，创建准备服务 FoodSpatialPort 的闭包，提供真实顾客脚位、实际站位/座位/附件点和 roster.getFoodWorkerOffers；厨师同一 EmployeeAutomation 实地判断到站，interruptWorker 在真实取消/损耗路径释放。恢复依次布局、真实经济、顾客快照、收银、就业/员工、餐饮状态，完成后调用 customer.validatePreparedFoodLinks，校验工位/座位/真实订单及同一时钟；恢复过程不触发额外买卖/扣工资，不空入库。v11 outer、customer schema4、economy schema2、preparedFood 独立 section全部明确且必需；v10及以前无food字段，不能悄然重解旧 schema。
+- 每游戏分钟依次事件天气→preparedFood.advanceTo(m)读取之前一分钟真实在站员工→顾客advanceTo(m)推进真实步态、申请/排队/取餐/坐席/连带→咨询→实际员工roster→现有checkout→finance；同分钟岗位变更明确 interruptWorker。若一次渲染跨多个游戏分钟，必须逐分钟推进诸域，而非整段先推进餐饮未来状态。旧模式原路径保持。触发实际餐饮点单必须实体档口可达及配方，顾客切换真实路径；等待队满的已制餐可以拥有 reserved 标准 orderId 但不得伪装已入FIFO，恢复严格由服务状态校验。checkout.completedCount包括连带第二次成交，顾客 served统计仅按一次顾客访问完成（非以第二笔销售增加到店客数）。满意度实际一次离场，环境增益+餐饮体验合并有界，不给未实际入座的连带。
+- 可通过经营管理查看真实热食状态、库存原料/菜单、工位制作/排队/座位；档口及饭桌从正常布局编辑购买/放置，真实工资状态同一员工管理。新版本必须实测买料、换架、招员工、厨师到站、普通收银及热食订单、取餐座位、实际连带、超时取消、存档。若某段尚未验证，明确边界并不把v11称完整。
