@@ -46,15 +46,16 @@ const time=(minute:number)=>({dayIndex:Math.floor(minute/1440),minuteOfDay:minut
 
 export class EmployeeProcurementService{
  private minute:number;private nextSequence=1;private orders:ProcurementOrder[]=[];
+ private presentationCache=new Map<string,{minute:number;remainingMinutes:number}>();
  constructor(private readonly economy:ShopEconomy,private readonly config:GameConfigRegistry,private readonly port:ProcurementPort,startMinute:number){this.minute=startMinute;}
  getOrders():readonly ProcurementOrder[]{return copy(this.orders);}
  getView(orderId:string):ProcurementOrder|null{return copy(this.orders.find(o=>o.orderId===orderId)??null);}
  activeFor(employeeId:string):ProcurementOrder|null{return copy(this.orders.find(o=>o.employeeId===employeeId&&!terminal(o.phase))??null);}
  presentationFor(employeeId:string):ProcurementPresentation|null{
-  const o=this.activeFor(employeeId);if(!o)return null;const j=o.journey,w=this.port.worker(employeeId,this.minute);
+  const o=this.orders.find(o=>o.employeeId===employeeId&&!terminal(o.phase));if(!o)return null;const j=o.journey,w=this.port.worker(employeeId,this.minute);
   const labels:Record<ProcurementPhase,string>={pending_dispatch:"等待岗位交接",walking_to_exit:"前往店门",outbound:"去市场进货",market_processing:"市场办理采购",returning:"采购返程",walking_to_warehouse:"前往仓库",receiving:"验收到货",completed:"采购完成",cancelled:"采购取消",failed:"采购失败"};
   let remaining=0;
-  if(!j){remaining=this.quote(o.employeeId,o.supplierId,o.lines,o.budgetCents).estimatedMinutes??0;}
+  if(!j){const cached=this.presentationCache.get(o.orderId);if(cached?.minute===this.minute)remaining=cached.remainingMinutes;else{remaining=this.quote(o.employeeId,o.supplierId,o.lines,o.budgetCents).estimatedMinutes??0;this.presentationCache.set(o.orderId,{minute:this.minute,remainingMinutes:remaining});}}
   else{const legs=this.legs(j),l=legs[j.legIndex],speed=80*Math.max(4500,Math.min(14500,w?.speedBps??10000))/10000;
    const d=l&&j.nextPoint<l.points.length?dist(j.position,l.points[j.nextPoint]!)+l.points.slice(j.nextPoint+1).reduce((sum,p,i)=>sum+dist(l.points[j.nextPoint+i]!,p),0):0;
    remaining=Math.ceil(d/speed)+legs.slice(j.legIndex+1).reduce((sum,x)=>sum+Math.ceil(procurementLegDistance(x)/speed),0);
@@ -64,7 +65,7 @@ export class EmployeeProcurementService{
   return {orderId:o.orderId,phase:o.phase,regionId:j?.regionId??"scene_shop",position:copy(j?.position??w?.position??{x:480,y:64}),statusLabel:labels[o.phase],remainingMinutes:remaining,progressBps:Math.min(9999,Math.round(o.activeMinutes*10000/Math.max(1,o.activeMinutes+remaining)))};
  }
  pending():ProcurementOrder|null{return copy(this.orders.find(o=>o.phase==="pending_dispatch")??null);}
- private put(o:ProcurementOrder){this.orders=this.orders.map(x=>x.orderId===o.orderId?o:x);}
+ private put(o:ProcurementOrder){this.orders=this.orders.map(x=>x.orderId===o.orderId?o:x);if(terminal(o.phase))this.presentationCache.delete(o.orderId);}
  private priced(r:ProcurementRequest):{reason:string|null;cents:number;quantity:number}{
   const quantity=r.lines.reduce((a,b)=>a+b.quantity,0);let cents=0;
   try{const supplier=this.config.getSupplier(r.supplierId);if(!this.port.supplierAvailable(supplier.id))return {reason:"supplier_closed",cents,quantity};
@@ -167,7 +168,7 @@ export class EmployeeProcurementService{
   for(const o of s.orders){
    if(!exact(o,["orderId","requestId","employeeId","supplierId","lines","budgetCents","phase","requestedAt","startedAt","finishedAt","quoteCents","marketQuoteCents","actualCostCents","transactionId","cancelRequested","reason","journey","activeMinutes","walkMinutes","carryMinutes","processMinutes","receiveMinutes"]))return fail();
    const match=/^employee_procurement_(\d+)$/.exec(o.orderId),req=normalized(requestShape(o));
-   if(!match||!req||ids.has(o.orderId)||requests.has(o.requestId)||canonicalJson(req)!==canonicalJson(requestShape(o))||!["pending_dispatch","walking_to_exit","outbound","market_processing","returning","walking_to_warehouse","receiving","completed","failed","cancelled"].includes(o.phase)||!int(o.requestedAt)||o.requestedAt>s.minute||!int(o.quoteCents)||o.quoteCents>o.budgetCents||typeof o.cancelRequested!=="boolean"||o.reason!==null&&typeof o.reason!=="string")return fail();
+   if(!match||!int(Number(match[1]),1)||String(Number(match[1]))!==match[1]||!req||ids.has(o.orderId)||requests.has(o.requestId)||canonicalJson(req)!==canonicalJson(requestShape(o))||!["pending_dispatch","walking_to_exit","outbound","market_processing","returning","walking_to_warehouse","receiving","completed","failed","cancelled"].includes(o.phase)||!int(o.requestedAt)||o.requestedAt>s.minute||!int(o.quoteCents)||o.quoteCents>o.budgetCents||typeof o.cancelRequested!=="boolean"||o.reason!==null&&typeof o.reason!=="string")return fail();
    ids.add(o.orderId);requests.add(o.requestId);max=Math.max(max,Number(match[1]));if(!terminal(o.phase))nonterminal++;
    if(![o.activeMinutes,o.walkMinutes,o.carryMinutes,o.processMinutes,o.receiveMinutes].every(x=>int(x))||o.walkMinutes+o.carryMinutes+o.processMinutes+o.receiveMinutes>o.activeMinutes)return fail();
    if(terminal(o.phase)!==(o.finishedAt!==null)||o.finishedAt!==null&&(!int(o.finishedAt,o.requestedAt)||o.finishedAt>s.minute))return fail();
@@ -202,6 +203,6 @@ export class EmployeeProcurementService{
    }else if(tx||o.transactionId!==null||o.actualCostCents!==null)return fail();
   }
   if(nonterminal>1||s.nextSequence<=max||this.economy.exportSnapshot().transactions.some(t=>t.transactionId.startsWith("purchase:employee_procurement_")&&!ids.has(t.transactionId.slice(9))))return fail();
-  this.orders=copy(s.orders);this.nextSequence=s.nextSequence;
+  this.orders=copy(s.orders);this.nextSequence=s.nextSequence;this.presentationCache.clear();
  }
 }

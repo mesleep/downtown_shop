@@ -77,6 +77,28 @@ describe("046 delegated single employee actual daily runtime",()=>{
    console.log("actual safe handoff",r.procurement!.getView(o.orderId)?.requestedAt,r.procurement!.getView(o.orderId)?.startedAt,r.economy.getTotalShelfQuantity());expect(previousFinished).toBe(true);
    expect(r.economy.exportSnapshot().transactions.filter(x=>x.type==="transfer")).toHaveLength(1);
  });
+ it("strict tampered in-flight phase/position/sequence rejection and safe overnight clock",()=>{
+   const r=fresh(),o=r.procurement!.request(req(r,"strict-trip")).order!;
+   for(let i=0;i<10;i++)tick(r);
+   const state=r.exportSaveSnapshot(save),p=state.procurement!,row=p.orders[0]!;
+   expect(row.phase).toBe("outbound");
+   for(const bad of [
+     {...p,nextSequence:1},
+     {...p,orders:[{...row,phase:"market_processing"}]},
+     {...p,orders:[{...row,journey:{...row.journey,position:{x:1,y:1}}}]},
+     {...p,orders:[{...row,transactionId:"purchase:forged"}]},
+   ])expect(()=>GameRuntime.restoreFromSave({...state,procurement:bad},cfg)).toThrow();
+   // Cancellation requires actual return, then no pending procurement can be silently skipped in sleep.
+   expect(r.procurement!.cancel(o.orderId)).toBe(true);
+   for(let i=0;i<150&&r.procurement!.getView(o.orderId)?.phase!=="cancelled";i++)tick(r);
+   expect(r.procurement!.getView(o.orderId)?.phase).toBe("cancelled");
+   tick(r,Math.max(0,1185-currentAbsMinute(r)));
+   const late=req(r,"late-order"),q=r.procurement!.quote(late.employeeId,late.supplierId,late.lines,late.budgetCents);
+   expect(q.reason).toBe("shift_too_short");expect(r.procurement!.request(late).ok).toBe(false);
+   tick(r,15);expect(r.getSleepQuote()?.eligible).toBe(true);
+   r.sleepUntilNextMorning();expect(r.session.getTime().dayIndex).toBe(1);
+   expect(r.procurement!.getView(o.orderId)?.phase).toBe("cancelled");expect(r.economy.getWarehouseTotalQuantity()).toBe(0);restore(r);
+ });
  it("arrival actual funds failure after player spends, no fake order purchase",()=>{
    const r=fresh(),input=req(r,"funds-change"),o=r.procurement!.request(input).order!;
    for(let i=0;i<150&&r.procurement!.getView(o.orderId)?.phase!=="returning";i++)tick(r);
