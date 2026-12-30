@@ -67,3 +67,6 @@ node_modules/.bin/tsc -p tsconfig.json
 ```
 
 检查构建日志的场景数为 3，并实际进游戏。仅命令退出或仅单元测试通过不足以验证 Creator 打包结果。
+
+## 2026-12-30 · TASK-026A · NEEDS_REVIEW
+[等距粗格独立原型](tasks/TASK-026-ISO.md)，9 项核心测试、30 项浏览器实测通过；独立单 HTML 可跨设备打开，原 025 保留。

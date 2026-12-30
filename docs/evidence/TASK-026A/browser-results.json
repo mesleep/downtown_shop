@@ -1,0 +1,142 @@
+[
+  {
+    "name": "desktop",
+    "viewport": {
+      "width": 1280,
+      "height": 760
+    },
+    "checks": [
+      {
+        "name": "initial 8×7 visible",
+        "pass": true
+      },
+      {
+        "name": "place plant exactly one cell",
+        "pass": true
+      },
+      {
+        "name": "reject entrance, no extra furniture",
+        "pass": true
+      },
+      {
+        "name": "undo first clears red only",
+        "pass": true
+      },
+      {
+        "name": "pending 3×1 rotated to 1×3",
+        "pass": true
+      },
+      {
+        "name": "rotated large shelf placed",
+        "pass": true
+      },
+      {
+        "name": "undo removes only added shelf",
+        "pass": true
+      },
+      {
+        "name": "existing shelf can move to exact grid in view",
+        "pass": true
+      },
+      {
+        "name": "undo restores previous shelf grid",
+        "pass": true
+      },
+      {
+        "name": "real expansion is 8×8",
+        "pass": true
+      },
+      {
+        "name": "player walks into newly opened grid",
+        "pass": true
+      },
+      {
+        "name": "shown route starts at employee actual position",
+        "pass": true
+      },
+      {
+        "name": "employee physically walks",
+        "pass": true
+      },
+      {
+        "name": "work routes visit all targets",
+        "pass": true
+      },
+      {
+        "name": "no browser exceptions",
+        "pass": true
+      }
+    ],
+    "errors": []
+  },
+  {
+    "name": "touch",
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "checks": [
+      {
+        "name": "initial 8×7 visible",
+        "pass": true
+      },
+      {
+        "name": "place plant exactly one cell",
+        "pass": true
+      },
+      {
+        "name": "reject entrance, no extra furniture",
+        "pass": true
+      },
+      {
+        "name": "undo first clears red only",
+        "pass": true
+      },
+      {
+        "name": "pending 3×1 rotated to 1×3",
+        "pass": true
+      },
+      {
+        "name": "rotated large shelf placed",
+        "pass": true
+      },
+      {
+        "name": "undo removes only added shelf",
+        "pass": true
+      },
+      {
+        "name": "existing shelf can move to exact grid in view",
+        "pass": true
+      },
+      {
+        "name": "undo restores previous shelf grid",
+        "pass": true
+      },
+      {
+        "name": "real expansion is 8×8",
+        "pass": true
+      },
+      {
+        "name": "player walks into newly opened grid",
+        "pass": true
+      },
+      {
+        "name": "shown route starts at employee actual position",
+        "pass": true
+      },
+      {
+        "name": "employee physically walks",
+        "pass": true
+      },
+      {
+        "name": "work routes visit all targets",
+        "pass": true
+      },
+      {
+        "name": "no browser exceptions",
+        "pass": true
+      }
+    ],
+    "errors": []
+  }
+]

@@ -1,0 +1,119 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>小城有间店 · 斜视角空间实验</title>
+<style>
+:root{color-scheme:dark;--bg:#172827;--panel:#253b36;--line:#4b6657;--cream:#f8e5bf;--muted:#b3c5ac;--green:#97d1a3;--gold:#e2b16a;--red:#f2ac98}*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#172827;color:var(--cream);font:15px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}body{padding:14px;display:flex;justify-content:center}.app{width:min(1220px,100%);display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:12px;align-content:center}.top{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 4px 9px}.mark{font-size:12px;letter-spacing:1.8px;color:#dfc58b;margin-bottom:4px}.name{font-weight:800;font-size:25px;letter-spacing:1px}.stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:end}.badge{border:1px solid #4c6253;border-radius:9px;padding:8px 12px;background:#253b36;color:#e1d4af}.badge b{color:#f9d699;font-size:17px;margin-left:5px}.scene{position:relative;min-width:0;border:1px solid #60745d;border-radius:16px;overflow:hidden;background:#203a32;box-shadow:0 8px 25px #0b17164d}.scene canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}.scene-head{position:absolute;top:14px;left:14px;background:#1b2d29e8;border:1px solid #69816b;border-radius:10px;padding:9px 13px;font-weight:700;pointer-events:none}.scene-head small{display:block;font-weight:400;color:#b9cdb6;font-size:12px;margin-top:4px}.hint{position:absolute;bottom:12px;left:12px;right:12px;min-height:38px;display:flex;align-items:center;justify-content:center;background:#172b25ec;border:1px solid #58745c;border-radius:9px;pointer-events:none;font-size:13px;text-align:center;padding:7px 10px}.hint.bad{color:#ffd2c5;border-color:#d47b66}.panel{padding:14px;border:1px solid #58705f;border-radius:16px;background:#253b36;display:flex;flex-direction:column;gap:10px}.section{font-size:12px;letter-spacing:1px;color:#b1c5a8;text-transform:uppercase;margin-top:3px}.row{display:grid;grid-template-columns:1fr 1fr;gap:7px}.btn{border:1px solid #69816c;border-radius:9px;min-height:42px;background:#304b40;color:#f6e6c7;padding:7px 8px;cursor:pointer;font:inherit;font-size:13px;font-weight:650;transition:background .15s}.btn:hover{background:#456652}.btn.on,.btn.active{background:#d7b273;color:#263b30;border-color:#f0ce92}.btn:disabled{opacity:.45;cursor:not-allowed}.wide{width:100%}.palette{display:grid;grid-template-columns:1fr 1fr;gap:7px}.tilebtn{background:#2b4439;border:1px solid #69816c;min-height:52px;border-radius:8px;color:#e8d4ad;text-align:left;padding:8px;cursor:pointer;font:inherit;font-weight:650;font-size:13px}.tilebtn span{display:block;margin-top:4px;color:#add2ae;font-weight:400;font-size:11px}.tilebtn.active{border-color:#e4b96c;background:#45624b;box-shadow:inset 0 0 0 1px #e4b96c}.selection{font-size:13px;line-height:1.5;border:1px dashed #71866a;border-radius:8px;padding:9px;color:#e1d3b3;min-height:40px}.selection b{color:#f1d298}.route{font-size:12px;line-height:1.45;color:#b7d2c0;padding:8px 10px;background:#20332c;border-radius:8px}.desc{color:#9cb4a4;font-size:11px;line-height:1.45;margin-top:auto}.foot{grid-column:1/-1;text-align:center;color:#9eb7a0;font-size:11px;padding:6px}
+@media(max-width:900px){body{padding:5px}.app{gap:6px;grid-template-columns:minmax(0,1fr) 226px}.top{padding:2px 4px;gap:4px}.name{font-size:18px}.mark{font-size:9px;letter-spacing:0}.stats{gap:4px}.badge{font-size:10px;padding:5px}.badge b{font-size:12px}.panel{padding:7px;gap:5px;border-radius:10px}.section{font-size:10px;margin-top:1px}.btn{min-height:36px;font-size:11px;padding:4px}.tilebtn{min-height:43px;padding:5px;font-size:11px}.tilebtn span{font-size:10px}.selection{padding:5px;font-size:11px;min-height:25px}.route{padding:5px;font-size:10px}.desc,.foot{display:none}.scene-head{top:7px;left:7px;padding:6px;font-size:11px}.scene-head small{font-size:10px}.hint{bottom:7px;min-height:26px;left:7px;right:7px;font-size:10px;padding:4px}.scene{align-self:start}}@media(min-width:901px){.panel{padding:11px;gap:7px}.tilebtn{min-height:47px}.btn{min-height:39px}.scene{align-self:start}.app{align-content:start}}@media(max-height:460px) and (orientation:landscape){body{padding:4px}.top{height:43px}.app{grid-template-columns:minmax(0,1fr) 226px;gap:5px;align-content:start}.scene{height:calc(100svh - 56px);display:flex;align-items:center;justify-content:center;align-self:start}.scene canvas{height:100%;width:auto;max-width:100%;object-fit:contain}.panel{max-height:calc(100svh - 56px);overflow:auto;overscroll-behavior:contain}.btn,.tilebtn{min-height:40px}}@media(max-width:580px) and (orientation:portrait){.app{grid-template-columns:1fr}.top{grid-column:1}.panel{display:grid;grid-template-columns:1fr 1fr}.panel .section,.panel .palette,.panel .selection,.panel .route{grid-column:1/-1}.badge{padding:4px}.scene{grid-column:1}}
+</style></head><body><main class="app">
+<header class="top"><div><div class="mark">空间设计 · 阶段 A / 独立可交互</div><div class="name">小城有间店 <span style="color:#bfcdb6;font-weight:500;font-size:.65em">斜视角原型</span></div></div><div class="stats"><div class="badge">营业空间 <b id="dimensions">8×7</b></div><div class="badge">空余 <b id="free">0 格</b></div><div class="badge">通道 <b id="reach">0 格</b></div></div></header>
+<section class="scene"><canvas id="room" width="820" height="550" aria-label="斜视角格子杂货店"></canvas><div class="scene-head">小城杂货 <small id="modeLabel">营业动线 · 点击空地走动</small></div><div class="hint" id="hint">点击空地让主角走动，或进入装修调整货架</div></section>
+<aside class="panel"><div class="row"><button class="btn on" id="walk">走动</button><button class="btn" id="edit">装修</button></div>
+<div class="section">家具 · 整数占地</div><div class="palette" id="palette"></div>
+<div class="selection" id="selection">点击场景里的一件家具，查看它占用的格数。</div>
+<div class="row"><button class="btn" id="rotate">↻ 旋转 90°</button><button class="btn" id="undo">撤销</button><button class="btn" id="remove">移除</button><button class="btn" id="cancel">取消选择</button></div>
+<div class="section">空间和动线</div><div class="row"><button class="btn on" id="grid">方格</button><button class="btn" id="work">员工路线</button></div><button class="btn wide" id="expand">扩建一排 +8 格</button><button class="btn wide" id="reset">重置示例</button><div class="route" id="route"></div><div class="desc">这是原型，不连接真实库存、交易与存档。员工示意路线基于同一通行规则。正式场景/人物美术需要后续重新制作。</div></aside>
+<div class="foot">试玩建议：装修模式移动货架 → 查看路长变化 → 扩建后在新增地格行走。</div></main>
+<script>/*__CORE__*/</script>
+<script>
+(function(){
+const G=IsoGrid,$=id=>document.getElementById(id),canvas=$('room'),ctx=canvas.getContext('2d');
+const TW=84,TH=42,HEIGHT=550,WIDTH=820;
+let state=G.initial(),mode='walk',showGrid=true,showRoute=false,selection=null,pending=null,ghost=null,history=[],seq=0,hover=null,drag=null,hit=[],notice='点击空地让主角走动，或进入装修调整货架',bad=false;
+let player={pos:{...state.entry},target:null,path:[],progress:0,color:'#b87b55'},worker={pos:{x:1,y:2},path:[],progress:0,color:'#5d9991',wait:0,step:0};
+let last=performance.now(),clock=0,routes=[];
+const origin=()=>({x:(WIDTH+(state.rows-state.cols)*TW/2)/2,y:114});
+const project=(x,y,z=0)=>{const o=origin(),p=G.project(x,y,o.x,o.y,TW,TH);return [p.x,p.y-z]};
+const tileAt=(sx,sy)=>{const o=origin(),p=G.unproject(sx,sy,o.x,o.y,TW,TH);return {x:Math.floor(p.x),y:Math.floor(p.y)};};
+function polygon(points,fill,stroke,line=1){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke()}}
+function line(points,color,width=1){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();}
+function quad(x,y,w,h,z=0){return [project(x,y,z),project(x+w,y,z),project(x+w,y+h,z),project(x,y+h,z)]}
+function roof(x,y,w,h,z,color,edge){polygon(quad(x,y,w,h,z),color,edge)}
+function faceY(x,y,w,z0,z1,c,edge){polygon([project(x,y,z0),project(x+w,y,z0),project(x+w,y,z1),project(x,y,z1)],c,edge)}
+function faceX(x,y,h,z0,z1,c,edge){polygon([project(x,y,z0),project(x,y+h,z0),project(x,y+h,z1),project(x,y,z1)],c,edge)}
+function box(x,y,w,h,z,top,cx,cy,base=0){faceX(x+w,y,h,base,z,cx,'#493c31');faceY(x,y+h,w,base,z,cy,'#493c31');roof(x,y,w,h,z,top,'#493c31')}
+function txt(text,x,y,size=14,color='#fff1d3',align='center'){ctx.font='600 '+size+'px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign=align;ctx.fillStyle=color;ctx.fillText(text,Math.round(x),Math.round(y))}
+function pill(text,x,y,small=false){ctx.font=(small?'11':'12')+'px "PingFang SC","Microsoft YaHei",sans-serif';const w=ctx.measureText(text).width+15;ctx.fillStyle='#20362de6';ctx.beginPath();ctx.roundRect(x-w/2,y-14,w,20,5);ctx.fill();txt(text,x,y,small?11:12)}
+function floorTile(x,y){const tone=['#bc986a','#caa776','#c19b6c','#d0ad7c'][(x*13+y*7)%4];roof(x,y,1,1,0,tone,showGrid?'#8b6847':'#c49e70');for(let k=1;k<3;k++){const f=k/3;line([project(x,y+f),project(x+1,y+f)],'#a8835b88',.7)}}
+function walls(){const c=state.cols,r=state.rows;
+  // two cutaway back walls, with skirting boards and plaster panels
+  faceY(0,0,c,0,76,'#d0c3a2','#82684e');faceX(0,0,r,0,76,'#e1d1af','#82684e');
+  faceY(0,0,c,0,9,'#7e654b');faceX(0,0,r,0,9,'#927052');
+  faceY(0,0,c,69,76,'#b28862');faceX(0,0,r,69,76,'#c69a74');
+  for(let x=1;x<c;x++)line([project(x,0,9),project(x,0,69)],'#bfb394',1);
+  for(let y=1;y<r;y++)line([project(0,y,9),project(0,y,69)],'#c3b69a',1);
+  // glass windows and framing on the two rear faces
+  const windowY=(x,w)=>{faceY(x,0,w,25,61,'#527a86','#684e3b');faceY(x+.055,0,w-.11,29,57,'#b3d0cf');line([project(x+w/2,0,29),project(x+w/2,0,57)],'#735542',3);line([project(x+.05,0,43),project(x+w-.05,0,43)],'#735542',3)};
+  const windowX=(y,w)=>{faceX(0,y,w,26,61,'#557f87','#684e3b');faceX(0,y+.055,w-.11,29,57,'#bad2cc');line([project(0,y+w/2,29),project(0,y+w/2,57)],'#735542',3);line([project(0,y+.06,44),project(0,y+w-.06,44)],'#735542',3)};
+  windowY(1.1,1.35);windowY(4.7,1.45);windowX(1.6,1.35);windowX(4.4,1.35);
+  faceY(3,0,1.35,35,62,'#5b5a41','#8d704d');
+  const sign=project(3.68,0,49);ctx.save();ctx.translate(...sign);ctx.rotate(Math.atan(TH/TW));txt('小城杂货',0,4,11,'#f9e8bd');ctx.restore();
+}
+function stockFront(o,w,h){const z=36;box(o.x+.06,o.y+.09,w-.12,h-.18,z,'#b88a60','#77523e','#8b5e42');faceY(o.x+.12,o.y+h-.09,w-.24,4,z-4,'#684b36','#694b35');
+ const colors=['#e5b66e','#7cb0a0','#d77860','#b6c673','#7dacc6','#f0d3a1'];
+ const alongX=o.rot%2===0;const span=alongX?w:h;
+ if(!alongX)faceX(o.x+w-.06,o.y+.12,h-.24,4,z-4,'#684b36','#694b35');
+ const front=(offset,len,z0,z1,color,edge)=>alongX?faceY(o.x+offset,o.y+h-.085,len,z0,z1,color,edge):faceX(o.x+w-.055,o.y+offset,len,z0,z1,color,edge);
+ for(let level=0;level<3;level++){const baseZ=5+level*10;front(.08,span-.16,baseZ,baseZ+2,'#d2a477');
+ for(let k=0;k<Math.floor(span*4);k++){const a=.14+k*(span-.24)/Math.floor(span*4),hh=5+(k+level)%3;front(a,.14,baseZ+2,baseZ+2+hh,colors[(k+level*2)%colors.length],'#745840')}}
+ roof(o.x+.03,o.y+.04,w-.06,h-.08,39,'#c8a478','#72583d');
+ // side slats give depth
+ line([project(o.x+w-.06,o.y+.10,21),project(o.x+w-.06,o.y+h-.10,21)],'#a77e52',2);
+}
+function drawFurniture(o){const {w,h}=G.size(o),x=o.x,y=o.y,style=G.types[o.type];
+ roof(x+.02,y+.02,w-.04,h-.04,0,'#594b3c44');
+ if(o.type==='small'||o.type==='large'){stockFront(o,w,h)}
+ else if(o.type==='storage'){box(x+.07,y+.07,w-.14,h-.14,23,'#b38e5b','#77593c','#8d6847');for(let k=0;k<2;k++)box(x+.16+k*.85,y+.16,.60,.65,33+(k%2)*6,'#dfbb7d','#90724e','#b39161',23)}
+ else if(o.type==='cashier'){box(x+.07,y+.07,w-.14,h-.14,27,'#c4a479','#386358','#447b6c');faceY(x+.2,y+h-.07,w-.4,4,19,'#5f9a8b','#31564b');box(x+.25,y+.28,.74,.55,39,'#677d74','#344945','#46675f',27);box(x+.30,y+.33,.60,.38,43,'#9fb6a4','#526b63','#658077',39);box(x+w-.54,y+.25,.31,.45,31,'#e0d6b8','#7f765d','#a69c79',27);}
+ else if(o.type==='plant'){box(x+.25,y+.25,.5,.5,15,'#a77852','#775741','#b28b61');let p=project(x+.5,y+.5,19);ctx.fillStyle='#477449';ctx.beginPath();ctx.ellipse(p[0]-7,p[1]-14,13,20,-.8,0,Math.PI*2);ctx.fill();ctx.fillStyle='#72a266';ctx.beginPath();ctx.ellipse(p[0]+8,p[1]-14,14,19,.7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#34674b';ctx.beginPath();ctx.ellipse(p[0],p[1]-24,9,16,0,0,Math.PI*2);ctx.fill();}
+ const points=quad(x,y,w,h,0),tops=quad(x,y,w,h,o.type==='plant'?60:44),all=points.concat(tops);
+ hit.push({id:o.id,x1:Math.min(...all.map(p=>p[0])),x2:Math.max(...all.map(p=>p[0])),y1:Math.min(...all.map(p=>p[1])),y2:Math.max(...all.map(p=>p[1]))});
+ if(selection===o.id){polygon(points,'#64b7a233','#d8f1bf',2.8)}
+ if(mode==='edit'||o.type==='cashier'||o.type==='storage'){const p=project(x+w/2,y+h/2,o.type==='plant'?53:47);pill(style.name,p[0],p[1]-4,true);}
+}
+function drawActor(actor,workerFlag){const p=project(actor.pos.x+.5,actor.pos.y+.5),x=Math.round(p[0]),y=Math.round(p[1]),moving=actor.path.length>0,step=moving?Math.sin(clock/85)*3:0;ctx.fillStyle='#34443770';ctx.beginPath();ctx.ellipse(x,y+2,13,6,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#473e35';ctx.fillRect(x-8,y-10+step,6,10-step);ctx.fillRect(x+2,y-10-step,6,10+step);ctx.fillStyle=actor.color;ctx.fillRect(x-10,y-30,20,22);ctx.fillStyle='#e0ac85';ctx.fillRect(x-13,y-27,4,13);ctx.fillRect(x+9,y-27,4,13);ctx.fillStyle='#f1c4a1';ctx.fillRect(x-9,y-48,18,20);ctx.fillStyle=workerFlag?'#2b4c49':'#4c352d';ctx.fillRect(x-10,y-49,20,7);ctx.fillRect(x-10,y-45,5,7);ctx.fillRect(x+6,y-45,4,6);ctx.fillStyle='#2d352e';ctx.fillRect(x-5,y-37,2,3);ctx.fillRect(x+4,y-37,2,3);if(workerFlag){ctx.fillStyle='#e6d6b6';ctx.fillRect(x-7,y-25,14,11)}pill(workerFlag?'店员':'你',x,y-57,true)}
+function drawGhost(o){if(!o)return;const v=G.candidate(state,o);for(const cell of G.cells(o)){const p=quad(cell.x,cell.y,1,1);polygon(p,v.ok?'#9decc372':'#e46e6280',v.ok?'#d6ffc8':'#ffb5a3',2);if(!v.ok){line([p[0],p[2]],'#ffa791',2);line([p[1],p[3]],'#ffa791',2)}}const {w,h}=G.size(o);const p=project(o.x+w/2,o.y+h/2,10);pill(v.ok?G.types[o.type].name+' '+w+'×'+h:v.reason,p[0],p[1]);}
+function draw(){
+ ctx.clearRect(0,0,WIDTH,HEIGHT);ctx.fillStyle='#203a32';ctx.fillRect(0,0,WIDTH,HEIGHT);
+ // understated street shade around the isolated boutique
+ for(let yy=0;yy<HEIGHT;yy+=24)for(let xx=0;xx<WIDTH;xx+=24)if((xx+yy)%72===0){ctx.fillStyle='#284138';ctx.fillRect(xx,yy,16,2)}
+ polygon(quad(0,0,state.cols,state.rows,-10),'#11251f','#273f31',3);polygon(quad(0,0,state.cols,state.rows,0),'#c39e70','#8c704e',2);
+ walls();
+ for(let y=0;y<state.rows;y++)for(let x=0;x<state.cols;x++)floorTile(x,y);
+ // border lip and threshold
+ faceY(0,state.rows,state.cols,-9,0,'#91704f');faceX(state.cols,0,state.rows,-9,0,'#6c513a');roof(state.entry.x+.07,state.entry.y+.03,.88,.92,1,'#708b74','#ded1a0');
+ const entry=project(state.entry.x+.55,state.entry.y+.5,0);txt('入口',entry[0],entry[1]+5,12,'#f6edcf');
+ if(showGrid&&mode==='edit'){for(let y=0;y<state.rows;y++){const p=project(-.15,y+.5);txt(String(y+1),p[0]-10,p[1],11,'#efe0b6')}for(let x=0;x<state.cols;x++){const p=project(x+.5,-.14);txt(String(x+1),p[0]+9,p[1],11,'#efe0b6')}}
+ if(showRoute){for(const r of routes){const p=r.path.map(c=>project(c.x+.5,c.y+.5,1));if(p.length>1){line(p,'#3f5b50',6);line(p,'#b6e4a7',3)}for(const t of p){ctx.fillStyle='#c8eaa5';ctx.beginPath();ctx.arc(t[0],t[1],3.1,0,Math.PI*2);ctx.fill()}}}
+ if(hover&&G.inside(state,hover.x,hover.y)&&mode==='walk')polygon(quad(hover.x,hover.y,1,1),'#f2eebc44','#f1d486',2);
+ hit=[];const entries=state.objects.map(o=>({d:o.x+o.y+G.size(o).w+G.size(o).h-.03,fn:()=>drawFurniture(o)}));
+ entries.push({d:player.pos.x+player.pos.y+1,fn:()=>drawActor(player,false)},{d:worker.pos.x+worker.pos.y+1,fn:()=>drawActor(worker,true)});entries.sort((a,b)=>a.d-b.d).forEach(e=>e.fn());if(ghost)drawGhost(ghost);
+}
+function setHint(s,isBad=false){notice=s;bad=isBad;$('hint').textContent=s;$('hint').classList.toggle('bad',bad)}
+function recompute(){const from={x:Math.round(worker.pos.x),y:Math.round(worker.pos.y)};routes=G.workRoute(state,G.blocked(state,from.x,from.y)?state.entry:from);worker.step=0;const v=G.validate(state);$('dimensions').textContent=state.cols+'×'+state.rows;$('free').textContent=v.free+' 格';$('reach').textContent=v.reachable+' 格';$('route').textContent='示范动线：'+routes.map(r=>r.name+' '+r.steps+' 格').join(' → ')+'｜总长 '+routes.reduce((a,r)=>a+r.steps,0)+' 格';$('expand').disabled=state.rows>=10;$('expand').textContent=state.rows>=10?'示例已扩到上限':'扩建一排 +'+state.cols+' 格';const sel=state.objects.find(o=>o.id===selection);$('selection').textContent=pending?'待放置：'+G.types[pending.type].name+' · '+G.size(pending).w+'×'+G.size(pending).h+' 格':sel?G.types[sel.type].name+' · '+G.size(sel).w+'×'+G.size(sel).h+' 格'+(G.types[sel.type].capacity?' · 容量 '+G.types[sel.type].capacity+' 件':''):'点击家具选中，再点空格移动；或从上方选择新增。';$('rotate').disabled=!sel&&!pending;$('remove').disabled=!sel||['cashier','storage'].includes(sel.type);$('undo').disabled=history.length===0&&!ghost;for(const b of $('palette').children)b.classList.toggle('active',pending?.type===b.dataset.type);}
+function changeMode(m){mode=m;selection=null;pending=null;ghost=null;hover=null;drag=null;$('walk').classList.toggle('on',m==='walk');$('edit').classList.toggle('on',m==='edit');$('modeLabel').textContent=m==='walk'?'营业动线 · 点击空地走动':'装修模式 · 选择/拖动家具';setHint(m==='walk'?'点击可通行的空格让主角走动':'选择家具后点击地格或拖动，红色表示无法放置');recompute();}
+function clearPaths(){for(const a of [player,worker]){let p={x:Math.round(a.pos.x),y:Math.round(a.pos.y)};if(G.blocked(state,p.x,p.y))p={...state.entry};a.pos=p;a.path=[];a.progress=0;}worker.step=0;worker.wait=0;}
+function commit(next,msg){history.push(G.clone(state));state=next;clearPaths();ghost=null;pending=null;recompute();setHint(msg);}
+function propose(o){ghost=o;const v=G.candidate(state,o);if(v.ok){selection=o.id;commit(v.next,G.types[o.type].name+' 已放置 · '+G.size(o).w+'×'+G.size(o).h+' 格');return true;}setHint(v.reason+'，未改变布局',true);recompute();return false;}
+function select(o){selection=o.id;pending=null;ghost=null;recompute();setHint(G.types[o.type].name+' 已选中；点空格移动或直接拖动');}
+function target(x,y){if(!G.inside(state,x,y)){setHint('超出店铺范围',true);return;}const from={x:Math.round(player.pos.x),y:Math.round(player.pos.y)},p=G.path(state,from,{x,y});if(!p){setHint('这里被家具占用，或没有通道',true);return;}player.pos={...from};player.path=p.slice(1);player.progress=0;setHint('主角路线：'+(p.length-1)+' 格');}
+function pick(sx,sy){const c=tileAt(sx,sy);const exact=G.objectAt(state,c.x,c.y);if(exact)return exact;const p=[...hit].reverse().find(b=>sx>=b.x1&&sx<=b.x2&&sy>=b.y1&&sy<=b.y2);return p?state.objects.find(o=>o.id===p.id):null}
+function xy(e){const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*WIDTH/r.width,(e.clientY-r.top)*HEIGHT/r.height]}
+canvas.addEventListener('pointerdown',e=>{const [sx,sy]=xy(e),c=tileAt(sx,sy);canvas.setPointerCapture(e.pointerId);if(mode==='walk'){target(c.x,c.y);return;}if(pending){propose({...pending,x:c.x,y:c.y});return;}const object=selection?G.objectAt(state,c.x,c.y):pick(sx,sy);if(object){select(object);drag={o:G.clone(object),sx,sy,moved:false};return;}const o=state.objects.find(a=>a.id===selection);if(o){propose({...o,x:c.x,y:c.y});return;}setHint('先选择一件家具');});
+canvas.addEventListener('pointermove',e=>{const [sx,sy]=xy(e),c=tileAt(sx,sy);hover=c;if(mode==='edit'){if(drag&&Math.hypot(sx-drag.sx,sy-drag.sy)>12){drag.moved=true;ghost={...drag.o,x:c.x,y:c.y};}else if(pending&&!bad){ghost={...pending,x:c.x,y:c.y};}}});
+canvas.addEventListener('pointerup',e=>{if(drag&&drag.moved&&ghost){const [sx,sy]=xy(e),c=tileAt(sx,sy);propose({...drag.o,x:c.x,y:c.y})}drag=null;});
+canvas.addEventListener('pointercancel',()=>{drag=null;ghost=null});
+canvas.addEventListener('pointerleave',()=>{hover=null;if(!drag&&pending&&!bad)ghost=null});
+for(const t of ['small','large','plant','cashier','storage']){const b=document.createElement('button');b.className='tilebtn';b.dataset.type=t;const d=G.types[t];b.innerHTML=d.name+'<span>'+d.w+'×'+d.h+' 格'+(d.capacity?' · '+d.capacity+'件':'')+'</span>';b.onclick=()=>{if(mode!=='edit')changeMode('edit');const unique=['cashier','storage'].includes(t)?state.objects.find(o=>o.type===t):null;if(unique){select(unique);return;}pending={id:'new'+(++seq),type:t,x:0,y:0,rot:0};selection=null;ghost=null;setHint('待摆放 '+d.name+' · 点击空格');recompute()};$('palette').append(b)}
+$('walk').onclick=()=>changeMode('walk');$('edit').onclick=()=>changeMode('edit');$('grid').onclick=()=>{showGrid=!showGrid;$('grid').classList.toggle('on',showGrid)};$('work').onclick=()=>{showRoute=!showRoute;$('work').classList.toggle('on',showRoute);worker.path=[];worker.progress=0;worker.wait=0;worker.pos={x:Math.round(worker.pos.x),y:Math.round(worker.pos.y)};if(G.blocked(state,worker.pos.x,worker.pos.y))worker.pos={...state.entry};recompute();setHint(showRoute?'员工按同一通行图依次移动到仓库、货架、收银台':'关闭工作动线演示')};
+$('rotate').onclick=()=>{if(pending){pending.rot=(pending.rot+1)%4;ghost=null;recompute();setHint('已旋转待摆家具，点击地格');return;}const o=state.objects.find(a=>a.id===selection);if(o){propose({...o,rot:((ghost?.id===o.id?ghost.rot:o.rot)+1)%4})}};
+$('undo').onclick=()=>{if(ghost){ghost=null;recompute();setHint('已清除非法候选，布局未变');return;}if(history.length){state=history.pop();selection=null;pending=null;clearPaths();recompute();setHint('已撤销上一步')}};
+$('remove').onclick=()=>{const o=state.objects.find(a=>a.id===selection);if(o&&!['storage','cashier'].includes(o.type)){const next=G.clone(state);next.objects=next.objects.filter(a=>a.id!==o.id);const v=G.validate(next);if(v.ok){selection=null;commit(next,'家具已移除')}else setHint(v.reason,true)}};
+$('cancel').onclick=()=>{selection=null;pending=null;ghost=null;recompute();setHint('已取消选择')};
+$('expand').onclick=()=>{const n=G.expanded(state);if(n){commit(n,'扩建成功：新增 '+n.cols+' 个真正可摆可走的格子')}};
+$('reset').onclick=()=>{state=G.initial();history=[];clearPaths();changeMode('walk');setHint('已恢复初始 8×7 布局')};
+window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r'&&mode==='edit')$('rotate').click();if(e.key==='Escape')$('cancel').click();if(e.key.toLowerCase()==='z'&&(e.metaKey||e.ctrlKey))$('undo').click()});
+function move(a,dt,speed){if(!a.path.length)return true;const n=a.path[0],dx=n.x-a.pos.x,dy=n.y-a.pos.y,d=Math.hypot(dx,dy);if(d<speed*dt){a.pos={...n};a.path.shift();return !a.path.length;}a.pos={x:a.pos.x+dx/d*speed*dt,y:a.pos.y+dy/d*speed*dt};return false;}
+function work(dt){if(!showRoute||mode==='edit')return;if(worker.path.length){if(move(worker,dt,2.25))worker.wait=.65;return;}if(worker.wait>0){worker.wait-=dt;return;}if(worker.step>=routes.length)recompute();const segment=routes[worker.step++];if(segment){worker.path=segment.path.slice(1);worker.wait=.45;}else worker.wait=.5;}
+function frame(now){const dt=Math.min(.055,(now-last)/1000);last=now;clock=now;move(player,dt,3.2);work(dt);draw();requestAnimationFrame(frame)}
+window.__iso={getState:()=>G.clone(state),getDebug:()=>({mode,selection,pending,ghost,notice,bad,showGrid,showRoute,player:G.clone(player.pos),worker:G.clone(worker.pos),routes:G.clone(routes)}),project:(x,y,z)=>project(x,y,z),tileAt,canvasSize:{width:WIDTH,height:HEIGHT}};
+recompute();requestAnimationFrame(frame);
+})();
+</script></body></html>
