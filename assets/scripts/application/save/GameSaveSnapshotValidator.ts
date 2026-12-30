@@ -17,7 +17,7 @@ import {
   GAME_SAVE_SCHEMA_VERSION,
   GAME_SAVE_SCHEMA_VERSION_COARSE,
   GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE,
-  GAME_SAVE_SCHEMA_VERSION_CROWD,
+  GAME_SAVE_SCHEMA_VERSION_CROWD, GAME_SAVE_SCHEMA_VERSION_MANAGEMENT,
   GAME_SAVE_SCHEMA_VERSION_V2,
   GAME_SAVE_SCHEMA_VERSION_V3,
   GAME_SAVE_SCHEMA_VERSION_V4,
@@ -58,7 +58,8 @@ const SECTION_KEYS = [
   "layout",
   "shopOperation",
 ] as const;
-type SectionKey = (typeof SECTION_KEYS)[number];
+const MANAGEMENT_SECTIONS=["employment","employeeRoster","storeEnvironment"] as const;
+type SectionKey = (typeof SECTION_KEYS)[number]|(typeof MANAGEMENT_SECTIONS)[number];
 const LAYOUT_SECTION_KEY = "layout" as const;
 /** v5 必填根字段：除 layout 外的全部 section + 元数据。layout 缺失/非法走默认布局回退 + 诊断。 */
 const ROOT_REQUIRED_KEYS: readonly string[] = [
@@ -320,11 +321,13 @@ function validateCrossDomain(snapshot: GameSaveSnapshot, components: RestoredSav
 
   // ---- Employee operator / restock sequence consistency ----------------------------------
   const employeeId = snapshot.employee.employeeId;
+  const employees=[snapshot.employee,...(snapshot.employeeRoster?.additional??[])];
   const operatorId = snapshot.checkout.occupiedBy;
-  if (operatorId !== null && operatorId !== "player" && operatorId !== employeeId) {
+  if (operatorId !== null && operatorId !== "player" && !employees.some(e=>e.employeeId===operatorId)) {
     cross("$.checkout.occupiedBy", `Checkout operator "${operatorId}" is neither "player" nor the configured employee "${employeeId}".`);
   }
-  if (operatorId === employeeId && (snapshot.employee.task !== "cashier" || !snapshot.employee.onDuty || (snapshot.employee.schemaVersion===2&&snapshot.employee.work?.phase!=="cashier_ready"))) {
+  const checkoutEmployee=employees.find(e=>e.employeeId===operatorId);
+  if (checkoutEmployee && (checkoutEmployee.task !== "cashier" || !checkoutEmployee.onDuty || (checkoutEmployee.schemaVersion===2&&checkoutEmployee.work?.phase!=="cashier_ready"))) {
     cross("$.checkout.occupiedBy", `Employee ${employeeId} occupies the checkout station but the employee snapshot is not an on-duty cashier.`);
   }
   const employeeRestockPrefix = `transfer:employee_${employeeId}_`;
@@ -352,7 +355,7 @@ function validateCrossDomain(snapshot: GameSaveSnapshot, components: RestoredSav
     // OperatingFinance's constructor does not create bills; the very first advanceTo does.
     // A snapshot taken at the untouched initial minute may therefore have none for the initial day.
     if (finance.lastProcessedMinute === initialAbs && day === initialDay) continue;
-    expectedBillKeys.add(`wage:${day}`);
+    if(!snapshot.employment)expectedBillKeys.add(`wage:${day}`);
     expectedBillKeys.add(`rent:${day}`);
   }
   const expenseTxByBillId = new Map<string, { readonly category: string; readonly amountCents: number }>();
@@ -421,10 +424,14 @@ function validateCrossDomain(snapshot: GameSaveSnapshot, components: RestoredSav
     if (!seenBillKeys.has(key)) cross("$.finance.bills", `Missing expected ${key} bill for the configured billing range.`);
   }
   for (const [expenseId] of expenseTxByBillId) {
-    const bill = finance.bills.find((candidate) => candidate.billId === expenseId);
+    const bill = [...finance.bills,...(snapshot.employment?.bills??[])].find((candidate) => candidate.billId === expenseId);
     if (bill === undefined || bill.status !== "paid") cross("$.finance.bills", `Expense transaction "${expenseId}" has no matching paid bill.`);
   }
 
+  if(snapshot.employment){
+    if(snapshot.employment.lastProcessedMinute!==now)cross("$.employment.lastProcessedMinute","Employment clock must match game minute.");
+    for(const bill of snapshot.employment.bills){const tx=expenseTxByBillId.get(bill.billId),row=expenseLedgerByBillId.get(bill.billId);if(bill.status==="paid"&&(!tx||!row||tx.category!=="wage"||tx.amountCents!==bill.amountCents||row.operatingExpenseCents!==bill.amountCents||row.paidMinute!==bill.paidAtMinute))cross("$.employment.bills","Paid wage must match real expense transaction and ledger."); if(bill.status!=="paid"&&(tx||row))cross("$.employment.bills","Unpaid wage must not have an expense transaction.");}
+  }
   // ---- Consultation sequence/content sanity ----------------------------------------------
   if (snapshot.consultation.nextRequestSequence - 1 !== snapshot.consultation.requests.length) {
     cross("$.consultation.nextRequestSequence", `nextRequestSequence ${snapshot.consultation.nextRequestSequence} must equal requests.length + 1 (${snapshot.consultation.requests.length + 1}); request sequence gaps are not valid.`);
@@ -561,7 +568,7 @@ export function validateGameSaveSnapshot(
   // rejected rather than guessed.
   let source: Record<string, unknown>;
   let migratedFromVersion: number | null = null;
-  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_CROWD || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_COARSE) {
+  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_MANAGEMENT || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_CROWD || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_COARSE) {
     if (!isMarkedCoarseShopLayout(raw.layout)) fail("UNSUPPORTED_SAVE_SCHEMA_VERSION", "$.schemaVersion", "schemaVersion 7 requires a marked coarse layout v4.");
     source = raw;
   } else if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION) {
@@ -609,7 +616,7 @@ export function validateGameSaveSnapshot(
 
   assertRootFields(
     source,
-    ROOT_REQUIRED_KEYS,
+    source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_MANAGEMENT?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS]:ROOT_REQUIRED_KEYS,
     ROOT_OPTIONAL_KEYS,
     migratedFromVersion === null ? `schema v${String(source.schemaVersion)}` : `migrated schema v${migratedFromVersion}→v6`,
   );
@@ -639,7 +646,9 @@ export function validateGameSaveSnapshot(
   // TASK-011A/012D：layout 是唯一允许“缺失/非法→默认+诊断”的 section（经营数据不受影响）。
   // resolveStoreLayoutSectionForSave 返回规范化 v2 快照（分区回退：exterior 独立回退）；
   // 缺失/非法/旧档迁移都会产生诊断并回调。
-  const crowd=source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_CROWD;
+  const managed=source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_MANAGEMENT;
+  if(managed)for(const key of MANAGEMENT_SECTIONS)if(!isPlainRecord(source[key]))fail("INVALID_SAVE_SECTION",`$.${key}`,"management section must be an object");
+  const crowd=managed||source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_CROWD;
   const physical=crowd||source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE;
   if(!isPlainRecord(source.customerSimulation)||(crowd?source.customerSimulation.schemaVersion!==3||source.customerSimulation.crowdMode!=="crowd-v1":source.customerSimulation.schemaVersion!==2||source.customerSimulation.crowdMode!==undefined)) fail("INVALID_SAVE_SECTION","$.customerSimulation","customer crowd profile mismatch");
   if(!isPlainRecord(source.employee)||(physical?(source.employee.schemaVersion!==2||!isMarkedCoarseShopLayout(source.layout)):(source.employee.schemaVersion!==1||Object.prototype.hasOwnProperty.call(source.employee,"work"))))fail("INVALID_SAVE_SECTION","$.employee","employee work version must match save schema");
@@ -659,6 +668,7 @@ export function validateGameSaveSnapshot(
   const components = restoreComponentsOrFail(snapshot, config, weatherRulesRaw);
   const restoredSections: GameSaveSections = captureGameSaveSections({ config, ...components });
   for (const key of SECTION_KEYS) assertSectionRoundTrips(key, snapshot[key], restoredSections[key]);
+  if(managed)for(const key of MANAGEMENT_SECTIONS)assertSectionRoundTrips(key,snapshot[key],restoredSections[key]);
   validateCrossDomain(snapshot, components, config);
   validateUiSequenceCrossCheck(snapshot, uiSequences);
 

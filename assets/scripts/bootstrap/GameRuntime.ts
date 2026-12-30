@@ -14,6 +14,10 @@ import type { CustomerShopQuery, ShelfOffer } from "../domain/customer/CustomerS
 import { CustomerStoreSimulation } from "../domain/customer/CustomerStoreSimulation";
 import { ShopEconomyCustomerGateway } from "../application/customer/ShopEconomyCustomerGateway";
 import { CheckoutService } from "../application/shop/CheckoutService";
+import { EmploymentService } from "../application/employee/EmploymentService";
+import { createEmploymentCandidates } from "../application/employee/EmploymentCandidateCatalog";
+import { EmployeeWorkRoster } from "../application/employee/EmployeeWorkRoster";
+import { StoreEnvironmentService } from "../application/environment/StoreEnvironmentService";
 import { EmployeeAutomation } from "../application/employee/EmployeeAutomation";
 import { OperatingFinance } from "../application/finance/OperatingFinance";
 import { readCustomerShelfOffers } from "../application/customer/CustomerShopOffers";
@@ -61,7 +65,7 @@ import type {
 } from "../domain/weather/WeatherTypes";
 
 const RUNTIME_SNAPSHOT_SECTION_KEYS = [
-  "session", "navigation", "economy", "customerSimulation", "checkout", "employee", "finance", "consultation", "worldEvents", "weather", "layout", "shopOperation",
+  "session", "navigation", "economy", "customerSimulation", "checkout", "employee", "finance", "consultation", "worldEvents", "weather", "layout", "shopOperation", "employment","employeeRoster","storeEnvironment",
 ] as const;
 
 /**
@@ -94,6 +98,9 @@ export class GameRuntime {
     private readonly restoredUiSequences: UiSequencesSnapshot | null = null,
     /** TASK-011A：布局资源回退 + 读档回退诊断（正常新局/合法 v4 为空）。 */
     private readonly layoutDiagnostics: readonly StoreLayoutDiagnostic[] = [],
+    public readonly employment?:EmploymentService,
+    public readonly employeeRoster?:EmployeeWorkRoster,
+    public readonly storeEnvironment?:StoreEnvironmentService,
   ) {
     this.eventWeatherInfluenceAdapter = new EventWeatherInfluenceAdapter(this.weather);
     this.storeLayoutEffects = createStoreEffectsService(this.config, this.storeLayout);
@@ -163,6 +170,7 @@ export class GameRuntime {
     roomProfile?: StoreRoomProfile,
     employeeWorkMode?:EmployeeWorkMode,
     customerCrowdMode?:CustomerCrowdMode,
+    managementMode?:"management-v1",
   ): Promise<GameRuntime> {
     if (GameRuntime.current !== null) {
       return GameRuntime.current;
@@ -182,7 +190,7 @@ export class GameRuntime {
       const weatherBusinessRulesRaw = typeof weatherBusinessRulesInput === "function"
         ? await (weatherBusinessRulesInput as () => Promise<unknown>)()
         : weatherBusinessRulesInput;
-      const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode);
+      const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode,managementMode);
       GameRuntime.current = runtime;
       return runtime;
     })();
@@ -205,8 +213,9 @@ export class GameRuntime {
     roomProfile?: StoreRoomProfile,
     employeeWorkMode?:EmployeeWorkMode,
     customerCrowdMode?:CustomerCrowdMode,
+    managementMode?:"management-v1",
   ): GameRuntime {
-    const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode);
+    const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode,managementMode);
     GameRuntime.current = runtime;
     return runtime;
   }
@@ -247,6 +256,7 @@ export class GameRuntime {
       components.shopOperation,
       snapshot.uiSequences ?? null,
       [...config.getStoreLayoutDiagnostics(), ...collectedLayoutDiagnostics],
+      components.employment,components.employeeRoster,components.storeEnvironment,
     );
     // TASK-011C：读档恢复布局后，同一份动态有效区域用于后续移动/交互/切场景；快照内容不变。
     runtime.attachInitialStoreLayoutRuntime(false);
@@ -360,7 +370,8 @@ export class GameRuntime {
     const route = buildStoreDynamicRoute(this.config, this.storeLayout, this.economy.shopId);
     this.navigation.setRegionOverride("scene_shop", region);
     this.customerSimulation.updateRoute(route);
-    this.employeeAutomation.reconcilePhysicalWork();
+    if(this.employeeRoster)this.employeeRoster.reconcilePhysicalWork();else this.employeeAutomation.reconcilePhysicalWork();
+    this.storeEnvironment?.reconcileCommittedLayout();
     let relocatedPlayer = false;
     if (this.navigation.getLocationSnapshot().regionId === "scene_shop") {
       const current = this.navigation.getLocationSnapshot().position;
@@ -589,6 +600,7 @@ export class GameRuntime {
     roomProfile?: StoreRoomProfile,
     employeeWorkMode?:EmployeeWorkMode,
     customerCrowdMode?:CustomerCrowdMode,
+    managementMode?:"management-v1",
   ): GameRuntime {
     const balance = config.getBalance();
     const session = GameSession.createNew({
@@ -633,6 +645,8 @@ export class GameRuntime {
     // TASK-011A/011C/D/012E：新局初始布局先于顾客策略/路线/定价装配，保证同一布局同时驱动
     // 顾客路线、有效售价、区域增益与玩家碰撞区域；初始布局确定性，不随机生成模块。
     const storeLayoutEffects = createStoreEffectsService(config, storeLayout);
+    if(managementMode&&!customerCrowdMode)throw Error("MANAGEMENT_REQUIRES_CROWD");
+    const storeEnvironment=managementMode?StoreEnvironmentService.createNew(storeLayout,economy,storeLayoutEffects):undefined;
     const effectivePrice = createCustomerPriceResolver(config, economy, storeLayoutEffects);
     const dynamicRoute = buildStoreDynamicRoute(config, storeLayout, economy.shopId);
     const baseDemandPolicy = new WeatherSeasonCustomerDemandPolicy({
@@ -643,24 +657,28 @@ export class GameRuntime {
       rules: weatherBusinessRules,
     });
     // TASK-011D/012E：店内区域装饰/店外吸引力作为最外层 modifier 接入（基础事件→天气→季节后再乘布局层）。
-    const demandPolicy = new StoreLayoutDemandPolicy(baseDemandPolicy, storeLayoutEffects);
+    const demandPolicy = new StoreLayoutDemandPolicy(baseDemandPolicy, storeLayoutEffects,storeEnvironment?(containerId,itemId)=>storeEnvironment.additionalOfferAttractionBonusBps(containerId,itemId):undefined);
     const customerQuery: CustomerShopQuery = { getShelfOffers: (shopId: string): readonly ShelfOffer[] => readCustomerShelfOffers(economy, config, shopId, effectivePrice) };
     const customerSimulation = new CustomerStoreSimulation({ shopId: economy.shopId, archetypes: config.getCustomerArchetypes(), spawnRules: config.getCustomerSpawnRules(), route: dynamicRoute,...(customerCrowdMode?{crowdMode:customerCrowdMode}:{}), knownCategoryIds: config.getCategories().map((x) => x.id), knownItemIds: config.getItems().map((x) => x.id), knownContainerIds: config.getShop(economy.shopId).shelfContainerIds }, {
       nextUint32: () => session.nextRandomUint32(), nextFloat: () => session.nextRandomFloat(), snapshot: () => session.getSnapshot().random,
     }, customerQuery, new ShopEconomyCustomerGateway(economy, effectivePrice), initialAbs, demandPolicy);
+    if(storeEnvironment)customerSimulation.setExperiencePolicy({observeComfortAt:position=>storeEnvironment.observeComfortAt(position),scoreAdjustment:(_c,reason,comfort)=>reason===null?comfort:0});
     const checkoutService = new CheckoutService(economy, customerSimulation, config, config.getCheckoutRules());
     const employee = config.getEmployees()[0];
     if (employee === undefined) throw new Error("EMPLOYEE_CONFIG_MISSING");
     const startAbs = initialTime.dayIndex * 1440 + initialTime.minuteOfDay;
     const consultationService = new CustomerConsultationService(economy, config, customerSimulation, economy.shopId, startAbs, effectivePrice);
     if(employeeWorkMode&&roomProfile!=="coarse80-v1")throw Error("EMPLOYEE_PHYSICAL_REQUIRES_COARSE");
-    const employeeAutomation = new EmployeeAutomation(economy, config, customerSimulation, checkoutService, employee, startAbs, consultationService,employeeWorkMode==="physical-v1"?storeLayout:undefined);
+    const employment=managementMode?new EmploymentService(economy,config.getFinanceRules(),createEmploymentCandidates(config),startAbs):undefined;
+    if(employment&&!employment.hire(employee.id,config.getFinanceRules().employeeDailyWageCents,()=>true))throw Error("INITIAL_EMPLOYMENT_FAILED");
+    const employeeAutomation = new EmployeeAutomation(economy, config, customerSimulation, checkoutService, employee, startAbs, consultationService,employeeWorkMode==="physical-v1"?storeLayout:undefined,employment);
+    const employeeRoster=employment?new EmployeeWorkRoster(employeeAutomation,employment,economy,config,customerSimulation,checkoutService,consultationService,storeLayout):undefined;
     employeeAutomation.advanceTo(startAbs);
     // Align checkout's processed minute with the new session even when the employee's default
     // task is not cashier; a fresh runtime is then immediately a valid unified-save capture point.
     checkoutService.advanceTo(startAbs);
-    const operatingFinance = new OperatingFinance(economy, config.getFinanceRules(), startAbs);
-    const runtime = new GameRuntime(config, session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents, weather, weatherBusinessRules, storeLayout, ShopOperationService.createOpen(), null, config.getStoreLayoutDiagnostics());
+    const operatingFinance = new OperatingFinance(economy, config.getFinanceRules(), startAbs,employment);
+    const runtime = new GameRuntime(config, session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents, weather, weatherBusinessRules, storeLayout, ShopOperationService.createOpen(), null, config.getStoreLayoutDiagnostics(),employment,employeeRoster,storeEnvironment);
     runtime.attachInitialStoreLayoutRuntime();
     // TASK-010C：新局在初始分钟也可能已有活动天气事件（自定义包）；构建完成即对账一次。
     runtime.syncEventWeatherInfluences();

@@ -28,6 +28,10 @@ import {
   createCustomerPriceResolver,
   createStoreEffectsService,
 } from "../layout/StoreLayoutRuntimeFactory";
+import { EmploymentService } from "../employee/EmploymentService";
+import { createEmploymentCandidates } from "../employee/EmploymentCandidateCatalog";
+import { EmployeeWorkRoster } from "../employee/EmployeeWorkRoster";
+import { StoreEnvironmentService } from "../environment/StoreEnvironmentService";
 import { StoreLayoutDemandPolicy } from "../layout/StoreLayoutDemandPolicy";
 import { resolveStoreShelfSpecs } from "../../domain/layout/StoreShelfSpecs";
 import { computeConfigFingerprint } from "./ConfigFingerprint";
@@ -38,6 +42,7 @@ import {
   GAME_SAVE_SCHEMA_VERSION_COARSE,
   GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE,
   GAME_SAVE_SCHEMA_VERSION_CROWD,
+  GAME_SAVE_SCHEMA_VERSION_MANAGEMENT,
   isValidIsoUtcTimestamp,
   isValidSaveId,
   validateUiSequences,
@@ -63,6 +68,9 @@ export interface GameSaveCaptureSource {
   readonly storeLayout: StoreLayoutService;
   /** TASK-015D：轻量营业状态（只存 open/closing/closed，不存计时器）。 */
   readonly shopOperation: ShopOperationService;
+  readonly employment?:EmploymentService|undefined;
+  readonly employeeRoster?:EmployeeWorkRoster|undefined;
+  readonly storeEnvironment?:StoreEnvironmentService|undefined;
 }
 
 /** Builds every pure-data section from the live services. No wall-clock or storage access. */
@@ -80,6 +88,9 @@ export function captureGameSaveSections(source: GameSaveCaptureSource): GameSave
     weather: source.weather.exportSnapshot(),
     layout: source.storeLayout.exportSnapshot(),
     shopOperation: source.shopOperation.exportSnapshot(),
+    ...(source.employment?{employment:source.employment.exportSnapshot()}:{}),
+    ...(source.employeeRoster?{employeeRoster:source.employeeRoster.exportSnapshot()}:{}),
+    ...(source.storeEnvironment?{storeEnvironment:source.storeEnvironment.exportSnapshot()}:{}),
   };
 }
 
@@ -104,7 +115,7 @@ export function captureGameSaveSnapshot(source: GameSaveCaptureSource, options: 
   const uiSequences = options.uiSequences === undefined ? undefined : validateUiSequences(options.uiSequences);
   const sections = captureGameSaveSections(source);
   const snapshot: GameSaveSnapshot = {
-    schemaVersion: sections.customerSimulation.schemaVersion===3?GAME_SAVE_SCHEMA_VERSION_CROWD:sections.employee.schemaVersion===2?GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE:sections.layout.roomProfile === "coarse80-v1" ? GAME_SAVE_SCHEMA_VERSION_COARSE : GAME_SAVE_SCHEMA_VERSION,
+    schemaVersion: sections.employment&&sections.employeeRoster&&sections.storeEnvironment?GAME_SAVE_SCHEMA_VERSION_MANAGEMENT:sections.customerSimulation.schemaVersion===3?GAME_SAVE_SCHEMA_VERSION_CROWD:sections.employee.schemaVersion===2?GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE:sections.layout.roomProfile === "coarse80-v1" ? GAME_SAVE_SCHEMA_VERSION_COARSE : GAME_SAVE_SCHEMA_VERSION,
     saveId,
     contentVersion: source.config.getContentVersion(),
     configFingerprint: computeConfigFingerprint(source.config),
@@ -128,7 +139,7 @@ export type GameSaveComponentName =
   | "worldEvents"
   | "weather"
   | "layout"
-  | "shopOperation";
+  | "shopOperation" | "employment" | "employeeRoster" | "storeEnvironment";
 
 export class GameSaveRestoreStageError extends Error {
   public constructor(
@@ -190,6 +201,9 @@ export interface RestoredSaveComponents {
   readonly weatherBusinessRules: WeatherBusinessRules;
   /** TASK-015D 恢复的轻量营业状态；不改动顾客/订单数据。 */
   readonly shopOperation: ShopOperationService;
+  readonly employment?:EmploymentService|undefined;
+  readonly employeeRoster?:EmployeeWorkRoster|undefined;
+  readonly storeEnvironment?:StoreEnvironmentService|undefined;
 }
 
 /**
@@ -224,6 +238,7 @@ export function createRestoredSaveComponents(
   // TASK-011C/D/012E：布局派生效果/有效定价/动态路线与读档同一装配工厂；路由按恢复后的布局确定性重建。
   const storeLayoutEffects = createStoreEffectsService(config, storeLayout);
   const effectivePrice = createCustomerPriceResolver(config, economy, storeLayoutEffects);
+  const storeEnvironment=snapshot.storeEnvironment?stage("storeEnvironment",()=>StoreEnvironmentService.restore(snapshot.storeEnvironment,storeLayout,economy,storeLayoutEffects)):undefined;
   const dynamicRoute = stage("layout", () => buildStoreDynamicRoute(config, storeLayout, economy.shopId));
   // TASK-010C：天气/季节经营 TUNING 与事件倍率只在唯一策略组合里相乘一次；规则不进快照。
   const weatherBusinessRules = resolveWeatherBusinessRules(weatherBusinessRulesRaw, {
@@ -239,7 +254,7 @@ export function createRestoredSaveComponents(
     },
     rules: weatherBusinessRules,
   });
-  const demandPolicy = new StoreLayoutDemandPolicy(baseDemandPolicy, storeLayoutEffects);
+  const demandPolicy = new StoreLayoutDemandPolicy(baseDemandPolicy, storeLayoutEffects,storeEnvironment?(containerId,itemId)=>storeEnvironment.additionalOfferAttractionBonusBps(containerId,itemId):undefined);
 
   const customerQuery: CustomerShopQuery = { getShelfOffers: (shopId: string): readonly ShelfOffer[] => readCustomerShelfOffers(economy, config, shopId, effectivePrice) };
   const gateway = new RestoringCustomerReservationGateway(new ShopEconomyCustomerGateway(economy, effectivePrice));
@@ -264,6 +279,7 @@ export function createRestoredSaveComponents(
     } finally {
       gateway.endRestore();
     }
+    if(storeEnvironment)simulation.setExperiencePolicy({observeComfortAt:position=>storeEnvironment.observeComfortAt(position),scoreAdjustment:(_c,reason,comfort)=>reason===null?comfort:0});
     return simulation;
   });
 
@@ -277,20 +293,22 @@ export function createRestoredSaveComponents(
     service.restoreSnapshot(snapshot.consultation);
     return service;
   });
+  const employment=snapshot.employment?stage("employment",()=>{const s=new EmploymentService(economy,config.getFinanceRules(),createEmploymentCandidates(config),startAbsMinute);s.restoreSnapshot(snapshot.employment);return s;}):undefined;
   const employeeAutomation = stage("employee", () => {
     const definition = config.getEmployees()[0];
     if (definition === undefined) throw new Error("EMPLOYEE_CONFIG_MISSING");
-    const automation = new EmployeeAutomation(economy, config, customerSimulation, checkoutService, definition, startAbsMinute, consultationService,snapshot.employee.schemaVersion===2?storeLayout:undefined);
+    const automation = new EmployeeAutomation(economy, config, customerSimulation, checkoutService, definition, startAbsMinute, consultationService,snapshot.employee.schemaVersion===2?storeLayout:undefined,employment);
     automation.restoreSnapshot(snapshot.employee, false);
     return automation;
   });
+  const employeeRoster=snapshot.employeeRoster&&employment?stage("employeeRoster",()=>{const roster=new EmployeeWorkRoster(employeeAutomation,employment,economy,config,customerSimulation,checkoutService,consultationService,storeLayout);roster.restoreSnapshot(snapshot.employeeRoster);return roster;}):undefined;
   const operatingFinance = stage("finance", () => {
-    const finance = new OperatingFinance(economy, config.getFinanceRules(), startAbsMinute);
+    const finance = new OperatingFinance(economy, config.getFinanceRules(), startAbsMinute,employment);
     finance.restoreSnapshot(snapshot.finance);
     return finance;
   });
   // TASK-015D：营业状态独立于暂停令牌/时钟；仅恢复 open/closing/closed 意图。
   const shopOperation = stage("shopOperation", () => ShopOperationService.restore(snapshot.shopOperation));
 
-  return { session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents, weather, storeLayout, weatherBusinessRules, shopOperation };
+  return { session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents, weather, storeLayout, weatherBusinessRules, shopOperation,...(employment?{employment}:{}),...(employeeRoster?{employeeRoster}:{}),...(storeEnvironment?{storeEnvironment}:{}) };
 }
