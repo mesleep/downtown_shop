@@ -7,3 +7,6 @@
 - 范围回退：独立源码提交可逆；不增 schema，存档、设备、交易、路线、世界时钟全不动；不另开 Creator 并行进程。录像不入 Git。
 - 验收：真实运行的采购逐分钟轨迹与现有路段核验；市场停步；报价后 carry；取消/拒绝/归岗及 v20 快照复原；旧员工仅店区，切场景无跨区重复；桌面/横屏触控真实游戏截图（根协调后）。全量 TS、Vitest、OpenSpec。未执行不得标通过。
 - OpenSpec: [proposal](../../openspec/changes/employee-procurement-world-visual/proposal.md) · [design](../../openspec/changes/employee-procurement-world-visual/design.md) · [delta](../../openspec/changes/employee-procurement-world-visual/specs/employee-procurement-world-visual/spec.md) · [tasks](../../openspec/changes/employee-procurement-world-visual/tasks.md)
+
+## 追加事前记录 · 22:43
+用户强调界面用图形与自然交互，避免大段文字/缩写。补充验收：真实行走方向、抱箱足以区别去返；市场办理与仓内验收的定时阶段在名牌上方显示小型票据/卸货图形 + 进度线，进度由现有 serviceRemaining 数值推导，不建第二个倒计时；短中文状态不遮挡场景交互。不增加提示弹窗。
