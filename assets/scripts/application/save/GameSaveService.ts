@@ -34,6 +34,7 @@ import { GameSaveValidationError } from "./GameSaveErrors";
 import { SaveCompatibleCustomerStoreSimulation } from "./SaveCompatibleCustomerStoreSimulation";
 import {
   GAME_SAVE_SCHEMA_VERSION,
+  GAME_SAVE_SCHEMA_VERSION_COARSE,
   isValidIsoUtcTimestamp,
   isValidSaveId,
   validateUiSequences,
@@ -98,13 +99,14 @@ export function captureGameSaveSnapshot(source: GameSaveCaptureSource, options: 
     throw new GameSaveValidationError("INVALID_SAVE_ROOT", "$.saveId", "saveId must be a non-empty string of at most 200 characters.");
   }
   const uiSequences = options.uiSequences === undefined ? undefined : validateUiSequences(options.uiSequences);
+  const sections = captureGameSaveSections(source);
   const snapshot: GameSaveSnapshot = {
-    schemaVersion: GAME_SAVE_SCHEMA_VERSION,
+    schemaVersion: sections.layout.roomProfile === "coarse80-v1" ? GAME_SAVE_SCHEMA_VERSION_COARSE : GAME_SAVE_SCHEMA_VERSION,
     saveId,
     contentVersion: source.config.getContentVersion(),
     configFingerprint: computeConfigFingerprint(source.config),
     savedAt: options.savedAt,
-    ...captureGameSaveSections(source),
+    ...sections,
     ...(uiSequences === undefined ? {} : { uiSequences }),
   };
   // Round-trip guarantees JSON-only data and detaches every section from live internal references.
@@ -210,7 +212,7 @@ export function createRestoredSaveComponents(
   }));
   // TASK-025：布局先于经营恢复——货架容量/品类限制由同一已提交布局派生（layout v3）。
   const storeLayout = stage("layout", () => StoreLayoutService.restore(snapshot.layout, config.getStoreLayout()));
-  const shelfSpecs = stage("layout", () => resolveStoreShelfSpecs(snapshot.layout, config.getStoreLayout()));
+  const shelfSpecs = stage("layout", () => resolveStoreShelfSpecs(snapshot.layout, storeLayout.getDefinition()));
   const economy = stage("economy", () => ShopEconomy.restore(snapshot.economy, config, shelfSpecs));
   // 事件调度状态先恢复（不触发、不抽随机），再构造引用它的顾客策略；未知 eventId 保留记录、忽略效果。
   const worldEvents = stage("worldEvents", () => restoreWorldEventRuntime(config, session, economy, snapshot.worldEvents, eventPackRaw));

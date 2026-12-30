@@ -116,6 +116,7 @@ interface StructuralResult {
 function withWorking(working: StoreLayoutSnapshot, patch: Partial<Pick<StoreLayoutSnapshot, "instances" | "unlockedRegions">>): StoreLayoutSnapshot {
   return {
     schemaVersion: working.schemaVersion,
+    ...(working.roomProfile === undefined ? {} : {roomProfile: working.roomProfile}),
     unlockedRegions: patch.unlockedRegions ?? working.unlockedRegions,
     instances: patch.instances ?? working.instances,
   };

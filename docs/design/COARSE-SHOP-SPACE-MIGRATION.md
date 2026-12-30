@@ -22,3 +22,21 @@
 2. 新布局真实 StoreLayoutRules 及 StoreAccessibility 均通过、动态路径门/三架/仓库/收银队列均可达；逐格碰撞验证，扩建前后同一北排真实不可走→可走。
 3. 旧合法布局转换尽量保持位置、逐项实例及外部数据、已解锁 ID、业务快照不丢失；拥挤失败必须返回 typed result，原对象未变，测试故意放不下的旧布局。保存/读取重复转换确定性。
 4. 现有全量核心/资源测试和 TypeScript；A 合并后真 Cocos 逐格摆放、走动、顾客采购/补货/收银及安全档刷新；无自动推送。
+
+### 027B 核心候选验证补记（实施中）
+首次真实 `StoreAccessibility` 验证返回 `ACCESS_SHELF_INTERACTION_BLOCKED`：日用品架按原候选 col5,row3 的南向交互点 y246，落入/贴近收银台 x640..800,y112..272。保留 80px、8×7 室内和收银台 2×2，占地/服务半径不缩减；日用品架改候选 col5,row4，南向交互点 y326，收银台与货架之间恰有一个完整格通道。随后复跑全部真实规则与路径。
+第二轮正常迁移通过；新增“旧零食架已旋转 90°、绿灯饰等级3”样例后，发现逐层只查几何，2000 步会在已堵塞的货架服务位后反复穷举装饰坐标。改为枚举每步后复用现有 `validateStoreLayoutAccessibility` 预检已放家具（仅忽略尚未放入的货架缺失问题），其余已出现的服务位/入口/队列错误立即拒绝；最后仍严格验证全量快照及真实路线。此策略仅是保留原档的有界确定性迁移预览，不保证全局最优或找到任意可行排布。
+
+### 027B 运行时兼容接线（实施前补记）
+本阶段经父任务确认只给新局显式 opt-in；现有 v3 存档按 legacy definition 原样恢复，不自动触碰旧局或在途顾客。保留 GameSave 外层 v6 的旧 API；新增布局部分 v4（`schemaVersion:4, roomProfile:"coarse80-v1"`），内部 canonical 16px 锚点不变。Root marker 进入 clone/draft/validate/export；v4 或持有 roomProfile 的输入都走 strict 路径，未知 profile、版本不配、非法共享/室内外数据均抛拒绝，禁止旧 fallback。新局 API 最后一个可选参数 roomProfile，旧调用不变。运行时效果、路线、碰撞区域、货架规格使用 StoreLayoutService 实际 definition；新 v4 读档导航位置用实际区域校验（非旧烘焙障碍），原 legacy 校验路径保持不动。已有 store editor 的 canonical API 不变，通过 placementGrid、placementFootprint 和 world→canonical helper 明确粗坐标；表现层应主动适配。旧客户端不理解 v4，因此新局仅于独立试玩入口创建；不允许将该档导入旧客户端。单测验证创建、保存、重读及损坏拒绝，旧 v3 完全不受影响；未自动接入现有 GameBootstrap 新局按钮。
+实际新局 v4 + 外层 v6 正常保存恢复通过后，复查发现旧 025 v6 loader 可能把未知 layout v4 当坏布局回退，误导玩家将粗格存档导入旧试玩。为建立兼容边界，把**仅粗格新局**的外层 GameSave 标识提升到 v7（同样 sections、必须明确 layout v4/profile），旧 v1–v6 可继续原策略迁移/读取并保存成 v6。旧客户端将按未知外层版本拒绝而非默认布局覆盖；新客户端 v7 缺少明确粗格 layout、或 v1–v6 带粗格 marker，均拒绝而不是修复/降级。不改变既有 v6 常量和旧测试契约。
+新局经营容器初始化也从实际 profile 的 defaultLayout / shelf specs 派生（传入 ShopEconomy.createNew 的可选参数）；现有规格数值相同，但消除未来配置改变后读取 legacy definition 的潜在错误。既有调用不传参数时照旧。
+全量回归发现旧 v6 损坏档基准明确要求「layout schemaVersion 4 但没有 roomProfile」视为未知未来版本并按旧法诊断回退。外层 v7 已是强区分，因此仅旧外层 v1–v6 且无 roomProfile 时保留这个历史契约；有 roomProfile 的旧外层拒绝；外层 v7 无论 layout v4 标记缺失/损坏都拒绝。直接 coarse layout API 仍严格 v4，不静默回退。
+
+### 独立核心/运行时实际验证
+- `tests/unit/layout/CoarseShopSpace.test.ts` 6 项：真实 80px 方格与 canonical 16px 互转、8×7/8×8、排队三候位和三架真实路线、离格/门/碰撞/锁区拒绝、旋转 1×3 的三个格逐格 swept collision、北排实际走通、库存规格一致、已旋转旧货架+有等级装饰+全部 exterior 与解锁状态保留、旧档多于45个合法细格灯饰因粗格空间不足明确拒绝且输入原样。日用品架真实服务位修正已记录。
+- `tests/integration/save/CoarseShopRuntimeSave.test.ts` 6 项：实际 Cocos-independent GameRuntime opt-in 产生真实 region 和路线；新装饰事务/对账/同档恢复；真实扩建只收费一次，保存后北排开启；真实进货转架后，在员工正在收银过程中捕获 v7，恢复后两路推进120分钟，全量快照/订单/账本相同，真实已成交；旧 v3/v6 精确恢复；损坏 v4/v7 拒绝、运行时不替换；导航用真实新区域校验而不使用旧烘焙障碍。
+- Node 24.22.3 下 targeted 12/12，`typecheck:core` 成功，资源校验 3/3；旧版本专门校验 25/25（含前四个核心/集成文件的较早运行）。全量回归在加入第12个针对真实营业存档测试以前 908/908 通过；最后一次全量结果另记。
+- 对照 025 的 GameSaveSnapshotValidator 在旧代码仅支持外层 v1–v6，v7 走 UNSUPPORTED_SAVE_SCHEMA_VERSION，故不应出现旧 loader 把新粗格误作 v6 后回退布局。未实际在用户旧浏览器里导入新档，保持用户存档及预览入口无触碰。
+- **还未通过视觉验收**：由 A 及合并任务负责 Cocos 导入/新 TS 的 Editor 生成 meta、实际显示 profile-aware definition/occupancy、店内编辑器使用 placementGrid、placement footprint、world→canonical adapter、正式入口明确新局 opt-in、旧游戏继续 legacy，并实际打包、操控与测试。此次 worktree 不运行 Cocos/浏览器，不伪造 .meta 或实测截图。历史粗格转换预览尚没有旧存档业务迁移 UI，不自动调用。
+- 最终独立全量复验：127 文件、909/909 通过（含旧存档/初始化哈希契约），真实 elapsed 14.20s；核心类型检查成功、资源 3/3。未包含合并后 Cocos 画面检查。

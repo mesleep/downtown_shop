@@ -23,6 +23,7 @@ import {
   type StoreLayoutIssue,
   type StoreLayoutIssueCode,
   type StoreLayoutSnapshot,
+  type StoreRoomProfile,
   type StoreLayoutValidationResult,
   type StoreModuleCatalogEntry,
   type StoreModuleInstance,
@@ -34,7 +35,8 @@ import {
   type StoreLayoutAccessibilityReport,
 } from "../../domain/layout/StoreAccessibility";
 import { StoreLayoutEffects } from "../../domain/layout/StoreLayoutEffects";
-import { createStoreFloorGridSpace } from "../../domain/layout/GridSpace";
+import { createStoreFloorGridSpace, createStorePlacementGridSpace, canonicalToPlacementGrid, placementGridToCanonical, worldToGridCell } from "../../domain/layout/GridSpace";
+import { deriveCoarseShopDefinition, isMarkedCoarseShopLayout, resolveProfiledShopDefinition } from "../../domain/layout/CoarseShopSpace";
 import {
   canonicalizeStoreLayoutSnapshot,
   cloneStoreLayoutSnapshot,
@@ -75,6 +77,8 @@ export class StoreLayoutValidationError extends Error {
 export interface StoreLayoutSaveResolutionOptions {
   /** 旧存档迁移来源版本（1/2/3/4）；非空时按来源补齐默认/迁移诊断。 */
   readonly migratedFromVersion?: number | null;
+  /** Only old unified v1-v6 callers may preserve their historical recovery of unmarked unknown layout versions. */
+  readonly legacyOuterVersion?: boolean;
 }
 
 export interface StoreLayoutSaveResolution {
@@ -114,6 +118,14 @@ export function resolveStoreLayoutSectionForSave(
   definition: StoreLayoutDefinition,
   options: StoreLayoutSaveResolutionOptions = {},
 ): StoreLayoutSaveResolution {
+  if ((!options.legacyOuterVersion && isMarkedCoarseShopLayout(rawLayout)) || definition.interiorPlacementGrid !== undefined) {
+    const actual = resolveProfiledShopDefinition(rawLayout, definition);
+    const validation = validateStoreLayoutSnapshot(rawLayout, actual);
+    if (!validation.ok) throw new StoreLayoutValidationError(validation.issues);
+    const accessibility = validateStoreLayoutAccessibility(validation.snapshot, actual);
+    if (!accessibility.ok) throw new StoreLayoutValidationError(accessibility.issues);
+    return {snapshot: validation.snapshot, diagnostics: []};
+  }
   const migratedFromVersion = options.migratedFromVersion ?? null;
   const defaultSnapshot = canonicalizeStoreLayoutSnapshot(definition.defaultLayout);
   const defaultExterior = getDefaultExteriorInstances(definition);
@@ -294,6 +306,8 @@ export interface StoreInteriorModuleView {
   readonly gridY: number;
   readonly rotation: StoreModuleRotation;
   readonly footprint: StoreFootprint;
+  /** Canonical footprint above; coarse placement uses explicit user-facing coordinates below. */
+  readonly placement?: {readonly gridX: number; readonly gridY: number; readonly footprint: StoreFootprint};
   /** 旋转后世界矩形（interior 世界 960×704，16px 网格）。 */
   readonly rect: StoreRect;
   readonly interactionPoint: StoreInteractionPoint | null;
@@ -349,6 +363,8 @@ export interface StoreInteriorDraftView {
     readonly cols: number;
     readonly rows: number;
   };
+  /** Explicit coarse placement lattice; gridSize still means canonical storage unit. */
+  readonly placementGrid?: {readonly originX: number; readonly originY: number; readonly cellSize: number; readonly cols: number; readonly rows: number};
   /** 当前可渲染快照的可达性预检（确认时才最终拦截；UI 可提前提示）。 */
   readonly accessibility: StoreLayoutAccessibilityReport;
 }
@@ -374,7 +390,8 @@ export class StoreLayoutService {
   }
 
   /** 新局：默认布局（interior + exterior）来自 default-store-layout.json（经 config registry 校验）。 */
-  public static createNew(definition: StoreLayoutDefinition): StoreLayoutService {
+  public static createNew(definition: StoreLayoutDefinition, roomProfile?: StoreRoomProfile): StoreLayoutService {
+    if (roomProfile === "coarse80-v1" && definition.interiorPlacementGrid === undefined) definition = deriveCoarseShopDefinition(definition);
     const validation = validateStoreLayoutSnapshot(definition.defaultLayout, definition);
     if (!validation.ok) throw new StoreLayoutValidationError(validation.issues);
     return new StoreLayoutService(definition, validation.snapshot, []);
@@ -382,6 +399,7 @@ export class StoreLayoutService {
 
   /** 严格恢复 v2 快照：非法抛 StoreLayoutValidationError（validator 已保证传入的是合法快照）。 */
   public static restore(snapshot: StoreLayoutSnapshot, definition: StoreLayoutDefinition): StoreLayoutService {
+    definition = resolveProfiledShopDefinition(snapshot, definition);
     const validation = validateStoreLayoutSnapshot(snapshot, definition);
     if (!validation.ok) throw new StoreLayoutValidationError(validation.issues);
     return new StoreLayoutService(definition, validation.snapshot, []);
@@ -390,7 +408,7 @@ export class StoreLayoutService {
   /** 带回退的恢复（独立于 validator 的入口）：缺失/非法 → 默认 + 分区回退诊断挂到服务上。 */
   public static restoreOrFallback(rawLayout: unknown, definition: StoreLayoutDefinition): StoreLayoutRestoreResult {
     const resolution = resolveStoreLayoutSectionForSave(rawLayout, definition);
-    const service = new StoreLayoutService(definition, resolution.snapshot, resolution.diagnostics);
+    const service = new StoreLayoutService(resolveProfiledShopDefinition(resolution.snapshot, definition), resolution.snapshot, resolution.diagnostics);
     return { service, diagnostics: resolution.diagnostics };
   }
 
@@ -654,6 +672,13 @@ export class StoreLayoutService {
   }
 
   /** TASK-011B：店内只读视图（固定区域 + 模块 rect/交互点 + 目录 + 当前 issues + 可达性预检）。 */
+  /** Input adapter: unprojected logical world point -> canonical placement anchor. Never clamps. */
+  public getInteriorPlacementAnchor(worldX:number,worldY:number): {readonly gridX:number;readonly gridY:number} {
+    const space=createStorePlacementGridSpace(this.definition,this.getRenderableSnapshot().unlockedRegions);
+    const cell=worldToGridCell(space,worldX,worldY);
+    return placementGridToCanonical(space,this.definition,cell.gridX,cell.gridY);
+  }
+
   public getInteriorDraftView(): StoreInteriorDraftView {
     const snapshot = this.getRenderableSnapshot();
     const issues = this.getRenderableIssues();
@@ -662,10 +687,14 @@ export class StoreLayoutService {
       .slice()
       .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     const modules: StoreInteriorModuleView[] = [];
+    const placementSpace = createStorePlacementGridSpace(this.definition,snapshot.unlockedRegions);
     for (const instance of interior) {
       const entry = findStoreModuleCatalogEntry(this.definition, instance.catalogId);
       if (entry === undefined) continue;
+      const coarse = this.definition.interiorPlacementGrid === undefined ? null : canonicalToPlacementGrid(placementSpace,this.definition,instance);
+      const footprint = getModuleFootprintCells(entry.footprint,instance.rotation);
       modules.push({
+        ...(coarse === null ? {} : {placement: {...coarse,footprint: {cellsX:footprint.cellsX*this.definition.gridSize/placementSpace.cellSize,cellsY:footprint.cellsY*this.definition.gridSize/placementSpace.cellSize}}}),
         id: instance.id,
         catalogId: instance.catalogId,
         displayName: entry.displayName,
@@ -719,6 +748,7 @@ export class StoreLayoutService {
         cols: floorGrid.cols,
         rows: floorGrid.rows,
       },
+      ...(this.definition.interiorPlacementGrid === undefined ? {} : {placementGrid: {originX:placementSpace.origin.x,originY:placementSpace.origin.y,cellSize:placementSpace.cellSize,cols:placementSpace.cols,rows:placementSpace.rows}}),
       accessibility: validateStoreLayoutAccessibility(snapshot, this.definition),
     };
   }

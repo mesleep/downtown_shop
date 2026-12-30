@@ -25,7 +25,7 @@ export function createStoreEffectsService(
   const tagsByItem = new Map<string, readonly string[]>();
   for (const item of config.getItems()) tagsByItem.set(item.id, item.tags ?? []);
   return new StoreLayoutEffectsService(
-    config.getStoreLayout(),
+    storeLayout.getDefinition(),
     () => storeLayout.getSnapshot(),
     (itemId) => tagsByItem.get(itemId) ?? [],
   );
@@ -63,7 +63,7 @@ export function buildStoreDynamicRoute(
 ): CustomerRouteDefinition {
   const baseRoute = config.getCustomerRoute(shopId);
   const anchors = customerRouteAnchors(baseRoute);
-  return buildDynamicCustomerRoute(storeLayout.getSnapshot(), config.getStoreLayout(), {
+  return buildDynamicCustomerRoute(storeLayout.getSnapshot(), storeLayout.getDefinition(), {
     shopId: baseRoute.shopId,
     regionId: baseRoute.regionId,
     entrancePoint: anchors.entrancePoint,
@@ -78,5 +78,5 @@ export function buildStoreShopRegion(
 ): RegionDefinition {
   const base = config.getRegion("scene_shop");
   const snapshot: StoreLayoutSnapshot = storeLayout.getSnapshot();
-  return buildShopRuntimeRegion(base, snapshot, config.getStoreLayout());
+  return buildShopRuntimeRegion(base, snapshot, storeLayout.getDefinition());
 }

@@ -1,3 +1,4 @@
+import type { StoreRoomProfile } from "../domain/layout/StoreLayoutTypes";
 import type { ConfigSource } from "../application/config/ConfigSource";
 import { LoadGameConfig } from "../application/config/LoadGameConfig";
 import { GameSession } from "../application/session/GameSession";
@@ -156,6 +157,7 @@ export class GameRuntime {
     eventPackInput?: unknown | (() => Promise<unknown>),
     weatherRulesInput?: unknown | (() => Promise<unknown>),
     weatherBusinessRulesInput?: unknown | (() => Promise<unknown>),
+    roomProfile?: StoreRoomProfile,
   ): Promise<GameRuntime> {
     if (GameRuntime.current !== null) {
       return GameRuntime.current;
@@ -175,7 +177,7 @@ export class GameRuntime {
       const weatherBusinessRulesRaw = typeof weatherBusinessRulesInput === "function"
         ? await (weatherBusinessRulesInput as () => Promise<unknown>)()
         : weatherBusinessRulesInput;
-      const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw);
+      const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile);
       GameRuntime.current = runtime;
       return runtime;
     })();
@@ -195,8 +197,9 @@ export class GameRuntime {
     eventPackRaw?: unknown,
     weatherRulesRaw?: unknown,
     weatherBusinessRulesRaw?: unknown,
+    roomProfile?: StoreRoomProfile,
   ): GameRuntime {
-    const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw);
+    const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile);
     GameRuntime.current = runtime;
     return runtime;
   }
@@ -572,6 +575,7 @@ export class GameRuntime {
     eventPackRaw?: unknown,
     weatherRulesRaw?: unknown,
     weatherBusinessRulesRaw?: unknown,
+    roomProfile?: StoreRoomProfile,
   ): GameRuntime {
     const balance = config.getBalance();
     const session = GameSession.createNew({
@@ -596,7 +600,8 @@ export class GameRuntime {
       },
     });
     // 经营状态与配置/会话/导航同生命周期：跨场景复用，不随 GameBootstrap 重建。
-    const economy = ShopEconomy.createNew(config);
+    const storeLayout = StoreLayoutService.createNew(config.getStoreLayout(), roomProfile);
+    const economy = ShopEconomy.createNew(config, undefined, resolveStoreShelfSpecs(storeLayout.getSnapshot(),storeLayout.getDefinition()));
     const initialTime = session.getTime();
     const initialAbs = initialTime.dayIndex * 1440 + initialTime.minuteOfDay;
     const worldEvents = createNewWorldEventRuntime(config, session, economy, initialAbs, eventPackRaw);
@@ -613,7 +618,6 @@ export class GameRuntime {
     };
     // TASK-011A/011C/D/012E：新局初始布局先于顾客策略/路线/定价装配，保证同一布局同时驱动
     // 顾客路线、有效售价、区域增益与玩家碰撞区域；初始布局确定性，不随机生成模块。
-    const storeLayout = StoreLayoutService.createNew(config.getStoreLayout());
     const storeLayoutEffects = createStoreEffectsService(config, storeLayout);
     const effectivePrice = createCustomerPriceResolver(config, economy, storeLayoutEffects);
     const dynamicRoute = buildStoreDynamicRoute(config, storeLayout, economy.shopId);

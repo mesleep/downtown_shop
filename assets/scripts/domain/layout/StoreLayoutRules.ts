@@ -23,6 +23,7 @@ import {
   STORE_LAYOUT_DEFINITION_SCHEMA_VERSION,
   STORE_LAYOUT_GRID_SIZE,
   STORE_LAYOUT_SCHEMA_VERSION,
+  STORE_LAYOUT_SCHEMA_VERSION_COARSE,
   STORE_LAYOUT_SCHEMA_VERSION_V2,
   STORE_LAYOUT_SCHEMA_VERSION_V1,
   STORE_MODULE_AREAS,
@@ -69,7 +70,7 @@ export const STORE_MODULE_INSTANCE_FIELDS = [
 ] as const;
 
 const INSTANCE_FIELD_SET: ReadonlySet<string> = new Set(STORE_MODULE_INSTANCE_FIELDS);
-const LAYOUT_SNAPSHOT_FIELDS: ReadonlySet<string> = new Set(["schemaVersion", "instances", "unlockedRegions"]);
+const LAYOUT_SNAPSHOT_FIELDS: ReadonlySet<string> = new Set(["schemaVersion", "instances", "unlockedRegions", "roomProfile"]);
 const LAYOUT_SNAPSHOT_V2_FIELDS: ReadonlySet<string> = new Set(["schemaVersion", "instances"]);
 const LAYOUT_RESOURCE_FIELDS: ReadonlySet<string> = new Set([
   "schemaVersion",
@@ -349,7 +350,8 @@ export function findStoreModulesAtWorldPoint(
 /** 深拷贝一个已校验快照（字段顺序固定；不排序）。 */
 export function cloneStoreLayoutSnapshot(snapshot: StoreLayoutSnapshot): StoreLayoutSnapshot {
   return {
-    schemaVersion: STORE_LAYOUT_SCHEMA_VERSION,
+    schemaVersion: snapshot.schemaVersion,
+    ...(snapshot.roomProfile === undefined ? {} : { roomProfile: snapshot.roomProfile }),
     unlockedRegions: [...snapshot.unlockedRegions],
     instances: snapshot.instances.map((instance) => ({
       id: instance.id,
@@ -369,7 +371,8 @@ export function cloneStoreLayoutSnapshot(snapshot: StoreLayoutSnapshot): StoreLa
 /** 规范化：字段顺序固定 + 按 id UTF-16 码元升序排序（不使用 localeCompare，跨平台确定）。 */
 export function canonicalizeStoreLayoutSnapshot(snapshot: StoreLayoutSnapshot): StoreLayoutSnapshot {
   return {
-    schemaVersion: STORE_LAYOUT_SCHEMA_VERSION,
+    schemaVersion: snapshot.schemaVersion,
+    ...(snapshot.roomProfile === undefined ? {} : { roomProfile: snapshot.roomProfile }),
     unlockedRegions: Array.from(new Set(snapshot.unlockedRegions)).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)),
     instances: snapshot.instances
       .map((instance) => ({
@@ -584,6 +587,19 @@ function appendInteriorGeometry(
 ): void {
   const { instance, entry, path } = candidate;
   const rect = getStoreModuleRect(entry, instance, definition);
+  const grid = definition.interiorPlacementGrid;
+  if (grid !== undefined) {
+    if ((rect.x - grid.origin.x) % grid.cellSize !== 0 || (rect.y - grid.origin.y) % grid.cellSize !== 0
+      || rect.width % grid.cellSize !== 0 || rect.height % grid.cellSize !== 0) {
+      issues.push(issue("LAYOUT_INVALID_GRID_COORDINATE", path,
+        `模块 ${instance.id} 必须对齐 ${grid.cellSize}px 室内基础格，且占地为完整格。`, instance.id));
+    }
+    if (rect.x < grid.origin.x || rect.y < grid.origin.y
+      || rect.x + rect.width > grid.origin.x + grid.cols * grid.cellSize
+      || rect.y + rect.height > grid.origin.y + grid.maxRows * grid.cellSize) {
+      issues.push(issue("LAYOUT_OUT_OF_BOUNDS", path, `模块 ${instance.id} 超出室内放置格范围。`, instance.id));
+    }
+  }
   if (
     rect.x < 0 ||
     rect.y < 0 ||
@@ -732,8 +748,11 @@ export function validateStoreLayoutPartitions(
   }
   if (!hasOwn(raw, "schemaVersion")) {
     envelopeIssues.push(issue("LAYOUT_MISSING_FIELD", "$.schemaVersion", "布局快照缺少 schemaVersion。"));
-  } else if (raw.schemaVersion !== STORE_LAYOUT_SCHEMA_VERSION) {
-    envelopeIssues.push(issue("LAYOUT_UNSUPPORTED_SCHEMA", "$.schemaVersion", `布局快照 schemaVersion 必须是 ${STORE_LAYOUT_SCHEMA_VERSION}（v3：area/spaceId/slotId + exterior + unlockedRegions）；got ${JSON.stringify(raw.schemaVersion)}。`));
+  } else if (definition.interiorPlacementGrid === undefined ? raw.schemaVersion !== STORE_LAYOUT_SCHEMA_VERSION : raw.schemaVersion !== STORE_LAYOUT_SCHEMA_VERSION_COARSE) {
+    envelopeIssues.push(issue("LAYOUT_UNSUPPORTED_SCHEMA", "$.schemaVersion", `布局版本与室内 geometry profile 不匹配；got ${JSON.stringify(raw.schemaVersion)}。`));
+  }
+  if (definition.interiorPlacementGrid === undefined ? hasOwn(raw,"roomProfile") : raw.roomProfile !== definition.interiorPlacementGrid.profile) {
+    envelopeIssues.push(issue("LAYOUT_UNSUPPORTED_SCHEMA", "$.roomProfile", "roomProfile 与室内 geometry 不匹配；不得将粗格坐标解释为旧布局。"));
   }
   if (!hasOwn(raw, "instances")) {
     envelopeIssues.push(issue("LAYOUT_MISSING_FIELD", "$.instances", "布局快照缺少 instances 数组。"));
@@ -854,7 +873,8 @@ export function validateStoreLayoutSnapshot(
   const instances = [...partition.interiorInstances, ...partition.exteriorInstances];
   const unlockedRaw = isRecord(raw) ? raw.unlockedRegions : undefined;
   const snapshot = canonicalizeStoreLayoutSnapshot({
-    schemaVersion: STORE_LAYOUT_SCHEMA_VERSION,
+    schemaVersion: definition.interiorPlacementGrid === undefined ? STORE_LAYOUT_SCHEMA_VERSION : STORE_LAYOUT_SCHEMA_VERSION_COARSE,
+    ...(definition.interiorPlacementGrid === undefined ? {} : {roomProfile: definition.interiorPlacementGrid.profile}),
     unlockedRegions: Array.isArray(unlockedRaw) ? (unlockedRaw as readonly string[]).slice() : [],
     instances,
   });

@@ -82,7 +82,13 @@ export function buildShopRuntimeRegion(
     }
   }
   // 保留非货架交互（收银台/库存区/公告栏等），旧烘焙货架交互由动态布局替换。
-  const preservedInteractions = baseRegion.interactions.filter((interaction) => interaction.type !== "shelf");
+  const preservedInteractions = baseRegion.interactions.filter((interaction) => interaction.type !== "shelf").map((interaction) => {
+    if (definition.interiorPlacementGrid === undefined) return interaction;
+    const fixed = definition.fixedRegions.find((region) => region.kind === interaction.type);
+    const point = fixed?.accessPoint;
+    if ((interaction.type !== "checkout" && interaction.type !== "storage") || point === null || point === undefined) return interaction;
+    return { ...interaction, position: { x: point.x, y: point.y }, interactionRadius: point.radius };
+  });
   return {
     ...baseRegion,
     obstacles: [...fixedObstacles, ...moduleObstacles],

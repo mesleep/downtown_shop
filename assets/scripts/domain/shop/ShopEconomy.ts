@@ -57,7 +57,7 @@ import {
   type UpgradeShopResult,
 } from "./ShopState";
 import { capacityBonusesAtLevel } from "./GrowthRules";
-import { resolveStoreShelfSpecs } from "../layout/StoreShelfSpecs";
+import { resolveStoreShelfSpecs, type StoreShelfSpec } from "../layout/StoreShelfSpecs";
 import type {
   StoreLayoutShelfSpecInput,
   StoreLayoutSettlementCommand,
@@ -150,7 +150,7 @@ export class ShopEconomy {
     this.shelfCategoryAllowances = shelfCategoryAllowances;
   }
 
-  public static createNew(config: GameConfigRegistry, shopId?: string): ShopEconomy {
+  public static createNew(config: GameConfigRegistry, shopId?: string, shelfSpecs?: readonly StoreShelfSpec[]): ShopEconomy {
     const shop = shopId === undefined ? config.getPrimaryShop() : config.getShop(shopId);
     const wallet = new Wallet(config.getBalance().initialFundsCents);
     const containers = new Map<string, InventoryContainer>();
@@ -158,7 +158,7 @@ export class ShopEconomy {
       shop.warehouseContainerId,
       new InventoryContainer(shop.warehouseContainerId, "warehouse", shop.warehouseCapacity),
     );
-    const defaultSpecs = resolveStoreShelfSpecs(config.getStoreLayout().defaultLayout, config.getStoreLayout());
+    const defaultSpecs = shelfSpecs ?? resolveStoreShelfSpecs(config.getStoreLayout().defaultLayout, config.getStoreLayout());
     const specByContainer = new Map(defaultSpecs.map((spec) => [spec.containerId, spec] as const));
     const shelfCategoryAllowances = new Map<string, readonly string[] | null>();
     for (const shelfId of shop.shelfContainerIds) {

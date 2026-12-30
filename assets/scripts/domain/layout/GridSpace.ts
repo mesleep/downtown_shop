@@ -70,6 +70,27 @@ export function createStoreFloorGridSpace(definition: StoreLayoutDefinition): Gr
   );
 }
 
+/** 用户可摆放的基础格；旧运行时导航仍使用 createStoreFloorGridSpace 的 canonical 16px。 */
+export function createStorePlacementGridSpace(definition: StoreLayoutDefinition, unlockedRegions: readonly string[] = []): GridSpace {
+  const grid = definition.interiorPlacementGrid;
+  if (grid === undefined) return createStoreFloorGridSpace(definition);
+  return createGridSpace("shop_floor", grid.origin, grid.cols,
+    unlockedRegions.includes("north_bay") ? grid.maxRows : grid.initialRows, grid.cellSize);
+}
+
+/** 用户放置格 → 真实存档锚点（canonical 16px）；不夹回越界。 */
+export function placementGridToCanonical(space: GridSpace, definition: StoreLayoutDefinition, gridX: number, gridY: number): GridPoint {
+  const rect = gridCellRect(space, gridX, gridY);
+  return { gridX: rect.x / definition.gridSize, gridY: rect.y / definition.gridSize };
+}
+
+/** 真实存档锚点 → 用户放置格；未对齐返回 null，绝不自动四舍五入。 */
+export function canonicalToPlacementGrid(space: GridSpace, definition: StoreLayoutDefinition, point: GridPoint): GridPoint | null {
+  const gridX = (point.gridX * definition.gridSize - space.origin.x) / space.cellSize;
+  const gridY = (point.gridY * definition.gridSize - space.origin.y) / space.cellSize;
+  return Number.isSafeInteger(gridX) && Number.isSafeInteger(gridY) ? { gridX, gridY } : null;
+}
+
 /** 前坪网格：origin=(512,768)，384×128 → 24×8（默认 16px）。 */
 export function createStoreFrontageGridSpace(definition: StoreLayoutDefinition): GridSpace {
   const frontage = definition.exterior.frontage;

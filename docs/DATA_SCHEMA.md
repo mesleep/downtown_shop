@@ -962,3 +962,9 @@ WeatherDefinition：id（clear/rain，未来hot/snow等）、出现权重/季节
 ### D. 验证（2026-12-29）
 
 - `vitest` 125 文件 / 895 项（新增 GridSpace 5 + ShopGridLayout025 12；旧测试按 v3 迁移语义更新）；`tsc tsconfig.core.json` / `tsconfig.json` 均 0；内容 3/3；event-studio schema 56/56；Cocos Creator 3.8.8 `build Task (web-mobile) Finished`。H5 桌面 19/19、844×390 触屏 19/19、老街店外 9/9；步骤/截图/错误与限制见 [证据 README](evidence/TASK-025/README.md)。证据视频仅本地、未入库。
+
+## TASK-027B · 显式粗格新局存档（核心可选接口）
+- 旧布局 section v1/v2/v3 和外层统一存档 v1–v6 继续按旧定义/既有迁移规则读取，既有 v3 不自动改几何。
+- 新局明确选取 `roomProfile: "coarse80-v1"` 时写布局 section v4，外层统一存档 v7；字段为 `{ "schemaVersion": 4, "roomProfile": "coarse80-v1", "instances": [...], "unlockedRegions": [] }`。其它业务 sections、商品/容器/实例稳定 ID、金额及配置指纹契约不变。外层不同版本阻止旧 v6 读档器吞掉未知 layout v4 再回退默认布局。
+- v7 必须有明确 layout v4/profile，v1–v6 拒绝粗格 marker；任何 v4/profile 无效形状、未知位置/重叠、布局不可达均拒绝，不使用旧分区恢复策略。实际 room profile 由同一旧 catalog 派生；几何布置数据严格匹配 80px 基础格，而存档 gridX/Y 保持 canonical 16px 整数：col,row = (gridX-10)/5,(gridY-2)/5。室内 8×7，north_bay 解锁至 8×8；外部不变。
+- 新局通过显式 opt-in 创建，历史游戏和旧用户存档不被修改。旧布局转换接口仅为纯预览，需另行审核旧局在途状态，成功前不得写入。UI 使用 placementGrid / placement footprint 和 canonical 放置转换，不猜坐标版本。

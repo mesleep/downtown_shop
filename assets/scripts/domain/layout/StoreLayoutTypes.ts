@@ -29,6 +29,9 @@ export const STORE_LAYOUT_RESOURCE_FILE = "default-store-layout.json";
  * - v3 = 新增规范化 unlockedRegions（已付费扩建区，TASK-025）。
  */
 export const STORE_LAYOUT_SCHEMA_VERSION = 3 as const;
+/** 027B explicit coarse geometry, not a silent reinterpretation of v3 coordinates. */
+export const STORE_LAYOUT_SCHEMA_VERSION_COARSE = 4 as const;
+export type StoreRoomProfile = "coarse80-v1";
 /** v2 快照（无 unlockedRegions）；仅用于 v2→v3 迁移。 */
 export const STORE_LAYOUT_SCHEMA_VERSION_V2 = 2 as const;
 /** v1 快照（纯 interior，无 area/spaceId）；仅用于 v4→v5 迁移。 */
@@ -97,7 +100,8 @@ export interface StoreModuleInstance {
 
 /** 已提交布局（StoreLayoutCommitted）v2：interior + exterior 全量实例；唯一允许进入存档的布局状态。 */
 export interface StoreLayoutSnapshot {
-  readonly schemaVersion: typeof STORE_LAYOUT_SCHEMA_VERSION;
+  readonly schemaVersion: typeof STORE_LAYOUT_SCHEMA_VERSION | typeof STORE_LAYOUT_SCHEMA_VERSION_COARSE;
+  readonly roomProfile?: StoreRoomProfile;
   readonly instances: readonly StoreModuleInstance[];
   /** 已解锁扩建区的稳定 id，规范化时按 UTF-16 码元升序。 */
   readonly unlockedRegions: readonly string[];
@@ -235,10 +239,22 @@ export interface StoreExtensionDefinition {
   readonly legacyGranted: boolean;
 }
 
+/** 仅运行时派生的室内放置格；底层 world/gridSize 仍使用既有 16px 坐标。 */
+export interface StoreInteriorPlacementGrid {
+  readonly profile: "coarse80-v1";
+  readonly origin: { readonly x: number; readonly y: number };
+  readonly cellSize: number;
+  readonly cols: number;
+  readonly initialRows: number;
+  readonly maxRows: number;
+}
+
 /** 校验后的默认布局定义（由 default-store-layout.json 解析；缺失时回退内置 TS 镜像）。 */
 export interface StoreLayoutDefinition {
   readonly schemaVersion: typeof STORE_LAYOUT_DEFINITION_SCHEMA_VERSION;
   readonly gridSize: typeof STORE_LAYOUT_GRID_SIZE;
+  /** 仅由显式粗格定义派生；旧配置和快照不改变。 */
+  readonly interiorPlacementGrid?: StoreInteriorPlacementGrid;
   /** 室内世界（shop_floor）尺寸：960×704。 */
   readonly world: { readonly width: number; readonly height: number };
   readonly fixedRegions: readonly StoreFixedRegion[];
