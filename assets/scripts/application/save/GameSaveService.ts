@@ -292,8 +292,9 @@ export function createRestoredSaveComponents(
     return simulation;
   });
 
+  const employment=snapshot.employment?stage("employment",()=>{const s=new EmploymentService(economy,config.getFinanceRules(),createEmploymentCandidates(config),startAbsMinute);s.restoreSnapshot(snapshot.employment);return s;}):undefined;
   const checkoutService = stage("checkout", () => {
-    const service = new CheckoutService(economy, customerSimulation, config, config.getCheckoutRules());
+    const service = new CheckoutService(economy,customerSimulation,config,config.getCheckoutRules(),undefined,employment?(id,role)=>employment.speedBps(id,role):undefined);
     service.restoreSnapshot(snapshot.checkout);
     return service;
   });
@@ -303,7 +304,6 @@ export function createRestoredSaveComponents(
     return service;
   });
   const foodBridge=snapshot.preparedFood?new PreparedFoodRuntimeBridge(storeLayout,customerSimulation):undefined;
-  const employment=snapshot.employment?stage("employment",()=>{const s=new EmploymentService(economy,config.getFinanceRules(),createEmploymentCandidates(config),startAbsMinute);s.restoreSnapshot(snapshot.employment);return s;}):undefined;
   const employeeAutomation = stage("employee", () => {
     const definition = config.getEmployees()[0];
     if (definition === undefined) throw new Error("EMPLOYEE_CONFIG_MISSING");

@@ -684,7 +684,6 @@ export class GameRuntime {
       nextUint32: () => session.nextRandomUint32(), nextFloat: () => session.nextRandomFloat(), snapshot: () => session.getSnapshot().random,
     }, customerQuery, new ShopEconomyCustomerGateway(economy, effectivePrice), initialAbs, demandPolicy);
     if(storeEnvironment)customerSimulation.setExperiencePolicy({observeComfortAt:position=>storeEnvironment.observeComfortAt(position),scoreAdjustment:(_c,reason,comfort)=>reason===null?comfort:0});
-    const checkoutService = new CheckoutService(economy, customerSimulation, config, config.getCheckoutRules());
     const employee = config.getEmployees()[0];
     if (employee === undefined) throw new Error("EMPLOYEE_CONFIG_MISSING");
     const startAbs = initialTime.dayIndex * 1440 + initialTime.minuteOfDay;
@@ -693,6 +692,7 @@ export class GameRuntime {
     const foodBridge=foodMode?new PreparedFoodRuntimeBridge(storeLayout,customerSimulation):undefined;
     const employment=managementMode?new EmploymentService(economy,config.getFinanceRules(),createEmploymentCandidates(config),startAbs):undefined;
     if(employment&&!employment.hire(employee.id,config.getFinanceRules().employeeDailyWageCents,()=>true))throw Error("INITIAL_EMPLOYMENT_FAILED");
+    const checkoutService=new CheckoutService(economy,customerSimulation,config,config.getCheckoutRules(),undefined,employment?(id,role)=>employment.speedBps(id,role):undefined);
     const employeeAutomation = new EmployeeAutomation(economy, config, customerSimulation, checkoutService, employee, startAbs, consultationService,employeeWorkMode==="physical-v1"?storeLayout:undefined,employment,foodBridge?.cookPort);
     const employeeRoster=employment?new EmployeeWorkRoster(employeeAutomation,employment,economy,config,customerSimulation,checkoutService,consultationService,storeLayout,2,foodBridge?.cookPort):undefined;
     if(foodBridge&&employeeRoster)foodBridge.attachRoster(employeeRoster);
