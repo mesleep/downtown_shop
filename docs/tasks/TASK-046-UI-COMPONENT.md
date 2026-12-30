@@ -7,3 +7,6 @@
 - 钱与仓位尚未预留、回仓才付款、不自动上架的短提示必须常驻，避免误导。状态更新由根调用 refresh 或打开重新读；无壁钟推进或后台订单，UI 不保存草稿。
 - 复用统一 ModalController 和 ShopUiPrimitives，范围仅独立组件与纯 helper/types、纯布局/状态单测。根负责 GameBootstrap / EmployeeManagementView / runtime 实际端口与新入口，不能声称独立组件已在正式 H5 可玩。需真实 Creator 3.8.8 资源 meta + TS、独立纯 tests，最终后续由根接入并桌面+横屏实际验收。
 - 回退删除新增独立模块即可，旧存档/市场 modal/经济代码不动。
+
+## 实际独立实现与初验
+新 `EmployeeProcurementPanelModel.ts` 定义纯 UI 端口、独立草稿/预算、稳定 requestId 和真实阶段呈现；`EmployeeProcurementView.ts` 复用现有 Cocos 原语实现商品图标、列表滚动、数量快捷 +/-1/5、员工/供应商选取、已选筛选、实际报价和仓量/资金、往返与班次、预算调整、明确到仓付款、真实订单历史与取消反馈。`EmployeeProcurementActions` 由根真实 runtime adapter 提供；新弹窗不自身改变暂停或时间。独立测试3/3，core/full TypeScript 通过，实际 Creator 导入生成两份 .meta（正式 build 仍待完成）；尚未接 runtime 或实测 H5，不宣称可玩。根接入时确认所有 quote reason 已翻译为玩家可读中文，实际订单取消/失败原因以及员工真实区域状态并非 UI 推断。
