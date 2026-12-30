@@ -2,18 +2,28 @@ import { buildStoreAccessNavigation, validateStoreLayoutAccessibility, isSegment
 import type {StoreLayoutDefinition,StoreLayoutSnapshot} from "../../domain/layout/StoreLayoutTypes";
 import type {EmployeeCookPort} from "./EmployeeCookPort";
 import type {EmployeeTask} from "../../domain/employee/Employee";
+import {crowdSegmentClear,CUSTOMER_CROWD_DIAMETER} from "../../domain/customer/CustomerCrowdMovement";
+import {CONSULTATION_REACH_PX,type ConsultationTarget} from "../customer/CustomerConsultationService";
+export interface EmployeeConsultationPort {
+  getTargets():readonly ConsultationTarget[];
+  getCustomers():readonly {id:string;position:StoreAccessPoint}[];
+  hasRequest(requestId:string):boolean;
+  claim(requestId:string):boolean;
+  release(requestId:string):void;
+  answer(requestId:string,position:StoreAccessPoint):boolean;
+}
 export type EmployeeWorkMode="physical-v1";
 export type EmployeeWorkPhase="idle"|"to_storage"|"loading"|"to_shelf"|"shelving"|"to_checkout"|"checkout_setup"|"cashier_ready"|"to_consultation"|"consultation_ready"|"blocked"|"off_duty"|"to_cook"|"cook_setup"|"cook_ready";
 export interface EmployeeWorkContext { getDefinition():StoreLayoutDefinition; getSnapshot():StoreLayoutSnapshot }
-export interface EmployeeWorkSnapshot { readonly mode:EmployeeWorkMode; readonly phase:EmployeeWorkPhase; readonly position:StoreAccessPoint; readonly route:readonly StoreAccessPoint[]; readonly targetShelfId:string|null; readonly targetStationId?:string; readonly remainingMinutes:number }
-export interface EmployeeWorkView {readonly phase:EmployeeWorkPhase;readonly position:StoreAccessPoint;readonly motionRevision:number;readonly walkTrace:readonly StoreAccessPoint[];readonly walkSpeedPxPerMinute:number;readonly targetShelfId:string|null;readonly targetStationId?:string;readonly targetName:string|null;readonly statusLabel:string}
+export interface EmployeeWorkSnapshot { readonly mode:EmployeeWorkMode; readonly phase:EmployeeWorkPhase; readonly position:StoreAccessPoint; readonly route:readonly StoreAccessPoint[]; readonly targetShelfId:string|null; readonly targetStationId?:string; readonly targetConsultationRequestId?:string; readonly remainingMinutes:number }
+export interface EmployeeWorkView {readonly phase:EmployeeWorkPhase;readonly position:StoreAccessPoint;readonly motionRevision:number;readonly walkTrace:readonly StoreAccessPoint[];readonly walkSpeedPxPerMinute:number;readonly targetShelfId:string|null;readonly targetStationId?:string;readonly targetConsultationRequestId?:string;readonly targetName:string|null;readonly statusLabel:string}
 export const EMPLOYEE_WORK_SPEED=80, EMPLOYEE_BATCH_SIZE=12;
 const same=(a:StoreAccessPoint,b:StoreAccessPoint)=>Math.hypot(a.x-b.x,a.y-b.y)<1e-7;
 const distance=(a:StoreAccessPoint,b:StoreAccessPoint)=>Math.hypot(a.x-b.x,a.y-b.y);
 const point=(p:StoreAccessPoint)=>({x:p.x,y:p.y});
 const key=(p:StoreAccessCell)=>p.gx+":"+p.gy;
 const PHASES:readonly EmployeeWorkPhase[]=["idle","to_storage","loading","to_shelf","shelving","to_checkout","checkout_setup","cashier_ready","to_consultation","consultation_ready","blocked","off_duty","to_cook","cook_setup","cook_ready"];
-const labels:Record<EmployeeWorkPhase,string>={idle:"待命",to_storage:"去仓库",loading:"取货",to_shelf:"搬货",shelving:"上架",to_checkout:"去收银台",checkout_setup:"准备收银",cashier_ready:"在台",to_consultation:"去咨询点",consultation_ready:"咨询",blocked:"无通路",off_duty:"离岗",to_cook:"去制作台",cook_setup:"准备制作",cook_ready:"在制作台"};
+const labels:Record<EmployeeWorkPhase,string>={idle:"待命",to_storage:"去仓库",loading:"取货",to_shelf:"搬货",shelving:"上架",to_checkout:"去收银台",checkout_setup:"准备收银",cashier_ready:"在台",to_consultation:"去顾客身边",consultation_ready:"回应咨询",blocked:"无通路",off_duty:"离岗",to_cook:"去制作台",cook_setup:"准备制作",cook_ready:"在制作台"};
 
 export class EmployeePhysicalWork {
   private phase:EmployeeWorkPhase="idle";
@@ -21,6 +31,9 @@ export class EmployeePhysicalWork {
   private route:StoreAccessPoint[]=[];
   private targetShelfId:string|null=null;
   private targetStationId:string|null=null;
+  private targetConsultationRequestId:string|null=null;
+  private consultationWorked=false;
+  public didConsultationWork():boolean{return this.consultationWorked;}
   private remainingMinutes=0;
   private trace:StoreAccessPoint[]=[];
   private revision=0;
@@ -29,7 +42,7 @@ export class EmployeePhysicalWork {
   private workMinutes(base:number){return Math.ceil(base*10000/this.speedBps);}
   private geometry:ReturnType<typeof buildStoreAccessNavigation>;
   private report:ReturnType<typeof validateStoreLayoutAccessibility>;
-  public constructor(private readonly context:EmployeeWorkContext,private readonly variableTiming=false,private readonly cookPort?:EmployeeCookPort) {
+  public constructor(private readonly context:EmployeeWorkContext,private readonly variableTiming=false,private readonly cookPort?:EmployeeCookPort,private readonly consultPort?:EmployeeConsultationPort) {
     const snapshot=context.getSnapshot(),definition=context.getDefinition();
     this.geometry=buildStoreAccessNavigation(snapshot,definition);
     this.report=validateStoreLayoutAccessibility(snapshot,definition);
@@ -73,7 +86,76 @@ export class EmployeePhysicalWork {
     }
     return null;
   }
-  public reset(onDuty:boolean):void {this.phase=onDuty?"idle":"off_duty";this.route=[];this.targetShelfId=null;this.targetStationId=null;this.remainingMinutes=0;}
+  public reset(onDuty:boolean):void {
+    if(this.targetConsultationRequestId)this.consultPort?.release(this.targetConsultationRequestId);
+    this.phase=onDuty?"idle":"off_duty";this.route=[];this.targetShelfId=null;this.targetStationId=null;this.targetConsultationRequestId=null;this.remainingMinutes=0;
+  }
+  private consultationClear(a:StoreAccessPoint,b:StoreAccessPoint,customers:readonly StoreAccessPoint[]):boolean {
+    return this.clear(a,b)&&crowdSegmentClear(a,b,customers);
+  }
+  private consultationEndpointValid(position:StoreAccessPoint,target:ConsultationTarget,customers:readonly StoreAccessPoint[]):boolean{
+    const gap=distance(position,target.position);
+    return gap>=CUSTOMER_CROWD_DIAMETER-1e-6&&gap<=CONSULTATION_REACH_PX&&this.consultationClear(position,position,customers)&&isSegmentClearOfRects(position,target.position,this.geometry.blockers,8);
+  }
+  /** Search only actual reachable 16px cells and swept edges clear of every current customer. */
+  private consultationPath(target:ConsultationTarget,customers:readonly StoreAccessPoint[]):StoreAccessPoint[]|null {
+    const start=this.geometry.reachableCells.slice().sort((a,b)=>distance(a,this.position)-distance(b,this.position)||a.gy-b.gy||a.gx-b.gx)
+      .find(c=>this.consultationClear(this.position,c,customers));
+    if(!start)return null;
+    const cells=new Map(this.geometry.reachableCells.map(c=>[key(c),c]));
+    const queue=[start],previous=new Map<string,string|null>([[key(start),null]]);
+    let endpoint:StoreAccessCell|null=null;
+    for(let i=0;i<queue.length;i++){
+      const current=queue[i]!;
+      if(this.consultationEndpointValid(current,target,customers)){endpoint=current;break;}
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]] as const){
+        const next=cells.get((current.gx+dx)+":"+(current.gy+dy));
+        if(next&&!previous.has(key(next))&&this.consultationClear(current,next,customers)){previous.set(key(next),key(current));queue.push(next);}
+      }
+    }
+    if(!endpoint)return null;
+    const path:StoreAccessPoint[]=[];let cursor:string|null=key(endpoint);
+    while(cursor!==null){path.push(point(cells.get(cursor)!));cursor=previous.get(cursor)??null;}
+    path.reverse();if(path[0]&&same(this.position,path[0]))path.shift();
+    return path;
+  }
+  private startConsultation(customers:readonly StoreAccessPoint[]):boolean{
+    const port=this.consultPort;if(!port)return false;
+    for(const target of port.getTargets()){
+      if(!port.claim(target.requestId))continue;
+      const path=this.consultationPath(target,customers);
+      if(!path){port.release(target.requestId);continue;}
+      this.targetConsultationRequestId=target.requestId;this.route=path;
+      this.phase=path.length?"to_consultation":"consultation_ready";this.remainingMinutes=path.length?0:this.workMinutes(1);
+      return true;
+    }
+    return false;
+  }
+  private stepConsultation():void {
+    const port=this.consultPort;if(!port){this.reset(true);return;}
+    const customers=port.getCustomers().map(c=>c.position);
+    if(this.targetConsultationRequestId){
+      const target=port.getTargets().find(t=>t.requestId===this.targetConsultationRequestId);
+      const endpoint=this.phase==="to_consultation"?this.route.at(-1):this.position;
+      let prev=this.position;
+      const routeValid=this.route.every(p=>{const clear=this.consultationClear(prev,p,customers);prev=p;return clear;});
+      if(!target||!endpoint||!this.consultationEndpointValid(endpoint,target,customers)||!routeValid||!port.claim(target.requestId))this.reset(true);
+    }
+    if(this.phase==="idle"){
+      if(!this.startConsultation(customers))return;
+      // If already physically at the correct neighbor, the next minute is actual service.
+      if(!this.route.length)return;
+    }
+    if(this.phase==="to_consultation"){
+      const before=point(this.position);const arrived=this.walk();this.consultationWorked=!same(before,this.position);
+      if(arrived){this.phase="consultation_ready";this.remainingMinutes=this.workMinutes(1);}
+      return;
+    }
+    if(this.phase==="consultation_ready"&&this.targetConsultationRequestId){
+      this.consultationWorked=true;
+      if(--this.remainingMinutes===0){port.answer(this.targetConsultationRequestId,this.position);this.reset(true);}
+    }
+  }
   public reconcile(onDuty:boolean):void {
     const snapshot=this.context.getSnapshot(),definition=this.context.getDefinition();
     this.geometry=buildStoreAccessNavigation(snapshot,definition);this.report=validateStoreLayoutAccessibility(snapshot,definition);
@@ -109,7 +191,7 @@ export class EmployeePhysicalWork {
     if(this.phase==="to_storage"){this.phase="loading";this.remainingMinutes=this.workMinutes(2);}
     else if(this.phase==="to_shelf"){this.phase="shelving";this.remainingMinutes=this.workMinutes(2);}
     else if(this.phase==="to_checkout"){this.phase="checkout_setup";this.remainingMinutes=this.workMinutes(1);}
-    else if(this.phase==="to_consultation")this.phase="consultation_ready";
+    else if(this.phase==="to_consultation"){this.phase="consultation_ready";this.remainingMinutes=this.workMinutes(1);}
     else if(this.phase==="to_cook"){this.phase="cook_setup";this.remainingMinutes=this.workMinutes(1);}
   }
   private walk():boolean {
@@ -123,10 +205,12 @@ export class EmployeePhysicalWork {
     }
     return !this.route.length;
   }
-  public step(task:EmployeeTask,onDuty:boolean,nextShelf:()=>string|null,restock:(id:string)=>void,consult:()=>void,speedBps=10000):void {
+  public step(task:EmployeeTask,onDuty:boolean,nextShelf:()=>string|null,restock:(id:string)=>void,_consult:()=>void,speedBps=10000):void {
+    this.consultationWorked=false;
     this.speedBps=this.variableTiming?Math.max(4500,Math.min(14500,speedBps)):10000;
     if(!onDuty){this.reset(false);return;}
     if(this.phase==="off_duty"||this.phase==="blocked")this.reset(true);
+    if(task==="consultation"){this.stepConsultation();return;}
     if(task==="cook"&&this.targetStationId){
       const target=this.cookCell(this.targetStationId);
       const endpoint=this.phase==="to_cook"?this.route.at(-1):this.position;
@@ -135,7 +219,6 @@ export class EmployeePhysicalWork {
     if(this.phase==="idle"){
       if(task==="restock"){const shelf=nextShelf();if(!shelf)return;this.targetShelfId=shelf;this.start("to_storage");}
       if(task==="cashier")this.start("to_checkout");
-      if(task==="consultation")this.start("to_consultation");
       if(task==="cook"){this.targetStationId=this.getAvailableCookStationId();if(!this.targetStationId){this.phase="blocked";return;}this.start("to_cook");}
       if(!this.phase.startsWith("to_"))return;
     }
@@ -147,33 +230,39 @@ export class EmployeePhysicalWork {
     if(this.phase==="loading"&&--this.remainingMinutes===0)this.start("to_shelf");
     else if(this.phase==="shelving"&&--this.remainingMinutes===0){if(this.targetShelfId)restock(this.targetShelfId);this.reset(true);}
     else if(this.phase==="checkout_setup"&&--this.remainingMinutes===0)this.phase="cashier_ready";
-    else if(this.phase==="consultation_ready")consult();
     else if(this.phase==="cook_setup"&&--this.remainingMinutes===0)this.phase="cook_ready";
   }
   public ready():boolean{return this.phase==="cashier_ready";}
-  public snapshot():EmployeeWorkSnapshot{return {mode:"physical-v1",phase:this.phase,position:point(this.position),route:this.route.map(point),targetShelfId:this.targetShelfId,...(this.targetStationId?{targetStationId:this.targetStationId}:{}),remainingMinutes:this.remainingMinutes};}
-  public view():EmployeeWorkView{return {phase:this.phase,position:point(this.position),motionRevision:this.revision,walkTrace:this.trace.map(point),walkSpeedPxPerMinute:this.workSpeed,targetShelfId:this.targetShelfId,...(this.targetStationId?{targetStationId:this.targetStationId}:{}),targetName:this.report.shelves.find(x=>x.containerId===this.targetShelfId)?.displayName??null,statusLabel:labels[this.phase]};}
+  public snapshot():EmployeeWorkSnapshot{return {mode:"physical-v1",phase:this.phase,position:point(this.position),route:this.route.map(point),targetShelfId:this.targetShelfId,...(this.targetStationId?{targetStationId:this.targetStationId}:{}),...(this.targetConsultationRequestId?{targetConsultationRequestId:this.targetConsultationRequestId}:{}),remainingMinutes:this.remainingMinutes};}
+  public view():EmployeeWorkView{return {phase:this.phase,position:point(this.position),motionRevision:this.revision,walkTrace:this.trace.map(point),walkSpeedPxPerMinute:this.workSpeed,targetShelfId:this.targetShelfId,...(this.targetStationId?{targetStationId:this.targetStationId}:{}),...(this.targetConsultationRequestId?{targetConsultationRequestId:this.targetConsultationRequestId}:{}),targetName:this.report.shelves.find(x=>x.containerId===this.targetShelfId)?.displayName??null,statusLabel:labels[this.phase]};}
   public restore(raw:unknown,task:EmployeeTask,onDuty:boolean):void {
     const fail=()=>{throw Error("INVALID_EMPLOYEE_WORK_SNAPSHOT");};
     if(!raw||typeof raw!=="object"||Array.isArray(raw))return fail();
     const s=raw as EmployeeWorkSnapshot;
     const validPoint=(p:StoreAccessPoint)=>!!p&&typeof p==="object"&&Object.keys(p).sort().join(",")==="x,y"&&this.clear(p,p);
-    if(Object.keys(s).sort().join(",")!==(s.targetStationId===undefined?"mode,phase,position,remainingMinutes,route,targetShelfId":"mode,phase,position,remainingMinutes,route,targetShelfId,targetStationId")||s.mode!=="physical-v1"||!PHASES.includes(s.phase)||!validPoint(s.position)||!this.nearest(s.position,true)||!Array.isArray(s.route)||s.route.length>3000||!s.route.every(validPoint)||!Number.isSafeInteger(s.remainingMinutes))return fail();
+    if(Object.keys(s).sort().join(",")!==["mode","phase","position","remainingMinutes","route","targetShelfId",...(s.targetStationId===undefined?[]:["targetStationId"]),...(s.targetConsultationRequestId===undefined?[]:["targetConsultationRequestId"])].sort().join(",")||s.mode!=="physical-v1"||!PHASES.includes(s.phase)||!validPoint(s.position)||!this.nearest(s.position,true)||!Array.isArray(s.route)||s.route.length>3000||!s.route.every(validPoint)||!Number.isSafeInteger(s.remainingMinutes))return fail();
     const rest=["to_storage","loading","to_shelf","shelving"].includes(s.phase);
     const cash=["to_checkout","checkout_setup","cashier_ready"].includes(s.phase);
     const consult=["to_consultation","consultation_ready"].includes(s.phase);
     const cook=["to_cook","cook_setup","cook_ready"].includes(s.phase);
     if((task==="cook"&&!this.cookPort)||(cook?(task!=="cook"||typeof s.targetStationId!=="string"||!this.cookCell(s.targetStationId)):s.targetStationId!==undefined))return fail();
     if((rest&&task!=="restock")||(cash&&task!=="cashier")||(consult&&task!=="consultation")||(!onDuty&&s.phase!=="off_duty")||(onDuty&&s.phase==="off_duty")|| (rest?typeof s.targetShelfId!=="string"||!this.report.shelves.some(x=>x.containerId===s.targetShelfId):s.targetShelfId!==null))return fail();
-    const base=s.phase==="loading"||s.phase==="shelving"?2:(s.phase==="checkout_setup"||s.phase==="cook_setup")?1:0;
+    const newConsult=consult&&s.targetConsultationRequestId!==undefined;
+    if(s.targetConsultationRequestId!==undefined&&(!consult||typeof s.targetConsultationRequestId!=="string"||!this.consultPort?.hasRequest(s.targetConsultationRequestId)))return fail();
+    const base=s.phase==="loading"||s.phase==="shelving"?2:(s.phase==="checkout_setup"||s.phase==="cook_setup"||newConsult&&s.phase==="consultation_ready")?1:0;
     const max=this.variableTiming?Math.ceil(base*10000/4500):base;
     if(max===0?s.remainingMinutes!==0:s.remainingMinutes<1||s.remainingMinutes>max)return fail();
-    const target=this.service(s.phase,s.targetShelfId,s.targetStationId??null);
+    const target=newConsult?this.geometry.reachableCells.find(c=>same(c,s.phase==="to_consultation"?s.route.at(-1)??s.position:s.position))??null:this.service(s.phase,s.targetShelfId,s.targetStationId??null);
+    if(newConsult&&!target)return fail();
     if(s.phase.startsWith("to_")){
       if(!target||!s.route.length||!same(s.route.at(-1)!,target))return fail();
       let prev=s.position;
       for(let i=0;i<s.route.length;i++){const next=s.route[i]!;if(!this.clear(prev,next)||same(prev,next)||!this.geometry.reachableCells.some(c=>same(c,next))||(i>0&&(Math.abs(prev.x-next.x)+Math.abs(prev.y-next.y)!==16)))return fail();prev=next;}
     }else if(s.route.length||(target&&!same(s.position,target)))return fail();
-    this.position=point(s.position);this.route=s.route.map(point);this.phase=s.phase;this.targetShelfId=s.targetShelfId;this.targetStationId=s.targetStationId??null;this.remainingMinutes=s.remainingMinutes;this.trace=[];this.revision=0;
+    this.position=point(s.position);this.route=s.route.map(point);this.phase=s.phase;this.targetShelfId=s.targetShelfId;this.targetStationId=s.targetStationId??null;this.targetConsultationRequestId=s.targetConsultationRequestId??null;this.remainingMinutes=s.remainingMinutes;this.trace=[];this.revision=0;
+    if(consult){
+      // Older fixed-entry consultation jobs are valid historical snapshots but not remote work.
+      if(!newConsult||!this.targetConsultationRequestId||!this.consultPort?.claim(this.targetConsultationRequestId))this.reset(onDuty);
+    }
   }
 }

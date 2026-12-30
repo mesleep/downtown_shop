@@ -50,7 +50,13 @@ export class EmployeeAutomation {
     private readonly consultations: CustomerConsultationService | null = null, physicalContext?:EmployeeWorkContext, private readonly employment?:EmploymentProfile,private readonly cookPort?:EmployeeCookPort) {
     if (!Number.isSafeInteger(startMinute) || startMinute < 0) throw new Error("EMPLOYEE_INVALID_START_MINUTE");
     this.task = definition.defaultTask; this.lastMinute = startMinute; this.onDuty = this.isWorkMinute(startMinute);
-    this.physical=physicalContext?new EmployeePhysicalWork(physicalContext,!!employment,cookPort):null;
+    if(physicalContext&&consultations)consultations.enablePhysicalConsultation(physicalContext);
+    this.physical=physicalContext?new EmployeePhysicalWork(physicalContext,!!employment,cookPort,consultations?{
+      getTargets:()=>consultations.getPhysicalTargets(),getCustomers:()=>consultations.getCustomerPositions(),
+      hasRequest:id=>consultations.getRequests().some(r=>r.requestId===id),
+      claim:id=>consultations.claimRequest(id,this.definition.id),release:id=>consultations.releaseRequest(id,this.definition.id),
+      answer:(id,position)=>consultations.answerAt(id,this.definition.id,this.lastMinute,position,physicalContext)!==null,
+    }:undefined):null;
     this.physical?.reset(this.onDuty);
   }
   private isWorkMinute(absMinute: number, history = this.memories): boolean {
@@ -98,9 +104,9 @@ export class EmployeeAutomation {
       this.onDuty = this.isWorkMinute(this.lastMinute);
       if(this.physical){
         this.physical.step(this.task,this.onDuty,()=>planAutomaticRestock(this.economy,this.config,this.economy.shopId,"keep").lines[0]?.toContainerId??null,
-          id=>this.runRestock(this.lastMinute,id),()=>{this.consultations?.answerOldest(this.definition.id,this.lastMinute);},this.employment?.speedBps(this.definition.id,this.task));
+          id=>this.runRestock(this.lastMinute,id),()=>{},this.employment?.speedBps(this.definition.id,this.task));
         const phase=this.physical.view().phase;
-        this.employment?.recordActivity(this.definition.id,this.lastMinute,this.onDuty&&(phase.startsWith("to_")||phase==="loading"||phase==="shelving"||phase==="checkout_setup"||(phase==="cashier_ready"&&this.checkout.getOperatorId()===this.definition.id&&this.checkout.getActive()!==null)||phase==="consultation_ready"||phase==="cook_setup"||(phase==="cook_ready"&&this.hasCookAssignment())));
+        this.employment?.recordActivity(this.definition.id,this.lastMinute,this.onDuty&&(phase.startsWith("to_")||phase==="loading"||phase==="shelving"||phase==="checkout_setup"||(phase==="cashier_ready"&&this.checkout.getOperatorId()===this.definition.id&&this.checkout.getActive()!==null)||this.physical.didConsultationWork()||phase==="cook_setup"||(phase==="cook_ready"&&this.hasCookAssignment())));
         this.applyCurrentTask();
         continue;
       }

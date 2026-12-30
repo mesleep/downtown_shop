@@ -4,9 +4,15 @@ import {
   CONSULTATION_PATIENCE_MINUTES_DEFAULT,
   CONSULTATION_PATIENCE_MINUTES_LIMITS,
 } from "../../domain/config/ConfigTypes";
-import type { CustomerStoreSimulation, StoreCustomerRecord, StoreCustomerStatus } from "../../domain/customer/CustomerStoreSimulation";
+import { CONSULTATION_TIMEOUT_PENALTY_MINUTES, type CustomerStoreSimulation, type StoreCustomerRecord, type StoreCustomerStatus } from "../../domain/customer/CustomerStoreSimulation";
 import type { ShopEconomy } from "../../domain/shop/ShopEconomy";
 import { readCustomerShelfOffers } from "./CustomerShopOffers";
+import { buildStoreAccessNavigation,isSegmentClearOfRects } from "../../domain/layout/StoreAccessibility";
+import type {StoreLayoutDefinition,StoreLayoutSnapshot} from "../../domain/layout/StoreLayoutTypes";
+import type {WorldPosition} from "../../domain/world/WorldPosition";
+export interface ConsultationLayoutContext {getDefinition():StoreLayoutDefinition;getSnapshot():StoreLayoutSnapshot}
+export interface ConsultationTarget {readonly requestId:string;readonly customerId:string;readonly position:WorldPosition}
+export const CONSULTATION_REACH_PX=64;
 
 export type ConsultationKind = "availability" | "price" | "location";
 export type ConsultationStatus = "pending" | "answered" | "expired";
@@ -18,6 +24,8 @@ export interface CustomerConsultationRequest {
   readonly expiresAtMinute: number;
   /** 离开 pending 状态的实际分钟：answered 时为 answeredAtMinute；expired 时为到期/顾客离店被发现的分钟。 */
   readonly closedAtMinute: number | null;
+  /** Actual timeout while the unpaid, live customer still waited. Absent in historical records. */
+  readonly timedOutWhileWaiting?:true;
 }
 export interface CustomerConsultationSnapshot { readonly schemaVersion: 2; readonly lastProcessedMinute: number; readonly nextRequestSequence: number; readonly requests: readonly CustomerConsultationRequest[]; }
 export interface CustomerConsultationResult { readonly requestId: string; readonly answerText: string; readonly answeredBy: string; readonly answeredAtMinute: number; }
@@ -40,6 +48,34 @@ export class CustomerConsultationService {
   private sequence = 0;
   private seenCustomers = new Set<string>();
   private requests: CustomerConsultationRequest[] = [];
+  private physicalContext:ConsultationLayoutContext|undefined;
+  private readonly claims=new Map<string,string>();
+  public enablePhysicalConsultation(context:ConsultationLayoutContext):void{
+    this.physicalContext=context;
+    this.simulation.setConsultationMissedPolicy(id=>this.requests.some(r=>r.customerId===id&&r.timedOutWhileWaiting===true));
+  }
+  public isPhysicalConsultationEnabled():boolean{return this.physicalContext!==undefined;}
+  public getPhysicalTargets():readonly ConsultationTarget[]{
+    return this.getPending().flatMap(r=>{const p=this.simulation.getCustomerLocation(r.customerId);return p?[{requestId:r.requestId,customerId:r.customerId,position:p}]:[];});
+  }
+  public getCustomerPositions():readonly {id:string;position:WorldPosition}[]{
+    return this.simulation.getActiveCustomers().flatMap(c=>{const p=this.simulation.getCustomerLocation(c.id);return p?[{id:c.id,position:p}]:[];});
+  }
+  public claimRequest(requestId:string,employeeId:string):boolean{
+    if(!this.getPending().some(r=>r.requestId===requestId))return false;
+    const owner=this.claims.get(requestId);if(owner&&owner!==employeeId)return false;
+    this.claims.set(requestId,employeeId);return true;
+  }
+  public releaseRequest(requestId:string,employeeId:string):void{if(this.claims.get(requestId)===employeeId)this.claims.delete(requestId);}
+  public canAnswerAt(requestId:string,position:WorldPosition,layoutContext?:ConsultationLayoutContext):boolean{
+    const ctx=layoutContext??this.physicalContext,target=this.getPhysicalTargets().find(t=>t.requestId===requestId);
+    if(!ctx||!target||!position||!Number.isFinite(position.x)||!Number.isFinite(position.y)||Math.hypot(position.x-target.position.x,position.y-target.position.y)>CONSULTATION_REACH_PX)return false;
+    const nav=buildStoreAccessNavigation(ctx.getSnapshot(),ctx.getDefinition());
+    return isSegmentClearOfRects(position,target.position,nav.blockers,8);
+  }
+  public answerAt(requestId:string,answeredBy:string,absMinute:number,position:WorldPosition,layoutContext?:ConsultationLayoutContext):CustomerConsultationResult|null{
+    return this.canAnswerAt(requestId,position,layoutContext)?this.performAnswer(requestId,answeredBy,absMinute):null;
+  }
   public constructor(private readonly economy: ShopEconomy, private readonly config: GameConfigRegistry,
     private readonly simulation: CustomerStoreSimulation, private readonly shopId: string, startMinute: number,
     /** TASK-011D/012E：可选有效售价解析（价格咨询/货架报价与顾客看到的一致）；缺省实际零售价。 */
@@ -114,7 +150,10 @@ export class CustomerConsultationService {
       }
       if (closedAtMinute === null) return request;
       changed = true;
-      return Object.freeze({ ...request, status: "expired" as const, closedAtMinute });
+      this.claims.delete(request.requestId);
+      const missed=!!this.physicalContext&&closedAtMinute===request.expiresAtMinute&&this.isLiveCustomer(active.get(request.customerId))
+        &&this.simulation.applyConsultationTimeout(request.customerId,this.simulation.getCurrentMinute(),CONSULTATION_TIMEOUT_PENALTY_MINUTES);
+      return Object.freeze({ ...request, status: "expired" as const, closedAtMinute,...(missed?{timedOutWhileWaiting:true as const}:{}) });
     });
     if (changed) this.requests = next;
   }
@@ -141,6 +180,9 @@ export class CustomerConsultationService {
    * 回答分钟不早于提问且不晚于服务当前分钟。成功后先对真实顾客应用行为加成，再落库回答。
    */
   public answer(requestId: string, answeredBy: string, absMinute: number): CustomerConsultationResult | null {
+    return this.physicalContext?null:this.performAnswer(requestId,answeredBy,absMinute);
+  }
+  private performAnswer(requestId:string,answeredBy:string,absMinute:number):CustomerConsultationResult|null {
     if (answeredBy.trim() === "" || !Number.isSafeInteger(absMinute) || absMinute < 0) return null;
     const index = this.requests.findIndex((r) => r.requestId === requestId);
     if (index < 0) return null;
@@ -154,6 +196,7 @@ export class CustomerConsultationService {
     const next: CustomerConsultationRequest = Object.freeze({ ...existing, status: "answered", answerText: text, answeredBy,
       answeredAtMinute: absMinute, closedAtMinute: absMinute });
     this.requests = this.requests.map((r, i) => i === index ? next : r);
+    this.claims.delete(requestId);
     return { requestId, answerText: text, answeredBy, answeredAtMinute: absMinute };
   }
   public answerOldest(answeredBy: string, absMinute: number): CustomerConsultationResult | null {
@@ -213,14 +256,15 @@ export class CustomerConsultationService {
           || (r.closedAtMinute as number) > expiresAtMinute) fail("expiredFields");
         status = "expired";
       } else { fail("status"); return; }
+      if(r.timedOutWhileWaiting!==undefined&&(r.timedOutWhileWaiting!==true||status!=="expired"||r.closedAtMinute!==expiresAtMinute))fail("timeoutMarker");
       try { this.config.getItem(itemId); } catch { fail("item"); }
       ids.add(requestId); customers.add(customerId);
       lastSeq = seq; maxSeq = Math.max(maxSeq, seq); lastAskedAt = askedAtMinute;
       requests.push(Object.freeze({ requestId, customerId, itemId, kind: r.kind as ConsultationKind, questionText, askedAtMinute, status,
         answerText: r.answerText as string | null, answeredBy: r.answeredBy as string | null, answeredAtMinute: r.answeredAtMinute as number | null,
-        expiresAtMinute, closedAtMinute: r.closedAtMinute as number | null }));
+        expiresAtMinute, closedAtMinute: r.closedAtMinute as number | null,...(r.timedOutWhileWaiting===true?{timedOutWhileWaiting:true as const}:{}) }));
     }
     if (maxSeq >= next || next !== maxSeq + 1) fail("sequence");
-    this.lastMinute = last; this.sequence = next - 1; this.requests = requests; this.seenCustomers = new Set(customers);
+    this.lastMinute = last; this.sequence = next - 1; this.requests = requests; this.seenCustomers = new Set(customers);this.claims.clear();
   }
 }

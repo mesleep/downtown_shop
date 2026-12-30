@@ -81,6 +81,8 @@ export interface CustomerStoreSimulationConfig extends CustomerSimulationConfig 
 
 /** 与 ConfigValidator 允许的 consultationAnswerBonusMinutes 上限一致：单次咨询最多把当前截止时间延长 60 分钟。 */
 const CONSULTATION_HELP_MAX_BONUS_MINUTES = 60;
+export const CONSULTATION_TIMEOUT_PENALTY_MINUTES=6;
+export const CONSULTATION_TIMEOUT_SCORE_PENALTY=10;
 
 function integerInRange(random: DeterministicRandom, min: number, max: number): number { return min === max ? min : min + (random.nextUint32() % (max - min + 1)); }
 function pickWeighted<T>(random: DeterministicRandom, entries: readonly { key: string; weight: number; value: T }[]): T | null {
@@ -112,6 +114,7 @@ export class CustomerStoreSimulation {
   private foodTargets:()=>CustomerFoodJourneyTargets=()=>({stations:[],seats:[]});
   private processingCrowd=false;
   private experiencePolicy:CustomerExperiencePolicy={};
+  private consultationMissed:(customerId:string)=>boolean=()=>false;
   private experience:CustomerExperienceRecord[]=[];
   private crowdPositions=new Map<string,WorldPosition>();
   private crowdTrails:WorldPosition[]=[];
@@ -174,6 +177,23 @@ export class CustomerStoreSimulation {
       if((c.status==="walking_to_food_order"||c.status==="waiting_for_food")&&!this.foodTargets().stations.some(p=>p.id===f.stationId))throw Error("CUSTOMER_FOOD_STATION_MISSING");
     }
   }
+  public setConsultationMissedPolicy(policy:(customerId:string)=>boolean):void{this.consultationMissed=policy;}
+  private initialPatience(c:StoreCustomerRecord):number{return Math.max(1,c.patienceMinutes-(this.consultationMissed(c.id)?CONSULTATION_TIMEOUT_PENALTY_MINUTES:0));}
+  /** Only an actual timed-out live, not yet ordered/paid visitor can lose shopping patience. */
+  public applyConsultationTimeout(customerId:string,atMinute:number,penalty:number):boolean{
+    if(!Number.isSafeInteger(atMinute)||atMinute!==this.atMinute||!Number.isSafeInteger(penalty)||penalty<1||penalty>10)return false;
+    const index=this.active.findIndex(c=>c.id===customerId);if(index<0)return false;
+    const c=this.active[index]!;
+    if(c.status==="leaving"||c.status==="walking_to_queue"||c.status==="queued"||c.orderId!==null||c.foodJourney?.mealPaid)return false;
+    if(c.status==="browsing"&&!c.plan){this.active[index]=copy({...c,browseUntilMinute:Math.min(c.browseUntilMinute,atMinute)});return true;}
+    if(["browsing","walking_to_shelf","selecting","waiting_for_queue","walking_to_food_order"].includes(c.status)){
+      const deadline=Math.max(atMinute,c.patienceDeadlineMinute-penalty);
+      const updated={...c,patienceDeadlineMinute:deadline};
+      // Food order not yet placed. In-flight production has its own service deadline.
+      this.active[index]=copy(deadline===atMinute?this.leaveWithoutOrder(updated,atMinute,"patience_exhausted"):updated);
+    }
+    return true;
+  }
   public setExperiencePolicy(policy:CustomerExperiencePolicy):void {this.experiencePolicy=policy;}
   public getCustomerExperience():{readonly recent:readonly CustomerExperienceRecord[];readonly samples:number;readonly average:number|null}{
     const recent=this.experience.map(r=>({...r}));return {recent,samples:recent.length,average:recent.length?recent.reduce((a,r)=>a+r.score,0)/recent.length:null};
@@ -187,7 +207,7 @@ export class CustomerStoreSimulation {
     if(!this.crowd)return;
     const reason:StoreLeaveReason|"served"=c.leaveReason??"served";const wait=c.crowdWaitMinutes??0,comfort=c.crowdComfort??0;
     const base=reason==="served"?95:reason==="out_of_stock"||reason==="no_matching_items"?40:30;
-    const adjustment=(this.experiencePolicy.scoreAdjustment?.(c,c.leaveReason,comfort)??0)+(c.foodJourney?this.food?.getExperienceBonus(c.id)??0:0);
+    const adjustment=(this.experiencePolicy.scoreAdjustment?.(c,c.leaveReason,comfort)??0)+(c.foodJourney?this.food?.getExperienceBonus(c.id)??0:0)-(this.consultationMissed(c.id)?CONSULTATION_TIMEOUT_SCORE_PENALTY:0);
     const score=Math.max(0,Math.min(100,base-Math.min(35,wait*2)+(Number.isFinite(adjustment)?Math.max(-15,Math.min(15,Math.round(adjustment))):0)));
     this.experience=[...this.experience,{customerId:c.id,minute:this.atMinute,score,reason,waitMinutes:wait,comfort}].slice(-20);
   }
@@ -585,7 +605,7 @@ export class CustomerStoreSimulation {
         const station=targets.find(x=>x.orderPointId===id)??targets.slice().sort((a,b)=>this.travelAllowance(this.redirect(c,a.orderPointId))-this.travelAllowance(this.redirect(c,b.orderPointId))||a.id.localeCompare(b.id))[0];
         if(station){
           const allowance=this.travelAllowance(this.redirect(c,station.orderPointId));
-          return {...c,status:"walking_to_food_order",statusSinceMinute:t,patienceDeadlineMinute:t+c.patienceMinutes+allowance,foodJourney:{stationId:station.id,recipeId:recipe.id,dineIn:recipe.kind==="main"||this.food.getAvailableSeats().length>0&&this.random.nextUint32()%100<70,mealPaid:false,addonOffer:null},journey:id?this.redirect(c,id):c.journey};
+          return {...c,status:"walking_to_food_order",statusSinceMinute:t,patienceDeadlineMinute:t+this.initialPatience(c)+allowance,foodJourney:{stationId:station.id,recipeId:recipe.id,dineIn:recipe.kind==="main"||this.food.getAvailableSeats().length>0&&this.random.nextUint32()%100<70,mealPaid:false,addonOffer:null},journey:id?this.redirect(c,id):c.journey};
         }
       }
     }
@@ -594,7 +614,7 @@ export class CustomerStoreSimulation {
     if (categoryChoice === null) return this.leaveWithoutOrder(c, t, "no_matching_items");
     const desired = integerInRange(this.random, a.purchaseQuantityMin, a.purchaseQuantityMax);
     const intent: CustomerIntent = { categoryId: categoryChoice, desiredQuantity: desired };
-    const patienceDeadlineMinute = t + c.patienceMinutes;
+    const patienceDeadlineMinute = t + this.initialPatience(c);
     const inCategory = offers.filter((o) => o.categoryId === categoryChoice).sort((x, y) => x.itemId < y.itemId ? -1 : x.itemId > y.itemId ? 1 : 0);
     if (!inCategory.some((o) => o.availableQuantity > 0)) return this.leaveWithoutOrder({ ...c, intent, patienceDeadlineMinute }, t, "out_of_stock");
     const acceptable = inCategory.filter((o) => this.accepts(c, o) && o.availableQuantity > 0);

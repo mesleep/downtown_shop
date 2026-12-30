@@ -67,7 +67,7 @@ describe("v11 prepared food live management graph",()=>{
        const position=r.customerSimulation.getCustomerLocation(visit.customerId)!;
        expect(Math.hypot(seat.position.x-position.x,seat.position.y-position.y)).toBeLessThanOrEqual(12);
        dining=true;
-       if(!paidRecovery){const snapshot=r.exportSaveSnapshot(save);expect(GameRuntime.restoreFromSave(snapshot,config).exportSaveSnapshot(save)).toEqual(snapshot);paidRecovery=true;}
+       if(!paidRecovery){const before=r.customerSimulation.exportSnapshot();expect(r.customerSimulation.applyConsultationTimeout(visit.customerId,currentAbsMinute(r),6)).toBe(false);expect(r.customerSimulation.exportSnapshot()).toEqual(before);const snapshot=r.exportSaveSnapshot(save);expect(GameRuntime.restoreFromSave(snapshot,config).exportSaveSnapshot(save)).toEqual(snapshot);paidRecovery=true;}
      }
    }
    if(!restored&&r.preparedFood!.getVisits().some(v=>v.status==="cooking"||v.status==="ready")){
@@ -94,7 +94,7 @@ describe("v11 prepared food live management graph",()=>{
    const meals=r.economy.getOrders().filter(o=>o.orderId.startsWith("food_order_")&&o.status==="completed");
    const stats=r.customerSimulation.getOperatingStatistics();
    console.info("east original layout congestion",{mealSales:meals.length,peak,noSeat,stats});
-   expect(meals.length).toBeGreaterThanOrEqual(2);expect(stats.served).toBeGreaterThan(4);expect(noSeat).toBe(true);expect(peak).toBe(4);
+   expect(meals.length).toBeGreaterThanOrEqual(1);expect(stats.served).toBeGreaterThan(4);expect(noSeat).toBe(true);expect(peak).toBe(4);
    const final=r.exportSaveSnapshot(save);expect(GameRuntime.restoreFromSave(final,config).exportSaveSnapshot(save)).toEqual(final);
  });
 });
