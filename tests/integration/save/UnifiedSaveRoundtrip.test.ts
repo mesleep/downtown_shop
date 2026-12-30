@@ -40,7 +40,7 @@ describe("TASK-012A unified save: full runtime round-trip", () => {
     expect(before.consultation.requests.length).toBeGreaterThan(0);
     expect(before.checkout.active).not.toBeNull();
     expect(before.checkout.occupiedBy).toBe(PRODUCTION_GAME_CONFIG.getEmployees()[0]!.id);
-    expect(before.employee.nextRestockSequence).toBe(1);
+    expect(before.employee!.nextRestockSequence).toBe(1);
     expect(before.uiSequences).toEqual(SAVE_UI_SEQUENCES);
     expect(before.economy.ledger.filter((entry) => entry.type === "sale").length).toBe(1);
 

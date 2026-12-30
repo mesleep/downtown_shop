@@ -64,7 +64,7 @@ describe("FINAL-06 V0.2 Alpha 合法存档 fixture", () => {
     expect(snapshot.customerSimulation.active.length).toBeGreaterThan(0);
     expect(snapshot.consultation.requests.length).toBe(3);
     expect(snapshot.uiSequences).toMatchObject({ purchaseRequestSequence: 1, transferSequence: 10 });
-    expect(snapshot.employee.nextRestockSequence).toBe(1);
+    expect(snapshot.employee!.nextRestockSequence).toBe(1);
 
     const restored = GameRuntime.restoreFromSave(raw, PRODUCTION_GAME_CONFIG);
     expect(GameRuntime.peek()).toBe(restored);

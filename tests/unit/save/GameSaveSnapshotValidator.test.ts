@@ -282,7 +282,7 @@ describe("TASK-012A unified save validator", () => {
     restockRuntime.employeeAutomation.assignTask("restock");
     runSaveRuntimeUntil(restockRuntime, (candidate) => candidate.employeeAutomation.getLastRestockResult() !== null, 60, "first restock");
     const restockSnapshot = restockRuntime.exportSaveSnapshot({ savedAt: SAVED_AT, saveId: "validator-restock", uiSequences: SAVE_UI_SEQUENCES });
-    expect(restockSnapshot.employee.nextRestockSequence).toBe(2);
+    expect(restockSnapshot.employee!.nextRestockSequence).toBe(2);
     const collidingRestock = clone(restockSnapshot);
     (collidingRestock.employee as unknown as { nextRestockSequence: number; lastRestockMinute: number | null }).nextRestockSequence = 1;
     (collidingRestock.employee as unknown as { nextRestockSequence: number; lastRestockMinute: number | null }).lastRestockMinute = null;

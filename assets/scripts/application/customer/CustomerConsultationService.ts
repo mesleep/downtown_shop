@@ -50,6 +50,11 @@ export class CustomerConsultationService {
   private requests: CustomerConsultationRequest[] = [];
   private physicalContext:ConsultationLayoutContext|undefined;
   private readonly claims=new Map<string,string>();
+  private canClaimActor?:(id:string)=>boolean;
+  private canAnswerActor?:(id:string,requestId:string,minute:number,position:WorldPosition)=>boolean;
+  public setPhysicalActorGuards(claim:(id:string)=>boolean,answer:(id:string,requestId:string,minute:number,position:WorldPosition)=>boolean):void{
+    this.canClaimActor=claim;this.canAnswerActor=answer;
+  }
   public enablePhysicalConsultation(context:ConsultationLayoutContext):void{
     this.physicalContext=context;
     this.simulation.setConsultationMissedPolicy(id=>this.requests.some(r=>r.customerId===id&&r.timedOutWhileWaiting===true));
@@ -62,7 +67,7 @@ export class CustomerConsultationService {
     return this.simulation.getActiveCustomers().flatMap(c=>{const p=this.simulation.getCustomerLocation(c.id);return p?[{id:c.id,position:p}]:[];});
   }
   public claimRequest(requestId:string,employeeId:string):boolean{
-    if(!this.getPending().some(r=>r.requestId===requestId))return false;
+    if(this.canClaimActor?.(employeeId)===false||!this.getPending().some(r=>r.requestId===requestId))return false;
     const owner=this.claims.get(requestId);if(owner&&owner!==employeeId)return false;
     this.claims.set(requestId,employeeId);return true;
   }
@@ -74,6 +79,8 @@ export class CustomerConsultationService {
     return isSegmentClearOfRects(position,target.position,nav.blockers,8);
   }
   public answerAt(requestId:string,answeredBy:string,absMinute:number,position:WorldPosition,layoutContext?:ConsultationLayoutContext):CustomerConsultationResult|null{
+    const owner=this.claims.get(requestId);
+    if(this.canAnswerActor&&(owner&&owner!==answeredBy||!this.canAnswerActor(answeredBy,requestId,absMinute,position)))return null;
     return this.canAnswerAt(requestId,position,layoutContext)?this.performAnswer(requestId,answeredBy,absMinute):null;
   }
   public constructor(private readonly economy: ShopEconomy, private readonly config: GameConfigRegistry,

@@ -10,28 +10,36 @@ import type { CustomerConsultationService } from "../customer/CustomerConsultati
 import type { EmployeeWorkContext } from "./EmployeePhysicalWork";
 import type { EmployeeTask } from "../../domain/employee/Employee";
 import { validateStoreLayoutAccessibility } from "../../domain/layout/StoreAccessibility";
-export interface EmployeeRosterSnapshot {readonly schemaVersion:1;readonly additional:readonly EmployeeSnapshot[]}
+export interface LegacyEmployeeRosterSnapshot {readonly schemaVersion:1;readonly additional:readonly EmployeeSnapshot[]}
+export interface SoloEmployeeRosterSnapshot {readonly schemaVersion:2;readonly lastProcessedMinute:number;readonly workers:readonly EmployeeSnapshot[]}
+export type EmployeeRosterSnapshot=LegacyEmployeeRosterSnapshot|SoloEmployeeRosterSnapshot;
 const physicalRoles:readonly EmployeeTask[]=["restock","cashier","consultation","cook"];
 const isTask=(r:EmploymentRole):r is EmployeeTask=>r==="idle"||physicalRoles.includes(r as EmployeeTask);
 const sameKeys=(v:unknown,keys:readonly string[]):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Array.isArray(v)&&Object.keys(v).sort().join(",")===[...keys].sort().join(",");
 /** Small real roster: one shared customer/checkout/economy, one automation per contracted worker. */
 export class EmployeeWorkRoster {
   private readonly workers=new Map<string,EmployeeAutomation>();
-  public constructor(private readonly primary:EmployeeAutomation,private readonly employment:EmploymentService,
+  private lastMinute:number;
+  public constructor(private readonly primary:EmployeeAutomation|null,private readonly employment:EmploymentService,
     private readonly economy:ShopEconomy,private readonly config:GameConfigRegistry,private readonly customers:CustomerStoreSimulation,
     private readonly checkout:CheckoutService,private readonly consultations:CustomerConsultationService|null,
-    private readonly context:EmployeeWorkContext,private readonly capacity=2,private readonly cookPort?:EmployeeCookPort,private readonly restockLane?:EmployeeRestockLane){
-    if(!Number.isInteger(capacity)||capacity<1||capacity>4||!employment.getContract(primary.definition.id))throw Error("INVALID_EMPLOYEE_ROSTER");
-    this.workers.set(primary.definition.id,primary);
+    private readonly context:EmployeeWorkContext,private readonly capacity=2,private readonly cookPort?:EmployeeCookPort,private readonly restockLane?:EmployeeRestockLane,soloStartMinute?:number){
+    const minute=primary?.getLastProcessedMinute()??soloStartMinute;
+    if(!Number.isInteger(capacity)||capacity<1||capacity>4||minute===undefined||!Number.isSafeInteger(minute)||minute<0||
+      (primary!==null?!employment.getContract(primary.definition.id):minute!==employment.getLastProcessedMinute()))throw Error("INVALID_EMPLOYEE_ROSTER");
+    this.lastMinute=minute;
+    if(primary)this.workers.set(primary.definition.id,primary);
   }
   public getAutomations(){return Array.from(this.workers.values()).sort((a,b)=>a.definition.id.localeCompare(b.definition.id));}
   public getAutomation(id:string){return this.workers.get(id)??null;}
-  private isActive(id:string){return this.employment.getContract(id)?.status!=="resigned";}
+  public getLastProcessedMinute():number{return this.primary?.getLastProcessedMinute()??this.lastMinute;}
+  public isSoloRoster():boolean{return this.primary===null;}
+  private isActive(id:string){const c=this.employment.getContract(id);return !!c&&c.status!=="resigned";}
   private canRelease(id:string){return (this.checkout.getOperatorId()!==id||this.checkout.getActive()===null)&&(this.workers.get(id)?.canInterruptCooking()??true);}
   private canUseRole(role:EmployeeTask,except?:string):boolean{
     if(role==="idle")return true;
     if(this.getAutomations().some(e=>e.definition.id!==except&&this.isActive(e.definition.id)&&e.getTask()===role))return false;
-    if(role==="cook")return this.primary.canCook();
+    if(role==="cook")return this.primary?.canCook()??!!this.cookPort?.getStations().length;
     const report=validateStoreLayoutAccessibility(this.context.getSnapshot(),this.context.getDefinition());
     return role==="cashier"?!!report.checkoutReachCell:role==="restock"?!!report.storageReachCell&&report.shelves.some(x=>!!x.reachCell):!!report.entranceReachCell;
   }
@@ -46,7 +54,7 @@ export class EmployeeWorkRoster {
     const actual=this.employment.getCandidates().find(c=>c.definition.id===candidate.definition.id);
     if(!actual||!this.canRecruit(actual))return false;
     const role=this.getAvailableRole();if(!role)return false;
-    const minute=this.primary.getLastProcessedMinute();
+    const minute=this.getLastProcessedMinute();
     if(minute!==this.employment.getLastProcessedMinute())return false; // no mid-tick recruitment
     if(!this.employment.hire(actual.definition.id,wageCents,()=>true))return false;
     if(this.restockLane&&!this.restockLane.registerActor(actual.definition.id))throw Error("WORK_ACTOR_REGISTER_FAILED");
@@ -78,20 +86,29 @@ export class EmployeeWorkRoster {
   }
   /** Root still owns unified customer/checkout/finance time; this advances employees only. */
   public advanceTo(minute:number):void{
-    const from=this.primary.getLastProcessedMinute();
+    const from=this.getLastProcessedMinute();
     if(!Number.isSafeInteger(minute)||minute<from)throw Error("INVALID_ROSTER_ADVANCE");
     const workers=this.getAutomations();
     if(minute>from)for(const w of workers)w.prepareRosterAdvance();
     for(let m=from+1;m<=minute;m++)for(const worker of workers)worker.advanceTo(m,true);
+    this.lastMinute=minute;
   }
   public reconcilePhysicalWork():void{for(const w of this.getAutomations())w.reconcilePhysicalWork();}
-  public exportSnapshot():EmployeeRosterSnapshot{return {schemaVersion:1,additional:this.getAutomations().filter(e=>e!==this.primary).map(e=>e.exportSnapshot())};}
+  public exportSnapshot():EmployeeRosterSnapshot{return this.primary?{schemaVersion:1,additional:this.getAutomations().filter(e=>e!==this.primary).map(e=>e.exportSnapshot())}:{schemaVersion:2,lastProcessedMinute:this.lastMinute,workers:this.getAutomations().map(e=>e.exportSnapshot())};}
   /** Primary and employment already restored, checkout actor validation performed by root. */
   public restoreSnapshot(raw:unknown):void{
-    if(!sameKeys(raw,["schemaVersion","additional"])||raw.schemaVersion!==1||!Array.isArray(raw.additional))throw Error("INVALID_ROSTER_SNAPSHOT");
-    const next=new Map<string,EmployeeAutomation>([[this.primary.definition.id,this.primary]]);
-    const minute=this.primary.getLastProcessedMinute();
-    for(const s of raw.additional){
+    const minute=this.getLastProcessedMinute();
+    let snapshots:unknown[];
+    const next=new Map<string,EmployeeAutomation>();
+    if(this.primary){
+      if(!sameKeys(raw,["schemaVersion","additional"])||raw.schemaVersion!==1||!Array.isArray(raw.additional))throw Error("INVALID_ROSTER_SNAPSHOT");
+      next.set(this.primary.definition.id,this.primary);snapshots=raw.additional;
+    }else{
+      if(!sameKeys(raw,["schemaVersion","lastProcessedMinute","workers"])||raw.schemaVersion!==2||raw.lastProcessedMinute!==minute||!Array.isArray(raw.workers))throw Error("INVALID_ROSTER_SNAPSHOT");
+      snapshots=raw.workers;
+    }
+    for(const value of snapshots){
+      const s=value as EmployeeSnapshot;
       if(!s||typeof s!=="object"||typeof s.employeeId!=="string"||next.has(s.employeeId)||s.lastProcessedMinute!==minute||s.schemaVersion!==2)throw Error("INVALID_ROSTER_SNAPSHOT");
       const candidate=this.employment.getCandidates().find(c=>c.definition.id===s.employeeId);
       if(!candidate||!this.employment.getContract(s.employeeId))throw Error("INVALID_ROSTER_SNAPSHOT");

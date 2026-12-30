@@ -18,7 +18,7 @@ import {
   GAME_SAVE_SCHEMA_VERSION,
   GAME_SAVE_SCHEMA_VERSION_COARSE,
   GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE,
-  GAME_SAVE_SCHEMA_VERSION_CROWD, GAME_SAVE_SCHEMA_VERSION_MANAGEMENT, GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD, GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK,
+  GAME_SAVE_SCHEMA_VERSION_CROWD, GAME_SAVE_SCHEMA_VERSION_MANAGEMENT, GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD, GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK, GAME_SAVE_SCHEMA_VERSION_SOLO_START,
   GAME_SAVE_SCHEMA_VERSION_V2,
   GAME_SAVE_SCHEMA_VERSION_V3,
   GAME_SAVE_SCHEMA_VERSION_V4,
@@ -220,7 +220,8 @@ function validateCrossDomain(snapshot: GameSaveSnapshot, components: RestoredSav
   const processedMinutes: readonly (readonly [string, number])[] = [
     ["$.customerSimulation.lastProcessedMinute", snapshot.customerSimulation.lastProcessedMinute],
     ["$.consultation.lastProcessedMinute", snapshot.consultation.lastProcessedMinute],
-    ["$.employee.lastProcessedMinute", snapshot.employee.lastProcessedMinute],
+    ...(snapshot.employee?[["$.employee.lastProcessedMinute", snapshot.employee.lastProcessedMinute] as const]:[]),
+    ...(snapshot.employeeRoster?.schemaVersion===2?[["$.employeeRoster.lastProcessedMinute",snapshot.employeeRoster.lastProcessedMinute] as const]:[]),
     ["$.checkout.currentMinute", snapshot.checkout.currentMinute],
     ["$.finance.lastProcessedMinute", snapshot.finance.lastProcessedMinute],
     ["$.worldEvents.lastProcessedMinute", snapshot.worldEvents.lastProcessedMinute],
@@ -322,29 +323,34 @@ function validateCrossDomain(snapshot: GameSaveSnapshot, components: RestoredSav
   }
 
   // ---- Employee operator / restock sequence consistency ----------------------------------
-  const employeeId = snapshot.employee.employeeId;
-  const employees=[snapshot.employee,...(snapshot.employeeRoster?.additional??[])];
+  const solo=snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_SOLO_START;
+  const employees=snapshot.employeeRoster?.schemaVersion===2?snapshot.employeeRoster.workers:
+    [...(snapshot.employee?[snapshot.employee]:[]),...(snapshot.employeeRoster?.schemaVersion===1?snapshot.employeeRoster.additional:[])];
   const operatorId = snapshot.checkout.occupiedBy;
   if (operatorId !== null && operatorId !== "player" && !employees.some(e=>e.employeeId===operatorId)) {
-    cross("$.checkout.occupiedBy", `Checkout operator "${operatorId}" is neither "player" nor the configured employee "${employeeId}".`);
+    cross("$.checkout.occupiedBy", `Checkout operator "${operatorId}" is neither "player" nor an actual employee.`);
   }
   const checkoutEmployee=employees.find(e=>e.employeeId===operatorId);
   if (checkoutEmployee && (checkoutEmployee.task !== "cashier" || !checkoutEmployee.onDuty || (checkoutEmployee.schemaVersion===2&&checkoutEmployee.work?.phase!=="cashier_ready"))) {
-    cross("$.checkout.occupiedBy", `Employee ${employeeId} occupies the checkout station but the employee snapshot is not an on-duty cashier.`);
+    cross("$.checkout.occupiedBy", `Employee ${checkoutEmployee.employeeId} occupies the checkout station but is not an on-duty cashier.`);
   }
-  const employeeRestockPrefix = `transfer:employee_${employeeId}_`;
-  let maxUsedRestockSequence = 0;
-  for (const transaction of snapshot.economy.transactions) {
-    if (transaction.type !== "transfer" || !transaction.transactionId.startsWith(employeeRestockPrefix)) continue;
-    const suffix = transaction.transactionId.slice(employeeRestockPrefix.length);
-    const match = /^(\d+):transfer:\d+$/.exec(suffix);
-    if (match === null) {
-      cross("$.employee.nextRestockSequence", `Unexpected employee restock transaction id ${transaction.transactionId}; expected ${employeeRestockPrefix}<sequence>:transfer:<index>.`);
+  for(const employee of employees){
+    const path=employee===snapshot.employee?"$.employee.nextRestockSequence":"$.employeeRoster.workers.nextRestockSequence";
+    const prefix=`transfer:employee_${employee.employeeId}_`;
+    let maxUsed=0;
+    for(const transaction of snapshot.economy.transactions){
+      if(transaction.type!=="transfer"||!transaction.transactionId.startsWith(prefix))continue;
+      const suffix=transaction.transactionId.slice(prefix.length),match=/^(\d+):transfer:\d+$/.exec(suffix);
+      if(!match)cross(path,`Unexpected employee restock transaction id ${transaction.transactionId}; expected ${prefix}<sequence>:transfer:<index>.`);
+      maxUsed=Math.max(maxUsed,Number(match![1]));
     }
-    maxUsedRestockSequence = Math.max(maxUsedRestockSequence, Number(match![1]));
+    if(employee.nextRestockSequence<=maxUsed)cross(path,`nextRestockSequence ${employee.nextRestockSequence} must be greater than the highest already-used employee restock sequence ${maxUsed}.`);
   }
-  if (snapshot.employee.nextRestockSequence <= maxUsedRestockSequence) {
-    cross("$.employee.nextRestockSequence", `nextRestockSequence ${snapshot.employee.nextRestockSequence} must be greater than the highest already-used employee restock sequence ${maxUsedRestockSequence}; otherwise the next restock reuses an existing idempotency ID.`);
+  if(solo){
+    const contracts=snapshot.employment?.contracts??[];
+    if(employees.some(e=>e.lastProcessedMinute!==now||!contracts.some(c=>c.employeeId===e.employeeId))||contracts.some(c=>!employees.some(e=>e.employeeId===c.employeeId)))cross("$.employeeRoster","Real worker and contract identities/clocks must match.");
+    for(const r of snapshot.consultation.requests)if(r.answeredBy!==null&&r.answeredBy!=="player"&&!contracts.some(c=>c.employeeId===r.answeredBy&&r.answeredAtMinute!==null&&c.hiredAtMinute<=r.answeredAtMinute&&(c.resignedAtMinute===null||r.answeredAtMinute<=c.resignedAtMinute)))cross("$.consultation.requests","Answer references a nonexistent employee at the answer minute.");
+    for(const v of snapshot.preparedFood?.visits??[])if(v.workerId!==null&&!employees.some(e=>e.employeeId===v.workerId&&e.onDuty&&e.task==="cook"&&e.work?.phase==="cook_ready"&&e.work.targetStationId===v.stationId))cross("$.preparedFood.visits","Cooking needs an actual on-duty cook at its station.");
   }
 
   // ---- Finance bills vs expense transactions / ledger ------------------------------------
@@ -571,7 +577,7 @@ export function validateGameSaveSnapshot(
   // rejected rather than guessed.
   let source: Record<string, unknown>;
   let migratedFromVersion: number | null = null;
-  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_MANAGEMENT || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_CROWD || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_COARSE) {
+  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_SOLO_START || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_MANAGEMENT || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_CROWD || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_COARSE) {
     if (!isMarkedCoarseShopLayout(raw.layout)) fail("UNSUPPORTED_SAVE_SCHEMA_VERSION", "$.schemaVersion", "schemaVersion 7 requires a marked coarse layout v4.");
     source = raw;
   } else if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION) {
@@ -617,12 +623,13 @@ export function validateGameSaveSnapshot(
     );
   }
 
-  const manual=source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK;
+  const solo=source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_SOLO_START;
+  const manual=solo||source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK;
   const food=manual||source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD;
   if(food)config=withPreparedFoodConfig(config);
   assertRootFields(
     source,
-    manual?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS,"preparedFood","playerWork","workClaims"]:food?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS,"preparedFood"]:source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_MANAGEMENT?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS]:ROOT_REQUIRED_KEYS,
+    solo?[...ROOT_REQUIRED_KEYS.filter(k=>k!=="employee"),...MANAGEMENT_SECTIONS,"preparedFood","playerWork","workClaims"]:manual?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS,"preparedFood","playerWork","workClaims"]:food?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS,"preparedFood"]:source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_MANAGEMENT?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS]:ROOT_REQUIRED_KEYS,
     ROOT_OPTIONAL_KEYS,
     migratedFromVersion === null ? `schema v${String(source.schemaVersion)}` : `migrated schema v${migratedFromVersion}→v6`,
   );
@@ -637,7 +644,7 @@ export function validateGameSaveSnapshot(
     fail("SAVE_CONFIG_FINGERPRINT_MISMATCH", "$.configFingerprint", `Save configFingerprint ${describeValue(source.configFingerprint)} does not match the current config (${expectedFingerprint}). Balance, items, shops, growth, employees, finance, checkout, customer spawn/routes/archetypes or consultation settings may differ; refusing to restore against incompatible config.`);
   }
   for (const key of SECTION_KEYS) {
-    if (key === LAYOUT_SECTION_KEY) continue;
+    if (key === LAYOUT_SECTION_KEY||(solo&&key==="employee")) continue;
     if (!isPlainRecord(source[key])) fail("INVALID_SAVE_SECTION", `$.${key}`, `Section "${key}" must be an object.`);
   }
   // TASK-015D：shopOperation 严格 {schemaVersion:1,state} 形状；state 只能是 open|closing|closed。
@@ -659,7 +666,9 @@ export function validateGameSaveSnapshot(
   const crowd=managed||source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_CROWD;
   const physical=crowd||source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE;
   if(!isPlainRecord(source.customerSimulation)||(crowd?source.customerSimulation.schemaVersion!==(food?4:3)||source.customerSimulation.crowdMode!=="crowd-v1"||(food?source.customerSimulation.foodMode!=="prepared-food-v1":source.customerSimulation.foodMode!==undefined):source.customerSimulation.schemaVersion!==2||source.customerSimulation.crowdMode!==undefined)) fail("INVALID_SAVE_SECTION","$.customerSimulation","customer crowd profile mismatch");
-  if(!isPlainRecord(source.employee)||(physical?(source.employee.schemaVersion!==2||!isMarkedCoarseShopLayout(source.layout)):(source.employee.schemaVersion!==1||Object.prototype.hasOwnProperty.call(source.employee,"work"))))fail("INVALID_SAVE_SECTION","$.employee","employee work version must match save schema");
+  if(!solo&&(!isPlainRecord(source.employee)||(physical?(source.employee.schemaVersion!==2||!isMarkedCoarseShopLayout(source.layout)):(source.employee.schemaVersion!==1||Object.prototype.hasOwnProperty.call(source.employee,"work")))))fail("INVALID_SAVE_SECTION","$.employee","employee work version must match save schema");
+  if(solo&&(!isPlainRecord(source.employeeRoster)||source.employeeRoster.schemaVersion!==2||!Array.isArray(source.employeeRoster.workers)))fail("INVALID_SAVE_SECTION","$.employeeRoster","Solo roster v2 required");
+  if(!solo&&managed&&isPlainRecord(source.employeeRoster)&&source.employeeRoster.schemaVersion!==1)fail("INVALID_SAVE_SECTION","$.employeeRoster","Legacy roster v1 required");
   const legacyOuterVersion = source.schemaVersion !== GAME_SAVE_SCHEMA_VERSION_COARSE && !physical;
   if (legacyOuterVersion && isPlainRecord(source.layout) && Object.prototype.hasOwnProperty.call(source.layout,"roomProfile")) {
     fail("INVALID_SAVE_SECTION","$.layout","Coarse layout profile requires outer schemaVersion 7; do not reinterpret it as a legacy save.");
@@ -676,7 +685,7 @@ export function validateGameSaveSnapshot(
   const snapshot = source as unknown as GameSaveSnapshot;
   const components = restoreComponentsOrFail(snapshot, config, weatherRulesRaw);
   const restoredSections: GameSaveSections = captureGameSaveSections({ config, ...components });
-  for (const key of SECTION_KEYS) assertSectionRoundTrips(key, snapshot[key], restoredSections[key]);
+  for (const key of SECTION_KEYS) if(!(solo&&key==="employee"))assertSectionRoundTrips(key, snapshot[key], restoredSections[key]);
   if(managed)for(const key of MANAGEMENT_SECTIONS)assertSectionRoundTrips(key,snapshot[key],restoredSections[key]);
   if(food)assertSectionRoundTrips("preparedFood",snapshot.preparedFood,restoredSections.preparedFood);
   if(manual){assertSectionRoundTrips("playerWork",snapshot.playerWork,restoredSections.playerWork);assertSectionRoundTrips("workClaims",snapshot.workClaims,restoredSections.workClaims);}

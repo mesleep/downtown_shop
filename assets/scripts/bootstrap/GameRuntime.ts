@@ -88,7 +88,7 @@ export class GameRuntime {
     public readonly economy: ShopEconomy,
     public readonly customerSimulation: CustomerStoreSimulation,
     public readonly checkoutService: CheckoutService,
-    public readonly employeeAutomation: EmployeeAutomation,
+    public readonly legacyEmployeeAutomation: EmployeeAutomation|null,
     public readonly operatingFinance: OperatingFinance,
     public readonly consultationService: CustomerConsultationService,
     public readonly worldEvents: WorldEventRuntime,
@@ -114,6 +114,19 @@ export class GameRuntime {
     this.customerSimulation.setSpawningEnabled(this.shopOperation.isOpen());
   }
 
+  /** Compatibility only; new solo mode must read the real roster, never a fictitious primary. */
+  public get employeeAutomation():EmployeeAutomation{
+    if(!this.legacyEmployeeAutomation)throw Error("SOLO_START_HAS_NO_LEGACY_PRIMARY");
+    return this.legacyEmployeeAutomation;
+  }
+  public getEmployeeAutomations():readonly EmployeeAutomation[]{return this.employeeRoster?.getAutomations()??(this.legacyEmployeeAutomation?[this.legacyEmployeeAutomation]:[]);}
+  public getOperatingMinute():number{return this.customerSimulation.getCurrentMinute();}
+  public answerPlayerConsultation(requestId:string){
+    if(this.session.isPaused()||this.navigation.getLocationSnapshot().regionId!=="scene_shop"||(this.manualWork&&!this.manualWork.canExitStore()))return null;
+    const t=this.session.getTime(),minute=t.dayIndex*1440+t.minuteOfDay;
+    if(minute!==this.getOperatingMinute())return null;
+    return this.consultationService.answerAt(requestId,"player",minute,this.navigation.getLocationSnapshot().position,this.storeLayout);
+  }
   /** Advance all real operating domains once per game minute in v11. */
   public advanceOperatingTo(targetMinute:number):void {
     if(!Number.isSafeInteger(targetMinute)||targetMinute<this.customerSimulation.getCurrentMinute())throw Error("INVALID_OPERATING_ADVANCE");
@@ -122,7 +135,7 @@ export class GameRuntime {
       this.worldEvents.advanceTo(m);this.weather.advanceTo(m);this.syncEventWeatherInfluences();
       this.preparedFood?.advanceTo(m);this.customerSimulation.advanceTo(m);this.consultationService.advanceTo(m);
       this.manualWork?.advanceTo(m);
-      if(this.employeeRoster)this.employeeRoster.advanceTo(m);else this.employeeAutomation.advanceTo(m);
+      if(this.employeeRoster)this.employeeRoster.advanceTo(m);else this.legacyEmployeeAutomation?.advanceTo(m);
       this.checkoutService.advanceTo(m);this.operatingFinance.advanceTo(m);
     }
   }
@@ -193,6 +206,7 @@ export class GameRuntime {
     managementMode?:"management-v1",
     foodMode?:CustomerFoodMode,
     manualWorkMode?:ManualWorkMode,
+    soloStartMode?:"solo-start-v1",
   ): Promise<GameRuntime> {
     if (GameRuntime.current !== null) {
       return GameRuntime.current;
@@ -212,7 +226,7 @@ export class GameRuntime {
       const weatherBusinessRulesRaw = typeof weatherBusinessRulesInput === "function"
         ? await (weatherBusinessRulesInput as () => Promise<unknown>)()
         : weatherBusinessRulesInput;
-      const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode,managementMode,foodMode,manualWorkMode);
+      const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode,managementMode,foodMode,manualWorkMode,soloStartMode);
       GameRuntime.current = runtime;
       return runtime;
     })();
@@ -238,8 +252,9 @@ export class GameRuntime {
     managementMode?:"management-v1",
     foodMode?:CustomerFoodMode,
     manualWorkMode?:ManualWorkMode,
+    soloStartMode?:"solo-start-v1",
   ): GameRuntime {
-    const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode,managementMode,foodMode,manualWorkMode);
+    const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode,managementMode,foodMode,manualWorkMode,soloStartMode);
     GameRuntime.current = runtime;
     return runtime;
   }
@@ -258,7 +273,7 @@ export class GameRuntime {
     weatherBusinessRulesRaw?: unknown,
   ): GameRuntime {
     // TASK-011A：收集布局回退/迁移诊断（缺失/非法 layout → 默认布局 + 诊断，不拒绝整份存档）。
-    if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&(raw.schemaVersion===11||raw.schemaVersion===12))config=withPreparedFoodConfig(config);
+    if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&(raw.schemaVersion===11||raw.schemaVersion===12||raw.schemaVersion===13))config=withPreparedFoodConfig(config);
     const collectedLayoutDiagnostics: StoreLayoutDiagnostic[] = [];
     const snapshot = validateGameSaveSnapshot(raw, config, weatherRulesRaw, {
       onLayoutDiagnostic: (diagnostic) => collectedLayoutDiagnostics.push(diagnostic),
@@ -275,7 +290,7 @@ export class GameRuntime {
     }
     const runtime = new GameRuntime(
       config, components.session, components.navigation, components.economy, components.customerSimulation,
-      components.checkoutService, components.employeeAutomation, components.operatingFinance, components.consultationService,
+      components.checkoutService, components.legacyEmployeeAutomation, components.operatingFinance, components.consultationService,
       components.worldEvents, components.weather, components.weatherBusinessRules,
       components.storeLayout,
       components.shopOperation,
@@ -395,7 +410,7 @@ export class GameRuntime {
     const route = buildStoreDynamicRoute(this.config, this.storeLayout, this.economy.shopId);
     this.navigation.setRegionOverride("scene_shop", region);
     this.customerSimulation.updateRoute(route);
-    if(this.employeeRoster)this.employeeRoster.reconcilePhysicalWork();else this.employeeAutomation.reconcilePhysicalWork();
+    if(this.employeeRoster)this.employeeRoster.reconcilePhysicalWork();else this.legacyEmployeeAutomation?.reconcilePhysicalWork();
     this.storeEnvironment?.reconcileCommittedLayout();
     let relocatedPlayer = false;
     if (this.navigation.getLocationSnapshot().regionId === "scene_shop") {
@@ -629,7 +644,9 @@ export class GameRuntime {
     managementMode?:"management-v1",
     foodMode?:CustomerFoodMode,
     manualWorkMode?:ManualWorkMode,
+    soloStartMode?:"solo-start-v1",
   ): GameRuntime {
+    if(soloStartMode&&!manualWorkMode)throw Error("SOLO_REQUIRES_MANUAL_WORK");
     if(manualWorkMode&&(!foodMode||!managementMode||!customerCrowdMode||employeeWorkMode!=="physical-v1"||roomProfile!=="coarse80-v1"))throw Error("MANUAL_WORK_REQUIRES_PREPARED_FOOD");
     if(foodMode){if(!managementMode||!customerCrowdMode)throw Error("FOOD_REQUIRES_MANAGEMENT");config=withPreparedFoodConfig(config);}
     const balance = config.getBalance();
@@ -700,15 +717,16 @@ export class GameRuntime {
     if(employeeWorkMode&&roomProfile!=="coarse80-v1")throw Error("EMPLOYEE_PHYSICAL_REQUIRES_COARSE");
     const foodBridge=foodMode?new PreparedFoodRuntimeBridge(storeLayout,customerSimulation):undefined;
     const employment=managementMode?new EmploymentService(economy,config.getFinanceRules(),createEmploymentCandidates(config),startAbs):undefined;
-    if(employment&&!employment.hire(employee.id,config.getFinanceRules().employeeDailyWageCents,()=>true))throw Error("INITIAL_EMPLOYMENT_FAILED");
-    const manualWork=manualWorkMode?new ManualWorkRuntime(economy,config,session,navigation,storeLayout,[employee.id],startAbs):undefined;
+    if(employment&&!soloStartMode&&!employment.hire(employee.id,config.getFinanceRules().employeeDailyWageCents,()=>true))throw Error("INITIAL_EMPLOYMENT_FAILED");
+    const manualWork=manualWorkMode?new ManualWorkRuntime(economy,config,session,navigation,storeLayout,soloStartMode?[]:[employee.id],startAbs):undefined;
     const checkoutService=new CheckoutService(economy,customerSimulation,config,config.getCheckoutRules(),undefined,employment?(id,role)=>employment.speedBps(id,role):undefined,!!manualWork,manualWork?(id,minute)=>manualWork.canEnterCheckout(id,minute):undefined);
-    const employeeAutomation = new EmployeeAutomation(economy, config, customerSimulation, checkoutService, employee, startAbs, consultationService,employeeWorkMode==="physical-v1"?storeLayout:undefined,employment,foodBridge?.cookPort,manualWork?.employeeLane);
-    const employeeRoster=employment?new EmployeeWorkRoster(employeeAutomation,employment,economy,config,customerSimulation,checkoutService,consultationService,storeLayout,2,foodBridge?.cookPort,manualWork?.employeeLane):undefined;
-    if(manualWork&&employeeRoster)manualWork.attachCheckout(checkoutService,employeeRoster);
+    if(soloStartMode)consultationService.enablePhysicalConsultation(storeLayout);
+    const employeeAutomation = soloStartMode?null:new EmployeeAutomation(economy, config, customerSimulation, checkoutService, employee, startAbs, consultationService,employeeWorkMode==="physical-v1"?storeLayout:undefined,employment,foodBridge?.cookPort,manualWork?.employeeLane);
+    const employeeRoster=employment?new EmployeeWorkRoster(employeeAutomation,employment,economy,config,customerSimulation,checkoutService,consultationService,storeLayout,2,foodBridge?.cookPort,manualWork?.employeeLane,soloStartMode?startAbs:undefined):undefined;
+    if(manualWork&&employeeRoster){manualWork.attachCheckout(checkoutService,employeeRoster);if(soloStartMode)manualWork.bindSoloConsultations(consultationService);}
     if(foodBridge&&employeeRoster)foodBridge.attachRoster(employeeRoster);
     const preparedFood=foodBridge?foodBridge.create(config,economy,startAbs):undefined;
-    employeeAutomation.advanceTo(startAbs);
+    employeeAutomation?.advanceTo(startAbs);
     // Align checkout's processed minute with the new session even when the employee's default
     // task is not cashier; a fresh runtime is then immediately a valid unified-save capture point.
     checkoutService.advanceTo(startAbs);

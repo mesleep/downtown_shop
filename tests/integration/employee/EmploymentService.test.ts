@@ -131,6 +131,7 @@ describe("TASK-036B physical staff roster",()=>{
     nextPrimary.restoreSnapshot(primary.exportSnapshot(),false);
     const next=new EmployeeWorkRoster(nextPrimary,nextEmployment,r.economy,config,r.customerSimulation,r.checkoutService,r.consultationService,r.storeLayout);
     next.restoreSnapshot(snapshot);expect(next.exportSnapshot()).toEqual(snapshot);
+    if(snapshot.schemaVersion!==1)throw Error("expected legacy roster");
     const conflict={...snapshot,additional:[{...snapshot.additional[0],task:"cashier"}]};expect(()=>next.restoreSnapshot(conflict)).toThrow();
     expect(next.getAutomations()).toHaveLength(2);
     expect(classifyWorldNodeName("Employee_"+second.definition.id)).toBe("character");expect(classifyWorldNodeName("EmployeeLabel_"+second.definition.id)).toBe("label");

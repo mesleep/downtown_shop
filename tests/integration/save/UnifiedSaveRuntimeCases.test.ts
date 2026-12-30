@@ -84,7 +84,7 @@ describe("TASK-012A unified save: finance and employee restock continuity", () =
       .map((transaction) => transaction.transactionId);
     expect(employeeTxBefore.length).toBeGreaterThan(0);
     expect(employeeTxBefore.every((id) => id.startsWith(`${restockPrefix}1:transfer:`))).toBe(true);
-    expect(before.employee.nextRestockSequence).toBe(2);
+    expect(before.employee!.nextRestockSequence).toBe(2);
 
     const restored = GameRuntime.restoreFromSave(JSON.parse(JSON.stringify(before)), PRODUCTION_GAME_CONFIG);
     expect(restored.employeeAutomation.exportSnapshot()).toEqual(before.employee);

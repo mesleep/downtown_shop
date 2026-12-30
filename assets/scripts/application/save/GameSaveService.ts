@@ -49,6 +49,7 @@ import {
   GAME_SAVE_SCHEMA_VERSION_MANAGEMENT,
   GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD,
   GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK,
+  GAME_SAVE_SCHEMA_VERSION_SOLO_START,
   isValidIsoUtcTimestamp,
   isValidSaveId,
   validateUiSequences,
@@ -65,7 +66,7 @@ export interface GameSaveCaptureSource {
   readonly economy: ShopEconomy;
   readonly customerSimulation: CustomerStoreSimulation;
   readonly checkoutService: CheckoutService;
-  readonly employeeAutomation: EmployeeAutomation;
+  readonly legacyEmployeeAutomation: EmployeeAutomation|null;
   readonly operatingFinance: OperatingFinance;
   readonly consultationService: CustomerConsultationService;
   readonly worldEvents: WorldEventRuntime;
@@ -90,7 +91,7 @@ export function captureGameSaveSections(source: GameSaveCaptureSource): GameSave
     economy: source.economy.exportSnapshot(),
     customerSimulation: source.customerSimulation.exportSnapshot(),
     checkout: source.checkoutService.exportSnapshot(),
-    employee: source.employeeAutomation.exportSnapshot(),
+    ...(source.legacyEmployeeAutomation?{employee:source.legacyEmployeeAutomation.exportSnapshot()}:{}),
     finance: source.operatingFinance.exportSnapshot(),
     consultation: source.consultationService.exportSnapshot(),
     worldEvents: source.worldEvents.exportSnapshot(),
@@ -126,7 +127,7 @@ export function captureGameSaveSnapshot(source: GameSaveCaptureSource, options: 
   const uiSequences = options.uiSequences === undefined ? undefined : validateUiSequences(options.uiSequences);
   const sections = captureGameSaveSections(source);
   const snapshot: GameSaveSnapshot = {
-    schemaVersion: sections.playerWork&&sections.workClaims?GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK:sections.preparedFood?GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD:sections.employment&&sections.employeeRoster&&sections.storeEnvironment?GAME_SAVE_SCHEMA_VERSION_MANAGEMENT:sections.customerSimulation.schemaVersion===3?GAME_SAVE_SCHEMA_VERSION_CROWD:sections.employee.schemaVersion===2?GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE:sections.layout.roomProfile === "coarse80-v1" ? GAME_SAVE_SCHEMA_VERSION_COARSE : GAME_SAVE_SCHEMA_VERSION,
+    schemaVersion: sections.employeeRoster?.schemaVersion===2?GAME_SAVE_SCHEMA_VERSION_SOLO_START:sections.playerWork&&sections.workClaims?GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK:sections.preparedFood?GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD:sections.employment&&sections.employeeRoster&&sections.storeEnvironment?GAME_SAVE_SCHEMA_VERSION_MANAGEMENT:sections.customerSimulation.schemaVersion===3?GAME_SAVE_SCHEMA_VERSION_CROWD:sections.employee?.schemaVersion===2?GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE:sections.layout.roomProfile === "coarse80-v1" ? GAME_SAVE_SCHEMA_VERSION_COARSE : GAME_SAVE_SCHEMA_VERSION,
     saveId,
     contentVersion: source.config.getContentVersion(),
     configFingerprint: computeConfigFingerprint(source.config),
@@ -201,7 +202,7 @@ export interface RestoredSaveComponents {
   readonly economy: ShopEconomy;
   readonly customerSimulation: CustomerStoreSimulation;
   readonly checkoutService: CheckoutService;
-  readonly employeeAutomation: EmployeeAutomation;
+  readonly legacyEmployeeAutomation: EmployeeAutomation|null;
   readonly operatingFinance: OperatingFinance;
   readonly consultationService: CustomerConsultationService;
   readonly worldEvents: WorldEventRuntime;
@@ -299,7 +300,8 @@ export function createRestoredSaveComponents(
   });
 
   const employment=snapshot.employment?stage("employment",()=>{const s=new EmploymentService(economy,config.getFinanceRules(),createEmploymentCandidates(config),startAbsMinute);s.restoreSnapshot(snapshot.employment);return s;}):undefined;
-  const manualMode=snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK;
+  const soloMode=snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_SOLO_START;
+  const manualMode=soloMode||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK;
   const manualWork=manualMode?stage("workClaims",()=>{
     if(!employment)throw Error("MANUAL_WORK_REQUIRES_EMPLOYMENT");
     const m=new ManualWorkRuntime(economy,config,session,navigation,storeLayout,employment.getContracts().filter(c=>c.status!=="resigned").map(c=>c.employeeId),startAbsMinute);
@@ -318,16 +320,19 @@ export function createRestoredSaveComponents(
     return service;
   });
   const foodBridge=snapshot.preparedFood?new PreparedFoodRuntimeBridge(storeLayout,customerSimulation):undefined;
-  const employeeAutomation = stage("employee", () => {
+  if(soloMode)consultationService.enablePhysicalConsultation(storeLayout);
+  const employeeAutomation = soloMode?null:stage("employee", () => {
+    if(!snapshot.employee)throw Error("MISSING_LEGACY_EMPLOYEE");
     const definition = config.getEmployees()[0];
     if (definition === undefined) throw new Error("EMPLOYEE_CONFIG_MISSING");
     const automation = new EmployeeAutomation(economy, config, customerSimulation, checkoutService, definition, startAbsMinute, consultationService,snapshot.employee.schemaVersion===2?storeLayout:undefined,employment,foodBridge?.cookPort,manualWork?.employeeLane);
     automation.restoreSnapshot(snapshot.employee, false);
     return automation;
   });
-  const employeeRoster=snapshot.employeeRoster&&employment?stage("employeeRoster",()=>{const roster=new EmployeeWorkRoster(employeeAutomation,employment,economy,config,customerSimulation,checkoutService,consultationService,storeLayout,2,foodBridge?.cookPort,manualWork?.employeeLane);roster.restoreSnapshot(snapshot.employeeRoster);return roster;}):undefined;
+  const employeeRoster=snapshot.employeeRoster&&employment?stage("employeeRoster",()=>{const roster=new EmployeeWorkRoster(employeeAutomation,employment,economy,config,customerSimulation,checkoutService,consultationService,storeLayout,2,foodBridge?.cookPort,manualWork?.employeeLane,soloMode?startAbsMinute:undefined);roster.restoreSnapshot(snapshot.employeeRoster);return roster;}):undefined;
   if(manualWork&&employeeRoster){
     manualWork.attachCheckout(checkoutService,employeeRoster);
+    if(soloMode)manualWork.bindSoloConsultations(consultationService);
     stage("playerWork",()=>{manualWork.playerWork.restoreSnapshot(snapshot.playerWork,true);manualWork.assertCrossDomain(employeeRoster.getAutomations().map(e=>e.exportSnapshot()),startAbsMinute);});
   }
   if(foodBridge&&employeeRoster)foodBridge.attachRoster(employeeRoster);
@@ -340,5 +345,5 @@ export function createRestoredSaveComponents(
   // TASK-015D：营业状态独立于暂停令牌/时钟；仅恢复 open/closing/closed 意图。
   const shopOperation = stage("shopOperation", () => ShopOperationService.restore(snapshot.shopOperation));
 
-  return { session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents, weather, storeLayout, weatherBusinessRules, shopOperation,...(employment?{employment}:{}),...(employeeRoster?{employeeRoster}:{}),...(storeEnvironment?{storeEnvironment}:{}),...(preparedFood?{preparedFood}:{}),...(foodBridge?{foodBridge}:{}),...(manualWork?{manualWork}:{}) };
+  return { session, navigation, economy, customerSimulation, checkoutService, legacyEmployeeAutomation:employeeAutomation, operatingFinance, consultationService, worldEvents, weather, storeLayout, weatherBusinessRules, shopOperation,...(employment?{employment}:{}),...(employeeRoster?{employeeRoster}:{}),...(storeEnvironment?{storeEnvironment}:{}),...(preparedFood?{preparedFood}:{}),...(foodBridge?{foodBridge}:{}),...(manualWork?{manualWork}:{}) };
 }

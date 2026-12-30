@@ -45,6 +45,7 @@ export const GAME_SAVE_SCHEMA_VERSION_CROWD=9 as const;
 export const GAME_SAVE_SCHEMA_VERSION_MANAGEMENT=10 as const;
 export const GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD=11 as const;
 export const GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK=12 as const;
+export const GAME_SAVE_SCHEMA_VERSION_SOLO_START=13 as const;
 /** TASK-012D schema (layout v2 + exterior); accepted for additive v5→v6 upgrade. */
 export const GAME_SAVE_SCHEMA_VERSION_V5 = 5 as const;
 /** TASK-011A schema (layout schemaVersion 1, interior only); accepted for additive v4→v5 upgrade. */
@@ -87,7 +88,7 @@ export interface GameSaveSections {
   readonly economy: EconomySnapshot;
   readonly customerSimulation: StoreCustomerSnapshot;
   readonly checkout: CheckoutServiceSnapshot;
-  readonly employee: EmployeeSnapshot;
+  readonly employee?: EmployeeSnapshot;
   readonly finance: OperatingFinanceSnapshot;
   readonly consultation: CustomerConsultationSnapshot;
   /** TASK-009C 世界事件调度/活动/冷却/历史；v1 旧档加载时升级为空事件调度状态。 */
@@ -107,7 +108,7 @@ export interface GameSaveSections {
 }
 
 export interface GameSaveSnapshot extends GameSaveSections {
-  readonly schemaVersion: typeof GAME_SAVE_SCHEMA_VERSION | typeof GAME_SAVE_SCHEMA_VERSION_COARSE | typeof GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE | typeof GAME_SAVE_SCHEMA_VERSION_CROWD | typeof GAME_SAVE_SCHEMA_VERSION_MANAGEMENT | typeof GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD | typeof GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK;
+  readonly schemaVersion: typeof GAME_SAVE_SCHEMA_VERSION | typeof GAME_SAVE_SCHEMA_VERSION_COARSE | typeof GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE | typeof GAME_SAVE_SCHEMA_VERSION_CROWD | typeof GAME_SAVE_SCHEMA_VERSION_MANAGEMENT | typeof GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD | typeof GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK | typeof GAME_SAVE_SCHEMA_VERSION_SOLO_START;
   readonly saveId: string;
   readonly contentVersion: string;
   readonly configFingerprint: string;

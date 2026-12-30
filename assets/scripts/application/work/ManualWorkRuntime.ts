@@ -1,3 +1,4 @@
+import type {CustomerConsultationService} from "../customer/CustomerConsultationService";
 import type {TransferStockCommand} from "../../domain/shop/ShopState";
 import type { GameConfigRegistry } from "../../domain/config/ConfigRegistry";
 import type { ShopEconomy } from "../../domain/shop/ShopEconomy";
@@ -14,6 +15,8 @@ import { WorkClaims } from "./WorkClaims";
 export type ManualWorkMode = "manual-work-v1";
 export const MANUAL_WORK_MAIN_KEY = "town_shop.save.manual-work.main.v1";
 export const MANUAL_WORK_BACKUP_KEY = "town_shop.save.manual-work.backup.v1";
+export const SOLO_START_MAIN_KEY = "town_shop.save.solo-start.main.v1";
+export const SOLO_START_BACKUP_KEY = "town_shop.save.solo-start.backup.v1";
 export const RESTOCK_WORK_PHASES:readonly string[] = ["to_storage","loading","to_shelf","shelving"];
 export interface EmployeeRestockLane {
   registerActor(id:string):boolean;
@@ -71,6 +74,20 @@ export class ManualWorkRuntime {
       command.transferId.startsWith("employee_"+claim.actorId+"_"+(state.nextRestockSequence-1)+":transfer:");
   }
   public attachCheckout(checkout:CheckoutService,roster:EmployeeWorkRoster):void{this.checkout=checkout;this.roster=roster;}
+  public bindSoloConsultations(service:CustomerConsultationService):void{
+    service.setPhysicalActorGuards(
+      id=>{const worker=this.roster?.getAutomation(id);return !!worker&&worker.isOnDuty()&&worker.getTask()==="consultation";},
+      (id,requestId,minute,position)=>{
+        if(this.session.isPaused())return false;
+        if(id==="player"){
+          const current=this.navigation.getLocationSnapshot(),t=this.session.getTime();
+          return this.canExitStore()&&current.regionId==="scene_shop"&&minute===t.dayIndex*1440+t.minuteOfDay&&minute===this.playerWork.getCurrentMinute()&&
+            Math.hypot(current.position.x-position.x,current.position.y-position.y)<1e-6;
+        }
+        const actor=this.roster?.getAutomation(id),work=actor?.getPresentationState().work;
+        return !!actor&&actor.isOnDuty()&&actor.getTask()==="consultation"&&actor.getLastProcessedMinute()===minute&&work?.phase==="consultation_ready"&&work.targetConsultationRequestId===requestId&&Math.hypot(work.position.x-position.x,work.position.y-position.y)<1e-6;
+      });
+  }
   public atCheckout():boolean{
     const location=this.navigation.getLocationSnapshot();if(location.regionId!=="scene_shop")return false;
     const definition=this.layout.getDefinition(),snapshot=this.layout.getSnapshot(),region=this.config.getRegion("scene_shop");

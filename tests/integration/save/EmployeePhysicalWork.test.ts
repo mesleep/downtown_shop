@@ -32,7 +32,7 @@ describe("physical employee work",()=>{
    r.employeeAutomation.assignTask("restock");
    advanceSaveRuntimeOneMinute(r);
    const snap=r.exportSaveSnapshot(save);
-   expect(snap.schemaVersion).toBe(8);expect(snap.employee.schemaVersion).toBe(2);
+   expect(snap.schemaVersion).toBe(8);expect(snap.employee!.schemaVersion).toBe(2);
    const resume=GameRuntime.restoreFromSave(snap,config);
    advanceSaveRuntimeBy(r,25);advanceSaveRuntimeBy(resume,25);
    expect(resume.exportSaveSnapshot(save)).toEqual(r.exportSaveSnapshot(save));
@@ -98,9 +98,9 @@ describe("physical employee work",()=>{
    expect(legacy.employeeAutomation.getPresentationState()).not.toHaveProperty("work");
    const r=fresh();const snap=r.exportSaveSnapshot(save);
    expect(()=>GameRuntime.restoreFromSave({...snap,schemaVersion:7},config)).toThrow();
-   expect(()=>GameRuntime.restoreFromSave({...snap,employee:{...snap.employee,work:{...snap.employee.work,position:{x:0,y:0}}}},config)).toThrow();
+   expect(()=>GameRuntime.restoreFromSave({...snap,employee:{...snap.employee,work:{...snap.employee!.work,position:{x:0,y:0}}}},config)).toThrow();
    advanceSaveRuntimeOneMinute(r);
    const moving=r.exportSaveSnapshot(save);
-   expect(()=>GameRuntime.restoreFromSave({...moving,employee:{...moving.employee,work:{...moving.employee.work,route:[{x:0,y:0}]}}},config)).toThrow();
+   expect(()=>GameRuntime.restoreFromSave({...moving,employee:{...moving.employee,work:{...moving.employee!.work,route:[{x:0,y:0}]}}},config)).toThrow();
  });
 });
