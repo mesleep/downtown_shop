@@ -1,0 +1,6 @@
+- [x] Record user intent and scope before source edits.
+- [ ] Audit existing player work loops and employee scheduling; refine design and affected spec deltas after TASK-038.
+- [ ] Implement manual work completion and safe switching using actual service state.
+- [ ] Implement employee ordered role priorities, job ownership, and safe preemption.
+- [ ] Integrate real load and role skill with existing employee motivation/stamina and management UI.
+- [ ] Verify real production cases, save compatibility, desktop/touch and document evidence.
