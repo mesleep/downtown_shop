@@ -1,0 +1,34 @@
+import {describe,it,expect} from "vitest";
+import {TEST_GAME_CONFIG} from "../../fixtures/config/ProductionConfigFixture";
+import {ShopEconomy} from "../../../assets/scripts/domain/shop/ShopEconomy";
+import {withPreparedFoodConfig,PREPARED_FOOD_CATEGORY,getFoodRecipe} from "../../../assets/scripts/domain/prepared-food/PreparedFoodCatalog";
+import {PreparedFoodService,type FoodSpatialPort,type FoodWorkerOffer} from "../../../assets/scripts/application/prepared-food/PreparedFoodService";
+import {buildPreparedFoodDashboard} from "../../../assets/scripts/presentation/prepared-food/PreparedFoodDashboard";
+describe("actual food dashboard projection",()=>{
+  it("counts actual station, stock and worker arrival; reads realized food revenue and waste only, no mutation",()=>{
+    const config=withPreparedFoodConfig(TEST_GAME_CONFIG),shop=config.getPrimaryShop(),containerId="shop_shelf_snacks";
+    const economy=ShopEconomy.createNew(config,shop.id,[{containerId,baseCapacity:8,allowedCategoryIds:[PREPARED_FOOD_CATEGORY],instanceId:"hot",catalogId:"hot",enforceCategories:true,specCostCents:0}]);
+    const p={x:10,y:10},station={id:"station",containerId,orderPoint:p,workerPoint:p,pickupPoint:p};
+    let workers:FoodWorkerOffer[]=[{id:"cook",stationId:station.id,available:true,atWorkPoint:false,efficiencyBps:10000}];
+    const spatial:FoodSpatialPort={getStations:()=>[station],getSeats:()=>[{id:"seat",position:p}],getWorkerOffers:()=>workers,getCustomerPosition:()=>p,getAddonAccessPoints:()=>[]};
+    const service=new PreparedFoodService(config,economy,spatial,480),read=()=>buildPreparedFoodDashboard(service,economy,config,spatial,0);
+    const recipe=getFoodRecipe("recipe_oden"),time=(minuteOfDay:number)=>({dayIndex:0,minuteOfDay});
+    economy.purchaseStock({purchaseId:"food",shopId:shop.id,supplierId:"supplier_market",lines:recipe.ingredients.map(i=>({...i,quantity:i.quantity*3}))},time(480));
+    expect(read()).toMatchObject({stations:1,seats:1,availableSeats:1,workers:1,workersAtPoint:0,soldMeals:0,foodRevenue:0,foodWaste:0});
+    expect(read().menu.find(m=>m.id===recipe.id)?.portions).toBe(3);
+    service.requestMeal({customerId:"a",stationId:station.id,recipeId:recipe.id,budgetCents:2000,dineIn:false,patienceMinutes:20},480);
+    service.advanceTo(481);expect(read().counts).toMatchObject({queued:1,cooking:0});
+    workers=[{...workers[0]!,atWorkPoint:true}];service.advanceTo(482);
+    expect(read()).toMatchObject({workersAtPoint:1,counts:{queued:0,cooking:1},foodRevenue:0,soldMeals:0});
+    expect(read().menu.find(m=>m.id===recipe.id)?.portions).toBe(2);
+    service.advanceTo(485);const order=service.getReadyOrders()[0]!;
+    expect(read()).toMatchObject({counts:{ready:1},foodRevenue:0});
+    economy.beginServingOrder({orderId:order.orderId});economy.checkoutOrder({orderId:order.orderId},time(485));service.notifyCheckout("a",485);
+    expect(read()).toMatchObject({soldMeals:1,foodRevenue:750,foodCost:280,foodWaste:0,shopNet:470});
+    service.requestMeal({customerId:"b",stationId:station.id,recipeId:recipe.id,budgetCents:2000,dineIn:false,patienceMinutes:20},485);
+    service.advanceTo(486);service.interruptWorker("cook",486);
+    expect(read()).toMatchObject({soldMeals:1,foodRevenue:750,foodCost:280,foodWaste:280,shopNet:190});
+    const snapshot=JSON.stringify(economy.exportSnapshot()), food=JSON.stringify(service.exportSnapshot());read();
+    expect(JSON.stringify(economy.exportSnapshot())).toBe(snapshot);expect(JSON.stringify(service.exportSnapshot())).toBe(food);
+  });
+});
