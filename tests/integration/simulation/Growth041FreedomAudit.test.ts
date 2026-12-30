@@ -12,7 +12,7 @@ it.runIf(process.env.AUDIT_041_FREEDOM==="1")("real checkout and cash in protect
  const cfg=buildGameConfigRegistry(raw.manifest,collections),r=GameRuntime.createNewFromConfig(cfg,undefined,undefined,undefined,"coarse80-v1","physical-v1","crowd-v1","management-v1","prepared-food-v1"),e=r.economy,shop=cfg.getPrimaryShop(),items=cfg.getItems();const employeeId=r.employeeAutomation.definition.id;
  let seq=0,min=12000,partial=0,denied=0,dayRows:any[]=[],lastStats=r.customerSimulation.getOperatingStatistics();
  function cash(){min=Math.min(min,e.getWalletBalanceCents());}
- function stock(){let avail=e.getWalletBalanceCents(),free=e.getContainerCapacity(shop.warehouseContainerId)-e.getWarehouseTotalQuantity(),need=0;const lines=[];
+ function stock(){let avail=e.getWalletBalanceCents(),free=e.getContainerCapacity(shop.warehouseContainerId)-e.getWarehouseTotalQuantity(),need=0;const lines:{itemId:string,quantity:number}[]=[];
  for(const item of items){const current=[shop.warehouseContainerId,...shop.shelfContainerIds].reduce((sum,id)=>sum+(e.getInventoryRecord(id,item.id)?.quantity??0),0),want=Math.max(0,3-current),qty=Math.min(want,free,Math.floor(avail/item.basePurchasePriceCents));need+=want;if(qty){lines.push({itemId:item.id,quantity:qty});free-=qty;avail-=qty*item.basePurchasePriceCents;}}
  const n=lines.reduce((a,x)=>a+x.quantity,0);if(n<need)partial++;if(n===0&&need>0)denied++;
  if(n)e.purchaseStock({purchaseId:"freedom-"+(++seq),shopId:e.shopId,supplierId:"supplier_market",lines},r.session.getTime());cash();return n;}

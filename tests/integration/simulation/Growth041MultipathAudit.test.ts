@@ -15,7 +15,7 @@ it.runIf(process.env.AUDIT_041_MULTIPATH==="1")("real v11 part time staffing and
  const employeeId=r.employeeAutomation.definition.id;
  let seq=0,min=12000,offUntil=0,firstScan:null|number=null,firstExpansion:null|number=null,partial=0,denied=0,dayRows:any[]=[],prev=r.customerSimulation.getOperatingStatistics(),prevEntry="",starts:number[]=[],waits:number[]=[],occupancy={player:0,employee:0,unoccupied:0},busy={player:0,employee:0};
  const minCash=()=>{min=Math.min(min,e.getWalletBalanceCents());};
- function stock(){let available=e.getWalletBalanceCents(),free=e.getContainerCapacity(shop.warehouseContainerId)-e.getWarehouseTotalQuantity(),des=0;const lines=[];
+ function stock(){let available=e.getWalletBalanceCents(),free=e.getContainerCapacity(shop.warehouseContainerId)-e.getWarehouseTotalQuantity(),des=0;const lines:{itemId:string,quantity:number}[]=[];
  for(const item of items){const total=[shop.warehouseContainerId,...shop.shelfContainerIds].reduce((sum,id)=>sum+(e.getInventoryRecord(id,item.id)?.quantity??0),0);const n=Math.max(0,target-total);des+=n;const qty=Math.min(n,free,Math.floor(available/item.basePurchasePriceCents));if(qty>0){free-=qty;available-=qty*item.basePurchasePriceCents;lines.push({itemId:item.id,quantity:qty});}}
  const n=lines.reduce((sum,x)=>sum+x.quantity,0);if(n<des)partial++;if(n===0&&des>0)denied++;
  if(n)e.purchaseStock({purchaseId:"multi-"+(++seq),shopId:e.shopId,supplierId:"supplier_market",lines},r.session.getTime());minCash();return n>0;}
