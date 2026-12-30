@@ -1,4 +1,5 @@
-import { Color,Label,Node } from "cc";
+import { Color,Graphics,Label,Node,Sprite,UITransform } from "cc";
+import { PixelArtLibrary } from "../art/PixelArtLibrary";
 import type { CameraViewport } from "../../application/world/WorldNavigation";
 import { type EmploymentCandidate, type EmploymentRole, EmploymentService } from "../../application/employee/EmploymentService";
 import type { EnduranceView,EnduranceProfile } from "../../domain/employee/EmployeeEndurance";
@@ -19,6 +20,8 @@ export interface EmployeeManagementActions {
   readonly scheduled?:boolean;
   readonly endurance?:boolean;
   readonly restFacilityMode?:boolean;
+  /** Opt-in graphical staff cards for daily-operations only. */
+  readonly visualCards?:boolean;
   getEndurance?(id:string):EnduranceView|null;
   getEnduranceProfile?(id:string):EnduranceProfile|null;
   getPolicy?(id:string):WorkActorPolicy|null;
@@ -42,15 +45,98 @@ export class EmployeeManagementView {
   private message="";
   private mode:"staff"|"candidates"|"policy"="staff";
   private policyDraft:PolicyRole[]|null=null;
+  private visualDetails=false;
   public constructor(parent:Node,viewport:CameraViewport,private readonly service:EmploymentService,private readonly actions:EmployeeManagementActions,onClose:()=>void,openPolicy=false){
     this.modal=new ModalController(parent,viewport,"员工管理",()=>{this.destroy();onClose();});
     if(this.actions.soloStart&&this.service.getContracts().length===0)this.mode="candidates";
     else if(this.actions.scheduled&&openPolicy)this.mode="policy";
     this.render();
   }
-  private select(mode:"staff"|"candidates"|"policy",index=0){this.mode=mode;this.selected=index;this.salaryDraft=null;this.policyDraft=null;this.message="";this.render();}
+  private select(mode:"staff"|"candidates"|"policy",index=0){this.mode=mode;this.selected=index;this.salaryDraft=null;this.policyDraft=null;this.visualDetails=false;this.message="";this.render();}
+  /** Existing portrait is only used for its original identity; others use an honest identity placeholder. */
+  private visualPortrait(id:string,x:number,y:number,size:number):void{
+    const m=this.modal,n=m.addRect("VisualPortrait_"+id,x,y,size,size,new Color(32,64,68),new Color(137,191,164));
+    const frame=id==="employee_young_clerk"?PixelArtLibrary.getCurrent()?.get("art/characters/portraits/employee")??null:null;
+    if(frame){const child=new Node("ActualPortrait");child.layer=n.layer;child.parent=n;child.addComponent(UITransform).setContentSize(size-10,size-10);const sprite=child.addComponent(Sprite);sprite.sizeMode=Sprite.SizeMode.CUSTOM;sprite.spriteFrame=frame;return;}
+    const g=n.addComponent(Graphics);g.fillColor=new Color(232,185,125);g.circle(0,size*.15,size*.18);g.fill();g.fillColor=new Color(104,170,162);g.roundRect(-size*.29,-size*.36,size*.58,size*.34,size*.12);g.fill();
+    g.fillColor=new Color(59,62,57);g.roundRect(-size*.19,size*.24,size*.38,size*.10,size*.04);g.fill();
+  }
+  private visualRoleIcon(role:string,x:number,y:number):void{
+    const n=this.modal.addRect("VisualRoleIcon_"+role,x,y,34,34,new Color(37,64,65),new Color(97,146,135));const g=n.addComponent(Graphics),color=new Color(234,207,149);
+    g.strokeColor=color;g.fillColor=color;g.lineWidth=2;
+    if(role==="cashier"){g.roundRect(-11,-7,22,14,2);g.stroke();g.circle(0,0,4);g.stroke();g.moveTo(-7,0);g.lineTo(-4,0);g.stroke();}
+    else if(role==="restock"){g.rect(-9,-9,18,18);g.stroke();g.moveTo(-9,2);g.lineTo(9,2);g.stroke();g.moveTo(0,2);g.lineTo(0,9);g.stroke();}
+    else if(role==="cook"){g.roundRect(-10,-7,20,13,2);g.stroke();g.moveTo(-12,7);g.lineTo(12,7);g.stroke();g.moveTo(-3,11);g.lineTo(3,11);g.stroke();}
+    else if(role==="consultation"||role==="service"){g.roundRect(-10,-4,20,13,3);g.stroke();g.moveTo(-4,-4);g.lineTo(-7,-10);g.lineTo(1,-4);g.stroke();g.circle(-4,2,1);g.fill();g.circle(0,2,1);g.fill();g.circle(4,2,1);g.fill();}
+    else{g.circle(0,0,8);g.stroke();g.moveTo(-3,0);g.lineTo(3,0);g.stroke();}
+  }
+  /** v19-only graphical layout, using the same actual commands as the legacy form. */
+  private renderVisual():void{
+    const m=this.modal,w=m.width,h=m.height,top=h/2-92,bottom=-h/2+44;
+    const contracts=this.service.getContracts(),active=contracts.filter(c=>c.status!=="resigned"),candidates=this.service.getCandidates();
+    const entries=this.mode==="staff"?contracts.map(c=>c.employeeId):candidates.filter(c=>!contracts.some(x=>x.employeeId===c.definition.id)).map(c=>c.definition.id);
+    const moneyText=`资金 ${money(this.service.getWalletCents())}    日薪合计 ${money(active.reduce((n,c)=>n+c.wageCents,0))}`;
+    const panel=new Color(41,69,70),ink=new Color(30,51,53),muted=new Color(183,206,196),cream=new Color(252,239,212),gold=new Color(243,199,116),green=new Color(118,204,169);
+    const text=(name:string,value:string,x:number,y:number,width:number,size=18,color=cream,align=Label.HorizontalAlign.CENTER)=>m.addLabel(name,value,size,x,y,width,30,color,align);
+    const button=(label:string,x:number,y:number,width:number,action:()=>void,disabled=false,primary=false)=>m.addButton({text:label,x,y,width,height:42,fontSize:18,onClick:action,disabled,fill:primary?new Color(40,137,109):panel,stroke:primary?green:new Color(129,166,153)});
+    const bar=(id:string,value:number,max:number,x:number,y:number,width:number,color=green)=>{const f=Math.max(0,Math.min(1,value/Math.max(1,max)));m.addRect(id+"Bg",x,y,width,10,ink);if(f>0)m.addRect(id+"Fill",x-width/2+width*f/2,y,width*f,10,color);};
+    text("VisualPayroll",moneyText,w*.26,top,w*.43,17,gold);
+    button("在职",-w*.40,top,w*.15,()=>this.select("staff"),this.mode==="staff");
+    button("招聘",-w*.23,top,w*.15,()=>this.select("candidates"),this.mode==="candidates",this.mode==="candidates");
+    button("岗位策略",-w*.06,top,w*.15,()=>this.select("policy"),!this.actions.scheduled||active.length===0);
+    if(!entries.length){text("VisualEmpty",this.mode==="staff"?"当前没有员工，先去招聘。":"没有新的招聘候选。",0,0,w*.85,22,muted);if(this.mode==="staff")button("查看候选",0,-55,w*.26,()=>this.select("candidates"),false,true);return;}
+    this.selected=Math.max(0,Math.min(this.selected,entries.length-1));const id=entries[this.selected]!,c=candidates.find(x=>x.definition.id===id)!;const contract=this.service.getContract(id);
+    const selector=top-58;if(entries.length<=4){const unit=Math.min(w*.22,(w-60)/entries.length);entries.forEach((entry,i)=>button(candidates.find(x=>x.definition.id===entry)?.definition.displayName??entry,(i-(entries.length-1)/2)*unit,selector,unit-9,()=>this.select(this.mode,i),i===this.selected,i===this.selected));}
+    else{button("‹",-w*.32,selector,w*.1,()=>this.select(this.mode,this.selected-1),this.selected===0);text("VisualPage",c.definition.displayName+`  ${this.selected+1}/${entries.length}`,0,selector,w*.50,20);button("›",w*.32,selector,w*.1,()=>this.select(this.mode,this.selected+1),this.selected===entries.length-1);}
+    const cardTop=selector-30,cardBottom=bottom+66,cardH=Math.max(140,cardTop-cardBottom),cy=(cardTop+cardBottom)/2;
+    const left=-w*.255,right=w*.245,bw=w*.455,portraitSize=Math.min(92,cardH*.34),identityY=cardTop-portraitSize/2-12;
+    m.addRect("VisualIdentityCard",left,cy,bw,cardH,panel,new Color(109,147,137));m.addRect("VisualSkillCard",right,cy,bw,cardH,panel,new Color(109,147,137));
+    this.visualPortrait(id,left-bw*.30,identityY,portraitSize);
+    text("VisualName",c.definition.displayName,left+bw*.12,identityY+18,bw*.60,27);
+    text("VisualIdentity",contract?(contract.status==="resigned"?"已离职":"在职员工"):"招聘候选",left+bw*.12,identityY-14,bw*.60,17,muted);
+    const profile=this.actions.getEnduranceProfile?.(id),e=this.actions.getEndurance?.(id);
+    if(!contract){
+      text("VisualStaminaCapacity","体力容量 "+(profile?.capacityUnits??"—"),left,identityY-portraitSize/2-25,bw-30,19,gold);
+      if(profile){bar("VisualCapacity",profile.capacityUnits,Math.max(profile.capacityUnits,12000),left,identityY-portraitSize/2-45,bw*.72,gold);text("VisualRecovery","恢复倍率 "+Math.round(profile.restRecoveryMultiplierBps/100)+"%",left,identityY-portraitSize/2-65,bw-30,16,muted);}
+      text("VisualAbilities","能力",right,cardTop-23,bw-24,21);
+      const skills:[string,string,number][]=[["cashier","收银",c.skills.cashier],["restock","补货",c.skills.restock],["cook","制作",c.skills.cook],["service","服务",c.skills.service]];
+      const yStart=cardTop-62,step=Math.min(47,Math.max(29,(cardH-79)/4));
+      skills.forEach(([role,name,value],i)=>{const y=yStart-i*step;this.visualRoleIcon(role,right-bw*.40,y);text("VisualSkill_"+role,name,right-bw*.28,y,bw*.20,16,cream);bar("VisualSkillBar_"+role,value,15000,right+bw*.065,y,bw*.40);text("VisualSkillValue_"+role,Math.round(value/100)+"%",right+bw*.39,y,bw*.20,17,gold);});
+      const draft=this.salaryDraft??c.expectedWageCents;const allowed=!!this.actions.canRecruit?.(c)&&!!this.actions.recruit;
+      text("VisualWages",`期望 ${money(c.expectedWageCents)} / 日    拟付 ${money(draft)} / 日`,left,cardBottom+23,bw-20,18,gold);
+      button("− ¥1",-w*.42,bottom+9,w*.13,()=>{this.salaryDraft=Math.max(1,draft-100);this.render();});button("+ ¥1",-w*.27,bottom+9,w*.13,()=>{this.salaryDraft=draft+100;this.render();});
+      button("− ¥5",-w*.12,bottom+9,w*.13,()=>{this.salaryDraft=Math.max(1,draft-500);this.render();});button("+ ¥5",w*.03,bottom+9,w*.13,()=>{this.salaryDraft=draft+500;this.render();});
+      button(allowed?"确认招聘":"暂无招聘容量",w*.33,bottom+9,w*.28,()=>{if(this.actions.recruit?.(c,draft))this.select("staff",contracts.length);else{this.message="招聘未成功 · 请检查容量/条件";this.render();}},!allowed,true);
+      if(this.message)text("VisualFeedback",this.message,0,bottom-23,w*.85,15,gold);
+    }else{
+      const real=this.actions.getWork(id),policy=this.actions.getPolicy?.(id),status=real?ROLE_TEXT[real.role]+" · "+real.actualStatus:"暂无岗位";
+      text("VisualContractWage",`日薪 ${money(contract.wageCents)}`,left+bw*.12,identityY-42,bw*.60,17,gold);
+      const stats:[string,number,number,string][]=[["体力",e?.staminaUnits??contract.staminaBps,e?.capacityUnits??10000,e?`${e.staminaUnits}/${e.capacityUnits}`:`${Math.round(contract.staminaBps/100)}%`],["积极性",contract.motivation,100,`${contract.motivation}%`],["信任",contract.trust+100,200,String(contract.trust)]];
+      const step=Math.min(42,Math.max(29,(cardH-91)/3));stats.forEach(([name,value,max,display],i)=>{const y=cardTop-46-i*step;text("VisualStat_"+name,name,right-bw*.36,y,bw*.24,17);bar("VisualStatBar_"+name,value,max,right+bw*.04,y,bw*.43,value/max<.35?WARN:green);text("VisualStatValue_"+name,display,right+bw*.37,y,bw*.28,16,gold);});
+      const policyY=cardBottom+35;
+      text("VisualActualState",e&&e.phase!=="available"?restLabel(e,this.actions.restFacilityMode):status,left,identityY-portraitSize/2-25,bw-22,17,muted);
+      if(policy){const roles=policy.orderedRoles;const unit=Math.min(105,(bw-20)/roles.length);roles.forEach((role,i)=>{const x=left+(i-(roles.length-1)/2)*unit;this.visualRoleIcon(role,x,policyY+19);text("VisualPolicyRole"+i,(i===0?"主 ":"备 ")+ROLE_TEXT[role],x,policyY-8,unit-3,14,gold);});}
+      if(this.visualDetails){
+        const paid=contract.lastActualWageCents,base=contract.scheduledWage?.amountCents??contract.wageCents,draft=this.salaryDraft??base,arrears=this.service.getBills().find(b=>b.employeeId===id&&b.status!=="paid");
+        text("VisualContractDetails",`期望 ${money(c.expectedWageCents)} · 最近实发 ${money(paid)} · 拟调 ${money(draft)}`,right,cardBottom+48,bw-16,16,gold);
+        button("− ¥1",right-bw*.33,cardBottom+10,bw*.25,()=>{this.salaryDraft=Math.max(1,draft-100);this.render();});button("+ ¥1",right-bw*.05,cardBottom+10,bw*.25,()=>{this.salaryDraft=draft+100;this.render();});button("确认次日工资",right+bw*.27,cardBottom+10,bw*.34,()=>{this.message=this.service.scheduleWage(id,draft)?"次日工资已确认":"无法调薪";this.salaryDraft=null;this.render();},contract.status==="resigned"||draft===base);
+        button(arrears?`补发 ${money(arrears.amountCents)}`:"无欠薪",-w*.32,bottom+9,w*.23,()=>{this.message=arrears&&this.service.payArrears(arrears.billId)?"补发成功":"补发失败";this.render();},!arrears);
+        button("确认离职",0,bottom+9,w*.23,()=>{this.message=this.actions.confirmDeparture?.(id)?"已完成交接":"尚未安全释放";this.render();},contract.status!=="resignation_pending"||!this.actions.canConfirmDeparture?.(id));
+        button("返回概览",w*.31,bottom+9,w*.23,()=>{this.visualDetails=false;this.render();},false,true);
+      }else{
+        text("VisualWorkMinutes",e?`今日工作 ${e.workload.activeMinutes}分 · 休息 ${e.workload.restMinutes}分`:"",right,cardBottom+28,bw-20,16,muted);
+        const requesting=e?e.phase==="available":!contract.resting,canRest=this.actions.canSetResting?.(id,requesting)===true;
+        button(requesting?"安排休息":e?.phase==="draining"?"安全交接":e?.canResume?"恢复工作":"休息中",-w*.32,bottom+9,w*.24,()=>{this.message=this.actions.setResting?.(id,requesting)?"已调整":"当前不可调整";this.render();},!canRest);
+        button("编辑岗位",0,bottom+9,w*.25,()=>this.select("policy",Math.max(0,active.findIndex(x=>x.employeeId===id))),!this.actions.scheduled||contract.status==="resigned",true);
+        button("合同详情",w*.31,bottom+9,w*.23,()=>{this.visualDetails=true;this.render();});
+      }
+      if(this.message)text("VisualFeedback",this.message,0,bottom-23,w*.85,15,gold);
+    }
+    const head=m.panel.getChildByName("Button_关闭");if(head)head.setSiblingIndex(m.panel.children.length-1);
+  }
   public render():void{
     const m=this.modal;m.clearBody();
+    if(this.actions.visualCards&&this.mode!=="policy"){this.renderVisual();return;}
     const w=m.width,h=m.height,left=-w/2+24,top=h/2-90,row=Math.max(30,Math.min(44,(h-145)/12));
     const text=(name:string,s:string,y:number,x=0,width=w-55,color?:Color,size=19)=>m.addLabel(name,s,size,x,y,width,row,color,Label.HorizontalAlign.CENTER);
     const button=(label:string,x:number,y:number,width:number,action:()=>void,disabled=false)=>m.addButton({x,y,width,height:row-4,text:label,onClick:action,disabled,fontSize:18});
