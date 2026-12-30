@@ -1,4 +1,6 @@
 import { Color, Graphics, Node, UITransform } from "cc";
+import { BACKROOM_FIXED_ZONING,isControlledBackroom } from "../../domain/layout/BackroomControlledProfile";
+import { deriveBackroomPartition } from "../../domain/layout/BackroomGeometryPrototype";
 import type { StoreLayoutDefinition } from "../../domain/layout/StoreLayoutTypes";
 import type { RegionDefinition } from "../../domain/world/RegionDefinition";
 import { projectShopPoint, projectShopRect, type IsoRect, setIsoFootprint } from "./ShopIsoProjection";
@@ -44,6 +46,8 @@ function shelfFace(g:Graphics,a:Point,b:Point,h:number,count:number,palette:read
 }
 const palette=[new Color(185,86,60),new Color(220,175,72),new Color(90,141,111),new Color(109,156,182),new Color(236,201,151)];
 export function shopPropHeight(kind:string,key:string):number{
+  if(key.startsWith("prototype_partition_"))return 18;
+  if(key.startsWith("warehouse_"))return 40;
   if(kind==="shelf")return key.includes("hot_food")?29:key.includes("island")?28:key.includes("cold_double")?30:key.includes("cold")||key.includes("drink")?48:43;
   if(key.includes("dining_table"))return 23;
   if(key.includes("dining_bar"))return 31;
@@ -56,6 +60,11 @@ export function shopPropHeight(kind:string,key:string):number{
 }
 export function drawIsoProp(g:Graphics,rect:IsoRect,kind:string,key:string):void{
   const height=shopPropHeight(kind,key);
+  if(key.startsWith("prototype_partition_")){box(g,rect,height,[new Color(183,197,194),new Color(105,135,134),new Color(83,108,109)]);return;}
+  if(key.startsWith("warehouse_")){
+    const p=box(g,rect,height,[new Color(150,167,166),new Color(89,112,115),new Color(67,88,91)]);
+    for(const [a,b] of [[p[0]!,p[1]!],[p[1]!,p[2]!]] as const){for(let row=0;row<2;row++){const lo=4+row*17;quad(g,lerp(a,b,.06),lerp(a,b,.94),lo,lo+13,new Color(55,75,78));quad(g,a,b,lo+13,lo+16,new Color(137,157,155));}}return;
+  }
   if(key.includes("rug")){isoGroundRect(g,rect,new Color(135,104,79),new Color(90,58,40),2);return;}
   if(kind==="shelf"&&key.includes("hot_food")){
     box(g,rect,height,[new Color(212,194,158),new Color(140,112,82),new Color(109,87,65)]);
@@ -143,11 +152,14 @@ export function drawIsoFloor(g:Graphics,region:RegionDefinition,definition?:Stor
   // In the coarse room every visible diamond is one actual physical placement square.
   // Legacy room uses the original 32px decorative pattern; its 16px editing grid remains separate.
   const size=grid?.cellSize??32;
+  const partition=definition&&isControlledBackroom(definition)?deriveBackroomPartition(definition.defaultLayout,definition,BACKROOM_FIXED_ZONING):null;
+  const rear=partition?.ok?partition.partition.rearRect:null;
   for(let gy=0;gy<boundary.height;gy+=size)for(let gx=0;gx<boundary.width;gx+=size){
     const r={x:boundary.x+gx,y:boundary.y+gy,width:Math.min(size,boundary.width-gx),height:Math.min(size,boundary.height-gy)};
     const alternate=(gx/size+gy/size)%2;
     const tone=palette?.floorTones[alternate?0:1]??(alternate?new Color(222,194,151):new Color(215,184,139));
-    isoGroundRect(g,r,tone,palette?.floorStroke??new Color(195,163,119),grid?1:.55);
+    const back=rear!==null&&r.y>=rear.y;
+    isoGroundRect(g,r,back?(alternate?new Color(157,183,178):new Color(146,170,167)):tone,back?new Color(118,147,144):palette?.floorStroke??new Color(195,163,119),grid?1:.55);
   }
   const far=palette?.farWall??([new Color(203,186,148),new Color(157,149,113),new Color(125,134,107)] as const);
   const near=palette?.nearWall??([new Color(178,144,95),new Color(131,103,68),new Color(111,91,62)] as const);

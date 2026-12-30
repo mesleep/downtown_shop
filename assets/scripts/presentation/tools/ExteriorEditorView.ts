@@ -68,6 +68,7 @@ export interface ExteriorEditorCallbacks {
   readonly onCommit: () => void;
   readonly onCancel: () => void;
   readonly indoor?: boolean;
+  readonly exteriorOnly?: boolean;
   /** TASK-014C：面板按钮/放置反馈音（表现层只发事件，由 AudioManager 统一播放）。 */
   readonly onUiEvent?: (event: AudioEventName) => void;
 }
@@ -224,7 +225,7 @@ export class ExteriorEditorView {
 
   /** TASK-011B：在同一编辑器内切换“店内 / 店面”；共用同一草稿与确认/取消。 */
   public setMode(nextMode: "exterior" | "interior"): void {
-    if (this.closed || nextMode === this.mode) return;
+    if (this.closed || nextMode === this.mode || (nextMode==="interior"&&this.callbacks.exteriorOnly)) return;
     if (this.drag || this.readView()?.previewActive) return;
     this.mode = nextMode;
     this.facadePage = false;
@@ -345,7 +346,10 @@ export class ExteriorEditorView {
       const unit = (w - 14) / count;
       addButton(name, text, (i + 0.5 - count/2)*unit, row(r), unit-6, step-5, fill, act, size, selected);
     };
-    tile(0,0,4,"EditorTabInterior","店内",()=>this.setMode("interior"),inside);
+    if(this.callbacks.exteriorOnly){
+      const unit=(w-14)/4;
+      addLabel("BackroomInteriorLocked","店内固定\n扩建未开放",-1.5*unit,row(0),unit-6,step-5,16,MUTED,center);
+    }else tile(0,0,4,"EditorTabInterior","店内",()=>this.setMode("interior"),inside);
     tile(0,1,4,"EditorTabExterior","店面",()=>this.setMode("exterior"),!inside);
     tile(0,2,4,"Fine",coarse?(this.fineGrid?"坐标关":"坐标开"):(this.fineGrid?"细格":"主格"),()=>{this.fineGrid=!this.fineGrid;this.refresh()},this.fineGrid);
     tile(0,3,4,"Fold","收起",fold);

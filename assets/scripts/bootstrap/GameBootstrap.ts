@@ -1,3 +1,4 @@
+import { BACKROOM_MAIN_KEY, BACKROOM_BACKUP_KEY, isControlledBackroom } from "../domain/layout/BackroomControlledProfile";
 import {EQUIPMENT_GROWTH_MAIN_KEY,EQUIPMENT_GROWTH_BACKUP_KEY} from "../domain/shop/CheckoutDeviceCatalog";
 import {ENDURANCE_MAIN_KEY,ENDURANCE_BACKUP_KEY,type EnduranceMode} from "../application/employee/EmploymentService";
 import {MANUAL_WORK_MAIN_KEY,MANUAL_WORK_BACKUP_KEY,SOLO_START_MAIN_KEY,SOLO_START_BACKUP_KEY,SCHEDULED_WORK_MAIN_KEY,SCHEDULED_WORK_BACKUP_KEY,type ManualWorkMode} from "../application/work/ManualWorkRuntime";
@@ -211,9 +212,13 @@ export class GameBootstrap extends Component {
   private worldCancelOrderId:string|null=null;
   private lastManualResult:string|null=null;
   private manualTargetCache:{jobId:string;name:string;rect:{x:number;y:number;width:number;height:number};interactionPoint:{x:number;y:number}|null}|null=null;
+  private backroomLayoutMode():"backroom-layout-v1"|undefined{
+    if(typeof location==="undefined")return undefined;
+    return /\/town-shop-042a\//.test(location.pathname)||/(?:^|[?&])backroomLayout=1(?:&|$)/.test(location.search)?"backroom-layout-v1":undefined;
+  }
   private equipmentGrowthMode():"equipment-growth-v1"|undefined{
     if(typeof location==="undefined")return undefined;
-    return /\/town-shop-041d0\//.test(location.pathname)||/(?:^|[?&])equipmentGrowth=1(?:&|$)/.test(location.search)?"equipment-growth-v1":undefined;
+    return this.backroomLayoutMode()!==undefined||/\/town-shop-041d0\//.test(location.pathname)||/(?:^|[?&])equipmentGrowth=1(?:&|$)/.test(location.search)?"equipment-growth-v1":undefined;
   }
   private enduranceMode():EnduranceMode|undefined{
     if(typeof location==="undefined")return undefined;
@@ -284,7 +289,7 @@ export class GameBootstrap extends Component {
         const businessRaw = await loadCocosWeatherBusinessRules();
         this.weatherBusinessRulesRaw = businessRaw;
         return businessRaw;
-      }, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode(),this.soloStartMode(),this.scheduledWorkMode(),this.enduranceMode(),this.equipmentGrowthMode());
+      }, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode(),this.soloStartMode(),this.scheduledWorkMode(),this.enduranceMode(),this.equipmentGrowthMode(),this.backroomLayoutMode());
       if (this.destroyed || !this.node.isValid) {
         return;
       }
@@ -329,7 +334,7 @@ export class GameBootstrap extends Component {
       this.ensureAudioManager();
       this.statusView?.destroy();
       this.statusView = null;
-      this.saveSlotStore = new SaveSlotStore(new CocosSaveStorage(), runtime.config, { weatherRulesRaw: this.weatherRulesRaw,...(runtime.checkoutDevices?{mainKey:EQUIPMENT_GROWTH_MAIN_KEY,backupKey:EQUIPMENT_GROWTH_BACKUP_KEY}:runtime.employment?.hasEndurance()?{mainKey:ENDURANCE_MAIN_KEY,backupKey:ENDURANCE_BACKUP_KEY}:runtime.manualWork?.scheduler?{mainKey:SCHEDULED_WORK_MAIN_KEY,backupKey:SCHEDULED_WORK_BACKUP_KEY}:runtime.employeeRoster?.isSoloRoster()?{mainKey:SOLO_START_MAIN_KEY,backupKey:SOLO_START_BACKUP_KEY}:runtime.manualWork?{mainKey:MANUAL_WORK_MAIN_KEY,backupKey:MANUAL_WORK_BACKUP_KEY}:{}) });
+      this.saveSlotStore = new SaveSlotStore(new CocosSaveStorage(), runtime.config, { weatherRulesRaw: this.weatherRulesRaw,...(isControlledBackroom(runtime.storeLayout.getDefinition())?{mainKey:BACKROOM_MAIN_KEY,backupKey:BACKROOM_BACKUP_KEY}:runtime.checkoutDevices?{mainKey:EQUIPMENT_GROWTH_MAIN_KEY,backupKey:EQUIPMENT_GROWTH_BACKUP_KEY}:runtime.employment?.hasEndurance()?{mainKey:ENDURANCE_MAIN_KEY,backupKey:ENDURANCE_BACKUP_KEY}:runtime.manualWork?.scheduler?{mainKey:SCHEDULED_WORK_MAIN_KEY,backupKey:SCHEDULED_WORK_BACKUP_KEY}:runtime.employeeRoster?.isSoloRoster()?{mainKey:SOLO_START_MAIN_KEY,backupKey:SOLO_START_BACKUP_KEY}:runtime.manualWork?{mainKey:MANUAL_WORK_MAIN_KEY,backupKey:MANUAL_WORK_BACKUP_KEY}:{}) });
       if (GameBootstrap.skipStartMenuOnNextScene) {
         GameBootstrap.skipStartMenuOnNextScene = false;
         this.initializeScene(runtime);
@@ -1392,6 +1397,7 @@ export class GameBootstrap extends Component {
     if(runtime===null||runtime.navigation.getCurrentRegion().id!=="scene_shop"||this.isManagementPanelOpen()||
       this.exteriorEditor?.isOpen===true||this.saveMenuView?.isOpen()===true||this.shopUi?.isOpen()===true)return;
     const roster=runtime.employeeRoster,employment=runtime.employment,environment=runtime.storeEnvironment;
+    if(kind==="food"&&isControlledBackroom(runtime.storeLayout.getDefinition())){this.debugView?.showMessage("后仓原型暂不开放热食与餐区");return;}
     if((kind==="employees"&&(roster===undefined||employment===undefined))||(kind==="environment"&&environment===undefined)||(kind==="food"&&(!runtime.preparedFood||!runtime.foodBridge)))return;
     if(this.shopOperationModal!==null)this.closeShopOperationMenu();
     this.hideCustomerIntent();
@@ -1486,7 +1492,7 @@ export class GameBootstrap extends Component {
       modal.addLabel("Value", String(value), 19, x + 23, 49, 44, 26, shopColor("warmWhite"), Label.HorizontalAlign.CENTER);
     });
     if (state === "open") {
-      modal.addButton({ text: "打烊后装修", x: -155, y: -30, width: 250, height: 48, onClick: () => this.requestShopClosing(true) });
+      modal.addButton({ text: isControlledBackroom(runtime.storeLayout.getDefinition())?"打烊后改店面":"打烊后装修", x: -155, y: -30, width: 250, height: 48, onClick: () => this.requestShopClosing(true) });
       modal.addButton({ text: "打烊", x: 155, y: -30, width: 250, height: 48, onClick: () => this.requestShopClosing(false) });
       modal.addButton({ text: "继续营业", x: 0, y: -100, width: 250, height: 44, onClick: () => { this.closeShopOperationMenu(); this.debugView?.showMessage("继续营业。"); } });
     } else if (state === "closing") {
@@ -1494,13 +1500,15 @@ export class GameBootstrap extends Component {
       modal.addButton({ text: "关闭", x: 145, y: -100, width: 180, height: 48, onClick: () => this.closeShopOperationMenu() });
     } else {
       modal.addButton({ text: "开门营业", x: -155, y: -30, width: 210, height: 48, onClick: () => this.reopenShop() });
-      modal.addButton({ text: "店内 / 店面装修", x: 120, y: -30, width: 260, height: 48, onClick: () => { this.closeShopOperationMenu(); this.openShopExteriorEditor(); } });
+      modal.addButton({ text: isControlledBackroom(runtime.storeLayout.getDefinition())?"店面外观装修":"店内 / 店面装修", x: 120, y: -30, width: 260, height: 48, onClick: () => { this.closeShopOperationMenu(); this.openShopExteriorEditor(); } });
       modal.addButton({ text: "关闭", x: 0, y: -100, width: 180, height: 44, onClick: () => this.closeShopOperationMenu() });
     }
     if(runtime.navigation.getCurrentRegion().id==="scene_shop"){
-      const hasFood=runtime.preparedFood!==undefined,hasDevices=runtime.checkoutDevices!==undefined;
+      const backroom=isControlledBackroom(runtime.storeLayout.getDefinition());
+      const hasFood=runtime.preparedFood!==undefined&&!backroom,hasDevices=runtime.checkoutDevices!==undefined;
       if(runtime.employeeRoster!==undefined&&runtime.employment!==undefined)modal.addButton({text:"员工管理",x:hasDevices?-224:hasFood?-190:-145,y:-157,width:hasDevices?104:hasFood?175:260,height:40,fill:shopColor("inkPanel"),onClick:()=>this.openManagementPanel("employees")});
       if(runtime.storeEnvironment!==undefined)modal.addButton({text:hasDevices?"装修 / 音响":"环境装修 / 音响",x:hasDevices?-112:hasFood?0:145,y:-157,width:hasDevices?104:hasFood?175:260,height:40,fill:shopColor("inkPanel"),onClick:()=>this.openManagementPanel("environment")});
+      if(backroom)modal.addLabel("BackroomFoodLocked","热食 / 餐区 暂未开放",14,0,-157,104,40,shopColor("mutedText"),Label.HorizontalAlign.CENTER,true);
       if(hasFood)modal.addButton({text:"热食经营",x:hasDevices?0:190,y:-157,width:hasDevices?104:175,height:40,fill:shopColor("inkPanel"),onClick:()=>this.openManagementPanel("food")});
       if(hasDevices){
         modal.addButton({text:"设备采购",x:112,y:-157,width:104,height:40,fill:shopColor("inkPanel"),onClick:()=>{this.closeShopOperationMenu();this.openCheckoutDevicePanel();}});
@@ -1525,7 +1533,7 @@ export class GameBootstrap extends Component {
     const runtime = this.runtime;
     if (runtime === null) return;
     this.debugView?.setShopOperationState(runtime.shopOperation.getState());
-    this.debugView?.showMessage("已打烊：时间照常流动，可进行店内/店面装修；店门仍可进出。");
+    this.debugView?.showMessage(isControlledBackroom(runtime.storeLayout.getDefinition())?"已打烊：前后场固定，当前只可改店面外观；店门仍可进出。":"已打烊：时间照常流动，可进行店内/店面装修；店门仍可进出。");
     if (this.pendingOpenEditorAfterClose) {
       this.pendingOpenEditorAfterClose = false;
       if (this.exteriorEditor === null && this.shopOperationModal === null && !this.isManagementPanelOpen()
@@ -1569,6 +1577,7 @@ export class GameBootstrap extends Component {
       editorService,
       {
         indoor: runtime.navigation.getCurrentRegion().id === "scene_shop",
+        exteriorOnly:isControlledBackroom(runtime.storeLayout.getDefinition()),
         onCommit: () => this.closeShopExteriorEditor(true, this.exteriorEditor?.getMode() ?? "exterior"),
         onCancel: () => this.closeShopExteriorEditor(false),
         onUiEvent: (event) => this.emitSpecialAudio(event),
@@ -2406,7 +2415,7 @@ export class GameBootstrap extends Component {
     this.saveMenuConfirmNew = false;
     this.startMenuError = null;
     try {
-      const fresh = GameRuntime.createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode(),this.soloStartMode(),this.scheduledWorkMode(),this.enduranceMode(),this.equipmentGrowthMode());
+      const fresh = GameRuntime.createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode(),this.soloStartMode(),this.scheduledWorkMode(),this.enduranceMode(),this.equipmentGrowthMode(),this.backroomLayoutMode());
       this.hideSaveMenuModal();
       this.saveMenuKind = "in-game";
       this.lastAutoSaveMinute = -1;

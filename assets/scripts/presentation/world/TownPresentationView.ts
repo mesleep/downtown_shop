@@ -1,3 +1,5 @@
+import { BACKROOM_FIXED_RACKS,BACKROOM_FIXED_ZONING,isControlledBackroom } from "../../domain/layout/BackroomControlledProfile";
+import { deriveBackroomPartition } from "../../domain/layout/BackroomGeometryPrototype";
 import { Color, Graphics, Label, Node, Sprite, UITransform } from "cc";
 import type { StoreLayoutDefinition } from "../../domain/layout/StoreLayoutTypes";
 import { addIsoProp, isoGroundRect, shopPropHeight } from "./ShopIsoArt";
@@ -132,7 +134,7 @@ export class TownPresentationView {
       const foodSpace = region.id==="scene_shop" && layoutDefinition?.preparedFoodMode==="food-v1"
         && interiorState?.modules.some(m=>m.catalogId.includes("_hot_food")||m.catalogId.startsWith("deco_dining_"))
         ? resolvePreparedFoodSpace(layoutSnapshot as StoreLayoutSnapshot, layoutDefinition) : undefined;
-      this.rebuild(region, state, invalidInstanceIds, interiorState, foodSpace,checkoutDeviceInstalled);
+      this.rebuild(region, state, invalidInstanceIds, interiorState, foodSpace,checkoutDeviceInstalled,layoutDefinition);
       this.currentRegion = region;
       this.currentSignature = signature;
     }
@@ -189,13 +191,14 @@ export class TownPresentationView {
     interiorState: ShopInteriorRenderState | null = null,
     foodSpace?: PreparedFoodSpace,
     checkoutDeviceInstalled=false,
+    layoutDefinition?:StoreLayoutDefinition,
   ): void {
     for (const node of this.nodes) if (node.isValid) node.destroy();
     this.nodes.length = 0;
     this.checkoutDeviceRendered=false;
     if (region.id === "scene_old_street") this.buildStreet(region, state, invalidInstanceIds);
     else if (region.id === "scene_shop") {
-      if (isShopIsoRoot(this.parent)) this.buildIsoInterior(region, interiorState, invalidInstanceIds, foodSpace,checkoutDeviceInstalled);
+      if (isShopIsoRoot(this.parent)) this.buildIsoInterior(region, interiorState, invalidInstanceIds, foodSpace,checkoutDeviceInstalled,layoutDefinition);
       else {
         this.buildInteriorLayout(region, interiorState, invalidInstanceIds);
         this.buildInteriorDoor(region, "shop_to_street", TOWN_ART.returnShop, "wood");
@@ -411,8 +414,11 @@ export class TownPresentationView {
   // ---------------------------------------------------------------------------------------------
 
   /** Actual hit/collision rectangles, not baked sprite bounds; preview candidate comes from layout draft. */
-  private buildIsoInterior(region: RegionDefinition, state: ShopInteriorRenderState | null, invalid: ReadonlySet<string>, foodSpace?:PreparedFoodSpace,checkoutDeviceInstalled=false): void {
+  private buildIsoInterior(region: RegionDefinition, state: ShopInteriorRenderState | null, invalid: ReadonlySet<string>, foodSpace?:PreparedFoodSpace,checkoutDeviceInstalled=false,definition?:StoreLayoutDefinition): void {
+    const backroom=definition!==undefined&&isControlledBackroom(definition);
+    if(backroom&&definition)this.buildBackroom(definition);
     for (const obstacle of region.obstacles) {
+      if(backroom&&obstacle.id.startsWith("warehouse_"))continue;
       if (obstacle.kind === "counter" || obstacle.kind === "storage") {
         const terminal=obstacle.kind==="counter"&&checkoutDeviceInstalled;
         this.addNode(addIsoProp(this.parent, TOWN_PROP_PREFIX + obstacle.id, obstacle, obstacle.kind, obstacle.id+(terminal?":qr-installed":"")));
@@ -456,6 +462,27 @@ export class TownPresentationView {
       isoGroundRect(threshold.addComponent(Graphics), {x:door.x-door.width/2,y:door.y-door.height/2,width:door.width,height:door.height}, new Color(90,143,115,125), new Color(68,111,91), 2);
       this.addIsoLabel("IsoDoor", "出口", door.x, door.y-32, 0);
     }
+  }
+  private buildBackroom(definition:StoreLayoutDefinition):void {
+    const result=deriveBackroomPartition(definition.defaultLayout,definition,BACKROOM_FIXED_ZONING);if(!result.ok)return;
+    const p=result.partition;
+    for(const wall of definition.fixedRegions.filter(r=>r.id.startsWith("prototype_partition_"))){
+      // Short cutaway wall on the actual collision footprint, sorted with actors.
+      this.addNode(addIsoProp(this.parent,TOWN_PROP_PREFIX+wall.id,wall.rect,"wall",wall.id));
+    }
+    const threshold=this.addNode(new Node(TOWN_BASE_PREFIX+"BackroomDoor"));threshold.layer=this.parent.layer;threshold.parent=this.parent;
+    isoGroundRect(threshold.addComponent(Graphics),p.doorRect,new Color(67,143,121),new Color(42,100,87),2);
+    this.addIsoLabel("BackroomDoor","后仓通道",p.doorRect.x+p.doorRect.width/2,p.boundaryY,4);
+    for(const rack of BACKROOM_FIXED_RACKS){const fixture=definition.fixedRegions.find(r=>r.id===rack.id);if(!fixture)continue;
+      this.addNode(addIsoProp(this.parent,TOWN_PROP_PREFIX+fixture.id,fixture.rect,"storage",fixture.id));
+      const name=rack.kind==="base40"?"取货架 · 40":rack.kind==="small40"?"小仓架 · 40":"大仓架 · 80";
+      this.addIsoLabel(fixture.id,name,fixture.rect.x+fixture.rect.width/2,fixture.rect.y+fixture.rect.height/2,46);
+      if(fixture.accessPoint){const a=fixture.accessPoint,mark=this.addNode(new Node(TOWN_BASE_PREFIX+"BackroomLoading"));mark.layer=this.parent.layer;mark.parent=this.parent;
+        isoGroundRect(mark.addComponent(Graphics),{x:a.x-18,y:a.y-18,width:36,height:36},new Color(225,182,82,140),new Color(170,118,56),2);
+        this.addIsoLabel("BackroomLoading","装箱 E",a.x,a.y,4);
+      }
+    }
+    this.addIsoLabel("BackroomZone","员工后仓 · 顾客止步",p.rearRect.x+p.rearRect.width*.58,p.rearRect.y+p.rearRect.height*.40,0);
   }
   private addIsoLabel(id:string,text:string,x:number,y:number,height:number):void{
     const node=this.addNode(new Node("TownLabel_" + id + "_label"));

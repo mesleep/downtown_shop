@@ -954,7 +954,7 @@ export class ShopView {
     if(canCancelActive&&active)addShopButton(root,{name:"ManualCancelCheckout",box:{x:cancelX,y:buttonY,width:cancelWidth,height:buttonHeight},text:this.confirmCheckoutCancelOrderId===active.orderId?"确认取消本单":"取消本单",fontSize:compact?13:17,tone:"ghost",onClick:()=>{const orderId=this.controller.getOfficialCheckoutView()?.active?.orderId;if(orderId!==active.orderId){this.confirmCheckoutCancelOrderId=null;this.render();return;}if(this.confirmCheckoutCancelOrderId!==orderId){this.confirmCheckoutCancelOrderId=orderId;this.render();return;}this.confirmCheckoutCancelOrderId=null;this.act(()=>this.controller.confirmCancelManualCheckout());}});
     addShopButton(root, {
       name: "OfficialUpgradeShop", box: { x: right, y: buttonY, width, height: buttonHeight },
-      text: maxed ? "已达最高等级" : `${deviceQuote?"扩大规模":"升级门店"}   ${formatYuan(quote.costCents ?? 0)}`, fontSize: titleSize,
+      text: maxed ? "已达最高等级" : `${this.controller.isControlledBackroom()?"经营等级升级":deviceQuote?"扩大规模":"升级门店"}   ${formatYuan(quote.costCents ?? 0)}`, fontSize: titleSize,
       tone: quote.eligible ? "primary" : "ghost", disabled: maxed,
       onClick: () => this.act(() => this.controller.upgradeShop()),
     });
