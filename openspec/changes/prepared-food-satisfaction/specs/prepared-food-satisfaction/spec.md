@@ -14,3 +14,8 @@ The prototype SHALL record one bounded satisfaction result per departing custome
 #### Scenario: Compare staffing and seating
 - **WHEN** the same demand sequence is run with different staffing or seats
 - **THEN** performance and satisfaction reflect actual simulation outcomes, not hardcoded bonuses.
+### Requirement: Dining-driven demand and cross-selling
+Available dining seating SHALL influence configurable meal-choice probabilities within the same deterministic demand sequence. Only actual seated customers may trigger optional dining-related beverage or tissue purchases, with stock and cost checks.
+#### Scenario: Seating changes the basket
+- **WHEN** equivalent potential customers arrive with or without usable dining seating
+- **THEN** meal selection and additional items may differ through recorded demand decisions; empty stock cannot create a sale; satisfaction reflects the actual dining and waiting experience, not furniture ownership alone.
