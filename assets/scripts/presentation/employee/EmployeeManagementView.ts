@@ -22,6 +22,8 @@ export interface EmployeeManagementActions {
   readonly restFacilityMode?:boolean;
   /** Opt-in graphical staff cards for daily-operations only. */
   readonly visualCards?:boolean;
+  /** Optional real continuation action for a later integrated staff workflow. */
+  extraStaffAction?(id:string):{readonly label:string;readonly enabled:boolean;readonly invoke:()=>void}|null;
   getEndurance?(id:string):EnduranceView|null;
   getEnduranceProfile?(id:string):EnduranceProfile|null;
   getPolicy?(id:string):WorkActorPolicy|null;
@@ -47,7 +49,7 @@ export class EmployeeManagementView {
   private policyDraft:PolicyRole[]|null=null;
   private visualDetails=false;
   public constructor(parent:Node,viewport:CameraViewport,private readonly service:EmploymentService,private readonly actions:EmployeeManagementActions,onClose:()=>void,openPolicy=false){
-    this.modal=new ModalController(parent,viewport,"员工管理",()=>{this.destroy();onClose();});
+    this.modal=new ModalController(parent,viewport,"员工管理",()=>{this.destroy();onClose();},undefined,this.actions.visualCards?{width:Math.min(980,viewport.width-24),height:Math.min(590,viewport.height-16)}:undefined);
     if(this.actions.soloStart&&this.service.getContracts().length===0)this.mode="candidates";
     else if(this.actions.scheduled&&openPolicy)this.mode="policy";
     this.render();
@@ -104,12 +106,12 @@ export class EmployeeManagementView {
       skills.forEach(([role,name,value],i)=>{const y=yStart-i*step;this.visualRoleIcon(role,right-bw*.40,y);text("VisualSkill_"+role,name,right-bw*.28,y,bw*.20,16,cream);bar("VisualSkillBar_"+role,value,15000,right+bw*.065,y,bw*.40);text("VisualSkillValue_"+role,Math.round(value/100)+"%",right+bw*.39,y,bw*.20,17,gold);});
       const draft=this.salaryDraft??c.expectedWageCents;const allowed=!!this.actions.canRecruit?.(c)&&!!this.actions.recruit;
       text("VisualWages",`期望 ${money(c.expectedWageCents)} / 日    拟付 ${money(draft)} / 日`,left,cardBottom+23,bw-20,18,gold);
-      button("− ¥1",-w*.42,bottom+9,w*.13,()=>{this.salaryDraft=Math.max(1,draft-100);this.render();});button("+ ¥1",-w*.27,bottom+9,w*.13,()=>{this.salaryDraft=draft+100;this.render();});
-      button("− ¥5",-w*.12,bottom+9,w*.13,()=>{this.salaryDraft=Math.max(1,draft-500);this.render();});button("+ ¥5",w*.03,bottom+9,w*.13,()=>{this.salaryDraft=draft+500;this.render();});
+      button("− ¥1",-w*.42,bottom+9,w*.13,()=>{this.salaryDraft=Math.max(1,draft-100);this.render();});button("+ ¥1",-w*.27,bottom+9,w*.13,()=>{this.salaryDraft=Math.min(1000000,draft+100);this.render();});
+      button("− ¥5",-w*.12,bottom+9,w*.13,()=>{this.salaryDraft=Math.max(1,draft-500);this.render();});button("+ ¥5",w*.03,bottom+9,w*.13,()=>{this.salaryDraft=Math.min(1000000,draft+500);this.render();});
       button(allowed?"确认招聘":"暂无招聘容量",w*.33,bottom+9,w*.28,()=>{if(this.actions.recruit?.(c,draft))this.select("staff",contracts.length);else{this.message="招聘未成功 · 请检查容量/条件";this.render();}},!allowed,true);
       if(this.message)text("VisualFeedback",this.message,0,bottom-23,w*.85,15,gold);
     }else{
-      const real=this.actions.getWork(id),policy=this.actions.getPolicy?.(id),status=real?ROLE_TEXT[real.role]+" · "+real.actualStatus:"暂无岗位";
+      const real=this.actions.getWork(id),policy=this.actions.getPolicy?.(id),status=real?(real.actualStatus===ROLE_TEXT[real.role]?real.actualStatus:ROLE_TEXT[real.role]+" · "+real.actualStatus):"暂无岗位";
       text("VisualContractWage",`日薪 ${money(contract.wageCents)}`,left+bw*.12,identityY-42,bw*.60,17,gold);
       const stats:[string,number,number,string][]=[["体力",e?.staminaUnits??contract.staminaBps,e?.capacityUnits??10000,e?`${e.staminaUnits}/${e.capacityUnits}`:`${Math.round(contract.staminaBps/100)}%`],["积极性",contract.motivation,100,`${contract.motivation}%`],["信任",contract.trust+100,200,String(contract.trust)]];
       const step=Math.min(42,Math.max(29,(cardH-91)/3));stats.forEach(([name,value,max,display],i)=>{const y=cardTop-46-i*step;text("VisualStat_"+name,name,right-bw*.36,y,bw*.24,17);bar("VisualStatBar_"+name,value,max,right+bw*.04,y,bw*.43,value/max<.35?WARN:green);text("VisualStatValue_"+name,display,right+bw*.37,y,bw*.28,16,gold);});
@@ -119,16 +121,19 @@ export class EmployeeManagementView {
       if(this.visualDetails){
         const paid=contract.lastActualWageCents,base=contract.scheduledWage?.amountCents??contract.wageCents,draft=this.salaryDraft??base,arrears=this.service.getBills().find(b=>b.employeeId===id&&b.status!=="paid");
         text("VisualContractDetails",`期望 ${money(c.expectedWageCents)} · 最近实发 ${money(paid)} · 拟调 ${money(draft)}`,right,cardBottom+48,bw-16,16,gold);
-        button("− ¥1",right-bw*.33,cardBottom+10,bw*.25,()=>{this.salaryDraft=Math.max(1,draft-100);this.render();});button("+ ¥1",right-bw*.05,cardBottom+10,bw*.25,()=>{this.salaryDraft=draft+100;this.render();});button("确认次日工资",right+bw*.27,cardBottom+10,bw*.34,()=>{this.message=this.service.scheduleWage(id,draft)?"次日工资已确认":"无法调薪";this.salaryDraft=null;this.render();},contract.status==="resigned"||draft===base);
+        button("− ¥1",right-bw*.33,cardBottom+10,bw*.25,()=>{this.salaryDraft=Math.max(1,draft-100);this.render();});button("+ ¥1",right-bw*.05,cardBottom+10,bw*.25,()=>{this.salaryDraft=Math.min(1000000,draft+100);this.render();});button("确认次日工资",right+bw*.27,cardBottom+10,bw*.34,()=>{this.message=this.service.scheduleWage(id,draft)?"次日工资已确认":"无法调薪";this.salaryDraft=null;this.render();},contract.status==="resigned"||draft===base);
         button(arrears?`补发 ${money(arrears.amountCents)}`:"无欠薪",-w*.32,bottom+9,w*.23,()=>{this.message=arrears&&this.service.payArrears(arrears.billId)?"补发成功":"补发失败";this.render();},!arrears);
         button("确认离职",0,bottom+9,w*.23,()=>{this.message=this.actions.confirmDeparture?.(id)?"已完成交接":"尚未安全释放";this.render();},contract.status!=="resignation_pending"||!this.actions.canConfirmDeparture?.(id));
         button("返回概览",w*.31,bottom+9,w*.23,()=>{this.visualDetails=false;this.render();},false,true);
       }else{
         text("VisualWorkMinutes",e?`今日工作 ${e.workload.activeMinutes}分 · 休息 ${e.workload.restMinutes}分`:"",right,cardBottom+28,bw-20,16,muted);
         const requesting=e?e.phase==="available":!contract.resting,canRest=this.actions.canSetResting?.(id,requesting)===true;
-        button(requesting?"安排休息":e?.phase==="draining"?"安全交接":e?.canResume?"恢复工作":"休息中",-w*.32,bottom+9,w*.24,()=>{this.message=this.actions.setResting?.(id,requesting)?"已调整":"当前不可调整";this.render();},!canRest);
-        button("编辑岗位",0,bottom+9,w*.25,()=>this.select("policy",Math.max(0,active.findIndex(x=>x.employeeId===id))),!this.actions.scheduled||contract.status==="resigned",true);
-        button("合同详情",w*.31,bottom+9,w*.23,()=>{this.visualDetails=true;this.render();});
+        const extra=this.actions.extraStaffAction?.(id)??null;
+        const pos=extra?[-.36,-.12,.12,.36]:[-.32,0,.31];const actionWidth=extra?w*.21:w*.24;
+        button(requesting?"安排休息":e?.phase==="draining"?"安全交接":e?.canResume?"恢复工作":"休息中",w*pos[0]!,bottom+9,actionWidth,()=>{this.message=this.actions.setResting?.(id,requesting)?"已调整":"当前不可调整";this.render();},!canRest);
+        button("编辑岗位",w*pos[1]!,bottom+9,actionWidth,()=>this.select("policy",Math.max(0,active.findIndex(x=>x.employeeId===id))),!this.actions.scheduled||contract.status==="resigned",true);
+        button("合同详情",w*pos[2]!,bottom+9,actionWidth,()=>{this.visualDetails=true;this.render();});
+        if(extra)button(extra.label,w*pos[3]!,bottom+9,actionWidth,extra.invoke,!extra.enabled);
       }
       if(this.message)text("VisualFeedback",this.message,0,bottom-23,w*.85,15,gold);
     }
