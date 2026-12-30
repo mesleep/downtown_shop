@@ -175,7 +175,7 @@ describe("TASK-010A GameRuntime 天气接入：创建、查询、推进、存档
     expect(() => runtime.weather.advanceTo(currentAbsMinute(runtime) - 1)).toThrow(/WEATHER_RUNTIME_TIME_REWIND/);
   });
 
-  it("GameBootstrap 驱动顺序：暂停分支之后、顾客之前按同一绝对分钟推进天气，再对账事件天气影响，并加载/传递天气规则", () => {
+  it("GameBootstrap 驱动顺序：暂停分支之后、顾客之前按同一绝对分钟推进天气，再对账事件天气影响，并加载/传递天气规则与新局显式粗格 profile", () => {
     const source = readFileSync(resolve(__dirname, "../../../assets/scripts/bootstrap/GameBootstrap.ts"), "utf8");
     const pauseIndex = source.indexOf("if (session.isPaused())");
     const eventsIndex = source.indexOf("runtime.worldEvents.advanceTo(absMinute)");
@@ -190,7 +190,7 @@ describe("TASK-010A GameRuntime 天气接入：创建、查询、推进、存档
     // 场景切换/已有 runtime 时 loader 不重复调用，但新建/读档必须共用同一份天气规则。
     expect(source).toContain("loadCocosWeatherRules");
     expect(source).toContain("loadCocosWeatherBusinessRules");
-    expect(source).toContain("createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw)");
+    expect(source).toContain("createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw, \"coarse80-v1\")");
     expect(source).toContain("restoreFromSave(loaded.snapshot, base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw)");
     expect(source).toContain("weatherRulesRaw: this.weatherRulesRaw");
   });

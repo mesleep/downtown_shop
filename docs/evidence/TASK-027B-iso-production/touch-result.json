@@ -1,0 +1,245 @@
+{
+  "checks": [
+    {
+      "label": "narrow landscape real mobile canvas and control fit",
+      "pass": true,
+      "detail": {
+        "visible": {
+          "width": 1280,
+          "height": 591.4691943127962
+        },
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "width": 844,
+          "height": 390,
+          "top": 0,
+          "right": 844,
+          "bottom": 390,
+          "left": 0
+        }
+      }
+    },
+    {
+      "label": "touch joystick drives actual projected upward motion and correct facing",
+      "pass": true,
+      "detail": {
+        "before": {
+          "x": 340.20000000000005,
+          "y": -89.10000000000001,
+          "inputX": 0,
+          "inputY": 0,
+          "column": 1,
+          "region": "scene_shop",
+          "logical": {
+            "x": 480,
+            "y": 150
+          }
+        },
+        "mid": {
+          "x": 340.20000000000005,
+          "y": -72.21875023806366,
+          "inputX": 0,
+          "inputY": 0.9590186785614719,
+          "column": 4,
+          "region": "scene_shop",
+          "logical": {
+            "x": 448.6958822469085,
+            "y": 181.30411775309148
+          }
+        },
+        "after": {
+          "x": 340.20000000000005,
+          "y": -67.9796713909344,
+          "inputX": 0,
+          "inputY": 0,
+          "column": 4,
+          "region": "scene_shop",
+          "logical": {
+            "x": 440.8882803535822,
+            "y": 189.11171964641778
+          }
+        },
+        "delta": {
+          "x": 0,
+          "y": 21.12032860906561
+        }
+      }
+    },
+    {
+      "label": "touch joystick reverses downward and release clears input",
+      "pass": true,
+      "detail": {
+        "before": {
+          "x": 340.20000000000005,
+          "y": -67.9796713909344,
+          "inputX": 0,
+          "inputY": 0,
+          "column": 4,
+          "region": "scene_shop",
+          "logical": {
+            "x": 440.8882803535822,
+            "y": 189.11171964641778
+          }
+        },
+        "mid": {
+          "x": 340.20000000000005,
+          "y": -84.87049357898701,
+          "inputX": 0,
+          "inputY": -0.9590186785614717,
+          "column": 0,
+          "region": "scene_shop",
+          "logical": {
+            "x": 472.1923981066737,
+            "y": 157.8076018933263
+          }
+        },
+        "after": {
+          "x": 340.20000000000005,
+          "y": -89.10000000000001,
+          "inputX": 0,
+          "inputY": 0,
+          "column": 0,
+          "region": "scene_shop",
+          "logical": {
+            "x": 480,
+            "y": 150
+          }
+        },
+        "delta": {
+          "x": 0,
+          "y": -21.12032860906561
+        }
+      }
+    },
+    {
+      "label": "touch joystick up-right visibly moves and matching diagonal gait",
+      "pass": true,
+      "detail": {
+        "before": {
+          "x": 340.20000000000005,
+          "y": -89.10000000000001,
+          "inputX": 0,
+          "inputY": 0,
+          "column": 0,
+          "region": "scene_shop",
+          "logical": {
+            "x": 480,
+            "y": 150
+          }
+        },
+        "mid": {
+          "x": 353.4020285630443,
+          "y": -75.89797143695556,
+          "inputX": 0.7071067811865475,
+          "inputY": 0.7071067811865475,
+          "column": 5,
+          "region": "scene_shop",
+          "logical": {
+            "x": 467.7725263806821,
+            "y": 186.68242085795313
+          }
+        },
+        "after": {
+          "x": 358.4147193225697,
+          "y": -70.88528067743012,
+          "inputX": 0,
+          "inputY": 0,
+          "column": 5,
+          "region": "scene_shop",
+          "logical": {
+            "x": 463.1345191457684,
+            "y": 200.59644256269397
+          }
+        },
+        "delta": {
+          "x": 18.214719322569636,
+          "y": 18.21471932256989
+        }
+      }
+    },
+    {
+      "label": "touch joystick opposite diagonal and clears",
+      "pass": true,
+      "detail": {
+        "before": {
+          "x": 358.4147193225697,
+          "y": -70.88528067743012,
+          "inputX": 0,
+          "inputY": 0,
+          "column": 5,
+          "region": "scene_shop",
+          "logical": {
+            "x": 463.1345191457684,
+            "y": 200.59644256269397
+          }
+        },
+        "mid": {
+          "x": 345.2345484214097,
+          "y": -84.06545157859028,
+          "inputX": -0.7071067811865474,
+          "inputY": -0.7071067811865474,
+          "column": 1,
+          "region": "scene_shop",
+          "logical": {
+            "x": 475.3619927650863,
+            "y": 163.91402170474083
+          }
+        },
+        "after": {
+          "x": 339.2892640338716,
+          "y": -90.01073596612851,
+          "inputX": 0,
+          "inputY": 0,
+          "column": 1,
+          "region": "scene_shop",
+          "logical": {
+            "x": 480.8432740427116,
+            "y": 147.4701778718653
+          }
+        },
+        "delta": {
+          "x": -19.125455288698106,
+          "y": -19.12545528869839
+        }
+      }
+    },
+    {
+      "label": "touch interact button enters real street",
+      "pass": true,
+      "detail": {
+        "start": {
+          "x": 339.2892640338716,
+          "y": -90.01073596612851,
+          "inputX": 0,
+          "inputY": 0,
+          "column": 1,
+          "region": "scene_shop",
+          "logical": {
+            "x": 480.8432740427116,
+            "y": 147.4701778718653
+          }
+        },
+        "end": {
+          "x": 704,
+          "y": 856,
+          "inputX": 0,
+          "inputY": 0,
+          "column": 0,
+          "region": "scene_old_street",
+          "logical": {
+            "x": 704,
+            "y": 856
+          }
+        }
+      }
+    },
+    {
+      "label": "no page/network errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "url": "http://127.0.0.1:18029/town-shop-027b/"
+}

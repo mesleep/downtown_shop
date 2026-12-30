@@ -1,0 +1,255 @@
+{
+  "url": "http://127.0.0.1:18029/town-shop-027b/",
+  "checks": [
+    {
+      "name": "new game actually persists coarse v4 profile (not only grid overlay)",
+      "pass": true,
+      "detail": {
+        "layout": 4,
+        "profile": "coarse80-v1",
+        "grid": {
+          "originX": 160,
+          "originY": 32,
+          "cellSize": 80,
+          "cols": 8,
+          "rows": 7
+        }
+      }
+    },
+    {
+      "name": "1x3 rack actual physical footprint exactly 240x80",
+      "pass": true,
+      "detail": {
+        "id": "shelf_snacks_main",
+        "catalogId": "shelf_snacks",
+        "placement": {
+          "gridX": 1,
+          "gridY": 3,
+          "footprint": {
+            "cellsX": 3,
+            "cellsY": 1
+          }
+        },
+        "gridX": 15,
+        "gridY": 17,
+        "rect": {
+          "x": 240,
+          "y": 272,
+          "width": 240,
+          "height": 80
+        },
+        "rotation": 0
+      }
+    },
+    {
+      "name": "new route and room accessibility verified",
+      "pass": true,
+      "detail": {
+        "obstacleCount": 11,
+        "shelfObstacles": [
+          {
+            "id": "shelf_daily_main",
+            "x": 560,
+            "y": 352,
+            "width": 160,
+            "height": 80,
+            "displayName": "日用品货架"
+          },
+          {
+            "id": "shelf_snacks_main",
+            "x": 240,
+            "y": 272,
+            "width": 240,
+            "height": 80,
+            "displayName": "零食货架"
+          },
+          {
+            "id": "shelf_stationery_main",
+            "x": 320,
+            "y": 432,
+            "width": 160,
+            "height": 80,
+            "displayName": "文具货架"
+          }
+        ],
+        "shelfInteractions": [
+          {
+            "id": "shop_shelf_daily",
+            "x": 640,
+            "y": 326,
+            "radius": 70
+          },
+          {
+            "id": "shop_shelf_snacks",
+            "x": 360,
+            "y": 246,
+            "radius": 70
+          },
+          {
+            "id": "shop_shelf_stationery",
+            "x": 400,
+            "y": 406,
+            "radius": 70
+          }
+        ],
+        "storageInteraction": {
+          "id": "shop_storage",
+          "type": "storage",
+          "position": {
+            "x": 240,
+            "y": 86
+          },
+          "interactionRadius": 70,
+          "displayName": "库存区"
+        },
+        "checkoutInteraction": {
+          "id": "shop_checkout",
+          "type": "checkout",
+          "position": {
+            "x": 720,
+            "y": 86
+          },
+          "interactionRadius": 70,
+          "displayName": "收银台"
+        }
+      }
+    },
+    {
+      "name": "real editor opens coarse grid",
+      "pass": true,
+      "detail": {
+        "originX": 160,
+        "originY": 32,
+        "cellSize": 80,
+        "cols": 8,
+        "rows": 7
+      }
+    },
+    {
+      "name": "actual projected lamp snaps to 1x1 tile and world rect exactly 80x80",
+      "pass": true,
+      "detail": {
+        "id": "deco_warm_lamp_1",
+        "catalogId": "deco_warm_lamp",
+        "placement": {
+          "gridX": 0,
+          "gridY": 6,
+          "footprint": {
+            "cellsX": 1,
+            "cellsY": 1
+          }
+        },
+        "gridX": 10,
+        "gridY": 32,
+        "rect": {
+          "x": 160,
+          "y": 512,
+          "width": 80,
+          "height": 80
+        },
+        "rotation": 0
+      }
+    },
+    {
+      "name": "coarse fixed checkout rejects real projected click",
+      "pass": true,
+      "detail": {
+        "grid": {
+          "gridX": 6,
+          "gridY": 1,
+          "rotation": 0,
+          "cellsX": 1,
+          "cellsY": 1,
+          "col": 7,
+          "row": 2,
+          "valid": false,
+          "reason": "压到固定设施"
+        },
+        "issues": [
+          {
+            "code": "LAYOUT_OVERLAPS_FIXED_REGION",
+            "message": "模块 deco_warm_lamp_preview 与固定区域 checkout_counter（收银台）重叠；固定设施不可移动或占用。",
+            "instanceId": "deco_warm_lamp_preview"
+          }
+        ]
+      }
+    },
+    {
+      "name": "expansion opens eighth row in draft only",
+      "pass": true,
+      "detail": {
+        "grid": {
+          "originX": 160,
+          "originY": 32,
+          "cellSize": 80,
+          "cols": 8,
+          "rows": 8
+        },
+        "draft": [
+          "north_bay"
+        ],
+        "wallet": 100000
+      }
+    },
+    {
+      "name": "paid expansion and lamp commit, actual unlocked region and valid routes",
+      "pass": true,
+      "detail": {
+        "wallet": 88000,
+        "unlocked": [
+          "north_bay"
+        ],
+        "grid": {
+          "originX": 160,
+          "originY": 32,
+          "cellSize": 80,
+          "cols": 8,
+          "rows": 8
+        },
+        "access": true
+      }
+    },
+    {
+      "name": "new save explicitly outer v7 and layout v4",
+      "pass": true,
+      "detail": [
+        {
+          "schemaVersion": 7,
+          "layoutVersion": 4,
+          "roomProfile": "coarse80-v1"
+        },
+        {
+          "schemaVersion": 7,
+          "layoutVersion": 4,
+          "roomProfile": "coarse80-v1"
+        }
+      ]
+    },
+    {
+      "name": "save/reload restores coarse profile, eighth row, furniture, balance",
+      "pass": true,
+      "detail": {
+        "grid": {
+          "originX": 160,
+          "originY": 32,
+          "cellSize": 80,
+          "cols": 8,
+          "rows": 8
+        },
+        "wallet": 88000,
+        "mods": [
+          "deco_warm_lamp",
+          "shelf_daily",
+          "shelf_snacks",
+          "shelf_stationery"
+        ]
+      }
+    },
+    {
+      "name": "no page/network errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": []
+}

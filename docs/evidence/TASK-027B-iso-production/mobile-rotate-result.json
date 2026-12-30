@@ -1,0 +1,172 @@
+{
+  "checks": [
+    {
+      "label": "actual editor uses coarse placement space",
+      "pass": true,
+      "detail": {
+        "originX": 160,
+        "originY": 32,
+        "cellSize": 80,
+        "cols": 8,
+        "rows": 7
+      }
+    },
+    {
+      "label": "visible shelf 3D top selects correct 3x1 rack",
+      "pass": true,
+      "detail": {
+        "selected": "shelf_snacks_main",
+        "info": {
+          "gridX": 1,
+          "gridY": 3,
+          "rotation": 0,
+          "cellsX": 3,
+          "cellsY": 1,
+          "col": 2,
+          "row": 4,
+          "valid": true,
+          "reason": ""
+        },
+        "labels": [
+          "原架 40件  3×1  ¥0",
+          "小架 24件  2×1  ¥30",
+          "大架 60件  3×1  ¥85",
+          "专架 40件  2×1  ¥60",
+          "列2 行4   3×1 格"
+        ]
+      }
+    },
+    {
+      "label": "real rotate changes 3x1 to 1x3 physical rect",
+      "pass": true,
+      "detail": {
+        "s": {
+          "id": "shelf_snacks_main",
+          "catalogId": "shelf_snacks",
+          "placement": {
+            "gridX": 1,
+            "gridY": 3,
+            "footprint": {
+              "cellsX": 1,
+              "cellsY": 3
+            }
+          },
+          "rect": {
+            "x": 240,
+            "y": 272,
+            "width": 80,
+            "height": 240
+          },
+          "rotation": 90,
+          "gx": 15,
+          "gy": 17
+        },
+        "gridInfo": {
+          "gridX": 1,
+          "gridY": 3,
+          "rotation": 90,
+          "cellsX": 1,
+          "cellsY": 3,
+          "col": 2,
+          "row": 4,
+          "valid": true,
+          "reason": ""
+        },
+        "issues": []
+      }
+    },
+    {
+      "label": "confirm keeps actual rotated collision footprint and valid runtime routes",
+      "pass": true,
+      "detail": {
+        "s": {
+          "id": "shelf_snacks_main",
+          "catalogId": "shelf_snacks",
+          "placement": {
+            "gridX": 1,
+            "gridY": 3,
+            "footprint": {
+              "cellsX": 1,
+              "cellsY": 3
+            }
+          },
+          "rect": {
+            "x": 240,
+            "y": 272,
+            "width": 80,
+            "height": 240
+          },
+          "rotation": 90,
+          "gx": 15,
+          "gy": 17
+        },
+        "access": true,
+        "obstacles": [
+          {
+            "id": "shelf_daily_main",
+            "x": 560,
+            "y": 352,
+            "width": 160,
+            "height": 80,
+            "displayName": "日用品货架"
+          },
+          {
+            "id": "shelf_snacks_main",
+            "x": 240,
+            "y": 272,
+            "width": 80,
+            "height": 240,
+            "displayName": "零食货架"
+          },
+          {
+            "id": "shelf_stationery_main",
+            "x": 320,
+            "y": 432,
+            "width": 160,
+            "height": 80,
+            "displayName": "文具货架"
+          }
+        ]
+      }
+    },
+    {
+      "label": "cancel keeps committed rotation unchanged",
+      "pass": true,
+      "detail": "coarse80-v1"
+    },
+    {
+      "label": "actual save/reload retains rotated rack physical geometry",
+      "pass": true,
+      "detail": {
+        "mod": {
+          "id": "shelf_snacks_main",
+          "catalogId": "shelf_snacks",
+          "placement": {
+            "gridX": 1,
+            "gridY": 3,
+            "footprint": {
+              "cellsX": 1,
+              "cellsY": 3
+            }
+          },
+          "rect": {
+            "x": 240,
+            "y": 272,
+            "width": 80,
+            "height": 240
+          },
+          "rotation": 90,
+          "gx": 15,
+          "gy": 17
+        }
+      }
+    },
+    {
+      "label": "no page/network errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "url": "http://127.0.0.1:18029/town-shop-027b/"
+}

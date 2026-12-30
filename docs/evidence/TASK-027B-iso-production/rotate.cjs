@@ -1,0 +1,33 @@
+/* Actual coarse editor keyboard/mouse/TouchStart/End acceptance, isolated Chromium. */
+const fs=require('fs'),path=require('path'),{chromium}=require('/Users/a1-6/aiworkplace/.roottools/playwright-core');
+const OUT='/tmp/iso027baccept',URL=process.env.ISO_URL||'http://127.0.0.1:18029/town-shop-027b/',mode=process.argv[2]==='mobile'?'mobile':'desktop';
+(async()=>{let browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const page=await browser.newPage(mode==='mobile'?{viewport:{width:844,height:390},hasTouch:true}:{viewport:{width:1280,height:720}}),checks=[],errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('/favicon.ico'))errors.push(r.status()+' '+r.url())});const check=(label,pass,detail)=>{checks.push({label,pass:!!pass,detail});console.log(pass?'PASS':'FAIL',label,JSON.stringify(detail??'').slice(0,850))};
+const game=f=>page.evaluate('('+f+')(cc.director.getScene().getChildByName("Canvas").getComponent("GameBootstrap"))');
+const labels=()=>page.evaluate(()=>cc.director.getScene().getComponentsInChildren('cc.Label').filter(l=>l.node.activeInHierarchy).map(l=>l.string));
+const shot=n=>page.screenshot({path:path.join(OUT,mode+'-'+n+'.png')});
+const wait=async(s,timeout=30000)=>{let t=Date.now();while(Date.now()-t<timeout){try{if((await labels()).some(l=>l.includes(s)))return}catch{}await page.waitForTimeout(150)}throw Error('missing '+s)};
+const clickPoint=async(p)=>{if(mode==='mobile')await page.touchscreen.tap(...p);else await page.mouse.click(...p,{delay:45});await page.waitForTimeout(350)};
+const click=async(name)=>{let p=await page.evaluate(name=>{let t=cc.director.getScene().getComponentsInChildren('cc.UITransform').find(t=>t.node.activeInHierarchy&&(t.node.name===name||t.node.getComponent('cc.Label')?.string===name));if(!t)return null;let r=t.getBoundingBoxToWorld(),c=document.querySelector('canvas').getBoundingClientRect(),v=cc.view.getVisibleSize();return [c.x+r.center.x*c.width/v.width,c.bottom-r.center.y*c.height/v.height]},name);if(!p)throw Error('no UI '+name);await clickPoint(p)};
+const point=async(x,y,z=0)=>page.evaluate(([x,y,z])=>{let b=cc.director.getScene().getChildByName('Canvas').getComponent('GameBootstrap'),root=b.worldRoot.position,c=document.querySelector('canvas').getBoundingClientRect(),v=cc.view.getVisibleSize();return [c.x+(v.width/2+root.x+(x+y)*.54)*c.width/v.width,c.bottom-(v.height/2+root.y+(y-x)*.27+z)*c.height/v.height]},[x,y,z]);
+const snap=()=>game(b=>({grid:b.runtime.storeLayout.getInteriorDraftView().placementGrid,mods:b.runtime.storeLayout.getInteriorDraftView().modules.map(m=>({id:m.id,catalogId:m.catalogId,placement:m.placement,rect:m.rect,rotation:m.rotation,gx:m.gridX,gy:m.gridY})),editor:b.getStoreEditorDebugState(),layout:b.runtime.storeLayout.getSnapshot(),draft:b.runtime.storeLayout.getDraft()?.working,access:b.runtime.storeLayout.getInteriorDraftView().accessibility.ok,wallet:b.runtime.economy.getWalletBalanceCents(),actual:b.getStoreLayoutDebugState().shopRegion}));
+try{
+ await page.goto(URL,{waitUntil:'load'});await wait('开始新游戏',60000);await click('开始新游戏');await wait('营业中');if((await labels()).includes('今天得留你值班'))await click('今天得留你值班');await click('店面');await click('打烊后装修');await wait('主格');await click('EditorTabInterior');let d=await snap();check('actual editor uses coarse placement space',d.grid.cellSize===80&&d.grid.cols===8&&d.grid.rows===7,d.grid);
+ // Select visible top of actual 3-cell shelf rather than painting fake world overlays.
+ await clickPoint(await point(360,312,43));d=await snap();let s=d.mods.find(m=>m.id==='shelf_snacks_main');check('visible shelf 3D top selects correct 3x1 rack',d.editor.selectedModuleId===s.id&&d.editor.gridInfo.cellsX===3&&d.editor.gridInfo.cellsY===1,{selected:d.editor.selectedModuleId,info:d.editor.gridInfo,labels:(await labels()).filter(l=>l.includes('×'))});await shot('coarse-rack-selected');
+ await click('InteriorRotate');d=await snap();s=d.mods.find(m=>m.id==='shelf_snacks_main');
+ check('real rotate changes 3x1 to 1x3 physical rect',s.rotation===90&&s.rect.width===80&&s.rect.height===240&&s.placement.footprint.cellsX===1&&s.placement.footprint.cellsY===3&&d.editor.gridInfo.valid,{s,gridInfo:d.editor.gridInfo,issues:d.editor.issues});await shot('coarse-rack-rotated');
+ await click('InteriorConfirm');d=await snap();s=d.mods.find(m=>m.id==='shelf_snacks_main');check('confirm keeps actual rotated collision footprint and valid runtime routes',!d.editor&&s.rotation===90&&d.access&&d.actual.shelfObstacles.some(o=>o.id===s.id&&o.width===80&&o.height===240),{s,access:d.access,obstacles:d.actual.shelfObstacles});await shot('coarse-rack-confirmed');
+ // Reopen, drag via top to adjacent coarse column if valid at this layout.
+ await click('店面');await wait('主格');await click('EditorTabInterior');d=await snap();s=d.mods.find(m=>m.id==='shelf_snacks_main');
+ if(mode==='desktop'){
+   const a=await point(s.rect.x+40,s.rect.y+120,43),z=await point(s.rect.x+40,s.rect.y+120-80,43);
+   await page.mouse.move(...a);await page.mouse.down();await page.mouse.move(...z,{steps:14});await page.mouse.up();await page.waitForTimeout(550);
+   d=await snap();s=d.mods.find(m=>m.id==='shelf_snacks_main');check('actual drag snaps full rotated rack exactly one 80px row',s.rect.y===192&&s.gy===12&&s.rect.width===80&&s.rect.height===240&&d.editor.gridInfo.valid,{s,gridInfo:d.editor.gridInfo,issues:d.editor.issues});await shot('coarse-rack-dragged');
+ }
+ await click('InteriorCancel');d=await snap();check('cancel keeps committed rotation unchanged',d.mods.find(m=>m.id==='shelf_snacks_main').rotation===90&&!d.editor,d.layout.roomProfile);
+ await click('存档');await wait('立即保存');await click('立即保存');if((await labels()).includes('确认覆盖旧存档（保留备份）'))await click('确认覆盖旧存档（保留备份）');await page.reload({waitUntil:'load'});await wait('继续游戏',60000);await click('继续游戏');await page.waitForTimeout(550);
+ d=await snap();check('actual save/reload retains rotated rack physical geometry',d.mods.find(m=>m.id==='shelf_snacks_main').rect.height===240&&d.layout.roomProfile==='coarse80-v1',{mod:d.mods.find(m=>m.id==='shelf_snacks_main')});await shot('coarse-rack-reload');
+ check('no page/network errors',errors.length===0,errors);
+}catch(e){errors.push(e.stack||String(e));console.error(e)}finally{fs.writeFileSync(path.join(OUT,mode+'-rotate-result.json'),JSON.stringify({checks,errors,url:URL},null,2));console.log('RESULT',checks.filter(c=>c.pass).length,checks.length,errors);await browser.close();process.exitCode=checks.every(c=>c.pass)&&errors.length===0?0:1}
+})()

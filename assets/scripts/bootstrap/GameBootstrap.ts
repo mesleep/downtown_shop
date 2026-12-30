@@ -239,7 +239,7 @@ export class GameBootstrap extends Component {
         const businessRaw = await loadCocosWeatherBusinessRules();
         this.weatherBusinessRulesRaw = businessRaw;
         return businessRaw;
-      });
+      }, "coarse80-v1");
       if (this.destroyed || !this.node.isValid) {
         return;
       }
@@ -539,6 +539,7 @@ export class GameBootstrap extends Component {
       runtime.navigation.getCurrentRegion(),
       runtime.navigation.getLocationSnapshot(),
       PixelArtLibrary.getCurrent(),
+      runtime.storeLayout.getDefinition(),
     );
     worldView.root.setSiblingIndex(0);
     this.worldRoot = worldView.root;
@@ -2049,7 +2050,7 @@ export class GameBootstrap extends Component {
     this.saveMenuConfirmNew = false;
     this.startMenuError = null;
     try {
-      const fresh = GameRuntime.createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw);
+      const fresh = GameRuntime.createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw, "coarse80-v1");
       this.hideSaveMenuModal();
       this.saveMenuKind = "in-game";
       this.lastAutoSaveMinute = -1;

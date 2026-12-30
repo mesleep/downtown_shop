@@ -1,0 +1,76 @@
+{
+  "checks": [
+    {
+      "name": "synthetic 027A legacy save contains actual decoration",
+      "pass": true,
+      "detail": {
+        "layout": 3,
+        "grid": {
+          "spaceId": "shop_floor",
+          "originX": 0,
+          "originY": 0,
+          "cellSize": 16,
+          "cols": 60,
+          "rows": 44
+        },
+        "decor": [
+          {
+            "id": "deco_warm_lamp_1",
+            "catalogId": "deco_warm_lamp",
+            "kind": "decoration",
+            "area": "interior",
+            "spaceId": "shop_floor",
+            "slotId": null,
+            "gridX": 6,
+            "gridY": 37,
+            "rotation": 0,
+            "level": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "isolated old origin has a saved value",
+      "pass": true,
+      "detail": {
+        "entries": 2
+      }
+    },
+    {
+      "name": "B restores old v3 layout exactly, keeps legacy grid (not silent coarse conversion)",
+      "pass": true,
+      "detail": {
+        "afterLayout": 3,
+        "grid": {
+          "spaceId": "shop_floor",
+          "originX": 0,
+          "originY": 0,
+          "cellSize": 16,
+          "cols": 60,
+          "rows": 44
+        },
+        "decoration": [
+          {
+            "id": "deco_warm_lamp_1",
+            "catalogId": "deco_warm_lamp",
+            "kind": "decoration",
+            "area": "interior",
+            "spaceId": "shop_floor",
+            "slotId": null,
+            "gridX": 6,
+            "gridY": 37,
+            "rotation": 0,
+            "level": 1
+          }
+        ],
+        "wallet": 100000
+      }
+    },
+    {
+      "name": "no JS errors from import",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": []
+}

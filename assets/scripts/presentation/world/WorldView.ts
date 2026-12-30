@@ -8,6 +8,7 @@ import {
 } from "cc";
 import type { PlayerLocomotionState } from "../../application/world/PlayerMotionController";
 import type { PlayerLocationSnapshot } from "../../application/world/PlayerLocationState";
+import type { StoreLayoutDefinition } from "../../domain/layout/StoreLayoutTypes";
 import type { RegionDefinition } from "../../domain/world/RegionDefinition";
 import type { Direction, WorldPosition } from "../../domain/world/WorldPosition";
 import { CharacterAnimationController } from "../animation/CharacterAnimationController";
@@ -76,7 +77,7 @@ export class WorldView {
   /** TASK-015B：只读诊断用的最近一次玩家步态 pose（不参与游戏逻辑/存档）。 */
   private lastPlayerPose: ReturnType<CharacterAnimationController["update"]> | null = null;
 
-  public constructor(parent: Node, region: RegionDefinition, initialLocation: PlayerLocationSnapshot, art: PixelArtLibrary | null = null) {
+  public constructor(parent: Node, region: RegionDefinition, initialLocation: PlayerLocationSnapshot, art: PixelArtLibrary | null = null, layoutDefinition?:StoreLayoutDefinition) {
     this.art = art;
     const root = new Node("WorldView");
     root.layer = parent.layer;
@@ -89,7 +90,7 @@ export class WorldView {
     const height = region.gridHeight * region.tileSize;
     const sceneFrame = art?.getScene(region.id) ?? null;
     if (isShopIsoRoot(root)) {
-      drawIsoFloor(this.createGraphicsNode("MapGraphics", root), region);
+      drawIsoFloor(this.createGraphicsNode("MapGraphics", root), region, layoutDefinition);
     } else if (sceneFrame !== null && art !== null) {
       const background = new Node("PixelSceneBackground");
       background.layer = root.layer;

@@ -52,6 +52,7 @@ interface LooseLayoutService {
   cancelDraft?: () => void;
   /** TASK-011B：室内装修视图/操作（与店外共用同一 StoreLayoutService 草稿）。 */
   getInteriorDraftView?: () => any;
+  getInteriorPlacementAnchor?: (worldX:number,worldY:number) => {readonly gridX:number;readonly gridY:number};
   getInteriorEffectSummary?: () => { readonly lines: readonly string[]; readonly ok?: boolean } | null;
   getExteriorEffectSummary?: () => { readonly lines: readonly string[]; readonly text: string; readonly ok?: boolean } | null;
   addInteriorModule?: (catalogId: string, gridX: number, gridY: number, rotation?: number) => { ok: boolean; issues?: readonly { message?: string; code?: string }[]; instance?: { id?: string } };
@@ -319,6 +320,7 @@ export class ExteriorEditorView {
     };
 
     const inside = this.mode === "interior";
+    const coarse = inside && !!view?.placementGrid;
     const tag = inside ? "Interior" : "Exterior";
     const fold = () => { this.folded = !this.folded; this.refresh(); };
     if (this.folded) {
@@ -338,7 +340,7 @@ export class ExteriorEditorView {
     };
     tile(0,0,4,"EditorTabInterior","店内",()=>this.setMode("interior"),inside);
     tile(0,1,4,"EditorTabExterior","店面",()=>this.setMode("exterior"),!inside);
-    tile(0,2,4,"Fine",this.fineGrid?"细格":"主格",()=>{this.fineGrid=!this.fineGrid;this.refresh()},this.fineGrid);
+    tile(0,2,4,"Fine",coarse?(this.fineGrid?"坐标关":"坐标开"):(this.fineGrid?"细格":"主格"),()=>{this.fineGrid=!this.fineGrid;this.refresh()},this.fineGrid);
     tile(0,3,4,"Fold","收起",fold);
     this.computeGridInfo(view);
     const modules = inside ? view?.modules : view?.frontage?.modules;
@@ -357,7 +359,8 @@ export class ExteriorEditorView {
       const options = view.catalog.filter((item:any)=>item.kind==="shelf" && item.shelfContainerId===selected.shelfContainerId);
       options.forEach((item:any,i:number)=>{
         const kind = item.shelfSpecCostCents ? String(item.displayName).slice(-2) : "原架";
-        const title = kind+" "+item.shelfCapacity+"件  "+item.footprint.cellsX+"×"+item.footprint.cellsY+"  ¥"+item.shelfSpecCostCents/100;
+        const fp=this.placementFootprint(view,item.footprint.cellsX,item.footprint.cellsY);
+        const title = kind+" "+item.shelfCapacity+"件  "+fp.cellsX+"×"+fp.cellsY+"  ¥"+item.shelfSpecCostCents/100;
         tile(1+Math.floor(i/2),i%2,2,"InteriorShelfSpec_"+item.id,title,()=>this.chooseShelfVariant(item.id),item.id===selected.catalogId,18);
       });
     } else if (inside) {
@@ -382,7 +385,8 @@ export class ExteriorEditorView {
     tile(3,2,3,tag+"Undo",view?.previewActive?"撤销红框":"撤销",()=>this.undo());
     const area=view?.extensions?.[0];
     if (inside && area) {
-      tile(4,0,2,"InteriorExpand_"+area.id,area.unlocked?"北区 +72格":"扩建 72格 ¥"+area.costCents/100,
+      const cells=Math.round(area.rect.width*area.rect.height/this.interiorGrid(view).cell**2);
+      tile(4,0,2,"InteriorExpand_"+area.id,area.unlocked?"北区 +"+cells+"格":"扩建 "+cells+"格 ¥"+area.costCents/100,
         ()=>{if(!area.unlocked)this.unlockExtension(area.id)},area.unlocked,20);
     } else {
       tile(4,0,2,"FacadePage",this.facadePage?"看门前摆件":"换招牌 / 墙饰",()=>{this.facadePage=!this.facadePage;this.refresh()});
@@ -396,7 +400,7 @@ export class ExteriorEditorView {
     const hint = blocked ? (info?.reason || shortIssue(issue))+" · 撤销红框"
       : this.noticeIsError ? this.notice : shelf ? (selected.shelfEnforceCategories ? "限售品类："+selected.productCategories.map((id:string)=>CATEGORY_SHORT[id]??"指定品类").join("/") : "换型保留库存和单价")
       : this.notice || summary?.lines?.[0] || "点空格放置 · 拖动物件移动";
-    addLabel(tag+"Notice",coords || (inside?"每大格 4×4 · 金框为固定区":"门前留出通道"),0,row(4)-step/2-13,w-20,24,18,GOLD,center);
+    addLabel(tag+"Notice",coords || (inside?(coarse?view.placementGrid.cols+"×"+view.placementGrid.rows+" 基础格 · 金框固定":"每大格 4×4 · 金框为固定区"):"门前留出通道"),0,row(4)-step/2-13,w-20,24,18,GOLD,center);
     addLabel(tag+"Accessibility",hint,0,row(4)-step/2-39,w-22,25,18,blocked||this.noticeIsError?RED:MINT,center);
     const cost=(this.service.draftCost?.()??0)/100;
     addButton(tag+"Confirm",blocked?"位置无效":cost?"确认 ¥"+cost:inside?"确认装修":"确认摆放",-77,-top+step/2+5,222,step-5,
@@ -416,6 +420,23 @@ export class ExteriorEditorView {
 
   // ---- TASK-025：网格/行列/候选格预览 ------------------------------------------------
 
+  private interiorGrid(view:any):{cell:number;ox:number;oy:number;canonical:number;coarse:boolean} {
+    const space=view?.placementGrid??view?.gridSpace;
+    return {cell:Number(space?.cellSize)||16,ox:Number(space?.originX)||0,oy:Number(space?.originY)||0,canonical:Number(view?.gridSize)||16,coarse:!!view?.placementGrid};
+  }
+  private placementCoords(view:any,gx:number,gy:number):{gridX:number;gridY:number}{
+    const {cell,ox,oy,canonical}=this.interiorGrid(view);
+    return {gridX:(gx*canonical-ox)/cell,gridY:(gy*canonical-oy)/cell};
+  }
+  private canonicalPlacement(view:any,gx:number,gy:number):{readonly gridX:number;readonly gridY:number}{
+    const {cell,ox,oy,canonical}=this.interiorGrid(view);
+    return this.service.getInteriorPlacementAnchor?.(ox+(gx+.5)*cell,oy+(gy+.5)*cell)??{gridX:(ox+gx*cell)/canonical,gridY:(oy+gy*cell)/canonical};
+  }
+  private placementFootprint(view:any,cx:number,cy:number):{cellsX:number;cellsY:number}{
+    const {cell,canonical}=this.interiorGrid(view);
+    return {cellsX:cx*canonical/cell,cellsY:cy*canonical/cell};
+  }
+
   private candidateGridInfo(view: any): { gridX: number; gridY: number; rotation: number; cellsX: number; cellsY: number } | null {
     if (this.mode === "interior") {
       if (this.drag !== null) {
@@ -429,9 +450,8 @@ export class ExteriorEditorView {
         if (entry === undefined) return null;
         const swap = Math.abs(drag.rotation % 180) === 90;
         return {
-          gridX: drag.gridX, gridY: drag.gridY, rotation: drag.rotation,
-          cellsX: swap ? entry.footprint.cellsY : entry.footprint.cellsX,
-          cellsY: swap ? entry.footprint.cellsX : entry.footprint.cellsY,
+          ...this.placementCoords(view,drag.gridX,drag.gridY), rotation: drag.rotation,
+          ...this.placementFootprint(view,swap ? entry.footprint.cellsY : entry.footprint.cellsX,swap ? entry.footprint.cellsX : entry.footprint.cellsY),
         };
       }
       if (this.selectedModuleId !== null) {
@@ -440,9 +460,8 @@ export class ExteriorEditorView {
           const rectWidth = Number(mod.rect?.width);
           const rectHeight = Number(mod.rect?.height);
           return {
-            gridX: mod.gridX, gridY: mod.gridY, rotation: Number(mod.rotation) || 0,
-            cellsX: Math.max(1, Math.round(Number(mod.footprint?.cellsX ?? (Number.isFinite(rectWidth) ? rectWidth / 16 : 1)))),
-            cellsY: Math.max(1, Math.round(Number(mod.footprint?.cellsY ?? (Number.isFinite(rectHeight) ? rectHeight / 16 : 1)))),
+            ...this.placementCoords(view,mod.gridX,mod.gridY), rotation: Number(mod.rotation) || 0,
+            ...this.placementFootprint(view,Number(mod.footprint?.cellsX ?? (Number.isFinite(rectWidth) ? rectWidth / this.interiorGrid(view).canonical : 1)),Number(mod.footprint?.cellsY ?? (Number.isFinite(rectHeight) ? rectHeight / this.interiorGrid(view).canonical : 1))),
           };
         }
       }
@@ -491,11 +510,11 @@ export class ExteriorEditorView {
         if (entry !== undefined) {
           const rotation = Number(previewModule.rotation) || 0;
           const swap = Math.abs(rotation % 180) === 90;
-          candidate = {
-            gridX: Number(previewModule.gridX), gridY: Number(previewModule.gridY), rotation,
-            cellsX: swap ? Number(entry.footprint.cellsY) : Number(entry.footprint.cellsX),
-            cellsY: swap ? Number(entry.footprint.cellsX) : Number(entry.footprint.cellsY),
-          };
+          const fp={cellsX:swap ? Number(entry.footprint.cellsY) : Number(entry.footprint.cellsX),cellsY:swap ? Number(entry.footprint.cellsX) : Number(entry.footprint.cellsY)};
+          candidate = this.mode==="interior" ? {
+            ...this.placementCoords(view,Number(previewModule.gridX),Number(previewModule.gridY)),rotation,
+            ...this.placementFootprint(view,fp.cellsX,fp.cellsY)
+          } : {gridX:Number(previewModule.gridX),gridY:Number(previewModule.gridY),rotation,...fp};
         }
       }
     }
@@ -538,7 +557,7 @@ export class ExteriorEditorView {
     if (this.callbacks.indoor === true && this.mode === "exterior") return; // 店内门面草稿在面板内自带 16px 网格
     let ox = 0; let oy = 0; let cols = 0; let rows = 0; let cell = 16;
     if (this.mode === "interior") {
-      const space = view?.gridSpace;
+      const space = view?.placementGrid??view?.gridSpace;
       if (space === undefined || space === null) return;
       ox = Number(space.originX); oy = Number(space.originY); cols = Number(space.cols); rows = Number(space.rows); cell = Number(space.cellSize) || 16;
     } else {
@@ -553,6 +572,7 @@ export class ExteriorEditorView {
     node.setPosition(0, 0, 0);
     const g = node.addComponent(Graphics);
     const iso = this.mode==="interior" && isShopIsoRoot(parent);
+    const coarse=this.mode==="interior"&&!!view?.placementGrid;
     const point=(x:number,y:number)=>iso?projectShopPoint(x,y):{x,y};
     const move=(x:number,y:number)=>{const p=point(x,y);g.moveTo(p.x,p.y);};
     const line=(x:number,y:number)=>{const p=point(x,y);g.lineTo(p.x,p.y);};
@@ -567,6 +587,7 @@ export class ExteriorEditorView {
     };
     shade({x:ox,y:oy,width:cols*cell,height:rows*cell},new Color(23,70,72,iso?14:49),GOLD);
     for (const region of view.fixedRegions ?? []) {
+      if(coarse&&region.kind==="wall")continue;
       shade(region.rect, region.kind==="entrance"?new Color(255,215,100,90):new Color(61,46,37,103),GOLD);
     }
     if(view.frontage) shade(view.frontage.doorClearance,new Color(255,215,100,98),GOLD);
@@ -577,7 +598,7 @@ export class ExteriorEditorView {
     const focus = this.lastGridInfo;
     const lines = (vertical:boolean, length:number, extent:number) => {
       for(let n=0;n<=length;n++){
-        const major=n%4===0;
+        const major=coarse||n%4===0;
         const start=focus ? (vertical?focus.gridX:focus.gridY) : 0;
         const end=start+(focus ? (vertical?focus.cellsX:focus.cellsY) : 0);
         const local=!!focus && n>=start-2 && n<=end+2;
@@ -595,6 +616,13 @@ export class ExteriorEditorView {
     lines(true,cols,rows); lines(false,rows,cols);
     for (const area of view.extensions ?? []) {
       shade(area.rect,area.unlocked ? new Color(46,166,120,115) : new Color(40,43,47,100),area.unlocked?MINT:GOLD);
+      if(coarse){
+        if(!area.unlocked){
+          for(let x=area.rect.x;x<area.rect.x+area.rect.width;x+=cell)
+            shade({x,y:area.rect.y,width:cell,height:area.rect.height},new Color(40,43,47,15),GOLD);
+        }
+        continue;
+      }
       const title = new Node("BayState"); title.layer = node.layer; title.parent = node;
       const p=point(area.rect.x+area.rect.width/2,area.rect.y+area.rect.height/2);title.setPosition(p.x,p.y,0);
       const label=title.addComponent(Label);label.fontSize=19;label.lineHeight=24;
@@ -639,14 +667,14 @@ export class ExteriorEditorView {
       }
     }
     // 每 4 格的 1 基行列刻度（少字）。
-    for (let col = 0; col < cols; col += 4) {
+    for (let col = 0; col < cols && !(coarse&&this.fineGrid); col += coarse?1:4) {
       const labelNode = new Node(`GridCol_${col + 1}`); labelNode.layer = parent.layer; labelNode.parent = node;
       labelNode.addComponent(UITransform).setContentSize(26, 12);
       const p=point(ox + (col + 0.5) * cell,oy-10);labelNode.setPosition(p.x,p.y,0);
       const label = labelNode.addComponent(Label);
       label.string = String(col + 1); label.fontSize = 10; label.lineHeight = 12; label.useSystemFont = true; label.color = CREAM;
     }
-    for (let row = 0; row < rows; row += 4) {
+    for (let row = 0; row < rows && !(coarse&&this.fineGrid); row += coarse?1:4) {
       const labelNode = new Node(`GridRow_${row + 1}`); labelNode.layer = parent.layer; labelNode.parent = node;
       labelNode.addComponent(UITransform).setContentSize(26, 12);
       const p=point(ox-14,oy+(row+0.5)*cell);labelNode.setPosition(p.x,p.y,0);
@@ -922,18 +950,16 @@ export class ExteriorEditorView {
     const entry = decorations.find((item) => item.id === catalogId);
     if (entry === undefined) return null;
     const swapped = Math.abs(rotation % 180) === 90;
-    const cellsX = swapped ? Number(entry.footprint?.cellsY ?? 1) : Number(entry.footprint?.cellsX ?? 1);
-    const cellsY = swapped ? Number(entry.footprint?.cellsX ?? 1) : Number(entry.footprint?.cellsY ?? 1);
-    const cell=Number(view?.gridSpace?.cellSize)||16,ox=Number(view?.gridSpace?.originX)||0,oy=Number(view?.gridSpace?.originY)||0;
-    const gridX = Math.round((worldX-ox) / cell - cellsX / 2);
-    const gridY = Math.round((worldY-oy) / cell - cellsY / 2);
-    return { gridX, gridY, cellsX, cellsY };
+    const {cellsX,cellsY}=this.placementFootprint(view,swapped?Number(entry.footprint?.cellsY??1):Number(entry.footprint?.cellsX??1),swapped?Number(entry.footprint?.cellsX??1):Number(entry.footprint?.cellsY??1));
+    const {cell,ox,oy}=this.interiorGrid(view);
+    const gx=Math.round((worldX-ox)/cell-cellsX/2),gy=Math.round((worldY-oy)/cell-cellsY/2);
+    return {...this.canonicalPlacement(view,gx,gy),cellsX,cellsY};
   }
 
   private handleInteriorPointerStart(worldX: number, worldY: number, pickedId?:string, isoLift=0): boolean {
     const view = this.readView();
     const modules: any[] = Array.isArray(view?.modules) ? view.modules : [];
-    const cell=Number(view?.gridSpace?.cellSize)||16,ox=Number(view?.gridSpace?.originX)||0,oy=Number(view?.gridSpace?.originY)||0;
+    const {cell,ox,oy}=this.interiorGrid(view);
     // 命中已有模块优先（最后绘制/列表末尾者优先）。
     for (let i = modules.length - 1; i >= 0; i -= 1) {
       const mod = modules[i];
@@ -958,8 +984,9 @@ export class ExteriorEditorView {
         mode: "add", catalogId: this.selectedPaletteCatalogId, offsetGx: 0, offsetGy: 0,
         rotation: this.placementRotation, gridX: target.gridX, gridY: target.gridY, moved: false,
       };
-      this.drag.offsetGx = Math.max(0, Math.min(target.cellsX - 1, Math.floor((worldX - ox - target.gridX * cell) / cell)));
-      this.drag.offsetGy = Math.max(0, Math.min(target.cellsY - 1, Math.floor((worldY - oy - target.gridY * cell) / cell)));
+      const anchor=this.placementCoords(view,target.gridX,target.gridY);
+      this.drag.offsetGx = Math.max(0, Math.min(target.cellsX - 1, Math.floor((worldX - ox) / cell)-anchor.gridX));
+      this.drag.offsetGy = Math.max(0, Math.min(target.cellsY - 1, Math.floor((worldY - oy) / cell)-anchor.gridY));
       this.previewAt(worldX, worldY);
       this.updateGridPreview();
       return true;
@@ -1067,9 +1094,8 @@ export class ExteriorEditorView {
     const drag = this.drag;
     if (drag === null) return null;
     if (this.mode === "interior") {
-      const view=this.readView(),cell=Number(view?.gridSpace?.cellSize)||16,ox=Number(view?.gridSpace?.originX)||0,oy=Number(view?.gridSpace?.originY)||0;
-      const gridX = Math.floor((worldX-ox) / cell) - drag.offsetGx;
-      const gridY = Math.floor((worldY-oy) / cell) - drag.offsetGy;
+      const view=this.readView(),{cell,ox,oy}=this.interiorGrid(view);
+      const {gridX,gridY}=this.canonicalPlacement(view,Math.floor((worldX-ox) / cell) - drag.offsetGx,Math.floor((worldY-oy) / cell) - drag.offsetGy);
       drag.gridX = gridX;
       drag.gridY = gridY;
       try {

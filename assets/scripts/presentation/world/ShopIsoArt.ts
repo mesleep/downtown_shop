@@ -1,4 +1,5 @@
 import { Color, Graphics, Node, UITransform } from "cc";
+import type { StoreLayoutDefinition } from "../../domain/layout/StoreLayoutTypes";
 import type { RegionDefinition } from "../../domain/world/RegionDefinition";
 import { projectShopPoint, projectShopRect, type IsoRect, setIsoFootprint } from "./ShopIsoProjection";
 type Point = {readonly x:number;readonly y:number};
@@ -87,22 +88,40 @@ function boxRaised(g:Graphics,r:IsoRect,base:number,h:number,colors:readonly [Co
   quad(g,a,b,base,base+h,colors[1],ink);quad(g,b,c,base,base+h,colors[2],ink);
   isoPolygon(g,p.map(q=>raise(q,base+h)),colors[0],ink);
 }
-export function drawIsoFloor(g:Graphics,region:RegionDefinition):void{
+export function drawIsoFloor(g:Graphics,region:RegionDefinition,definition?:StoreLayoutDefinition):void{
+  const grid=definition?.interiorPlacementGrid;
   const w=region.gridWidth*region.tileSize,h=region.gridHeight*region.tileSize;
-  const boundary={x:0,y:0,width:w,height:h};
+  const boundary=grid===undefined?{x:0,y:0,width:w,height:h}:{x:grid.origin.x,y:grid.origin.y,width:grid.cols*grid.cellSize,height:grid.maxRows*grid.cellSize};
   g.fillColor=new Color(27,44,40);g.rect(-1800,-1800,3600,3600);g.fill();
   isoPolygon(g,projectShopRect(boundary).map(p=>({x:p.x+5,y:p.y-10})),new Color(17,32,30));
   isoGroundRect(g,boundary,new Color(205,169,120),ink,2);
-  // Decorative 32px tile pattern; edit grid is separately derived from actual 16px geometry.
-  for(let y=0;y<h;y+=32)for(let x=0;x<w;x+=32){
-    const r={x,y,width:Math.min(32,w-x),height:Math.min(32,h-y)};
-    const tone=(x/32+y/32)%2?new Color(222,194,151):new Color(215,184,139);
-    isoGroundRect(g,r,tone,new Color(195,163,119),.55);
+  // In the coarse room every visible diamond is one actual physical placement square.
+  // Legacy room uses the original 32px decorative pattern; its 16px editing grid remains separate.
+  const size=grid?.cellSize??32;
+  for(let gy=0;gy<boundary.height;gy+=size)for(let gx=0;gx<boundary.width;gx+=size){
+    const r={x:boundary.x+gx,y:boundary.y+gy,width:Math.min(size,boundary.width-gx),height:Math.min(size,boundary.height-gy)};
+    const tone=(gx/size+gy/size)%2?new Color(222,194,151):new Color(215,184,139);
+    isoGroundRect(g,r,tone,new Color(195,163,119),grid?1:.55);
   }
-  // High walls on the far sides; near walls are a low cutaway. Collisions remain in logical data.
-  const walls=region.obstacles.filter(o=>o.kind==="wall"&&!o.id.startsWith("closed_"));
-  walls.filter(o=>o.id==="wall_left"||o.id==="wall_top").forEach(o=>box(g,o,46,[new Color(203,186,148),new Color(157,149,113),new Color(125,134,107)]));
-  walls.filter(o=>o.id!=="wall_left"&&o.id!=="wall_top").forEach(o=>box(g,o,6,[new Color(178,144,95),new Color(131,103,68),new Color(111,91,62)]));
+  const far=[new Color(203,186,148),new Color(157,149,113),new Color(125,134,107)] as const;
+  const near=[new Color(178,144,95),new Color(131,103,68),new Color(111,91,62)] as const;
+  if(grid!==undefined){
+    const {x,y,width,height}=boundary,t=16;
+    const entry=definition!.fixedRegions.find(r=>r.kind==="entrance")?.rect;
+    const doorX=entry?.x??x+width/2-80,doorW=entry?.width??160;
+    const pad={x:doorX,y:entry?.y??0,width:doorW,height:y-(entry?.y??0)};
+    if(pad.height>0)isoGroundRect(g,pad,new Color(183,154,114),ink,1);
+    // The real collision slabs remain authoritative but they are invisible outside the room.
+    box(g,{x:x-t,y,width:t,height},46,far);
+    box(g,{x:x-t,y:y+height,width:width+t*2,height:t},46,far);
+    box(g,{x:x+width,y,width:t,height},6,near);
+    if(doorX>x)box(g,{x,y:y-t,width:doorX-x,height:t},6,near);
+    if(doorX+doorW<x+width)box(g,{x:doorX+doorW,y:y-t,width:x+width-doorX-doorW,height:t},6,near);
+  }else{
+    const walls=region.obstacles.filter(o=>o.kind==="wall"&&!o.id.startsWith("closed_"));
+    walls.filter(o=>o.id==="wall_left"||o.id==="wall_top").forEach(o=>box(g,o,46,far));
+    walls.filter(o=>o.id!=="wall_left"&&o.id!=="wall_top").forEach(o=>box(g,o,6,near));
+  }
 }
 export function addIsoProp(parent:Node,name:string,rect:IsoRect,kind:string,key:string):Node{
   const node=new Node(name);node.layer=parent.layer;node.parent=parent;node.addComponent(UITransform);

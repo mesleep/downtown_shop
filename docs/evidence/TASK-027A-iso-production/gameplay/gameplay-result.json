@@ -1,0 +1,201 @@
+{
+  "checks": [
+    {
+      "label": "player walks behind long rack, natural back-to-front queue",
+      "pass": true,
+      "detail": {
+        "p": {
+          "x": 271.33666848063297,
+          "y": 506.3302770973839
+        },
+        "region": "scene_shop",
+        "blocked": false,
+        "face": "left",
+        "column": 3,
+        "children": [
+          "MapGraphics",
+          "SeasonDecorationLayer",
+          "TownBase_closed_north_bay",
+          "TownBase_IsoDoor",
+          "Player",
+          "TownProp_shelf_snacks_main",
+          "TownProp_storage_rack",
+          "TownProp_shelf_daily_main",
+          "TownProp_shelf_stationery_main",
+          "Employee",
+          "TownProp_checkout_counter",
+          "PlayerLabel",
+          "EmployeeLabel",
+          "TownLabel_checkout_counter_label",
+          "TownLabel_storage_rack_label",
+          "TownLabel_closed_north_bay_label",
+          "TownLabel_shelf_daily_main_label",
+          "TownLabel_shelf_snacks_main_label",
+          "TownLabel_shelf_stationery_main_label",
+          "TownLabel_IsoDoor_label",
+          "CheckoutProgressView",
+          "TownUpper_DoorHighlight",
+          "TownUpper_DoorPrompt"
+        ]
+      }
+    },
+    {
+      "label": "player walks in front of long rack and is drawn after it",
+      "pass": true,
+      "detail": {
+        "p": {
+          "x": 268.30362446277104,
+          "y": 387.58895321558845
+        },
+        "region": "scene_shop",
+        "blocked": false,
+        "face": "left",
+        "column": 3,
+        "children": [
+          "MapGraphics",
+          "SeasonDecorationLayer",
+          "TownBase_closed_north_bay",
+          "TownBase_IsoDoor",
+          "TownProp_shelf_snacks_main",
+          "Player",
+          "TownProp_storage_rack",
+          "TownProp_shelf_daily_main",
+          "TownProp_shelf_stationery_main",
+          "Employee",
+          "TownProp_checkout_counter",
+          "PlayerLabel",
+          "EmployeeLabel",
+          "TownLabel_checkout_counter_label",
+          "TownLabel_storage_rack_label",
+          "TownLabel_closed_north_bay_label",
+          "TownLabel_shelf_daily_main_label",
+          "TownLabel_shelf_snacks_main_label",
+          "TownLabel_shelf_stationery_main_label",
+          "TownLabel_IsoDoor_label",
+          "CheckoutProgressView",
+          "TownUpper_DoorHighlight",
+          "TownUpper_DoorPrompt"
+        ]
+      }
+    },
+    {
+      "label": "shelf collision blocks physical traversal",
+      "pass": true,
+      "detail": {
+        "before": {
+          "x": 268.30362446277104,
+          "y": 387.58895321558845
+        },
+        "after": {
+          "x": 224.70278055530278,
+          "y": 406
+        },
+        "blocked": false
+      }
+    },
+    {
+      "label": "shop door routes to existing street scene",
+      "pass": true
+    },
+    {
+      "label": "street entrance routes to existing wholesale market",
+      "pass": true
+    },
+    {
+      "label": "actual purchase UI bought 10 goods x5",
+      "pass": true,
+      "detail": {
+        "wallet": 93050,
+        "warehouse": 50,
+        "shelves": 0,
+        "ledger": 1
+      }
+    },
+    {
+      "label": "market/street/shop full round trip",
+      "pass": true
+    },
+    {
+      "label": "actual full-shop restock UI transfers purchased inventory",
+      "pass": true,
+      "detail": {
+        "warehouse": 0,
+        "shelves": 50,
+        "wallet": 93050
+      }
+    },
+    {
+      "label": "actual customer simulation walks without traversing rack and auto checkout sells stock",
+      "pass": true,
+      "detail": {
+        "samples": 164,
+        "crossed": 0,
+        "last": {
+          "sales": 1,
+          "customers": [
+            {
+              "id": "customer_000004",
+              "status": "leaving",
+              "orderId": null,
+              "pathHead": "customer_queue_01",
+              "pathTail": "customer_exit",
+              "position": {
+                "x": 728,
+                "y": 72
+              }
+            },
+            {
+              "id": "customer_000005",
+              "status": "walking_to_queue",
+              "orderId": "store_order_shop_main_customer_000005_1",
+              "pathHead": "customer_east",
+              "pathTail": "customer_queue_01",
+              "position": {
+                "x": 616,
+                "y": 328
+              }
+            },
+            {
+              "id": "customer_000006",
+              "status": "browsing",
+              "orderId": null,
+              "pathHead": "customer_entrance",
+              "pathTail": "customer_east",
+              "position": {
+                "x": 616,
+                "y": 328
+              }
+            }
+          ],
+          "stock": 49,
+          "time": {
+            "dayIndex": 0,
+            "minuteOfDay": 638
+          },
+          "staff": {
+            "task": "cashier",
+            "onDuty": true,
+            "stationedAtCheckout": true
+          }
+        }
+      }
+    },
+    {
+      "label": "actual save/refresh/continue preserves sold inventory and ledger",
+      "pass": true,
+      "detail": {
+        "warehouse": 0,
+        "shelves": 49,
+        "sales": 1,
+        "region": "scene_shop"
+      }
+    },
+    {
+      "label": "no page/network errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "url": "http://127.0.0.1:18028/town-shop-027a-r2/"
+}
