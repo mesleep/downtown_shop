@@ -1,3 +1,4 @@
+import {EQUIPMENT_GROWTH_CATALOG} from "../shop/CheckoutDeviceCatalog";
 import { parseCalendarConfig, type CalendarConfig } from "../time/GameCalendar";
 import type { GameTime } from "../time/GameTime";
 import {
@@ -1488,4 +1489,19 @@ export function extendGameConfigMerchandise(
     base.getShops(), base.getRegionRegistry(), { schemaVersion: 1, archetypes: base.getCustomerArchetypes() }, base.getCustomerSpawnRules(),
     base.getCustomerRoutes(), base.getCheckoutRules(), base.getEmployees(), base.getFinanceRules(), base.getGrowthRules(),
     layout, base.getStoreLayoutDiagnostics());
+}
+
+
+/** Opt-in, validated configuration overlay; legacy registry values are not modified. */
+export function withEquipmentGrowthConfig(base:GameConfigRegistry):GameConfigRegistry{
+ if(base.getEquipmentGrowthCatalog())return base;
+ const catalog=EQUIPMENT_GROWTH_CATALOG;
+ base.getEquipmentById(catalog.checkoutDevice.equipmentId);
+ if(base.getCheckoutRules().scanEquipmentId!==catalog.checkoutDevice.equipmentId||base.getStoreLayout().fixedRegions.filter(r=>r.kind==="checkout").length!==1||
+   base.getShops().some(shop=>shop.initialEquipmentIds.includes(catalog.checkoutDevice.equipmentId)))throw Error("INVALID_EQUIPMENT_GROWTH_HOST");
+ const balance=parseBalance({schemaVersion:1,balance:{...base.getBalance(),initialFundsCents:catalog.initialFundsCents}});
+ const growth=validateGrowthRules({schemaVersion:1,rules:base.getGrowthRules().rules.map(r=>({...r,unlockEquipmentIds:r.unlockEquipmentIds.filter(id=>id!==catalog.checkoutDevice.equipmentId)}))});
+ const manifest={...base.getManifest(),contentVersion:base.getContentVersion()+"+"+catalog.revision};
+ return new GameConfigRegistry(manifest,balance,base.getCategories(),base.getItems(),base.getSuppliers(),base.getEquipment(),base.getShopLevels(),base.getShops(),base.getRegionRegistry(),
+  {schemaVersion:1,archetypes:base.getCustomerArchetypes()},base.getCustomerSpawnRules(),base.getCustomerRoutes(),base.getCheckoutRules(),base.getEmployees(),base.getFinanceRules(),growth,base.getStoreLayout(),base.getStoreLayoutDiagnostics(),catalog);
 }

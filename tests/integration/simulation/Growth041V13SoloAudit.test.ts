@@ -24,13 +24,14 @@ function pathTo(region:RegionDefinition,current:WorldPosition,goal:(p:WorldPosit
  // Compress straight safe segments to model continuous walking rather than reaccelerating on every cell.
  const reduced:WorldPosition[]=[];for(let i=0;i<path.length;i++){const a=path[i-1],b=path[i],c=path[i+1];if(a&&b&&c&&b.x-a.x===c.x-b.x&&b.y-a.y===c.y-b.y)continue;reduced.push(b!);}return reduced;
 }
-it.runIf(process.env.AUDIT_041_V13==="1")("real v13 manual work, market trips, 7-day self-operation",async()=>{
- const scanPrice=process.env.AUDIT_041_V13_PRICE==="50"?5000:7000, reserve=5000;
+it.runIf(process.env.AUDIT_041_V13==="1"||process.env.AUDIT_041_V16==="1")("real manual work, market trips, 7-day self-operation",async()=>{
+ const independent=process.env.AUDIT_041_V16==="1";
+ const scanPrice=independent||process.env.AUDIT_041_V13_PRICE==="50"?5000:7000, reserve=5000;
  const seeds=process.env.AUDIT_041_V13_ONE==="1"?[2654435769]:[2654435769,3001,8009];
  for(const seed of seeds){
  const raw=readProductionConfigRaw(),collections=new Map(raw.collections),bal=collections.get("balance") as {balance:{initialRandomSeed:number;initialFundsCents:number}},growth=collections.get("growth_rules") as {rules:{upgradeCostCents:number;warehouseCapacityBonus:number;shelfCapacityBonus:number}[]};
- bal.balance.initialRandomSeed=seed;bal.balance.initialFundsCents=12000;growth.rules[0]!.upgradeCostCents=scanPrice;growth.rules[0]!.warehouseCapacityBonus=0;growth.rules[0]!.shelfCapacityBonus=0;
- const config=buildGameConfigRegistry(raw.manifest,collections),r=GameRuntime.createNewFromConfig(config,undefined,undefined,undefined,"coarse80-v1","physical-v1","crowd-v1","management-v1","prepared-food-v1","manual-work-v1","solo-start-v1"),e=r.economy,shop=config.getPrimaryShop(),items=config.getItems().filter(x=>x.unlockShopLevel===1);
+ bal.balance.initialRandomSeed=seed;bal.balance.initialFundsCents=12000;if(!independent){growth.rules[0]!.upgradeCostCents=scanPrice;growth.rules[0]!.warehouseCapacityBonus=0;growth.rules[0]!.shelfCapacityBonus=0;}
+ const config=buildGameConfigRegistry(raw.manifest,collections),r=GameRuntime.createNewFromConfig(config,undefined,undefined,undefined,"coarse80-v1","physical-v1","crowd-v1","management-v1","prepared-food-v1","manual-work-v1","solo-start-v1",independent?"scheduled-work-v1":undefined,independent?"endurance-v1":undefined,independent?"equipment-growth-v1":undefined),e=r.economy,shop=config.getPrimaryShop(),items=config.getItems().filter(x=>x.unlockShopLevel===1);
  const work=r.manualWork!,buckets=emptyBuckets(),dayRows:unknown[]=[],trips:{out:number;buy:number;back:number;quantity:number;cost:number}[]=[];
  let minimum=12000,dayMin=12000,firstEligible:number|null=null,firstAffordable:number|null=null,boughtAt:number|null=null,afterUpgrade:number|null=null,purchases=0,units=0,partial=0,denied=0,hauls=0,haulUnits=0,answered=0,previous=r.customerSimulation.getOperatingStatistics();
  const startWallet=e.getWalletBalanceCents();
@@ -38,8 +39,8 @@ it.runIf(process.env.AUDIT_041_V13==="1")("real v13 manual work, market trips, 7
  const cash=()=>{minimum=Math.min(minimum,e.getWalletBalanceCents());dayMin=Math.min(dayMin,e.getWalletBalanceCents());};
  const eligibility=()=>{
    if(boughtAt!==null)return;
-   const q=e.getUpgradeQuote();if(q.eligible&&e.getWalletBalanceCents()>=scanPrice&&firstEligible===null)firstEligible=minute();
-   if(q.eligible&&e.getWalletBalanceCents()>=scanPrice+reserve&&firstAffordable===null)firstAffordable=minute();
+   const ok=independent?purchases>0:e.getUpgradeQuote().eligible;if(ok&&e.getWalletBalanceCents()>=scanPrice&&firstEligible===null)firstEligible=minute();
+   if(ok&&e.getWalletBalanceCents()>=scanPrice+reserve&&firstAffordable===null)firstAffordable=minute();
  };
  function advance(bucket:Bucket,ms?:number){
    const before=minute(),active=r.checkoutService.getActive();
@@ -122,7 +123,7 @@ it.runIf(process.env.AUDIT_041_V13==="1")("real v13 manual work, market trips, 7
    }
  }
  function stand(){if(r.checkoutService.getOperatorId()==="player")return;const report=validateStoreLayoutAccessibility(r.storeLayout.getSnapshot(),r.storeLayout.getDefinition());walkCell(report.checkoutReachCell!,"checkout_walk");if(!work.enterCheckout()){advance("checkout_wait");expect(work.enterCheckout()).toBe(true);}}
- function maybeBuy(){if(boughtAt===null&&firstAffordable!==null&&e.getWalletBalanceCents()>=scanPrice+reserve&&e.getUpgradeQuote().eligible){drain();e.upgradeShop({upgradeId:"solo-audit-scan-proxy",shopId:e.shopId},r.session.getTime());boughtAt=minute();afterUpgrade=e.getWalletBalanceCents();cash();}}
+ function maybeBuy(){if(boughtAt===null&&firstAffordable!==null&&e.getWalletBalanceCents()>=scanPrice+reserve&&(independent||e.getUpgradeQuote().eligible)){drain();if(independent){for(let i=0;i<5&&!r.checkoutDevices!.quote().eligible;i++)advance("checkout_wait");if(!r.checkoutDevices!.quote().eligible)return;r.checkoutDevices!.purchase("solo-audit-real-scanner");expect(e.getShopLevel()).toBe(1);}else e.upgradeShop({upgradeId:"solo-audit-scan-proxy",shopId:e.shopId},r.session.getTime());boughtAt=minute();afterUpgrade=e.getWalletBalanceCents();cash();}}
  expect(r.getEmployeeAutomations()).toEqual([]);
  for(let day=0;day<7;day++){
    const start=day*1440+480,end=day*1440+1200;
@@ -140,6 +141,6 @@ it.runIf(process.env.AUDIT_041_V13==="1")("real v13 manual work, market trips, 7
  expect(r.employment!.getContracts()).toHaveLength(0);expect(r.employment!.getBills()).toHaveLength(0);
  const ledger=e.getLedgerEntries(),sum=(key:"revenueCents"|"costOfGoodsSoldCents"|"operatingExpenseCents"|"cashDeltaCents")=>ledger.reduce((n,row)=>n+row[key],0);
  expect(startWallet+sum("cashDeltaCents")).toBe(e.getWalletBalanceCents());
- console.log("SOLO041V13",JSON.stringify({seed,scanPrice,reserve,minimum,finalCash:e.getWalletBalanceCents(),firstEligible,firstAffordable,boughtAt,afterUpgrade,purchases,units,partial,denied,hauls,haulUnits,answered,revenue:sum("revenueCents"),cogs:sum("costOfGoodsSoldCents"),expense:sum("operatingExpenseCents"),cashDelta:sum("cashDeltaCents"),sales:ledger.filter(x=>x.type==="sale").length,buckets,trips,dayRows}));
+ console.log(independent?"SOLO041V16":"SOLO041V13",JSON.stringify({seed,scanPrice,reserve,minimum,finalCash:e.getWalletBalanceCents(),firstEligible,firstAffordable,boughtAt,afterUpgrade,purchases,units,partial,denied,hauls,haulUnits,answered,revenue:sum("revenueCents"),cogs:sum("costOfGoodsSoldCents"),expense:sum("operatingExpenseCents"),cashDelta:sum("cashDeltaCents"),sales:ledger.filter(x=>x.type==="sale").length,buckets,trips,dayRows}));
  }
 },180000);

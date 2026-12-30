@@ -6,6 +6,7 @@ import type { GameTime } from "../time/GameTime";
 
 export const ECONOMY_SNAPSHOT_SCHEMA_VERSION = 1 as const;
 export const FOOD_ECONOMY_SNAPSHOT_SCHEMA_VERSION = 2 as const;
+export const EQUIPMENT_ECONOMY_SNAPSHOT_SCHEMA_VERSION=3 as const;
 
 export interface RetailPriceState {
   readonly itemId: string;
@@ -150,6 +151,12 @@ export interface FoodPreparationView {
   readonly wasteCostCents: MoneyCents;
 }
 
+export interface PurchaseCheckoutDeviceCommand {readonly purchaseId:string;readonly shopId:string;readonly equipmentId:string;readonly slotId:string;}
+export interface InstalledCheckoutDevice {readonly instanceId:string;readonly equipmentId:string;readonly slotId:string;readonly purchaseTransactionId:string;}
+export interface EquipmentPurchaseTransactionRecord extends PurchaseCheckoutDeviceCommand {
+ readonly transactionId:string;readonly type:"equipment_purchase";readonly fingerprint:string;readonly instanceId:string;readonly amountCents:MoneyCents;readonly gameTime:GameTime;
+}
+export interface PurchaseCheckoutDeviceResult extends InstalledCheckoutDevice {readonly amountCents:MoneyCents;readonly idempotent:boolean;}
 export type EconomyTransactionRecord =
   | PurchaseTransactionRecord
   | SaleTransactionRecord
@@ -157,16 +164,18 @@ export type EconomyTransactionRecord =
   | ExpenseTransactionRecord
   | UpgradeTransactionRecord
   | StoreLayoutTransactionRecord
+  | EquipmentPurchaseTransactionRecord
   | FoodPreparationTransactionRecord
   | FoodReadyTransactionRecord
   | FoodWasteTransactionRecord;
 
 /** 独立经营快照 v1；完整存档/跨系统整合留给 TASK-012。 */
 export interface EconomySnapshot {
-  readonly schemaVersion: 1 | 2;
+  readonly schemaVersion: 1 | 2 | 3;
   readonly shopId: string;
   readonly shopLevel: number;
   readonly equipmentIds: readonly string[];
+  readonly installedCheckoutDevices?:readonly InstalledCheckoutDevice[];
   readonly walletBalanceCents: MoneyCents;
   readonly retailPrices: readonly RetailPriceState[];
   readonly containers: readonly InventoryContainerState[];
@@ -189,6 +198,7 @@ export interface DailyOperatingSummary {
   readonly netProfitCents: MoneyCents;
   /** v2 热食实际损耗（非现金流，已扣原料成本），不计销售成本。 */
   readonly foodWasteCents?: MoneyCents;
+  readonly equipmentCapitalSpendingCents?:MoneyCents;
   /** 当日钱包现金净变化 = 销售收款 − 采购支出；销售成本不是第二笔现金流出。 */
   readonly netCashChangeCents: MoneyCents;
   /** 查询时点当前剩余库存价值（非历史估值）。 */

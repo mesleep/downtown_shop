@@ -183,11 +183,12 @@ export class CheckoutService {
   public setScheduledStartGuard(guard:(id:string,duration?:number)=>boolean):void{this.canStartScheduled=guard;}
   private hasScanEquipment(): boolean {
     // 设备解锁状态由统一经济核心保存；初始仅基础收银，升级解锁扫码设备后生效。
-    return this.economy.getEquipmentIds().includes(this.rules.scanEquipmentId);
+    return this.economy.isEquipmentGrowthMode()?this.economy.isCheckoutDeviceInstalled(this.rules.scanEquipmentId):this.economy.getEquipmentIds().includes(this.rules.scanEquipmentId);
   }
   private get shopId(): string { return this.economy.shopId; }
   private get scanAvailable(): boolean { return this.isScanUnlocked(); }
 
+  public canReconfigureAtMinute(minute:number):boolean{return Number.isSafeInteger(minute)&&minute===this.currentMinute&&!this.occupied&&this.active===null&&!this.releaseAfterCurrent&&(this.handoffAvailableAtMinute===undefined||minute>=this.handoffAvailableAtMinute);}
   public isOccupied(): boolean { return this.occupied; }
   public getOperatorId(): string | null { return this.occupiedBy; }
   public getReleaseState(): CheckoutReleaseState {

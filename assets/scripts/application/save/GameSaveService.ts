@@ -49,7 +49,7 @@ import {
   GAME_SAVE_SCHEMA_VERSION_MANAGEMENT,
   GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD,
   GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK,
-  GAME_SAVE_SCHEMA_VERSION_SOLO_START,GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK,GAME_SAVE_SCHEMA_VERSION_ENDURANCE,
+  GAME_SAVE_SCHEMA_VERSION_SOLO_START,GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK,GAME_SAVE_SCHEMA_VERSION_ENDURANCE,GAME_SAVE_SCHEMA_VERSION_EQUIPMENT_GROWTH,
   isValidIsoUtcTimestamp,
   isValidSaveId,
   validateUiSequences,
@@ -127,7 +127,7 @@ export function captureGameSaveSnapshot(source: GameSaveCaptureSource, options: 
   const uiSequences = options.uiSequences === undefined ? undefined : validateUiSequences(options.uiSequences);
   const sections = captureGameSaveSections(source);
   const snapshot: GameSaveSnapshot = {
-    schemaVersion: sections.employeeEndurance?GAME_SAVE_SCHEMA_VERSION_ENDURANCE:sections.workScheduler?GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK:sections.employeeRoster?.schemaVersion===2?GAME_SAVE_SCHEMA_VERSION_SOLO_START:sections.playerWork&&sections.workClaims?GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK:sections.preparedFood?GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD:sections.employment&&sections.employeeRoster&&sections.storeEnvironment?GAME_SAVE_SCHEMA_VERSION_MANAGEMENT:sections.customerSimulation.schemaVersion===3?GAME_SAVE_SCHEMA_VERSION_CROWD:sections.employee?.schemaVersion===2?GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE:sections.layout.roomProfile === "coarse80-v1" ? GAME_SAVE_SCHEMA_VERSION_COARSE : GAME_SAVE_SCHEMA_VERSION,
+    schemaVersion: sections.economy.schemaVersion===3?GAME_SAVE_SCHEMA_VERSION_EQUIPMENT_GROWTH:sections.employeeEndurance?GAME_SAVE_SCHEMA_VERSION_ENDURANCE:sections.workScheduler?GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK:sections.employeeRoster?.schemaVersion===2?GAME_SAVE_SCHEMA_VERSION_SOLO_START:sections.playerWork&&sections.workClaims?GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK:sections.preparedFood?GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD:sections.employment&&sections.employeeRoster&&sections.storeEnvironment?GAME_SAVE_SCHEMA_VERSION_MANAGEMENT:sections.customerSimulation.schemaVersion===3?GAME_SAVE_SCHEMA_VERSION_CROWD:sections.employee?.schemaVersion===2?GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE:sections.layout.roomProfile === "coarse80-v1" ? GAME_SAVE_SCHEMA_VERSION_COARSE : GAME_SAVE_SCHEMA_VERSION,
     saveId,
     contentVersion: source.config.getContentVersion(),
     configFingerprint: computeConfigFingerprint(source.config),
@@ -299,7 +299,7 @@ export function createRestoredSaveComponents(
     return simulation;
   });
 
-  const endurance=snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_ENDURANCE;
+  const endurance=snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_ENDURANCE||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_EQUIPMENT_GROWTH;
   const employment=snapshot.employment?stage("employment",()=>{const s=new EmploymentService(economy,config.getFinanceRules(),createEmploymentCandidates(config,endurance),startAbsMinute,endurance?"endurance-v1":undefined);s.restoreSnapshot(snapshot.employment);if(endurance)s.restoreEndurance(snapshot.employeeEndurance);return s;}):undefined;
   const scheduled=endurance||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK;
   const soloMode=scheduled||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_SOLO_START;

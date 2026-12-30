@@ -1,3 +1,4 @@
+import {getCheckoutDeviceSlotId} from "./CheckoutDeviceCatalog";
 import type { GameConfigRegistry } from "../config/ConfigRegistry";
 import type { ShopDefinition } from "../config/ConfigTypes";
 import { getFoodRecipe, hasPreparedFoodConfig, isFoodIngredient, isPreparedMeal, PREPARED_FOOD_CATEGORY, validatePreparedFoodConfig } from "../prepared-food/PreparedFoodCatalog";
@@ -32,7 +33,8 @@ import {
   type SaleOrderStatus,
 } from "./SaleOrder";
 import {
-  ECONOMY_SNAPSHOT_SCHEMA_VERSION, FOOD_ECONOMY_SNAPSHOT_SCHEMA_VERSION,
+  ECONOMY_SNAPSHOT_SCHEMA_VERSION, FOOD_ECONOMY_SNAPSHOT_SCHEMA_VERSION,EQUIPMENT_ECONOMY_SNAPSHOT_SCHEMA_VERSION,
+  type PurchaseCheckoutDeviceCommand,type PurchaseCheckoutDeviceResult,type InstalledCheckoutDevice,type EquipmentPurchaseTransactionRecord,
   type FoodPreparationCommand, type FoodPreparationTransactionRecord, type FoodPreparationView, type FoodReadyTransactionRecord, type FoodWasteTransactionRecord,
   type BeginServingOrderCommand,
   type BeginServingOrderResult,
@@ -130,6 +132,8 @@ function compareFoodTime(a: GameTime, b: GameTime): number { return a.dayIndex -
  * 任何抛错都不会修改钱包、库存、订单、账本或幂等记录。
  */
 export class ShopEconomy {
+  private deviceInstallationGuard?: (command:PurchaseCheckoutDeviceCommand,gameTime:GameTime)=>boolean;
+  public bindCheckoutDeviceInstallationGuard(guard:(command:PurchaseCheckoutDeviceCommand,gameTime:GameTime)=>boolean):void{if(this.deviceInstallationGuard)throw Error("DEVICE_INSTALLATION_GUARD_ALREADY_BOUND");this.deviceInstallationGuard=guard;}
   private physicalTransferGuard?: (command:TransferStockCommand)=>boolean;
   /** Optional runtime-only physical work capability; old economy modes have no gate. */
   public setPhysicalTransferGuard(guard:(command:TransferStockCommand)=>boolean):void{
@@ -399,6 +403,34 @@ export class ShopEconomy {
     return order === undefined ? null : freezeSaleOrder(copySaleOrder(order));
   }
 
+  public getInstalledCheckoutDevices():readonly InstalledCheckoutDevice[]{
+    return Array.from(this.transactions.values()).flatMap(row=>row.type==="equipment_purchase"?[{instanceId:row.instanceId,equipmentId:row.equipmentId,slotId:row.slotId,purchaseTransactionId:row.transactionId}]:[]);
+  }
+  public isEquipmentGrowthMode():boolean{return this.config.getEquipmentGrowthCatalog()!==undefined;}
+  public isCheckoutDeviceInstalled(equipmentId:string):boolean{return this.getInstalledCheckoutDevices().some(d=>d.equipmentId===equipmentId);}
+  public purchaseCheckoutDevice(command:PurchaseCheckoutDeviceCommand,gameTime:GameTime):PurchaseCheckoutDeviceResult{
+    const catalog=this.config.getEquipmentGrowthCatalog();
+    if(!catalog)throw new EconomyError("INVALID_TRANSFER","本版本不支持独立设备。");
+    const purchaseId=requireNonEmptyString(command.purchaseId,"purchaseId"),shopId=requireNonEmptyString(command.shopId,"shopId");
+    this.requireShop(shopId);
+    const slotId=getCheckoutDeviceSlotId(this.config),device=catalog.checkoutDevice;
+    if(!slotId||command.slotId!==slotId||command.equipmentId!==device.equipmentId)throw new EconomyError("INVALID_TRANSFER","设备或柜台槽位不合法。");
+    const transactionId="equipment_purchase:"+purchaseId,instanceId=shopId+":"+slotId+":"+device.equipmentId;
+    const fingerprint=JSON.stringify([catalog.revision,shopId,device.equipmentId,slotId,device.priceCents,purchaseId]);
+    const result=(idempotent:boolean):PurchaseCheckoutDeviceResult=>({instanceId,equipmentId:device.equipmentId,slotId,purchaseTransactionId:transactionId,amountCents:device.priceCents,idempotent});
+    const previous=this.transactions.get(transactionId);
+    if(previous){if(previous.type!=="equipment_purchase"||previous.fingerprint!==fingerprint)throw new EconomyError("IDEMPOTENCY_CONFLICT","设备购买编号已使用。");return result(true);}
+    if(this.getInstalledCheckoutDevices().length||this.equipmentIds.includes(device.equipmentId))throw new EconomyError("INVALID_TRANSFER","槽位已安装设备。");
+    if(this.wallet.getBalanceCents()<device.priceCents)throw new EconomyError("INSUFFICIENT_FUNDS","购买设备资金不足。");
+    const ledgerTime=this.validateGameTime(gameTime);
+    if(this.deviceInstallationGuard?.(command,ledgerTime)!==true)throw new EconomyError("INVALID_TRANSFER","请在合法柜台空闲且安全交接完成后购买。");
+    return this.transact(draft=>{
+      draft.wallet.debit(device.priceCents);draft.equipmentIds.push(device.equipmentId);
+      draft.transactions.set(transactionId,Object.freeze({transactionId,type:"equipment_purchase",fingerprint,purchaseId,shopId,equipmentId:device.equipmentId,slotId,instanceId,amountCents:device.priceCents,gameTime:ledgerTime}));
+      draft.ledger.append({entryId:"entry:"+transactionId,transactionId,shopId,gameTime:ledgerTime,type:"equipment_purchase",cashDeltaCents:negateCents(device.priceCents),revenueCents:0,costOfGoodsSoldCents:0,operatingExpenseCents:0});
+      return result(false);
+    });
+  }
   public getOrders(): readonly SaleOrder[] {
     return Object.freeze(Array.from(this.orders.values(), (order) => freezeSaleOrder(copySaleOrder(order))));
   }
@@ -419,11 +451,13 @@ export class ShopEconomy {
     let operatingExpenseCents: MoneyCents = 0;
     let netCashChangeCents: MoneyCents = 0;
     let foodWasteCents: MoneyCents = 0;
+    let equipmentCapitalSpendingCents:MoneyCents=0;
     for (const entry of this.ledger.getEntries()) {
       if (entry.gameTime.dayIndex !== dayIndex) continue;
       netCashChangeCents = addCents(netCashChangeCents, entry.cashDeltaCents);
       if (entry.type === "purchase") {
         purchaseSpendingCents = addCents(purchaseSpendingCents, negateCents(entry.cashDeltaCents));
+      } else if(entry.type==="equipment_purchase"){equipmentCapitalSpendingCents=addCents(equipmentCapitalSpendingCents,negateCents(entry.cashDeltaCents));
       } else if (entry.type === "expense") {
         operatingExpenseCents = addCents(operatingExpenseCents, entry.operatingExpenseCents);
       } else if (entry.type === "food_waste") {
@@ -443,6 +477,7 @@ export class ShopEconomy {
       operatingExpenseCents,
       netProfitCents: subtractCents(subtractCents(subtractCents(salesRevenueCents, costOfGoodsSoldCents), operatingExpenseCents), foodWasteCents),
       ...(hasPreparedFoodConfig(this.config) ? { foodWasteCents } : {}),
+      ...(this.config.getEquipmentGrowthCatalog()?{equipmentCapitalSpendingCents}:{}),
       netCashChangeCents,
       remainingInventoryValueCents: this.getInventoryValueCents(),
     });
@@ -1144,10 +1179,11 @@ export class ShopEconomy {
     });
     const transactions = Array.from(this.transactions.values(), (record) => ({ ...record }));
     const snapshot: EconomySnapshot = {
-      schemaVersion: hasPreparedFoodConfig(this.config) ? FOOD_ECONOMY_SNAPSHOT_SCHEMA_VERSION : ECONOMY_SNAPSHOT_SCHEMA_VERSION,
+      schemaVersion: this.config.getEquipmentGrowthCatalog()?EQUIPMENT_ECONOMY_SNAPSHOT_SCHEMA_VERSION:hasPreparedFoodConfig(this.config) ? FOOD_ECONOMY_SNAPSHOT_SCHEMA_VERSION : ECONOMY_SNAPSHOT_SCHEMA_VERSION,
       shopId: this.shopId,
       shopLevel: this.shopLevel,
       equipmentIds: [...this.equipmentIds],
+      ...(this.config.getEquipmentGrowthCatalog()?{installedCheckoutDevices:this.getInstalledCheckoutDevices()}:{}),
       walletBalanceCents: this.wallet.getBalanceCents(),
       retailPrices: this.config.getItems().map((item) => ({
         itemId: item.id,
@@ -1173,7 +1209,9 @@ export class ShopEconomy {
   ): ShopEconomy {
     const root = readSnapshotRecord(raw, "快照根");
     const foodMode = hasPreparedFoodConfig(config);
-    const version = foodMode ? FOOD_ECONOMY_SNAPSHOT_SCHEMA_VERSION : ECONOMY_SNAPSHOT_SCHEMA_VERSION;
+    const equipmentCatalog=config.getEquipmentGrowthCatalog();
+    const version = equipmentCatalog?EQUIPMENT_ECONOMY_SNAPSHOT_SCHEMA_VERSION:foodMode ? FOOD_ECONOMY_SNAPSHOT_SCHEMA_VERSION : ECONOMY_SNAPSHOT_SCHEMA_VERSION;
+    if(!equipmentCatalog&&Object.prototype.hasOwnProperty.call(root,"installedCheckoutDevices"))snapshotFail("legacy equipment purchase field");
     if (root.schemaVersion !== version) snapshotFail(`schemaVersion 必须为 ${version}。`);
     if (foodMode) validatePreparedFoodConfig(config);
     const shopId = readSnapshotString(root, "shopId", "快照");
@@ -1369,7 +1407,7 @@ export class ShopEconomy {
         rawTime.minuteOfDay >= config.getBalance().calendar.minutesPerDay
       ) snapshotFail(`账本 ${entryId} 的游戏时间非法。`);
       const type = entry.type;
-      if (type !== "purchase" && type !== "sale" && type !== "expense" && type !== "upgrade" && type !== "layout" && !(foodMode && type === "food_waste")) snapshotFail(`账本 ${entryId} 类型非法。`);
+      if (type !== "purchase" && type !== "sale" && type !== "expense" && type !== "upgrade" && type !== "layout" && !(foodMode && type === "food_waste")&&!(equipmentCatalog&&type==="equipment_purchase")) snapshotFail(`账本 ${entryId} 类型非法。`);
       const cashDeltaCents = entry.cashDeltaCents;
       const revenueCents = entry.revenueCents;
       const costOfGoodsSoldCents = entry.costOfGoodsSoldCents;
@@ -1382,6 +1420,8 @@ export class ShopEconomy {
         if (cashDeltaCents !== revenueCents || operatingExpenseCents !== 0) snapshotFail(`销售账本 ${entryId} 字段关系不一致。`);
       } else if (type === "upgrade") {
         if (cashDeltaCents >= 0 || revenueCents !== 0 || costOfGoodsSoldCents !== 0 || operatingExpenseCents !== 0) snapshotFail(`升级账本 ${entryId} 字段关系不一致。`);
+      } else if(type==="equipment_purchase"){
+        if(cashDeltaCents>=0||revenueCents!==0||costOfGoodsSoldCents!==0||operatingExpenseCents!==0)snapshotFail("invalid equipment ledger");
       } else if (type === "layout") {
         if (cashDeltaCents >= 0 || revenueCents !== 0 || costOfGoodsSoldCents !== 0 || operatingExpenseCents !== 0) snapshotFail(`布局费用账本 ${entryId} 字段关系不一致。`);
       } else if (type === "food_waste") {
@@ -1457,6 +1497,15 @@ export class ShopEconomy {
           transactionId, type: "layout", fingerprint, amountCents: amountCents as MoneyCents,
           targetIds: Object.freeze([...(rawTargetIds as string[])]),
         }));
+      } else if(equipmentCatalog&&type==="equipment_purchase"){
+        requireExactFoodFields(entry,["transactionId","type","fingerprint","purchaseId","shopId","equipmentId","slotId","instanceId","amountCents","gameTime"],transactionId);
+        const purchaseId=readSnapshotString(entry,"purchaseId",transactionId),device=equipmentCatalog.checkoutDevice,slotId=getCheckoutDeviceSlotId(config),instanceId=shopId+":"+slotId+":"+device.equipmentId;
+        const stamp=readSnapshotRecord(entry.gameTime,transactionId+".gameTime");
+        requireExactFoodFields(stamp,["dayIndex","minuteOfDay"],transactionId+".gameTime");
+        const expected=JSON.stringify([equipmentCatalog.revision,shopId,device.equipmentId,slotId,device.priceCents,purchaseId]);
+        if(!slotId||transactionId!=="equipment_purchase:"+purchaseId||entry.shopId!==shopId||entry.equipmentId!==device.equipmentId||entry.slotId!==slotId||entry.instanceId!==instanceId||entry.amountCents!==device.priceCents||fingerprint!==expected||!isNonNegativeSafeInteger(stamp.dayIndex)||!isNonNegativeSafeInteger(stamp.minuteOfDay)||stamp.minuteOfDay>=config.getBalance().calendar.minutesPerDay)snapshotFail("invalid equipment purchase");
+        const record:EquipmentPurchaseTransactionRecord={transactionId,type,fingerprint,purchaseId,shopId,equipmentId:device.equipmentId,slotId:slotId!,instanceId,amountCents:device.priceCents,gameTime:{dayIndex:stamp.dayIndex as number,minuteOfDay:stamp.minuteOfDay as number}};
+        transactions.set(transactionId,Object.freeze(record));
       } else if (foodMode && type === "food_prepare") {
         requireExactFoodFields(entry, ["transactionId", "type", "fingerprint", "orderId", "recipeId", "customerId", "containerId", "outputItemId", "unitPriceCents", "costCents", "ingredients", "gameTime"], transactionId);
         const orderId = readSnapshotString(entry, "orderId", transactionId);
@@ -1516,6 +1565,8 @@ export class ShopEconomy {
         if (entry.type !== "expense" || entry.cashDeltaCents !== negateCents(record.amountCents) || entry.operatingExpenseCents !== record.amountCents) snapshotFail(`费用账本 ${entry.entryId} 与交易金额不一致。`);
       } else if (record.type === "upgrade") {
         if (entry.type !== "upgrade" || entry.cashDeltaCents !== negateCents(record.costCents)) snapshotFail(`升级账本 ${entry.entryId} 与交易金额不一致。`);
+      } else if(record.type==="equipment_purchase"){
+        if(entry.type!=="equipment_purchase"||entry.cashDeltaCents!==negateCents(record.amountCents)||entry.gameTime.dayIndex!==record.gameTime.dayIndex||entry.gameTime.minuteOfDay!==record.gameTime.minuteOfDay||entry.entryId!=="entry:"+record.transactionId)snapshotFail("equipment ledger mismatch");
       } else if (record.type === "layout") {
         if (entry.type !== "layout" || entry.cashDeltaCents !== negateCents(record.amountCents)) snapshotFail(`布局费用账本 ${entry.entryId} 与交易金额不一致。`);
       } else if (record.type === "food_waste") {
@@ -1523,7 +1574,7 @@ export class ShopEconomy {
       }
     }
     for (const record of transactions.values()) {
-      if ((record.type === "purchase" || record.type === "sale" || record.type === "expense" || record.type === "upgrade" || record.type === "layout" || record.type === "food_waste") && !ledgerTransactionIds.has(record.transactionId)) snapshotFail(`交易记录 ${record.transactionId} 缺少账本记录。`);
+      if ((record.type === "purchase" || record.type === "sale" || record.type === "expense" || record.type === "upgrade" || record.type === "layout" || record.type === "food_waste" || record.type==="equipment_purchase") && !ledgerTransactionIds.has(record.transactionId)) snapshotFail(`交易记录 ${record.transactionId} 缺少账本记录。`);
     }
     for (const rule of config.getGrowthRules().rules) {
       if (rule.toLevel <= shopLevel) {
@@ -1536,6 +1587,15 @@ export class ShopEconomy {
     transactions.forEach((record) => { if (record.type === "upgrade" && record.toLevel > shopLevel) snapshotFail(`门店等级 ${shopLevel} 含超出等级的升级交易。`); });
     const allowedEquipment = new Set(shop.initialEquipmentIds);
     for (const rule of config.getGrowthRules().rules) if (rule.toLevel <= shopLevel) for (const equipmentId of rule.unlockEquipmentIds) allowedEquipment.add(equipmentId);
+    if(equipmentCatalog){
+      const records=Array.from(transactions.values()).filter((row):row is EquipmentPurchaseTransactionRecord=>row.type==="equipment_purchase");
+      if(records.length>1)snapshotFail("duplicate equipment installation");
+      const installs=readSnapshotArray(root,"installedCheckoutDevices","快照"),expected=records.map(row=>({instanceId:row.instanceId,equipmentId:row.equipmentId,slotId:row.slotId,purchaseTransactionId:row.transactionId}));
+      if(installs.length!==expected.length||installs.some((row,index)=>{const actual=readSnapshotRecord(row,"installedCheckoutDevices");const e=expected[index]!;return Object.keys(actual).length!==4||actual.instanceId!==e.instanceId||actual.equipmentId!==e.equipmentId||actual.slotId!==e.slotId||actual.purchaseTransactionId!==e.purchaseTransactionId;}))snapshotFail("equipment installation mismatch");
+      for(const row of records)allowedEquipment.add(row.equipmentId);
+      if(equipmentIds.includes(equipmentCatalog.checkoutDevice.equipmentId)!==(records.length===1))snapshotFail("equipment capability mismatch");
+    }
+    if(equipmentCatalog&&(equipmentIds.length!==allowedEquipment.size||Array.from(allowedEquipment).some(id=>!equipmentIds.includes(id))))snapshotFail("equipment capability projection incomplete");
     for (const equipmentId of equipmentIds) if (!allowedEquipment.has(equipmentId)) snapshotFail(`门店等级 ${shopLevel} 含未解锁设备 ${equipmentId}。`);
     for (const order of orders.values()) {
       if (order.status === "completed" && !transactions.has(`sale:${order.orderId}`)) snapshotFail(`已完成订单 ${order.orderId} 缺少销售交易记录。`);

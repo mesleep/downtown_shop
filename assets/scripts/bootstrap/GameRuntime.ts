@@ -1,3 +1,5 @@
+import {withEquipmentGrowthConfig} from "../domain/config/ConfigValidator";
+import {CheckoutDeviceService} from "../application/equipment/CheckoutDeviceService";
 import {ManualWorkRuntime,type ManualWorkMode} from "../application/work/ManualWorkRuntime";
 import {deriveCrowdShopDefinition} from "../domain/layout/CoarseShopSpace";
 import { PreparedFoodRuntimeBridge } from "../application/prepared-food/PreparedFoodRuntimeBridge";
@@ -80,6 +82,7 @@ export class GameRuntime {
   private static current: GameRuntime | null = null;
   private static loading: Promise<GameRuntime> | null = null;
   private manualPauseToken: string | null = null;
+  public readonly checkoutDevices?:CheckoutDeviceService;
 
   private constructor(
     public readonly config: GameConfigRegistry,
@@ -112,6 +115,7 @@ export class GameRuntime {
     this.eventWeatherInfluenceAdapter = new EventWeatherInfluenceAdapter(this.weather);
     this.storeLayoutEffects = createStoreEffectsService(this.config, this.storeLayout);
     this.customerSimulation.setSpawningEnabled(this.shopOperation.isOpen());
+    if(this.config.getEquipmentGrowthCatalog()){if(!this.manualWork)throw Error("EQUIPMENT_GROWTH_REQUIRES_MANUAL_WORK");this.checkoutDevices=new CheckoutDeviceService(config,economy,session,storeLayout,checkoutService,this.manualWork,()=>this.getOperatingMinute());}
   }
 
   /** Compatibility only; new solo mode must read the real roster, never a fictitious primary. */
@@ -210,6 +214,7 @@ export class GameRuntime {
     soloStartMode?:"solo-start-v1",
     scheduledMode?:"scheduled-work-v1",
     enduranceMode?:"endurance-v1",
+    equipmentGrowthMode?:"equipment-growth-v1",
   ): Promise<GameRuntime> {
     if (GameRuntime.current !== null) {
       return GameRuntime.current;
@@ -229,7 +234,7 @@ export class GameRuntime {
       const weatherBusinessRulesRaw = typeof weatherBusinessRulesInput === "function"
         ? await (weatherBusinessRulesInput as () => Promise<unknown>)()
         : weatherBusinessRulesInput;
-      const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode,managementMode,foodMode,manualWorkMode,soloStartMode,scheduledMode,enduranceMode);
+      const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode,managementMode,foodMode,manualWorkMode,soloStartMode,scheduledMode,enduranceMode,equipmentGrowthMode);
       GameRuntime.current = runtime;
       return runtime;
     })();
@@ -258,8 +263,9 @@ export class GameRuntime {
     soloStartMode?:"solo-start-v1",
     scheduledMode?:"scheduled-work-v1",
     enduranceMode?:"endurance-v1",
+    equipmentGrowthMode?:"equipment-growth-v1",
   ): GameRuntime {
-    const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode,managementMode,foodMode,manualWorkMode,soloStartMode,scheduledMode,enduranceMode);
+    const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode,managementMode,foodMode,manualWorkMode,soloStartMode,scheduledMode,enduranceMode,equipmentGrowthMode);
     GameRuntime.current = runtime;
     return runtime;
   }
@@ -278,7 +284,8 @@ export class GameRuntime {
     weatherBusinessRulesRaw?: unknown,
   ): GameRuntime {
     // TASK-011A：收集布局回退/迁移诊断（缺失/非法 layout → 默认布局 + 诊断，不拒绝整份存档）。
-    if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&(raw.schemaVersion===11||raw.schemaVersion===12||raw.schemaVersion===13||raw.schemaVersion===14||raw.schemaVersion===15))config=withPreparedFoodConfig(config);
+    if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&(raw.schemaVersion===11||raw.schemaVersion===12||raw.schemaVersion===13||raw.schemaVersion===14||raw.schemaVersion===15||raw.schemaVersion===16))config=withPreparedFoodConfig(config);
+    if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&raw.schemaVersion===16)config=withEquipmentGrowthConfig(config);
     const collectedLayoutDiagnostics: StoreLayoutDiagnostic[] = [];
     const snapshot = validateGameSaveSnapshot(raw, config, weatherRulesRaw, {
       onLayoutDiagnostic: (diagnostic) => collectedLayoutDiagnostics.push(diagnostic),
@@ -652,12 +659,16 @@ export class GameRuntime {
     soloStartMode?:"solo-start-v1",
     scheduledMode?:"scheduled-work-v1",
     enduranceMode?:"endurance-v1",
+    equipmentGrowthMode?:"equipment-growth-v1",
   ): GameRuntime {
+    if(equipmentGrowthMode&&!enduranceMode)throw Error("EQUIPMENT_GROWTH_REQUIRES_ENDURANCE");
+    if(!equipmentGrowthMode&&config.getEquipmentGrowthCatalog())throw Error("EQUIPMENT_GROWTH_MODE_REQUIRED");
     if(enduranceMode&&!scheduledMode)throw Error("ENDURANCE_REQUIRES_SCHEDULER");
     if(scheduledMode&&!soloStartMode)throw Error("SCHEDULER_REQUIRES_SOLO");
     if(soloStartMode&&!manualWorkMode)throw Error("SOLO_REQUIRES_MANUAL_WORK");
     if(manualWorkMode&&(!foodMode||!managementMode||!customerCrowdMode||employeeWorkMode!=="physical-v1"||roomProfile!=="coarse80-v1"))throw Error("MANUAL_WORK_REQUIRES_PREPARED_FOOD");
     if(foodMode){if(!managementMode||!customerCrowdMode)throw Error("FOOD_REQUIRES_MANAGEMENT");config=withPreparedFoodConfig(config);}
+    if(equipmentGrowthMode)config=withEquipmentGrowthConfig(config);
     const balance = config.getBalance();
     const session = GameSession.createNew({
       calendarConfig: balance.calendar,

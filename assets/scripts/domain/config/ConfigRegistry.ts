@@ -1,3 +1,4 @@
+import type {EquipmentGrowthCatalog} from "../shop/CheckoutDeviceCatalog";
 import type { RegionDefinition, RegionRegistry } from "../world/RegionDefinition";
 import type { CustomerArchetype } from "../customer/CustomerSimulation";
 import type { CustomerRouteDefinition, CustomerRoutesConfig } from "../customer/CustomerRoutes";
@@ -90,6 +91,7 @@ export class GameConfigRegistry {
     growthRules: GrowthRulesConfig = DEFAULT_GROWTH_RULES,
     storeLayout: StoreLayoutDefinition = getBuiltinStoreLayoutDefinition(),
     storeLayoutDiagnostics: readonly StoreLayoutDiagnostic[] = [],
+    private readonly equipmentGrowthCatalog?:EquipmentGrowthCatalog,
   ) {
     this.manifest = deepFreeze({
       schemaVersion: manifest.schemaVersion,
@@ -268,6 +270,7 @@ export class GameConfigRegistry {
   }
   public getFinanceRules(): FinanceRulesConfig { return this.financeRules; }
   public getGrowthRules(): GrowthRulesConfig { return this.growthRules; }
+  public getEquipmentGrowthCatalog():EquipmentGrowthCatalog|undefined{return this.equipmentGrowthCatalog;}
   public getGrowthRule(fromLevel: number): GrowthRule | null {
     return this.growthRules.rules.find((rule) => rule.fromLevel === fromLevel) ?? null;
   }

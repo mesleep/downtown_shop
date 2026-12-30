@@ -1,3 +1,4 @@
+import {withEquipmentGrowthConfig} from "../../domain/config/ConfigValidator";
 import { withPreparedFoodConfig } from "../../domain/prepared-food/PreparedFoodCatalog";
 import type { GameConfigRegistry } from "../../domain/config/ConfigRegistry";
 import type { StoreLayoutDiagnostic } from "../../domain/layout/StoreLayoutTypes";
@@ -18,7 +19,7 @@ import {
   GAME_SAVE_SCHEMA_VERSION,
   GAME_SAVE_SCHEMA_VERSION_COARSE,
   GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE,
-  GAME_SAVE_SCHEMA_VERSION_CROWD, GAME_SAVE_SCHEMA_VERSION_MANAGEMENT, GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD, GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK, GAME_SAVE_SCHEMA_VERSION_SOLO_START,GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK,GAME_SAVE_SCHEMA_VERSION_ENDURANCE,
+  GAME_SAVE_SCHEMA_VERSION_CROWD, GAME_SAVE_SCHEMA_VERSION_MANAGEMENT, GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD, GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK, GAME_SAVE_SCHEMA_VERSION_SOLO_START,GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK,GAME_SAVE_SCHEMA_VERSION_ENDURANCE,GAME_SAVE_SCHEMA_VERSION_EQUIPMENT_GROWTH,
   GAME_SAVE_SCHEMA_VERSION_V2,
   GAME_SAVE_SCHEMA_VERSION_V3,
   GAME_SAVE_SCHEMA_VERSION_V4,
@@ -322,8 +323,12 @@ function validateCrossDomain(snapshot: GameSaveSnapshot, components: RestoredSav
     cross("$.checkout.firstSale", `firstSale ${String(snapshot.checkout.firstSale)} is inconsistent with the sale ledger (expected ${String(expectedFirstSale)}: the very first sale must be a store-customer checkout sale for firstSale to be true).`);
   }
 
+  if(snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_EQUIPMENT_GROWTH){
+    const active=snapshot.checkout.active;
+    if(active&&snapshot.economy.transactions.some(t=>t.type==="equipment_purchase"&&absMinute(t.gameTime)>active.startedAtMinute))cross("$.checkout.active","Equipment cannot be installed during an active checkout.");
+  }
   // ---- Employee operator / restock sequence consistency ----------------------------------
-  const solo=snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_SOLO_START||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_ENDURANCE;
+  const solo=snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_SOLO_START||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_ENDURANCE||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_EQUIPMENT_GROWTH;
   const employees=snapshot.employeeRoster?.schemaVersion===2?snapshot.employeeRoster.workers:
     [...(snapshot.employee?[snapshot.employee]:[]),...(snapshot.employeeRoster?.schemaVersion===1?snapshot.employeeRoster.additional:[])];
   const operatorId = snapshot.checkout.occupiedBy;
@@ -577,7 +582,7 @@ export function validateGameSaveSnapshot(
   // rejected rather than guessed.
   let source: Record<string, unknown>;
   let migratedFromVersion: number | null = null;
-  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_ENDURANCE || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_SOLO_START || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_MANAGEMENT || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_CROWD || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_COARSE) {
+  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_EQUIPMENT_GROWTH || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_ENDURANCE || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_SOLO_START || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_MANAGEMENT || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_CROWD || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_COARSE) {
     if (!isMarkedCoarseShopLayout(raw.layout)) fail("UNSUPPORTED_SAVE_SCHEMA_VERSION", "$.schemaVersion", "schemaVersion 7 requires a marked coarse layout v4.");
     source = raw;
   } else if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION) {
@@ -623,12 +628,14 @@ export function validateGameSaveSnapshot(
     );
   }
 
-  const endurance=source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_ENDURANCE;
+  const equipmentGrowth=source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_EQUIPMENT_GROWTH;
+  const endurance=equipmentGrowth||source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_ENDURANCE;
   const scheduled=endurance||source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK;
   const solo=scheduled||source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_SOLO_START;
   const manual=solo||source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK;
   const food=manual||source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD;
   if(food)config=withPreparedFoodConfig(config);
+  if(equipmentGrowth)config=withEquipmentGrowthConfig(config);
   assertRootFields(
     source,
     solo?[...ROOT_REQUIRED_KEYS.filter(k=>k!=="employee"),...MANAGEMENT_SECTIONS,"preparedFood","playerWork",scheduled?"workScheduler":"workClaims",...(endurance?["employeeEndurance"]:[])]:manual?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS,"preparedFood","playerWork","workClaims"]:food?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS,"preparedFood"]:source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_MANAGEMENT?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS]:ROOT_REQUIRED_KEYS,
