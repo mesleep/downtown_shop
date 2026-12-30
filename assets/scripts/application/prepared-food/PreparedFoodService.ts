@@ -29,6 +29,8 @@ export interface FoodSpatialPort {
   getSeats(): readonly FoodSeat[];
   getWorkerOffers(): readonly FoodWorkerOffer[];
   getCustomerPosition(customerId: string): WorldPosition | null;
+  /** Optional live route estimate, not Euclidean distance: current position to the seat graph node. */
+  getSeatTravelMinutes?(customerId:string,seatId:string):number|null;
   /** Accessible shelf service positions from actual route graph, not straight-line nearest furniture. */
   getAddonAccessPoints(containerId: string): readonly WorldPosition[];
 }
@@ -36,6 +38,8 @@ export interface FoodServiceTuning {
   readonly arrivalRadius: number;
   readonly diningMinutes: number;
   readonly seatPatienceMinutes: number;
+  readonly seatTravelPatienceMinutes: number;
+  readonly seatTravelGraceMinutes:number;
   readonly paidPickupPatienceMinutes: number;
   readonly portableWeightWithoutSeat: number;
   readonly mainWeightWithoutSeat: number;
@@ -43,7 +47,7 @@ export interface FoodServiceTuning {
   readonly mainWeightWithSeat: number;
 }
 export const DEFAULT_FOOD_TUNING: FoodServiceTuning = Object.freeze({
-  arrivalRadius: 12, diningMinutes: 6, seatPatienceMinutes: 5, paidPickupPatienceMinutes: 15,
+  arrivalRadius: 12, diningMinutes: 6, seatPatienceMinutes: 5, seatTravelPatienceMinutes:18, seatTravelGraceMinutes:8, paidPickupPatienceMinutes: 15,
   portableWeightWithoutSeat: 80, mainWeightWithoutSeat: 25, portableWeightWithSeat: 40, mainWeightWithSeat: 100,
 });
 export type FoodVisitStatus = "queued" | "cooking" | "ready" | "await_pickup" | "await_seat" | "walking_to_seat" | "dining" | "finished" | "cancelled";
@@ -312,11 +316,10 @@ export class PreparedFoodService {
         const seat=this.spatial.getSeats().find(s=>s.id===v.seatId);
         if(!seat){ v.seatId=null;v.status="finished";v.reason="no_seat";continue;}
         if(v.status==="walking_to_seat"){
-          if(t>=(v.seatDeadline??t)){v.seatId=null;v.status="finished";v.reason="no_seat";continue;}
           if(this.at(v.customerId,seat.position)){
             v.seatedAt=t;v.diningEndsAt=t+this.tuning.diningMinutes;v.status="dining";
             v.addonWanted=[...(hashBps(v.customerId+"|drink")<7000?[FOOD_DRINK_ITEM]:[]),...(hashBps(v.customerId+"|tissue")<4000?[FOOD_TISSUE_ITEM]:[])];
-          }
+          }else if(t>=(v.seatDeadline??t)){v.seatId=null;v.status="finished";v.reason="no_seat";continue;}
         } else if(!this.at(v.customerId,seat.position)){
           v.seatId=null;v.status="finished";v.reason="left";
         } else if(t>=(v.diningEndsAt??t)){
@@ -348,8 +351,13 @@ export class PreparedFoodService {
     const seatWaiting=workOrder.filter(v=>v.status==="await_seat").sort((a,b)=>(a.collectedAt??0)-(b.collectedAt??0)||a.customerId.localeCompare(b.customerId));
     for(const v of seatWaiting){
       const customer=this.spatial.getCustomerPosition(v.customerId);
-      const seat=this.getAvailableSeats().slice().sort((a,b)=>(point(customer)?Math.hypot(a.position.x-customer.x,a.position.y-customer.y)-Math.hypot(b.position.x-customer.x,b.position.y-customer.y):0)||a.id.localeCompare(b.id))[0];
-      if(seat){v.seatId=seat.id;v.status="walking_to_seat";}
+      const estimate=(id:string)=>this.spatial.getSeatTravelMinutes?.(v.customerId,id)??null;
+      const choices=this.getAvailableSeats().map(seat=>({seat,travel:estimate(seat.id)}));
+      choices.sort((a,b)=>(a.travel!==null&&b.travel!==null?a.travel-b.travel:point(customer)?Math.hypot(a.seat.position.x-customer.x,a.seat.position.y-customer.y)-Math.hypot(b.seat.position.x-customer.x,b.seat.position.y-customer.y):0)||a.seat.id.localeCompare(b.seat.id));
+      const choice=choices[0];
+      if(choice){v.seatId=choice.seat.id;v.status="walking_to_seat";
+        const travel=choice.travel!==null&&Number.isFinite(choice.travel)?Math.max(0,Math.ceil(choice.travel)):null;
+        v.seatDeadline=t+(travel===null?this.tuning.seatTravelPatienceMinutes:Math.min(60,travel+this.tuning.seatTravelGraceMinutes));}
     }
   }
 
@@ -445,7 +453,7 @@ export class PreparedFoodService {
       const recipe=getFoodRecipe(v.recipeId);
       if(visits.has(v.customerId)||finalized.has(v.customerId))fail("FOOD_SNAPSHOT_DUPLICATE_CUSTOMER");
       for(const key of ["startedAt","readyAt","paidAt","collectedAt","seatedAt"] as const) if(v[key]!==null&&!integer(v[key],v.requestedAt,minute))fail("FOOD_SNAPSHOT_TIMESTAMP:"+key);
-      if(v.seatDeadline!==null&&!integer(v.seatDeadline,v.requestedAt))fail("FOOD_SNAPSHOT_SEAT_DEADLINE");
+      if(v.seatDeadline!==null&&(!integer(v.seatDeadline,v.requestedAt)||v.collectedAt===null||v.seatDeadline>v.collectedAt+this.tuning.seatPatienceMinutes+Math.max(60,this.tuning.seatTravelPatienceMinutes)))fail("FOOD_SNAPSHOT_SEAT_DEADLINE");
       if(v.diningEndsAt!==null&&!integer(v.diningEndsAt,v.requestedAt))fail("FOOD_SNAPSHOT_DINING_DEADLINE");
       const times=[v.startedAt,v.readyAt,v.paidAt,v.collectedAt,v.seatedAt].filter((n):n is number=>n!==null);
       if(times.some((t,i)=>i>0&&t<times[i-1]!))fail("FOOD_SNAPSHOT_TIME_ORDER");

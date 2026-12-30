@@ -19,7 +19,7 @@ export function redirectCrowdJourney(route:CustomerRouteDefinition,current:Custo
  const prefix=current.path.slice(0,current.targetIndex+(partial?1:0));
  return {path:[...prefix,...suffix],targetIndex:current.targetIndex,segmentProgress:partial?current.segmentProgress:0};
 }
-export function advanceCrowdJourney(route:CustomerRouteDefinition,current:CustomerJourneyState,others:readonly WorldPosition[]):{journey:CustomerJourneyState;blocked:boolean;trace:WorldPosition[]} {
+export function advanceCrowdJourney(route:CustomerRouteDefinition,current:CustomerJourneyState,others:readonly WorldPosition[],allowNodeYield=false):{journey:CustomerJourneyState;blocked:boolean;trace:WorldPosition[]} {
  const points=new Map(route.points.map(p=>[p.id,p.position]));
  let j=current,budget=64,blocked=false,replanned=false;
  const trace=[sampleJourneyPosition(route,j)];
@@ -42,6 +42,15 @@ export function advanceCrowdJourney(route:CustomerRouteDefinition,current:Custom
          }
        } else if(path&&path.length>1&&path[1]!==j.path[j.targetIndex+1]) {
          j={path:[...j.path.slice(0,j.targetIndex),...path],targetIndex:j.targetIndex,segmentProgress:0};continue;
+       }
+     }
+     if(allowNodeYield&&j.segmentProgress<EPS&&j.targetIndex>0){
+       // One conservative step back into an already traversed edge, never through another actor.
+       // End this minute here so a head-on visitor gets physical space in the next tick.
+       const previous=j.path[j.targetIndex-1]!,prior=points.get(previous)!;
+       if(distance(a,prior)<=budget+EPS&&crowdSegmentClear(a,prior,others)){
+         j={...j,targetIndex:j.targetIndex-1,segmentProgress:0};
+         trace.push(prior);
        }
      }
      break;

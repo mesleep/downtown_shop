@@ -44,6 +44,7 @@ export interface CustomerFoodVisit {
 /** Structural domain port, fulfilled by live application PreparedFoodService. No alternative transactions. */
 export interface CustomerFoodServicePort {
  chooseRecipe(budget:number,roll:number):{readonly id:string;readonly kind:"portable"|"main"}|null;
+ getMenuOptions():readonly {readonly recipe:{readonly id:string}}[];
  getAvailableSeats():readonly {readonly id:string}[];
  getMenuOptions():readonly {readonly recipe:{readonly id:string}}[];
  getVisit(id:string):CustomerFoodVisit|null;
@@ -138,6 +139,11 @@ export class CustomerStoreSimulation {
   }
   public isCrowdMode():boolean{return this.crowd;}
   public isPreparedFoodMode():boolean{return this.foodMode;}
+  public estimateTravelMinutes(customerId:string,targetPointId:string):number|null {
+    const c=this.active.find(v=>v.id===customerId);if(!c)return null;
+    const journey=redirectCrowdJourney(this.route,c.journey,targetPointId);
+    return journey?Math.max(1,Math.ceil(remainingJourneyDistance(this.route,journey)/64)):null;
+  }
   public setPreparedFoodJourney(service:CustomerFoodServicePort,spatial:()=>CustomerFoodJourneyTargets):void {
     if(!this.foodMode)throw Error("CUSTOMER_FOOD_MODE_REQUIRED");this.food=service;this.foodTargets=spatial;
   }
@@ -186,7 +192,7 @@ export class CustomerStoreSimulation {
   private move(c:StoreCustomerRecord):StoreCustomerRecord {
     if(!this.crowd)return {...c,journey:advanceCustomerJourney(this.route,c.journey,1)};
     const other=Array.from(this.crowdPositions.entries()).filter(([id])=>id!==c.id).map(([,p])=>p);
-    const result=advanceCrowdJourney(this.route,c.journey,[...other,...this.crowdTrails]);
+    const result=advanceCrowdJourney(this.route,c.journey,[...other,...this.crowdTrails],this.foodMode);
     this.crowdPositions.set(c.id,result.trace.at(-1)!);this.crowdTrails.push(...result.trace.slice(0,-1));
     return {...c,journey:result.journey,crowdWaitMinutes:(c.crowdWaitMinutes??0)+(result.blocked?1:0)};
   }
@@ -449,6 +455,7 @@ export class CustomerStoreSimulation {
     const food=this.food;if(!food||!c.foodJourney)throw Error("CUSTOMER_FOOD_SERVICE_REQUIRED");
     const f=c.foodJourney,visit=food.getVisit(c.id),station=this.foodTargets().stations.find(q=>q.id===f.stationId);
     if(!this.spawningEnabled&&!f.mealPaid)return this.abandonFood(c,t,"store_closing");
+    if(!this.spawningEnabled&&f.mealPaid&&c.status==="walking_to_food_addon")return this.abandonFood(c,t,"store_closing");
     if(c.status==="walking_to_food_order"){
       if(!station||t>=c.patienceDeadlineMinute)return this.abandonFood(c,t,"patience_exhausted");
       const moved=this.foodMoveTo(c,station.orderPointId);
@@ -474,7 +481,7 @@ export class CustomerStoreSimulation {
     }
     if(c.status==="waiting_for_seat"||c.status==="walking_to_food_seat"||c.status==="dining"){
       if(visit.status==="finished"){
-        if(visit.reason!=="dined")return this.departPaidFood(c,t);
+        if(visit.reason!=="dined"||!this.spawningEnabled)return this.departPaidFood(c,t);
         return {...c,status:"walking_to_food_addon",statusSinceMinute:t,patienceDeadlineMinute:t+c.patienceMinutes,foodJourney:{...f,addonOffer:null}};
       }
       if(visit.status==="dining"){if(!isJourneyArrived(c.journey))c=this.move(c);return {...c,status:"dining",statusSinceMinute:c.status==="dining"?c.statusSinceMinute:t};}
@@ -502,7 +509,7 @@ export class CustomerStoreSimulation {
       if(offers.length>0)return this.foodWait(c);
       if(this.queue.isFull())return this.foodWait(c);
       const order=food.reserveAddonOrder(c.id,t);
-      return order?this.queueFoodOrder(c,t,order.orderId,c.patienceDeadlineMinute):this.departPaidFood(c,t);
+      return order?this.queueFoodOrder(c,t,order.orderId,t+c.patienceMinutes):this.departPaidFood(c,t);
     }
     throw Error("CUSTOMER_FOOD_PHASE");
   }
