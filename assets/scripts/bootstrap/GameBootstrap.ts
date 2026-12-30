@@ -263,7 +263,7 @@ export class GameBootstrap extends Component {
         });
       });
       // Editor sends only a validated replacement pack via fragment. No save storage access.
-      if (typeof location !== "undefined" && location.port === "18025" && location.hostname === "127.0.0.1" && location.hash.startsWith("#story=")) {
+      if (typeof location !== "undefined" && (location.port === "18025" || location.port === "18038") && location.hostname === "127.0.0.1" && location.hash.startsWith("#story=")) {
         try {
           if (location.hash.length>120000) throw Error("人物包过大");
           this.stories=validateStories(JSON.parse(decodeURIComponent(location.hash.slice(7))));
@@ -1156,19 +1156,25 @@ export class GameBootstrap extends Component {
   }
 
   private checkConversation(rt: GameRuntime):void {
-    const staff=rt.employeeAutomation, now=staff.getLastProcessedMinute();
+    const now=rt.employeeAutomation.getLastProcessedMinute();
     if(this.meeting<0) this.meeting=now;
     if(!this.stories || this.sceneTransitionPending || !rt.shopOperation.isOpen() ||
       now<this.retryStoryAt || rt.checkoutService.getActive() || rt.session.isPaused()) return;
-    const scene=rt.worldEvents.nextConversation(this.stories,staff.getHistory(),rt.navigation.getCurrentRegion().id,
-      staff.definition.id,staff.isOnDuty(),this.meeting);
-    if(!scene)return;
+    const actors=rt.employeeRoster?.getAutomations()??[rt.employeeAutomation];
+    const stories=this.stories;
+    const selected=actors.filter(staff=>staff.isOnDuty()&&!rt.preparedFood?.getWorkerAssignment(staff.definition.id)).map(staff=>({
+      staff,scene:rt.worldEvents.nextConversation(stories,staff.getHistory(),rt.navigation.getCurrentRegion().id,
+        staff.definition.id,staff.isOnDuty(),this.meeting,rt.employment?.getEmployeeFacts(staff.definition.id))
+    })).find(item=>item.scene!==null);
+    if(!selected||!selected.scene)return;
+    const {staff,scene}=selected;
     const modal=this.openShopOperationModal(staff.definition.displayName,410);
     if(!modal)return;
     this.retryStoryAt=now+10;
     const center=Label.HorizontalAlign.CENTER;
     modal.addLabel("StoryLine",scene.text,21,0,74,570,96,undefined,center,true);
-    modal.addLabel("Bond","当前信任 "+staff.getTrust()+"     ·     对话中时间暂停",16,0,6,560,26,undefined,center);
+    const wageFacts=rt.employment?.getEmployeeFacts(staff.definition.id);
+    modal.addLabel("Bond","剧情信任 "+staff.getTrust()+(wageFacts?"  /  薪资信任 "+wageFacts.trust:"")+"    ·    对话中时间暂停",16,0,6,560,26,undefined,center);
     const width=Math.min(270,578/scene.options.length);
     scene.options.forEach((option,index)=>{
       const x=(index-(scene.options.length-1)/2)*width;
@@ -2032,7 +2038,7 @@ export class GameBootstrap extends Component {
     const result = openEventStudioInBrowser(entry.url);
     if (result.opened) {
       this.hideCustomerIntent();
-      this.debugView?.showMessage("已在新标签打开事件工坊：http://127.0.0.1:7459/");
+      this.debugView?.showMessage("事件工坊："+entry.url);
       return;
     }
     // Popup blocked: show the full copyable URL + copy button instead of failing silently.
@@ -2046,7 +2052,7 @@ export class GameBootstrap extends Component {
       this.eventStudioFallbackView = null;
       this.customerIntentView?.root.setSiblingIndex(this.node.children.length - 1);
     });
-    this.debugView?.showMessage("新窗口被浏览器拦截，已显示可复制地址：http://127.0.0.1:7459/");
+    this.debugView?.showMessage("已显示可复制地址："+url);
   }
 
   /** 当前安全门禁输入；手动/自动保存与存档菜单渲染共用同一份事实，避免判断分叉。 */

@@ -62,7 +62,7 @@ export function resolveEventStudioEntry(env: EventStudioEnvironment): EventStudi
   if (!forced && !DEV_HOSTNAMES.has(env.hostname.toLowerCase())) {
     return { available: false, url: null, reason: "not_dev" };
   }
-  return { available: true, url: env.port === "18024" || env.port === "18025" ? "http://127.0.0.1:18024/studio-024/" : EVENT_STUDIO_DEFAULT_URL, reason: "ok" };
+  return { available: true, url: env.port === "18037" || env.port === "18038" ? "http://127.0.0.1:18037/studio-036/?storyGame=http%3A%2F%2F127.0.0.1%3A18038%2Ftown-shop-037%2F#story" : env.port === "18024" || env.port === "18025" ? "http://127.0.0.1:18024/studio-024/" : EVENT_STUDIO_DEFAULT_URL, reason: "ok" };
 }
 
 export function shouldShowEventStudioEntry(root: unknown = globalThis): boolean {
