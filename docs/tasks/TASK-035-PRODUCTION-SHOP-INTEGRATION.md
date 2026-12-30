@@ -27,3 +27,5 @@ Use optional customer mode `crowd-v1`, v9 outer + customer section v3; old v1–
 - 035A 保守边界：旧装修重定位会把多个顾客瞬移同点，新 crowd 模式营业在店顾客尚未离开时禁止正式装修提交；先关店清客后正常提交；保留草稿、库存和费用，避免强行改写活跃订单。后续可增量实现营业中安全迁移。B 接线建议：在顾客 decide 增正式分支，走 redirect/目标认领；支付后 releaseServedCustomer 改为取餐目的地而非立即 departure；rate 只在最终离店调用。
 
 - 035A H5 实建失败证据：Creator 3.8.8 Web Mobile 默认转译把 `[...new Set(...) ]` 降成 `[].concat(Set)`，导致新局配置导入取不到货架 variant，核心 Node 测试无法复现。改用显式 Array.from，重新构建及验收。
+
+- 035A 第二次浏览器走到08:37时，Creator同样错误转译两个直接 Map spread（crowdPositions/crowdClaims）；明确改 Array.from(map.entries())，不会将 Map 对象误当坐标。

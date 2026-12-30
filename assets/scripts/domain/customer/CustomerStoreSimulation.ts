@@ -122,7 +122,7 @@ export class CustomerStoreSimulation {
   }
   private move(c:StoreCustomerRecord):StoreCustomerRecord {
     if(!this.crowd)return {...c,journey:advanceCustomerJourney(this.route,c.journey,1)};
-    const other=[...this.crowdPositions].filter(([id])=>id!==c.id).map(([,p])=>p);
+    const other=Array.from(this.crowdPositions.entries()).filter(([id])=>id!==c.id).map(([,p])=>p);
     const result=advanceCrowdJourney(this.route,c.journey,[...other,...this.crowdTrails]);
     this.crowdPositions.set(c.id,result.trace.at(-1)!);this.crowdTrails.push(...result.trace.slice(0,-1));
     return {...c,journey:result.journey,crowdWaitMinutes:(c.crowdWaitMinutes??0)+(result.blocked?1:0)};
@@ -134,7 +134,7 @@ export class CustomerStoreSimulation {
   private claimPoint(ids:readonly string[],customerId:string,from:string):string|null {
     const available=ids.filter(id=>{
       const p=this.route.points.find(q=>q.id===id)?.position;if(!p)return false;
-      return ![...this.crowdClaims].some(([other,target])=>{const q=this.route.points.find(x=>x.id===target)?.position;return other!==customerId&&q!==undefined&&Math.hypot(p.x-q.x,p.y-q.y)<CUSTOMER_CROWD_DIAMETER-1e-6;});
+      return !Array.from(this.crowdClaims.entries()).some(([other,target])=>{const q=this.route.points.find(x=>x.id===target)?.position;return other!==customerId&&q!==undefined&&Math.hypot(p.x-q.x,p.y-q.y)<CUSTOMER_CROWD_DIAMETER-1e-6;});
     }).map(id=>({id,path:findCustomerRoutePath(this.route,from,id)})).filter(x=>x.path!==null);
     available.sort((a,b)=>a.path!.length-b.path!.length||a.id.localeCompare(b.id));
     const chosen=available[0]?.id??null;if(chosen)this.crowdClaims.set(customerId,chosen);return chosen;
