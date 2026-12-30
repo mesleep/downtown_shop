@@ -1,0 +1,1928 @@
+[
+  {
+    "seed": 2654435769,
+    "minimum": 1720,
+    "finalCash": 5790,
+    "firstEligible": 924,
+    "firstAffordable": 8393,
+    "boughtAt": 8393,
+    "afterUpgrade": 5395,
+    "purchases": 14,
+    "units": 148,
+    "partial": 0,
+    "denied": 0,
+    "hauls": 35,
+    "haulUnits": 148,
+    "answered": 1,
+    "revenue": 27950,
+    "cogs": 19615,
+    "expense": 6000,
+    "cashDelta": -6210,
+    "sales": 108,
+    "buckets": {
+      "procurement": 910,
+      "haul_walk": 338,
+      "loading": 70,
+      "shelving": 70,
+      "checkout_walk": 88,
+      "checkout_active": 1236,
+      "checkout_wait": 2350,
+      "consult_walk": 7,
+      "consult_service": 1,
+      "free": 0,
+      "off_hours": 4294
+    },
+    "trips": [
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 30,
+        "cost": 4170
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 1,
+        "cost": 210
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 8,
+        "cost": 1105
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 4,
+        "cost": 690
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 16,
+        "cost": 2125
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 5,
+        "cost": 550
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 14,
+        "cost": 2035
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 4,
+        "cost": 495
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 18,
+        "cost": 2585
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 5,
+        "cost": 800
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 12,
+        "cost": 1720
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 7,
+        "cost": 1020
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 19,
+        "cost": 2925
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 5,
+        "cost": 730
+      }
+    ],
+    "dayRows": [
+      {
+        "day": 1,
+        "end": 1206,
+        "cash": 9470,
+        "minimum": 7830,
+        "revenue": 1850,
+        "cogs": 1315,
+        "expense": 0,
+        "arrivals": 29,
+        "served": 9,
+        "outOfStock": 6,
+        "timeout": 13,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 37,
+          "loading": 8,
+          "shelving": 8,
+          "checkout_walk": 13,
+          "checkout_active": 108,
+          "checkout_wait": 418,
+          "consult_walk": 4,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 2,
+        "end": 2644,
+        "cash": 10675,
+        "minimum": 7365,
+        "revenue": 4000,
+        "cogs": 2815,
+        "expense": 1000,
+        "arrivals": 36,
+        "served": 19,
+        "outOfStock": 7,
+        "timeout": 9,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 37,
+          "loading": 8,
+          "shelving": 8,
+          "checkout_walk": 11,
+          "checkout_active": 228,
+          "checkout_wait": 299,
+          "consult_walk": 3,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 3,
+        "end": 4080,
+        "cash": 10700,
+        "minimum": 7550,
+        "revenue": 3700,
+        "cogs": 2585,
+        "expense": 1000,
+        "arrivals": 30,
+        "served": 15,
+        "outOfStock": 2,
+        "timeout": 13,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 47,
+          "loading": 10,
+          "shelving": 10,
+          "checkout_walk": 11,
+          "checkout_active": 180,
+          "checkout_wait": 332,
+          "consult_walk": 0,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 4,
+        "end": 5524,
+        "cash": 11570,
+        "minimum": 7665,
+        "revenue": 4400,
+        "cogs": 3080,
+        "expense": 1000,
+        "arrivals": 34,
+        "served": 18,
+        "outOfStock": 4,
+        "timeout": 10,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 48,
+          "loading": 10,
+          "shelving": 10,
+          "checkout_walk": 14,
+          "checkout_active": 216,
+          "checkout_wait": 295,
+          "consult_walk": 0,
+          "consult_service": 1,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 5,
+        "end": 6960,
+        "cash": 10785,
+        "minimum": 7985,
+        "revenue": 3600,
+        "cogs": 2520,
+        "expense": 1000,
+        "arrivals": 33,
+        "served": 14,
+        "outOfStock": 3,
+        "timeout": 13,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 61,
+          "loading": 12,
+          "shelving": 12,
+          "checkout_walk": 14,
+          "checkout_active": 168,
+          "checkout_wait": 323,
+          "consult_walk": 0,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 6,
+        "end": 8412,
+        "cash": 5645,
+        "minimum": 5395,
+        "revenue": 5600,
+        "cogs": 3945,
+        "expense": 1000,
+        "arrivals": 35,
+        "served": 17,
+        "outOfStock": 4,
+        "timeout": 16,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 61,
+          "loading": 12,
+          "shelving": 12,
+          "checkout_walk": 14,
+          "checkout_active": 204,
+          "checkout_wait": 299,
+          "consult_walk": 0,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 7,
+        "end": 9844,
+        "cash": 5790,
+        "minimum": 1720,
+        "revenue": 4800,
+        "cogs": 3355,
+        "expense": 1000,
+        "arrivals": 32,
+        "served": 16,
+        "outOfStock": 7,
+        "timeout": 8,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 47,
+          "loading": 10,
+          "shelving": 10,
+          "checkout_walk": 11,
+          "checkout_active": 132,
+          "checkout_wait": 384,
+          "consult_walk": 0,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      }
+    ],
+    "scanPrice": 7000,
+    "reserve": 5000,
+    "operatingNetBeforeCapitalCents": 2335
+  },
+  {
+    "seed": 3001,
+    "minimum": 1930,
+    "finalCash": 5175,
+    "firstEligible": 695,
+    "firstAffordable": 8380,
+    "boughtAt": 8380,
+    "afterUpgrade": 5010,
+    "purchases": 14,
+    "units": 151,
+    "partial": 0,
+    "denied": 0,
+    "hauls": 37,
+    "haulUnits": 151,
+    "answered": 3,
+    "revenue": 27950,
+    "cogs": 19585,
+    "expense": 6000,
+    "cashDelta": -6825,
+    "sales": 112,
+    "buckets": {
+      "procurement": 910,
+      "haul_walk": 359,
+      "loading": 74,
+      "shelving": 74,
+      "checkout_walk": 83,
+      "checkout_active": 1302,
+      "checkout_wait": 2248,
+      "consult_walk": 1,
+      "consult_service": 3,
+      "free": 0,
+      "off_hours": 4306
+    },
+    "trips": [
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 30,
+        "cost": 4170
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 4,
+        "cost": 565
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 14,
+        "cost": 1985
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 3,
+        "cost": 605
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 15,
+        "cost": 2445
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 4,
+        "cost": 540
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 13,
+        "cost": 1970
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 6,
+        "cost": 950
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 15,
+        "cost": 2120
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 3,
+        "cost": 305
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 14,
+        "cost": 1885
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 6,
+        "cost": 950
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 16,
+        "cost": 2380
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 8,
+        "cost": 905
+      }
+    ],
+    "dayRows": [
+      {
+        "day": 1,
+        "end": 1200,
+        "cash": 10915,
+        "minimum": 7830,
+        "revenue": 3650,
+        "cogs": 2550,
+        "expense": 0,
+        "arrivals": 35,
+        "served": 18,
+        "outOfStock": 4,
+        "timeout": 11,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 47,
+          "loading": 10,
+          "shelving": 10,
+          "checkout_walk": 10,
+          "checkout_active": 216,
+          "checkout_wait": 297,
+          "consult_walk": 0,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 2,
+        "end": 2640,
+        "cash": 11625,
+        "minimum": 7930,
+        "revenue": 4300,
+        "cogs": 3050,
+        "expense": 1000,
+        "arrivals": 36,
+        "served": 16,
+        "outOfStock": 4,
+        "timeout": 14,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 62,
+          "loading": 12,
+          "shelving": 12,
+          "checkout_walk": 13,
+          "checkout_active": 192,
+          "checkout_wait": 297,
+          "consult_walk": 1,
+          "consult_service": 1,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 3,
+        "end": 4080,
+        "cash": 11190,
+        "minimum": 8180,
+        "revenue": 3550,
+        "cogs": 2510,
+        "expense": 1000,
+        "arrivals": 29,
+        "served": 14,
+        "outOfStock": 0,
+        "timeout": 13,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 48,
+          "loading": 10,
+          "shelving": 10,
+          "checkout_walk": 13,
+          "checkout_active": 168,
+          "checkout_wait": 340,
+          "consult_walk": 0,
+          "consult_service": 1,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 4,
+        "end": 5526,
+        "cash": 11670,
+        "minimum": 8220,
+        "revenue": 4400,
+        "cogs": 3070,
+        "expense": 1000,
+        "arrivals": 35,
+        "served": 16,
+        "outOfStock": 1,
+        "timeout": 18,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 47,
+          "loading": 10,
+          "shelving": 10,
+          "checkout_walk": 11,
+          "checkout_active": 192,
+          "checkout_wait": 326,
+          "consult_walk": 0,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 5,
+        "end": 6968,
+        "cash": 11395,
+        "minimum": 8550,
+        "revenue": 3150,
+        "cogs": 2190,
+        "expense": 1000,
+        "arrivals": 29,
+        "served": 15,
+        "outOfStock": 0,
+        "timeout": 13,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 47,
+          "loading": 10,
+          "shelving": 10,
+          "checkout_walk": 11,
+          "checkout_active": 180,
+          "checkout_wait": 340,
+          "consult_walk": 0,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 6,
+        "end": 8400,
+        "cash": 5310,
+        "minimum": 5010,
+        "revenue": 4750,
+        "cogs": 3330,
+        "expense": 1000,
+        "arrivals": 36,
+        "served": 17,
+        "outOfStock": 1,
+        "timeout": 16,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 47,
+          "loading": 10,
+          "shelving": 10,
+          "checkout_walk": 11,
+          "checkout_active": 198,
+          "checkout_wait": 313,
+          "consult_walk": 0,
+          "consult_service": 1,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 7,
+        "end": 9840,
+        "cash": 5175,
+        "minimum": 1930,
+        "revenue": 4150,
+        "cogs": 2885,
+        "expense": 1000,
+        "arrivals": 33,
+        "served": 16,
+        "outOfStock": 1,
+        "timeout": 15,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 61,
+          "loading": 12,
+          "shelving": 12,
+          "checkout_walk": 14,
+          "checkout_active": 156,
+          "checkout_wait": 335,
+          "consult_walk": 0,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      }
+    ],
+    "scanPrice": 7000,
+    "reserve": 5000,
+    "operatingNetBeforeCapitalCents": 2365
+  },
+  {
+    "seed": 8009,
+    "minimum": 1990,
+    "finalCash": 6550,
+    "firstEligible": 642,
+    "firstAffordable": 8302,
+    "boughtAt": 8302,
+    "afterUpgrade": 5145,
+    "purchases": 14,
+    "units": 155,
+    "partial": 0,
+    "denied": 0,
+    "hauls": 38,
+    "haulUnits": 155,
+    "answered": 1,
+    "revenue": 30050,
+    "cogs": 21140,
+    "expense": 6000,
+    "cashDelta": -5450,
+    "sales": 116,
+    "buckets": {
+      "procurement": 910,
+      "haul_walk": 372,
+      "loading": 76,
+      "shelving": 76,
+      "checkout_walk": 86,
+      "checkout_active": 1332,
+      "checkout_wait": 2195,
+      "consult_walk": 5,
+      "consult_service": 1,
+      "free": 0,
+      "off_hours": 4307
+    },
+    "trips": [
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 30,
+        "cost": 4170
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 4,
+        "cost": 715
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 12,
+        "cost": 1570
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 5,
+        "cost": 825
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 13,
+        "cost": 2010
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 6,
+        "cost": 1025
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 17,
+        "cost": 2215
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 7,
+        "cost": 820
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 14,
+        "cost": 2185
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 7,
+        "cost": 1045
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 11,
+        "cost": 1365
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 6,
+        "cost": 960
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 14,
+        "cost": 2305
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 9,
+        "cost": 1290
+      }
+    ],
+    "dayRows": [
+      {
+        "day": 1,
+        "end": 1208,
+        "cash": 10365,
+        "minimum": 7830,
+        "revenue": 3250,
+        "cogs": 2285,
+        "expense": 0,
+        "arrivals": 29,
+        "served": 16,
+        "outOfStock": 3,
+        "timeout": 9,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 47,
+          "loading": 10,
+          "shelving": 10,
+          "checkout_walk": 13,
+          "checkout_active": 192,
+          "checkout_wait": 324,
+          "consult_walk": 2,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 2,
+        "end": 2640,
+        "cash": 10970,
+        "minimum": 7795,
+        "revenue": 4000,
+        "cogs": 2835,
+        "expense": 1000,
+        "arrivals": 28,
+        "served": 15,
+        "outOfStock": 0,
+        "timeout": 11,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 47,
+          "loading": 10,
+          "shelving": 10,
+          "checkout_walk": 11,
+          "checkout_active": 180,
+          "checkout_wait": 332,
+          "consult_walk": 0,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 3,
+        "end": 4080,
+        "cash": 11585,
+        "minimum": 7960,
+        "revenue": 4650,
+        "cogs": 3240,
+        "expense": 1000,
+        "arrivals": 36,
+        "served": 18,
+        "outOfStock": 6,
+        "timeout": 12,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 48,
+          "loading": 10,
+          "shelving": 10,
+          "checkout_walk": 14,
+          "checkout_active": 216,
+          "checkout_wait": 292,
+          "consult_walk": 0,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 4,
+        "end": 5520,
+        "cash": 11850,
+        "minimum": 8370,
+        "revenue": 4300,
+        "cogs": 3005,
+        "expense": 1000,
+        "arrivals": 35,
+        "served": 18,
+        "outOfStock": 4,
+        "timeout": 12,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 61,
+          "loading": 12,
+          "shelving": 12,
+          "checkout_walk": 14,
+          "checkout_active": 216,
+          "checkout_wait": 275,
+          "consult_walk": 0,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 5,
+        "end": 6965,
+        "cash": 11020,
+        "minimum": 8665,
+        "revenue": 3400,
+        "cogs": 2410,
+        "expense": 1000,
+        "arrivals": 33,
+        "served": 15,
+        "outOfStock": 3,
+        "timeout": 15,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 47,
+          "loading": 10,
+          "shelving": 10,
+          "checkout_walk": 9,
+          "checkout_active": 180,
+          "checkout_wait": 338,
+          "consult_walk": 1,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 6,
+        "end": 8400,
+        "cash": 5295,
+        "minimum": 5145,
+        "revenue": 4600,
+        "cogs": 3265,
+        "expense": 1000,
+        "arrivals": 33,
+        "served": 14,
+        "outOfStock": 10,
+        "timeout": 10,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 61,
+          "loading": 12,
+          "shelving": 12,
+          "checkout_walk": 12,
+          "checkout_active": 168,
+          "checkout_wait": 322,
+          "consult_walk": 2,
+          "consult_service": 1,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 7,
+        "end": 9840,
+        "cash": 6550,
+        "minimum": 1990,
+        "revenue": 5850,
+        "cogs": 4100,
+        "expense": 1000,
+        "arrivals": 34,
+        "served": 20,
+        "outOfStock": 7,
+        "timeout": 5,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 61,
+          "loading": 12,
+          "shelving": 12,
+          "checkout_walk": 13,
+          "checkout_active": 180,
+          "checkout_wait": 312,
+          "consult_walk": 0,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      }
+    ],
+    "scanPrice": 7000,
+    "reserve": 5000,
+    "operatingNetBeforeCapitalCents": 2910
+  },
+  {
+    "seed": 2654435769,
+    "scanPrice": 5000,
+    "reserve": 5000,
+    "minimum": 2550,
+    "finalCash": 7530,
+    "firstEligible": 924,
+    "firstAffordable": 2595,
+    "boughtAt": 2595,
+    "afterUpgrade": 5075,
+    "purchases": 14,
+    "units": 158,
+    "partial": 0,
+    "denied": 0,
+    "hauls": 36,
+    "haulUnits": 158,
+    "answered": 0,
+    "revenue": 29100,
+    "cogs": 20535,
+    "expense": 6000,
+    "cashDelta": -4470,
+    "sales": 112,
+    "buckets": {
+      "procurement": 910,
+      "haul_walk": 338,
+      "loading": 72,
+      "shelving": 72,
+      "checkout_walk": 88,
+      "checkout_active": 1116,
+      "checkout_wait": 2445,
+      "consult_walk": 9,
+      "consult_service": 0,
+      "free": 0,
+      "off_hours": 4310
+    },
+    "trips": [
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 30,
+        "cost": 4170
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 1,
+        "cost": 210
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 8,
+        "cost": 1105
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 4,
+        "cost": 690
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 16,
+        "cost": 2125
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 7,
+        "cost": 710
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 13,
+        "cost": 1975
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 5,
+        "cost": 700
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 19,
+        "cost": 3110
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 4,
+        "cost": 540
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 11,
+        "cost": 1510
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 10,
+        "cost": 1270
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 24,
+        "cost": 3520
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 6,
+        "cost": 935
+      }
+    ],
+    "dayRows": [
+      {
+        "day": 1,
+        "end": 1206,
+        "cash": 9470,
+        "minimum": 7830,
+        "revenue": 1850,
+        "cogs": 1315,
+        "expense": 0,
+        "arrivals": 29,
+        "served": 9,
+        "outOfStock": 6,
+        "timeout": 13,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 37,
+          "loading": 8,
+          "shelving": 8,
+          "checkout_walk": 13,
+          "checkout_active": 108,
+          "checkout_wait": 418,
+          "consult_walk": 4,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 2,
+        "end": 2644,
+        "cash": 5675,
+        "minimum": 5075,
+        "revenue": 4000,
+        "cogs": 2815,
+        "expense": 1000,
+        "arrivals": 36,
+        "served": 19,
+        "outOfStock": 7,
+        "timeout": 9,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 37,
+          "loading": 8,
+          "shelving": 8,
+          "checkout_walk": 11,
+          "checkout_active": 228,
+          "checkout_wait": 299,
+          "consult_walk": 3,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 3,
+        "end": 4080,
+        "cash": 5690,
+        "minimum": 2550,
+        "revenue": 3850,
+        "cogs": 2685,
+        "expense": 1000,
+        "arrivals": 32,
+        "served": 18,
+        "outOfStock": 2,
+        "timeout": 10,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 47,
+          "loading": 10,
+          "shelving": 10,
+          "checkout_walk": 11,
+          "checkout_active": 174,
+          "checkout_wait": 338,
+          "consult_walk": 0,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 4,
+        "end": 5520,
+        "cash": 7315,
+        "minimum": 2715,
+        "revenue": 5300,
+        "cogs": 3810,
+        "expense": 1000,
+        "arrivals": 36,
+        "served": 16,
+        "outOfStock": 9,
+        "timeout": 10,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 48,
+          "loading": 10,
+          "shelving": 10,
+          "checkout_walk": 12,
+          "checkout_active": 150,
+          "checkout_wait": 358,
+          "consult_walk": 2,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 5,
+        "end": 6960,
+        "cash": 5615,
+        "minimum": 3205,
+        "revenue": 2950,
+        "cogs": 2050,
+        "expense": 1000,
+        "arrivals": 32,
+        "served": 12,
+        "outOfStock": 1,
+        "timeout": 19,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 60,
+          "loading": 14,
+          "shelving": 14,
+          "checkout_walk": 14,
+          "checkout_active": 96,
+          "checkout_wait": 392,
+          "consult_walk": 0,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 6,
+        "end": 8400,
+        "cash": 8685,
+        "minimum": 3105,
+        "revenue": 6850,
+        "cogs": 4790,
+        "expense": 1000,
+        "arrivals": 36,
+        "served": 22,
+        "outOfStock": 4,
+        "timeout": 12,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 62,
+          "loading": 12,
+          "shelving": 12,
+          "checkout_walk": 13,
+          "checkout_active": 216,
+          "checkout_wait": 275,
+          "consult_walk": 0,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 7,
+        "end": 9840,
+        "cash": 7530,
+        "minimum": 4165,
+        "revenue": 4300,
+        "cogs": 3070,
+        "expense": 1000,
+        "arrivals": 39,
+        "served": 16,
+        "outOfStock": 13,
+        "timeout": 8,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 47,
+          "loading": 10,
+          "shelving": 10,
+          "checkout_walk": 14,
+          "checkout_active": 144,
+          "checkout_wait": 365,
+          "consult_walk": 0,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      }
+    ],
+    "operatingNetBeforeCapitalCents": 2565
+  },
+  {
+    "seed": 3001,
+    "scanPrice": 5000,
+    "reserve": 5000,
+    "minimum": 2930,
+    "finalCash": 7730,
+    "firstEligible": 695,
+    "firstAffordable": 1074,
+    "boughtAt": 1074,
+    "afterUpgrade": 5065,
+    "purchases": 14,
+    "units": 141,
+    "partial": 0,
+    "denied": 0,
+    "hauls": 43,
+    "haulUnits": 141,
+    "answered": 5,
+    "revenue": 27500,
+    "cogs": 19345,
+    "expense": 6000,
+    "cashDelta": -4270,
+    "sales": 106,
+    "buckets": {
+      "procurement": 910,
+      "haul_walk": 418,
+      "loading": 86,
+      "shelving": 86,
+      "checkout_walk": 80,
+      "checkout_active": 1020,
+      "checkout_wait": 2430,
+      "consult_walk": 5,
+      "consult_service": 5,
+      "free": 0,
+      "off_hours": 4320
+    },
+    "trips": [
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 30,
+        "cost": 4170
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 4,
+        "cost": 565
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 14,
+        "cost": 1985
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 7,
+        "cost": 1175
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 16,
+        "cost": 2005
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 7,
+        "cost": 935
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 10,
+        "cost": 1475
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 3,
+        "cost": 580
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 12,
+        "cost": 1545
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 2,
+        "cost": 420
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 11,
+        "cost": 1685
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 6,
+        "cost": 860
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 13,
+        "cost": 2285
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 6,
+        "cost": 1085
+      }
+    ],
+    "dayRows": [
+      {
+        "day": 1,
+        "end": 1200,
+        "cash": 5915,
+        "minimum": 5065,
+        "revenue": 3650,
+        "cogs": 2550,
+        "expense": 0,
+        "arrivals": 35,
+        "served": 18,
+        "outOfStock": 4,
+        "timeout": 11,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 47,
+          "loading": 10,
+          "shelving": 10,
+          "checkout_walk": 10,
+          "checkout_active": 210,
+          "checkout_wait": 303,
+          "consult_walk": 0,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 2,
+        "end": 2640,
+        "cash": 6305,
+        "minimum": 2930,
+        "revenue": 4550,
+        "cogs": 3180,
+        "expense": 1000,
+        "arrivals": 34,
+        "served": 17,
+        "outOfStock": 2,
+        "timeout": 14,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 62,
+          "loading": 12,
+          "shelving": 12,
+          "checkout_walk": 14,
+          "checkout_active": 162,
+          "checkout_wait": 328,
+          "consult_walk": 0,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 3,
+        "end": 4080,
+        "cash": 5815,
+        "minimum": 3300,
+        "revenue": 3450,
+        "cogs": 2410,
+        "expense": 1000,
+        "arrivals": 32,
+        "served": 13,
+        "outOfStock": 3,
+        "timeout": 15,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 67,
+          "loading": 14,
+          "shelving": 14,
+          "checkout_walk": 13,
+          "checkout_active": 132,
+          "checkout_wait": 347,
+          "consult_walk": 1,
+          "consult_service": 2,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 4,
+        "end": 5520,
+        "cash": 5760,
+        "minimum": 3340,
+        "revenue": 3000,
+        "cogs": 2125,
+        "expense": 1000,
+        "arrivals": 35,
+        "served": 12,
+        "outOfStock": 7,
+        "timeout": 13,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 47,
+          "loading": 10,
+          "shelving": 10,
+          "checkout_walk": 11,
+          "checkout_active": 108,
+          "checkout_wait": 404,
+          "consult_walk": 0,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 5,
+        "end": 6960,
+        "cash": 5795,
+        "minimum": 3215,
+        "revenue": 3000,
+        "cogs": 2105,
+        "expense": 1000,
+        "arrivals": 29,
+        "served": 12,
+        "outOfStock": 0,
+        "timeout": 14,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 75,
+          "loading": 14,
+          "shelving": 14,
+          "checkout_walk": 10,
+          "checkout_active": 102,
+          "checkout_wait": 369,
+          "consult_walk": 4,
+          "consult_service": 2,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 6,
+        "end": 8400,
+        "cash": 6650,
+        "minimum": 3110,
+        "revenue": 4400,
+        "cogs": 3145,
+        "expense": 1000,
+        "arrivals": 33,
+        "served": 16,
+        "outOfStock": 4,
+        "timeout": 14,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 67,
+          "loading": 14,
+          "shelving": 14,
+          "checkout_walk": 11,
+          "checkout_active": 144,
+          "checkout_wait": 339,
+          "consult_walk": 0,
+          "consult_service": 1,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 7,
+        "end": 9840,
+        "cash": 7730,
+        "minimum": 3365,
+        "revenue": 5450,
+        "cogs": 3830,
+        "expense": 1000,
+        "arrivals": 37,
+        "served": 18,
+        "outOfStock": 7,
+        "timeout": 11,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 53,
+          "loading": 12,
+          "shelving": 12,
+          "checkout_walk": 11,
+          "checkout_active": 162,
+          "checkout_wait": 340,
+          "consult_walk": 0,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      }
+    ],
+    "operatingNetBeforeCapitalCents": 2155
+  },
+  {
+    "seed": 8009,
+    "scanPrice": 5000,
+    "reserve": 5000,
+    "minimum": 2795,
+    "finalCash": 7250,
+    "firstEligible": 642,
+    "firstAffordable": 1150,
+    "boughtAt": 1150,
+    "afterUpgrade": 5065,
+    "purchases": 14,
+    "units": 164,
+    "partial": 0,
+    "denied": 0,
+    "hauls": 38,
+    "haulUnits": 164,
+    "answered": 4,
+    "revenue": 29300,
+    "cogs": 20575,
+    "expense": 6000,
+    "cashDelta": -4750,
+    "sales": 122,
+    "buckets": {
+      "procurement": 910,
+      "haul_walk": 377,
+      "loading": 76,
+      "shelving": 76,
+      "checkout_walk": 90,
+      "checkout_active": 1188,
+      "checkout_wait": 2321,
+      "consult_walk": 8,
+      "consult_service": 4,
+      "free": 0,
+      "off_hours": 4310
+    },
+    "trips": [
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 30,
+        "cost": 4170
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 4,
+        "cost": 715
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 12,
+        "cost": 1570
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 7,
+        "cost": 970
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 14,
+        "cost": 2305
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 8,
+        "cost": 785
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 20,
+        "cost": 2835
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 7,
+        "cost": 1195
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 15,
+        "cost": 1875
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 7,
+        "cost": 945
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 14,
+        "cost": 1710
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 6,
+        "cost": 885
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 14,
+        "cost": 2305
+      },
+      {
+        "out": 30,
+        "buy": 5,
+        "back": 30,
+        "quantity": 6,
+        "cost": 785
+      }
+    ],
+    "dayRows": [
+      {
+        "day": 1,
+        "end": 1208,
+        "cash": 5365,
+        "minimum": 5065,
+        "revenue": 3250,
+        "cogs": 2285,
+        "expense": 0,
+        "arrivals": 29,
+        "served": 16,
+        "outOfStock": 3,
+        "timeout": 9,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 47,
+          "loading": 10,
+          "shelving": 10,
+          "checkout_walk": 13,
+          "checkout_active": 192,
+          "checkout_wait": 324,
+          "consult_walk": 2,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 2,
+        "end": 2642,
+        "cash": 6425,
+        "minimum": 2795,
+        "revenue": 4600,
+        "cogs": 3275,
+        "expense": 1000,
+        "arrivals": 36,
+        "served": 17,
+        "outOfStock": 6,
+        "timeout": 12,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 48,
+          "loading": 10,
+          "shelving": 10,
+          "checkout_walk": 14,
+          "checkout_active": 162,
+          "checkout_wait": 348,
+          "consult_walk": 0,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 3,
+        "end": 4080,
+        "cash": 7535,
+        "minimum": 3120,
+        "revenue": 5200,
+        "cogs": 3620,
+        "expense": 1000,
+        "arrivals": 38,
+        "served": 21,
+        "outOfStock": 2,
+        "timeout": 13,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 61,
+          "loading": 12,
+          "shelving": 12,
+          "checkout_walk": 12,
+          "checkout_active": 204,
+          "checkout_wait": 286,
+          "consult_walk": 2,
+          "consult_service": 1,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 4,
+        "end": 5520,
+        "cash": 6855,
+        "minimum": 3700,
+        "revenue": 4350,
+        "cogs": 3070,
+        "expense": 1000,
+        "arrivals": 38,
+        "served": 20,
+        "outOfStock": 7,
+        "timeout": 10,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 61,
+          "loading": 12,
+          "shelving": 12,
+          "checkout_walk": 14,
+          "checkout_active": 186,
+          "checkout_wait": 305,
+          "consult_walk": 0,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 5,
+        "end": 6960,
+        "cash": 6885,
+        "minimum": 3980,
+        "revenue": 3850,
+        "cogs": 2655,
+        "expense": 1000,
+        "arrivals": 33,
+        "served": 19,
+        "outOfStock": 2,
+        "timeout": 11,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 62,
+          "loading": 12,
+          "shelving": 12,
+          "checkout_walk": 11,
+          "checkout_active": 168,
+          "checkout_wait": 320,
+          "consult_walk": 3,
+          "consult_service": 2,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 6,
+        "end": 8400,
+        "cash": 7790,
+        "minimum": 4175,
+        "revenue": 4500,
+        "cogs": 3190,
+        "expense": 1000,
+        "arrivals": 37,
+        "served": 16,
+        "outOfStock": 11,
+        "timeout": 10,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 37,
+          "loading": 8,
+          "shelving": 8,
+          "checkout_walk": 12,
+          "checkout_active": 144,
+          "checkout_wait": 379,
+          "consult_walk": 1,
+          "consult_service": 1,
+          "free": 0,
+          "off_hours": 0
+        }
+      },
+      {
+        "day": 7,
+        "end": 9840,
+        "cash": 7250,
+        "minimum": 4485,
+        "revenue": 3550,
+        "cogs": 2480,
+        "expense": 1000,
+        "arrivals": 28,
+        "served": 13,
+        "outOfStock": 6,
+        "timeout": 8,
+        "buckets": {
+          "procurement": 130,
+          "haul_walk": 61,
+          "loading": 12,
+          "shelving": 12,
+          "checkout_walk": 14,
+          "checkout_active": 132,
+          "checkout_wait": 359,
+          "consult_walk": 0,
+          "consult_service": 0,
+          "free": 0,
+          "off_hours": 0
+        }
+      }
+    ],
+    "operatingNetBeforeCapitalCents": 2725
+  }
+]
