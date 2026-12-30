@@ -141,7 +141,7 @@ export class EmployeeManagementView {
       button(available?`补发 ${money(available.amountCents)}`:"无欠薪",-w*.31,top-row*9,w*.29,()=>{this.message=available&&this.service.payArrears(available.billId)?"补发成功":"资金不足";this.render();},!available);
       if(e){
         const requesting=e.phase==="available",resuming=e.canResume;
-        const caption=requesting?"安排原地休息":e.phase==="draining"?"交接后休息":resuming?"恢复工作":"原地休息 · 自动回岗";
+        const caption=requesting?(this.actions.restFacilityMode?"安排休息":"安排原地休息"):e.phase==="draining"?"交接后休息":resuming?"恢复工作":e.phase==="to_rest"?"前往休息椅":e.phase==="resting_facility"?"椅位休息 · 自动回岗":"原地休息 · 自动回岗";
         button(caption,0,top-row*9,w*.29,()=>{const ok=this.actions.setResting?.(id,requesting);this.message=ok?(requesting?"已安排 · 安全交接后休息":"已恢复工作"):"尚未满足恢复条件";this.render();},(!requesting&&!resuming)||!this.actions.canSetResting?.(id,requesting));
       }else button(c.resting?"恢复工作":"安排休息",0,top-row*9,w*.29,()=>{this.message=this.actions.setResting?.(id,!c.resting)?"已调整":"正在服务，暂不能调整";this.render();},!this.actions.canSetResting?.(id,!c.resting));
       button("确认离职",w*.31,top-row*9,w*.29,()=>{this.message=this.actions.confirmDeparture?.(id)?"已完成交接":"尚未安全释放工作";this.render();},c.status!=="resignation_pending"||!this.actions.canConfirmDeparture?.(id));
