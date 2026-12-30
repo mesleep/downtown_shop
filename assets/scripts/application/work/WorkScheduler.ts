@@ -67,12 +67,13 @@ export class WorkScheduler {
   private policies=new Map<string,WorkActorPolicy>();
   private lastMinute:number;
   private pendingPlayerRequest:WorkJobRef|null=null;
-  public constructor(actorIds:readonly string[],startMinute:number,private readonly fallbackDelayMinutes=3,private readonly idleClaimTimeoutMinutes=3){
+  public constructor(actorIds:readonly string[],startMinute:number,private readonly fallbackDelayMinutes=3,private readonly idleClaimTimeoutMinutes=3,sharedClaims?:WorkClaims){
     if(!isWorkMinute(startMinute)||!isWorkMinute(fallbackDelayMinutes,1,60)||!isWorkMinute(idleClaimTimeoutMinutes,1,60))throw Error("INVALID_WORK_SCHEDULER_START");
-    this.claims=new WorkClaims(actorIds);this.lastMinute=startMinute;
+    this.claims=sharedClaims??new WorkClaims(actorIds);if(this.claims.getActorIds().join(",")!==[...actorIds].sort().join(","))throw Error("WORK_SCHEDULER_ACTORS_MISMATCH");this.lastMinute=startMinute;
     for(const actorId of this.claims.getActorIds())if(actorId!=="player")this.policies.set(actorId,{actorId,orderedRoles:["idle"],primaryUnavailableSinceMinute:null,returnPendingRole:null});
   }
   public getLastProcessedMinute(){return this.lastMinute;}
+  public requestPlayerJob(ref:WorkJobRef):boolean{if(!this.claims.hasActor("player")||!refValid(ref))return false;this.pendingPlayerRequest={...ref};return true;}
   public getClaims(){return this.claims.getClaims();}
   public getActiveClaim(id:string){return this.claims.activeClaim(id);}
   public getPolicy(id:string):WorkActorPolicy|null{const p=this.policies.get(id);return p?clonePolicy(p):null;}
@@ -162,7 +163,7 @@ export class WorkScheduler {
         relinquish(claim,"player_release",o);continue;
       }
       // A job opportunity list describes new demand; in-flight engaged work remains authoritative.
-      if(!hasDemand(claim)&&(claim.phase==="claimed"||o?.safeToRelease)){
+      if(!hasDemand(claim)&&(claim.phase==="claimed"||o?.safeToRelease||o?.engaged===false)){
         relinquish(claim,"no_demand",o);continue;
       }
       if(o?.safeToRelease&&!o.engaged&&!o.progressed&&m-claim.lastProgressMinute>=this.idleClaimTimeoutMinutes){
@@ -244,6 +245,6 @@ export class WorkScheduler {
     }
     if(claims.getActorIds().filter(a=>a!=="player").some(a=>!policies.has(a)))return fail();
     if(raw.pendingPlayerRequest!==null&&(!claims.hasActor("player")||!refValid(raw.pendingPlayerRequest)))return fail();
-    this.claims=claims;this.policies=policies;this.pendingPlayerRequest=raw.pendingPlayerRequest?{...raw.pendingPlayerRequest}:null;this.lastMinute=last;
+    this.claims.restoreSnapshot(claims.exportSnapshot(),last);this.policies=policies;this.pendingPlayerRequest=raw.pendingPlayerRequest?{...raw.pendingPlayerRequest}:null;this.lastMinute=last;
   }
 }

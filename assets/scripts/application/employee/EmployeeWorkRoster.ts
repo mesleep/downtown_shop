@@ -38,8 +38,8 @@ export class EmployeeWorkRoster {
   private canRelease(id:string){return (this.checkout.getOperatorId()!==id||this.checkout.getActive()===null)&&(this.workers.get(id)?.canInterruptCooking()??true);}
   private canUseRole(role:EmployeeTask,except?:string):boolean{
     if(role==="idle")return true;
-    if(this.getAutomations().some(e=>e.definition.id!==except&&this.isActive(e.definition.id)&&e.getTask()===role))return false;
-    if(role==="cook")return this.primary?.canCook()??!!this.cookPort?.getStations().length;
+    if(!this.restockLane?.scheduler&&this.getAutomations().some(e=>e.definition.id!==except&&this.isActive(e.definition.id)&&e.getTask()===role))return false;
+    if(role==="cook")return !this.restockLane?.scheduler&&( this.primary?.canCook()??!!this.cookPort?.getStations().length);
     const report=validateStoreLayoutAccessibility(this.context.getSnapshot(),this.context.getDefinition());
     return role==="cashier"?!!report.checkoutReachCell:role==="restock"?!!report.storageReachCell&&report.shelves.some(x=>!!x.reachCell):!!report.entranceReachCell;
   }
@@ -58,27 +58,29 @@ export class EmployeeWorkRoster {
     if(minute!==this.employment.getLastProcessedMinute())return false; // no mid-tick recruitment
     if(!this.employment.hire(actual.definition.id,wageCents,()=>true))return false;
     if(this.restockLane&&!this.restockLane.registerActor(actual.definition.id))throw Error("WORK_ACTOR_REGISTER_FAILED");
-    const worker=this.create(actual,minute);worker.assignTask(role);
+    const worker=this.create(actual,minute);if(this.restockLane?.scheduler){if(!this.restockLane.scheduler.setPolicy(actual.definition.id,[role]))throw Error("WORK_POLICY_INIT");}else worker.assignTask(role);
     this.workers.set(actual.definition.id,worker);return true;
   }
   public canAssign(id:string,role:EmploymentRole):boolean{
-    const worker=this.workers.get(id);return !!worker&&this.isActive(id)&&isTask(role)&&this.canRelease(id)&&this.canUseRole(role,id);
+    const worker=this.workers.get(id);return !!worker&&this.isActive(id)&&isTask(role)&&(!!this.restockLane?.scheduler||this.canRelease(id))&&this.canUseRole(role,id);
   }
   public assign(id:string,role:EmploymentRole):boolean{
     if(!this.canAssign(id,role)||!isTask(role))return false;
-    return this.workers.get(id)!.assignTask(role);
+    return this.restockLane?.scheduler?this.restockLane.scheduler.setPolicy(id,[role]):this.workers.get(id)!.assignTask(role);
   }
+  public getPolicy(id:string){return this.restockLane?.scheduler?.getPolicy(id)??null;}
+  public setPolicy(id:string,roles:readonly import("../work/WorkScheduler").PolicyRole[]):boolean{return !!this.restockLane?.scheduler&&this.isActive(id)&&roles.every(r=>r!=="cook"&&this.canUseRole(r,id))&&this.restockLane.scheduler.setPolicy(id,roles);}
   public canSetResting(id:string,resting:boolean):boolean{
-    const c=this.employment.getContract(id);return !!this.workers.get(id)&&c?.status==="employed"&&(!resting||this.canRelease(id));
+    const c=this.employment.getContract(id);return !!this.workers.get(id)&&c?.status==="employed"&&(!resting||this.canRelease(id))&&(!this.restockLane?.scheduler||!this.restockLane.scheduler.getActiveClaim(id));
   }
   public setResting(id:string,resting:boolean):boolean{
     if(!this.canSetResting(id,resting)||(resting&&!this.workers.get(id)!.interruptCooking())||!this.employment.setResting(id,resting))return false;
     this.workers.get(id)!.reconcileEmploymentDuty();return true;
   }
-  public canConfirmDeparture(id:string):boolean{return !!this.workers.get(id)&&this.employment.getContract(id)?.status==="resignation_pending"&&this.canRelease(id);}
+  public canConfirmDeparture(id:string):boolean{return !!this.workers.get(id)&&this.employment.getContract(id)?.status==="resignation_pending"&&this.canRelease(id)&&(!this.restockLane?.scheduler||!this.restockLane.scheduler.getActiveClaim(id));}
   public confirmDeparture(id:string):boolean{
     if(!this.canConfirmDeparture(id)||!this.workers.get(id)!.interruptCooking()||!this.employment.confirmDeparture(id,()=>this.canRelease(id)))return false;
-    const worker=this.workers.get(id)!;worker.assignTask("idle");worker.reconcileEmploymentDuty();return true;
+    const worker=this.workers.get(id)!;if(this.restockLane?.scheduler){this.restockLane.scheduler.removeActor(id);worker.adoptScheduledTask("idle");}else worker.assignTask("idle");worker.reconcileEmploymentDuty();return true;
   }
   public getFoodWorkerOffers():readonly FoodWorkerOffer[]{return this.getAutomations().flatMap(w=>{const offer=w.getFoodWorkerOffer();return offer?[offer]:[];});}
   public getWork(id:string){const worker=this.workers.get(id);if(!worker)return null;const d=worker.getPresentationState();
@@ -119,7 +121,7 @@ export class EmployeeWorkRoster {
       next.set(candidate.definition.id,worker);
     }
     if(this.employment.getContracts().some(c=>!next.has(c.employeeId))||Array.from(next).filter(([id])=>this.isActive(id)).length>this.capacity)throw Error("INVALID_ROSTER_SNAPSHOT");
-    for(const role of physicalRoles)if(Array.from(next.values()).filter(e=>this.isActive(e.definition.id)&&e.getTask()===role).length>1)throw Error("INVALID_ROSTER_ROLE_CONFLICT");
+    for(const role of physicalRoles)if(!this.restockLane?.scheduler&&Array.from(next.values()).filter(e=>this.isActive(e.definition.id)&&e.getTask()===role).length>1)throw Error("INVALID_ROSTER_ROLE_CONFLICT");
     const operator=this.checkout.getOperatorId();
     if(operator&&operator!=="player"){
       const worker=next.get(operator),state=worker?.getPresentationState();

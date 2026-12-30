@@ -33,7 +33,7 @@ export class EmployeeAutomation {
   public getTrust():number { return trustOf(this.memories); }
   public getLeaveUntil():number { return returnAt(this.memories); }
   public answer(scene:Scene,reply:Reply):void {
-    if(!this.onDuty || scene.actor!==this.definition.id || this.checkout.getActive()) throw Error("店员正在忙");
+    if((this.restockLane?.scheduler&&this.task!=="idle")||!this.onDuty || scene.actor!==this.definition.id || this.checkout.getActive()) throw Error("店员正在忙");
     this.memories=respond(this.memories,scene,reply,this.lastMinute);
     this.onDuty=this.isWorkMinute(this.lastMinute);
     if(!this.onDuty){this.physical?.reset(false);this.releaseInactiveRestockLane();}
@@ -50,10 +50,10 @@ export class EmployeeAutomation {
     public readonly definition: EmployeeDefinition, startMinute: number,
     private readonly consultations: CustomerConsultationService | null = null, physicalContext?:EmployeeWorkContext, private readonly employment?:EmploymentProfile,private readonly cookPort?:EmployeeCookPort,private readonly restockLane?:EmployeeRestockLane) {
     if (!Number.isSafeInteger(startMinute) || startMinute < 0) throw new Error("EMPLOYEE_INVALID_START_MINUTE");
-    this.task = definition.defaultTask; this.lastMinute = startMinute; this.onDuty = this.isWorkMinute(startMinute);
+    this.task = restockLane?.scheduler?"idle":definition.defaultTask; this.lastMinute = startMinute; this.onDuty = this.isWorkMinute(startMinute);
     if(physicalContext&&consultations)consultations.enablePhysicalConsultation(physicalContext);
     this.physical=physicalContext?new EmployeePhysicalWork(physicalContext,!!employment,cookPort,consultations?{
-      getTargets:()=>consultations.getPhysicalTargets(),getCustomers:()=>consultations.getCustomerPositions(),
+      getTargets:()=>consultations.getPhysicalTargets().filter(t=>!this.restockLane?.scheduler||this.restockLane.scheduler.getActiveClaim(this.definition.id)?.targetId===t.requestId),getCustomers:()=>consultations.getCustomerPositions(),
       hasRequest:id=>consultations.getRequests().some(r=>r.requestId===id),
       claim:id=>consultations.claimRequest(id,this.definition.id),release:id=>consultations.releaseRequest(id,this.definition.id),
       answer:(id,position)=>consultations.answerAt(id,this.definition.id,this.lastMinute,position,physicalContext)!==null,
@@ -64,6 +64,8 @@ export class EmployeeAutomation {
     const m = absMinute % 1440;
     return (!this.employment||this.employment.canWork(this.definition.id,absMinute)) && absMinute >= returnAt(history) && m >= this.definition.workStartMinuteOfDay && m < this.definition.workEndMinuteOfDay;
   }
+  public scheduledAvailable(minute:number):boolean{return this.isWorkMinute(minute);}
+  public adoptScheduledTask(task:EmployeeTask):void{if(!this.restockLane?.scheduler)throw Error("WORK_NOT_SCHEDULED");this.physical?.reset(this.onDuty);this.task=task;}
   public canCook():boolean{return !!this.physical?.getAvailableCookStationId();}
   public hasCookAssignment():boolean{return this.cookPort?.getWorkerAssignment(this.definition.id)!=null;}
   public canInterruptCooking():boolean{return !this.hasCookAssignment()||!!this.cookPort?.interruptWorker;}
@@ -84,6 +86,7 @@ export class EmployeeAutomation {
   }
   /** 玩家选择当前工作任务；收银/待命/补货/咨询。离岗或换岗同一分钟即执行相应停止/取消策略。 */
   public assignTask(task: EmployeeTask): boolean {
+    if(this.restockLane?.scheduler)return false;
     if (!TASKS.includes(task)||(task==="cook"&&!this.canCook())) return false;
     if(this.task==="cook"&&task!==this.task&&!this.interruptCooking())return false;
     if(this.task!==task){this.physical?.reset(this.onDuty);this.releaseInactiveRestockLane();}
@@ -96,11 +99,15 @@ export class EmployeeAutomation {
     if(!w||!RESTOCK_WORK_PHASES.includes(w.phase))this.restockLane?.release(this.definition.id,this.lastMinute);
   }
   private nextRestockShelf():string|null{
+    const scheduled=this.restockLane?.scheduler?.getActiveClaim(this.definition.id);
+    if(this.restockLane?.scheduler)return scheduled?.role==="restock"&&scheduled.phase!=="draining"?scheduled.targetId:null;
     const target=planAutomaticRestock(this.economy,this.config,this.economy.shopId,"keep").lines[0]?.toContainerId??null;
     if(!target)return null;
     return !this.restockLane||this.restockLane.tryClaim(this.definition.id,target,this.lastMinute)?target:null;
   }
   private applyCurrentTask(): void {
+    const scheduled=this.restockLane?.scheduler?.getActiveClaim(this.definition.id);
+    if(this.restockLane?.scheduler&&scheduled?.phase==="draining"){if(this.checkout.getOperatorId()===this.definition.id)this.checkout.requestReleaseAfterCurrent(this.definition.id);return;}
     const shouldCashier = this.onDuty && this.task === "cashier" && (!this.physical||this.physical.ready());
     if (shouldCashier) this.checkout.enterStation(this.lastMinute, this.definition.id);
     else if (this.checkout.getOperatorId() === this.definition.id) this.checkout.leaveStation(this.definition.id);
@@ -111,13 +118,16 @@ export class EmployeeAutomation {
     if(absMinute>this.lastMinute&&!preserveTrace)this.physical?.beginAdvance();
     while (this.lastMinute < absMinute) {
       this.lastMinute += 1;
-      this.onDuty = this.isWorkMinute(this.lastMinute);
+      const scheduled=this.restockLane?.scheduler?.getActiveClaim(this.definition.id);
+      this.onDuty = this.isWorkMinute(this.lastMinute)||!!(scheduled&&this.task!=="idle");
+      if(this.restockLane?.scheduler&&(!scheduled||this.task==="idle")){this.physical?.reset(this.onDuty);this.employment?.recordActivity(this.definition.id,this.lastMinute,false);continue;}
       if(this.physical){
         const prior=this.physical.view();
         if(this.restockLane&&RESTOCK_WORK_PHASES.includes(prior.phase)&&(!prior.targetShelfId||!this.restockLane.owns(this.definition.id,prior.targetShelfId)))this.physical.reset(this.onDuty);
         this.physical.step(this.task,this.onDuty,()=>this.nextRestockShelf(),
           id=>this.runRestock(this.lastMinute,id),()=>{},this.employment?.speedBps(this.definition.id,this.task));
         const work=this.physical.view(),phase=work.phase;
+        if(this.restockLane?.scheduler&&(this.task==="restock"||this.task==="consultation")&&(phase==="idle"||phase==="blocked")){this.task="idle";this.onDuty=this.isWorkMinute(this.lastMinute);this.physical.reset(this.onDuty);}
         if(RESTOCK_WORK_PHASES.includes(phase)&&work.targetShelfId)this.restockLane?.markProgress(this.definition.id,work.targetShelfId,this.lastMinute);
         this.releaseInactiveRestockLane();
         this.employment?.recordActivity(this.definition.id,this.lastMinute,this.onDuty&&(phase.startsWith("to_")||phase==="loading"||phase==="shelving"||phase==="checkout_setup"||(phase==="cashier_ready"&&this.checkout.getOperatorId()===this.definition.id&&this.checkout.getActive()!==null)||this.physical.didConsultationWork()||phase==="cook_setup"||(phase==="cook_ready"&&this.hasCookAssignment())));
@@ -167,7 +177,7 @@ export class EmployeeAutomation {
       || !Number.isSafeInteger(s.nextRestockSequence) || (s.nextRestockSequence as number) < 1) fail("fields");
     const minute = s.lastProcessedMinute as number;
     const history=restoreHistory(s.memories,minute);
-    if (s.onDuty !== this.isWorkMinute(minute,history)) fail("dutyShift");
+    if (s.onDuty !== (this.isWorkMinute(minute,history)||!!(this.restockLane?.scheduler?.getActiveClaim(this.definition.id)&&s.task!=="idle"))) fail("dutyShift");
     if (s.lastRestockMinute !== null && (!Number.isSafeInteger(s.lastRestockMinute) || (s.lastRestockMinute as number) < 0 || (s.lastRestockMinute as number) > minute)) fail("restockTime");
     const lastRestockMinute = s.lastRestockMinute as number | null;
     const nextRestockSequence = s.nextRestockSequence as number;

@@ -1,3 +1,7 @@
+import {planAutomaticRestock} from "../shop/AutomaticRestockPlanner";
+import {WorkScheduler,type WorkExecutionObservation} from "./WorkScheduler";
+import type {WorkJob,WorkClaim} from "./WorkClaims";
+import type {CustomerStoreSimulation} from "../../domain/customer/CustomerStoreSimulation";
 import type {CustomerConsultationService} from "../customer/CustomerConsultationService";
 import type {TransferStockCommand} from "../../domain/shop/ShopState";
 import type { GameConfigRegistry } from "../../domain/config/ConfigRegistry";
@@ -12,6 +16,9 @@ import type { EmployeeSnapshot } from "../employee/EmployeeAutomation";
 import { PlayerWorkService, type PlayerRestockLine, type PlayerWorkOutcome } from "./PlayerWorkService";
 import { WorkClaims } from "./WorkClaims";
 
+export const SCHEDULED_WORK_MAIN_KEY="town_shop.save.scheduled-work.main.v1";
+export const SCHEDULED_WORK_BACKUP_KEY="town_shop.save.scheduled-work.backup.v1";
+export type ScheduledWorkMode="scheduled-work-v1";
 export type ManualWorkMode = "manual-work-v1";
 export const MANUAL_WORK_MAIN_KEY = "town_shop.save.manual-work.main.v1";
 export const MANUAL_WORK_BACKUP_KEY = "town_shop.save.manual-work.backup.v1";
@@ -19,6 +26,7 @@ export const SOLO_START_MAIN_KEY = "town_shop.save.solo-start.main.v1";
 export const SOLO_START_BACKUP_KEY = "town_shop.save.solo-start.backup.v1";
 export const RESTOCK_WORK_PHASES:readonly string[] = ["to_storage","loading","to_shelf","shelving"];
 export interface EmployeeRestockLane {
+  readonly scheduler?:WorkScheduler|undefined;
   registerActor(id:string):boolean;
   tryClaim(id:string,target:string,minute:number):boolean;
   owns(id:string,target:string):boolean;
@@ -31,17 +39,21 @@ export class ManualWorkRuntime {
   public readonly claims:WorkClaims;
   public readonly playerWork:PlayerWorkService;
   public readonly employeeLane:EmployeeRestockLane;
+  public readonly scheduler?:WorkScheduler;
+  private consultations:CustomerConsultationService|null=null;
   private checkout:CheckoutService|null=null;
   private roster:EmployeeWorkRoster|null=null;
   private readonly resourceKey:string;
   public constructor(private readonly economy:ShopEconomy,private readonly config:GameConfigRegistry,private readonly session:GameSession,
-    private readonly navigation:WorldNavigation,private readonly layout:StoreLayoutService,actorIds:readonly string[],minute:number){
+    private readonly navigation:WorldNavigation,private readonly layout:StoreLayoutService,actorIds:readonly string[],minute:number,scheduledMode?:ScheduledWorkMode){
     this.resourceKey="restock:"+economy.shopId;
     this.claims=new WorkClaims(["player",...actorIds]);
+    if(scheduledMode)this.scheduler=new WorkScheduler(["player",...actorIds],minute,3,3,this.claims);
     const owns=(id:string,target:string|undefined)=>{const c=this.claims.resourceClaim(this.resourceKey);return !!c&&c.actorId===id&&c.role==="restock"&&c.targetId===target;};
     const acquire=(id:string,target:string,at:number)=>{
       const t=this.session.getTime();if(this.session.isPaused()||(id==="player"&&(at!==t.dayIndex*1440+t.minuteOfDay)))return false;
       if(!this.config.getShop(this.economy.shopId).shelfContainerIds.includes(target)||this.checkout?.getOperatorId()===id)return false;
+      if(this.scheduler&&id!=="player")return owns(id,target);
       const result=this.claims.tryClaim(id,{role:"restock",jobKey:this.resourceKey,targetId:target,availableSinceMinute:at,deadlineMinute:null},at);
       if(!result.ok)return false;
       return this.claims.markEngaged(id,this.resourceKey,at);
@@ -54,10 +66,11 @@ export class ManualWorkRuntime {
       release:(_r,id,_job,target)=>{if(owns(id,target))this.claims.release(id,this.resourceKey,this.playerWork.getCurrentMinute(),true);}
     },minute);
     this.employeeLane={
-      registerActor:id=>this.claims.hasActor(id)||this.claims.registerActor(id),
+      scheduler:this.scheduler,
+      registerActor:id=>this.claims.hasActor(id)||(this.scheduler?this.scheduler.registerActor(id):this.claims.registerActor(id)),
       tryClaim:acquire, owns:(id,target)=>owns(id,target),
       markProgress:(id,target,at)=>{if(owns(id,target))this.claims.markProgress(id,this.resourceKey,at);},
-      release:(id,at)=>{const c=this.claims.resourceClaim(this.resourceKey);if(c?.actorId===id)this.claims.release(id,this.resourceKey,at,true);}
+      release:(id,at)=>{const c=this.claims.resourceClaim(this.resourceKey);if(!this.scheduler&&c?.actorId===id)this.claims.release(id,this.resourceKey,at,true);}
     };
     this.navigation.setWorkGuard(()=>this.canMovePlayer(),()=>this.canExitStore());
     this.economy.setPhysicalTransferGuard(command=>this.canTransfer(command));
@@ -73,15 +86,17 @@ export class ManualWorkRuntime {
     return state?.task==="restock"&&state.onDuty&&work?.phase==="shelving"&&work.remainingMinutes===0&&work.targetShelfId===claim.targetId&&
       command.transferId.startsWith("employee_"+claim.actorId+"_"+(state.nextRestockSequence-1)+":transfer:");
   }
-  public attachCheckout(checkout:CheckoutService,roster:EmployeeWorkRoster):void{this.checkout=checkout;this.roster=roster;}
+  public attachCheckout(checkout:CheckoutService,roster:EmployeeWorkRoster):void{this.checkout=checkout;this.roster=roster;if(this.scheduler)checkout.setScheduledStartGuard(id=>{const c=this.claims.activeClaim(id);return c?.role==="cashier"&&c.phase!=="draining";});}
   public bindSoloConsultations(service:CustomerConsultationService):void{
+    this.consultations=service;
+    if(this.scheduler){service.setScheduledOwner(requestId=>this.claims.resourceClaim("consult:"+requestId)?.actorId??null);service.setScheduledPlayerClaim((id,minute,answer)=>{const key="consult:"+id;const result=this.claims.tryClaim("player",{role:"consultation",jobKey:key,targetId:id,availableSinceMinute:minute,deadlineMinute:null},minute);if(!result.ok)return null;try{return answer();}finally{this.claims.release("player",key,minute,true);}});}
     service.setPhysicalActorGuards(
       id=>{const worker=this.roster?.getAutomation(id);return !!worker&&worker.isOnDuty()&&worker.getTask()==="consultation";},
       (id,requestId,minute,position)=>{
         if(this.session.isPaused())return false;
         if(id==="player"){
           const current=this.navigation.getLocationSnapshot(),t=this.session.getTime();
-          return this.canExitStore()&&current.regionId==="scene_shop"&&minute===t.dayIndex*1440+t.minuteOfDay&&minute===this.playerWork.getCurrentMinute()&&
+          return this.canExitStore()&&(!this.scheduler||!this.claims.activeClaim("player")&&!this.claims.resourceClaim("consult:"+requestId))&&current.regionId==="scene_shop"&&(this.scheduler||minute===t.dayIndex*1440+t.minuteOfDay)&&minute===this.playerWork.getCurrentMinute()&&
             Math.hypot(current.position.x-position.x,current.position.y-position.y)<1e-6;
         }
         const actor=this.roster?.getAutomation(id),work=actor?.getPresentationState().work;
@@ -97,7 +112,7 @@ export class ManualWorkRuntime {
     return report.ok&&!!report.checkoutReachCell&&Math.hypot(location.position.x-access.x,location.position.y-access.y)<=access.radius+1e-6&&isSegmentClearOfRects(location.position,access,nav.blockers,8);
   }
   public canEnterCheckout(id:string,minute:number):boolean{
-    if(this.session.isPaused()||this.claims.activeClaim(id)!==null)return false;
+    if(this.session.isPaused()||(this.scheduler?this.claims.activeClaim(id)?.role!=="cashier"||this.claims.activeClaim(id)?.phase==="draining":this.claims.activeClaim(id)!==null))return false;
     if(id==="player"){const t=this.session.getTime();return minute===t.dayIndex*1440+t.minuteOfDay&&minute===this.playerWork.getCurrentMinute()&&this.playerWork.getView().phase==="idle"&&this.atCheckout();}
     const automation=this.roster?.getAutomation(id),w=automation?.getPresentationState();
     return !!w&&automation?.getLastProcessedMinute()===minute&&w.onDuty&&w.task==="cashier"&&w.work?.phase==="cashier_ready";
@@ -108,9 +123,17 @@ export class ManualWorkRuntime {
   }
   public beginShelving():PlayerWorkOutcome{return this.playerWork.beginShelving();}
   public cancelRestock():boolean{return !this.session.isPaused()&&this.playerWork.cancel();}
-  public enterCheckout():boolean{const t=this.session.getTime();return this.checkout?.enterStation(t.dayIndex*1440+t.minuteOfDay,"player")===true;}
-  public requestCheckoutRelease():boolean{return !this.session.isPaused()&&this.checkout?.requestReleaseAfterCurrent("player")===true;}
-  public cancelCheckout():boolean{return !this.session.isPaused()&&this.checkout?.leaveStation("player")===true;}
+  private cashierKey(){return "checkout:"+this.economy.shopId;}
+  private checkoutTarget(){return this.layout.getDefinition().fixedRegions.find(r=>r.kind==="checkout")?.id??"checkout";}
+  public enterCheckout():boolean{const t=this.session.getTime(),m=t.dayIndex*1440+t.minuteOfDay;
+    if(!this.scheduler)return this.checkout?.enterStation(m,"player")===true;
+    if(this.session.isPaused()||!this.atCheckout()||this.playerWork.getCurrentMinute()!==m||this.playerWork.getView().phase!=="idle")return false;
+    const owner=this.claims.resourceClaim(this.cashierKey());if(owner&&owner.actorId!=="player"){this.scheduler.requestPlayerJob({jobKey:this.cashierKey(),targetId:this.checkoutTarget()});return false;}
+    const r=this.claims.tryClaim("player",{role:"cashier",jobKey:this.cashierKey(),targetId:this.checkoutTarget(),availableSinceMinute:m,deadlineMinute:null},m);if(!r.ok)return false;
+    const ok=this.checkout?.enterStation(m,"player")===true;if(ok)this.claims.markEngaged("player",this.cashierKey(),m);else if(r.acquired)this.claims.release("player",this.cashierKey(),m,true);return ok;
+  }
+  public requestCheckoutRelease():boolean{if(this.session.isPaused()||this.checkout?.requestReleaseAfterCurrent("player")!==true)return false;if(this.scheduler){const m=this.playerWork.getCurrentMinute();this.claims.requestDrain("player",this.cashierKey(),m,"player_release");if(!this.checkout.getOperatorId())this.claims.release("player",this.cashierKey(),m,true);}return true;}
+  public cancelCheckout():boolean{if(this.session.isPaused()||this.checkout?.leaveStation("player")!==true)return false;if(this.scheduler)this.claims.release("player",this.cashierKey(),this.playerWork.getCurrentMinute(),true);return true;}
   public canMovePlayer():boolean{return this.playerWork.movementAllowed()&&this.checkout?.getOperatorId()!=="player";}
   public canExitStore():boolean{return this.playerWork.canLeaveStore()&&this.checkout?.getOperatorId()!=="player";}
   public canEditLayout():boolean{return this.canExitStore()&&!this.checkout?.isOccupied()&&this.claims.getClaims().length===0;}
@@ -120,18 +143,69 @@ export class ManualWorkRuntime {
     const active=this.playerWork.getView().active;
     if(active)this.claims.markProgress("player",this.resourceKey,minute);
   }
+  /** Actual executor observations at a completed minute boundary. */
+  private observe(c:WorkClaim):WorkExecutionObservation{
+    const worker=this.roster?.getAutomation(c.actorId),w=worker?.getPresentationState().work;
+    const role=c.role,player=c.actorId==="player";
+    let valid=true,engaged=false,progressed=false,safeToRelease=false,completed=false;
+    if(role==="cashier"){
+      const operator=this.checkout?.getOperatorId(),active=this.checkout?.getActive(),owns=operator===c.actorId;
+      engaged=player?owns:!!w&&(w.phase==="to_checkout"||w.phase==="checkout_setup"||owns&&!!active);
+      progressed=!!active&&owns||!!w&&(w.walkTrace.length>1||w.phase==="checkout_setup");
+      safeToRelease=!owns&&!engaged&&(player||c.phase==="draining"||worker?.getTask()==="idle");
+      completed=player&&!owns||!player&&worker?.getTask()==="idle";
+    }else if(role==="restock"){
+      engaged=player?!!this.playerWork.getView().active:!!w&&RESTOCK_WORK_PHASES.includes(w.phase);
+      progressed=engaged&&(player||!!w&&(w.walkTrace.length>1||w.phase==="loading"||w.phase==="shelving"));
+      completed=!engaged&&(player||worker?.getTask()==="idle");safeToRelease=completed;
+    }else if(role==="consultation"){
+      engaged=!!w&&["to_consultation","consultation_ready"].includes(w.phase);
+      progressed=engaged&&!!w&&(w.walkTrace.length>1||w.phase==="consultation_ready");
+      completed=!engaged&&worker?.getTask()==="idle";safeToRelease=completed;
+      valid=!!this.consultations?.getPending().some(r=>r.requestId===c.targetId);
+    }else valid=false;
+    if(!player&&!worker){valid=false;engaged=false;safeToRelease=true;completed=false;}
+    if(completed){engaged=false;safeToRelease=true;}
+    return {actorId:c.actorId,jobKey:c.jobKey,targetId:c.targetId,valid,engaged,progressed,safeToRelease,completed};
+  }
+  public advanceScheduled(minute:number,customers:CustomerStoreSimulation):void{
+    if(!this.scheduler||!this.roster)return;
+    const jobs:WorkJob[]=[];
+    if(customers.getQueueEntries().length>0||this.scheduler.exportSnapshot().pendingPlayerRequest?.jobKey===this.cashierKey())jobs.push({role:"cashier",jobKey:this.cashierKey(),targetId:this.checkoutTarget(),availableSinceMinute:minute,deadlineMinute:null});
+    for(const target of new Set(planAutomaticRestock(this.economy,this.config,this.economy.shopId,"keep").lines.filter(l=>l.quantity>0).map(l=>l.toContainerId)))jobs.push({role:"restock",jobKey:this.resourceKey,targetId:target,availableSinceMinute:minute,deadlineMinute:null});
+    for(const r of this.consultations?.getPending()??[])if(this.consultations?.getPhysicalTargets().some(t=>t.requestId===r.requestId))jobs.push({role:"consultation",jobKey:"consult:"+r.requestId,targetId:r.requestId,availableSinceMinute:Math.min(minute,r.expiresAtMinute),deadlineMinute:r.expiresAtMinute});
+    const workers=this.roster.getAutomations().filter(w=>this.claims.hasActor(w.definition.id));
+    const ref=jobs.map(({jobKey,targetId})=>({jobKey,targetId}));
+    const observations=this.claims.getClaims().map(c=>this.observe(c));
+    const playerEligible=!!this.scheduler.exportSnapshot().pendingPlayerRequest&&this.playerWork.getView().phase==="idle"&&!this.claims.activeClaim("player")&&this.atCheckout();
+    const commands=this.scheduler.advanceOneMinute({minute,jobs,observations,actors:[{actorId:"player",available:true,eligibleJobs:playerEligible?ref.filter(r=>r.jobKey===this.cashierKey()):[]},...workers.map(w=>({actorId:w.definition.id,available:w.scheduledAvailable(minute),eligibleJobs:ref}))]});
+    // Previously requested external player drains do not emit a second command. Apply every live drain idempotently.
+    for(const c of this.claims.getClaims())if(c.phase==="draining"&&c.actorId!=="player"){
+      const w=this.roster.getAutomation(c.actorId);if(!w)continue;
+      if(c.role==="cashier"){
+        if(this.checkout?.getOperatorId()===c.actorId)this.checkout.requestReleaseAfterCurrent(c.actorId);
+        if(this.checkout?.getOperatorId()!==c.actorId)w.adoptScheduledTask("idle");
+      }else if(c.role==="consultation")w.adoptScheduledTask("idle");
+      else if(c.role==="restock"&&!RESTOCK_WORK_PHASES.includes(w.getPresentationState().work?.phase??""))w.adoptScheduledTask("idle");
+    }
+    for(const command of commands)if(command.kind==="release"&&command.claim.actorId!=="player")this.roster.getAutomation(command.claim.actorId)?.adoptScheduledTask("idle");
+    for(const command of commands)if(command.kind==="assign"){if(command.claim.actorId==="player"){if(command.claim.role==="cashier"&&this.checkout?.enterStation(minute,"player"))this.claims.markEngaged("player",command.claim.jobKey,minute);else this.claims.release("player",command.claim.jobKey,minute,true);}else if(command.claim.role!=="rest")this.roster.getAutomation(command.claim.actorId)?.adoptScheduledTask(command.claim.role);}
+  }
+  public finalizeScheduled(minute:number):void{if(this.scheduler&&this.claims.activeClaim("player")?.role==="cashier"&&this.checkout?.getOperatorId()!=="player")this.claims.release("player",this.cashierKey(),minute,true);}
   public assertCrossDomain(employees:readonly EmployeeSnapshot[],minute:number):void{
     const view=this.playerWork.getView();
     if(this.playerWork.getCurrentMinute()!==minute)throw Error("MANUAL_WORK_CLOCK");
     const claimant=this.claims.resourceClaim(this.resourceKey);
     for(const c of this.claims.getClaims()){
-      if(c.jobKey!==this.resourceKey||c.role!=="restock"||c.phase!=="in_progress"||!this.config.getShop(this.economy.shopId).shelfContainerIds.includes(c.targetId))throw Error("MANUAL_WORK_INVALID_CLAIM");
+      if(this.scheduler&&c.role!=="restock"){if(c.role==="cashier"){if(c.jobKey!==this.cashierKey()||c.targetId!==this.checkoutTarget()||c.actorId==="player"&&(this.checkout?.getOperatorId()!=="player"||c.phase==="claimed"))throw Error("SCHEDULED_CASHIER_CLAIM");}else if(c.role!=="consultation"||c.actorId==="player"||c.jobKey!=="consult:"+c.targetId||!this.consultations?.getRequests().some(r=>r.requestId===c.targetId))throw Error("SCHEDULED_INVALID_CLAIM");continue;}
+      if(c.jobKey!==this.resourceKey||c.role!=="restock"||((!this.scheduler||c.actorId==="player")&&c.phase!=="in_progress")||!this.config.getShop(this.economy.shopId).shelfContainerIds.includes(c.targetId))throw Error("MANUAL_WORK_INVALID_CLAIM");
     }
     if(view.active?(claimant?.actorId!=="player"||claimant.targetId!==view.active.shelfContainerId):claimant?.actorId==="player")throw Error("MANUAL_WORK_PLAYER_CLAIM_MISMATCH");
     for(const employee of employees){
       const work=employee.work,active=!!work&&RESTOCK_WORK_PHASES.includes(work.phase);
-      if(active?(!employee.onDuty||employee.task!=="restock"||claimant?.actorId!==employee.employeeId||claimant.targetId!==work!.targetShelfId):claimant?.actorId===employee.employeeId)throw Error("MANUAL_WORK_EMPLOYEE_CLAIM_MISMATCH");
+      if(active?(!employee.onDuty||employee.task!=="restock"||claimant?.actorId!==employee.employeeId||claimant.targetId!==work!.targetShelfId):!this.scheduler&&claimant?.actorId===employee.employeeId)throw Error("MANUAL_WORK_EMPLOYEE_CLAIM_MISMATCH");
     }
+    if(this.scheduler){const snapshot=this.scheduler.exportSnapshot();if(this.scheduler.getLastProcessedMinute()!==minute)throw Error("SCHEDULED_CLOCK");if(snapshot.policies.some(p=>p.orderedRoles.includes("cook"))||snapshot.pendingPlayerRequest&&(snapshot.pendingPlayerRequest.jobKey!==this.cashierKey()||snapshot.pendingPlayerRequest.targetId!==this.checkoutTarget()))throw Error("SCHEDULED_UNSUPPORTED_POLICY");for(const e of employees){const c=this.claims.activeClaim(e.employeeId);if(e.task==="cook"||e.task!=="idle"&&c?.role!==e.task||e.work?.targetConsultationRequestId&&c?.targetId!==e.work.targetConsultationRequestId)throw Error("SCHEDULED_ACTUAL_ROLE");}for(const c of this.claims.getClaims())if(c.actorId!=="player"&&!employees.some(e=>e.employeeId===c.actorId))throw Error("SCHEDULED_UNKNOWN_ACTOR");const operator=this.checkout?.getOperatorId();if(operator&&this.claims.activeClaim(operator)?.role!=="cashier")throw Error("SCHEDULED_OPERATOR");}
     if(claimant&&claimant.actorId!=="player"&&!employees.some(e=>e.employeeId===claimant.actorId))throw Error("MANUAL_WORK_UNKNOWN_ACTOR");
     const batches=new Map<string,{target:string;quantity:number;items:Set<string>}>();
     for(const t of this.economy.exportSnapshot().transactions){

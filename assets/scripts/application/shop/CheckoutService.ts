@@ -179,6 +179,8 @@ export class CheckoutService {
       || !Number.isSafeInteger(rules.scanServiceMinutes) || rules.scanServiceMinutes <= 0
       || rules.scanEquipmentId.trim() === "") throw new Error("CHECKOUT_RULES_INVALID");
   }
+  private canStartScheduled?: (id:string)=>boolean;
+  public setScheduledStartGuard(guard:(id:string)=>boolean):void{this.canStartScheduled=guard;}
   private hasScanEquipment(): boolean {
     // 设备解锁状态由统一经济核心保存；初始仅基础收银，升级解锁扫码设备后生效。
     return this.economy.getEquipmentIds().includes(this.rules.scanEquipmentId);
@@ -241,7 +243,7 @@ export class CheckoutService {
   }
   /** 唯一合法启动入口：仅实际到达队首且拥有真实 reserved 订单。 */
   private tryStartNext(atMinute: number): void {
-    if (!this.occupied || this.active !== null || this.releaseAfterCurrent) return;
+    if (!this.occupied || this.active !== null || this.releaseAfterCurrent ||(this.canStartScheduled&&!this.canStartScheduled(this.occupiedBy??""))) return;
     const head = this.simulation.getCheckoutQueue().getServiceableHead();
     if (head === null) return;
     const customer = this.simulation.getActiveCustomers().find((c) => c.id === head.customerId);
