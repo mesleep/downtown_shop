@@ -818,12 +818,12 @@ export class ShopView {
     if (modal === null || view === null) return;
     const w = modal.width;
     const compact = modal.height < 640;
-    const tabY = modal.height / 2 - 72;
+    const deviceQuote=this.controller.getCheckoutDeviceQuote();
+    const tabY = modal.height / 2 - (deviceQuote?96:72);
     const top = tabY - 36;
     const activeTab = this.controller.getCheckoutReportTab();
     const financeTotals = this.controller.getFinanceTotals();
     const unpaidText = financeTotals !== null && financeTotals.unpaidCents > 0 ? ` · 待付 ${formatYuan(financeTotals.unpaidCents)}` : "";
-    const deviceQuote=this.controller.getCheckoutDeviceQuote();
     if(deviceQuote){
       const tabs=[["CheckoutTabFront","收银与统计","checkout"],["CheckoutTabDaily","今日经营","daily"],["CheckoutTabBills","经营账单"+unpaidText,"bills"],["CheckoutTabDevices","设备采购","devices"]] as const;
       tabs.forEach(([name,text,tab],i)=>addShopButton(modal.bodyRoot,{name,box:{x:(i-1.5)*w*.23,y:tabY,width:w*.214,height:38},text,fontSize:compact?15:18,tone:activeTab===tab?"primary":"ghost",onClick:()=>this.act(()=>this.controller.setCheckoutReportTab(tab))}));

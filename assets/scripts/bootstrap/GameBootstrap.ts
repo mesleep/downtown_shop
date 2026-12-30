@@ -449,8 +449,8 @@ export class GameBootstrap extends Component {
 
     // TASK-015D：closing→closed 的排空判定在时间/顾客/收银/财务全部推进后执行，绝不清表。
     if (runtime.tryFinishShopClosing()) this.handleShopClosedTransition();
-    if (this.interactionMode === "layoutEditor" || this.exteriorEditor?.isOpen === true) {
-      // 装修模式：不暂停游戏时间/顾客/收银/工资/天气；只屏蔽主角移动、门传送与普通交互。
+    if (this.interactionMode === "layoutEditor" || this.exteriorEditor?.isOpen === true || runtime.checkoutDevices&&this.shopUi?.isCheckoutReportOnly()) {
+      // 装修或v16显式只读经营报表不暂停真实时钟，但屏蔽底层玩家移动与普通交互。
       this.clearInput();
       this.playerInput?.consumeInteract();
       this.playerController?.updateMovement(0);
