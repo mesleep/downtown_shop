@@ -12,7 +12,7 @@
       "source": "GDD.md",
       "destination": "docs/GDD.md",
       "sourceSha256": "ab60d8c400b709238dbfa599716609ce085bf6d9b24a1aee80e52375c7ab359f",
-      "repositorySha256": "b56370327a666598c72e5dc55c49dd1e4c52ad1038d517f3edbc1c83af3d0ca0"
+      "repositorySha256": "465e2a03d12e400180f19c277a328e40e573e5622434b184f6eccd40edf49716"
     },
     {
       "source": "MVP.md",
@@ -36,7 +36,7 @@
       "source": "ROADMAP.md",
       "destination": "docs/ROADMAP.md",
       "sourceSha256": "44c7642de1b1d4595ff9fc3f96551312ea007eec8a66538e72cdb3aab68b9bad",
-      "repositorySha256": "503144182cc664fd11c195caaf18f87c015cd189f3e94e895547d424001ea896"
+      "repositorySha256": "e90953fa7c35b915429ca7dc4934d7d8b9b815e5516346b946dd30abf635c02b"
     }
   ],
   "requiredFiles": [

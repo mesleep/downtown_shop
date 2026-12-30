@@ -213,3 +213,6 @@ DONE 需要达到验收，单纯生成代码不等于完成。测试通过与真
 - [等距视角与粗格空间验证](tasks/TASK-026-ISO.md)；长期员工方案见 [空间与员工设计](design/SPACE-AND-EMPLOYEE-DESIGN.md)。仅独立原型，后续 Cocos 迁移等待视觉验收。
 
 阶段优先级（用户确认）：先完成有策略、有反馈的模拟经营，真实开放小城世界构建后置，保留长期愿景。
+
+### 2026-12-30 · TASK-027（实施中）
+用户已接受 026A 的等距视觉及自然遮挡，确认继续 Cocos Creator 3.8.8。正式迁移分 027A（真实店内表现、坐标与经营回归）及 027B（真实基础粗格、扩建与兼容迁移），先验证后合入。[TASK-027](tasks/TASK-027-ISO-PRODUCTION.md) · [粗格迁移设计](design/COARSE-SHOP-SPACE-MIGRATION.md)。保留历史入口及原存档，不提前标为 DONE。
