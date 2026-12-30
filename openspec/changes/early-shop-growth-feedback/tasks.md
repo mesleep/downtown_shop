@@ -1,0 +1,4 @@
+- [x] Capture the proposed early growth loop before implementation.
+- [ ] Review real baseline economy, existing checkout types and progression with user; simulate candidates.
+- [ ] Specify and implement actual paid equipment upgrades, feedback and safe save/transaction integration.
+- [ ] Verify early-day pacing across seeds and actual desktop/touch play, avoiding speculative financial feedback.

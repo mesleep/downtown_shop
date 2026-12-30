@@ -1,0 +1,11 @@
+## ADDED Requirements
+### Requirement: Meaningful early growth
+The player SHALL be able to choose reachable investments that change actual shop capabilities, not merely accumulate money.
+#### Scenario: First checkout upgrade
+- **WHEN** a player purchases an available checkout upgrade using real funds
+- **THEN** the shop uses its actual improved service behavior, communicates the change, and retains transaction and save integrity.
+### Requirement: Evidence-based progress
+Actual business events SHALL provide clear positive feedback and reporting; upgrade comparisons must not claim unverified causal gains.
+#### Scenario: Daily progress
+- **WHEN** a business day ends
+- **THEN** the player can see actual operating results and a concrete next investment goal.
