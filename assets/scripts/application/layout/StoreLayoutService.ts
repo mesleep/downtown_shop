@@ -31,12 +31,14 @@ import {
   type StoreRect,
 } from "../../domain/layout/StoreLayoutTypes";
 import {
-  validateStoreLayoutAccessibility,
+  validateStoreLayoutAccessibility as validateBaseStoreLayoutAccessibility,
   type StoreLayoutAccessibilityReport,
 } from "../../domain/layout/StoreAccessibility";
+import { resolvePreparedFoodSpace } from "../prepared-food/PreparedFoodSpace";
+import { isDiningFacility, isHotFoodCounter } from "../../domain/layout/PreparedFoodFacilityCatalog";
 import { StoreLayoutEffects } from "../../domain/layout/StoreLayoutEffects";
 import { createStoreFloorGridSpace, createStorePlacementGridSpace, canonicalToPlacementGrid, placementGridToCanonical, worldToGridCell } from "../../domain/layout/GridSpace";
-import { deriveCoarseShopDefinition, isMarkedCoarseShopLayout, resolveProfiledShopDefinition } from "../../domain/layout/CoarseShopSpace";
+import { deriveCoarseShopDefinition, deriveCrowdShopDefinition, isMarkedCoarseShopLayout, resolveProfiledShopDefinition } from "../../domain/layout/CoarseShopSpace";
 import {
   canonicalizeStoreLayoutSnapshot,
   cloneStoreLayoutSnapshot,
@@ -67,6 +69,20 @@ import {
 } from "../../domain/layout/StoreLayout";
 
 /** 严格恢复（restore）遇到非法布局时抛出；issues 给出具体字段与原因。 */
+/**
+ * Add the explicit food-mode placement gate to the same committed editing validation.
+ * No extra route generation for historical modes or rooms without food facilities.
+ */
+function validateStoreLayoutAccessibility(snapshot:StoreLayoutSnapshot,definition:StoreLayoutDefinition):StoreLayoutAccessibilityReport {
+  const base=validateBaseStoreLayoutAccessibility(snapshot,definition);
+  if(!base.ok||definition.preparedFoodMode!=="food-v1"||!snapshot.instances.some(instance=>{
+    const entry=findStoreModuleCatalogEntry(definition,instance.catalogId);
+    return entry!==undefined&&(isHotFoodCounter(entry)||isDiningFacility(entry));
+  }))return base;
+  const space=resolvePreparedFoodSpace(snapshot,definition);
+  return space.ok?base:{...base,ok:false,issues:[...base.issues,...space.issues]};
+}
+
 export class StoreLayoutValidationError extends Error {
   public constructor(public readonly issues: readonly StoreLayoutIssue[]) {
     super(`STORE_LAYOUT_INVALID: ${issues.map((item) => `${item.code}@${item.path}`).join(", ") || "unknown"}`);
@@ -391,7 +407,7 @@ export class StoreLayoutService {
 
   /** 新局：默认布局（interior + exterior）来自 default-store-layout.json（经 config registry 校验）。 */
   public static createNew(definition: StoreLayoutDefinition, roomProfile?: StoreRoomProfile): StoreLayoutService {
-    if (roomProfile === "coarse80-v1" && definition.interiorPlacementGrid === undefined) definition = deriveCoarseShopDefinition(definition);
+    if (roomProfile === "coarse80-v1" && definition.interiorPlacementGrid === undefined) definition = definition.preparedFoodMode ? deriveCrowdShopDefinition(definition) : deriveCoarseShopDefinition(definition);
     const validation = validateStoreLayoutSnapshot(definition.defaultLayout, definition);
     if (!validation.ok) throw new StoreLayoutValidationError(validation.issues);
     return new StoreLayoutService(definition, validation.snapshot, []);
@@ -402,6 +418,10 @@ export class StoreLayoutService {
     definition = resolveProfiledShopDefinition(snapshot, definition);
     const validation = validateStoreLayoutSnapshot(snapshot, definition);
     if (!validation.ok) throw new StoreLayoutValidationError(validation.issues);
+    if(definition.preparedFoodMode){
+      const accessibility=validateStoreLayoutAccessibility(validation.snapshot,definition);
+      if(!accessibility.ok)throw new StoreLayoutValidationError(accessibility.issues);
+    }
     return new StoreLayoutService(definition, validation.snapshot, []);
   }
 
@@ -706,7 +726,7 @@ export class StoreLayoutService {
         rect: getStoreModuleRect(entry, instance, this.definition),
         interactionPoint: getStoreModuleInteractionPoint(entry, instance, this.definition),
         rotatable: entry.rotatable,
-        artKey: entry.id,
+        artKey: entry.artKey,
         shelfContainerId: entry.shelfContainerId,
         shelfCapacity: entry.shelfCapacity,
         shelfSpecCostCents: entry.shelfSpecCostCents,

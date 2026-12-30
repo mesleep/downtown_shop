@@ -70,6 +70,8 @@ describe("real prepared food worker / customer / seat service contracts",()=>{
     f.svc.requestMeal(request("one"),480);f.svc.requestMeal(request("two",station2.id),480);
     f.setWorkers([employee1,{...employee1,stationId:station2.id}]);f.svc.advanceTo(481);
     expect(f.svc.getVisit("two")?.status).toBe("queued");
+    expect(f.svc.interruptWorker(employee1.id,481)).toBe(true);
+    expect(f.svc.interruptWorker(employee1.id,481)).toBe(true);
     f.setWorkers([]);f.svc.advanceTo(482);
     expect(f.svc.getVisit("one")).toMatchObject({status:"cancelled",reason:"interrupted"});
     expect(f.economy.getDailySummary(0).foodWasteCents).toBe(280);

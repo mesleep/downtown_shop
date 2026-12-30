@@ -1,6 +1,8 @@
 import { Color, Graphics, Label, Node, Sprite, UITransform } from "cc";
 import type { StoreLayoutDefinition } from "../../domain/layout/StoreLayoutTypes";
 import { addIsoProp, isoGroundRect, shopPropHeight } from "./ShopIsoArt";
+import { resolvePreparedFoodSpace, type PreparedFoodSpace } from "../../application/prepared-food/PreparedFoodSpace";
+import type { StoreLayoutSnapshot } from "../../domain/layout/StoreLayoutTypes";
 import { isShopIsoRoot, projectShopPoint } from "./ShopIsoProjection";
 import type { RegionDefinition } from "../../domain/world/RegionDefinition";
 import type { PixelArtLibrary } from "../art/PixelArtLibrary";
@@ -123,7 +125,11 @@ export class TownPresentationView {
       .sort().join(";");
     const signature = `${region.id}|${townExteriorRenderSignature(state)}|${interiorState?.signature ?? ""}|${invalidSignature}|${closedAreaSignature}`;
     if (this.currentRegion?.id !== region.id || signature !== this.currentSignature) {
-      this.rebuild(region, state, invalidInstanceIds, interiorState);
+      // Derive visible service and seating markers only on layout/region rebuild, never per frame.
+      const foodSpace = region.id==="scene_shop" && layoutDefinition?.preparedFoodMode==="food-v1"
+        && interiorState?.modules.some(m=>m.catalogId.includes("_hot_food")||m.catalogId.startsWith("deco_dining_"))
+        ? resolvePreparedFoodSpace(layoutSnapshot as StoreLayoutSnapshot, layoutDefinition) : undefined;
+      this.rebuild(region, state, invalidInstanceIds, interiorState, foodSpace);
       this.currentRegion = region;
       this.currentSignature = signature;
     }
@@ -178,12 +184,13 @@ export class TownPresentationView {
     state: TownExteriorRenderState,
     invalidInstanceIds: ReadonlySet<string> = new Set<string>(),
     interiorState: ShopInteriorRenderState | null = null,
+    foodSpace?: PreparedFoodSpace,
   ): void {
     for (const node of this.nodes) if (node.isValid) node.destroy();
     this.nodes.length = 0;
     if (region.id === "scene_old_street") this.buildStreet(region, state, invalidInstanceIds);
     else if (region.id === "scene_shop") {
-      if (isShopIsoRoot(this.parent)) this.buildIsoInterior(region, interiorState, invalidInstanceIds);
+      if (isShopIsoRoot(this.parent)) this.buildIsoInterior(region, interiorState, invalidInstanceIds, foodSpace);
       else {
         this.buildInteriorLayout(region, interiorState, invalidInstanceIds);
         this.buildInteriorDoor(region, "shop_to_street", TOWN_ART.returnShop, "wood");
@@ -399,7 +406,7 @@ export class TownPresentationView {
   // ---------------------------------------------------------------------------------------------
 
   /** Actual hit/collision rectangles, not baked sprite bounds; preview candidate comes from layout draft. */
-  private buildIsoInterior(region: RegionDefinition, state: ShopInteriorRenderState | null, invalid: ReadonlySet<string>): void {
+  private buildIsoInterior(region: RegionDefinition, state: ShopInteriorRenderState | null, invalid: ReadonlySet<string>, foodSpace?:PreparedFoodSpace): void {
     for (const obstacle of region.obstacles) {
       if (obstacle.kind === "counter" || obstacle.kind === "storage") {
         this.addNode(addIsoProp(this.parent, TOWN_PROP_PREFIX + obstacle.id, obstacle, obstacle.kind, obstacle.id));
@@ -418,8 +425,21 @@ export class TownPresentationView {
         red.layer = this.parent.layer; red.parent = this.parent;
         isoGroundRect(red.addComponent(Graphics), module.rect, new Color(210,76,58,90), new Color(255,106,90), 2);
       }
-      if (module.kind === "shelf") this.addIsoLabel(module.id, module.displayName, module.rect.x + module.rect.width / 2, module.rect.y + module.rect.height / 2, shopPropHeight("shelf", module.artKey) + 9);
+      if (module.kind === "shelf" || module.catalogId.startsWith("deco_dining_")) this.addIsoLabel(module.id, module.displayName, module.rect.x + module.rect.width / 2, module.rect.y + module.rect.height / 2, shopPropHeight(module.kind, module.artKey) + 9);
       void node;
+    }
+    // Mark real available geometry positions: these are walkable resource slots, not additional solid obstacles.
+    for(const seat of foodSpace?.seats??[]){
+      const mark=this.addNode(new Node(TOWN_BASE_PREFIX+"DiningSeat_"+seat.id));mark.layer=this.parent.layer;mark.parent=this.parent;
+      isoGroundRect(mark.addComponent(Graphics),{x:seat.position.x-12,y:seat.position.y-12,width:24,height:24},
+        new Color(97,136,122,155),new Color(62,99,84),1.5);
+    }
+    for(const station of foodSpace?.stations??[]){
+      const ports=[{id:"order",p:station.orderPoint,color:new Color(54,149,122,155)},{id:"pickup",p:station.pickupPoint,color:new Color(234,177,72,180)},{id:"worker",p:station.workerPoint,color:new Color(100,160,220,150)}];
+      for(const port of ports){
+        const mark=this.addNode(new Node(TOWN_BASE_PREFIX+"FoodPort_"+station.id+"_"+port.id));mark.layer=this.parent.layer;mark.parent=this.parent;
+        isoGroundRect(mark.addComponent(Graphics),{x:port.p.x-9,y:port.p.y-9,width:18,height:18},port.color,new Color(55,65,53),1);
+      }
     }
     const door = this.doorsOf(region).find(o => o.id === "shop_to_street");
     if (door !== undefined) {

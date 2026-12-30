@@ -33,6 +33,7 @@ const CATEGORY_SHORT: Readonly<Record<string, string>> = {
   category_drinks: "饮料",
   category_food: "食品",
   category_stationery: "文具",
+  category_prepared_food: "现制热食", category_food_ingredients: "热食原料", category_daily_goods: "日用百货",
 };
 
 interface LooseLayoutService {
@@ -93,6 +94,8 @@ const ISSUE_SHORT: Readonly<Record<string, string>> = {
   ACCESS_SHELF_UNREACHABLE: "走不到货架交互面",
   ACCESS_QUEUE_BLOCKED: "收银队位不足",
   ACCESS_CHECKOUT_UNREACHABLE: "收银台不可达",
+  ACCESS_FOOD_STATION_UNREACHABLE: "热食柜工位/点餐/取餐通道不足",
+  ACCESS_DINING_SEAT_UNREACHABLE: "餐区座位不可达",
   ACCESS_STORAGE_UNREACHABLE: "库存区不可达",
   ACCESS_DOOR_CLEARANCE_BLOCKED: "挡住门口",
   ACCESS_WAITING_BLOCKED: "候位点不足",
@@ -133,6 +136,9 @@ export class ExteriorEditorView {
   private folded = false;
   private fineGrid = false;
   private facadePage = false;
+  private interiorPalettePage = 0;
+  private shelfPalettePage = 0;
+  private shelfPaletteHost: string | null = null;
   private cameraHandActive = false;
   private drag: { mode: "add" | "move"; instanceId?: string; catalogId?: string; offsetGx: number; offsetGy: number; rotation: number; gridX: number; gridY: number; moved: boolean; isoLift?: number } | null = null;
   /** TASK-025：贴在世界根节点下的网格/候选格预览；只存在于编辑期间，关闭即销毁。 */
@@ -222,6 +228,7 @@ export class ExteriorEditorView {
     if (this.drag || this.readView()?.previewActive) return;
     this.mode = nextMode;
     this.facadePage = false;
+    this.interiorPalettePage=0;this.shelfPalettePage=0;this.shelfPaletteHost=null;
     try { this.service.clearDraftPreview?.(); } catch { /* ignore */ }
     this.selectedModuleId = null;
     this.drag = null;
@@ -357,14 +364,23 @@ export class ExteriorEditorView {
     if (!inside && this.callbacks.indoor) this.renderFacadeDraft(view?.snapshot);
     if (shelf) {
       const options = view.catalog.filter((item:any)=>item.kind==="shelf" && item.shelfContainerId===selected.shelfContainerId);
-      options.forEach((item:any,i:number)=>{
-        const kind = item.shelfSpecCostCents ? item.id.endsWith("_island")?"岛台":item.id.endsWith("_cold_upright")?"立式冷柜":item.id.endsWith("_cold_double")?"双面冷柜":String(item.displayName).slice(-2) : "原架";
+      if(this.shelfPaletteHost!==selected.id){this.shelfPaletteHost=selected.id;this.shelfPalettePage=0;}
+      const pageSize=options.length>4?3:4,pages=Math.max(1,Math.ceil(options.length/pageSize));
+      this.shelfPalettePage=Math.min(this.shelfPalettePage,pages-1);
+      options.slice(this.shelfPalettePage*pageSize,(this.shelfPalettePage+1)*pageSize).forEach((item:any,i:number)=>{
+        const id=String(item.id);
+        const kind=id.endsWith("_hot_food")?"热食柜":id.endsWith("_cold_upright")?"立式冷柜":id.endsWith("_cold_double")?"双面冷柜":id.endsWith("_island")?"岛台":item.shelfSpecCostCents?String(item.displayName).slice(-2):"原架";
         const fp=this.placementFootprint(view,item.footprint.cellsX,item.footprint.cellsY);
         const title = kind+" "+item.shelfCapacity+"件  "+fp.cellsX+"×"+fp.cellsY+"  ¥"+item.shelfSpecCostCents/100;
         tile(1+Math.floor(i/2),i%2,2,"InteriorShelfSpec_"+item.id,title,()=>this.chooseShelfVariant(item.id),item.id===selected.catalogId,18);
       });
+      if(pages>1)tile(2,1,2,"InteriorShelfSpecNext","下一页 "+(this.shelfPalettePage+1)+"/"+pages,()=>{this.shelfPalettePage=(this.shelfPalettePage+1)%pages;this.refresh();},false,18);
     } else if (inside) {
-      view?.decorations?.forEach((item:any,i:number)=>palette(item.id,item.displayName,i));
+      const options:any[]=view?.decorations??[];
+      const pageSize=options.length>6?5:6,pages=Math.max(1,Math.ceil(options.length/pageSize));
+      this.interiorPalettePage=Math.min(this.interiorPalettePage,pages-1);
+      options.slice(this.interiorPalettePage*pageSize,(this.interiorPalettePage+1)*pageSize).forEach((item:any,i:number)=>palette(item.id,item.displayName,i));
+      if(pages>1)tile(2,2,3,"InteriorPaletteNext","下一页 "+(this.interiorPalettePage+1)+"/"+pages,()=>{this.interiorPalettePage=(this.interiorPalettePage+1)%pages;this.refresh();},false,18);
     } else if (!this.facadePage) {
       TOWN_FRONTAGE_CATALOG.forEach((item,i)=>palette(item.catalogId,item.displayName,i));
     } else {

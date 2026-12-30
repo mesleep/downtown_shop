@@ -210,6 +210,13 @@ export class PreparedFoodService {
     const found = Array.from(this.visits.values()).find(v => v.status==="cooking" && v.workerId===workerId);
     return found ? copy(found) : null;
   }
+  /** Explicit employee reassignment/off-duty: cancel only actual in-flight work once. */
+  public interruptWorker(workerId:string,minute:number):boolean {
+    this.now(minute);
+    const visit=Array.from(this.visits.values()).find(v=>v.status==="cooking"&&v.workerId===workerId);
+    if(visit)this.cancel(visit,"interrupted");
+    return true;
+  }
   public getPickupTarget(customerId: string): WorldPosition | null {
     const v=this.visits.get(customerId);
     const p=v?.status==="await_pickup" ? this.station(v.stationId)?.pickupPoint : undefined;

@@ -256,6 +256,8 @@ export interface StoreLayoutDefinition {
   /** 仅由显式粗格定义派生；旧配置和快照不改变。 */
   readonly interiorPlacementGrid?: StoreInteriorPlacementGrid;
   readonly customerCrowdMode?:"crowd-v1";
+  /** Explicit new mode only: permits prepared station/dining fixture variants. Not stored in old layout snapshots. */
+  readonly preparedFoodMode?:"food-v1";
   /** 室内世界（shop_floor）尺寸：960×704。 */
   readonly world: { readonly width: number; readonly height: number };
   readonly fixedRegions: readonly StoreFixedRegion[];
@@ -349,6 +351,8 @@ export type StoreLayoutIssueCode =
   | "ACCESS_DOOR_CLEARANCE_BLOCKED"
   | "ACCESS_PATH_TOO_NARROW"
   | "ACCESS_WAITING_BLOCKED"
+  | "ACCESS_FOOD_STATION_UNREACHABLE"
+  | "ACCESS_DINING_SEAT_UNREACHABLE"
   | "ACCESS_PLAYER_BLOCKED";
 
 export interface StoreLayoutIssue {

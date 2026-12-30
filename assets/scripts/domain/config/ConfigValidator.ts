@@ -1456,6 +1456,7 @@ export function extendGameConfigMerchandise(
   extraItems: readonly ItemDefinition[],
   supplierAdditions: readonly { readonly supplierId: string; readonly itemIds: readonly string[] }[],
   versionSuffix: string,
+  layout: StoreLayoutDefinition = base.getStoreLayout(),
 ): GameConfigRegistry {
   if (!/^[a-z0-9-]+$/.test(versionSuffix)) throw new Error("INVALID_CONTENT_VARIANT");
   const categories = parseCategories({ schemaVersion: 1, categories: [...base.getCategories(), ...extraCategories] });
@@ -1486,5 +1487,5 @@ export function extendGameConfigMerchandise(
   return new GameConfigRegistry(manifest, base.getBalance(), categories, items, suppliers, base.getEquipment(), base.getShopLevels(),
     base.getShops(), base.getRegionRegistry(), { schemaVersion: 1, archetypes: base.getCustomerArchetypes() }, base.getCustomerSpawnRules(),
     base.getCustomerRoutes(), base.getCheckoutRules(), base.getEmployees(), base.getFinanceRules(), base.getGrowthRules(),
-    base.getStoreLayout(), base.getStoreLayoutDiagnostics());
+    layout, base.getStoreLayoutDiagnostics());
 }

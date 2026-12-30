@@ -78,7 +78,8 @@ export function withPreparedFoodConfig(base: GameConfigRegistry): GameConfigRegi
   if (hasPreparedFoodConfig(base)) { validatePreparedFoodConfig(base); return base; }
   const supplier = base.getSupplier("supplier_market");
   const extraSupplied = ITEMS.filter(i => i.supplierIds.includes(supplier.id)).map(i => i.id);
-  const result = extendGameConfigMerchandise(base, CATEGORIES, ITEMS, [{ supplierId: supplier.id, itemIds: extraSupplied }], "prepared-food-v1");
+  const result = extendGameConfigMerchandise(base, CATEGORIES, ITEMS, [{ supplierId: supplier.id, itemIds: extraSupplied }], "prepared-food-v1",
+    { ...base.getStoreLayout(), preparedFoodMode: "food-v1" });
   validatePreparedFoodConfig(result);
   return result;
 }

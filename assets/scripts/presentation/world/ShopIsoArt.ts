@@ -44,7 +44,9 @@ function shelfFace(g:Graphics,a:Point,b:Point,h:number,count:number,palette:read
 }
 const palette=[new Color(185,86,60),new Color(220,175,72),new Color(90,141,111),new Color(109,156,182),new Color(236,201,151)];
 export function shopPropHeight(kind:string,key:string):number{
-  if(kind==="shelf")return key.includes("cold")||key.includes("drink")?48:43;
+  if(kind==="shelf")return key.includes("hot_food")?29:key.includes("island")?28:key.includes("cold_double")?30:key.includes("cold")||key.includes("drink")?48:43;
+  if(key.includes("dining_table"))return 23;
+  if(key.includes("dining_bar"))return 31;
   if(kind==="counter")return 30;
   if(kind==="storage")return 40;
   if(key.includes("rug"))return 0;
@@ -55,6 +57,32 @@ export function shopPropHeight(kind:string,key:string):number{
 export function drawIsoProp(g:Graphics,rect:IsoRect,kind:string,key:string):void{
   const height=shopPropHeight(kind,key);
   if(key.includes("rug")){isoGroundRect(g,rect,new Color(135,104,79),new Color(90,58,40),2);return;}
+  if(kind==="shelf"&&key.includes("hot_food")){
+    box(g,rect,height,[new Color(212,194,158),new Color(140,112,82),new Color(109,87,65)]);
+    // Three geometry heating trays in the cabinet surface (decorative, no invented stock).
+    const rows=rect.width>=rect.height;
+    for(let i=0;i<3;i++){
+      const width=rows?rect.width/3-10:rect.width-14,heightY=rows?rect.height-14:rect.height/3-10;
+      const x=rect.x+(rows?i*rect.width/3+5:7),y=rect.y+(rows?7:i*rect.height/3+5);
+      boxRaised(g,{x,y,width,height:heightY},height,4,[new Color(117,114,98),new Color(76,74,68),new Color(71,66,58)]);
+      const center=projectShopPoint(x+width/2,y+heightY/2);
+      g.fillColor=new Color(222,153,76);g.ellipse(center.x,center.y+height+5,10,6);g.fill();
+    }
+    return;
+  }
+  if(kind==="shelf"&&key.includes("cold")){
+    const p=box(g,rect,height,[new Color(186,221,227),new Color(101,154,172),new Color(77,115,137)]);
+    quad(g,lerp(p[0]!,p[1]!,.05),lerp(p[0]!,p[1]!,.95),height*.15,height*.83,new Color(151,200,217),new Color(226,245,243));
+    quad(g,lerp(p[1]!,p[2]!,.08),lerp(p[1]!,p[2]!,.92),height*.15,height*.83,new Color(129,185,204),new Color(225,241,242));
+    return;
+  }
+  if(key.includes("dining_table")||key.includes("dining_bar")){
+    const margin=Math.min(rect.width,rect.height)*.12;
+    const legs=[{x:rect.x+margin,y:rect.y+margin},{x:rect.x+rect.width-margin-10,y:rect.y+margin},{x:rect.x+margin,y:rect.y+rect.height-margin-10},{x:rect.x+rect.width-margin-10,y:rect.y+rect.height-margin-10}];
+    for(const leg of legs) box(g,{...leg,width:10,height:10},height-4,[top,left,right]);
+    boxRaised(g,{x:rect.x+3,y:rect.y+3,width:rect.width-6,height:rect.height-6},height-4,4,[new Color(214,191,143),new Color(144,108,79),new Color(104,76,63)]);
+    return;
+  }
   if(kind==="shelf"||kind==="storage"||key.includes("display")){
     const p=box(g,rect,height, kind==="storage"?[new Color(176,147,105),new Color(131,104,72),new Color(111,84,60)]:[top,left,right]);
     const a=p[0]!,b=p[1]!,c=p[2]!;
