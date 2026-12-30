@@ -1,0 +1,2366 @@
+{
+  "BACKUP_TRACE": [
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 481
+      },
+      "role": "idle",
+      "phase": "idle",
+      "claim": [],
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 54
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 482
+      },
+      "role": "idle",
+      "phase": "idle",
+      "claim": [],
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 54
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 483
+      },
+      "role": "idle",
+      "phase": "idle",
+      "claim": [],
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 54
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 484
+      },
+      "role": "restock",
+      "phase": "to_storage",
+      "claim": [
+        {
+          "actorId": "employee_young_clerk",
+          "role": "restock",
+          "jobKey": "restock:shop_main",
+          "targetId": "shop_shelf_daily",
+          "claimedAtMinute": 484,
+          "lastProgressMinute": 484,
+          "phase": "claimed",
+          "drainReason": null
+        }
+      ],
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 54
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 485
+      },
+      "role": "restock",
+      "phase": "to_storage",
+      "claim": [
+        {
+          "actorId": "employee_young_clerk",
+          "role": "restock",
+          "jobKey": "restock:shop_main",
+          "targetId": "shop_shelf_daily",
+          "claimedAtMinute": 484,
+          "lastProgressMinute": 485,
+          "phase": "in_progress",
+          "drainReason": null
+        }
+      ],
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 54
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 486
+      },
+      "role": "restock",
+      "phase": "to_storage",
+      "claim": [
+        {
+          "actorId": "employee_young_clerk",
+          "role": "restock",
+          "jobKey": "restock:shop_main",
+          "targetId": "shop_shelf_daily",
+          "claimedAtMinute": 484,
+          "lastProgressMinute": 486,
+          "phase": "in_progress",
+          "drainReason": null
+        }
+      ],
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 54
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 487
+      },
+      "role": "restock",
+      "phase": "loading",
+      "claim": [
+        {
+          "actorId": "employee_young_clerk",
+          "role": "restock",
+          "jobKey": "restock:shop_main",
+          "targetId": "shop_shelf_daily",
+          "claimedAtMinute": 484,
+          "lastProgressMinute": 487,
+          "phase": "in_progress",
+          "drainReason": null
+        }
+      ],
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 54
+    }
+  ],
+  "RETURN_TRACE": [
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 493
+      },
+      "role": "restock",
+      "phase": "to_shelf",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_daily",
+        "claimedAtMinute": 484,
+        "lastProgressMinute": 493,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 54
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 494
+      },
+      "role": "restock",
+      "phase": "to_shelf",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_daily",
+        "claimedAtMinute": 484,
+        "lastProgressMinute": 494,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 54
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 495
+      },
+      "role": "restock",
+      "phase": "to_shelf",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_daily",
+        "claimedAtMinute": 484,
+        "lastProgressMinute": 495,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 54
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 496
+      },
+      "role": "restock",
+      "phase": "to_shelf",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_daily",
+        "claimedAtMinute": 484,
+        "lastProgressMinute": 496,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 54
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 497
+      },
+      "role": "restock",
+      "phase": "to_shelf",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_daily",
+        "claimedAtMinute": 484,
+        "lastProgressMinute": 497,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 54
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 498
+      },
+      "role": "restock",
+      "phase": "to_shelf",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_daily",
+        "claimedAtMinute": 484,
+        "lastProgressMinute": 498,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 54
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 499
+      },
+      "role": "restock",
+      "phase": "shelving",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_daily",
+        "claimedAtMinute": 484,
+        "lastProgressMinute": 499,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 54
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 500
+      },
+      "role": "restock",
+      "phase": "shelving",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_daily",
+        "claimedAtMinute": 484,
+        "lastProgressMinute": 500,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 54
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 501
+      },
+      "role": "restock",
+      "phase": "shelving",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_daily",
+        "claimedAtMinute": 484,
+        "lastProgressMinute": 501,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 54
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 502
+      },
+      "role": "idle",
+      "phase": "idle",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_daily",
+        "claimedAtMinute": 484,
+        "lastProgressMinute": 502,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 42
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 503
+      },
+      "role": "restock",
+      "phase": "to_storage",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 503,
+        "lastProgressMinute": 503,
+        "phase": "claimed",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 42
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 504
+      },
+      "role": "restock",
+      "phase": "to_storage",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 503,
+        "lastProgressMinute": 504,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 42
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 505
+      },
+      "role": "restock",
+      "phase": "to_storage",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 503,
+        "lastProgressMinute": 505,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 42
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 506
+      },
+      "role": "restock",
+      "phase": "to_storage",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 503,
+        "lastProgressMinute": 506,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 42
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 507
+      },
+      "role": "restock",
+      "phase": "to_storage",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 503,
+        "lastProgressMinute": 507,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 42
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 508
+      },
+      "role": "restock",
+      "phase": "to_storage",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 503,
+        "lastProgressMinute": 508,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 42
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 509
+      },
+      "role": "restock",
+      "phase": "to_storage",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 503,
+        "lastProgressMinute": 509,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 42
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 510
+      },
+      "role": "restock",
+      "phase": "to_storage",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 503,
+        "lastProgressMinute": 510,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 42
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 511
+      },
+      "role": "restock",
+      "phase": "loading",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 503,
+        "lastProgressMinute": 511,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 42
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 512
+      },
+      "role": "restock",
+      "phase": "loading",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 503,
+        "lastProgressMinute": 512,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 42
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 513
+      },
+      "role": "restock",
+      "phase": "loading",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 503,
+        "lastProgressMinute": 513,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 42
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 514
+      },
+      "role": "restock",
+      "phase": "to_shelf",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 503,
+        "lastProgressMinute": 514,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 42
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 515
+      },
+      "role": "restock",
+      "phase": "to_shelf",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 503,
+        "lastProgressMinute": 515,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 42
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 516
+      },
+      "role": "restock",
+      "phase": "to_shelf",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 503,
+        "lastProgressMinute": 516,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 42
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 517
+      },
+      "role": "restock",
+      "phase": "to_shelf",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 503,
+        "lastProgressMinute": 517,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 42
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 518
+      },
+      "role": "restock",
+      "phase": "shelving",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 503,
+        "lastProgressMinute": 518,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 42
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 519
+      },
+      "role": "restock",
+      "phase": "shelving",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 503,
+        "lastProgressMinute": 519,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 42
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 520
+      },
+      "role": "restock",
+      "phase": "shelving",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 503,
+        "lastProgressMinute": 520,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 42
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 521
+      },
+      "role": "idle",
+      "phase": "idle",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 503,
+        "lastProgressMinute": 521,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 30
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 522
+      },
+      "role": "restock",
+      "phase": "to_storage",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_daily",
+        "claimedAtMinute": 522,
+        "lastProgressMinute": 522,
+        "phase": "claimed",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 30
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 523
+      },
+      "role": "restock",
+      "phase": "to_storage",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_daily",
+        "claimedAtMinute": 522,
+        "lastProgressMinute": 523,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 30
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 524
+      },
+      "role": "restock",
+      "phase": "to_storage",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_daily",
+        "claimedAtMinute": 522,
+        "lastProgressMinute": 524,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 30
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 525
+      },
+      "role": "restock",
+      "phase": "loading",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_daily",
+        "claimedAtMinute": 522,
+        "lastProgressMinute": 525,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 30
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 526
+      },
+      "role": "restock",
+      "phase": "loading",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_daily",
+        "claimedAtMinute": 522,
+        "lastProgressMinute": 526,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 30
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 527
+      },
+      "role": "restock",
+      "phase": "loading",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_daily",
+        "claimedAtMinute": 522,
+        "lastProgressMinute": 527,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 30
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 528
+      },
+      "role": "restock",
+      "phase": "to_shelf",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_daily",
+        "claimedAtMinute": 522,
+        "lastProgressMinute": 528,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 30
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 529
+      },
+      "role": "restock",
+      "phase": "to_shelf",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_daily",
+        "claimedAtMinute": 522,
+        "lastProgressMinute": 529,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 30
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 530
+      },
+      "role": "restock",
+      "phase": "to_shelf",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_daily",
+        "claimedAtMinute": 522,
+        "lastProgressMinute": 530,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 30
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 531
+      },
+      "role": "restock",
+      "phase": "to_shelf",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_daily",
+        "claimedAtMinute": 522,
+        "lastProgressMinute": 531,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 30
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 532
+      },
+      "role": "restock",
+      "phase": "to_shelf",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_daily",
+        "claimedAtMinute": 522,
+        "lastProgressMinute": 532,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 30
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 533
+      },
+      "role": "restock",
+      "phase": "to_shelf",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_daily",
+        "claimedAtMinute": 522,
+        "lastProgressMinute": 533,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 30
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 534
+      },
+      "role": "restock",
+      "phase": "to_shelf",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_daily",
+        "claimedAtMinute": 522,
+        "lastProgressMinute": 534,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 30
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 535
+      },
+      "role": "restock",
+      "phase": "to_shelf",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_daily",
+        "claimedAtMinute": 522,
+        "lastProgressMinute": 535,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 30
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 536
+      },
+      "role": "restock",
+      "phase": "to_shelf",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_daily",
+        "claimedAtMinute": 522,
+        "lastProgressMinute": 536,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 30
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 537
+      },
+      "role": "restock",
+      "phase": "shelving",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_daily",
+        "claimedAtMinute": 522,
+        "lastProgressMinute": 537,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 30
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 538
+      },
+      "role": "restock",
+      "phase": "shelving",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_daily",
+        "claimedAtMinute": 522,
+        "lastProgressMinute": 538,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 30
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 539
+      },
+      "role": "restock",
+      "phase": "shelving",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_daily",
+        "claimedAtMinute": 522,
+        "lastProgressMinute": 539,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 30
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 540
+      },
+      "role": "idle",
+      "phase": "idle",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_daily",
+        "claimedAtMinute": 522,
+        "lastProgressMinute": 540,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 24
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 541
+      },
+      "role": "restock",
+      "phase": "to_storage",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 541,
+        "lastProgressMinute": 541,
+        "phase": "claimed",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 24
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 542
+      },
+      "role": "restock",
+      "phase": "to_storage",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 541,
+        "lastProgressMinute": 542,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 24
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 543
+      },
+      "role": "restock",
+      "phase": "to_storage",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 541,
+        "lastProgressMinute": 543,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": 481,
+        "returnPendingRole": null
+      },
+      "warehouse": 24
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 544
+      },
+      "role": "restock",
+      "phase": "to_storage",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 541,
+        "lastProgressMinute": 544,
+        "phase": "draining",
+        "drainReason": "higher_priority"
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": null,
+        "returnPendingRole": "cashier"
+      },
+      "warehouse": 24
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 545
+      },
+      "role": "restock",
+      "phase": "to_storage",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 541,
+        "lastProgressMinute": 545,
+        "phase": "draining",
+        "drainReason": "higher_priority"
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": null,
+        "returnPendingRole": "cashier"
+      },
+      "warehouse": 24
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 546
+      },
+      "role": "restock",
+      "phase": "to_storage",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 541,
+        "lastProgressMinute": 546,
+        "phase": "draining",
+        "drainReason": "higher_priority"
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": null,
+        "returnPendingRole": "cashier"
+      },
+      "warehouse": 24
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 547
+      },
+      "role": "restock",
+      "phase": "to_storage",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 541,
+        "lastProgressMinute": 547,
+        "phase": "draining",
+        "drainReason": "higher_priority"
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": null,
+        "returnPendingRole": "cashier"
+      },
+      "warehouse": 24
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 548
+      },
+      "role": "restock",
+      "phase": "to_storage",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 541,
+        "lastProgressMinute": 548,
+        "phase": "draining",
+        "drainReason": "higher_priority"
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": null,
+        "returnPendingRole": "cashier"
+      },
+      "warehouse": 24
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 549
+      },
+      "role": "restock",
+      "phase": "loading",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 541,
+        "lastProgressMinute": 549,
+        "phase": "draining",
+        "drainReason": "higher_priority"
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": null,
+        "returnPendingRole": "cashier"
+      },
+      "warehouse": 24
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 550
+      },
+      "role": "restock",
+      "phase": "loading",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 541,
+        "lastProgressMinute": 550,
+        "phase": "draining",
+        "drainReason": "higher_priority"
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": null,
+        "returnPendingRole": "cashier"
+      },
+      "warehouse": 24
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 551
+      },
+      "role": "restock",
+      "phase": "loading",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 541,
+        "lastProgressMinute": 551,
+        "phase": "draining",
+        "drainReason": "higher_priority"
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": null,
+        "returnPendingRole": "cashier"
+      },
+      "warehouse": 24
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 552
+      },
+      "role": "restock",
+      "phase": "to_shelf",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 541,
+        "lastProgressMinute": 552,
+        "phase": "draining",
+        "drainReason": "higher_priority"
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": null,
+        "returnPendingRole": "cashier"
+      },
+      "warehouse": 24
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 553
+      },
+      "role": "restock",
+      "phase": "to_shelf",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 541,
+        "lastProgressMinute": 553,
+        "phase": "draining",
+        "drainReason": "higher_priority"
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": null,
+        "returnPendingRole": "cashier"
+      },
+      "warehouse": 24
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 554
+      },
+      "role": "restock",
+      "phase": "to_shelf",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 541,
+        "lastProgressMinute": 554,
+        "phase": "draining",
+        "drainReason": "higher_priority"
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": null,
+        "returnPendingRole": "cashier"
+      },
+      "warehouse": 24
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 555
+      },
+      "role": "restock",
+      "phase": "to_shelf",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 541,
+        "lastProgressMinute": 555,
+        "phase": "draining",
+        "drainReason": "higher_priority"
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": null,
+        "returnPendingRole": "cashier"
+      },
+      "warehouse": 24
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 556
+      },
+      "role": "restock",
+      "phase": "shelving",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 541,
+        "lastProgressMinute": 556,
+        "phase": "draining",
+        "drainReason": "higher_priority"
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": null,
+        "returnPendingRole": "cashier"
+      },
+      "warehouse": 24
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 557
+      },
+      "role": "restock",
+      "phase": "shelving",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 541,
+        "lastProgressMinute": 557,
+        "phase": "draining",
+        "drainReason": "higher_priority"
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": null,
+        "returnPendingRole": "cashier"
+      },
+      "warehouse": 24
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 558
+      },
+      "role": "restock",
+      "phase": "shelving",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 541,
+        "lastProgressMinute": 558,
+        "phase": "draining",
+        "drainReason": "higher_priority"
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": null,
+        "returnPendingRole": "cashier"
+      },
+      "warehouse": 24
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 559
+      },
+      "role": "idle",
+      "phase": "idle",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "restock",
+        "jobKey": "restock:shop_main",
+        "targetId": "shop_shelf_snacks",
+        "claimedAtMinute": 541,
+        "lastProgressMinute": 559,
+        "phase": "draining",
+        "drainReason": "higher_priority"
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": null,
+        "returnPendingRole": "cashier"
+      },
+      "warehouse": 18
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 560
+      },
+      "role": "cashier",
+      "phase": "to_checkout",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "cashier",
+        "jobKey": "checkout:shop_main",
+        "targetId": "checkout_counter",
+        "claimedAtMinute": 560,
+        "lastProgressMinute": 560,
+        "phase": "claimed",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": null,
+        "returnPendingRole": null
+      },
+      "warehouse": 18
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 561
+      },
+      "role": "cashier",
+      "phase": "to_checkout",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "cashier",
+        "jobKey": "checkout:shop_main",
+        "targetId": "checkout_counter",
+        "claimedAtMinute": 560,
+        "lastProgressMinute": 561,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": null,
+        "returnPendingRole": null
+      },
+      "warehouse": 18
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 562
+      },
+      "role": "cashier",
+      "phase": "to_checkout",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "cashier",
+        "jobKey": "checkout:shop_main",
+        "targetId": "checkout_counter",
+        "claimedAtMinute": 560,
+        "lastProgressMinute": 562,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": null,
+        "returnPendingRole": null
+      },
+      "warehouse": 18
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 563
+      },
+      "role": "cashier",
+      "phase": "to_checkout",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "cashier",
+        "jobKey": "checkout:shop_main",
+        "targetId": "checkout_counter",
+        "claimedAtMinute": 560,
+        "lastProgressMinute": 563,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": null,
+        "returnPendingRole": null
+      },
+      "warehouse": 18
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 564
+      },
+      "role": "cashier",
+      "phase": "to_checkout",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "cashier",
+        "jobKey": "checkout:shop_main",
+        "targetId": "checkout_counter",
+        "claimedAtMinute": 560,
+        "lastProgressMinute": 564,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": null,
+        "returnPendingRole": null
+      },
+      "warehouse": 18
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 565
+      },
+      "role": "cashier",
+      "phase": "checkout_setup",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "cashier",
+        "jobKey": "checkout:shop_main",
+        "targetId": "checkout_counter",
+        "claimedAtMinute": 560,
+        "lastProgressMinute": 565,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": null,
+        "returnPendingRole": null
+      },
+      "warehouse": 18
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 566
+      },
+      "role": "cashier",
+      "phase": "checkout_setup",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "cashier",
+        "jobKey": "checkout:shop_main",
+        "targetId": "checkout_counter",
+        "claimedAtMinute": 560,
+        "lastProgressMinute": 566,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": null,
+        "returnPendingRole": null
+      },
+      "warehouse": 18
+    },
+    {
+      "t": {
+        "dayIndex": 0,
+        "minuteOfDay": 567
+      },
+      "role": "cashier",
+      "phase": "cashier_ready",
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "cashier",
+        "jobKey": "checkout:shop_main",
+        "targetId": "checkout_counter",
+        "claimedAtMinute": 560,
+        "lastProgressMinute": 567,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier",
+          "restock",
+          "consultation"
+        ],
+        "primaryUnavailableSinceMinute": null,
+        "returnPendingRole": null
+      },
+      "warehouse": 18,
+      "active": "store_order_shop_main_customer_000002_1"
+    }
+  ]
+}

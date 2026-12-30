@@ -1,0 +1,1079 @@
+{
+  "checks": [
+    {
+      "label": "new game actual coarse profile 8 by 7",
+      "pass": true,
+      "detail": {
+        "grid": {
+          "originX": 160,
+          "originY": 32,
+          "cellSize": 80,
+          "cols": 8,
+          "rows": 7
+        },
+        "layout": 4,
+        "roomProfile": "coarse80-v1"
+      }
+    },
+    {
+      "label": "v14 fresh actual zero roster and scheduler",
+      "pass": true,
+      "detail": {
+        "d": {
+          "panel": null,
+          "paused": false,
+          "extraEmployeeViews": [],
+          "environment": {
+            "snapshot": {
+              "schemaVersion": 1,
+              "wallpaperId": "original",
+              "floorMaterialId": "original",
+              "shelfAttachments": [],
+              "wallDecorations": [],
+              "speaker": null
+            },
+            "level": 1,
+            "surfaceComfort": 0,
+            "hosts": [
+              {
+                "id": "shelf_daily_main",
+                "containerId": "shop_shelf_daily",
+                "name": "日用品货架",
+                "rect": {
+                  "x": 560,
+                  "y": 352,
+                  "width": 160,
+                  "height": 80
+                },
+                "capacity": 40,
+                "artKey": "shelf_daily"
+              },
+              {
+                "id": "shelf_snacks_main",
+                "containerId": "shop_shelf_snacks",
+                "name": "零食货架",
+                "rect": {
+                  "x": 240,
+                  "y": 272,
+                  "width": 240,
+                  "height": 80
+                },
+                "capacity": 40,
+                "artKey": "shelf_snacks"
+              },
+              {
+                "id": "shelf_stationery_main",
+                "containerId": "shop_shelf_stationery",
+                "name": "文具货架",
+                "rect": {
+                  "x": 320,
+                  "y": 432,
+                  "width": 160,
+                  "height": 80
+                },
+                "capacity": 40,
+                "artKey": "shelf_stationery"
+              }
+            ],
+            "wallSlots": [
+              {
+                "wallId": "wall_bottom_left",
+                "slot": 0,
+                "point": {
+                  "x": 200,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧左墙 1段"
+              },
+              {
+                "wallId": "wall_bottom_left",
+                "slot": 1,
+                "point": {
+                  "x": 280,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧左墙 2段"
+              },
+              {
+                "wallId": "wall_bottom_left",
+                "slot": 2,
+                "point": {
+                  "x": 360,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧左墙 3段"
+              },
+              {
+                "wallId": "wall_bottom_right",
+                "slot": 0,
+                "point": {
+                  "x": 600,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧右墙 1段"
+              },
+              {
+                "wallId": "wall_bottom_right",
+                "slot": 1,
+                "point": {
+                  "x": 680,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧右墙 2段"
+              },
+              {
+                "wallId": "wall_bottom_right",
+                "slot": 2,
+                "point": {
+                  "x": 760,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧右墙 3段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 0,
+                "point": {
+                  "x": 160,
+                  "y": 72
+                },
+                "side": "west",
+                "displayName": "西侧墙体 1段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 1,
+                "point": {
+                  "x": 160,
+                  "y": 152
+                },
+                "side": "west",
+                "displayName": "西侧墙体 2段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 2,
+                "point": {
+                  "x": 160,
+                  "y": 232
+                },
+                "side": "west",
+                "displayName": "西侧墙体 3段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 3,
+                "point": {
+                  "x": 160,
+                  "y": 312
+                },
+                "side": "west",
+                "displayName": "西侧墙体 4段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 4,
+                "point": {
+                  "x": 160,
+                  "y": 392
+                },
+                "side": "west",
+                "displayName": "西侧墙体 5段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 5,
+                "point": {
+                  "x": 160,
+                  "y": 472
+                },
+                "side": "west",
+                "displayName": "西侧墙体 6段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 6,
+                "point": {
+                  "x": 160,
+                  "y": 552
+                },
+                "side": "west",
+                "displayName": "西侧墙体 7段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 7,
+                "point": {
+                  "x": 160,
+                  "y": 632
+                },
+                "side": "west",
+                "displayName": "西侧墙体 8段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 0,
+                "point": {
+                  "x": 800,
+                  "y": 72
+                },
+                "side": "east",
+                "displayName": "东侧墙体 1段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 1,
+                "point": {
+                  "x": 800,
+                  "y": 152
+                },
+                "side": "east",
+                "displayName": "东侧墙体 2段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 2,
+                "point": {
+                  "x": 800,
+                  "y": 232
+                },
+                "side": "east",
+                "displayName": "东侧墙体 3段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 3,
+                "point": {
+                  "x": 800,
+                  "y": 312
+                },
+                "side": "east",
+                "displayName": "东侧墙体 4段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 4,
+                "point": {
+                  "x": 800,
+                  "y": 392
+                },
+                "side": "east",
+                "displayName": "东侧墙体 5段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 5,
+                "point": {
+                  "x": 800,
+                  "y": 472
+                },
+                "side": "east",
+                "displayName": "东侧墙体 6段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 6,
+                "point": {
+                  "x": 800,
+                  "y": 552
+                },
+                "side": "east",
+                "displayName": "东侧墙体 7段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 7,
+                "point": {
+                  "x": 800,
+                  "y": 632
+                },
+                "side": "east",
+                "displayName": "东侧墙体 8段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 0,
+                "point": {
+                  "x": 200,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 1段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 1,
+                "point": {
+                  "x": 280,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 2段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 2,
+                "point": {
+                  "x": 360,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 3段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 3,
+                "point": {
+                  "x": 440,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 4段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 4,
+                "point": {
+                  "x": 520,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 5段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 5,
+                "point": {
+                  "x": 600,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 6段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 6,
+                "point": {
+                  "x": 680,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 7段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 7,
+                "point": {
+                  "x": 760,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 8段"
+              }
+            ],
+            "speaker": null
+          },
+          "employeeContracts": [],
+          "workers": [],
+          "soloStart": true,
+          "legacyActor": null,
+          "actorViewIds": [],
+          "scheduledWork": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 480,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          },
+          "storeMusicFactor": null,
+          "preparedFood": {
+            "schemaVersion": 1,
+            "minute": 480,
+            "finalizedCustomerIds": [],
+            "visits": []
+          },
+          "foodSpace": {
+            "stations": [],
+            "seats": [],
+            "workers": []
+          }
+        },
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "targetVisible": false
+          },
+          "canMove": true,
+          "canExit": true,
+          "owner": null,
+          "release": "unoccupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 480,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "t": {
+          "dayIndex": 0,
+          "minuteOfDay": 480
+        },
+        "p": {
+          "x": 480,
+          "y": 150
+        },
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 480,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "wallet": 100000,
+        "warehouse": 0,
+        "shelves": 0,
+        "ledger": [],
+        "pause": false
+      }
+    },
+    {
+      "label": "legitimate idle worker still receives original story",
+      "pass": true,
+      "detail": {
+        "d": {
+          "panel": null,
+          "paused": true,
+          "extraEmployeeViews": [
+            "employee_young_clerk"
+          ],
+          "environment": {
+            "snapshot": {
+              "schemaVersion": 1,
+              "wallpaperId": "original",
+              "floorMaterialId": "original",
+              "shelfAttachments": [],
+              "wallDecorations": [],
+              "speaker": null
+            },
+            "level": 1,
+            "surfaceComfort": 0,
+            "hosts": [
+              {
+                "id": "shelf_daily_main",
+                "containerId": "shop_shelf_daily",
+                "name": "日用品货架",
+                "rect": {
+                  "x": 560,
+                  "y": 352,
+                  "width": 160,
+                  "height": 80
+                },
+                "capacity": 40,
+                "artKey": "shelf_daily"
+              },
+              {
+                "id": "shelf_snacks_main",
+                "containerId": "shop_shelf_snacks",
+                "name": "零食货架",
+                "rect": {
+                  "x": 240,
+                  "y": 272,
+                  "width": 240,
+                  "height": 80
+                },
+                "capacity": 40,
+                "artKey": "shelf_snacks"
+              },
+              {
+                "id": "shelf_stationery_main",
+                "containerId": "shop_shelf_stationery",
+                "name": "文具货架",
+                "rect": {
+                  "x": 320,
+                  "y": 432,
+                  "width": 160,
+                  "height": 80
+                },
+                "capacity": 40,
+                "artKey": "shelf_stationery"
+              }
+            ],
+            "wallSlots": [
+              {
+                "wallId": "wall_bottom_left",
+                "slot": 0,
+                "point": {
+                  "x": 200,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧左墙 1段"
+              },
+              {
+                "wallId": "wall_bottom_left",
+                "slot": 1,
+                "point": {
+                  "x": 280,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧左墙 2段"
+              },
+              {
+                "wallId": "wall_bottom_left",
+                "slot": 2,
+                "point": {
+                  "x": 360,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧左墙 3段"
+              },
+              {
+                "wallId": "wall_bottom_right",
+                "slot": 0,
+                "point": {
+                  "x": 600,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧右墙 1段"
+              },
+              {
+                "wallId": "wall_bottom_right",
+                "slot": 1,
+                "point": {
+                  "x": 680,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧右墙 2段"
+              },
+              {
+                "wallId": "wall_bottom_right",
+                "slot": 2,
+                "point": {
+                  "x": 760,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧右墙 3段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 0,
+                "point": {
+                  "x": 160,
+                  "y": 72
+                },
+                "side": "west",
+                "displayName": "西侧墙体 1段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 1,
+                "point": {
+                  "x": 160,
+                  "y": 152
+                },
+                "side": "west",
+                "displayName": "西侧墙体 2段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 2,
+                "point": {
+                  "x": 160,
+                  "y": 232
+                },
+                "side": "west",
+                "displayName": "西侧墙体 3段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 3,
+                "point": {
+                  "x": 160,
+                  "y": 312
+                },
+                "side": "west",
+                "displayName": "西侧墙体 4段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 4,
+                "point": {
+                  "x": 160,
+                  "y": 392
+                },
+                "side": "west",
+                "displayName": "西侧墙体 5段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 5,
+                "point": {
+                  "x": 160,
+                  "y": 472
+                },
+                "side": "west",
+                "displayName": "西侧墙体 6段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 6,
+                "point": {
+                  "x": 160,
+                  "y": 552
+                },
+                "side": "west",
+                "displayName": "西侧墙体 7段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 7,
+                "point": {
+                  "x": 160,
+                  "y": 632
+                },
+                "side": "west",
+                "displayName": "西侧墙体 8段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 0,
+                "point": {
+                  "x": 800,
+                  "y": 72
+                },
+                "side": "east",
+                "displayName": "东侧墙体 1段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 1,
+                "point": {
+                  "x": 800,
+                  "y": 152
+                },
+                "side": "east",
+                "displayName": "东侧墙体 2段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 2,
+                "point": {
+                  "x": 800,
+                  "y": 232
+                },
+                "side": "east",
+                "displayName": "东侧墙体 3段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 3,
+                "point": {
+                  "x": 800,
+                  "y": 312
+                },
+                "side": "east",
+                "displayName": "东侧墙体 4段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 4,
+                "point": {
+                  "x": 800,
+                  "y": 392
+                },
+                "side": "east",
+                "displayName": "东侧墙体 5段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 5,
+                "point": {
+                  "x": 800,
+                  "y": 472
+                },
+                "side": "east",
+                "displayName": "东侧墙体 6段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 6,
+                "point": {
+                  "x": 800,
+                  "y": 552
+                },
+                "side": "east",
+                "displayName": "东侧墙体 7段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 7,
+                "point": {
+                  "x": 800,
+                  "y": 632
+                },
+                "side": "east",
+                "displayName": "东侧墙体 8段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 0,
+                "point": {
+                  "x": 200,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 1段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 1,
+                "point": {
+                  "x": 280,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 2段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 2,
+                "point": {
+                  "x": 360,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 3段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 3,
+                "point": {
+                  "x": 440,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 4段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 4,
+                "point": {
+                  "x": 520,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 5段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 5,
+                "point": {
+                  "x": 600,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 6段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 6,
+                "point": {
+                  "x": 680,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 7段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 7,
+                "point": {
+                  "x": 760,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 8段"
+              }
+            ],
+            "speaker": null
+          },
+          "employeeContracts": [
+            {
+              "employeeId": "employee_young_clerk",
+              "hiredAtMinute": 481,
+              "firstPayDay": 1,
+              "wageCents": 1000,
+              "scheduledWage": null,
+              "motivation": 70,
+              "trust": 0,
+              "staminaBps": 10000,
+              "lowWageDays": 0,
+              "lastActualWageCents": null,
+              "lastActivityMinute": 485,
+              "resting": false,
+              "status": "employed",
+              "resignedAtMinute": null
+            }
+          ],
+          "workers": [
+            {
+              "id": "employee_young_clerk",
+              "work": {
+                "task": "idle",
+                "onDuty": true,
+                "stationedAtCheckout": false,
+                "work": {
+                  "phase": "idle",
+                  "position": {
+                    "x": 472,
+                    "y": 56
+                  },
+                  "motionRevision": 0,
+                  "walkTrace": [],
+                  "walkSpeedPxPerMinute": 80,
+                  "targetShelfId": null,
+                  "targetName": null,
+                  "statusLabel": "待命"
+                }
+              }
+            }
+          ],
+          "soloStart": true,
+          "legacyActor": null,
+          "actorViewIds": [
+            "employee_young_clerk"
+          ],
+          "scheduledWork": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 485,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [
+              {
+                "actorId": "employee_young_clerk",
+                "orderedRoles": [
+                  "restock"
+                ],
+                "primaryUnavailableSinceMinute": 482,
+                "returnPendingRole": null
+              }
+            ],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          },
+          "storeMusicFactor": null,
+          "preparedFood": {
+            "schemaVersion": 1,
+            "minute": 485,
+            "finalizedCustomerIds": [],
+            "visits": []
+          },
+          "foodSpace": {
+            "stations": [],
+            "seats": [],
+            "workers": []
+          }
+        },
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "targetVisible": false
+          },
+          "canMove": true,
+          "canExit": true,
+          "owner": null,
+          "release": "unoccupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 485,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [
+              {
+                "actorId": "employee_young_clerk",
+                "orderedRoles": [
+                  "restock"
+                ],
+                "primaryUnavailableSinceMinute": 482,
+                "returnPendingRole": null
+              }
+            ],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "t": {
+          "dayIndex": 0,
+          "minuteOfDay": 485
+        },
+        "p": {
+          "x": 480,
+          "y": 150
+        },
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 485,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "wallet": 100000,
+        "warehouse": 0,
+        "shelves": 0,
+        "ledger": [],
+        "pause": true
+      }
+    },
+    {
+      "label": "actual idle story reply recorded and gameplay resumed",
+      "pass": true,
+      "detail": {
+        "history": [
+          {
+            "scene": "family_request",
+            "reply": "no",
+            "at": 485,
+            "trust": -1,
+            "leave": 0
+          }
+        ],
+        "paused": false,
+        "policy": {
+          "actorId": "employee_young_clerk",
+          "orderedRoles": [
+            "restock"
+          ],
+          "primaryUnavailableSinceMinute": 482,
+          "returnPendingRole": null
+        }
+      }
+    },
+    {
+      "label": "no page/network errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "url": "http://127.0.0.1:18037/town-shop-039b1/"
+}
