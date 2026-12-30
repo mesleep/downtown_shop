@@ -45,6 +45,7 @@ export interface CustomerFoodVisit {
 export interface CustomerFoodServicePort {
  chooseRecipe(budget:number,roll:number):{readonly id:string;readonly kind:"portable"|"main"}|null;
  getAvailableSeats():readonly {readonly id:string}[];
+ getMenuOptions():readonly {readonly recipe:{readonly id:string}}[];
  getVisit(id:string):CustomerFoodVisit|null;
  getVisits():readonly CustomerFoodVisit[];
  requestMeal(request:{customerId:string;stationId:string;recipeId:string;budgetCents:number;dineIn:boolean;patienceMinutes:number},minute:number):CustomerFoodVisit;
