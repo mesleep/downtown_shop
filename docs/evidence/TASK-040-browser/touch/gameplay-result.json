@@ -1,0 +1,214 @@
+{
+  "checks": [
+    {
+      "label": "new game actual coarse profile 8 by 7",
+      "pass": true,
+      "detail": {
+        "grid": {
+          "originX": 160,
+          "originY": 32,
+          "cellSize": 80,
+          "cols": 8,
+          "rows": 7
+        },
+        "layout": 4,
+        "roomProfile": "coarse80-v1"
+      }
+    },
+    {
+      "label": "actual normal walking no fabricated timer",
+      "pass": true,
+      "detail": {
+        "c": {
+          "id": "customer_000001",
+          "status": "walking_to_browse",
+          "wait": 0,
+          "deadline": 0,
+          "location": {
+            "x": 480,
+            "y": 64
+          },
+          "leave": null,
+          "order": null
+        },
+        "model": {
+          "glyph": "browse",
+          "underlying": "browse",
+          "itemId": null,
+          "timer": null,
+          "question": false
+        },
+        "m": 510
+      }
+    },
+    {
+      "label": "actual product/question consult expiry, exact item",
+      "pass": true,
+      "detail": {
+        "req": {
+          "requestId": "consult_0001",
+          "customerId": "customer_000001",
+          "itemId": "item_bottled_water",
+          "kind": "availability",
+          "questionText": "请问还有瓶装矿泉水吗？",
+          "askedAtMinute": 515,
+          "status": "pending",
+          "answerText": null,
+          "answeredBy": null,
+          "answeredAtMinute": null,
+          "expiresAtMinute": 527,
+          "closedAtMinute": null
+        },
+        "c": {
+          "id": "customer_000001",
+          "status": "browsing",
+          "wait": 0,
+          "deadline": 0,
+          "location": {
+            "x": 520,
+            "y": 328
+          },
+          "leave": null,
+          "order": null
+        },
+        "model": {
+          "glyph": "consult",
+          "underlying": "consult",
+          "itemId": "item_bottled_water",
+          "timer": {
+            "kind": "consultation",
+            "deadline": 527,
+            "remaining": 12,
+            "fraction": 1
+          },
+          "question": true
+        },
+        "m": 515
+      }
+    },
+    {
+      "label": "actual pause freezes same authoritative timer",
+      "pass": true,
+      "detail": {
+        "p1": true,
+        "p2": true,
+        "m1": 515,
+        "m2": 515,
+        "t1": {
+          "kind": "consultation",
+          "deadline": 527,
+          "remaining": 12,
+          "fraction": 1
+        },
+        "t2": {
+          "kind": "consultation",
+          "deadline": 527,
+          "remaining": 12,
+          "fraction": 1
+        }
+      }
+    },
+    {
+      "label": "actual persistent blockage uses obstruction geometry",
+      "pass": true,
+      "detail": {
+        "c": {
+          "id": "customer_000003",
+          "status": "walking_to_queue",
+          "wait": 3,
+          "deadline": 597,
+          "location": {
+            "x": 520,
+            "y": 376
+          },
+          "leave": null,
+          "order": "reserved"
+        },
+        "model": {
+          "glyph": "blocked",
+          "underlying": "queue",
+          "itemId": "item_bottled_water",
+          "timer": {
+            "kind": "patience",
+            "deadline": 597,
+            "remaining": 34,
+            "fraction": 0.85
+          },
+          "question": false
+        },
+        "m": 563
+      }
+    },
+    {
+      "label": "actual unserved queue has real patience",
+      "pass": false,
+      "detail": null
+    },
+    {
+      "label": "serving real order removes patience",
+      "pass": true,
+      "detail": {
+        "c": {
+          "id": "customer_000001",
+          "status": "queued",
+          "wait": 0,
+          "deadline": 548,
+          "location": {
+            "x": 680,
+            "y": 72
+          },
+          "leave": null,
+          "order": "serving"
+        },
+        "model": {
+          "glyph": "checkout",
+          "underlying": "checkout",
+          "itemId": "item_eraser",
+          "timer": null,
+          "question": false
+        },
+        "m": 531
+      }
+    },
+    {
+      "label": "actual exit removes timer",
+      "pass": true,
+      "detail": {
+        "c": {
+          "id": "customer_000004",
+          "status": "leaving",
+          "wait": 21,
+          "deadline": 594,
+          "location": {
+            "x": 600,
+            "y": 88
+          },
+          "leave": "queue_timeout",
+          "order": null
+        },
+        "model": {
+          "glyph": "exit",
+          "underlying": "exit",
+          "itemId": null,
+          "timer": null,
+          "question": false
+        },
+        "m": 594
+      }
+    },
+    {
+      "label": "all sampled timer remaining agrees with authoritative minute",
+      "pass": true,
+      "detail": {
+        "observations": 183
+      }
+    },
+    {
+      "label": "no page/network errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "url": "http://127.0.0.1:18040/web-mobile/"
+}
