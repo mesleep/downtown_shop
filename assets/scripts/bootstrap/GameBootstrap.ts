@@ -1053,7 +1053,7 @@ export class GameBootstrap extends Component {
     const runtime=this.runtime;
     if(runtime===null)return null;
     return {panel:this.employeeManagementView!==null?"employees":this.storeEnvironmentPanel!==null?"environment":null,
-      paused:runtime.session.isPaused(),extraEmployeeViews:[...this.additionalEmployeeWorldViews.keys()],
+      paused:runtime.session.isPaused(),extraEmployeeViews:Array.from(this.additionalEmployeeWorldViews.keys()),
       environment:runtime.storeEnvironment?.getView()??null,employeeContracts:runtime.employment?.getContracts()??[],
       workers:runtime.employeeRoster?.getAutomations().map(w=>({id:w.definition.id,work:w.getPresentationState()}))??[],
       storeMusicFactor:this.audioManager?.getStoreMusicOverride()??null};
@@ -1479,7 +1479,7 @@ export class GameBootstrap extends Component {
   }
 
   private destroyAdditionalEmployeeWorldViews():void {
-    for(const view of this.additionalEmployeeWorldViews.values())view.destroy();
+    for(const view of Array.from(this.additionalEmployeeWorldViews.values()))view.destroy();
     this.additionalEmployeeWorldViews.clear();
   }
 
@@ -1502,7 +1502,7 @@ export class GameBootstrap extends Component {
       }
       world.sync(worker.getPresentationState(),deltaSeconds);
     }
-    for(const [id,world] of this.additionalEmployeeWorldViews)if(!seen.has(id)){world.destroy();this.additionalEmployeeWorldViews.delete(id);}
+    for(const [id,world] of Array.from(this.additionalEmployeeWorldViews.entries()))if(!seen.has(id)){world.destroy();this.additionalEmployeeWorldViews.delete(id);}
   }
 
   private handleEditorPointerStart(event: EventTouch): void {
