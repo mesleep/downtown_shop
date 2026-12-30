@@ -1501,7 +1501,8 @@ export function withEquipmentGrowthConfig(base:GameConfigRegistry):GameConfigReg
    base.getShops().some(shop=>shop.initialEquipmentIds.includes(catalog.checkoutDevice.equipmentId)))throw Error("INVALID_EQUIPMENT_GROWTH_HOST");
  const balance=parseBalance({schemaVersion:1,balance:{...base.getBalance(),initialFundsCents:catalog.initialFundsCents}});
  const growth=validateGrowthRules({schemaVersion:1,rules:base.getGrowthRules().rules.map(r=>({...r,unlockEquipmentIds:r.unlockEquipmentIds.filter(id=>id!==catalog.checkoutDevice.equipmentId)}))});
+ const spawnRules=parseCustomerSpawnRules({...base.getCustomerSpawnRules(),checkIntervalMinutes:20,spawnProbabilityBps:6500,maxActiveCustomers:3});
  const manifest={...base.getManifest(),contentVersion:base.getContentVersion()+"+"+catalog.revision};
  return new GameConfigRegistry(manifest,balance,base.getCategories(),base.getItems(),base.getSuppliers(),base.getEquipment(),base.getShopLevels(),base.getShops(),base.getRegionRegistry(),
-  {schemaVersion:1,archetypes:base.getCustomerArchetypes()},base.getCustomerSpawnRules(),base.getCustomerRoutes(),base.getCheckoutRules(),base.getEmployees(),base.getFinanceRules(),growth,base.getStoreLayout(),base.getStoreLayoutDiagnostics(),catalog);
+  {schemaVersion:1,archetypes:base.getCustomerArchetypes()},spawnRules,base.getCustomerRoutes(),base.getCheckoutRules(),base.getEmployees(),base.getFinanceRules(),growth,base.getStoreLayout(),base.getStoreLayoutDiagnostics(),catalog);
 }

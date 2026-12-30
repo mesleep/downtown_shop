@@ -6,6 +6,7 @@ import {buildStoreAccessNavigation,validateStoreLayoutAccessibility,isSegmentCle
 import {SaveSlotStore} from "../../../assets/scripts/infrastructure/storage/SaveSlotStore";
 import {EQUIPMENT_GROWTH_MAIN_KEY,EQUIPMENT_GROWTH_BACKUP_KEY} from "../../../assets/scripts/domain/shop/CheckoutDeviceCatalog";
 import {buildGameConfigRegistry,withEquipmentGrowthConfig} from "../../../assets/scripts/domain/config/ConfigValidator";
+import {canonicalJson,collectConfigFingerprintData,fnv1a64Hex} from "../../../assets/scripts/application/save/ConfigFingerprint";
 import {ShopEconomy} from "../../../assets/scripts/domain/shop/ShopEconomy";
 import {ENDURANCE_MAIN_KEY,ENDURANCE_BACKUP_KEY} from "../../../assets/scripts/application/employee/EmploymentService";
 const options={savedAt:"2026-12-30T09:00:00.000Z",saveId:"v16-device-test",uiSequences:EMPTY_UI_SEQUENCES};
@@ -49,6 +50,16 @@ function restore(r:GameRuntime){const s=r.exportSaveSnapshot(options);const a=Ga
 
 
 describe("041D0 actual independent v16 checkout device",()=>{
+ it("043B uses reduced actual customer rule and rejects earlier unpublished candidate fingerprint",()=>{
+  const r=fresh(),save=r.exportSaveSnapshot(options);
+  expect(r.customerSimulation.getEffectiveActiveLimit()).toBe(3);
+  expect(r.customerSimulation.getRegistry().config.spawnRules).toMatchObject({checkIntervalMinutes:20,spawnProbabilityBps:6500,maxActiveCustomers:3});
+  const oldData={...collectConfigFingerprintData(r.config),getCustomerSpawnRules:config.getCustomerSpawnRules()};
+  const oldFingerprint="fnv1a64:"+fnv1a64Hex(canonicalJson(oldData));
+  expect(oldFingerprint).not.toBe(save.configFingerprint);
+  expect(()=>GameRuntime.restoreFromSave({...save,configFingerprint:oldFingerprint},config)).toThrow(/FINGERPRINT_MISMATCH/);
+  restore(r);
+ });
  it("actual natural customer orders, safe installation, real ledger and scan/cash durations",()=>{
   let r=fresh(),p=spots(r);const initial=r.economy.exportSnapshot();
   expect(initial.schemaVersion).toBe(3);expect(initial.walletBalanceCents).toBe(12000);expect(initial.installedCheckoutDevices).toEqual([]);

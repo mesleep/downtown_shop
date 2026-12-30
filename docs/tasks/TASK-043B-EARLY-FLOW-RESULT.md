@@ -30,3 +30,6 @@
 只在 v16 `withEquipmentGrowthConfig` overlay 用现有 parseCustomerSpawnRules 校验原规则拷贝后更改3字段；原配置仍15/70%/raw6（v11–15在 prepared food 模式实际4），保留旧版本、旧slot、旧fingerprint。v16 是没有发布过的候选新slot，变更真实配置指纹，拒绝旧候选指纹而不是静默恢复。未来按实店容量、口碑、员工和设备等增长另做设计；本轮不会按固定日数自动增长。复验从实际默认v16构建，不依赖实验环境覆写。待实际H5和用户再试玩，核对主观节奏。
 
 完整记录 docs/evidence/TASK-043B-early-flow/compare.json。
+
+## 变更后验证
+无 AUDIT_043_FLOW 实验覆盖的正式默认v16（AUDIT_041_V16=1）重跑3种子7日，逐字段与上限3的完整候选结果完全一致；core TypeScript 通过，全量1061通过/4个已有可选长测跳过（随后新增一次旧候选指纹拒绝测试；专门的设备与指纹6项均通过）。真实v16保留原配置 fingerprint 的恢复测试，伪装成先前未发布v16规则的指纹被严格拒绝；旧基础与热食指纹分别保持 fnv1a64:3dbda67532844d35、fnv1a64:6b783a86b6a2ac0b。此子任务不构建/上线旧入口；最终H5由043A及根集成验收。

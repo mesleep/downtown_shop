@@ -27,18 +27,16 @@ function pathTo(region:RegionDefinition,current:WorldPosition,goal:(p:WorldPosit
 it.runIf(process.env.AUDIT_041_V13==="1"||process.env.AUDIT_041_V16==="1")("real manual work, market trips, 7-day self-operation",async()=>{
  const independent=process.env.AUDIT_041_V16==="1";
  const scanPrice=independent||process.env.AUDIT_041_V13_PRICE==="50"?5000:7000, reserve=5000;
- const flow=process.env.AUDIT_043_FLOW?.split(",").map(Number);
  const seeds=process.env.AUDIT_041_V13_ONE==="1"?[2654435769]:[2654435769,3001,8009];
  for(const seed of seeds){
  const raw=readProductionConfigRaw(),collections=new Map(raw.collections),bal=collections.get("balance") as {balance:{initialRandomSeed:number;initialFundsCents:number}},growth=collections.get("growth_rules") as {rules:{upgradeCostCents:number;warehouseCapacityBonus:number;shelfCapacityBonus:number}[]};
- if(flow){const rules=collections.get("customer_spawn_rules") as Record<string,unknown>;rules.checkIntervalMinutes=flow[0];rules.spawnProbabilityBps=flow[1];rules.maxActiveCustomers=flow[2];}
  bal.balance.initialRandomSeed=seed;bal.balance.initialFundsCents=12000;if(!independent){growth.rules[0]!.upgradeCostCents=scanPrice;growth.rules[0]!.warehouseCapacityBonus=0;growth.rules[0]!.shelfCapacityBonus=0;}
  const config=buildGameConfigRegistry(raw.manifest,collections),r=GameRuntime.createNewFromConfig(config,undefined,undefined,undefined,"coarse80-v1","physical-v1","crowd-v1","management-v1","prepared-food-v1","manual-work-v1","solo-start-v1",independent?"scheduled-work-v1":undefined,independent?"endurance-v1":undefined,independent?"equipment-growth-v1":undefined),e=r.economy,shop=config.getPrimaryShop(),items=config.getItems().filter(x=>x.unlockShopLevel===1);
  const work=r.manualWork!,buckets=emptyBuckets(),dayRows:unknown[]=[],trips:{out:number;buy:number;back:number;quantity:number;cost:number}[]=[];
  let minimum=12000,dayMin=12000,firstEligible:number|null=null,firstAffordable:number|null=null,boughtAt:number|null=null,afterUpgrade:number|null=null,purchases=0,units=0,partial=0,denied=0,hauls=0,haulUnits=0,answered=0,previous=r.customerSimulation.getOperatingStatistics();
  const startWallet=e.getWalletBalanceCents();
  const actualRules=r.customerSimulation.getRegistry().config.spawnRules;
- if(flow){expect(actualRules.checkIntervalMinutes).toBe(flow[0]);expect(actualRules.spawnProbabilityBps).toBe(flow[1]);expect(r.customerSimulation.getEffectiveActiveLimit()).toBe(Math.min(4,flow[2]!));}
+ if(independent){expect(actualRules.checkIntervalMinutes).toBe(20);expect(actualRules.spawnProbabilityBps).toBe(6500);expect(r.customerSimulation.getEffectiveActiveLimit()).toBe(3);}
  let peakActive=0,peakQueue=0,queuedMinutes=0,queueCustomerMinutes=0;
  const minute=()=>currentAbsMinute(r);
  const cash=()=>{minimum=Math.min(minimum,e.getWalletBalanceCents());dayMin=Math.min(dayMin,e.getWalletBalanceCents());};
