@@ -168,6 +168,12 @@ export class EmployeePhysicalWork {
     }
     this.reset(onDuty);this.trace=[];this.revision++;
   }
+  /** Procurement uses validated route feet. Outside the store the last genuine door foot is retained. */
+  public updateProcurementStorePose(position:StoreAccessPoint,trace:readonly StoreAccessPoint[],onDuty:boolean,speedBps:number):void {
+    if(!this.nearest(position,true))throw Error("PROCUREMENT_STORE_POSE_BLOCKED");
+    if(trace.length>0&&trace.some((p,i)=>i>0&&!this.clear(trace[i-1]!,p)))throw Error("PROCUREMENT_STORE_TRACE_BLOCKED");
+    this.speedBps=Math.max(4500,Math.min(14500,speedBps));this.position=point(position);this.reset(onDuty);this.trace=trace.map(point);this.revision++;
+  }
   public beginAdvance():void {this.trace=[];}
   /** Conservative actual swept route length, with the existing minimum speed of 36px/min. */
   private routeLength(from:StoreAccessPoint,to:StoreAccessCell|null):number{

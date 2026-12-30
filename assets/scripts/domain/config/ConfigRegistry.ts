@@ -94,6 +94,7 @@ export class GameConfigRegistry {
     storeLayoutDiagnostics: readonly StoreLayoutDiagnostic[] = [],
     private readonly equipmentGrowthCatalog?:EquipmentGrowthCatalog,
     private readonly dailyOperationsMode?:DailyOperationsMode,
+    private readonly procurementMode?:"employee-procurement-v1",
   ) {
     this.manifest = deepFreeze({
       schemaVersion: manifest.schemaVersion,
@@ -273,6 +274,7 @@ export class GameConfigRegistry {
   public getFinanceRules(): FinanceRulesConfig { return this.financeRules; }
   public getGrowthRules(): GrowthRulesConfig { return this.growthRules; }
   public getDailyOperationsMode():DailyOperationsMode|undefined{return this.dailyOperationsMode;}
+  public getProcurementMode():"employee-procurement-v1"|undefined{return this.procurementMode;}
   public getEquipmentGrowthCatalog():EquipmentGrowthCatalog|undefined{return this.equipmentGrowthCatalog;}
   public getGrowthRule(fromLevel: number): GrowthRule | null {
     return this.growthRules.rules.find((rule) => rule.fromLevel === fromLevel) ?? null;

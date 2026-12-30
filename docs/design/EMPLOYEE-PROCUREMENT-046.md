@@ -91,3 +91,20 @@ A2（实际入口/体验）：管理面板委派清单、真实选定员工与�
 
 ## 8. 当前设计边界与下一步确认
 我建议首版采用到货付款而非钱包冻结，原因是能完整复用项目唯一结算原子边界；先让“员工真实承担出门和仓库到货”成立，软锁、预算超限、有界取消和并发无损均有明确规则。若产品一定要求市场成交先扣款且员工带货返店，需独立定义真实在途货物容器+经济状态版本/收货事务和退单规则，不应将 `purchaseStock` 先调用、UI隐藏仓数量或挪动同一笔库存当作替代。由于外出会触发班次/耐力、岗位唯一 claim、实际地域和保存跨域约束，A1较大且需使用强逻辑模型与根评审详细设计后再实现。044开店时间/预约准备任务及045招聘流程并行，不在本轮写入其共享源码。请根确认预算结算与阶段边界后再启动实现。
+
+## 9. 首版实际核心实现补记（post-044 4e3cb24）
+根已经确认实际路径/到货原子结算；实现独立 v20，构建参数 `GameRuntime.createNewFromConfig(...,"daily-operations-v1","employee-procurement-v1")` / getOrLoad 同样。新的 `withProcurementConfig` 复制 daily 父配置不重新打折或改价格，显式模式、内容指纹和 `town_shop.save.employee-procurement.main.v1`/backup严格独立。旧v19及之前保留。UI与外景渲染由根接线，此分支未改GameBootstrap/视图，未构建/覆盖已有入口。
+
+文件：`application/procurement/ProcurementRoute.ts` 为真实6段地域路径和逐段扫掠移动（旧真实门目标spawn，未改玩家导航/位置）；`EmployeeProcurementService.ts` 实际任务状态、唯一请求/到货交易、返程取消和snapshot；WorkClaims/WorkScheduler/ManualWorkRuntime使用同一采购lane与指定员工，旧工作安全交接后领取采购，常规主备岗不新增自动进货；EmployeeAutomation实际采购专用step+店内位置/trace，EmployeePhysicalWork真实足位；外出期间员工task idle、采购唯一claim，不能同时收银/补货/咨询。EmployeeEndurance以新增真实activity kind procurement_walk/carry/process/receive，按14/24/16/24单位扣算但归已有 service 工时，采购订单另计真实阶段分钟；**根确认首版不改旧endurance快照roleMinutes形状**，不冒充店内补货/休息。未来日报可从已有订单计数单列采购。采购期间实际班次/体力不足则按安全返回路径取消、不空手消失。睡眠quote阻止待派/外出/返程采购，关门排空不被店外任务永久锁住。
+
+### UI确切接口
+`runtime.procurement.quote(employeeId,supplierId,lines,budgetCents)` => `{ok,reason,estimatedCents,quantity,estimatedMinutes,estimatedUnits,warehouseRemaining,walletCents}`，`request({requestId,employeeId,supplierId,lines:[{itemId,quantity}],budgetCents})`=> `{ok,reason?,order?}`，`cancel(orderId):boolean`，`getOrders()/getView(orderId)/activeFor(employeeId)`返回真实订单（journey.regionId/position/storePosition,累计阶段分钟、quoteCents,marketQuoteCents,actualCostCents,transactionId,reason,phase）；`presentationFor(employeeId)`与`EmployeeAutomation.getPresentationState().procurement`为真实统一只读面板{orderId,phase,regionId,position,statusLabel,remainingMinutes,progressBps}，last真实shop脚位同步 work.position/trace/实际速度。UI必须在非scene_shop时隐藏店员，回scene_shop真实脚位继续画，不能让员工外出时还站在店内。剩余分钟/百分比是当前速度、实际剩余路径衍生估计，不造成世界动作。marketProcessing和receiving实际倒数。采购预算/仓位不锁、到货扣款；失败reason映射供应暂停/资金不足/仓满/取消/班次体力、预算、物品不可购等。首版UI只需显示订单和实际出入店，不必渲染老街/市场全NPC。
+
+### 已验证实际核心
+专项2文件6/6（5 Runtime +1几何），TypeScript core通过，完整回归164文件1089通过、4显式opt-in审计跳过（27.16s）。使用4e3cb24/v19此时工资/商品价，根后来d685113内独立价格微调需在最终合并继续以真实当前配置验收，本测试不固定要求商品原货价。
+- 实际默认v19地图真实门和32px扫掠路径六段约56+1142+591+591+1142+299=3819.8世界单位（从(480,150)起至实际库存(232,72)），以员工80px/game分沿每一真实子段走51分钟（并非玩家固定57）。
+- 真实 v20 闭店初始员工、4辣条预算10元，初始旧平衡fixture预计2.60；实际任务58游戏分（走路24+携货27+市场办理5+验收入库2），真实跨 region 三种、市场办理中save→restore完全相等、每个到货前minute余额与原采购账本/仓保持；最后唯一purchase记录4件入仓、未自动上架，资产和金额一致，角色到真实库存区。体力实际service分钟非零，随后原claim释放。外出无原员工收银权限，状态从真实region供显示。
+- 真并发失败：途中玩家通过真实采购事务把仓填200，归来warehouse_full/整单拒绝；实际世界supplier_availability停供事件于途中触发，supplier_closed/无支付；合法经营费用把钱包耗至1分，insufficient_funds/原单不结算；零假交易/并发原库存不受影响。
+- 真实员工已有restock to_shelf批次，487分钟委派，先完成真实1件分配批次，500分钟才拿采购claim实际移动，不中断既有单、仓+架守恒、没有藏双工。
+- 真走到老街中途取消，按实际已走prefix折返并到店仓，未扣钱加货；真实玩家关店仍可在员工外出时完成排空，睡眠quote含明确采购未完成原因；v20独立存档/旧v19互拒交叉slot、旧主槽原内容不改变。新slot主备不同，不覆盖实际用户存档。
+- 尚待根做正式UI/H5桌面触屏、真实外出员工视觉消失/归来、最终合并新平衡配置及完整source检查。跨日异常返程、更多竞争/复杂地图变更、完整后场自由编辑未做真人验证，不虚构多个外出员工或预留资金；按已测合法旧地图路径，不宣称任意地图路线生成器。

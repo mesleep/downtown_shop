@@ -1,3 +1,4 @@
+import {withProcurementConfig} from "../domain/config/ProcurementConfig";
 import {withBackroomRestConfig} from "../domain/config/BackroomLayoutConfig";
 import {isControlledBackroomRest,CONTROLLED_REST_BAY,CONTROLLED_REST_CHAIR,REST_INSTALL_PRICE} from "../domain/layout/BackroomRestControlledProfile";
 import {buildShopRuntimeRegion} from "../application/layout/StoreRuntimeRegion";
@@ -77,7 +78,7 @@ import type {
 } from "../domain/weather/WeatherTypes";
 
 const RUNTIME_SNAPSHOT_SECTION_KEYS = [
-  "session", "navigation", "economy", "customerSimulation", "checkout", "employee", "finance", "consultation", "worldEvents", "weather", "layout", "shopOperation", "employment","employeeRoster","storeEnvironment","preparedFood","playerWork","workClaims","workScheduler","employeeEndurance","backroom","backroomRest","dailyOperations",
+  "session", "navigation", "economy", "customerSimulation", "checkout", "employee", "finance", "consultation", "worldEvents", "weather", "layout", "shopOperation", "employment","employeeRoster","storeEnvironment","preparedFood","playerWork","workClaims","workScheduler","employeeEndurance","backroom","backroomRest","dailyOperations","procurement",
 ] as const;
 
 /**
@@ -161,6 +162,7 @@ export class GameRuntime {
     return this.legacyEmployeeAutomation;
   }
   public getEmployeeAutomations():readonly EmployeeAutomation[]{return this.employeeRoster?.getAutomations()??(this.legacyEmployeeAutomation?[this.legacyEmployeeAutomation]:[]);}
+  public get procurement(){return this.manualWork?.procurement;}
   public getOperatingMinute():number{return this.customerSimulation.getCurrentMinute();}
   public answerPlayerConsultation(requestId:string){
     if(this.session.isPaused()||this.navigation.getLocationSnapshot().regionId!=="scene_shop"||(this.manualWork&&!this.manualWork.canExitStore()))return null;
@@ -244,6 +246,7 @@ export class GameRuntime {
     if(this.navigation.getLocationSnapshot().regionId!=="scene_shop")reasons.push("请先回到店内");
     if(!this.shopOperation.isClosed()||Object.values(this.getShopDrainState()).some(v=>!!v)||this.preparedFood?.getVisits().length)reasons.push("请先打烊并等顾客、交易排空及释放收银台");
     if(!this.manualWork?.canEditLayout()||this.manualWork.scheduler?.exportSnapshot().pendingPlayerRequest||this.storeLayout.getDraft())reasons.push("请先完成手持货物、排班预约及装修");
+    if(this.procurement?.getOrders().some(o=>!["completed","failed","cancelled"].includes(o.phase)))reasons.push("请先等待采购员工安全返回或取消采购");
     if(this.getEmployeeAutomations().some(w=>w.isOnDuty()||w.getTask()!=="idle"||w.hasCookAssignment()))reasons.push("请等待员工安全下班");
     return {eligible:reasons.length===0,reasons,fromMinute,targetMinute,targetTime,minutesToSkip:targetMinute===null?0:targetMinute-fromMinute};
   }
@@ -291,6 +294,7 @@ export class GameRuntime {
     backroomLayoutMode?:"backroom-layout-v1",
     backroomRestMode?:"backroom-rest-v1",
     dailyOperationsMode?:DailyOperationsMode,
+    procurementMode?:"employee-procurement-v1",
   ): Promise<GameRuntime> {
     if (GameRuntime.current !== null) {
       return GameRuntime.current;
@@ -310,7 +314,7 @@ export class GameRuntime {
       const weatherBusinessRulesRaw = typeof weatherBusinessRulesInput === "function"
         ? await (weatherBusinessRulesInput as () => Promise<unknown>)()
         : weatherBusinessRulesInput;
-      const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode,managementMode,foodMode,manualWorkMode,soloStartMode,scheduledMode,enduranceMode,equipmentGrowthMode,backroomLayoutMode,backroomRestMode,dailyOperationsMode);
+      const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode,managementMode,foodMode,manualWorkMode,soloStartMode,scheduledMode,enduranceMode,equipmentGrowthMode,backroomLayoutMode,backroomRestMode,dailyOperationsMode,procurementMode);
       GameRuntime.current = runtime;
       return runtime;
     })();
@@ -343,8 +347,9 @@ export class GameRuntime {
     backroomLayoutMode?:"backroom-layout-v1",
     backroomRestMode?:"backroom-rest-v1",
     dailyOperationsMode?:DailyOperationsMode,
+    procurementMode?:"employee-procurement-v1",
   ): GameRuntime {
-    const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode,managementMode,foodMode,manualWorkMode,soloStartMode,scheduledMode,enduranceMode,equipmentGrowthMode,backroomLayoutMode,backroomRestMode,dailyOperationsMode);
+    const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode,managementMode,foodMode,manualWorkMode,soloStartMode,scheduledMode,enduranceMode,equipmentGrowthMode,backroomLayoutMode,backroomRestMode,dailyOperationsMode,procurementMode);
     GameRuntime.current = runtime;
     return runtime;
   }
@@ -363,11 +368,12 @@ export class GameRuntime {
     weatherBusinessRulesRaw?: unknown,
   ): GameRuntime {
     // TASK-011A：收集布局回退/迁移诊断（缺失/非法 layout → 默认布局 + 诊断，不拒绝整份存档）。
-    if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&(raw.schemaVersion===11||raw.schemaVersion===12||raw.schemaVersion===13||raw.schemaVersion===14||raw.schemaVersion===15||raw.schemaVersion===16||raw.schemaVersion===17||raw.schemaVersion===18||raw.schemaVersion===19))config=withPreparedFoodConfig(config);
-    if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&(raw.schemaVersion===16||raw.schemaVersion===17||raw.schemaVersion===18||raw.schemaVersion===19))config=withEquipmentGrowthConfig(config);
+    if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&(raw.schemaVersion===11||raw.schemaVersion===12||raw.schemaVersion===13||raw.schemaVersion===14||raw.schemaVersion===15||raw.schemaVersion===16||raw.schemaVersion===17||raw.schemaVersion===18||raw.schemaVersion===19||raw.schemaVersion===20))config=withPreparedFoodConfig(config);
+    if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&(raw.schemaVersion===16||raw.schemaVersion===17||raw.schemaVersion===18||raw.schemaVersion===19||raw.schemaVersion===20))config=withEquipmentGrowthConfig(config);
     if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&(raw.schemaVersion===17||raw.schemaVersion===18))config=withBackroomLayoutConfig(config);
     if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&raw.schemaVersion===18)config=withBackroomRestConfig(config);
-    if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&raw.schemaVersion===19)config=withDailyOperationsConfig(config);
+    if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&(raw.schemaVersion===19||raw.schemaVersion===20))config=withDailyOperationsConfig(config);
+    if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&raw.schemaVersion===20)config=withProcurementConfig(config);
     const collectedLayoutDiagnostics: StoreLayoutDiagnostic[] = [];
     const snapshot = validateGameSaveSnapshot(raw, config, weatherRulesRaw, {
       onLayoutDiagnostic: (diagnostic) => collectedLayoutDiagnostics.push(diagnostic),
@@ -746,8 +752,11 @@ export class GameRuntime {
     backroomLayoutMode?:"backroom-layout-v1",
     backroomRestMode?:"backroom-rest-v1",
     dailyOperationsMode?:DailyOperationsMode,
+    procurementMode?:"employee-procurement-v1",
   ): GameRuntime {
     if(dailyOperationsMode&&(!equipmentGrowthMode||backroomLayoutMode||backroomRestMode))throw Error("DAILY_OPERATIONS_REQUIRES_EDITABLE_EQUIPMENT_GROWTH");
+    if(procurementMode&&!dailyOperationsMode)throw Error("PROCUREMENT_REQUIRES_DAILY_OPERATIONS");
+    if(!procurementMode&&config.getProcurementMode())throw Error("PROCUREMENT_MODE_REQUIRED");
     if(!dailyOperationsMode&&config.getDailyOperationsMode())throw Error("DAILY_OPERATIONS_MODE_REQUIRED");
     if(backroomRestMode&&!backroomLayoutMode)throw Error("REST_REQUIRES_BACKROOM");
     if(backroomLayoutMode&&!equipmentGrowthMode)throw Error("BACKROOM_REQUIRES_EQUIPMENT_GROWTH");
@@ -763,6 +772,7 @@ export class GameRuntime {
     if(backroomLayoutMode)config=withBackroomLayoutConfig(config);
     if(backroomRestMode)config=withBackroomRestConfig(config);
     if(dailyOperationsMode)config=withDailyOperationsConfig(config);
+    if(procurementMode)config=withProcurementConfig(config);
     const balance = config.getBalance();
     const session = GameSession.createNew({
       calendarConfig: balance.calendar,
@@ -843,6 +853,7 @@ export class GameRuntime {
       const starter=employment?.getCandidates().find(c=>c.definition.id===employee.id);
       if(!starter||!employeeRoster?.hire(starter,starter.expectedWageCents)||!employeeRoster.setPolicy(employee.id,["cashier"]))throw Error("DAILY_STARTER_EMPLOYEE_FAILED");
     }
+    if(procurementMode)manualWork!.enableProcurement(id=>worldEvents.isSupplierAvailable(id));
     if(foodBridge&&employeeRoster)foodBridge.attachRoster(employeeRoster);
     const preparedFood=foodBridge?foodBridge.create(config,economy,startAbs):undefined;
     employeeAutomation?.advanceTo(startAbs);

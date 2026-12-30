@@ -1,3 +1,4 @@
+import type {ProcurementPresentation} from "../procurement/EmployeeProcurementService";
 import type {RestRoute} from "../../domain/layout/BackroomRestFacilityPrototype";
 import type {ActualActivity,EnduranceView} from "../../domain/employee/EmployeeEndurance";
 import {RESTOCK_WORK_PHASES,type EmployeeRestockLane} from "../work/ManualWorkRuntime";
@@ -73,6 +74,8 @@ export class EmployeeAutomation {
   public beginFacilityRest(slotId:string,route:RestRoute):void{if(this.task!=="idle"||!this.physical)throw Error("REST_WORKER_BUSY");this.physical.beginRestRoute(slotId,route);}
   public clearFacilityRest():void{this.physical?.reset(this.onDuty);}
   public scheduledAvailable(minute:number):boolean{return this.isWorkMinute(minute);}
+  public getProcurementStorePosition(){return this.physical?.view().position??null;}
+  public getProcurementSpeedBps():number{return this.employment?.speedBps(this.definition.id,"idle")??10000;}
   public adoptScheduledTask(task:EmployeeTask):void{if(!this.restockLane?.scheduler)throw Error("WORK_NOT_SCHEDULED");this.physical?.reset(this.onDuty);this.task=task;}
   public canCook():boolean{return !!this.physical?.getAvailableCookStationId();}
   public hasCookAssignment():boolean{return this.cookPort?.getWorkerAssignment(this.definition.id)!=null;}
@@ -88,10 +91,10 @@ export class EmployeeAutomation {
   public isOnDuty(): boolean { return this.onDuty; }
   public getLastProcessedMinute(): number { return this.lastMinute; }
   public getLastRestockResult(): AutomaticRestockResult | null { return this.lastRestock; }
-  public getPresentationState(): { readonly task: EmployeeTask; readonly onDuty: boolean; readonly stationedAtCheckout: boolean; readonly work?:EmployeeWorkView;readonly endurance?:EnduranceView } {
-    const rawWork=this.physical?.view(),endurance=this.employment?.getEndurance?.(this.definition.id);
+  public getPresentationState(): { readonly task: EmployeeTask; readonly onDuty: boolean; readonly stationedAtCheckout: boolean; readonly work?:EmployeeWorkView;readonly endurance?:EnduranceView;readonly procurement?:ProcurementPresentation } {
+    const rawWork=this.physical?.view(),procurement=this.restockLane?.procurementPresentation?.(this.definition.id),endurance=this.employment?.getEndurance?.(this.definition.id);
     const work=rawWork&&endurance?.phase==="resting_here"?{...rawWork,statusLabel:"原地休息"}:rawWork&&endurance?.phase==="draining"?{...rawWork,statusLabel:"交接后休息"}:rawWork;
-    return { ...(endurance?{endurance}:{}),task: this.task, onDuty: this.onDuty, stationedAtCheckout: this.checkout.getOperatorId() === this.definition.id, ...(work?{work:work.phase==="cook_ready"&&this.hasCookAssignment()?{...work,statusLabel:"制作中"}:work}:{}) };
+    return { ...(endurance?{endurance}:{}),...(procurement?{procurement}:{}),task: this.task, onDuty: this.onDuty, stationedAtCheckout: this.checkout.getOperatorId() === this.definition.id, ...(work?{work:procurement&&procurement.phase!=="pending_dispatch"?{...work,statusLabel:procurement.statusLabel}:work.phase==="cook_ready"&&this.hasCookAssignment()?{...work,statusLabel:"制作中"}:work}:{}) };
   }
   /** 玩家选择当前工作任务；收银/待命/补货/咨询。离岗或换岗同一分钟即执行相应停止/取消策略。 */
   public assignTask(task: EmployeeTask): boolean {
@@ -130,6 +133,14 @@ export class EmployeeAutomation {
       const scheduled=this.restockLane?.scheduler?.getActiveClaim(this.definition.id);
       this.onDuty = this.isWorkMinute(this.lastMinute)||!!(scheduled&&this.task!=="idle");
       this.actualActivity={kind:this.onDuty?"idle":"off_shift"};
+      if(scheduled?.role==="procurement"){
+        const e=this.employment?.getEndurance?.(this.definition.id),step=this.restockLane?.stepProcurement?.(this.definition.id,scheduled.targetId,this.lastMinute,this.getProcurementSpeedBps(),this.isWorkMinute(this.lastMinute)&&(!e||e.phase==="available"));
+        if(!step)throw Error("PROCUREMENT_EXECUTOR_MISSING");
+        this.task="idle";this.physical?.updateProcurementStorePose(step.storePosition,step.regionId==="scene_shop"?step.trace:[],this.onDuty,this.getProcurementSpeedBps());
+        if(step.activity)this.actualActivity={kind:step.activity,role:"service"};
+        this.employment?.recordActivity(this.definition.id,this.lastMinute,step.activity!==null);
+        continue;
+      }
       if(scheduled?.role==="rest"){if(this.physical?.stepRest(this.onDuty,this.employment?.speedBps(this.definition.id,"idle")))this.actualActivity={kind:"rest_travel"};continue;}
       if(this.restockLane?.scheduler&&(!scheduled||this.task==="idle")){this.physical?.reset(this.onDuty);this.employment?.recordActivity(this.definition.id,this.lastMinute,false);continue;}
       if(this.physical){

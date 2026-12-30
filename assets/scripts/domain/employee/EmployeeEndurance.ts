@@ -1,7 +1,7 @@
 /** TASK-039C1. Standalone, deterministic employee endurance policy. Executor observations, not assigned tasks, consume energy. */
 export const ENDURANCE_POLICY_VERSION = 1 as const;
 export type ActualWorkRole = "cashier" | "restock" | "consultation" | "cook" | "service";
-export type ActualWorkKind = "walking" | "carrying" | "loading" | "shelving" | "cashier" | "cooking" | "consulting" | "service";
+export type ActualWorkKind = "walking" | "carrying" | "loading" | "shelving" | "cashier" | "cooking" | "consulting" | "service" | "procurement_walk" | "procurement_carry" | "procurement_process" | "procurement_receive";
 export type ActualActivity = { readonly kind: ActualWorkKind; readonly role: ActualWorkRole }
   | { readonly kind: "idle" | "off_shift" | "rest_travel" };
 export interface EnduranceProfile {
@@ -72,7 +72,7 @@ export interface MinuteResult { readonly processed: boolean; readonly settlement
 
 const ROLES: readonly ActualWorkRole[] = ["cashier", "restock", "consultation", "cook", "service"];
 const EFFORT: Readonly<Record<ActualWorkKind, number>> = {
-  walking: 14, carrying: 24, loading: 24, shelving: 24, cashier: 18, cooking: 26, consulting: 16, service: 16,
+  walking: 14, carrying: 24, loading: 24, shelving: 24, cashier: 18, cooking: 26, consulting: 16, service: 16, procurement_walk:14, procurement_carry:24, procurement_process:16, procurement_receive:24,
 };
 const PHASES: readonly EndurancePhase[] = ["available", "draining", "to_rest", "resting_here", "resting_facility"];
 const MINUTES_PER_DAY = 1440;
@@ -95,7 +95,7 @@ export function migrateStaminaBpsToUnits(staminaBps: number, capacityUnits: numb
 function activityEffort(a: ActualActivity): number {
   if (a.kind === "idle" || a.kind === "off_shift" || a.kind === "rest_travel") return 0;
   if (!("role" in a) || !ROLES.includes(a.role) || !Object.prototype.hasOwnProperty.call(EFFORT, a.kind)) throw Error("ENDURANCE_INVALID_ACTIVITY");
-  const expectedRole = a.kind === "carrying" || a.kind === "loading" || a.kind === "shelving" ? "restock"
+  const expectedRole = a.kind.startsWith("procurement_")?"service":a.kind === "carrying" || a.kind === "loading" || a.kind === "shelving" ? "restock"
     : a.kind === "cooking" ? "cook" : a.kind === "consulting" ? "consultation" : a.kind === "walking" ? a.role : a.kind;
   if (a.role !== expectedRole) throw Error("ENDURANCE_INVALID_ACTIVITY_ROLE");
   return EFFORT[a.kind];

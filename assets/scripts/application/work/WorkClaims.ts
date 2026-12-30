@@ -1,5 +1,5 @@
 /** Pure job ownership only. A claim is not an order, reservation, inventory, or service transaction. */
-export type WorkRole="cashier"|"restock"|"consultation"|"cook"|"rest";
+export type WorkRole="cashier"|"restock"|"consultation"|"cook"|"rest"|"procurement";
 export type WorkClaimPhase="claimed"|"in_progress"|"draining";
 export type WorkReleaseReason="completed"|"invalid"|"unavailable"|"no_demand"|"timeout"|"policy_changed"|"higher_priority"|"player_request"|"player_release";
 const RELEASE_REASONS:readonly WorkReleaseReason[]=["completed","invalid","unavailable","no_demand","timeout","policy_changed","higher_priority","player_request","player_release"];
@@ -12,7 +12,7 @@ export interface WorkClaim {
   readonly claimedAtMinute:number; readonly lastProgressMinute:number; readonly phase:WorkClaimPhase;readonly drainReason:WorkReleaseReason|null;
 }
 export interface WorkClaimsSnapshot {readonly schemaVersion:1;readonly claims:readonly WorkClaim[]}
-export const WORK_ROLES:readonly WorkRole[]=["cashier","restock","consultation","cook","rest"];
+export const WORK_ROLES:readonly WorkRole[]=["cashier","restock","consultation","cook","rest","procurement"];
 export const isWorkActor=(id:unknown):id is string=>typeof id==="string"&&(id==="player"||/^employee_[a-z0-9_]{1,64}$/.test(id));
 const identifier=(id:unknown):id is string=>typeof id==="string"&&/^[A-Za-z0-9_-]{1,128}(?::[A-Za-z0-9_-]{1,128})*$/.test(id)&&id.length<=256;
 export const isWorkMinute=(value:unknown,min=0,max=Number.MAX_SAFE_INTEGER):value is number=>typeof value==="number"&&Number.isSafeInteger(value)&&value>=min&&value<=max;
@@ -23,7 +23,7 @@ export function isWorkJobIdentity(value:{role:unknown;jobKey:unknown;targetId:un
   const expected=value.role==="consultation"?"consult":value.role==="cashier"?"checkout":value.role;
   if(prefix!==expected||parts.length!==(value.role==="rest"?2:1))return false;
   // Resource key and target must describe the same concrete job where resource == target.
-  return value.role==="restock"||value.role==="cashier"||parts.join(":")===value.targetId;
+  return value.role==="restock"||value.role==="cashier"||value.role==="procurement"||parts.join(":")===value.targetId;
 }
 export function isWorkJobRefIdentity(jobKey:unknown,targetId:unknown):boolean {
   if(typeof jobKey!=="string")return false;
