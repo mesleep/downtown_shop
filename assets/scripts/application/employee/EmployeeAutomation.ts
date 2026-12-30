@@ -1,3 +1,4 @@
+import type { EmployeeCookPort,FoodWorkerOffer } from "./EmployeeCookPort";
 import type { EmploymentProfile } from "./EmploymentService";
 import {EmployeePhysicalWork, EMPLOYEE_BATCH_SIZE, type EmployeeWorkContext, type EmployeeWorkSnapshot, type EmployeeWorkView} from "./EmployeePhysicalWork";
 import { respond, restoreHistory, returnAt, trustOf, type Memory, type Reply, type Scene } from "../events/CharacterStory";
@@ -17,7 +18,7 @@ export interface EmployeeSnapshot {
   /** 下一条补货交易将使用的序号（= 上次已用序号 + 1）；恢复后不得与既有 employee_<id>_<n> 交易冲突。 */
   readonly nextRestockSequence: number;
 }
-const TASKS: readonly EmployeeTask[] = ["idle", "cashier", "restock", "consultation"];
+const TASKS: readonly EmployeeTask[] = ["idle", "cashier", "restock", "consultation","cook"];
 
 /**
  * TASK-008 初始员工自动经营：与玩家共用同一 CheckoutService；不创建第二套销售/预留函数。
@@ -46,26 +47,38 @@ export class EmployeeAutomation {
   public constructor(private readonly economy: ShopEconomy, private readonly config: GameConfigRegistry,
     _simulation: CustomerStoreSimulation, private readonly checkout: CheckoutService,
     public readonly definition: EmployeeDefinition, startMinute: number,
-    private readonly consultations: CustomerConsultationService | null = null, physicalContext?:EmployeeWorkContext, private readonly employment?:EmploymentProfile) {
+    private readonly consultations: CustomerConsultationService | null = null, physicalContext?:EmployeeWorkContext, private readonly employment?:EmploymentProfile,private readonly cookPort?:EmployeeCookPort) {
     if (!Number.isSafeInteger(startMinute) || startMinute < 0) throw new Error("EMPLOYEE_INVALID_START_MINUTE");
     this.task = definition.defaultTask; this.lastMinute = startMinute; this.onDuty = this.isWorkMinute(startMinute);
-    this.physical=physicalContext?new EmployeePhysicalWork(physicalContext,!!employment):null;
+    this.physical=physicalContext?new EmployeePhysicalWork(physicalContext,!!employment,cookPort):null;
     this.physical?.reset(this.onDuty);
   }
   private isWorkMinute(absMinute: number, history = this.memories): boolean {
     const m = absMinute % 1440;
     return (!this.employment||this.employment.canWork(this.definition.id,absMinute)) && absMinute >= returnAt(history) && m >= this.definition.workStartMinuteOfDay && m < this.definition.workEndMinuteOfDay;
   }
+  public canCook():boolean{return !!this.physical?.getAvailableCookStationId();}
+  public hasCookAssignment():boolean{return this.cookPort?.getWorkerAssignment(this.definition.id)!=null;}
+  public canInterruptCooking():boolean{return !this.hasCookAssignment()||!!this.cookPort?.interruptWorker;}
+  public interruptCooking():boolean{return !this.hasCookAssignment()||this.cookPort?.interruptWorker?.(this.definition.id,this.lastMinute)===true;}
+  public getFoodWorkerOffer():FoodWorkerOffer|null {
+    if(!this.onDuty||this.task!=="cook")return null;
+    const stationId=this.physical?.getReadyCookStationId();if(!stationId)return null;
+    return {id:this.definition.id,stationId,atWorkPoint:true,available:!this.hasCookAssignment(),
+      efficiencyBps:this.employment?.speedBps(this.definition.id,"cook")??10000};
+  }
   public getTask(): EmployeeTask { return this.task; }
   public isOnDuty(): boolean { return this.onDuty; }
   public getLastProcessedMinute(): number { return this.lastMinute; }
   public getLastRestockResult(): AutomaticRestockResult | null { return this.lastRestock; }
   public getPresentationState(): { readonly task: EmployeeTask; readonly onDuty: boolean; readonly stationedAtCheckout: boolean; readonly work?:EmployeeWorkView } {
-    return { task: this.task, onDuty: this.onDuty, stationedAtCheckout: this.checkout.getOperatorId() === this.definition.id, ...(this.physical?{work:this.physical.view()}:{}) };
+    const work=this.physical?.view();
+    return { task: this.task, onDuty: this.onDuty, stationedAtCheckout: this.checkout.getOperatorId() === this.definition.id, ...(work?{work:work.phase==="cook_ready"&&this.hasCookAssignment()?{...work,statusLabel:"制作中"}:work}:{}) };
   }
   /** 玩家选择当前工作任务；收银/待命/补货/咨询。离岗或换岗同一分钟即执行相应停止/取消策略。 */
   public assignTask(task: EmployeeTask): boolean {
-    if (!TASKS.includes(task)) return false;
+    if (!TASKS.includes(task)||(task==="cook"&&!this.canCook())) return false;
+    if(this.task==="cook"&&task!==this.task&&!this.interruptCooking())return false;
     if(this.task!==task)this.physical?.reset(this.onDuty);
     this.task = task;
     this.applyCurrentTask();
@@ -87,7 +100,7 @@ export class EmployeeAutomation {
         this.physical.step(this.task,this.onDuty,()=>planAutomaticRestock(this.economy,this.config,this.economy.shopId,"keep").lines[0]?.toContainerId??null,
           id=>this.runRestock(this.lastMinute,id),()=>{this.consultations?.answerOldest(this.definition.id,this.lastMinute);},this.employment?.speedBps(this.definition.id,this.task));
         const phase=this.physical.view().phase;
-        this.employment?.recordActivity(this.definition.id,this.lastMinute,this.onDuty&&(phase.startsWith("to_")||phase==="loading"||phase==="shelving"||phase==="checkout_setup"||(phase==="cashier_ready"&&this.checkout.getOperatorId()===this.definition.id&&this.checkout.getActive()!==null)||phase==="consultation_ready"));
+        this.employment?.recordActivity(this.definition.id,this.lastMinute,this.onDuty&&(phase.startsWith("to_")||phase==="loading"||phase==="shelving"||phase==="checkout_setup"||(phase==="cashier_ready"&&this.checkout.getOperatorId()===this.definition.id&&this.checkout.getActive()!==null)||phase==="consultation_ready"||phase==="cook_setup"||(phase==="cook_ready"&&this.hasCookAssignment())));
         this.applyCurrentTask();
         continue;
       }
@@ -128,7 +141,7 @@ export class EmployeeAutomation {
     const fail = (d: string): never => { throw new Error(`INVALID_EMPLOYEE_SNAPSHOT:${d}`); };
     if (typeof raw !== "object" || raw === null || Array.isArray(raw)) fail("root");
     const s = raw as Record<string, unknown>;
-    if (s.schemaVersion !== (this.physical?2:1) || (!this.physical&&Object.prototype.hasOwnProperty.call(s,"work")) || s.employeeId !== this.definition.id || !TASKS.includes(s.task as EmployeeTask)
+    if (s.schemaVersion !== (this.physical?2:1) || (!this.physical&&Object.prototype.hasOwnProperty.call(s,"work")) || s.employeeId !== this.definition.id || !TASKS.includes(s.task as EmployeeTask) || (s.task==="cook"&&(!this.physical||!this.cookPort))
       || typeof s.onDuty !== "boolean" || !Number.isSafeInteger(s.lastProcessedMinute) || (s.lastProcessedMinute as number) < 0
       || !Number.isSafeInteger(s.nextRestockSequence) || (s.nextRestockSequence as number) < 1) fail("fields");
     const minute = s.lastProcessedMinute as number;

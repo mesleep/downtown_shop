@@ -1,3 +1,4 @@
+import type { EmployeeCookPort,FoodWorkerOffer } from "./EmployeeCookPort";
 import { EmployeeAutomation,type EmployeeSnapshot } from "./EmployeeAutomation";
 import { EmploymentService,type EmploymentCandidate,type EmploymentRole } from "./EmploymentService";
 import type { ShopEconomy } from "../../domain/shop/ShopEconomy";
@@ -9,7 +10,7 @@ import type { EmployeeWorkContext } from "./EmployeePhysicalWork";
 import type { EmployeeTask } from "../../domain/employee/Employee";
 import { validateStoreLayoutAccessibility } from "../../domain/layout/StoreAccessibility";
 export interface EmployeeRosterSnapshot {readonly schemaVersion:1;readonly additional:readonly EmployeeSnapshot[]}
-const physicalRoles:readonly EmployeeTask[]=["restock","cashier","consultation"];
+const physicalRoles:readonly EmployeeTask[]=["restock","cashier","consultation","cook"];
 const isTask=(r:EmploymentRole):r is EmployeeTask=>r==="idle"||physicalRoles.includes(r as EmployeeTask);
 const sameKeys=(v:unknown,keys:readonly string[]):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Array.isArray(v)&&Object.keys(v).sort().join(",")===[...keys].sort().join(",");
 /** Small real roster: one shared customer/checkout/economy, one automation per contracted worker. */
@@ -18,17 +19,18 @@ export class EmployeeWorkRoster {
   public constructor(private readonly primary:EmployeeAutomation,private readonly employment:EmploymentService,
     private readonly economy:ShopEconomy,private readonly config:GameConfigRegistry,private readonly customers:CustomerStoreSimulation,
     private readonly checkout:CheckoutService,private readonly consultations:CustomerConsultationService|null,
-    private readonly context:EmployeeWorkContext,private readonly capacity=2){
+    private readonly context:EmployeeWorkContext,private readonly capacity=2,private readonly cookPort?:EmployeeCookPort){
     if(!Number.isInteger(capacity)||capacity<1||capacity>4||!employment.getContract(primary.definition.id))throw Error("INVALID_EMPLOYEE_ROSTER");
     this.workers.set(primary.definition.id,primary);
   }
   public getAutomations(){return Array.from(this.workers.values()).sort((a,b)=>a.definition.id.localeCompare(b.definition.id));}
   public getAutomation(id:string){return this.workers.get(id)??null;}
   private isActive(id:string){return this.employment.getContract(id)?.status!=="resigned";}
-  private canRelease(id:string){return this.checkout.getOperatorId()!==id||this.checkout.getActive()===null;}
+  private canRelease(id:string){return (this.checkout.getOperatorId()!==id||this.checkout.getActive()===null)&&(this.workers.get(id)?.canInterruptCooking()??true);}
   private canUseRole(role:EmployeeTask,except?:string):boolean{
     if(role==="idle")return true;
     if(this.getAutomations().some(e=>e.definition.id!==except&&this.isActive(e.definition.id)&&e.getTask()===role))return false;
+    if(role==="cook")return this.primary.canCook();
     const report=validateStoreLayoutAccessibility(this.context.getSnapshot(),this.context.getDefinition());
     return role==="cashier"?!!report.checkoutReachCell:role==="restock"?!!report.storageReachCell&&report.shelves.some(x=>!!x.reachCell):!!report.entranceReachCell;
   }
@@ -37,7 +39,7 @@ export class EmployeeWorkRoster {
     return !this.employment.getContract(candidate.definition.id)&&this.getAutomations().filter(e=>this.isActive(e.definition.id)).length<this.capacity&&this.getAvailableRole()!==null;
   }
   private create(candidate:EmploymentCandidate,minute:number):EmployeeAutomation{
-    return new EmployeeAutomation(this.economy,this.config,this.customers,this.checkout,candidate.definition,minute,this.consultations,this.context,this.employment);
+    return new EmployeeAutomation(this.economy,this.config,this.customers,this.checkout,candidate.definition,minute,this.consultations,this.context,this.employment,this.cookPort);
   }
   public hire(candidate:EmploymentCandidate,wageCents:number):boolean{
     const actual=this.employment.getCandidates().find(c=>c.definition.id===candidate.definition.id);
@@ -60,14 +62,15 @@ export class EmployeeWorkRoster {
     const c=this.employment.getContract(id);return !!this.workers.get(id)&&c?.status==="employed"&&(!resting||this.canRelease(id));
   }
   public setResting(id:string,resting:boolean):boolean{
-    if(!this.canSetResting(id,resting)||!this.employment.setResting(id,resting))return false;
+    if(!this.canSetResting(id,resting)||(resting&&!this.workers.get(id)!.interruptCooking())||!this.employment.setResting(id,resting))return false;
     this.workers.get(id)!.reconcileEmploymentDuty();return true;
   }
   public canConfirmDeparture(id:string):boolean{return !!this.workers.get(id)&&this.employment.getContract(id)?.status==="resignation_pending"&&this.canRelease(id);}
   public confirmDeparture(id:string):boolean{
-    if(!this.canConfirmDeparture(id)||!this.employment.confirmDeparture(id,()=>this.canRelease(id)))return false;
+    if(!this.canConfirmDeparture(id)||!this.workers.get(id)!.interruptCooking()||!this.employment.confirmDeparture(id,()=>this.canRelease(id)))return false;
     const worker=this.workers.get(id)!;worker.assignTask("idle");worker.reconcileEmploymentDuty();return true;
   }
+  public getFoodWorkerOffers():readonly FoodWorkerOffer[]{return this.getAutomations().flatMap(w=>{const offer=w.getFoodWorkerOffer();return offer?[offer]:[];});}
   public getWork(id:string){const worker=this.workers.get(id);if(!worker)return null;const d=worker.getPresentationState();
     return {role:d.task,actualStatus:d.onDuty?(d.work?.statusLabel??"在岗"):"离岗"};
   }

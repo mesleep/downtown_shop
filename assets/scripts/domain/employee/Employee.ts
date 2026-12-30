@@ -1,4 +1,4 @@
-export type EmployeeTask = "idle" | "cashier" | "restock" | "consultation";
+export type EmployeeTask = "idle" | "cashier" | "restock" | "consultation" | "cook";
 export interface EmployeeDefinition {
   readonly id: string; readonly displayName: string; readonly profileNote: string; readonly appearanceKey: string;
   readonly workStartMinuteOfDay: number; readonly workEndMinuteOfDay: number;

@@ -1,24 +1,26 @@
 import { buildStoreAccessNavigation, validateStoreLayoutAccessibility, isSegmentClearOfRects, type StoreAccessPoint, type StoreAccessCell } from "../../domain/layout/StoreAccessibility";
 import type {StoreLayoutDefinition,StoreLayoutSnapshot} from "../../domain/layout/StoreLayoutTypes";
+import type {EmployeeCookPort} from "./EmployeeCookPort";
 import type {EmployeeTask} from "../../domain/employee/Employee";
 export type EmployeeWorkMode="physical-v1";
-export type EmployeeWorkPhase="idle"|"to_storage"|"loading"|"to_shelf"|"shelving"|"to_checkout"|"checkout_setup"|"cashier_ready"|"to_consultation"|"consultation_ready"|"blocked"|"off_duty";
+export type EmployeeWorkPhase="idle"|"to_storage"|"loading"|"to_shelf"|"shelving"|"to_checkout"|"checkout_setup"|"cashier_ready"|"to_consultation"|"consultation_ready"|"blocked"|"off_duty"|"to_cook"|"cook_setup"|"cook_ready";
 export interface EmployeeWorkContext { getDefinition():StoreLayoutDefinition; getSnapshot():StoreLayoutSnapshot }
-export interface EmployeeWorkSnapshot { readonly mode:EmployeeWorkMode; readonly phase:EmployeeWorkPhase; readonly position:StoreAccessPoint; readonly route:readonly StoreAccessPoint[]; readonly targetShelfId:string|null; readonly remainingMinutes:number }
-export interface EmployeeWorkView {readonly phase:EmployeeWorkPhase;readonly position:StoreAccessPoint;readonly motionRevision:number;readonly walkTrace:readonly StoreAccessPoint[];readonly walkSpeedPxPerMinute:number;readonly targetShelfId:string|null;readonly targetName:string|null;readonly statusLabel:string}
+export interface EmployeeWorkSnapshot { readonly mode:EmployeeWorkMode; readonly phase:EmployeeWorkPhase; readonly position:StoreAccessPoint; readonly route:readonly StoreAccessPoint[]; readonly targetShelfId:string|null; readonly targetStationId?:string; readonly remainingMinutes:number }
+export interface EmployeeWorkView {readonly phase:EmployeeWorkPhase;readonly position:StoreAccessPoint;readonly motionRevision:number;readonly walkTrace:readonly StoreAccessPoint[];readonly walkSpeedPxPerMinute:number;readonly targetShelfId:string|null;readonly targetStationId?:string;readonly targetName:string|null;readonly statusLabel:string}
 export const EMPLOYEE_WORK_SPEED=80, EMPLOYEE_BATCH_SIZE=12;
 const same=(a:StoreAccessPoint,b:StoreAccessPoint)=>Math.hypot(a.x-b.x,a.y-b.y)<1e-7;
 const distance=(a:StoreAccessPoint,b:StoreAccessPoint)=>Math.hypot(a.x-b.x,a.y-b.y);
 const point=(p:StoreAccessPoint)=>({x:p.x,y:p.y});
 const key=(p:StoreAccessCell)=>p.gx+":"+p.gy;
-const PHASES:readonly EmployeeWorkPhase[]=["idle","to_storage","loading","to_shelf","shelving","to_checkout","checkout_setup","cashier_ready","to_consultation","consultation_ready","blocked","off_duty"];
-const labels:Record<EmployeeWorkPhase,string>={idle:"待命",to_storage:"去仓库",loading:"取货",to_shelf:"搬货",shelving:"上架",to_checkout:"去收银台",checkout_setup:"准备收银",cashier_ready:"在台",to_consultation:"去咨询点",consultation_ready:"咨询",blocked:"无通路",off_duty:"离岗"};
+const PHASES:readonly EmployeeWorkPhase[]=["idle","to_storage","loading","to_shelf","shelving","to_checkout","checkout_setup","cashier_ready","to_consultation","consultation_ready","blocked","off_duty","to_cook","cook_setup","cook_ready"];
+const labels:Record<EmployeeWorkPhase,string>={idle:"待命",to_storage:"去仓库",loading:"取货",to_shelf:"搬货",shelving:"上架",to_checkout:"去收银台",checkout_setup:"准备收银",cashier_ready:"在台",to_consultation:"去咨询点",consultation_ready:"咨询",blocked:"无通路",off_duty:"离岗",to_cook:"去制作台",cook_setup:"准备制作",cook_ready:"在制作台"};
 
 export class EmployeePhysicalWork {
   private phase:EmployeeWorkPhase="idle";
   private position:StoreAccessPoint;
   private route:StoreAccessPoint[]=[];
   private targetShelfId:string|null=null;
+  private targetStationId:string|null=null;
   private remainingMinutes=0;
   private trace:StoreAccessPoint[]=[];
   private revision=0;
@@ -27,7 +29,7 @@ export class EmployeePhysicalWork {
   private workMinutes(base:number){return Math.ceil(base*10000/this.speedBps);}
   private geometry:ReturnType<typeof buildStoreAccessNavigation>;
   private report:ReturnType<typeof validateStoreLayoutAccessibility>;
-  public constructor(private readonly context:EmployeeWorkContext,private readonly variableTiming=false) {
+  public constructor(private readonly context:EmployeeWorkContext,private readonly variableTiming=false,private readonly cookPort?:EmployeeCookPort) {
     const snapshot=context.getSnapshot(),definition=context.getDefinition();
     this.geometry=buildStoreAccessNavigation(snapshot,definition);
     this.report=validateStoreLayoutAccessibility(snapshot,definition);
@@ -43,7 +45,20 @@ export class EmployeePhysicalWork {
   private nearest(p:StoreAccessPoint,requireConnection:boolean):StoreAccessCell|undefined {
     return [...this.geometry.reachableCells].sort((a,b)=>distance(a,p)-distance(b,p)||a.gy-b.gy||a.gx-b.gx).find(c=>!requireConnection||this.clear(p,c));
   }
-  private service(phase:EmployeeWorkPhase,shelf=this.targetShelfId):StoreAccessCell|null {
+  private cookCell(id:string|null):StoreAccessCell|null {
+    if(!id)return null;
+    const station=this.cookPort?.getStations().find(s=>s.id===id);
+    return station?this.geometry.reachableCells.find(c=>same(c,station.workerPoint)&&this.clear(c,c))??null:null;
+  }
+  public getAvailableCookStationId():string|null {
+    return this.cookPort?.getStations().slice().sort((a,b)=>a.id.localeCompare(b.id)).find(s=>!!this.cookCell(s.id))?.id??null;
+  }
+  public getReadyCookStationId():string|null {
+    const cell=this.cookCell(this.targetStationId);
+    return this.phase==="cook_ready"&&cell&&same(this.position,cell)?this.targetStationId:null;
+  }
+  private service(phase:EmployeeWorkPhase,shelf=this.targetShelfId,station=this.targetStationId):StoreAccessCell|null {
+    if(phase==="to_cook"||phase==="cook_setup"||phase==="cook_ready")return this.cookCell(station);
     if(phase==="to_storage"||phase==="loading") return this.report.storageReachCell;
     if(phase==="to_shelf"||phase==="shelving") return this.report.shelves.find(x=>x.containerId===shelf)?.reachCell??null;
     if(phase==="to_consultation"||phase==="consultation_ready") return this.report.entranceReachCell;
@@ -58,7 +73,7 @@ export class EmployeePhysicalWork {
     }
     return null;
   }
-  public reset(onDuty:boolean):void {this.phase=onDuty?"idle":"off_duty";this.route=[];this.targetShelfId=null;this.remainingMinutes=0;}
+  public reset(onDuty:boolean):void {this.phase=onDuty?"idle":"off_duty";this.route=[];this.targetShelfId=null;this.targetStationId=null;this.remainingMinutes=0;}
   public reconcile(onDuty:boolean):void {
     const snapshot=this.context.getSnapshot(),definition=this.context.getDefinition();
     this.geometry=buildStoreAccessNavigation(snapshot,definition);this.report=validateStoreLayoutAccessibility(snapshot,definition);
@@ -71,7 +86,7 @@ export class EmployeePhysicalWork {
   public beginAdvance():void {this.trace=[];}
   private start(phase:EmployeeWorkPhase):void {
     const target=this.service(phase),start=this.nearest(this.position,true);
-    if(!target||!start){this.phase="blocked";this.route=[];this.targetShelfId=null;return;}
+    if(!target||!start){this.phase="blocked";this.route=[];this.targetShelfId=null;this.targetStationId=null;return;}
     const cells=new Map(this.geometry.reachableCells.map(c=>[key(c),c]));
     const queue=[start],previous=new Map<string,string|null>([[key(start),null]]);
     for(let i=0;i<queue.length;i++){
@@ -82,7 +97,7 @@ export class EmployeePhysicalWork {
         if(next&&!previous.has(key(next))&&this.clear(current,next)){previous.set(key(next),key(current));queue.push(next);}
       }
     }
-    if(!previous.has(key(target))){this.phase="blocked";this.route=[];this.targetShelfId=null;return;}
+    if(!previous.has(key(target))){this.phase="blocked";this.route=[];this.targetShelfId=null;this.targetStationId=null;return;}
     const reversed:StoreAccessPoint[]=[];
     let cursor:string|null=key(target);
     while(cursor!==null){reversed.push(point(cells.get(cursor)!));cursor=previous.get(cursor)??null;}
@@ -95,6 +110,7 @@ export class EmployeePhysicalWork {
     else if(this.phase==="to_shelf"){this.phase="shelving";this.remainingMinutes=this.workMinutes(2);}
     else if(this.phase==="to_checkout"){this.phase="checkout_setup";this.remainingMinutes=this.workMinutes(1);}
     else if(this.phase==="to_consultation")this.phase="consultation_ready";
+    else if(this.phase==="to_cook"){this.phase="cook_setup";this.remainingMinutes=this.workMinutes(1);}
   }
   private walk():boolean {
     let budget=this.workSpeed;
@@ -111,10 +127,16 @@ export class EmployeePhysicalWork {
     this.speedBps=this.variableTiming?Math.max(4500,Math.min(14500,speedBps)):10000;
     if(!onDuty){this.reset(false);return;}
     if(this.phase==="off_duty"||this.phase==="blocked")this.reset(true);
+    if(task==="cook"&&this.targetStationId){
+      const target=this.cookCell(this.targetStationId);
+      const endpoint=this.phase==="to_cook"?this.route.at(-1):this.position;
+      if(!target||!endpoint||!same(target,endpoint))this.reset(true);
+    }
     if(this.phase==="idle"){
       if(task==="restock"){const shelf=nextShelf();if(!shelf)return;this.targetShelfId=shelf;this.start("to_storage");}
       if(task==="cashier")this.start("to_checkout");
       if(task==="consultation")this.start("to_consultation");
+      if(task==="cook"){this.targetStationId=this.getAvailableCookStationId();if(!this.targetStationId){this.phase="blocked";return;}this.start("to_cook");}
       if(!this.phase.startsWith("to_"))return;
     }
     if(this.phase.startsWith("to_")){
@@ -126,29 +148,32 @@ export class EmployeePhysicalWork {
     else if(this.phase==="shelving"&&--this.remainingMinutes===0){if(this.targetShelfId)restock(this.targetShelfId);this.reset(true);}
     else if(this.phase==="checkout_setup"&&--this.remainingMinutes===0)this.phase="cashier_ready";
     else if(this.phase==="consultation_ready")consult();
+    else if(this.phase==="cook_setup"&&--this.remainingMinutes===0)this.phase="cook_ready";
   }
   public ready():boolean{return this.phase==="cashier_ready";}
-  public snapshot():EmployeeWorkSnapshot{return {mode:"physical-v1",phase:this.phase,position:point(this.position),route:this.route.map(point),targetShelfId:this.targetShelfId,remainingMinutes:this.remainingMinutes};}
-  public view():EmployeeWorkView{return {phase:this.phase,position:point(this.position),motionRevision:this.revision,walkTrace:this.trace.map(point),walkSpeedPxPerMinute:this.workSpeed,targetShelfId:this.targetShelfId,targetName:this.report.shelves.find(x=>x.containerId===this.targetShelfId)?.displayName??null,statusLabel:labels[this.phase]};}
+  public snapshot():EmployeeWorkSnapshot{return {mode:"physical-v1",phase:this.phase,position:point(this.position),route:this.route.map(point),targetShelfId:this.targetShelfId,...(this.targetStationId?{targetStationId:this.targetStationId}:{}),remainingMinutes:this.remainingMinutes};}
+  public view():EmployeeWorkView{return {phase:this.phase,position:point(this.position),motionRevision:this.revision,walkTrace:this.trace.map(point),walkSpeedPxPerMinute:this.workSpeed,targetShelfId:this.targetShelfId,...(this.targetStationId?{targetStationId:this.targetStationId}:{}),targetName:this.report.shelves.find(x=>x.containerId===this.targetShelfId)?.displayName??null,statusLabel:labels[this.phase]};}
   public restore(raw:unknown,task:EmployeeTask,onDuty:boolean):void {
     const fail=()=>{throw Error("INVALID_EMPLOYEE_WORK_SNAPSHOT");};
     if(!raw||typeof raw!=="object"||Array.isArray(raw))return fail();
     const s=raw as EmployeeWorkSnapshot;
     const validPoint=(p:StoreAccessPoint)=>!!p&&typeof p==="object"&&Object.keys(p).sort().join(",")==="x,y"&&this.clear(p,p);
-    if(Object.keys(s).sort().join(",")!=="mode,phase,position,remainingMinutes,route,targetShelfId"||s.mode!=="physical-v1"||!PHASES.includes(s.phase)||!validPoint(s.position)||!this.nearest(s.position,true)||!Array.isArray(s.route)||s.route.length>3000||!s.route.every(validPoint)||!Number.isSafeInteger(s.remainingMinutes))return fail();
+    if(Object.keys(s).sort().join(",")!==(s.targetStationId===undefined?"mode,phase,position,remainingMinutes,route,targetShelfId":"mode,phase,position,remainingMinutes,route,targetShelfId,targetStationId")||s.mode!=="physical-v1"||!PHASES.includes(s.phase)||!validPoint(s.position)||!this.nearest(s.position,true)||!Array.isArray(s.route)||s.route.length>3000||!s.route.every(validPoint)||!Number.isSafeInteger(s.remainingMinutes))return fail();
     const rest=["to_storage","loading","to_shelf","shelving"].includes(s.phase);
     const cash=["to_checkout","checkout_setup","cashier_ready"].includes(s.phase);
     const consult=["to_consultation","consultation_ready"].includes(s.phase);
+    const cook=["to_cook","cook_setup","cook_ready"].includes(s.phase);
+    if((task==="cook"&&!this.cookPort)||(cook?(task!=="cook"||typeof s.targetStationId!=="string"||!this.cookCell(s.targetStationId)):s.targetStationId!==undefined))return fail();
     if((rest&&task!=="restock")||(cash&&task!=="cashier")||(consult&&task!=="consultation")||(!onDuty&&s.phase!=="off_duty")||(onDuty&&s.phase==="off_duty")|| (rest?typeof s.targetShelfId!=="string"||!this.report.shelves.some(x=>x.containerId===s.targetShelfId):s.targetShelfId!==null))return fail();
-    const base=s.phase==="loading"||s.phase==="shelving"?2:s.phase==="checkout_setup"?1:0;
+    const base=s.phase==="loading"||s.phase==="shelving"?2:(s.phase==="checkout_setup"||s.phase==="cook_setup")?1:0;
     const max=this.variableTiming?Math.ceil(base*10000/4500):base;
     if(max===0?s.remainingMinutes!==0:s.remainingMinutes<1||s.remainingMinutes>max)return fail();
-    const target=this.service(s.phase,s.targetShelfId);
+    const target=this.service(s.phase,s.targetShelfId,s.targetStationId??null);
     if(s.phase.startsWith("to_")){
       if(!target||!s.route.length||!same(s.route.at(-1)!,target))return fail();
       let prev=s.position;
       for(let i=0;i<s.route.length;i++){const next=s.route[i]!;if(!this.clear(prev,next)||same(prev,next)||!this.geometry.reachableCells.some(c=>same(c,next))||(i>0&&(Math.abs(prev.x-next.x)+Math.abs(prev.y-next.y)!==16)))return fail();prev=next;}
     }else if(s.route.length||(target&&!same(s.position,target)))return fail();
-    this.position=point(s.position);this.route=s.route.map(point);this.phase=s.phase;this.targetShelfId=s.targetShelfId;this.remainingMinutes=s.remainingMinutes;this.trace=[];this.revision=0;
+    this.position=point(s.position);this.route=s.route.map(point);this.phase=s.phase;this.targetShelfId=s.targetShelfId;this.targetStationId=s.targetStationId??null;this.remainingMinutes=s.remainingMinutes;this.trace=[];this.revision=0;
   }
 }

@@ -10,7 +10,7 @@ import { EMPLOYEE_APPEARANCE } from "../animation/CharacterAppearance";
 import { PrototypeCharacterView, prototypeAppearanceEnabled } from "../animation/PrototypeCharacterView";
 import { applyWorldDepthOrder } from "../world/WorldDepthOrder";
 
-const TASK_LABEL: Readonly<Record<EmployeeTask, string>> = { idle: "待命", cashier: "收银", restock: "补货", consultation: "咨询" };
+const TASK_LABEL: Readonly<Record<EmployeeTask, string>> = { idle: "待命", cashier: "收银", restock: "补货", consultation: "咨询", cook:"制作" };
 const LABEL_COLOR = new Color(255, 236, 190, 255);
 const LABEL_OUTLINE = new Color(44, 34, 28, 255);
 const EMPLOYEE_NODE_X = 755;
