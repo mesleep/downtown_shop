@@ -180,7 +180,7 @@ export function deriveCrowdShopDefinition(legacy:StoreLayoutDefinition):StoreLay
  const coarse=legacy.interiorPlacementGrid?legacy:deriveCoarseShopDefinition(legacy);
  if(coarse.customerCrowdMode)return coarse;
  const variants:StoreModuleCatalogEntry[]=[];
- for(const container of [...new Set(coarse.modules.filter(m=>m.kind==="shelf").map(m=>m.shelfContainerId))]){
+ for(const container of Array.from(new Set(coarse.modules.filter(m=>m.kind==="shelf").map(m=>m.shelfContainerId)))){
    if(container===null)continue;
    const base=coarse.modules.find(m=>m.shelfContainerId===container&&m.id.endsWith("_large"))!;
    const prefix=base.id.replace(/_large$/,"");

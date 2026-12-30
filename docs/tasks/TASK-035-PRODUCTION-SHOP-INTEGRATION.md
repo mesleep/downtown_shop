@@ -25,3 +25,5 @@ Use optional customer mode `crowd-v1`, v9 outer + customer section v3; old v1–
 - 035A 实测修订：真实库存 240 分钟、15位到店、0成交；原因是旧路线跨越网格的长对角快捷边，顾客在边中被阻挡无法重新规划。crowd 模式移除旧快捷边；短边被占时允许原路安全退回重新规划，保留旧模式。
 
 - 035A 保守边界：旧装修重定位会把多个顾客瞬移同点，新 crowd 模式营业在店顾客尚未离开时禁止正式装修提交；先关店清客后正常提交；保留草稿、库存和费用，避免强行改写活跃订单。后续可增量实现营业中安全迁移。B 接线建议：在顾客 decide 增正式分支，走 redirect/目标认领；支付后 releaseServedCustomer 改为取餐目的地而非立即 departure；rate 只在最终离店调用。
+
+- 035A H5 实建失败证据：Creator 3.8.8 Web Mobile 默认转译把 `[...new Set(...) ]` 降成 `[].concat(Set)`，导致新局配置导入取不到货架 variant，核心 Node 测试无法复现。改用显式 Array.from，重新构建及验收。
