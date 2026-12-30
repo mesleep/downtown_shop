@@ -1,3 +1,5 @@
+import { PROCUREMENT_MAIN_KEY, PROCUREMENT_BACKUP_KEY, type ProcurementPhase } from "../application/procurement/EmployeeProcurementService";
+import { EmployeeProcurementView } from "../presentation/employee/EmployeeProcurementView";
 import { DAILY_OPERATIONS_MAIN_KEY, DAILY_OPERATIONS_BACKUP_KEY, type DailyOperationsMode } from "../domain/shop/ShopOperation";
 import { BACKROOM_REST_MAIN_KEY, BACKROOM_REST_BACKUP_KEY, isControlledBackroomRest } from "../domain/layout/BackroomRestControlledProfile";
 import { BACKROOM_MAIN_KEY, BACKROOM_BACKUP_KEY, isControlledBackroom } from "../domain/layout/BackroomControlledProfile";
@@ -166,6 +168,7 @@ export class GameBootstrap extends Component {
   private shopOperationModal: ModalController | null = null;
   private restChairPanel: ModalController | null = null;
   private dailySleepPanel: ModalController | null = null;
+  private employeeProcurementPanel: EmployeeProcurementView|null=null;
   private shopOperationPauseToken: string | null = null;
   private pendingOpenEditorAfterClose = false;
   /** TASK-014A/B/C：常驻音频管理器（BGM 跨场景；纯表现层，不进存档/随机/经营状态）。 */
@@ -216,9 +219,13 @@ export class GameBootstrap extends Component {
   private worldCancelOrderId:string|null=null;
   private lastManualResult:string|null=null;
   private manualTargetCache:{jobId:string;name:string;rect:{x:number;y:number;width:number;height:number};interactionPoint:{x:number;y:number}|null}|null=null;
+  private procurementMode():"employee-procurement-v1"|undefined{
+    if(typeof location==="undefined")return undefined;
+    return /\/town-shop-046\//.test(location.pathname)||/(?:^|[?&])employeeProcurement=1(?:&|$)/.test(location.search)?"employee-procurement-v1":undefined;
+  }
   private dailyOperationsMode():DailyOperationsMode|undefined{
     if(typeof location==="undefined")return undefined;
-    return /\/town-shop-044\//.test(location.pathname)||/(?:^|[?&])dailyOperations=1(?:&|$)/.test(location.search)?"daily-operations-v1":undefined;
+    return this.procurementMode()!==undefined||/\/town-shop-044\//.test(location.pathname)||/(?:^|[?&])dailyOperations=1(?:&|$)/.test(location.search)?"daily-operations-v1":undefined;
   }
   private backroomRestMode():"backroom-rest-v1"|undefined{
     if(typeof location==="undefined"||this.dailyOperationsMode())return undefined;
@@ -301,7 +308,7 @@ export class GameBootstrap extends Component {
         const businessRaw = await loadCocosWeatherBusinessRules();
         this.weatherBusinessRulesRaw = businessRaw;
         return businessRaw;
-      }, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode(),this.soloStartMode(),this.scheduledWorkMode(),this.enduranceMode(),this.equipmentGrowthMode(),this.backroomLayoutMode(),this.backroomRestMode(),this.dailyOperationsMode());
+      }, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode(),this.soloStartMode(),this.scheduledWorkMode(),this.enduranceMode(),this.equipmentGrowthMode(),this.backroomLayoutMode(),this.backroomRestMode(),this.dailyOperationsMode(),this.procurementMode());
       if (this.destroyed || !this.node.isValid) {
         return;
       }
@@ -346,7 +353,7 @@ export class GameBootstrap extends Component {
       this.ensureAudioManager();
       this.statusView?.destroy();
       this.statusView = null;
-      this.saveSlotStore = new SaveSlotStore(new CocosSaveStorage(), runtime.config, { weatherRulesRaw: this.weatherRulesRaw,...(runtime.config.getDailyOperationsMode()?{mainKey:DAILY_OPERATIONS_MAIN_KEY,backupKey:DAILY_OPERATIONS_BACKUP_KEY}:isControlledBackroomRest(runtime.storeLayout.getDefinition())?{mainKey:BACKROOM_REST_MAIN_KEY,backupKey:BACKROOM_REST_BACKUP_KEY}:isControlledBackroom(runtime.storeLayout.getDefinition())?{mainKey:BACKROOM_MAIN_KEY,backupKey:BACKROOM_BACKUP_KEY}:runtime.checkoutDevices?{mainKey:EQUIPMENT_GROWTH_MAIN_KEY,backupKey:EQUIPMENT_GROWTH_BACKUP_KEY}:runtime.employment?.hasEndurance()?{mainKey:ENDURANCE_MAIN_KEY,backupKey:ENDURANCE_BACKUP_KEY}:runtime.manualWork?.scheduler?{mainKey:SCHEDULED_WORK_MAIN_KEY,backupKey:SCHEDULED_WORK_BACKUP_KEY}:runtime.employeeRoster?.isSoloRoster()?{mainKey:SOLO_START_MAIN_KEY,backupKey:SOLO_START_BACKUP_KEY}:runtime.manualWork?{mainKey:MANUAL_WORK_MAIN_KEY,backupKey:MANUAL_WORK_BACKUP_KEY}:{}) });
+      this.saveSlotStore = new SaveSlotStore(new CocosSaveStorage(), runtime.config, { weatherRulesRaw: this.weatherRulesRaw,...(runtime.config.getProcurementMode()?{mainKey:PROCUREMENT_MAIN_KEY,backupKey:PROCUREMENT_BACKUP_KEY}:runtime.config.getDailyOperationsMode()?{mainKey:DAILY_OPERATIONS_MAIN_KEY,backupKey:DAILY_OPERATIONS_BACKUP_KEY}:isControlledBackroomRest(runtime.storeLayout.getDefinition())?{mainKey:BACKROOM_REST_MAIN_KEY,backupKey:BACKROOM_REST_BACKUP_KEY}:isControlledBackroom(runtime.storeLayout.getDefinition())?{mainKey:BACKROOM_MAIN_KEY,backupKey:BACKROOM_BACKUP_KEY}:runtime.checkoutDevices?{mainKey:EQUIPMENT_GROWTH_MAIN_KEY,backupKey:EQUIPMENT_GROWTH_BACKUP_KEY}:runtime.employment?.hasEndurance()?{mainKey:ENDURANCE_MAIN_KEY,backupKey:ENDURANCE_BACKUP_KEY}:runtime.manualWork?.scheduler?{mainKey:SCHEDULED_WORK_MAIN_KEY,backupKey:SCHEDULED_WORK_BACKUP_KEY}:runtime.employeeRoster?.isSoloRoster()?{mainKey:SOLO_START_MAIN_KEY,backupKey:SOLO_START_BACKUP_KEY}:runtime.manualWork?{mainKey:MANUAL_WORK_MAIN_KEY,backupKey:MANUAL_WORK_BACKUP_KEY}:{}) });
       if (GameBootstrap.skipStartMenuOnNextScene) {
         GameBootstrap.skipStartMenuOnNextScene = false;
         this.initializeScene(runtime);
@@ -421,6 +428,7 @@ export class GameBootstrap extends Component {
       return;
     }
 
+    const shopStateBeforeTick=runtime.shopOperation.getState();
     const pendingMilliseconds = this.fractionalMilliseconds + deltaTime * 1000;
     const wholeMilliseconds = Math.floor(pendingMilliseconds);
     this.fractionalMilliseconds = pendingMilliseconds - wholeMilliseconds;
@@ -465,8 +473,8 @@ export class GameBootstrap extends Component {
     this.refreshWorldEnvironment(deltaTime);
 
     // TASK-015D：closing→closed 的排空判定在时间/顾客/收银/财务全部推进后执行，绝不清表。
-    if (runtime.tryFinishShopClosing()) this.handleShopClosedTransition();
-    if (this.interactionMode === "layoutEditor" || this.exteriorEditor?.isOpen === true || runtime.checkoutDevices&&this.shopUi?.isCheckoutReportOnly() || this.restChairPanel!==null || this.dailySleepPanel!==null) {
+    if (runtime.tryFinishShopClosing() || (shopStateBeforeTick==="closing"&&runtime.shopOperation.isClosed())) this.handleShopClosedTransition();
+    if (this.interactionMode === "layoutEditor" || this.exteriorEditor?.isOpen === true || runtime.checkoutDevices&&this.shopUi?.isCheckoutReportOnly() || this.restChairPanel!==null || this.dailySleepPanel!==null || this.employeeProcurementPanel!==null) {
       // 装修或v16显式只读经营报表不暂停真实时钟，但屏蔽底层玩家移动与普通交互。
       this.clearInput();
       this.playerInput?.consumeInteract();
@@ -1192,10 +1200,10 @@ export class GameBootstrap extends Component {
   public getManagementDebugState():unknown {
     const runtime=this.runtime;
     if(runtime===null)return null;
-    return {panel:this.employeeManagementView!==null?"employees":this.storeEnvironmentPanel!==null?"environment":this.preparedFoodPanel!==null?"food":null,
+    return {panel:this.employeeProcurementPanel!==null?"procurement":this.employeeManagementView!==null?"employees":this.storeEnvironmentPanel!==null?"environment":this.preparedFoodPanel!==null?"food":null,
       paused:runtime.session.isPaused(),extraEmployeeViews:Array.from(this.additionalEmployeeWorldViews.keys()),
       environment:runtime.storeEnvironment?.getView()??null,employeeContracts:runtime.employment?.getContracts()??[],
-      workers:runtime.getEmployeeAutomations().map(w=>({id:w.definition.id,work:w.getPresentationState()})),soloStart:runtime.employeeRoster?.isSoloRoster()??false,legacyActor:runtime.legacyEmployeeAutomation?.definition.id??null,actorViewIds:Array.from(this.additionalEmployeeWorldViews.keys()),scheduledWork:runtime.manualWork?.scheduler?.exportSnapshot()??null,enduranceEnabled:runtime.employment?.hasEndurance()??false,
+      workers:runtime.getEmployeeAutomations().map(w=>({id:w.definition.id,work:w.getPresentationState()})),soloStart:runtime.employeeRoster?.isSoloRoster()??false,legacyActor:runtime.legacyEmployeeAutomation?.definition.id??null,actorViewIds:Array.from(this.additionalEmployeeWorldViews.keys()),scheduledWork:runtime.manualWork?.scheduler?.exportSnapshot()??null,enduranceEnabled:runtime.employment?.hasEndurance()??false,procurement:runtime.procurement?.getOrders()??null,
       storeMusicFactor:this.audioManager?.getStoreMusicOverride()??null,preparedFood:runtime.preparedFood?.exportSnapshot()??null,foodSpace:runtime.foodBridge?{stations:runtime.foodBridge.getSpace().stations,seats:runtime.foodBridge.getSpace().seats,workers:runtime.employeeRoster?.getFoodWorkerOffers()}:null};
   }
 
@@ -1297,7 +1305,7 @@ export class GameBootstrap extends Component {
     if(!actors.length)return;
     if(this.meeting<0) this.meeting=now;
     const scheduler=rt.manualWork?.scheduler;
-    if(!this.stories || this.sceneTransitionPending || !rt.shopOperation.isOpen() ||
+    if(!this.stories || this.sceneTransitionPending || this.employeeProcurementPanel!==null || !rt.shopOperation.isOpen() ||
       now<this.retryStoryAt || rt.checkoutService.getActive() || rt.session.isPaused() || scheduler?.exportSnapshot().pendingPlayerRequest) return;
     const stories=this.stories;
     const selected=actors.filter(staff=>staff.isOnDuty()&&!rt.preparedFood?.getWorkerAssignment(staff.definition.id)&&
@@ -1403,7 +1411,7 @@ export class GameBootstrap extends Component {
   }
 
   private isManagementPanelOpen():boolean {
-    return this.employeeManagementView!==null||this.storeEnvironmentPanel!==null||this.preparedFoodPanel!==null||this.restChairPanel!==null||this.dailySleepPanel!==null;
+    return this.employeeManagementView!==null||this.storeEnvironmentPanel!==null||this.preparedFoodPanel!==null||this.restChairPanel!==null||this.dailySleepPanel!==null||this.employeeProcurementPanel!==null;
   }
 
   private openManagementPanel(kind:"employees"|"environment"|"food",openPolicy=false):void {
@@ -1426,6 +1434,7 @@ export class GameBootstrap extends Component {
           endurance:runtime.employment?.hasEndurance()??false,
           restFacilityMode:isControlledBackroomRest(runtime.storeLayout.getDefinition()),
           visualCards:!!runtime.config.getDailyOperationsMode(),
+          extraStaffAction:runtime.procurement?id=>({label:runtime.procurement!.activeFor(id)?"采购订单":"委派采购",enabled:true,invoke:()=>{this.closeManagementPanel(true);this.openEmployeeProcurementPanel(id);}}):undefined,
           getEndurance:id=>roster.getEndurance(id),
           getEnduranceProfile:id=>roster.getEnduranceProfile(id),
           getPolicy:id=>roster.getPolicy(id),
@@ -1454,6 +1463,33 @@ export class GameBootstrap extends Component {
     }
   }
 
+  private openEmployeeProcurementPanel(initialEmployeeId?:string):void{
+    const r=this.runtime,service=r?.procurement;
+    if(!r||!service||r.navigation.getCurrentRegion().id!=="scene_shop"||r.session.isPaused()||this.isManagementPanelOpen()||this.shopUi?.isOpen()||this.exteriorEditor?.isOpen||this.saveMenuView?.isOpen())return;
+    const shop=r.config.getPrimaryShop();
+    const reason=(code:string|null|undefined):string=>{
+      const labels:Record<string,string>={invalid_request:"请选商品并确认预算",supplier_closed:"供应商暂停供货",item_unavailable:"商品暂未解锁或缺设备",invalid_item:"商品不可采购",invalid_quantity:"采购数量无效",budget_exceeded:"实际报价超过预算",insufficient_funds:"现有资金不足",warehouse_full:"仓库容量不足",employee_unavailable:"员工目前不可外出",insufficient_endurance:"体力不足以完成往返",shift_too_short:"剩余班次不足，请明早派单",route_blocked:"前往市场的路径被阻挡",procurement_busy:"另一采购订单仍在执行",request_id_conflict:"请刷新订单后重试",cancelled:"已取消，未支付货款",shift_or_endurance:"班次/体力不足，安全返店"};
+      return code?(labels[code]??"采购未完成，请检查订单状态"):"";
+    };
+    const terminal=(phase:ProcurementPhase)=>["completed","failed","cancelled"].includes(phase);
+    const getWorkers=()=>r.getEmployeeAutomations().filter(w=>r.employment?.getContract(w.definition.id)?.status!=="resigned");
+    const itemQuantity=(container:string,id:string)=>r.economy.getContainerRecords(container).find(x=>x.itemId===id)?.quantity??0;
+    this.hideCustomerIntent();this.clearInput();this.cameraHeldKeys.clear();this.cameraDrag=null;this.fractionalMilliseconds=0;
+    this.employeeProcurementPanel=new EmployeeProcurementView(this.node,this.getViewportSize(),{
+      getEmployees:()=>getWorkers().map(w=>{const p=w.getPresentationState();return {id:w.definition.id,name:w.definition.displayName,status:p.procurement?.statusLabel??(p.onDuty?(p.work?.statusLabel??"在岗"):"未上班")};}),
+      getSuppliers:()=>r.config.getSuppliers().filter(s=>s.id==="supplier_market").map(s=>({id:s.id,name:s.name})),
+      getProducts:supplierId=>r.config.getSupplier(supplierId).itemIds.map(id=>r.config.getItem(id)).filter(i=>i.unlockShopLevel<=r.economy.getShopLevel()&&i.requiredEquipmentIds.every(e=>r.economy.getEquipmentIds().includes(e))).map(i=>({itemId:i.id,name:i.name,unit:i.unit,unitPriceCents:i.basePurchasePriceCents,warehouseQuantity:itemQuantity(shop.warehouseContainerId,i.id),shelfQuantity:shop.shelfContainerIds.reduce((sum,c)=>sum+itemQuantity(c,i.id),0)})),
+      getQuote:(employeeId,supplierId,lines,budgetCents)=>{
+        const q=service.quote(employeeId,supplierId,lines,budgetCents),busy=service.getOrders().some(o=>!terminal(o.phase));
+        return {valid:q.ok&&!busy,reasons:busy?["已有采购订单正在执行"]:q.reason?[reason(q.reason)]:[],estimatedCostCents:q.estimatedCents,quantity:q.quantity,walletCents:q.walletCents,warehouseRemaining:q.warehouseRemaining,warehouseCapacity:r.economy.getContainerCapacity(shop.warehouseContainerId),estimatedMinutes:q.estimatedMinutes,estimatedEnduranceUnits:q.estimatedUnits,waitingForHandover:!!r.manualWork?.scheduler?.getActiveClaim(employeeId)};
+      },
+      request:input=>{const result=service.request(input);if(result.ok){this.autoSaveIfSafe(true);this.syncManagementWorld(r);}return {ok:result.ok,message:result.ok?"已派单，员工交接后出发":reason(result.reason)};},
+      cancel:orderId=>{const ok=service.cancel(orderId);if(ok)this.autoSaveIfSafe(true);return {ok,message:ok?"已申请取消，员工将安全返店":"订单已结束或无法取消"};},
+      getOrders:()=>service.getOrders().map(o=>({orderId:o.orderId,requestId:o.requestId,employeeId:o.employeeId,supplierId:o.supplierId,phase:o.phase,lines:o.lines,budgetCents:o.budgetCents,estimatedCostCents:o.quoteCents,actualCostCents:o.actualCostCents,actualReceivedQuantity:o.phase==="completed"?o.lines.reduce((sum,l)=>sum+l.quantity,0):null,cancelAllowed:!terminal(o.phase)&&!o.cancelRequested,cancelRequested:o.cancelRequested,statusReason:reason(o.reason)||null,remainingMinutes:terminal(o.phase)?null:service.presentationFor(o.employeeId)?.remainingMinutes??null,elapsedMinutes:o.activeMinutes})),
+    },()=>this.closeManagementPanel(true),initialEmployeeId);
+    this.debugView?.setWorldControlsVisible(false);this.refreshHud();
+  }
+
   private getControlEmployee(runtime:GameRuntime){
     return runtime.legacyEmployeeAutomation??runtime.getEmployeeAutomations().find(w=>runtime.employment?.getContract(w.definition.id)?.status!=="resigned")??null;
   }
@@ -1470,6 +1506,7 @@ export class GameBootstrap extends Component {
     this.preparedFoodPanel?.destroy();this.preparedFoodPanel=null;
     this.restChairPanel?.destroy();this.restChairPanel=null;
     this.dailySleepPanel?.destroy();this.dailySleepPanel=null;
+    this.employeeProcurementPanel?.destroy();this.employeeProcurementPanel=null;
     const runtime=this.runtime;
     if(this.managementPauseToken!==null&&runtime!==null)runtime.session.releasePause(this.managementPauseToken);
     this.managementPauseToken=null;
@@ -1512,8 +1549,14 @@ export class GameBootstrap extends Component {
     });
     if(daily){
       modal.addLabel("DailyManagementHint","营业、打烊和睡觉由独立按钮操作",18,0,-30,560,34,shopColor("cream"),Label.HorizontalAlign.CENTER);
-      modal.addButton({text:"店面 / 室内装修",x:-140,y:-91,width:240,height:44,onClick:()=>{this.closeShopOperationMenu();this.handleShopExteriorRequest();}});
-      modal.addButton({text:"返回现场",x:140,y:-91,width:240,height:44,onClick:()=>this.closeShopOperationMenu()});
+      if(runtime.procurement){
+        modal.addButton({text:"装修",x:-190,y:-91,width:170,height:44,onClick:()=>{this.closeShopOperationMenu();this.handleShopExteriorRequest();}});
+        modal.addButton({text:"委派采购",x:0,y:-91,width:170,height:44,onClick:()=>{this.closeShopOperationMenu();this.openEmployeeProcurementPanel();}});
+        modal.addButton({text:"返回现场",x:190,y:-91,width:170,height:44,onClick:()=>this.closeShopOperationMenu()});
+      }else{
+        modal.addButton({text:"店面 / 室内装修",x:-140,y:-91,width:240,height:44,onClick:()=>{this.closeShopOperationMenu();this.handleShopExteriorRequest();}});
+        modal.addButton({text:"返回现场",x:140,y:-91,width:240,height:44,onClick:()=>this.closeShopOperationMenu()});
+      }
     }else if (state === "open") {
       modal.addButton({ text: isControlledBackroom(runtime.storeLayout.getDefinition())?"打烊后改店面":"打烊后装修", x: -155, y: -30, width: 250, height: 48, onClick: () => this.requestShopClosing(true) });
       modal.addButton({ text: "打烊", x: 155, y: -30, width: 250, height: 48, onClick: () => this.requestShopClosing(false) });
@@ -1755,6 +1798,8 @@ export class GameBootstrap extends Component {
     for(const worker of roster.getAutomations()){
       const identity=worker.definition;
       if(identity.id===primaryId||runtime.employment?.getContract(identity.id)?.status==="resigned")continue;
+      const presentation=worker.getPresentationState();
+      if(presentation.procurement&&presentation.procurement.regionId!==runtime.navigation.getCurrentRegion().id)continue;
       seen.add(identity.id);
       let world=this.additionalEmployeeWorldViews.get(identity.id);
       if(world===undefined){
@@ -1762,7 +1807,7 @@ export class GameBootstrap extends Component {
         world.setCounterRegion(runtime.navigation.getCurrentRegion());
         this.additionalEmployeeWorldViews.set(identity.id,world);
       }
-      world.sync(worker.getPresentationState(),deltaSeconds);
+      world.sync(presentation,deltaSeconds);
     }
     for(const [id,world] of Array.from(this.additionalEmployeeWorldViews.entries()))if(!seen.has(id)){world.destroy();this.additionalEmployeeWorldViews.delete(id);}
   }
@@ -2499,7 +2544,7 @@ export class GameBootstrap extends Component {
     this.saveMenuConfirmNew = false;
     this.startMenuError = null;
     try {
-      const fresh = GameRuntime.createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode(),this.soloStartMode(),this.scheduledWorkMode(),this.enduranceMode(),this.equipmentGrowthMode(),this.backroomLayoutMode(),this.backroomRestMode(),this.dailyOperationsMode());
+      const fresh = GameRuntime.createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode(),this.soloStartMode(),this.scheduledWorkMode(),this.enduranceMode(),this.equipmentGrowthMode(),this.backroomLayoutMode(),this.backroomRestMode(),this.dailyOperationsMode(),this.procurementMode());
       this.hideSaveMenuModal();
       this.saveMenuKind = "in-game";
       this.lastAutoSaveMinute = -1;
