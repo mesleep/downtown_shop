@@ -75,6 +75,9 @@ export class ClockDebugView extends Component {
   private onToggleSound: (() => void) | null = null;
   private onOpenEventStudio: (() => void) | null = null;
   private onOpenShopOperation: (() => void) | null = null;
+  private dailyControls: {toggle:Label;manage:Label;sleep:Label}|null=null;
+  private dailyBackground:Node|null=null;
+  private dailyControlsVisible=true;
   private shopOperationState: "open" | "closing" | "closed" = "open";
   private eventStudioAvailable = false;
   private debugExpanded = false;
@@ -164,6 +167,15 @@ export class ClockDebugView extends Component {
     this.onOpenShopOperation = onOpen;
   }
 
+  /** Opt-in daily controls are separate from decoration and do not change older HUD layouts. */
+  public bindDailyControls(toggle:()=>void,manage:()=>void,sleep:()=>void):void{
+    if(this.dailyControls)return;
+    const bg=new Node("DailyControlBackground");bg.layer=this.node.layer;bg.parent=this.node;bg.addComponent(UITransform);bg.addComponent(Graphics);this.dailyBackground=bg;
+    const make=(name:string,title:string,action:()=>void)=>{const label=this.createLabel(name,title,18,0,0,BUTTON_COLOR,132,44);label.node.on(Node.EventType.TOUCH_END,(e:EventTouch)=>{e.propagationStopped=true;action();});return label;};
+    this.dailyControls={toggle:make("DailyOperationToggle","开门营业",toggle),manage:make("DailyManagement","经营管理",manage),sleep:make("DailySleep","睡觉",sleep)};
+    this.applyLayout();this.applyOperationLabel();
+  }
+  public setDailyControlsVisible(visible:boolean):void{if(this.dailyControlsVisible===visible)return;this.dailyControlsVisible=visible;this.applyLayout();}
   public setShopOperationState(state: "open" | "closing" | "closed"): void {
     this.shopOperationState = state;
     this.applyOperationLabel();
@@ -171,19 +183,20 @@ export class ClockDebugView extends Component {
 
   private applyOperationLabel(): void {
     if (this.statusLabel === null) return;
+    if(this.dailyControls){this.dailyControls.toggle.string=this.shopOperationState==="closed"?"开门营业":this.shopOperationState==="closing"?"取消打烊":"停止营业";}
     if (this.session?.isPaused() === true) {
       this.statusLabel.string = "已暂停";
       this.statusLabel.color = PAUSED_COLOR;
       return;
     }
     if (this.shopOperationState === "closing") {
-      this.statusLabel.string = "打烊中… ▾";
+      this.statusLabel.string = this.dailyControls?"打烊中…":"打烊中… ▾";
       this.statusLabel.color = new Color(255, 190, 120, 255);
     } else if (this.shopOperationState === "closed") {
-      this.statusLabel.string = "已打烊 ▾";
+      this.statusLabel.string = this.dailyControls?"已打烊":"已打烊 ▾";
       this.statusLabel.color = new Color(180, 215, 235, 255);
     } else {
-      this.statusLabel.string = "营业中 ▾";
+      this.statusLabel.string = this.dailyControls?"营业中":"营业中 ▾";
       this.statusLabel.color = RUNNING_COLOR;
     }
   }
@@ -507,6 +520,12 @@ export class ClockDebugView extends Component {
     if (this.soundButtonLabel !== null) {
       this.soundButtonLabel.fontSize = 17;
       this.soundButtonLabel.node.getComponent(UITransform)?.setContentSize(60, 34);
+    }
+    if(this.dailyControls&&this.dailyBackground){
+      const visible=this.dailyControlsVisible&&!this.debugExpanded;
+      this.dailyBackground.active=visible;const g=this.dailyBackground.getComponent(Graphics)!;g.clear();
+      const y=barTop-barHeight-77;const labels=[this.dailyControls.toggle,this.dailyControls.manage,this.dailyControls.sleep];
+      labels.forEach((label,i)=>{const x=left+66+i*143;place(label,x,y,visible);if(visible){g.fillColor=new Color(i===0?49:36,i===0?115:76,i===0?87:83,245);g.strokeColor=new Color(127,181,164);g.lineWidth=1.5;g.roundRect(x-66,y-22,132,44,8);g.fill();g.stroke();}});
     }
     this.placeHudIcons(left, barCenter);
     this.interactionPromptLabel?.node.setPosition(0, -(halfHeight - 110), 0);

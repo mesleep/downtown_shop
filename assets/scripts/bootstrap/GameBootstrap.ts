@@ -1,3 +1,4 @@
+import { DAILY_OPERATIONS_MAIN_KEY, DAILY_OPERATIONS_BACKUP_KEY, type DailyOperationsMode } from "../domain/shop/ShopOperation";
 import { BACKROOM_REST_MAIN_KEY, BACKROOM_REST_BACKUP_KEY, isControlledBackroomRest } from "../domain/layout/BackroomRestControlledProfile";
 import { BACKROOM_MAIN_KEY, BACKROOM_BACKUP_KEY, isControlledBackroom } from "../domain/layout/BackroomControlledProfile";
 import {EQUIPMENT_GROWTH_MAIN_KEY,EQUIPMENT_GROWTH_BACKUP_KEY} from "../domain/shop/CheckoutDeviceCatalog";
@@ -164,6 +165,7 @@ export class GameBootstrap extends Component {
   /** TASK-015D：营业管理弹窗（打烊/取消打烊/开门/装修入口）；仅此菜单可临时暂停便于选择。 */
   private shopOperationModal: ModalController | null = null;
   private restChairPanel: ModalController | null = null;
+  private dailySleepPanel: ModalController | null = null;
   private shopOperationPauseToken: string | null = null;
   private pendingOpenEditorAfterClose = false;
   /** TASK-014A/B/C：常驻音频管理器（BGM 跨场景；纯表现层，不进存档/随机/经营状态）。 */
@@ -214,17 +216,21 @@ export class GameBootstrap extends Component {
   private worldCancelOrderId:string|null=null;
   private lastManualResult:string|null=null;
   private manualTargetCache:{jobId:string;name:string;rect:{x:number;y:number;width:number;height:number};interactionPoint:{x:number;y:number}|null}|null=null;
-  private backroomRestMode():"backroom-rest-v1"|undefined{
+  private dailyOperationsMode():DailyOperationsMode|undefined{
     if(typeof location==="undefined")return undefined;
+    return /\/town-shop-044\//.test(location.pathname)||/(?:^|[?&])dailyOperations=1(?:&|$)/.test(location.search)?"daily-operations-v1":undefined;
+  }
+  private backroomRestMode():"backroom-rest-v1"|undefined{
+    if(typeof location==="undefined"||this.dailyOperationsMode())return undefined;
     return /\/town-shop-042c2\//.test(location.pathname)||/(?:^|[?&])backroomRest=1(?:&|$)/.test(location.search)?"backroom-rest-v1":undefined;
   }
   private backroomLayoutMode():"backroom-layout-v1"|undefined{
-    if(typeof location==="undefined")return undefined;
+    if(typeof location==="undefined"||this.dailyOperationsMode())return undefined;
     return this.backroomRestMode()!==undefined||/\/town-shop-042a\//.test(location.pathname)||/(?:^|[?&])backroomLayout=1(?:&|$)/.test(location.search)?"backroom-layout-v1":undefined;
   }
   private equipmentGrowthMode():"equipment-growth-v1"|undefined{
     if(typeof location==="undefined")return undefined;
-    return this.backroomLayoutMode()!==undefined||/\/town-shop-041d0\//.test(location.pathname)||/(?:^|[?&])equipmentGrowth=1(?:&|$)/.test(location.search)?"equipment-growth-v1":undefined;
+    return this.dailyOperationsMode()!==undefined||this.backroomLayoutMode()!==undefined||/\/town-shop-041d0\//.test(location.pathname)||/(?:^|[?&])equipmentGrowth=1(?:&|$)/.test(location.search)?"equipment-growth-v1":undefined;
   }
   private enduranceMode():EnduranceMode|undefined{
     if(typeof location==="undefined")return undefined;
@@ -295,7 +301,7 @@ export class GameBootstrap extends Component {
         const businessRaw = await loadCocosWeatherBusinessRules();
         this.weatherBusinessRulesRaw = businessRaw;
         return businessRaw;
-      }, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode(),this.soloStartMode(),this.scheduledWorkMode(),this.enduranceMode(),this.equipmentGrowthMode(),this.backroomLayoutMode(),this.backroomRestMode());
+      }, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode(),this.soloStartMode(),this.scheduledWorkMode(),this.enduranceMode(),this.equipmentGrowthMode(),this.backroomLayoutMode(),this.backroomRestMode(),this.dailyOperationsMode());
       if (this.destroyed || !this.node.isValid) {
         return;
       }
@@ -340,7 +346,7 @@ export class GameBootstrap extends Component {
       this.ensureAudioManager();
       this.statusView?.destroy();
       this.statusView = null;
-      this.saveSlotStore = new SaveSlotStore(new CocosSaveStorage(), runtime.config, { weatherRulesRaw: this.weatherRulesRaw,...(isControlledBackroomRest(runtime.storeLayout.getDefinition())?{mainKey:BACKROOM_REST_MAIN_KEY,backupKey:BACKROOM_REST_BACKUP_KEY}:isControlledBackroom(runtime.storeLayout.getDefinition())?{mainKey:BACKROOM_MAIN_KEY,backupKey:BACKROOM_BACKUP_KEY}:runtime.checkoutDevices?{mainKey:EQUIPMENT_GROWTH_MAIN_KEY,backupKey:EQUIPMENT_GROWTH_BACKUP_KEY}:runtime.employment?.hasEndurance()?{mainKey:ENDURANCE_MAIN_KEY,backupKey:ENDURANCE_BACKUP_KEY}:runtime.manualWork?.scheduler?{mainKey:SCHEDULED_WORK_MAIN_KEY,backupKey:SCHEDULED_WORK_BACKUP_KEY}:runtime.employeeRoster?.isSoloRoster()?{mainKey:SOLO_START_MAIN_KEY,backupKey:SOLO_START_BACKUP_KEY}:runtime.manualWork?{mainKey:MANUAL_WORK_MAIN_KEY,backupKey:MANUAL_WORK_BACKUP_KEY}:{}) });
+      this.saveSlotStore = new SaveSlotStore(new CocosSaveStorage(), runtime.config, { weatherRulesRaw: this.weatherRulesRaw,...(runtime.config.getDailyOperationsMode()?{mainKey:DAILY_OPERATIONS_MAIN_KEY,backupKey:DAILY_OPERATIONS_BACKUP_KEY}:isControlledBackroomRest(runtime.storeLayout.getDefinition())?{mainKey:BACKROOM_REST_MAIN_KEY,backupKey:BACKROOM_REST_BACKUP_KEY}:isControlledBackroom(runtime.storeLayout.getDefinition())?{mainKey:BACKROOM_MAIN_KEY,backupKey:BACKROOM_BACKUP_KEY}:runtime.checkoutDevices?{mainKey:EQUIPMENT_GROWTH_MAIN_KEY,backupKey:EQUIPMENT_GROWTH_BACKUP_KEY}:runtime.employment?.hasEndurance()?{mainKey:ENDURANCE_MAIN_KEY,backupKey:ENDURANCE_BACKUP_KEY}:runtime.manualWork?.scheduler?{mainKey:SCHEDULED_WORK_MAIN_KEY,backupKey:SCHEDULED_WORK_BACKUP_KEY}:runtime.employeeRoster?.isSoloRoster()?{mainKey:SOLO_START_MAIN_KEY,backupKey:SOLO_START_BACKUP_KEY}:runtime.manualWork?{mainKey:MANUAL_WORK_MAIN_KEY,backupKey:MANUAL_WORK_BACKUP_KEY}:{}) });
       if (GameBootstrap.skipStartMenuOnNextScene) {
         GameBootstrap.skipStartMenuOnNextScene = false;
         this.initializeScene(runtime);
@@ -460,7 +466,7 @@ export class GameBootstrap extends Component {
 
     // TASK-015D：closing→closed 的排空判定在时间/顾客/收银/财务全部推进后执行，绝不清表。
     if (runtime.tryFinishShopClosing()) this.handleShopClosedTransition();
-    if (this.interactionMode === "layoutEditor" || this.exteriorEditor?.isOpen === true || runtime.checkoutDevices&&this.shopUi?.isCheckoutReportOnly() || this.restChairPanel!==null) {
+    if (this.interactionMode === "layoutEditor" || this.exteriorEditor?.isOpen === true || runtime.checkoutDevices&&this.shopUi?.isCheckoutReportOnly() || this.restChairPanel!==null || this.dailySleepPanel!==null) {
       // 装修或v16显式只读经营报表不暂停真实时钟，但屏蔽底层玩家移动与普通交互。
       this.clearInput();
       this.playerInput?.consumeInteract();
@@ -756,7 +762,8 @@ export class GameBootstrap extends Component {
     debugView.setContentInfo(runtime.config.getContentVersion(), runtime.config.getItemCount());
     debugView.bindSaveMenu(() => { this.openInGameSaveMenu(); });
     debugView.bindShopExterior(() => { this.handleShopExteriorRequest(); });
-    debugView.bindShopOperation(() => { this.openShopOperationMenu(); });
+    debugView.bindShopOperation(() => { if(runtime.config.getDailyOperationsMode())this.toggleDailyShop();else this.openShopOperationMenu(); });
+    if(runtime.config.getDailyOperationsMode())debugView.bindDailyControls(()=>this.toggleDailyShop(),()=>this.openShopOperationMenu(),()=>this.openDailySleepPanel());
     debugView.bindSoundToggle(() => { this.toggleAudioEnabled(); });
     debugView.setSoundEnabled(this.audioManager?.getSettings().enabled ?? true);
     // TASK-009M：H5 开发预览暴露“事件工坊”入口；微信小游戏/非 H5 隐藏，不尝试 localhost。
@@ -936,6 +943,7 @@ export class GameBootstrap extends Component {
       return;
     }
     debugView.setShopOperationState(runtime.shopOperation.getState());
+    if(runtime.config.getDailyOperationsMode())debugView.setDailyControlsVisible(runtime.navigation.getCurrentRegion().id==="scene_shop"&&!this.shopUi?.isOpen()&&!this.saveMenuView?.isOpen()&&!this.shopOperationModal&&!this.isManagementPanelOpen()&&!this.exteriorEditor?.isOpen);
     if (runtime.session.isPaused()) {
       debugView.setInteractionPrompt(null);
     } else {
@@ -1395,7 +1403,7 @@ export class GameBootstrap extends Component {
   }
 
   private isManagementPanelOpen():boolean {
-    return this.employeeManagementView!==null||this.storeEnvironmentPanel!==null||this.preparedFoodPanel!==null||this.restChairPanel!==null;
+    return this.employeeManagementView!==null||this.storeEnvironmentPanel!==null||this.preparedFoodPanel!==null||this.restChairPanel!==null||this.dailySleepPanel!==null;
   }
 
   private openManagementPanel(kind:"employees"|"environment"|"food",openPolicy=false):void {
@@ -1417,6 +1425,7 @@ export class GameBootstrap extends Component {
           scheduled:!!runtime.manualWork?.scheduler,
           endurance:runtime.employment?.hasEndurance()??false,
           restFacilityMode:isControlledBackroomRest(runtime.storeLayout.getDefinition()),
+          visualCards:!!runtime.config.getDailyOperationsMode(),
           getEndurance:id=>roster.getEndurance(id),
           getEnduranceProfile:id=>roster.getEnduranceProfile(id),
           getPolicy:id=>roster.getPolicy(id),
@@ -1460,6 +1469,7 @@ export class GameBootstrap extends Component {
     this.storeEnvironmentPanel?.destroy();this.storeEnvironmentPanel=null;
     this.preparedFoodPanel?.destroy();this.preparedFoodPanel=null;
     this.restChairPanel?.destroy();this.restChairPanel=null;
+    this.dailySleepPanel?.destroy();this.dailySleepPanel=null;
     const runtime=this.runtime;
     if(this.managementPauseToken!==null&&runtime!==null)runtime.session.releasePause(this.managementPauseToken);
     this.managementPauseToken=null;
@@ -1480,7 +1490,8 @@ export class GameBootstrap extends Component {
     if (runtime === null || this.exteriorEditor?.isOpen === true) return;
     const state = runtime.shopOperation.getState();
     const drain = runtime.getShopDrainState();
-    const modal = this.openShopOperationModal("营业管理", 430);
+    const daily=!!runtime.config.getDailyOperationsMode();
+    const modal = this.openShopOperationModal(daily?"店铺管理":"营业管理", 430);
     if (modal === null) return;
     const open = state === "open";
     const closing = state === "closing";
@@ -1499,7 +1510,11 @@ export class GameBootstrap extends Component {
       modal.addLabel("Caption", String(label), 15, x - 18, 49, 42, 24, shopColor("mutedText"), Label.HorizontalAlign.CENTER);
       modal.addLabel("Value", String(value), 19, x + 23, 49, 44, 26, shopColor("warmWhite"), Label.HorizontalAlign.CENTER);
     });
-    if (state === "open") {
+    if(daily){
+      modal.addLabel("DailyManagementHint","营业、打烊和睡觉由独立按钮操作",18,0,-30,560,34,shopColor("cream"),Label.HorizontalAlign.CENTER);
+      modal.addButton({text:"店面 / 室内装修",x:-140,y:-91,width:240,height:44,onClick:()=>{this.closeShopOperationMenu();this.handleShopExteriorRequest();}});
+      modal.addButton({text:"返回现场",x:140,y:-91,width:240,height:44,onClick:()=>this.closeShopOperationMenu()});
+    }else if (state === "open") {
       modal.addButton({ text: isControlledBackroom(runtime.storeLayout.getDefinition())?"打烊后改店面":"打烊后装修", x: -155, y: -30, width: 250, height: 48, onClick: () => this.requestShopClosing(true) });
       modal.addButton({ text: "打烊", x: 155, y: -30, width: 250, height: 48, onClick: () => this.requestShopClosing(false) });
       modal.addButton({ text: "继续营业", x: 0, y: -100, width: 250, height: 44, onClick: () => { this.closeShopOperationMenu(); this.debugView?.showMessage("继续营业。"); } });
@@ -1526,6 +1541,38 @@ export class GameBootstrap extends Component {
     }
   }
 
+  private dailyActionAllowed():boolean{
+    const r=this.runtime;return !!r?.config.getDailyOperationsMode()&&r.navigation.getCurrentRegion().id==="scene_shop"&&!r.session.isPaused()&&!this.shopUi?.isOpen()&&!this.saveMenuView?.isOpen()&&!this.shopOperationModal&&!this.isManagementPanelOpen()&&!this.exteriorEditor?.isOpen&&!this.sceneTransitionPending;
+  }
+  private toggleDailyShop():void{
+    const r=this.runtime;if(!r?.config.getDailyOperationsMode())return;
+    if(!this.dailyActionAllowed()){this.debugView?.showMessage("请回到店内现场并解除暂停后操作。");return;}
+    const state=r.shopOperation.getState();this.pendingOpenEditorAfterClose=false;
+    const ok=state==="open"?r.requestShopClosing():state==="closing"?r.cancelShopClosing():r.reopenShop();
+    if(ok){if(state==="open"&&r.tryFinishShopClosing())this.handleShopClosedTransition();else this.debugView?.showMessage(state==="open"?"停止接新客，现有顾客安全离店。":"已开门营业。");this.autoSaveIfSafe(true);}else this.debugView?.showMessage("当前无法改变营业状态，请完成工作或装修。");
+    this.clearInput();this.managementInputGuard=true;this.refreshHud();
+  }
+  private openDailySleepPanel():void{
+    if(!this.dailyActionAllowed()){this.debugView?.showMessage("请回到店内现场并解除暂停后睡觉。");return;}
+    this.hideCustomerIntent();this.clearInput();this.fractionalMilliseconds=0;
+    this.dailySleepPanel=new ModalController(this.node,this.getViewportSize(),"睡觉",()=>this.closeManagementPanel(true),undefined,{width:620,height:360});
+    this.renderDailySleep();this.refreshHud();
+  }
+  private renderDailySleep(error=""):void{
+    const r=this.runtime,m=this.dailySleepPanel;if(!r||!m)return;const q=r.getSleepQuote();if(!q)return;
+    m.clearBody();const center=Label.HorizontalAlign.CENTER,w=m.width;
+    const target=q.targetTime?`第 ${q.targetTime.dayIndex+1} 天 · 08:00`:`夜间 20:00–次日 08:00`;
+    m.addLabel("SleepTarget",target,26,0,80,w-45,45,shopColor("warmWhite"),center);
+    m.addLabel("SleepHint",q.eligible?`休息 ${Math.floor(q.minutesToSkip/60)} 小时 ${q.minutesToSkip%60} 分钟 · 次早保持打烊`:q.reasons.join(" · "),17,0,17,w-48,70,shopColor(q.eligible?"mintStroke":"goldText"),center,true);
+    if(error)m.addLabel("SleepError",error,15,0,-47,w-40,36,shopColor("goldText"),center,true);
+    m.addButton({text:"刷新条件",x:-135,y:-102,width:225,height:48,onClick:()=>this.renderDailySleep()});
+    addShopButton(m.bodyRoot,{name:"DailySleepConfirm",box:{x:135,y:-102,width:225,height:48},text:"睡到早上",tone:q.eligible?"primary":"ghost",disabled:!q.eligible,onClick:()=>{
+      try{const result=r.sleepUntilNextMorning();this.closeManagementPanel(false);this.clearInput();this.fractionalMilliseconds=0;this.playerController?.snapToCurrentLocation();this.rebuildCustomerWorldView();this.destroyAdditionalEmployeeWorldViews();this.syncManagementWorld(r);this.refreshWorldEnvironment(0);this.debugView?.setWorldControlsVisible(true);this.refreshHud();this.autoSaveIfSafe(true);const delta=(result.walletAfter-result.walletBefore)/100;this.debugView?.showMessage(`08:00 · 已打烊 · 夜间资金变动 ${delta>=0?"+":""}¥${delta.toFixed(2)}`);}
+      catch(err){this.renderDailySleep(err instanceof Error?err.message:"睡眠条件变化，请刷新");}
+    }});
+    m.addLabel("SleepAccounting","按实际时间结算工资、房租、天气和事件。",14,0,-153,w-28,22,shopColor("mutedText"),center);
+    for(const name of ["ModalTitle","Button_关闭"]){const n=m.panel.getChildByName(name);if(n)n.setSiblingIndex(m.panel.children.length-1);}
+  }
   private openRestChairPanel():void{
     const runtime=this.runtime;
     if(!runtime||!isControlledBackroomRest(runtime.storeLayout.getDefinition())||runtime.navigation.getCurrentRegion().id!=="scene_shop"||this.isManagementPanelOpen())return;
@@ -2452,7 +2499,7 @@ export class GameBootstrap extends Component {
     this.saveMenuConfirmNew = false;
     this.startMenuError = null;
     try {
-      const fresh = GameRuntime.createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode(),this.soloStartMode(),this.scheduledWorkMode(),this.enduranceMode(),this.equipmentGrowthMode(),this.backroomLayoutMode(),this.backroomRestMode());
+      const fresh = GameRuntime.createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode(),this.soloStartMode(),this.scheduledWorkMode(),this.enduranceMode(),this.equipmentGrowthMode(),this.backroomLayoutMode(),this.backroomRestMode(),this.dailyOperationsMode());
       this.hideSaveMenuModal();
       this.saveMenuKind = "in-game";
       this.lastAutoSaveMinute = -1;
