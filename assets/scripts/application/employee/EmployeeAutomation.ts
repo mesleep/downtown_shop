@@ -76,9 +76,10 @@ export class EmployeeAutomation {
     if (shouldCashier) this.checkout.enterStation(this.lastMinute, this.definition.id);
     else if (this.checkout.getOperatorId() === this.definition.id) this.checkout.leaveStation(this.definition.id);
   }
-  public advanceTo(absMinute: number): AutomaticRestockResult | null {
+  public prepareRosterAdvance():void {this.physical?.beginAdvance();}
+  public advanceTo(absMinute: number,preserveTrace=false): AutomaticRestockResult | null {
     if (!Number.isSafeInteger(absMinute) || absMinute < this.lastMinute) throw new Error("EMPLOYEE_INVALID_TIME_ADVANCE");
-    if(absMinute>this.lastMinute)this.physical?.beginAdvance();
+    if(absMinute>this.lastMinute&&!preserveTrace)this.physical?.beginAdvance();
     while (this.lastMinute < absMinute) {
       this.lastMinute += 1;
       this.onDuty = this.isWorkMinute(this.lastMinute);

@@ -92,3 +92,47 @@ describe("TASK-036 employee contracts and wages",()=>{
    const low=run(2000),high=run(9000);console.log("actual physical work delivery minutes",{low,high});expect(low).toBeGreaterThan(high);
  });
 });
+
+import { EmployeeWorkRoster } from "../../../assets/scripts/application/employee/EmployeeWorkRoster";
+import { createEmploymentCandidates } from "../../../assets/scripts/application/employee/EmploymentCandidateCatalog";
+import { buildStoreAccessNavigation,isSegmentClearOfRects } from "../../../assets/scripts/domain/layout/StoreAccessibility";
+import { classifyWorldNodeName } from "../../../assets/scripts/presentation/world/WorldDepthOrder";
+describe("TASK-036B physical staff roster",()=>{
+  it("recruit actual second worker; restock and cashier share actual economy and unique roles, saves restore additional worker",()=>{
+    const r=GameRuntime.createNewFromConfig(config,undefined,undefined,undefined,"coarse80-v1","physical-v1");
+    const start=r.session.getTime().minuteOfDay, candidates=createEmploymentCandidates(config);
+    const employment=new EmploymentService(r.economy,rules,candidates,start);
+    employment.hire(id,6000,()=>true);
+    const primary=new EmployeeAutomation(r.economy,config,r.customerSimulation,r.checkoutService,definition,start,r.consultationService,r.storeLayout,employment);
+    const roster=new EmployeeWorkRoster(primary,employment,r.economy,config,r.customerSimulation,r.checkoutService,r.consultationService,r.storeLayout);
+    const second=candidates[1]!;
+    expect(roster.canRecruit(second)).toBe(true);expect(roster.hire(second,second.expectedWageCents)).toBe(true);
+    expect(roster.hire(second,second.expectedWageCents)).toBe(false);
+    expect(roster.getAutomations()).toHaveLength(2);
+    expect(roster.getWork(second.definition.id)?.role).toBe("restock");
+    expect(roster.assign(second.definition.id,"cashier")).toBe(false);expect(roster.assign(id,"restock")).toBe(false);
+    purchase(r.economy,"roster-stock",[{itemId:WATER,quantity:20}],r.session.getTime());
+    const blockers=buildStoreAccessNavigation(r.storeLayout.getSnapshot(),r.storeLayout.getDefinition()).blockers;
+    let first=0;
+    for(let n=1;n<50;n++){
+      roster.advanceTo(start+n);employment.advanceTo(start+n);
+      for(const w of roster.getAutomations()){
+        const trace=w.getPresentationState().work!.walkTrace;
+        for(let i=1;i<trace.length;i++)expect(isSegmentClearOfRects(trace[i-1]!,trace[i]!,blockers,32)).toBe(true);
+      }
+      if((r.economy.getInventoryRecord(WAREHOUSE_ID,WATER)?.quantity??0)<20){first=n;break;}
+    }
+    expect(first).toBeGreaterThan(0);expect(r.checkoutService.getOperatorId()).toBe(id);
+    expect(r.economy.exportSnapshot().transactions.some(t=>t.transactionId.startsWith("transfer:employee_"+second.definition.id+"_"))).toBe(true);
+    expect(r.economy.exportSnapshot().transactions.some(t=>t.transactionId.startsWith("transfer:employee_"+id+"_"))).toBe(false);
+    const snapshot=roster.exportSnapshot(),nextEmployment=new EmploymentService(r.economy,rules,candidates,start);
+    nextEmployment.restoreSnapshot(employment.exportSnapshot());
+    const nextPrimary=new EmployeeAutomation(r.economy,config,r.customerSimulation,r.checkoutService,definition,start+first,r.consultationService,r.storeLayout,nextEmployment);
+    nextPrimary.restoreSnapshot(primary.exportSnapshot(),false);
+    const next=new EmployeeWorkRoster(nextPrimary,nextEmployment,r.economy,config,r.customerSimulation,r.checkoutService,r.consultationService,r.storeLayout);
+    next.restoreSnapshot(snapshot);expect(next.exportSnapshot()).toEqual(snapshot);
+    const conflict={...snapshot,additional:[{...snapshot.additional[0],task:"cashier"}]};expect(()=>next.restoreSnapshot(conflict)).toThrow();
+    expect(next.getAutomations()).toHaveLength(2);
+    expect(classifyWorldNodeName("Employee_"+second.definition.id)).toBe("character");expect(classifyWorldNodeName("EmployeeLabel_"+second.definition.id)).toBe("label");
+  });
+});

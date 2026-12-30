@@ -48,10 +48,10 @@ export function classifyWorldNodeName(name: string): WorldDepthKind {
   if ((WORLD_BACKGROUND_NODE_NAMES as readonly string[]).includes(name)) return "background";
   if ((WORLD_DECORATION_NODE_NAMES as readonly string[]).includes(name)) return "background";
   if ((WORLD_FIXED_CHARACTER_NODE_NAMES as readonly string[]).includes(name)) return "character";
-  if (name.startsWith(WORLD_CUSTOMER_NODE_PREFIX)) return "character";
+  if (name.startsWith(WORLD_CUSTOMER_NODE_PREFIX) || name.startsWith("Employee_")) return "character";
   if (name.endsWith(WORLD_SCENE_LABEL_SUFFIX)) return "label";
   if (name === WORLD_PLAYER_LABEL_NODE_NAME || name === WORLD_EMPLOYEE_LABEL_NODE_NAME) return "label";
-  if (name.startsWith(WORLD_CUSTOMER_LABEL_PREFIX)) return "label";
+  if (name.startsWith(WORLD_CUSTOMER_LABEL_PREFIX) || name.startsWith("EmployeeLabel_")) return "label";
   if (name.startsWith(WORLD_TOWN_BASE_NODE_PREFIX)) return "background";
   if (name.startsWith(WORLD_TOWN_PROP_NODE_PREFIX)) return "character";
   return "other";

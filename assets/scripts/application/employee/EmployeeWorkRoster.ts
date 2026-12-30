@@ -1,0 +1,108 @@
+import { EmployeeAutomation,type EmployeeSnapshot } from "./EmployeeAutomation";
+import { EmploymentService,type EmploymentCandidate,type EmploymentRole } from "./EmploymentService";
+import type { ShopEconomy } from "../../domain/shop/ShopEconomy";
+import type { GameConfigRegistry } from "../../domain/config/ConfigRegistry";
+import type { CustomerStoreSimulation } from "../../domain/customer/CustomerStoreSimulation";
+import type { CheckoutService } from "../shop/CheckoutService";
+import type { CustomerConsultationService } from "../customer/CustomerConsultationService";
+import type { EmployeeWorkContext } from "./EmployeePhysicalWork";
+import type { EmployeeTask } from "../../domain/employee/Employee";
+import { validateStoreLayoutAccessibility } from "../../domain/layout/StoreAccessibility";
+export interface EmployeeRosterSnapshot {readonly schemaVersion:1;readonly additional:readonly EmployeeSnapshot[]}
+const physicalRoles:readonly EmployeeTask[]=["restock","cashier","consultation"];
+const isTask=(r:EmploymentRole):r is EmployeeTask=>r==="idle"||physicalRoles.includes(r as EmployeeTask);
+const sameKeys=(v:unknown,keys:readonly string[]):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Array.isArray(v)&&Object.keys(v).sort().join(",")===[...keys].sort().join(",");
+/** Small real roster: one shared customer/checkout/economy, one automation per contracted worker. */
+export class EmployeeWorkRoster {
+  private readonly workers=new Map<string,EmployeeAutomation>();
+  public constructor(private readonly primary:EmployeeAutomation,private readonly employment:EmploymentService,
+    private readonly economy:ShopEconomy,private readonly config:GameConfigRegistry,private readonly customers:CustomerStoreSimulation,
+    private readonly checkout:CheckoutService,private readonly consultations:CustomerConsultationService|null,
+    private readonly context:EmployeeWorkContext,private readonly capacity=2){
+    if(!Number.isInteger(capacity)||capacity<1||capacity>4||!employment.getContract(primary.definition.id))throw Error("INVALID_EMPLOYEE_ROSTER");
+    this.workers.set(primary.definition.id,primary);
+  }
+  public getAutomations(){return [...this.workers.values()].sort((a,b)=>a.definition.id.localeCompare(b.definition.id));}
+  public getAutomation(id:string){return this.workers.get(id)??null;}
+  private isActive(id:string){return this.employment.getContract(id)?.status!=="resigned";}
+  private canRelease(id:string){return this.checkout.getOperatorId()!==id||this.checkout.getActive()===null;}
+  private canUseRole(role:EmployeeTask,except?:string):boolean{
+    if(role==="idle")return true;
+    if(this.getAutomations().some(e=>e.definition.id!==except&&this.isActive(e.definition.id)&&e.getTask()===role))return false;
+    const report=validateStoreLayoutAccessibility(this.context.getSnapshot(),this.context.getDefinition());
+    return role==="cashier"?!!report.checkoutReachCell:role==="restock"?!!report.storageReachCell&&report.shelves.some(x=>!!x.reachCell):!!report.entranceReachCell;
+  }
+  private getAvailableRole():EmployeeTask|null{return physicalRoles.find(r=>this.canUseRole(r))??null;}
+  public canRecruit(candidate:EmploymentCandidate):boolean{
+    return !this.employment.getContract(candidate.definition.id)&&this.getAutomations().filter(e=>this.isActive(e.definition.id)).length<this.capacity&&this.getAvailableRole()!==null;
+  }
+  private create(candidate:EmploymentCandidate,minute:number):EmployeeAutomation{
+    return new EmployeeAutomation(this.economy,this.config,this.customers,this.checkout,candidate.definition,minute,this.consultations,this.context,this.employment);
+  }
+  public hire(candidate:EmploymentCandidate,wageCents:number):boolean{
+    const actual=this.employment.getCandidates().find(c=>c.definition.id===candidate.definition.id);
+    if(!actual||!this.canRecruit(actual))return false;
+    const role=this.getAvailableRole();if(!role)return false;
+    const minute=this.primary.getLastProcessedMinute();
+    if(minute!==this.employment.getLastProcessedMinute())return false; // no mid-tick recruitment
+    if(!this.employment.hire(actual.definition.id,wageCents,()=>true))return false;
+    const worker=this.create(actual,minute);worker.assignTask(role);
+    this.workers.set(actual.definition.id,worker);return true;
+  }
+  public canAssign(id:string,role:EmploymentRole):boolean{
+    const worker=this.workers.get(id);return !!worker&&this.isActive(id)&&isTask(role)&&this.canRelease(id)&&this.canUseRole(role,id);
+  }
+  public assign(id:string,role:EmploymentRole):boolean{
+    if(!this.canAssign(id,role)||!isTask(role))return false;
+    return this.workers.get(id)!.assignTask(role);
+  }
+  public canSetResting(id:string,resting:boolean):boolean{
+    const c=this.employment.getContract(id);return !!this.workers.get(id)&&c?.status==="employed"&&(!resting||this.canRelease(id));
+  }
+  public setResting(id:string,resting:boolean):boolean{
+    if(!this.canSetResting(id,resting)||!this.employment.setResting(id,resting))return false;
+    this.workers.get(id)!.reconcileEmploymentDuty();return true;
+  }
+  public canConfirmDeparture(id:string):boolean{return !!this.workers.get(id)&&this.employment.getContract(id)?.status==="resignation_pending"&&this.canRelease(id);}
+  public confirmDeparture(id:string):boolean{
+    if(!this.canConfirmDeparture(id)||!this.employment.confirmDeparture(id,()=>this.canRelease(id)))return false;
+    const worker=this.workers.get(id)!;worker.assignTask("idle");worker.reconcileEmploymentDuty();return true;
+  }
+  public getWork(id:string){const worker=this.workers.get(id);if(!worker)return null;const d=worker.getPresentationState();
+    return {role:d.task,actualStatus:d.onDuty?(d.work?.statusLabel??"在岗"):"离岗"};
+  }
+  /** Root still owns unified customer/checkout/finance time; this advances employees only. */
+  public advanceTo(minute:number):void{
+    const from=this.primary.getLastProcessedMinute();
+    if(!Number.isSafeInteger(minute)||minute<from)throw Error("INVALID_ROSTER_ADVANCE");
+    const workers=this.getAutomations();
+    if(minute>from)for(const w of workers)w.prepareRosterAdvance();
+    for(let m=from+1;m<=minute;m++)for(const worker of workers)worker.advanceTo(m,true);
+  }
+  public reconcilePhysicalWork():void{for(const w of this.getAutomations())w.reconcilePhysicalWork();}
+  public exportSnapshot():EmployeeRosterSnapshot{return {schemaVersion:1,additional:this.getAutomations().filter(e=>e!==this.primary).map(e=>e.exportSnapshot())};}
+  /** Primary and employment already restored, checkout actor validation performed by root. */
+  public restoreSnapshot(raw:unknown):void{
+    if(!sameKeys(raw,["schemaVersion","additional"])||raw.schemaVersion!==1||!Array.isArray(raw.additional))throw Error("INVALID_ROSTER_SNAPSHOT");
+    const next=new Map<string,EmployeeAutomation>([[this.primary.definition.id,this.primary]]);
+    const minute=this.primary.getLastProcessedMinute();
+    for(const s of raw.additional){
+      if(!s||typeof s!=="object"||typeof s.employeeId!=="string"||next.has(s.employeeId)||s.lastProcessedMinute!==minute||s.schemaVersion!==2)throw Error("INVALID_ROSTER_SNAPSHOT");
+      const candidate=this.employment.getCandidates().find(c=>c.definition.id===s.employeeId);
+      if(!candidate||!this.employment.getContract(s.employeeId))throw Error("INVALID_ROSTER_SNAPSHOT");
+      const worker=this.create(candidate,minute);worker.restoreSnapshot(s,false);
+      const prefix="transfer:employee_"+candidate.definition.id+"_";
+      const matches=this.economy.exportSnapshot().transactions.filter(t=>t.type==="transfer"&&t.transactionId.startsWith(prefix)).map(t=>/^(\d+):transfer:\d+$/.exec(t.transactionId.slice(prefix.length)));
+      if(matches.some(m=>!m||Number(m[1])<1||Number(m[1])>=s.nextRestockSequence))throw Error("INVALID_ROSTER_TRANSFER_SEQUENCE");
+      next.set(candidate.definition.id,worker);
+    }
+    if(this.employment.getContracts().some(c=>!next.has(c.employeeId))||[...next].filter(([id])=>this.isActive(id)).length>this.capacity)throw Error("INVALID_ROSTER_SNAPSHOT");
+    for(const role of physicalRoles)if([...next.values()].filter(e=>this.isActive(e.definition.id)&&e.getTask()===role).length>1)throw Error("INVALID_ROSTER_ROLE_CONFLICT");
+    const operator=this.checkout.getOperatorId();
+    if(operator&&operator!=="player"){
+      const worker=next.get(operator),state=worker?.getPresentationState();
+      if(!state||!state.onDuty||state.task!=="cashier"||state.work?.phase!=="cashier_ready")throw Error("INVALID_ROSTER_CHECKOUT_OPERATOR");
+    }
+    this.workers.clear();for(const [id,w] of next)this.workers.set(id,w);
+  }
+}

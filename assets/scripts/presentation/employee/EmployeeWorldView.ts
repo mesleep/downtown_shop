@@ -33,8 +33,8 @@ export class EmployeeWorldView {
   private readonly trace = new EmployeePresentationTrace();
   private destroyed = false;
 
-  public constructor(parent: Node, private readonly art: PixelArtLibrary | null = null, private readonly minuteMs = 625) {
-    this.node = new Node("Employee"); this.node.layer = parent.layer; this.node.parent = parent;
+  public constructor(parent: Node, private readonly art: PixelArtLibrary | null = null, private readonly minuteMs = 625, private readonly identity?: {readonly id:string;readonly displayName:string}) {
+    this.node = identity?new Node("Employee_"+identity.id):new Node("Employee"); this.node.layer = parent.layer; this.node.parent = parent;
     this.node.addComponent(UITransform);
     const foot=viewPoint(parent,EMPLOYEE_NODE_X,EMPLOYEE_NODE_Y);
     this.node.setPosition(foot.x,foot.y,0);
@@ -70,14 +70,14 @@ export class EmployeeWorldView {
     box.moveTo(-10,6); box.lineTo(-7,10); box.lineTo(12,10); box.lineTo(10,6); box.close(); box.fill(); box.stroke();
     box.fillColor = new Color(246,214,154,255); box.rect(-2,-6,4,16); box.fill();
     this.crate.active=false;
-    const markerNode = new Node("EmployeeLabel"); markerNode.layer = parent.layer; markerNode.parent = parent;
+    const markerNode = identity?new Node("EmployeeLabel_"+identity.id):new Node("EmployeeLabel"); markerNode.layer = parent.layer; markerNode.parent = parent;
     markerNode.addComponent(UITransform).setContentSize(150, 24);
     if(isShopIsoRoot(parent))markerNode.setPosition(foot.x,foot.y+(this.prototype?.profile.height ?? PIXEL_ART_CELL_HEIGHT)*SHOP_ISO_ACTOR_SCALE+6,0);
     else markerNode.setPosition(EMPLOYEE_NODE_X, EMPLOYEE_NODE_Y + (this.prototype ? this.prototype.profile.height+8 : EMPLOYEE_MARKER_OFFSET_Y), 0);
     this.markerNode = markerNode;
     this.marker = markerNode.addComponent(Label); this.marker.fontSize = 15; this.marker.lineHeight = 20; this.marker.useSystemFont = true; this.marker.fontFamily = "Arial";
     this.marker.horizontalAlign = Label.HorizontalAlign.CENTER; this.marker.verticalAlign = Label.VerticalAlign.CENTER;
-    this.marker.overflow = Label.Overflow.SHRINK; this.marker.color = LABEL_COLOR; this.marker.string = "店员";
+    this.marker.overflow = Label.Overflow.SHRINK; this.marker.color = LABEL_COLOR; this.marker.string = identity?.displayName??"店员";
     this.marker.enableOutline = true; this.marker.outlineColor = LABEL_OUTLINE; this.marker.outlineWidth = 2;
     // 初始顺序：底图 → 角色 → 标签（WorldDepthOrder 契约）。
     applyWorldDepthOrder(parent.children);
@@ -104,7 +104,7 @@ export class EmployeeWorldView {
     if (this.destroyed) return;
     this.node.active = display.onDuty;
     this.markerNode.active = display.onDuty;
-    this.marker.string = `店员·${TASK_LABEL[display.task]}${display.stationedAtCheckout ? "·在台" : ""}`;
+    this.marker.string = `${this.identity?.displayName??"店员"}·${TASK_LABEL[display.task]}${display.stationedAtCheckout ? "·在台" : ""}`;
     let travel=0, reset=false;
     if(display.work !== undefined){
       const step=this.trace.sync(display.work,display.onDuty,deltaSeconds,this.minuteMs);
@@ -117,7 +117,7 @@ export class EmployeeWorldView {
       }else this.markerNode.setPosition(foot.x,foot.y+(this.prototype ? this.prototype.profile.height+8 : EMPLOYEE_MARKER_OFFSET_Y),0);
       const heading=isShopIsoRoot(parent)?projectShopPoint(step.headingX,step.headingY):{x:step.headingX,y:step.headingY};
       if(travel>0.0001)this.column=((Math.round((-Math.atan2(heading.y,heading.x)*180/Math.PI-90)/45)%8)+8)%8;
-      this.marker.string=`店员·${step.pending||travel>0 ? "行走"+(display.work.targetName?"·"+display.work.targetName:"") : display.work.statusLabel}`;
+      this.marker.string=`${this.identity?.displayName??"店员"}·${step.pending||travel>0 ? "行走"+(display.work.targetName?"·"+display.work.targetName:"") : display.work.statusLabel}`;
     }
     const carrying = display.onDuty && (display.work?.phase === "to_shelf" || display.work?.phase === "shelving");
     if ((this.sprite !== null || this.prototype !== null) && this.animator !== null && (deltaSeconds>0 || reset || !this.poseKey)) {
