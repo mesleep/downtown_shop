@@ -59,21 +59,23 @@
  const busySlots=s=>new Map(s.customers.filter(c=>c.reservation!==null).map(c=>[c.reservation.key,c]));
  function create(layout,options={}){
    const validation=validateLayout(layout);if(!validation.ok)throw Error(validation.reason);
-   const tuning={...TUNING,...options};
+   const {targetPolicy, experiencePolicy, visitPolicy, ...tuningOptions}=options;
+   const tuning={...TUNING,...tuningOptions};
    for(const k of Object.keys(TUNING))if(!Number.isInteger(tuning[k])||tuning[k]<1)throw Error("invalid "+k);
    const demands=options.sequence??sequence(tuning.customers,tuning.arrivalEvery);
    if(new Set(demands.map(d=>d.id)).size!==demands.length||demands.some(d=>!Number.isInteger(d.arrivalTick)||d.arrivalTick<1||!["general","chilled","frozen"].includes(d.demand)))throw Error("invalid demand sequence");
    const customers=demands.map(d=>({...d,state:"scheduled",pos:null,reservation:null,remaining:0,wait:0,preShopWait:0,exitWait:0,waitStreak:0,steps:0,result:null,reason:null,shoppingStart:null,shoppingEnd:null,enteredAt:null,exitedAt:null,blockedReason:null}));
-   return {layout:G.clone(layout),tuning,customers,tick:0,congestion:0,logs:[],moves:[],experiences:[]};
+   return {layout:G.clone(layout),tuning,customers,tick:0,congestion:0,logs:[],moves:[],experiences:[],...(targetPolicy?{targetPolicy,fixtureSelections:[],fixtureCompletions:[]}: {}),...(experiencePolicy?{experiencePolicy}: {}),...(visitPolicy?{visitPolicy}: {})};
  }
  function log(s,c,text){s.logs.push({tick:s.tick,id:c.id,text});if(s.logs.length>400)s.logs.shift()}
  function finishShopping(s,c){
-   c.result="complete";c.shoppingEnd=s.tick;c.reservation=null;c.remaining=0;c.state="leaving";c.waitStreak=0;
+   c.result="complete";c.shoppingEnd=s.tick;if(s.fixtureCompletions)s.fixtureCompletions.push({customerId:c.id,fixtureId:c.reservation.fixtureId,tick:s.tick});c.reservation=null;c.remaining=0;c.state="leaving";c.waitStreak=0;
    log(s,c,"选购完成，开始离店");
  }
  function recordExperience(s,c){
    if(s.experiences.some(e=>e.id===c.id))return;
-   const score=c.result==="complete"?95-Math.min(35,c.wait):c.reason==="no-compatible-slot"?40:30;
+   const baseline=c.result==="complete"?95-Math.min(35,c.wait):c.reason==="no-compatible-slot"?40:30;
+   const score=s.experiencePolicy?Math.max(0,Math.min(100,s.experiencePolicy(s.layout,c,baseline))):baseline;
    s.experiences.push({id:c.id,score,result:c.result,reason:c.reason??(c.wait>0?"completed-with-wait":"completed-smoothly"),wait:c.wait,preShopWait:c.preShopWait,exitWait:c.exitWait,tick:s.tick});
    log(s,c,"满意度 "+score+" 分");
  }
@@ -104,9 +106,9 @@
    const reserved=busySlots(s),block=new Set(occupied.keys());block.delete(G.key(c.pos.x,c.pos.y));
    // Only reserve a service position with a currently open path. FIFO customer iteration resolves contention.
    const candidates=compatible.flatMap(p=>reserved.has(p.key)||block.has(p.key)?[]:((path)=>path?[{p,dist:path.length}]:[])(route(s.layout,c.pos,p,block)));
-   candidates.sort((a,b)=>a.dist-b.dist||a.p.key.localeCompare(b.p.key)||a.p.fixtureId.localeCompare(b.p.fixtureId));
+   candidates.sort((a,b)=>(s.targetPolicy?(s.targetPolicy(s.layout,c,a.p,a.dist)-s.targetPolicy(s.layout,c,b.p,b.dist)):0)||a.dist-b.dist||a.p.key.localeCompare(b.p.key)||a.p.fixtureId.localeCompare(b.p.fixtureId));
    if(!candidates.length){wait(s,c,"waiting-slot");return false}
-   c.reservation=candidates[0].p;c.state="moving";c.waitStreak=0;
+   c.reservation=candidates[0].p;if(s.fixtureSelections)s.fixtureSelections.push({customerId:c.id,fixtureId:c.reservation.fixtureId,tick:s.tick,demand:c.demand});c.state="moving";c.waitStreak=0;
    log(s,c,"预约 "+types[s.layout.objects.find(o=>o.id===c.reservation.fixtureId).type].name+" "+c.reservation.face+" 面");
    return true;
  }
@@ -138,6 +140,7 @@
      if(occupied.has(doorKey)){wait(s,c,"door-blocked");continue}
      c.state="searching";c.pos={...s.layout.entry};c.enteredAt=s.tick;c.waitStreak=0;occupied.set(doorKey,c.id);log(s,c,"进入店内");
    }
+   if(s.visitPolicy)for(const c of onFloor(s))c.experienceExposure=Math.max(c.experienceExposure??0,s.visitPolicy(s.layout,c));
    return s;
  }
  function metrics(s){

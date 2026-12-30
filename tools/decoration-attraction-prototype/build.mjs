@@ -1,0 +1,11 @@
+import {readFileSync,writeFileSync,mkdirSync} from "node:fs";
+import {dirname,resolve} from "node:path";
+import {fileURLToPath} from "node:url";
+import {execFileSync} from "node:child_process";
+const src=dirname(fileURLToPath(import.meta.url)),output=resolve(process.argv[2]??resolve(src,"../../build/decoration-attraction-prototype/index.html")),folder=dirname(output);
+mkdirSync(folder,{recursive:true});
+execFileSync(process.execPath,[resolve(src,"../customer-shopping-prototype/build.mjs"),resolve(folder,"shopping-base.html")]);
+const grid=readFileSync(resolve(folder,"facility-core.cjs"),"utf8"),shopping=readFileSync(resolve(folder,"shopping-core.cjs"),"utf8"),core=readFileSync(resolve(src,"core.js"),"utf8");
+writeFileSync(resolve(folder,"decoration-core.cjs"),core);
+writeFileSync(output,readFileSync(resolve(src,"template.html"),"utf8").replace("/*__GRID__*/",()=>grid).replace("/*__SHOPPING__*/",()=>shopping).replace("/*__CORE__*/",()=>core));
+console.log(output);
