@@ -1,3 +1,5 @@
+import {deriveCrowdShopDefinition} from "../domain/layout/CoarseShopSpace";
+import type {CustomerCrowdMode} from "../domain/customer/CustomerStoreSimulation";
 import type {EmployeeWorkMode} from "../application/employee/EmployeePhysicalWork";
 import type { StoreRoomProfile } from "../domain/layout/StoreLayoutTypes";
 import type { ConfigSource } from "../application/config/ConfigSource";
@@ -160,6 +162,7 @@ export class GameRuntime {
     weatherBusinessRulesInput?: unknown | (() => Promise<unknown>),
     roomProfile?: StoreRoomProfile,
     employeeWorkMode?:EmployeeWorkMode,
+    customerCrowdMode?:CustomerCrowdMode,
   ): Promise<GameRuntime> {
     if (GameRuntime.current !== null) {
       return GameRuntime.current;
@@ -179,7 +182,7 @@ export class GameRuntime {
       const weatherBusinessRulesRaw = typeof weatherBusinessRulesInput === "function"
         ? await (weatherBusinessRulesInput as () => Promise<unknown>)()
         : weatherBusinessRulesInput;
-      const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode);
+      const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode);
       GameRuntime.current = runtime;
       return runtime;
     })();
@@ -201,8 +204,9 @@ export class GameRuntime {
     weatherBusinessRulesRaw?: unknown,
     roomProfile?: StoreRoomProfile,
     employeeWorkMode?:EmployeeWorkMode,
+    customerCrowdMode?:CustomerCrowdMode,
   ): GameRuntime {
-    const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode);
+    const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode);
     GameRuntime.current = runtime;
     return runtime;
   }
@@ -406,6 +410,9 @@ export class GameRuntime {
       return { ok: false, snapshot: null, issues: [{ code: "LAYOUT_DRAFT_NOT_ACTIVE", path: "$", message: "没有进行中的装修草稿可提交。" }] };
     }
     const definition = this.storeLayout.getDefinition();
+    if (definition.customerCrowdMode && this.customerSimulation.getActiveCustomers().length > 0) {
+      return { ok: false, snapshot: null, issues: [{ code: "LAYOUT_CROWD_ACTIVE", path: "$", message: "店内还有顾客，请先停止营业，等顾客离开后再确认装修。" }] };
+    }
     const candidateOutcome = buildCommittedLayoutCandidate(draft, definition);
     if (!candidateOutcome.ok) return candidateOutcome;
     const candidate = candidateOutcome.snapshot;
@@ -581,6 +588,7 @@ export class GameRuntime {
     weatherBusinessRulesRaw?: unknown,
     roomProfile?: StoreRoomProfile,
     employeeWorkMode?:EmployeeWorkMode,
+    customerCrowdMode?:CustomerCrowdMode,
   ): GameRuntime {
     const balance = config.getBalance();
     const session = GameSession.createNew({
@@ -605,7 +613,8 @@ export class GameRuntime {
       },
     });
     // 经营状态与配置/会话/导航同生命周期：跨场景复用，不随 GameBootstrap 重建。
-    const storeLayout = StoreLayoutService.createNew(config.getStoreLayout(), roomProfile);
+    if(customerCrowdMode&&(roomProfile!=="coarse80-v1"||employeeWorkMode!=="physical-v1"))throw Error("CROWD_REQUIRES_COARSE_PHYSICAL");
+    const storeLayout = StoreLayoutService.createNew(customerCrowdMode?deriveCrowdShopDefinition(config.getStoreLayout()):config.getStoreLayout(), roomProfile);
     const economy = ShopEconomy.createNew(config, undefined, resolveStoreShelfSpecs(storeLayout.getSnapshot(),storeLayout.getDefinition()));
     const initialTime = session.getTime();
     const initialAbs = initialTime.dayIndex * 1440 + initialTime.minuteOfDay;
@@ -636,7 +645,7 @@ export class GameRuntime {
     // TASK-011D/012E：店内区域装饰/店外吸引力作为最外层 modifier 接入（基础事件→天气→季节后再乘布局层）。
     const demandPolicy = new StoreLayoutDemandPolicy(baseDemandPolicy, storeLayoutEffects);
     const customerQuery: CustomerShopQuery = { getShelfOffers: (shopId: string): readonly ShelfOffer[] => readCustomerShelfOffers(economy, config, shopId, effectivePrice) };
-    const customerSimulation = new CustomerStoreSimulation({ shopId: economy.shopId, archetypes: config.getCustomerArchetypes(), spawnRules: config.getCustomerSpawnRules(), route: dynamicRoute, knownCategoryIds: config.getCategories().map((x) => x.id), knownItemIds: config.getItems().map((x) => x.id), knownContainerIds: config.getShop(economy.shopId).shelfContainerIds }, {
+    const customerSimulation = new CustomerStoreSimulation({ shopId: economy.shopId, archetypes: config.getCustomerArchetypes(), spawnRules: config.getCustomerSpawnRules(), route: dynamicRoute,...(customerCrowdMode?{crowdMode:customerCrowdMode}:{}), knownCategoryIds: config.getCategories().map((x) => x.id), knownItemIds: config.getItems().map((x) => x.id), knownContainerIds: config.getShop(economy.shopId).shelfContainerIds }, {
       nextUint32: () => session.nextRandomUint32(), nextFloat: () => session.nextRandomFloat(), snapshot: () => session.getSnapshot().random,
     }, customerQuery, new ShopEconomyCustomerGateway(economy, effectivePrice), initialAbs, demandPolicy);
     const checkoutService = new CheckoutService(economy, customerSimulation, config, config.getCheckoutRules());

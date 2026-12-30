@@ -61,10 +61,11 @@ import {
   type StoreAccessPoint,
   type StoreAccessibilityQueueCell,
 } from "./StoreAccessibility";
-import { getStoreModuleInteractionPoint } from "./StoreLayoutRules";
+import { getStoreModuleInteractionPoint, findStoreModuleCatalogEntry, getStoreModuleRect } from "./StoreLayoutRules";
 import type { StoreLayoutDefinition, StoreLayoutSnapshot, StoreModuleInstance } from "./StoreLayoutTypes";
 
 export interface DynamicCustomerRouteOptions {
+  readonly crowdMode?:boolean;
   readonly shopId?: string;
   readonly regionId?: string;
   readonly entrancePoint?: { x: number; y: number };
@@ -356,7 +357,7 @@ export function buildDynamicCustomerRoute(
     return isSegmentClearOfRects(a, b, blockers, routeClearance);
   };
   for (const [aId, bId] of canonicalPairs) {
-    if (isCanonicalSegmentClear(aId, bId)) addEdge(aId, bId);
+    if (!options.crowdMode && isCanonicalSegmentClear(aId, bId)) addEdge(aId, bId);
   }
 
   // 3) 入口/出口接驳：各连到最近的至多 2 个“线段避障”的可达格（默认连到 nav_29_03 / nav_30_03）。
@@ -393,6 +394,26 @@ export function buildDynamicCustomerRoute(
     (a, b) => compareIds(a.fromId, b.fromId) || compareIds(a.toId, b.toId),
   );
 
+  if(options.crowdMode) for(let i=0;i<shelfAccessPoints.length;i++){
+    const access=shelfAccessPoints[i]!;
+    const instance=presentInteriorShelves.find(o=>findStoreModuleCatalogEntry(definition,o.catalogId)?.shelfContainerId===access.containerId);
+    if(!instance)continue;
+    const entry=findStoreModuleCatalogEntry(definition,instance.catalogId)!;
+    const rect=getStoreModuleRect(entry,instance,definition);
+    const front=(["south","west","north","east"] as const)[instance.rotation/90]!;
+    const sides:readonly ("north"|"south"|"east"|"west")[]=entry.id.includes("_island")?["north","south","east","west"]:entry.id.includes("_cold_upright")?[front]:rect.width>=rect.height?["north","south"]:["east","west"];
+    const ports:{pointId:string;side:"north"|"south"|"east"|"west"}[]=[];
+    for(const side of sides){
+      const candidates=points.filter(p=>p.id.startsWith("nav_")||waitingPointIds.includes(p.id)).filter(p=>{
+        const {x,y}=p.position;
+        const span=side==="north"||side==="south"?x>=rect.x&&x<=rect.x+rect.width:y>=rect.y&&y<=rect.y+rect.height;
+        const away=side==="north"?y-(rect.y+rect.height):side==="south"?rect.y-y:side==="east"?x-(rect.x+rect.width):rect.x-x;
+        return span&&away>=32&&away<=80;
+      }).sort((a,b)=>squaredDistance(a.position.x,a.position.y,rect.x+rect.width/2,rect.y+rect.height/2)-squaredDistance(b.position.x,b.position.y,rect.x+rect.width/2,rect.y+rect.height/2)||compareIds(a.id,b.id));
+      for(const p of candidates){if(ports.filter(q=>q.side===side).length>=2)break;if(ports.some(q=>{const old=pointPositions.get(q.pointId)!;return squaredDistance(old.x,old.y,p.position.x,p.position.y)<32*32;}))continue;ports.push({pointId:p.id,side});}
+    }
+    shelfAccessPoints[i]={...access,ports};
+  }
   const route: CustomerRouteDefinition = {
     shopId,
     regionId,

@@ -1,6 +1,6 @@
 import type { GameConfigRegistry } from "../../domain/config/ConfigRegistry";
 import type { StoreLayoutDiagnostic } from "../../domain/layout/StoreLayoutTypes";
-import { resolveProfiledShopDefinition, isMarkedCoarseShopLayout } from "../../domain/layout/CoarseShopSpace";
+import { resolveProfiledShopDefinition, isMarkedCoarseShopLayout, deriveCrowdShopDefinition } from "../../domain/layout/CoarseShopSpace";
 import { buildShopRuntimeRegion } from "../layout/StoreRuntimeRegion";
 import type { StoreLayoutSnapshot } from "../../domain/layout/StoreLayoutTypes";
 import { resolveStoreLayoutSectionForSave } from "../layout/StoreLayoutService";
@@ -17,6 +17,7 @@ import {
   GAME_SAVE_SCHEMA_VERSION,
   GAME_SAVE_SCHEMA_VERSION_COARSE,
   GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE,
+  GAME_SAVE_SCHEMA_VERSION_CROWD,
   GAME_SAVE_SCHEMA_VERSION_V2,
   GAME_SAVE_SCHEMA_VERSION_V3,
   GAME_SAVE_SCHEMA_VERSION_V4,
@@ -93,7 +94,7 @@ function errorDetail(error: unknown): string {
  * the player must be inside walkable bounds and outside obstacles, and facing must be known.
  * Matches the region collision extents used by WorldNavigation (touching an obstacle is legal).
  */
-function validateNavigationSection(raw: unknown, config: GameConfigRegistry, layout?:StoreLayoutSnapshot): void {
+function validateNavigationSection(raw: unknown, config: GameConfigRegistry, layout?:StoreLayoutSnapshot,crowd=false): void {
   if (!isPlainRecord(raw)) fail("INVALID_SAVE_SECTION", "$.navigation", "navigation must be an object.");
   if (typeof raw.regionId !== "string" || raw.regionId.trim() === "") {
     fail("INVALID_SAVE_SECTION", "$.navigation.regionId", "navigation.regionId must be a non-empty string.");
@@ -102,7 +103,7 @@ function validateNavigationSection(raw: unknown, config: GameConfigRegistry, lay
   let region;
   try {
     region = config.getRegion(regionId);
-    if (regionId==="scene_shop" && layout?.roomProfile === "coarse80-v1") region=buildShopRuntimeRegion(region,layout,resolveProfiledShopDefinition(layout,config.getStoreLayout()));
+    if (regionId==="scene_shop" && layout?.roomProfile === "coarse80-v1") region=buildShopRuntimeRegion(region,layout,crowd?deriveCrowdShopDefinition(config.getStoreLayout()):resolveProfiledShopDefinition(layout,config.getStoreLayout()));
   } catch {
     fail("INVALID_SAVE_SECTION", "$.navigation.regionId", `navigation references region "${regionId}" which is not in the current config.`);
   }
@@ -560,7 +561,7 @@ export function validateGameSaveSnapshot(
   // rejected rather than guessed.
   let source: Record<string, unknown>;
   let migratedFromVersion: number | null = null;
-  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_COARSE) {
+  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_CROWD || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_COARSE) {
     if (!isMarkedCoarseShopLayout(raw.layout)) fail("UNSUPPORTED_SAVE_SCHEMA_VERSION", "$.schemaVersion", "schemaVersion 7 requires a marked coarse layout v4.");
     source = raw;
   } else if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION) {
@@ -638,19 +639,21 @@ export function validateGameSaveSnapshot(
   // TASK-011A/012D：layout 是唯一允许“缺失/非法→默认+诊断”的 section（经营数据不受影响）。
   // resolveStoreLayoutSectionForSave 返回规范化 v2 快照（分区回退：exterior 独立回退）；
   // 缺失/非法/旧档迁移都会产生诊断并回调。
-  const physical=source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE;
+  const crowd=source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_CROWD;
+  const physical=crowd||source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE;
+  if(!isPlainRecord(source.customerSimulation)||(crowd?source.customerSimulation.schemaVersion!==3||source.customerSimulation.crowdMode!=="crowd-v1":source.customerSimulation.schemaVersion!==2||source.customerSimulation.crowdMode!==undefined)) fail("INVALID_SAVE_SECTION","$.customerSimulation","customer crowd profile mismatch");
   if(!isPlainRecord(source.employee)||(physical?(source.employee.schemaVersion!==2||!isMarkedCoarseShopLayout(source.layout)):(source.employee.schemaVersion!==1||Object.prototype.hasOwnProperty.call(source.employee,"work"))))fail("INVALID_SAVE_SECTION","$.employee","employee work version must match save schema");
   const legacyOuterVersion = source.schemaVersion !== GAME_SAVE_SCHEMA_VERSION_COARSE && !physical;
   if (legacyOuterVersion && isPlainRecord(source.layout) && Object.prototype.hasOwnProperty.call(source.layout,"roomProfile")) {
     fail("INVALID_SAVE_SECTION","$.layout","Coarse layout profile requires outer schemaVersion 7; do not reinterpret it as a legacy save.");
   }
   let layoutResolution;
-  try { layoutResolution = resolveStoreLayoutSectionForSave(source.layout, config.getStoreLayout(), { migratedFromVersion, legacyOuterVersion }); }
+  try { layoutResolution = resolveStoreLayoutSectionForSave(source.layout, crowd?deriveCrowdShopDefinition(config.getStoreLayout()):config.getStoreLayout(), { migratedFromVersion, legacyOuterVersion }); }
   catch (error) { fail("INVALID_SAVE_SECTION","$.layout",errorDetail(error)); }
   for (const diagnostic of layoutResolution.diagnostics) options.onLayoutDiagnostic?.(diagnostic);
   source = { ...source, layout: layoutResolution.snapshot };
   const uiSequences = Object.prototype.hasOwnProperty.call(source, "uiSequences") ? validateUiSequences(source.uiSequences) : undefined;
-  validateNavigationSection(source.navigation, config, layoutResolution.snapshot);
+  validateNavigationSection(source.navigation, config, layoutResolution.snapshot,crowd);
 
   const snapshot = source as unknown as GameSaveSnapshot;
   const components = restoreComponentsOrFail(snapshot, config, weatherRulesRaw);

@@ -3,7 +3,7 @@ import type { WorldPosition } from "../world/WorldPosition";
 
 export interface CustomerRoutePoint { readonly id: string; readonly position: WorldPosition; }
 export interface CustomerRouteEdge { readonly fromId: string; readonly toId: string; }
-export interface CustomerShelfAccess { readonly containerId: string; readonly pointId: string; readonly browsePointId: string; }
+export interface CustomerShelfAccess { readonly containerId: string; readonly pointId: string; readonly browsePointId: string; readonly ports?:readonly {pointId:string;side:"north"|"south"|"east"|"west"}[]; }
 export interface CustomerRouteDefinition {
   readonly shopId: string;
   readonly regionId: string;

@@ -255,6 +255,7 @@ export interface StoreLayoutDefinition {
   readonly gridSize: typeof STORE_LAYOUT_GRID_SIZE;
   /** 仅由显式粗格定义派生；旧配置和快照不改变。 */
   readonly interiorPlacementGrid?: StoreInteriorPlacementGrid;
+  readonly customerCrowdMode?:"crowd-v1";
   /** 室内世界（shop_floor）尺寸：960×704。 */
   readonly world: { readonly width: number; readonly height: number };
   readonly fixedRegions: readonly StoreFixedRegion[];

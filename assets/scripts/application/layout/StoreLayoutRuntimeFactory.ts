@@ -64,6 +64,7 @@ export function buildStoreDynamicRoute(
   const baseRoute = config.getCustomerRoute(shopId);
   const anchors = customerRouteAnchors(baseRoute);
   return buildDynamicCustomerRoute(storeLayout.getSnapshot(), storeLayout.getDefinition(), {
+    crowdMode:storeLayout.getDefinition().customerCrowdMode==="crowd-v1",
     shopId: baseRoute.shopId,
     regionId: baseRoute.regionId,
     entrancePoint: anchors.entrancePoint,

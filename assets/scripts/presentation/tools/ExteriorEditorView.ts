@@ -358,7 +358,7 @@ export class ExteriorEditorView {
     if (shelf) {
       const options = view.catalog.filter((item:any)=>item.kind==="shelf" && item.shelfContainerId===selected.shelfContainerId);
       options.forEach((item:any,i:number)=>{
-        const kind = item.shelfSpecCostCents ? String(item.displayName).slice(-2) : "原架";
+        const kind = item.shelfSpecCostCents ? item.id.endsWith("_island")?"岛台":item.id.endsWith("_cold_upright")?"立式冷柜":item.id.endsWith("_cold_double")?"双面冷柜":String(item.displayName).slice(-2) : "原架";
         const fp=this.placementFootprint(view,item.footprint.cellsX,item.footprint.cellsY);
         const title = kind+" "+item.shelfCapacity+"件  "+fp.cellsX+"×"+fp.cellsY+"  ¥"+item.shelfSpecCostCents/100;
         tile(1+Math.floor(i/2),i%2,2,"InteriorShelfSpec_"+item.id,title,()=>this.chooseShelfVariant(item.id),item.id===selected.catalogId,18);

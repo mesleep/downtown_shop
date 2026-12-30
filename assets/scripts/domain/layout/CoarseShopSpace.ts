@@ -174,3 +174,21 @@ export function isMarkedCoarseShopLayout(raw: unknown): boolean {
 export function resolveProfiledShopDefinition(raw: unknown, legacy: StoreLayoutDefinition): StoreLayoutDefinition {
   return isMarkedCoarseShopLayout(raw) && legacy.interiorPlacementGrid === undefined ? deriveCoarseShopDefinition(legacy) : legacy;
 }
+
+/** 035A opt-in additional variants, preserving the three stable inventory containers. */
+export function deriveCrowdShopDefinition(legacy:StoreLayoutDefinition):StoreLayoutDefinition {
+ const coarse=legacy.interiorPlacementGrid?legacy:deriveCoarseShopDefinition(legacy);
+ if(coarse.customerCrowdMode)return coarse;
+ const variants:StoreModuleCatalogEntry[]=[];
+ for(const container of [...new Set(coarse.modules.filter(m=>m.kind==="shelf").map(m=>m.shelfContainerId))]){
+   if(container===null)continue;
+   const base=coarse.modules.find(m=>m.shelfContainerId===container&&m.id.endsWith("_large"))!;
+   const prefix=base.id.replace(/_large$/,"");
+   variants.push(
+     {...base,id:prefix+"_island",displayName:"中央岛台 · "+base.displayName,footprint:{cellsX:10,cellsY:10},interactionPoint:{x:80,y:-26,radius:70}},
+     {...base,id:prefix+"_cold_upright",displayName:"立式冷柜 · "+base.displayName,footprint:{cellsX:10,cellsY:5},interactionPoint:{x:80,y:-26,radius:70},productCategories:["category_drinks"],shelfEnforceCategories:true,shelfCapacity:40},
+     {...base,id:prefix+"_cold_double",displayName:"双面冷柜 · "+base.displayName,footprint:{cellsX:10,cellsY:5},interactionPoint:{x:80,y:-26,radius:70},productCategories:["category_drinks"],shelfEnforceCategories:true,shelfCapacity:40},
+   );
+ }
+ return {...coarse,customerCrowdMode:"crowd-v1",modules:[...coarse.modules,...variants]};
+}

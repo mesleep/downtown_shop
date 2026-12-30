@@ -38,7 +38,7 @@ export class SaveCompatibleCustomerStoreSimulation extends CustomerStoreSimulati
     if (isPlainRecord(raw) && Array.isArray(raw.active)) {
       const active = raw.active.map((value: unknown) => {
         if (!isPlainRecord(value)) return value;
-        if (value.status === "leaving" && value.orderId === null && value.leaveReason === null && typeof value.id === "string") {
+        if (raw.schemaVersion!==3 && value.status === "leaving" && value.orderId === null && value.leaveReason === null && typeof value.id === "string") {
           nulledIds.add(value.id);
           return { ...value, leaveReason: SYNTHETIC_LEAVING_REASON };
         }

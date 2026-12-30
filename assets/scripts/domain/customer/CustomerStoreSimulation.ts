@@ -1,3 +1,4 @@
+import {advanceCrowdJourney, redirectCrowdJourney, CUSTOMER_CROWD_DIAMETER} from "./CustomerCrowdMovement";
 import type { DeterministicRandom } from "../random/DeterministicRandom";
 import type { WorldPosition } from "../world/WorldPosition";
 import { CustomerCheckoutQueue, type CustomerQueueEntry } from "./CustomerCheckoutQueue";
@@ -27,10 +28,18 @@ export interface StoreCustomerRecord {
   readonly patienceDeadlineMinute: number; readonly budgetCents: number; readonly priceToleranceBps: number;
   readonly nextOrderAttempt: number; readonly orderId: string | null;
   readonly intent: CustomerIntent | null; readonly plan: CustomerShoppingPlan | null;
+  readonly crowdWaitMinutes?:number; readonly crowdComfort?:number;
   readonly leaveReason: StoreLeaveReason | null; readonly leavingUntilMinute: number | null;
 }
+export type CustomerCrowdMode="crowd-v1";
+export interface CustomerExperiencePolicy {
+  offerWeightBps?(customer:StoreCustomerRecord,offer:ShelfOffer):number;
+  observeComfortAt?(position:WorldPosition,customer:StoreCustomerRecord):number;
+  scoreAdjustment?(customer:StoreCustomerRecord,reason:StoreLeaveReason|null,observedComfort:number):number;
+}
+export interface CustomerExperienceRecord {readonly customerId:string;readonly minute:number;readonly score:number;readonly reason:StoreLeaveReason|"served";readonly waitMinutes:number;readonly comfort:number}
 export interface StoreCustomerSnapshot {
-  readonly schemaVersion: 2; readonly shopId: string; readonly lastProcessedMinute: number; readonly nextCustomerSequence: number;
+  readonly schemaVersion: 2|3; readonly crowdMode?:CustomerCrowdMode; readonly experience?:readonly CustomerExperienceRecord[]; readonly shopId: string; readonly lastProcessedMinute: number; readonly nextCustomerSequence: number;
   readonly active: readonly StoreCustomerRecord[]; readonly queue: ReturnType<CustomerCheckoutQueue["exportSnapshot"]>;
   readonly lastLeaveReason: StoreLeaveReason | null;
   readonly statistics: { readonly arrivals: number; readonly served: number; readonly leftByReason: Readonly<Record<StoreLeaveReason, number>> };
@@ -39,7 +48,7 @@ export interface CustomerOperatingStatistics {
   readonly arrivals: number; readonly active: number; readonly served: number; readonly waiting: number;
   readonly leftByReason: Readonly<Record<StoreLeaveReason, number>>;
 }
-export interface CustomerStoreSimulationConfig extends CustomerSimulationConfig { readonly route: CustomerRouteDefinition; readonly checkoutCapacity?: number; readonly routeLookup?: (regionId: string) => CustomerRouteDefinition; }
+export interface CustomerStoreSimulationConfig extends CustomerSimulationConfig { readonly route: CustomerRouteDefinition; readonly checkoutCapacity?: number; readonly routeLookup?: (regionId: string) => CustomerRouteDefinition; readonly crowdMode?:CustomerCrowdMode; }
 
 /** 与 ConfigValidator 允许的 consultationAnswerBonusMinutes 上限一致：单次咨询最多把当前截止时间延长 60 分钟。 */
 const CONSULTATION_HELP_MAX_BONUS_MINUTES = 60;
@@ -67,6 +76,12 @@ export class CustomerStoreSimulation {
   private readonly registry: CustomerSimulationRegistry;
   private readonly queue: CustomerCheckoutQueue;
   private route: CustomerRouteDefinition;
+  private readonly crowd:boolean;
+  private experiencePolicy:CustomerExperiencePolicy={};
+  private experience:CustomerExperienceRecord[]=[];
+  private crowdPositions=new Map<string,WorldPosition>();
+  private crowdTrails:WorldPosition[]=[];
+  private crowdClaims=new Map<string,string>();
   private atMinute: number; private sequence = 0; private active: StoreCustomerRecord[] = [];
   private lastLeaveReason: StoreLeaveReason | null = null;
   private servedCount = 0;
@@ -80,11 +95,49 @@ export class CustomerStoreSimulation {
     private readonly query: CustomerShopQuery, private readonly gateway: CustomerReservationGateway,
     startMinute: number, private readonly policy: CustomerDemandPolicy = NEUTRAL_CUSTOMER_DEMAND_POLICY) {
     this.registry = new CustomerSimulationRegistry(config);
+    this.crowd=config.crowdMode==="crowd-v1";
     if (!Number.isSafeInteger(startMinute) || startMinute < 0) throw new Error("CUSTOMER_INVALID_START_TIME");
     this.route = config.route;
     if (config.route.shopId !== config.shopId) throw new Error("CUSTOMER_ROUTE_SHOP_MISMATCH");
     this.queue = new CustomerCheckoutQueue(config.checkoutCapacity ?? 3, config.route.queuePointIds);
     this.atMinute = startMinute;
+  }
+  public isCrowdMode():boolean{return this.crowd;}
+  public setExperiencePolicy(policy:CustomerExperiencePolicy):void {this.experiencePolicy=policy;}
+  public getCustomerExperience():{readonly recent:readonly CustomerExperienceRecord[];readonly samples:number;readonly average:number|null}{
+    const recent=this.experience.map(r=>({...r}));return {recent,samples:recent.length,average:recent.length?recent.reduce((a,r)=>a+r.score,0)/recent.length:null};
+  }
+  private observe(c:StoreCustomerRecord):StoreCustomerRecord {
+    if(!this.crowd)return c;
+    const comfort=this.experiencePolicy.observeComfortAt?.(sampleJourneyPosition(this.route,c.journey),c)??0;
+    return {...c,crowdComfort:Math.max(c.crowdComfort??0,Number.isFinite(comfort)?Math.max(0,Math.min(7,Math.round(comfort))):0)};
+  }
+  private rate(c:StoreCustomerRecord):void {
+    if(!this.crowd)return;
+    const reason:StoreLeaveReason|"served"=c.leaveReason??"served";const wait=c.crowdWaitMinutes??0,comfort=c.crowdComfort??0;
+    const base=reason==="served"?95:reason==="out_of_stock"||reason==="no_matching_items"?40:30;
+    const adjustment=this.experiencePolicy.scoreAdjustment?.(c,c.leaveReason,comfort)??0;
+    const score=Math.max(0,Math.min(100,base-Math.min(35,wait*2)+(Number.isFinite(adjustment)?Math.max(-15,Math.min(15,Math.round(adjustment))):0)));
+    this.experience=[...this.experience,{customerId:c.id,minute:this.atMinute,score,reason,waitMinutes:wait,comfort}].slice(-20);
+  }
+  private move(c:StoreCustomerRecord):StoreCustomerRecord {
+    if(!this.crowd)return {...c,journey:advanceCustomerJourney(this.route,c.journey,1)};
+    const other=[...this.crowdPositions].filter(([id])=>id!==c.id).map(([,p])=>p);
+    const result=advanceCrowdJourney(this.route,c.journey,[...other,...this.crowdTrails]);
+    this.crowdPositions.set(c.id,result.trace.at(-1)!);this.crowdTrails.push(...result.trace.slice(0,-1));
+    return {...c,journey:result.journey,crowdWaitMinutes:(c.crowdWaitMinutes??0)+(result.blocked?1:0)};
+  }
+  private redirect(c:StoreCustomerRecord,target:string):CustomerJourneyState {
+    const from=c.journey.path[Math.min(c.journey.targetIndex,c.journey.path.length-1)]!;
+    return this.crowd?(redirectCrowdJourney(this.route,c.journey,target)??c.journey):createCustomerJourney(this.route,from,target);
+  }
+  private claimPoint(ids:readonly string[],customerId:string,from:string):string|null {
+    const available=ids.filter(id=>{
+      const p=this.route.points.find(q=>q.id===id)?.position;if(!p)return false;
+      return ![...this.crowdClaims].some(([other,target])=>{const q=this.route.points.find(x=>x.id===target)?.position;return other!==customerId&&q!==undefined&&Math.hypot(p.x-q.x,p.y-q.y)<CUSTOMER_CROWD_DIAMETER-1e-6;});
+    }).map(id=>({id,path:findCustomerRoutePath(this.route,from,id)})).filter(x=>x.path!==null);
+    available.sort((a,b)=>a.path!.length-b.path!.length||a.id.localeCompare(b.id));
+    const chosen=available[0]?.id??null;if(chosen)this.crowdClaims.set(customerId,chosen);return chosen;
   }
   public getCurrentMinute(): number { return this.atMinute; }
   public getActiveCustomers(): readonly StoreCustomerRecord[] { return this.active.map(copy); }
@@ -234,9 +287,14 @@ export class CustomerStoreSimulation {
     while (this.atMinute < targetMinute) { this.atMinute += 1; this.advanceExisting(); this.maybeSpawn(); }
   }
   private advanceExisting(): void {
-    const t = this.atMinute; const kept: StoreCustomerRecord[] = [];
+    const t = this.atMinute;
+    if(this.crowd){
+      this.crowdPositions=new Map(this.active.map(c=>[c.id,sampleJourneyPosition(this.route,c.journey)]));
+      this.crowdClaims=new Map(this.active.filter(c=>c.status!=="leaving").map(c=>[c.id,c.journey.path.at(-1)!]));this.crowdTrails=[];
+    }
+    const kept: StoreCustomerRecord[] = [];
     for (const current of this.active) {
-      let c: StoreCustomerRecord = current;
+      let c: StoreCustomerRecord = this.observe(current);
       // TASK-015D：closing/closed 时，未产生订单的顾客停止新购物意图，走既有 leaving 生命周期；
       // 已预留/已入队（orderId 非空）的顾客继续排队、收银、耐心超时与超时取消逻辑。
       if (!this.spawningEnabled && c.orderId === null && c.status !== "leaving") {
@@ -244,13 +302,14 @@ export class CustomerStoreSimulation {
         continue;
       }
       if (c.status === "leaving") {
-        c = { ...c, journey: advanceCustomerJourney(this.route, c.journey, 1) };
-        if (c.leavingUntilMinute !== null && t >= c.leavingUntilMinute && isJourneyArrived(c.journey)) continue;
+        c = this.move(c);
+        if (c.leavingUntilMinute !== null && t >= c.leavingUntilMinute && (isJourneyArrived(c.journey)||(this.crowd&&t>=c.statusSinceMinute+45))) {this.rate(c);this.crowdPositions.delete(c.id);continue;}
         kept.push(c); continue;
       }
       if (c.status === "walking_to_browse") {
-        c = { ...c, journey: advanceCustomerJourney(this.route, c.journey, 1) };
+        c = this.move(c);
         if (isJourneyArrived(c.journey)) c = { ...c, status: "browsing", statusSinceMinute: t, browseUntilMinute: t + c.browsingMinutes };
+        else if(this.crowd&&t>=c.arrivedAtMinute+45)c=this.leaveWithoutOrder(c,t,"patience_exhausted");
         kept.push(c); continue;
       }
       if (c.status === "browsing") {
@@ -259,25 +318,28 @@ export class CustomerStoreSimulation {
         continue;
       }
       if (c.status === "walking_to_shelf" || c.status === "walking_to_queue") {
-        c = { ...c, journey: advanceCustomerJourney(this.route, c.journey, 1) };
+        c = this.move(c);
         if (isJourneyArrived(c.journey)) {
           if (c.status === "walking_to_shelf") c = { ...c, status: "selecting", statusSinceMinute: t };
           else { c = { ...c, status: "queued", statusSinceMinute: t }; this.queue.markArrived(c.id); }
         }
         if (c.status === "walking_to_shelf" || c.status === "walking_to_queue" || c.status === "queued") {
-          if (this.patienceExpired(c, t)) { kept.push(this.timeout(c, t)); continue; }
+          if (this.patienceExpired(c, t)) { kept.push(this.crowd&&c.orderId===null?this.leaveWithoutOrder(c,t,"patience_exhausted"):this.timeout(c, t)); continue; }
         }
         kept.push(c); continue;
       }
       if (c.status === "selecting") {
         if (t >= c.patienceDeadlineMinute) { kept.push(this.leaveWithoutOrder(c, t, "patience_exhausted")); continue; }
+        if(this.crowd&&t<c.statusSinceMinute+3){kept.push(c);continue;}
         kept.push(this.tryPurchase(c, t)); continue;
       }
       if (c.status === "waiting_for_queue") {
+        if(this.crowd)c={...c,crowdWaitMinutes:(c.crowdWaitMinutes??0)+1};
         if (t >= c.patienceDeadlineMinute) { kept.push(this.leaveWithoutOrder(c, t, "patience_exhausted")); continue; }
         kept.push(this.tryPurchase(c, t)); continue;
       }
       if (c.status === "queued") {
+        if(this.crowd&&c.orderId&&this.gateway.inspect(c.orderId)?.status!=="serving")c={...c,crowdWaitMinutes:(c.crowdWaitMinutes??0)+1};
         if (this.patienceExpired(c, t)) { kept.push(this.timeout(c, t)); continue; }
         kept.push(c); continue;
       }
@@ -311,13 +373,16 @@ export class CustomerStoreSimulation {
   private startLeaving(c: StoreCustomerRecord, t: number, reason: StoreLeaveReason): StoreCustomerRecord {
     this.lastLeaveReason = reason;
     this.leftCounts[reason] += 1;
-    const from = c.journey.path[Math.min(c.journey.targetIndex, c.journey.path.length - 1)]!;
-    const journey = createCustomerJourney(this.route, from, this.route.exitPointId);
+    const journey=this.redirect(c,this.route.exitPointId);
     const remaining = remainingJourneyDistance(this.route, journey);
     return { ...c, status: "leaving", statusSinceMinute: t, leaveReason: reason, journey,
       leavingUntilMinute: t + Math.max(1, Math.ceil(remaining / 64)), patienceDeadlineMinute: c.patienceDeadlineMinute };
   }
   private decide(c: StoreCustomerRecord, t: number): StoreCustomerRecord {
+    if(this.crowd&&c.plan&&c.intent){
+      if(t>=c.patienceDeadlineMinute)return this.leaveWithoutOrder(c,t,"patience_exhausted");
+      return this.crowdSeekShelf(c,t);
+    }
     const a = this.registry.getArchetype(c.archetypeId)!; const offers = this.query.getShelfOffers(c.shopId);
     const categoryChoice = pickWeighted(this.random, Object.entries(a.preferredCategoryWeights).map(([categoryId, weight]) => ({ key: categoryId, weight: weight * Math.max(0, this.policy.categoryDemandMultiplierBps?.(c.shopId, categoryId) ?? 10000), value: categoryId })));
     if (categoryChoice === null) return this.leaveWithoutOrder(c, t, "no_matching_items");
@@ -336,7 +401,7 @@ export class CustomerStoreSimulation {
         : 10000;
       return {
         key: o.itemId,
-        weight: (a.preferredCategoryWeights[categoryChoice] ?? 0) * Math.max(1, this.policy.assess(c.shopId, o).demandMultiplierBps) * Math.max(1, firstIntentBps),
+        weight: (a.preferredCategoryWeights[categoryChoice] ?? 0) * Math.max(1, this.policy.assess(c.shopId, o).demandMultiplierBps) * Math.max(1, firstIntentBps) * (this.crowd?Math.max(0,Math.min(20000,Math.round(this.experiencePolicy.offerWeightBps?.(c,o)??10000)))/10000:1),
         value: o,
       };
     }));
@@ -353,9 +418,16 @@ export class CustomerStoreSimulation {
     const plan: CustomerShoppingPlan = { customerId: c.id, lines: [{ itemId: chosen.itemId, containerId: chosen.containerId, quantity, quotedUnitPriceCents: chosen.actualPriceCents }], estimatedTotalCents: quantity * chosen.actualPriceCents };
     const access = this.route.shelfAccessPoints.find((x) => x.containerId === chosen.containerId);
     if (access === undefined) return this.leaveWithoutOrder({ ...c, intent, patienceDeadlineMinute }, t, "out_of_stock");
-    const from = c.journey.path[Math.min(c.journey.targetIndex, c.journey.path.length - 1)]!;
+    const from=c.journey.path[c.journey.targetIndex]!;
+    const target=this.crowd?this.claimPoint(access.ports?.map(p=>p.pointId)??[access.pointId],c.id,from):access.pointId;
+    if(target===null)return {...c,intent,plan,patienceDeadlineMinute:planPatienceDeadlineMinute,crowdWaitMinutes:(c.crowdWaitMinutes??0)+1};
     return { ...c, status: "walking_to_shelf", statusSinceMinute: t, intent, plan, patienceDeadlineMinute: planPatienceDeadlineMinute,
-      journey: createCustomerJourney(this.route, from, access.pointId) };
+      journey: this.redirect(c,target) };
+  }
+  private crowdSeekShelf(c:StoreCustomerRecord,t:number):StoreCustomerRecord {
+    const access=this.route.shelfAccessPoints.find(x=>x.containerId===c.plan?.lines[0]?.containerId);
+    const target=access?this.claimPoint(access.ports?.map(p=>p.pointId)??[access.pointId],c.id,c.journey.path[c.journey.targetIndex]!):null;
+    return target?{...c,status:"walking_to_shelf",statusSinceMinute:t,journey:this.redirect(c,target)}:{...c,crowdWaitMinutes:(c.crowdWaitMinutes??0)+1};
   }
   private accepts(c: StoreCustomerRecord, o: ShelfOffer): boolean {
     const assessment = this.policy.assess(c.shopId, o);
@@ -364,6 +436,7 @@ export class CustomerStoreSimulation {
   }
   private tryPurchase(c: StoreCustomerRecord, t: number): StoreCustomerRecord {
     if (this.queue.isFull()) {
+      if(this.crowd)return {...c,status:"waiting_for_queue",statusSinceMinute:t,crowdWaitMinutes:(c.crowdWaitMinutes??0)+(c.status==="waiting_for_queue"?0:1)};
       if (c.status === "walking_to_shelf") return { ...c, status: "waiting_for_queue", statusSinceMinute: t };
       return c;
     }
@@ -383,8 +456,7 @@ export class CustomerStoreSimulation {
     const seat = this.queue.join(c.id, t);
     if (seat < 0) { try { this.gateway.cancel(orderId); } catch { /* 不吞掉孤立预留 */ } return { ...c, status: "waiting_for_queue", statusSinceMinute: t, nextOrderAttempt: attempt + 1 }; }
     const queuePointId = this.queue.getQueuePointId(c.id)!;
-    const from = c.journey.path[Math.min(c.journey.targetIndex, c.journey.path.length - 1)]!;
-    return { ...c, status: "walking_to_queue", statusSinceMinute: t, orderId, nextOrderAttempt: attempt + 1, journey: createCustomerJourney(this.route, from, queuePointId) };
+    return { ...c, status: "walking_to_queue", statusSinceMinute: t, orderId, nextOrderAttempt: attempt + 1, journey: this.redirect(c,queuePointId) };
   }
   private reconcileQueue(): void {
     // 队首离开后仅让后续顾客在到达当前点时逐段前移；绝不瞬移、不改变FIFO顺序。
@@ -392,9 +464,8 @@ export class CustomerStoreSimulation {
       const c = this.active[i]!; if (c.status !== "queued" && c.status !== "walking_to_queue") continue;
       const target = this.queue.getQueuePointId(c.id); if (target === null) continue;
       if (c.journey.path[c.journey.path.length - 1] === target) continue;
-      const from = c.journey.path[Math.min(c.journey.targetIndex, c.journey.path.length - 1)]!;
       this.queue.getEntry(c.id);
-      const journey = createCustomerJourney(this.route, from, target);
+      const journey = this.redirect(c,target);
       if (isJourneyArrived(journey)) {
         this.queue.markArrived(c.id);
         this.active[i] = { ...c, status: "queued", statusSinceMinute: this.atMinute, journey };
@@ -410,8 +481,7 @@ export class CustomerStoreSimulation {
     if (this.queue.getServiceableHead()?.customerId !== customerId) return false;
     this.servedCount += 1;
     this.queue.leave(customerId);
-    const from = c.journey.path[c.journey.path.length - 1]!;
-    const journey = createCustomerJourney(this.route, from, this.route.exitPointId);
+    const journey=this.redirect(c,this.route.exitPointId);
     const index = this.active.findIndex((x) => x.id === customerId);
     this.active[index] = { ...c, orderId: null, status: "leaving", statusSinceMinute: this.atMinute, journey,
       leavingUntilMinute: this.atMinute + Math.max(1, Math.ceil(remainingJourneyDistance(this.route, journey) / 64)) };
@@ -423,8 +493,7 @@ export class CustomerStoreSimulation {
     if (c === undefined || c.orderId === null || this.queue.indexOf(customerId) < 0) return false;
     try { this.gateway.cancel(c.orderId); } catch { return false; }
     this.queue.leave(customerId);
-    const from = c.journey.path[Math.min(c.journey.targetIndex, c.journey.path.length - 1)]!;
-    const journey = createCustomerJourney(this.route, from, this.route.exitPointId);
+    const journey=this.redirect(c,this.route.exitPointId);
     const index = this.active.findIndex((x) => x.id === customerId);
     this.lastLeaveReason = "service_interrupted";
     this.leftCounts.service_interrupted += 1;
@@ -441,6 +510,13 @@ export class CustomerStoreSimulation {
     const spawnMultiplierBps = Math.max(0, this.policy.spawnProbabilityMultiplierBps?.(this.registry.config.shopId) ?? 10000);
     const effectiveSpawnProbabilityBps = Math.max(0, Math.min(10000, Math.round(r.spawnProbabilityBps * spawnMultiplierBps / 10000)));
     for (let i = 0; i < r.maxSpawnPerCheck && this.active.length < r.maxActiveCustomers; i += 1) {
+      let crowdBrowse:string|null=null;
+      if(this.crowd){
+        const entry=this.route.points.find(p=>p.id===this.route.entrancePointId)!.position;
+        if(this.active.some(c=>{const p=sampleJourneyPosition(this.route,c.journey);return Math.hypot(p.x-entry.x,p.y-entry.y)<CUSTOMER_CROWD_DIAMETER-1e-6;}))break;
+        this.crowdClaims=new Map(this.active.filter(c=>c.status!=="leaving").map(c=>[c.id,c.journey.path.at(-1)!]));
+        crowdBrowse=this.claimPoint(this.route.waitingPointIds,"spawn",this.route.entrancePointId);if(!crowdBrowse)break;
+      }
       if (spawnMultiplierBps <= 0 || (this.random.nextUint32() % 10000) >= effectiveSpawnProbabilityBps) continue;
       const archetypeWeights = this.registry.getArchetypes().map((x) => ({
         key: x.id,
@@ -453,12 +529,12 @@ export class CustomerStoreSimulation {
       const tolerance = integerInRange(this.random, a.priceToleranceMinBps, a.priceToleranceMaxBps);
       const browsingMinutes = integerInRange(this.random, a.browsingMinutesMin, a.browsingMinutesMax);
       const patienceMinutes = integerInRange(this.random, a.patienceMinutesMin, a.patienceMinutesMax);
-      const browsePoint = this.route.waitingPointIds[(this.sequence - 1) % this.route.waitingPointIds.length]!;
+      const browsePoint = crowdBrowse??this.route.waitingPointIds[(this.sequence - 1) % this.route.waitingPointIds.length]!;
       const journey = createCustomerJourney(this.route, this.route.entrancePointId, browsePoint);
       this.active.push(copy({ id, archetypeId: a.id, shopId: this.registry.config.shopId, arrivedAtMinute: this.atMinute,
         status: "walking_to_browse", statusSinceMinute: this.atMinute, journey, browsingMinutes, browseUntilMinute: 0,
         patienceMinutes, patienceDeadlineMinute: 0, budgetCents, priceToleranceBps: tolerance, nextOrderAttempt: 1,
-        orderId: null, intent: null, plan: null, leaveReason: null, leavingUntilMinute: null }));
+        orderId: null, intent: null, plan: null, leaveReason: null, leavingUntilMinute: null,...(this.crowd?{crowdWaitMinutes:0,crowdComfort:0}:{}) }));
     }
   }
   public getCustomerLocation(customerId: string): WorldPosition | null {
@@ -469,7 +545,7 @@ export class CustomerStoreSimulation {
     // 非零时写入，restore 对缺键按 0 兼容。
     const leftByReason: Record<string, number> = { ...this.leftCounts };
     if (this.leftCounts.store_closing === 0) delete leftByReason.store_closing;
-    return { schemaVersion: 2, shopId: this.registry.config.shopId, lastProcessedMinute: this.atMinute, nextCustomerSequence: this.sequence + 1,
+    return { schemaVersion: this.crowd?3:2,...(this.crowd?{crowdMode:"crowd-v1" as const,experience:this.experience.map(r=>({...r}))}:{}), shopId: this.registry.config.shopId, lastProcessedMinute: this.atMinute, nextCustomerSequence: this.sequence + 1,
       active: this.active.map(copy), queue: this.queue.exportSnapshot(), lastLeaveReason: this.lastLeaveReason,
       statistics: { arrivals: this.sequence, served: this.servedCount, leftByReason: leftByReason as unknown as Readonly<Record<StoreLeaveReason, number>> } };
   }
@@ -477,7 +553,7 @@ export class CustomerStoreSimulation {
     const fail = (d: string): never => { throw new Error(`INVALID_STORE_CUSTOMER_SNAPSHOT:${d}`); };
     if (!plain(raw)) fail("root");
     const s = raw as Record<string, unknown>;
-    if (s.schemaVersion !== 2 || s.shopId !== this.registry.config.shopId || !Number.isSafeInteger(s.lastProcessedMinute) || (s.lastProcessedMinute as number) < 0
+    if (s.schemaVersion !== (this.crowd?3:2) || (this.crowd?s.crowdMode!=="crowd-v1"||!Array.isArray(s.experience):s.crowdMode!==undefined||s.experience!==undefined) || s.shopId !== this.registry.config.shopId || !Number.isSafeInteger(s.lastProcessedMinute) || (s.lastProcessedMinute as number) < 0
       || !Number.isSafeInteger(s.nextCustomerSequence) || (s.nextCustomerSequence as number) < 1 || !Array.isArray(s.active)) fail("header");
     const last = s.lastProcessedMinute as number; const nextSeq = s.nextCustomerSequence as number; const rules = this.registry.config.spawnRules;
     if ((s.active as unknown[]).length > rules.maxActiveCustomers) fail("activeLimit");
@@ -514,17 +590,18 @@ export class CustomerStoreSimulation {
       if (c.shopId !== this.registry.config.shopId) fail("shop");
       const statuses: readonly StoreCustomerStatus[] = ["walking_to_browse", "browsing", "walking_to_shelf", "selecting", "waiting_for_queue", "walking_to_queue", "queued", "leaving"];
       if (!statuses.includes(c.status)) fail("status");
+      if(this.crowd?(!Number.isSafeInteger(c.crowdWaitMinutes)||c.crowdWaitMinutes!<0||!!(c.crowdWaitMinutes!>last-c.arrivedAtMinute+1)||!Number.isSafeInteger(c.crowdComfort)||c.crowdComfort!<0||c.crowdComfort!>7):c.crowdWaitMinutes!==undefined||c.crowdComfort!==undefined)fail("crowdFields");
       if (!Number.isSafeInteger(c.arrivedAtMinute) || c.arrivedAtMinute < 0 || c.arrivedAtMinute > last || !Number.isSafeInteger(c.statusSinceMinute) || c.statusSinceMinute < c.arrivedAtMinute || c.statusSinceMinute > last) fail("time");
       if (!Number.isSafeInteger(c.budgetCents) || c.budgetCents < a!.budgetMinCents || c.budgetCents > a!.budgetMaxCents || !Number.isSafeInteger(c.priceToleranceBps) || c.priceToleranceBps < a!.priceToleranceMinBps || c.priceToleranceBps > a!.priceToleranceMaxBps) fail("budgetTolerance");
       if (!Number.isSafeInteger(c.browsingMinutes) || c.browsingMinutes < a!.browsingMinutesMin || c.browsingMinutes > a!.browsingMinutesMax
         || !Number.isSafeInteger(c.patienceMinutes) || c.patienceMinutes < a!.patienceMinutesMin || c.patienceMinutes > a!.patienceMinutesMax
         // TASK-008D：回答咨询可能把当前截止分钟延长 consultationAnswerBonusMinutes（≤60），上界随之放宽但仍封顶。
         || !Number.isSafeInteger(c.browseUntilMinute) || c.browseUntilMinute < 0
-        || c.browseUntilMinute > c.arrivedAtMinute + a!.browsingMinutesMax + CONSULTATION_HELP_MAX_BONUS_MINUTES
+        || c.browseUntilMinute > (this.crowd?last:c.arrivedAtMinute) + a!.browsingMinutesMax + CONSULTATION_HELP_MAX_BONUS_MINUTES
         || !Number.isSafeInteger(c.patienceDeadlineMinute) || c.patienceDeadlineMinute < 0
         || c.patienceDeadlineMinute > c.statusSinceMinute + a!.patienceMinutesMax + CONSULTATION_HELP_MAX_BONUS_MINUTES) fail("durations");
       let journey: CustomerJourneyState; try { journey = validateCustomerJourney(this.route, c.journey); } catch { return fail("journey"); }
-      if (c.status === "walking_to_browse" && journey.path[0] !== this.route.entrancePointId) fail("walkStart");
+      if (!this.crowd&&c.status === "walking_to_browse" && journey.path[0] !== this.route.entrancePointId) fail("walkStart");
       if (!Number.isSafeInteger(c.nextOrderAttempt) || c.nextOrderAttempt < 1) fail("attempt");
       if (c.orderId !== null) {
         if (typeof c.orderId !== "string" || orderIds.has(c.orderId)) fail("orderId"); orderIds.add(c.orderId);
@@ -540,7 +617,7 @@ export class CustomerStoreSimulation {
         if (tempQueue.getEntry(c.id) === null) fail("orderNotQueued");
       } else if (tempQueue.getEntry(c.id) !== null) fail("queuedWithoutOrder");
       if (c.status === "leaving") {
-        if (c.orderId !== null || c.leaveReason === null || !reasons.includes(c.leaveReason) || !Number.isSafeInteger(c.leavingUntilMinute) || (c.leavingUntilMinute as number) < c.statusSinceMinute + 1) fail("leaving");
+        if (c.orderId !== null || (!this.crowd&&c.leaveReason===null) || (c.leaveReason!==null&&!reasons.includes(c.leaveReason)) || !Number.isSafeInteger(c.leavingUntilMinute) || (c.leavingUntilMinute as number) < c.statusSinceMinute + 1) fail("leaving");
       } else if (c.leavingUntilMinute !== null || c.leaveReason !== null) fail("nonLeavingExit");
       if (c.status !== "leaving" && (c.intent !== null || c.plan !== null)) {
         if (!plain(c.intent) || typeof c.intent.categoryId !== "string" || !((a!.preferredCategoryWeights[c.intent.categoryId] ?? 0) > 0)
@@ -562,6 +639,17 @@ export class CustomerStoreSimulation {
     }
     const arrivals = rawStats.arrivals as number; const served = rawStats.served as number;
     if (served > arrivals || served + leftTotal > arrivals || arrivals - served - leftTotal > active.length) fail("statisticsBalance");
+    if(this.crowd){
+      const positions=active.map(c=>sampleJourneyPosition(this.route,c.journey));for(let i=0;i<positions.length;i++)for(let j=0;j<i;j++)if(Math.hypot(positions[i]!.x-positions[j]!.x,positions[i]!.y-positions[j]!.y)<CUSTOMER_CROWD_DIAMETER-1e-6)fail("crowdOverlap");
+      const rated=new Set<string>();const experience=s.experience as CustomerExperienceRecord[];
+      if(experience.length>20||experience.length!==Math.min(20,arrivals-active.length))fail("experienceCount");
+      let previous=-1;
+      for(const r of experience){
+        if(!plain(r)||Object.keys(r).sort().join(",")!=="comfort,customerId,minute,reason,score,waitMinutes"||!/^customer_\d{6}$/.test(r.customerId)||rated.has(r.customerId)||ids.has(r.customerId)||Number(r.customerId.slice(9))>=nextSeq||!Number.isSafeInteger(r.minute)||r.minute<previous||r.minute>last||!Number.isSafeInteger(r.score)||r.score<0||r.score>100||!(r.reason==="served"||reasons.includes(r.reason))||!Number.isSafeInteger(r.waitMinutes)||r.waitMinutes<0||!Number.isSafeInteger(r.comfort)||r.comfort<0||r.comfort>7)fail("experience");
+        rated.add(r.customerId);previous=r.minute;
+      }
+      this.experience=experience.map(r=>({...r}));
+    }
     this.active = active; this.queue.restoreSnapshot(s.queue); this.atMinute = last; this.sequence = nextSeq - 1; this.lastLeaveReason = s.lastLeaveReason as StoreLeaveReason | null;
     this.servedCount = served; this.leftCounts = savedLeft;
   }

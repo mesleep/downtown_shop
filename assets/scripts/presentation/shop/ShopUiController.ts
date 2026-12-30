@@ -321,6 +321,7 @@ export class ShopUiController {
     private readonly operatingFinance: OperatingFinance | null = null,
     /** TASK-009C：活动事件 supplier_availability=0 时暂停采购；null/缺省不限制（旧测试/未来其它场景）。 */
     private readonly isSupplierAvailable: ((supplierId: string) => boolean) | null = null,
+    private readonly getExperience: (()=>{samples:number;average:number|null})|null=null,
   ) {}
 
   public getActiveModal(): ShopModalKind | null {
@@ -1509,7 +1510,7 @@ export class ShopUiController {
     return {
       order,
       receipt: this.lastReceipt,
-      summaryRows: buildOperatingSummaryRows(this.economy, this.session.getTime().dayIndex),
+      summaryRows: [...buildOperatingSummaryRows(this.economy, this.session.getTime().dayIndex),...(this.getExperience?(()=>{const e=this.getExperience!();return [{label:"近期顾客满意度",value:e.average===null?"暂无评价":e.average.toFixed(1)+" / 100 · "+e.samples+"人"}];})():[])],
       firstSaleCelebration: this.lastSaleWasFirst,
       walletBalanceCents: this.economy.getWalletBalanceCents(),
       remainingInventoryQuantity: this.economy.getTotalInventoryQuantity(),
