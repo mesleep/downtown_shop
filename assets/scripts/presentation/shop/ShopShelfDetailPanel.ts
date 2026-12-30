@@ -22,6 +22,7 @@ export interface ShelfDetailCallbacks {
   readonly onPricePreview: (cents: number) => void;
   readonly onPriceNudge: (deltaCents: number) => void;
   readonly onPriceInput: () => void;
+  readonly manualWork?:boolean;
   readonly onRemoveUnreserved: () => void;
   readonly onConfirmPrice: () => void;
 }
@@ -290,7 +291,7 @@ export function addShelfPriceDetail(
   const confirmH = compact ? 40 : 48;
   addShopButton(parent, {
     name: "ShelfRemoveUnreserved", box: shopBox(cardLeft + d.padding + removeW / 2, actionY, removeW, removeH),
-    text: "下架未预留", fontSize: compact ? 13 : 16, tone: "wood",
+    text: callbacks.manualWork?"手工下架未开放":"下架未预留", fontSize: compact ? 13 : 16, tone: "wood",disabled:callbacks.manualWork===true,
     onClick: () => callbacks.onRemoveUnreserved(),
   });
   addShopButton(parent, {

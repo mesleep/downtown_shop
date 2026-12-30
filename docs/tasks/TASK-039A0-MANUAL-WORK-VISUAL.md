@@ -7,3 +7,6 @@
 4. 收银实际owner/form state与玩家模式，保留既有真实进度；关闭仅本人安全交接，完成本单再离岗；明确确认取消本单独立按钮，不让查看误取消。
 ## 验收
 纯模型真实映射、数量上限、无空计划、实际结果、实际remaining与朝向层级；真实 Creator 生成meta，独立v12实际H5等core完成后验证仓库到架真实交易、取消、收银交接与旧040档保护。
+
+## A0-2正式接线细化（代码前）
+基线bc4836e（v12核心及真实WorkClaims/guard已合），明确只在 H5 pathname /town-shop-039a0/ 或显式 query manualWork=1 启用manual-work-v1（旧040/038默认v11），存档双key用核心导出 MANUAL_WORK_MAIN_KEY/BACKUP_KEY；本地验证使用18041独立同源，不复制旧档。Controller只在v12包装真实API，自己释放库存Modal pause后开始装箱，失败重新取得本Modal令牌。货架若正在携货通过Bootstrap实际E调用beginShelving；不对应拒绝。未携货可查看定价/库存但无直接上下架/一键补货。收银员工占台只读，玩家占台关闭/离开为requestCheckoutRelease；显式取消当前真实订单需二次确认，不能取消别人的单；收银状态和实际 owner 反馈。UI按钮不绕domain guard。实际world target取committed layout模块/interaction point，绑定真实player node和动画；HUD仅active显示取消/安全交接，实际结果由唯一planId显示一次。所有新行为仅runtime.manualWork存在时接线，旧行为保留。核心已强制禁移动及离店、装修提交；UI提前拒绝并说明。

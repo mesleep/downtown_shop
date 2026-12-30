@@ -1,3 +1,6 @@
+import type {ManualWorkRuntime} from "../../application/work/ManualWorkRuntime";
+import type {PlayerRestockLine} from "../../application/work/PlayerWorkService";
+import {buildManualPlans,manualBlockedText} from "../manual-work/ManualWorkDisplayModel";
 import { BeginServingOrder } from "../../application/economy/BeginServingOrder";
 import { CancelSaleOrder } from "../../application/economy/CancelSaleOrder";
 import { CheckoutOrder } from "../../application/economy/CheckoutOrder";
@@ -322,8 +325,25 @@ export class ShopUiController {
     /** TASK-009C：活动事件 supplier_availability=0 时暂停采购；null/缺省不限制（旧测试/未来其它场景）。 */
     private readonly isSupplierAvailable: ((supplierId: string) => boolean) | null = null,
     private readonly getExperience: (()=>{samples:number;average:number|null})|null=null,
+    private readonly manualWork:ManualWorkRuntime|null=null,
   ) {}
 
+  public isManualWork():boolean{return this.manualWork!==null;}
+  public getManualPlans(){return buildManualPlans(this.manualWork?.playerWork.getAvailablePlans()??[],id=>({id,name:this.shelfDisplayName(id),used:this.economy.getContainerRecords(id).reduce((n,r)=>n+r.quantity,0),capacity:this.economy.getContainerCapacity(id)}));}
+  public getManualWorkView(){return this.manualWork?.playerWork.getView()??null;}
+  public beginManualRestock(target:string,lines?:readonly PlayerRestockLine[]):boolean{
+    if(!this.manualWork||this.modal!=="inventory")return false;
+    const token=this.pauseToken;this.pauseToken=null;if(token!==null)this.session.releasePause(token);
+    const result=this.manualWork.beginRestock(target,lines);
+    if(!result.ok){this.pauseToken=this.session.acquirePause("shop-ui-modal");this.feedback={kind:"error",message:result.reason==="checkout_busy"?"请先离开收银台":manualBlockedText(result.reason)};return false;}
+    this.closeModal();return true;
+  }
+  public getManualCheckoutRelease(){return this.checkoutService?.getReleaseState()??"unoccupied";}
+  public enterManualCheckout():boolean{
+    if(!this.manualWork||!this.isOfficialCheckout())return false;
+    const ok=this.manualWork.enterCheckout();if(!ok)this.feedback={kind:"info",message:"收银台已有员工或当前不能收银"};return ok;
+  }
+  public confirmCancelManualCheckout():boolean{if(!this.manualWork||this.checkoutService?.getOperatorId()!=="player")return false;const ok=this.manualWork.cancelCheckout();if(ok)this.closeModal();return ok;}
   public getActiveModal(): ShopModalKind | null {
     return this.modal;
   }
@@ -489,11 +509,11 @@ export class ShopUiController {
     }
     this.beginModal("shelf");
     this.shelfId = shelfId;
-    this.shelfTab = "restock";
+    this.shelfTab = this.manualWork?"price":"restock";
     this.restockDraftQuantity = 0;
     this.priceDraftCents = null;
     this.numericEditor = null;
-    this.shelfFilter = "restockable";
+    this.shelfFilter = this.manualWork?"listed":"restockable";
     this.shelfCategoryFilter = null;
     this.autoRestockPricingMode = "reference";
     this.selectedShelfItemId = this.findDefaultShelfItem();
@@ -510,7 +530,7 @@ export class ShopUiController {
     this.beginModal("checkout", false);
     this.checkoutReportTab = "checkout";
     const t = this.session.getTime();
-    this.checkoutService.enterStation(t.dayIndex * 1440 + t.minuteOfDay);
+    if(this.manualWork)this.enterManualCheckout();else this.checkoutService.enterStation(t.dayIndex * 1440 + t.minuteOfDay);
     this.emitAudio("ui.click");
     return true;
   }
@@ -647,7 +667,7 @@ export class ShopUiController {
       return;
     }
     if (this.modal === "checkout" && this.checkoutService !== null) {
-      this.checkoutService.leaveStation();
+      if(this.manualWork){if(this.checkoutService.getOperatorId()==="player")this.manualWork.requestCheckoutRelease();}else this.checkoutService.leaveStation();
     } else if (this.modal === "checkout" && this.pendingOrderId !== null) {
       try {
         new CancelSaleOrder(this.economy).execute({ orderId: this.pendingOrderId });
@@ -1153,6 +1173,7 @@ export class ShopUiController {
 
   /** D06：补货/定价分页；切页即丢弃未确认的数量/价格草稿，不改真实经营状态。 */
   public setShelfTab(tab: ShelfTab): boolean {
+    if(this.manualWork&&tab==="restock")return false;
     if (this.modal !== "shelf" || (tab !== "restock" && tab !== "price")) return false;
     this.shelfTab = tab;
     this.shelfFilter = tab === "restock" ? "restockable" : "all";
@@ -1208,6 +1229,7 @@ export class ShopUiController {
 
   /** 门店范围（不是单货架）一键补货；默认实际参考售价，结果逐项披露，不重复确认。 */
   public executeStoreAutoRestock(): ReturnType<ExecuteAutomaticRestock["execute"]> | null {
+    if(this.manualWork){this.feedback={kind:"info",message:"到仓库装箱，再到目标架上架"};return null;}
     if (this.modal !== "shelf" || this.shelfId === null) return null;
     const plan = planAutomaticRestock(this.economy, this.config, this.economy.shopId, this.autoRestockPricingMode);
     if (plan.totalQuantity <= 0) {
@@ -1232,6 +1254,7 @@ export class ShopUiController {
     return result;
   }
   public restockSelected(): boolean {
+    if(this.manualWork){this.feedback={kind:"info",message:"请到仓库选择搬运计划"};return false;}
     if (this.modal !== "shelf" || this.shelfId === null || this.selectedShelfItemId === null) return false;
     if (this.restockDraftQuantity <= 0) {
       this.feedback = { kind: "error", message: "请先选择补货数量。" };
@@ -1263,6 +1286,7 @@ export class ShopUiController {
   }
 
   public removeAllAvailableSelected(): boolean {
+    if(this.manualWork){this.feedback={kind:"info",message:"手工下架尚未开放"};return false;}
     if (this.modal !== "shelf" || this.shelfId === null || this.selectedShelfItemId === null) return false;
     const itemId = this.selectedShelfItemId;
     const record = this.economy.getInventoryRecord(this.shelfId, itemId);

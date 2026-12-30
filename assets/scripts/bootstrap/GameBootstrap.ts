@@ -1,3 +1,6 @@
+import {MANUAL_WORK_MAIN_KEY,MANUAL_WORK_BACKUP_KEY,type ManualWorkMode} from "../application/work/ManualWorkRuntime";
+import {PlayerManualWorkWorldView} from "../presentation/manual-work/PlayerManualWorkWorldView";
+import {manualBlockedText} from "../presentation/manual-work/ManualWorkDisplayModel";
 import { validateStories, type Stories } from "../application/events/CharacterStory";
 import {
   JsonAsset, resources,
@@ -65,7 +68,7 @@ import { StoreEnvironmentPanel } from "../presentation/environment/StoreEnvironm
 import { StoreEnvironmentWorldView } from "../presentation/environment/StoreEnvironmentWorldView";
 import { syncStoreEnvironmentAudio } from "../presentation/environment/StoreEnvironmentAudio";
 import { ShopUiController } from "../presentation/shop/ShopUiController";
-import { addShopBox, shopColor } from "../presentation/shop/ShopUiPrimitives";
+import { addShopBox, addShopButton, shopColor } from "../presentation/shop/ShopUiPrimitives";
 import { ShopView } from "../presentation/shop/ShopView";
 import { formatYuan } from "../presentation/ui/MoneyFormat";
 import { SaveMenuView, type SaveMenuButton, type SaveMenuParagraph, type SaveMenuState } from "../presentation/save/SaveMenuView";
@@ -197,6 +200,16 @@ export class GameBootstrap extends Component {
   private loadingConfig = false;
   private destroyed = false;
   private saveSlotStore: SaveSlotStore | null = null;
+  private manualWorld:PlayerManualWorkWorldView|null=null;
+  private manualCancelChip:Node|null=null;
+  private manualCheckoutChip:Node|null=null;
+  private manualCheckoutChipState="";
+  private lastManualResult:string|null=null;
+  private manualTargetCache:{jobId:string;name:string;rect:{x:number;y:number;width:number;height:number};interactionPoint:{x:number;y:number}|null}|null=null;
+  private manualWorkMode():ManualWorkMode|undefined{
+    if(typeof location==="undefined")return undefined;
+    return /\/town-shop-039a0\//.test(location.pathname)||/(?:^|[?&])manualWork=1(?:&|$)/.test(location.search)?"manual-work-v1":undefined;
+  }
   private saveMenuView: SaveMenuView | null = null;
   private saveMenuKind: "start" | "in-game" = "start";
   private saveMenuPauseToken: string | null = null;
@@ -250,7 +263,7 @@ export class GameBootstrap extends Component {
         const businessRaw = await loadCocosWeatherBusinessRules();
         this.weatherBusinessRulesRaw = businessRaw;
         return businessRaw;
-      }, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1");
+      }, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode());
       if (this.destroyed || !this.node.isValid) {
         return;
       }
@@ -295,7 +308,7 @@ export class GameBootstrap extends Component {
       this.ensureAudioManager();
       this.statusView?.destroy();
       this.statusView = null;
-      this.saveSlotStore = new SaveSlotStore(new CocosSaveStorage(), runtime.config, { weatherRulesRaw: this.weatherRulesRaw });
+      this.saveSlotStore = new SaveSlotStore(new CocosSaveStorage(), runtime.config, { weatherRulesRaw: this.weatherRulesRaw,...(runtime.manualWork?{mainKey:MANUAL_WORK_MAIN_KEY,backupKey:MANUAL_WORK_BACKUP_KEY}:{}) });
       if (GameBootstrap.skipStartMenuOnNextScene) {
         GameBootstrap.skipStartMenuOnNextScene = false;
         this.initializeScene(runtime);
@@ -458,6 +471,7 @@ export class GameBootstrap extends Component {
     this.shopOperationModal = null;
     this.closeManagementPanel(false);
     this.destroyAdditionalEmployeeWorldViews();
+    this.manualWorld?.destroy();this.manualWorld=null;this.manualCancelChip?.destroy();this.manualCancelChip=null;this.manualCheckoutChip?.destroy();this.manualCheckoutChip=null;this.manualCheckoutChipState="";
     this.storeEnvironmentWorldView?.destroy();
     this.storeEnvironmentWorldView = null;
     if (this.audioManager !== null) syncStoreEnvironmentAudio(this.audioManager,null,null,false);
@@ -569,6 +583,9 @@ export class GameBootstrap extends Component {
     worldView.root.setSiblingIndex(0);
     this.worldRoot = worldView.root;
     this.worldView = worldView;
+    this.manualWorld?.destroy();this.manualWorld=null;this.manualCancelChip?.destroy();this.manualCancelChip=null;this.manualCheckoutChip?.destroy();this.manualCheckoutChip=null;this.manualCheckoutChipState="";
+    const playerNode=worldView.root.getChildByName("Player");
+    if(runtime.manualWork&&region.id==="scene_shop"&&playerNode)this.manualWorld=new PlayerManualWorkWorldView(worldView.root,playerNode);
     this.townView?.destroy();
     this.townView = new TownPresentationView(worldView.root, PixelArtLibrary.getCurrent());
     if (region.id === "scene_shop" && runtime.storeEnvironment !== undefined) this.storeEnvironmentWorldView = new StoreEnvironmentWorldView(worldView.root);
@@ -655,7 +672,7 @@ export class GameBootstrap extends Component {
       return automation.getTask();
     });
     debugView.bindWorld(region.displayName, joystickState);
-    this.shopUi = new ShopUiController(runtime.session, runtime.economy, runtime.config, runtime.checkoutService, runtime.operatingFinance, (supplierId) => runtime.worldEvents.isSupplierAvailable(supplierId),()=>runtime.customerSimulation.getCustomerExperience());
+    this.shopUi = new ShopUiController(runtime.session, runtime.economy, runtime.config, runtime.checkoutService, runtime.operatingFinance, (supplierId) => runtime.worldEvents.isSupplierAvailable(supplierId),()=>runtime.customerSimulation.getCustomerExperience(),runtime.manualWork??null);
     // TASK-014C：经营面板专用事件（采购完成/补货完成/阻止/弹窗开合）→ 统一 AudioManager。
     this.shopUi.audioSink = (event) => this.emitSpecialAudio(event);
     // TASK-011D/012E：试营业订单与顾客共享同一有效售价（店内区域装饰加成→上下限裁剪）。
@@ -808,6 +825,23 @@ export class GameBootstrap extends Component {
     }
   }
 
+  public getManualWorkDebugState(){const r=this.runtime;return r?.manualWork?{work:r.manualWork.playerWork.getView(),view:this.manualWorld?.getDebugState()??null,canMove:r.manualWork.canMovePlayer(),canExit:r.manualWork.canExitStore(),owner:r.checkoutService.getOperatorId(),release:r.checkoutService.getReleaseState()}:null;}
+  private syncManualWorkPresentation():void{
+    const r=this.runtime,m=r?.manualWork;if(!r||!m)return;
+    const w=m.playerWork.getView(),pose=this.worldView?.getPlayerAnimationDebugState();
+    if(!w.active)this.manualTargetCache=null;
+    else if(this.manualTargetCache?.jobId!==w.active.jobId){const t=r.storeLayout.getInteriorDraftView().modules.find(x=>x.shelfContainerId===w.active?.shelfContainerId);this.manualTargetCache=t?{jobId:w.active.jobId,name:t.displayName,rect:{...t.rect},interactionPoint:t.interactionPoint?{x:t.interactionPoint.x,y:t.interactionPoint.y}:null}:null;}
+    const target=this.manualTargetCache;
+    this.manualWorld?.sync(w,{column:pose?.column??0,moving:pose?.moving??false,phaseCycles:pose?.phaseCycles??0},()=>target??null,()=>target?.name??"目标架");
+    if(w.lastResult&&w.lastResult.planId!==this.lastManualResult){this.lastManualResult=w.lastResult.planId;this.debugView?.showMessage("已上架 "+w.lastResult.restockedQuantity+"/"+w.lastResult.intendedQuantity+" 件"+(w.lastResult.unfulfilledQuantity?" · 未完成 "+w.lastResult.unfulfilledQuantity+" 件":""));this.autoSaveIfSafe(true);}
+    const visible=r.navigation.getCurrentRegion().id==="scene_shop"&&!r.session.isPaused()&&w.canCancel&&!this.shopUi?.isOpen()&&!this.saveMenuView?.isOpen()&&!this.shopOperationModal&&!this.isManagementPanelOpen()&&!this.exteriorEditor?.isOpen;
+    if(visible&&!this.manualCancelChip){const vp=this.getViewportSize();this.manualCancelChip=addShopButton(this.node,{name:"ManualCancelWork",box:{x:-vp.width/2+130,y:vp.height/2-90,width:200,height:46},text:"取消搬运",fontSize:18,tone:"wood",onClick:()=>{this.managementInputGuard=true;const work=this.runtime?.manualWork;if(work?.cancelRestock()){this.clearInput();this.debugView?.showMessage("已取消搬运 · 未转移库存");this.autoSaveIfSafe(true);}this.syncManualWorkPresentation();}});}
+    if(this.manualCancelChip)this.manualCancelChip.active=visible;
+    const checkoutVisible=r.navigation.getCurrentRegion().id==="scene_shop"&&r.checkoutService.getOperatorId()==="player"&&!r.session.isPaused()&&!this.shopUi?.isOpen()&&!this.saveMenuView?.isOpen()&&!this.shopOperationModal&&!this.isManagementPanelOpen();
+    const release=r.checkoutService.getReleaseState(),state=release==="draining"?"本单完成后离岗…":"收银中 · 请求离岗";
+    if(checkoutVisible&&(!this.manualCheckoutChip||this.manualCheckoutChipState!==state)){this.manualCheckoutChip?.destroy();this.manualCheckoutChipState=state;const vp=this.getViewportSize();this.manualCheckoutChip=addShopButton(this.node,{name:"ManualCheckoutReleaseHud",box:{x:-vp.width/2+130,y:vp.height/2-90,width:210,height:46},text:state,fontSize:16,tone:"wood",disabled:release==="draining",onClick:()=>{this.managementInputGuard=true;if(this.runtime?.manualWork?.requestCheckoutRelease())this.debugView?.showMessage("完成当前成交后自动离岗");this.syncManualWorkPresentation();}});}
+    if(this.manualCheckoutChip)this.manualCheckoutChip.active=checkoutVisible;
+  }
   private refreshHud(): void {
     const runtime = this.runtime;
     const debugView = this.debugView;
@@ -828,6 +862,7 @@ export class GameBootstrap extends Component {
       );
     }
     this.syncTownPresentation();
+    this.syncManualWorkPresentation();
     debugView.setGuidance(this.shopUi?.isOpen() || this.shopOperationModal !== null || this.isManagementPanelOpen() ? "" : this.shopUi?.getGuidance(runtime.navigation.getCurrentRegion().id) ?? "");
     this.customerDebugView?.refresh(runtime.customerSimulation);
     const events = runtime.worldEvents;
@@ -852,6 +887,12 @@ export class GameBootstrap extends Component {
       return;
     }
     const candidate = runtime.navigation.getNearbyInteraction();
+    if(runtime.manualWork){
+      const work=runtime.manualWork.playerWork.getView();
+      if(work.phase==="loading"||work.phase==="shelving"){this.debugView?.showMessage("工作正在进行");return;}
+      if(work.phase==="carrying"){const r=runtime.manualWork.beginShelving();this.clearInput();this.debugView?.showMessage(r.ok?"正在上架…":manualBlockedText(r.reason));this.autoSaveIfSafe(true);return;}
+      if(runtime.checkoutService.getOperatorId()==="player"){runtime.manualWork.requestCheckoutRelease();this.debugView?.showMessage("当前交易结束后离岗");return;}
+    }
     if (candidate === null) {
       const position=runtime.navigation.getLocationSnapshot().position;
       const pending=runtime.consultationService.getPending().filter(r=>runtime.consultationService.canAnswerAt(r.requestId,position,runtime.storeLayout));
@@ -863,6 +904,7 @@ export class GameBootstrap extends Component {
     const target = candidate.target;
     this.hideCustomerIntent();
     if (target.type === "scene_exit") {
+      if(runtime.manualWork&&!runtime.manualWork.canExitStore()){this.debugView?.showMessage("请先完成或取消当前工作");return;}
       this.emitSpecialAudio("door.enter");
       this.debugView?.showMessage(`正在前往${target.displayName}…`);
       // 切场景前先记住 UI 序号高水位（新场景的 ShopUiController 会从 runtime 恢复）。
@@ -1367,6 +1409,7 @@ export class GameBootstrap extends Component {
   private openShopExteriorEditor(): void {
     const runtime = this.runtime;
     if (runtime === null || this.exteriorEditor !== null || this.isManagementPanelOpen()) return;
+    if(runtime.manualWork&&!runtime.manualWork.canEditLayout()){this.debugView?.showMessage("请先完成或取消当前搬运/收银后再装修");return;}
     if (!runtime.shopOperation.isClosed()) {
       this.handleShopExteriorRequest();
       return;
@@ -1778,6 +1821,7 @@ export class GameBootstrap extends Component {
   private triggerDoorTransition(doorId: string, prompt: string): void {
     const runtime = this.runtime;
     if (runtime === null || runtime.session.isPaused()) return;
+    if(runtime.manualWork&&!runtime.manualWork.canExitStore()){this.debugView?.showMessage("请先完成或取消当前工作");return;}
     this.emitSpecialAudio("door.enter");
     this.hideCustomerIntent();
     this.debugView?.showMessage(`正在前往${prompt.replace(/^(进入|回到)/, "")}…`);
@@ -2228,7 +2272,7 @@ export class GameBootstrap extends Component {
     this.saveMenuConfirmNew = false;
     this.startMenuError = null;
     try {
-      const fresh = GameRuntime.createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1");
+      const fresh = GameRuntime.createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode());
       this.hideSaveMenuModal();
       this.saveMenuKind = "in-game";
       this.lastAutoSaveMinute = -1;

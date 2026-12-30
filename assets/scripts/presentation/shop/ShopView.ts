@@ -1,3 +1,5 @@
+import {adjustManualPlanLine,MANUAL_BOX_CAPACITY} from "../manual-work/ManualWorkDisplayModel";
+import type {PlayerRestockLine} from "../../application/work/PlayerWorkService";
 import { Graphics, Label, Node, view } from "cc";
 import type { CameraViewport } from "../../application/world/WorldNavigation";
 import { layoutInventoryProductIcon, PRODUCT_ICON_SIZE } from "../art/ProductIconLayout";
@@ -87,6 +89,11 @@ export class ShopView {
 
   // Rebuilding the checkout body between press and release drops the click.
   private heldCheckoutBody: Node | null = null;
+  private manualInventoryPage:"plan"|"stock"="plan";
+  private manualShelf:string|null=null;
+  private manualDraft:readonly PlayerRestockLine[]=[];
+  private manualTargetPage=0;private manualLinePage=0;private manualStockPage=0;
+  private confirmCheckoutCancelOrderId:string|null=null;
   public isCheckoutPressed(): boolean {
     return this.heldCheckoutBody !== null && this.modal?.bodyRoot === this.heldCheckoutBody;
   }
@@ -100,6 +107,7 @@ export class ShopView {
       this.modal = null;
       this.modalKey = "";
       this.lastKind = null;
+      this.manualInventoryPage="plan";this.manualShelf=null;this.manualDraft=[];this.manualTargetPage=0;this.manualLinePage=0;this.manualStockPage=0;this.confirmCheckoutCancelOrderId=null;
       this.resetScroll();
       return;
     }
@@ -155,7 +163,7 @@ export class ShopView {
       return;
     }
     if (kind === "purchase") this.renderPurchase(root);
-    else if (kind === "inventory") this.renderInventory(root);
+    else if (kind === "inventory") {if(this.controller.isManualWork())this.renderManualInventory(root);else this.renderInventory(root);}
     else if (kind === "shelf") this.renderShelf(root);
     else this.renderCheckout(kind);
     if (kind === "checkout") this.renderFeedback(kind);
@@ -399,6 +407,52 @@ export class ShopView {
   }
 
   // —————————————————————————————— 库存（沿用 TASK-008C 信息，换主题 + 安全区） ——————————————————————————————
+  private renderManualInventory(root:Node):void{
+    const modal=this.modal;if(!modal)return;const w=modal.width,h=modal.height,inner=w-50,top=h/2-72,y=(row:number)=>top-row*Math.max(36,(h-164)/8);
+    const btn=(name:string,text:string,x:number,row:number,width:number,click:()=>void,disabled=false,selected=false)=>addShopButton(root,{name,box:{x,y:y(row),width,height:36},text,fontSize:Math.min(18,Math.max(13,width/10)),tone:selected?"primary":"wood",disabled,onClick:click});
+    btn("ManualInventoryPlan","搬运计划",-130,0,225,()=>{this.manualInventoryPage="plan";this.render();},false,this.manualInventoryPage==="plan");
+    btn("ManualInventoryStock","库存详情",130,0,225,()=>{this.manualInventoryPage="stock";this.render();},false,this.manualInventoryPage==="stock");
+    const label=(name:string,text:string,x:number,row:number,width:number,color=TEXT,font=18)=>modal.addLabel(name,text,font,x,y(row),width,30,color,Label.HorizontalAlign.CENTER);
+    if(this.manualInventoryPage==="stock"){
+      const v=this.controller.getInventoryView();if(!v)return;
+      label("ManualStockSummary","仓库 "+v.warehouseUsed+"/"+v.warehouseCapacity+" · 全店货架 "+v.lines.reduce((n,l)=>n+l.shelfQuantity,0)+"/"+v.shelvesCapacity,0,1,inner,GOLD);
+      const size=10,pages=Math.max(1,Math.ceil(v.lines.length/size));this.manualStockPage=Math.min(this.manualStockPage,pages-1);
+      v.lines.slice(this.manualStockPage*size,(this.manualStockPage+1)*size).forEach((line,i)=>{
+        const x=i<5?-inner/4:inner/4,row=2+i%5,cy=y(row);addShopBox(root,"ManualStock_"+line.itemId,{x,y:cy,width:inner/2-12,height:36},{fill:shopColor("inkRow"),stroke:shopColor("rowStroke"),strokeWidth:1,radius:6});
+        modal.addProductIcon("ManualStockIcon_"+line.itemId,line.itemId,x-inner/4+30,cy);
+        label("ManualStockName_"+line.itemId,line.name,x-inner/8+32,row,inner/4-25,TEXT,16);
+        label("ManualStockCounts_"+line.itemId,"仓 "+line.warehouseQuantity+" · 架 "+line.shelfQuantity,x+inner/8-15,row,inner/4,GOLD,16);
+      });
+      btn("ManualStockPrev","‹",-150,7,110,()=>{this.manualStockPage=(this.manualStockPage+pages-1)%pages;this.render();},pages<2);
+      label("ManualStockPage",(this.manualStockPage+1)+"/"+pages,0,7,100);
+      btn("ManualStockNext","›",150,7,110,()=>{this.manualStockPage=(this.manualStockPage+1)%pages;this.render();},pages<2);return;
+    }
+    const plans=this.controller.getManualPlans(),actual=this.controller.getManualWorkView();const pageCount=Math.max(1,Math.ceil(plans.length/3));
+    this.manualTargetPage=Math.min(this.manualTargetPage,pageCount-1);
+    if(!plans.some(p=>p.shelfContainerId===this.manualShelf)){const first=plans.find(p=>p.quantity>0)??plans[0];this.manualShelf=first?.shelfContainerId??null;this.manualDraft=first?.lines.map(l=>({...l}))??[];}
+    const plan=plans.find(p=>p.shelfContainerId===this.manualShelf);
+    const cards=plans.slice(this.manualTargetPage*3,(this.manualTargetPage+1)*3),cw=(inner-24)/3;
+    cards.forEach((p,i)=>{const x=-inner/2+cw/2+i*(cw+12);btn("ManualTarget_"+p.shelfContainerId,p.target.name+" · "+p.quantity+"件",x,1,cw,()=>{this.manualShelf=p.shelfContainerId;this.manualDraft=p.lines.map(l=>({...l}));this.manualLinePage=0;this.render();},false,p.shelfContainerId===this.manualShelf);addShopMeter(root,"ManualTargetCapacity_"+p.shelfContainerId,{x:x,y:y(1)-24,width:cw-40,height:8},p.target.used,p.target.capacity);});
+    if(pageCount>1){btn("ManualTargetPrev","‹",-inner/2+36,2,72,()=>{this.manualTargetPage=(this.manualTargetPage+pageCount-1)%pageCount;this.render();});btn("ManualTargetNext","›",inner/2-36,2,72,()=>{this.manualTargetPage=(this.manualTargetPage+1)%pageCount;this.render();});}
+    const lines=plan?.lines??[],linePages=Math.max(1,Math.ceil(lines.length/4));this.manualLinePage=Math.min(this.manualLinePage,linePages-1);
+    const total=this.manualDraft.reduce((n,l)=>n+l.quantity,0);
+    label("ManualBoxSummary","本趟装箱 "+total+"/"+MANUAL_BOX_CAPACITY,0,2,inner,GOLD,19);
+    addShopMeter(root,"ManualBoxCapacity",{x:0,y:y(2)-24,width:240,height:10},total,MANUAL_BOX_CAPACITY);
+    if(!lines.length)label("ManualNoPlans","没有可搬到此架的商品",0,4,inner,MUTED);
+    if(plan)lines.slice(this.manualLinePage*4,(this.manualLinePage+1)*4).forEach((l,i)=>{
+      const row=3+i,cy=y(row),count=this.manualDraft.find(x=>x.itemId===l.itemId)?.quantity??0;
+      addShopBox(root,"ManualPlanRow_"+l.itemId,{x:0,y:cy,width:inner*.83,height:36},{fill:shopColor("inkRow"),stroke:shopColor("rowStroke"),strokeWidth:1,radius:6});
+      modal.addProductIcon("ManualPlanIcon_"+l.itemId,l.itemId,-inner*.36,cy);
+      label("ManualPlanName_"+l.itemId,this.controller.getItemDisplayName(l.itemId),-inner*.19,row,inner*.29,TEXT,16);
+      btn("ManualMinus_"+l.itemId,"−",inner*.07,row,58,()=>{this.manualDraft=adjustManualPlanLine(plan,this.manualDraft,l.itemId,-1);this.render();},count<=0);
+      label("ManualQuantity_"+l.itemId,count+"/"+l.quantity,inner*.20,row,90,GOLD,18);
+      btn("ManualPlus_"+l.itemId,"+",inner*.34,row,58,()=>{this.manualDraft=adjustManualPlanLine(plan,this.manualDraft,l.itemId,1);this.render();},count>=l.quantity||total>=MANUAL_BOX_CAPACITY);
+    });
+    if(linePages>1){btn("ManualLinesPrev","‹",-inner*.4,7,65,()=>{this.manualLinePage=(this.manualLinePage+linePages-1)%linePages;this.render();});btn("ManualLinesNext","›",-inner*.30,7,65,()=>{this.manualLinePage=(this.manualLinePage+1)%linePages;this.render();});}
+    const feedback=this.controller.getFeedback();if(feedback)label("ManualPlanFeedback",feedback.message,0,7,inner*.5,ORANGE,15);
+    btn("ManualBeginRestock","装箱 "+total+"件",inner*.30,7,inner*.32,()=>{if(plan)this.act(()=>this.controller.beginManualRestock(plan.shelfContainerId,this.manualDraft));},!plan||total===0||actual?.phase!=="idle",true);
+    label("ManualPlanHint",actual?.phase!=="idle"?"已有搬运工作 · 先完成或取消":"装箱 → 搬到目标货架 → E 上架",0,8,inner,MUTED,16);
+  }
   private renderInventory(root: Node): void {
     const modal = this.modal;
     const view = this.controller.getInventoryView();
@@ -488,7 +542,7 @@ export class ShopView {
     this.modal?.addLabel("ShelfOccupancy", `本架 ${view.usedQuantity}/${view.capacity}`, compact ? 15 : 18, x + 74, y, 112, 30, TEXT);
     addShopMeter(root, "ShelfCapacity", {x: x + 196, y, width: 120, height: 12}, view.usedQuantity, view.capacity);
     // 顶部：补货 / 定价 主 Tab
-    addShopButton(root, {
+    if(!this.controller.isManualWork())addShopButton(root, {
       name: "ShelfTabRestock", box: s.tabs[0], text: "补货", fontSize: compact ? 16 : 18,
       tone: isRestock ? "primary" : "ghost", onClick: () => switchTab("restock"),
     });
@@ -498,15 +552,16 @@ export class ShopView {
     });
     // 右上：全店策略仅保留一个主按钮 + 轻量文字切换（保留原“一键补货/策略切换”两种语义）
     const pricingMode = this.controller.getAutoRestockPricingMode();
-    addShopButton(root, {
+    if(!this.controller.isManualWork())addShopButton(root, {
       name: "ShelfAutoRestock", box: s.strategy.main, text: `全店一键补货 · ${pricingMode === "reference" ? "参考价" : "保持价"}`,
       fontSize: compact ? 13 : 15, tone: "primary", onClick: () => this.act(() => this.controller.executeStoreAutoRestock()),
     });
-    addShopButton(root, {
+    if(!this.controller.isManualWork())addShopButton(root, {
       name: "ShelfToggleAutoRestockMode", box: s.strategy.toggle,
       text: pricingMode === "reference" ? "改：保持售价" : "改：参考售价", fontSize: compact ? 11 : 13, tone: "link",
       onClick: () => this.act(() => { this.controller.toggleAutoRestockPricingMode(); }),
     });
+    if(this.controller.isManualWork())addShopLabel(root,"ManualShelfHint","在仓库装箱 · 到本架按 E 上架",compact?13:16,s.strategy.main,MUTED,Label.HorizontalAlign.CENTER);
     // 左栏：两行统一筛选（4 状态 + 7 类别）
     addShopChipBar(root, SHELF_STATUS_FILTERS.map((filter, index) => ({
       key: filter.key, label: filter.label, box: s.statusChips[index] as Box,
@@ -603,6 +658,7 @@ export class ShopView {
         onPricePreview: (cents) => this.act(() => this.controller.previewShelfPrice(cents)),
         onPriceNudge: (delta) => this.act(() => this.controller.nudgeShelfPrice(delta)),
         onPriceInput: () => this.act(() => this.controller.openPriceEditor()),
+        manualWork:this.controller.isManualWork(),
         onRemoveUnreserved: () => this.act(() => this.controller.removeAllAvailableSelected()),
         onConfirmPrice: () => this.act(() => this.controller.confirmShelfPrice()),
       };
@@ -870,10 +926,12 @@ export class ShopView {
     }
     const buttonY = bottom - (compact ? 30 : 38);
     const buttonHeight = compact ? 42 : 50;
-    addShopButton(root, {
-      name: "OfficialLeaveStation", box: { x: left, y: buttonY, width, height: buttonHeight }, text: "离开收银台", fontSize: titleSize, tone: "wood",
-      onClick: () => { this.controller.leaveCheckoutStation(); this.afterAction(); },
+    const manual=this.controller.isManualWork(),owner=view.occupiedBy,release=this.controller.getManualCheckoutRelease();
+    addShopButton(root,{
+      name:"OfficialLeaveStation",box:{x:left,y:buttonY,width,height:buttonHeight},text:manual?(owner==="player"?(release==="draining"?"正在交接":active?"本单完成后离岗":"离开收银台"):owner?"员工收银中 · 关闭":"开始收银"):"离开收银台",fontSize:titleSize,tone:"wood",
+      onClick:()=>{if(manual&&!owner){this.act(()=>this.controller.enterManualCheckout());return;}this.controller.leaveCheckoutStation();this.afterAction();},
     });
+    if(manual&&owner==="player"&&active&&release!=="draining")addShopButton(root,{name:"ManualCancelCheckout",box:{x:0,y:buttonY,width:158,height:buttonHeight-4},text:this.confirmCheckoutCancelOrderId===active.orderId?"确认取消本单":"取消本单",fontSize:14,tone:"ghost",onClick:()=>{const orderId=this.controller.getOfficialCheckoutView()?.active?.orderId;if(orderId!==active.orderId){this.confirmCheckoutCancelOrderId=null;this.render();return;}if(this.confirmCheckoutCancelOrderId!==orderId){this.confirmCheckoutCancelOrderId=orderId;this.render();return;}this.confirmCheckoutCancelOrderId=null;this.act(()=>this.controller.confirmCancelManualCheckout());}});
     addShopButton(root, {
       name: "OfficialUpgradeShop", box: { x: right, y: buttonY, width, height: buttonHeight },
       text: maxed ? "已达最高等级" : `升级门店   ${formatYuan(quote.costCents ?? 0)}`, fontSize: titleSize,
@@ -881,7 +939,7 @@ export class ShopView {
       onClick: () => this.act(() => this.controller.upgradeShop()),
     });
     if (this.controller.getFeedback() === null) {
-      modal.addLabel("StationNote", active ? "离开或关闭会取消当前订单" : "收银期间时间照常流动",
+      modal.addLabel("StationNote", manual?(owner==="player"?(release==="draining"?"正在完成本单，结束后自动离岗":"你正在收银 · 关闭只安全离岗"):owner?"员工正在收银 · 此处只读":"收银台空闲 · 可开始收银"):active ? "离开或关闭会取消当前订单" : "收银期间时间照常流动",
         15, 0, -modal.height / 2 + 26, w - 100, 24, active ? GOLD : MUTED, center);
     }
   }
