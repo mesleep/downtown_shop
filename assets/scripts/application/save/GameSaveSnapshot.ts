@@ -34,6 +34,7 @@ import type { ShopOperationSnapshot } from "../../domain/shop/ShopOperation";
 export const GAME_SAVE_SCHEMA_VERSION = 6 as const;
 /** 027B coarse-only outer version prevents older v6 clients from silently defaulting layout v4. */
 export const GAME_SAVE_SCHEMA_VERSION_COARSE = 7 as const;
+export const GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE=8 as const;
 /** TASK-012D schema (layout v2 + exterior); accepted for additive v5→v6 upgrade. */
 export const GAME_SAVE_SCHEMA_VERSION_V5 = 5 as const;
 /** TASK-011A schema (layout schemaVersion 1, interior only); accepted for additive v4→v5 upgrade. */
@@ -90,7 +91,7 @@ export interface GameSaveSections {
 }
 
 export interface GameSaveSnapshot extends GameSaveSections {
-  readonly schemaVersion: typeof GAME_SAVE_SCHEMA_VERSION | typeof GAME_SAVE_SCHEMA_VERSION_COARSE;
+  readonly schemaVersion: typeof GAME_SAVE_SCHEMA_VERSION | typeof GAME_SAVE_SCHEMA_VERSION_COARSE | typeof GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE;
   readonly saveId: string;
   readonly contentVersion: string;
   readonly configFingerprint: string;

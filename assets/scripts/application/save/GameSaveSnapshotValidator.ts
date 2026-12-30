@@ -16,6 +16,7 @@ import {
   describeValue,
   GAME_SAVE_SCHEMA_VERSION,
   GAME_SAVE_SCHEMA_VERSION_COARSE,
+  GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE,
   GAME_SAVE_SCHEMA_VERSION_V2,
   GAME_SAVE_SCHEMA_VERSION_V3,
   GAME_SAVE_SCHEMA_VERSION_V4,
@@ -322,7 +323,7 @@ function validateCrossDomain(snapshot: GameSaveSnapshot, components: RestoredSav
   if (operatorId !== null && operatorId !== "player" && operatorId !== employeeId) {
     cross("$.checkout.occupiedBy", `Checkout operator "${operatorId}" is neither "player" nor the configured employee "${employeeId}".`);
   }
-  if (operatorId === employeeId && (snapshot.employee.task !== "cashier" || !snapshot.employee.onDuty)) {
+  if (operatorId === employeeId && (snapshot.employee.task !== "cashier" || !snapshot.employee.onDuty || (snapshot.employee.schemaVersion===2&&snapshot.employee.work?.phase!=="cashier_ready"))) {
     cross("$.checkout.occupiedBy", `Employee ${employeeId} occupies the checkout station but the employee snapshot is not an on-duty cashier.`);
   }
   const employeeRestockPrefix = `transfer:employee_${employeeId}_`;
@@ -559,7 +560,7 @@ export function validateGameSaveSnapshot(
   // rejected rather than guessed.
   let source: Record<string, unknown>;
   let migratedFromVersion: number | null = null;
-  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_COARSE) {
+  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_COARSE) {
     if (!isMarkedCoarseShopLayout(raw.layout)) fail("UNSUPPORTED_SAVE_SCHEMA_VERSION", "$.schemaVersion", "schemaVersion 7 requires a marked coarse layout v4.");
     source = raw;
   } else if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION) {
@@ -637,7 +638,9 @@ export function validateGameSaveSnapshot(
   // TASK-011A/012D：layout 是唯一允许“缺失/非法→默认+诊断”的 section（经营数据不受影响）。
   // resolveStoreLayoutSectionForSave 返回规范化 v2 快照（分区回退：exterior 独立回退）；
   // 缺失/非法/旧档迁移都会产生诊断并回调。
-  const legacyOuterVersion = source.schemaVersion !== GAME_SAVE_SCHEMA_VERSION_COARSE;
+  const physical=source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE;
+  if(!isPlainRecord(source.employee)||(physical?(source.employee.schemaVersion!==2||!isMarkedCoarseShopLayout(source.layout)):(source.employee.schemaVersion!==1||Object.prototype.hasOwnProperty.call(source.employee,"work"))))fail("INVALID_SAVE_SECTION","$.employee","employee work version must match save schema");
+  const legacyOuterVersion = source.schemaVersion !== GAME_SAVE_SCHEMA_VERSION_COARSE && !physical;
   if (legacyOuterVersion && isPlainRecord(source.layout) && Object.prototype.hasOwnProperty.call(source.layout,"roomProfile")) {
     fail("INVALID_SAVE_SECTION","$.layout","Coarse layout profile requires outer schemaVersion 7; do not reinterpret it as a legacy save.");
   }

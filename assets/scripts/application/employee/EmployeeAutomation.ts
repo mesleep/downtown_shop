@@ -1,3 +1,4 @@
+import {EmployeePhysicalWork, EMPLOYEE_BATCH_SIZE, type EmployeeWorkContext, type EmployeeWorkSnapshot, type EmployeeWorkView} from "./EmployeePhysicalWork";
 import { respond, restoreHistory, returnAt, trustOf, type Memory, type Reply, type Scene } from "../events/CharacterStory";
 import type { ShopEconomy } from "../../domain/shop/ShopEconomy";
 import type { GameConfigRegistry } from "../../domain/config/ConfigRegistry";
@@ -10,7 +11,7 @@ import type { CustomerConsultationService } from "../customer/CustomerConsultati
 
 export interface EmployeeSnapshot {
   readonly memories?: readonly Memory[];
-  readonly schemaVersion: 1; readonly employeeId: string; readonly task: EmployeeTask;
+  readonly schemaVersion: 1|2; readonly work?:EmployeeWorkSnapshot; readonly employeeId: string; readonly task: EmployeeTask;
   readonly onDuty: boolean; readonly lastProcessedMinute: number; readonly lastRestockMinute: number | null;
   /** 下一条补货交易将使用的序号（= 上次已用序号 + 1）；恢复后不得与既有 employee_<id>_<n> 交易冲突。 */
   readonly nextRestockSequence: number;
@@ -32,6 +33,7 @@ export class EmployeeAutomation {
     if(!this.onDuty || scene.actor!==this.definition.id || this.checkout.getActive()) throw Error("店员正在忙");
     this.memories=respond(this.memories,scene,reply,this.lastMinute);
     this.onDuty=this.isWorkMinute(this.lastMinute);
+    if(!this.onDuty)this.physical?.reset(false);
     this.applyCurrentTask();
   }
   private onDuty: boolean;
@@ -39,12 +41,15 @@ export class EmployeeAutomation {
   private lastRestockMinute: number | null = null;
   private lastRestock: AutomaticRestockResult | null = null;
   private sequence = 0;
+  private readonly physical:EmployeePhysicalWork|null;
   public constructor(private readonly economy: ShopEconomy, private readonly config: GameConfigRegistry,
     _simulation: CustomerStoreSimulation, private readonly checkout: CheckoutService,
     public readonly definition: EmployeeDefinition, startMinute: number,
-    private readonly consultations: CustomerConsultationService | null = null) {
+    private readonly consultations: CustomerConsultationService | null = null, physicalContext?:EmployeeWorkContext) {
     if (!Number.isSafeInteger(startMinute) || startMinute < 0) throw new Error("EMPLOYEE_INVALID_START_MINUTE");
     this.task = definition.defaultTask; this.lastMinute = startMinute; this.onDuty = this.isWorkMinute(startMinute);
+    this.physical=physicalContext?new EmployeePhysicalWork(physicalContext):null;
+    this.physical?.reset(this.onDuty);
   }
   private isWorkMinute(absMinute: number, history = this.memories): boolean {
     const m = absMinute % 1440;
@@ -54,26 +59,34 @@ export class EmployeeAutomation {
   public isOnDuty(): boolean { return this.onDuty; }
   public getLastProcessedMinute(): number { return this.lastMinute; }
   public getLastRestockResult(): AutomaticRestockResult | null { return this.lastRestock; }
-  public getPresentationState(): { readonly task: EmployeeTask; readonly onDuty: boolean; readonly stationedAtCheckout: boolean } {
-    return { task: this.task, onDuty: this.onDuty, stationedAtCheckout: this.checkout.getOperatorId() === this.definition.id };
+  public getPresentationState(): { readonly task: EmployeeTask; readonly onDuty: boolean; readonly stationedAtCheckout: boolean; readonly work?:EmployeeWorkView } {
+    return { task: this.task, onDuty: this.onDuty, stationedAtCheckout: this.checkout.getOperatorId() === this.definition.id, ...(this.physical?{work:this.physical.view()}:{}) };
   }
   /** 玩家选择当前工作任务；收银/待命/补货/咨询。离岗或换岗同一分钟即执行相应停止/取消策略。 */
   public assignTask(task: EmployeeTask): boolean {
     if (!TASKS.includes(task)) return false;
+    if(this.task!==task)this.physical?.reset(this.onDuty);
     this.task = task;
     this.applyCurrentTask();
     return true;
   }
   private applyCurrentTask(): void {
-    const shouldCashier = this.onDuty && this.task === "cashier";
+    const shouldCashier = this.onDuty && this.task === "cashier" && (!this.physical||this.physical.ready());
     if (shouldCashier) this.checkout.enterStation(this.lastMinute, this.definition.id);
     else if (this.checkout.getOperatorId() === this.definition.id) this.checkout.leaveStation(this.definition.id);
   }
   public advanceTo(absMinute: number): AutomaticRestockResult | null {
     if (!Number.isSafeInteger(absMinute) || absMinute < this.lastMinute) throw new Error("EMPLOYEE_INVALID_TIME_ADVANCE");
+    if(absMinute>this.lastMinute)this.physical?.beginAdvance();
     while (this.lastMinute < absMinute) {
       this.lastMinute += 1;
       this.onDuty = this.isWorkMinute(this.lastMinute);
+      if(this.physical){
+        this.physical.step(this.task,this.onDuty,()=>planAutomaticRestock(this.economy,this.config,this.economy.shopId,"keep").lines[0]?.toContainerId??null,
+          id=>this.runRestock(this.lastMinute,id),()=>{this.consultations?.answerOldest(this.definition.id,this.lastMinute);});
+        this.applyCurrentTask();
+        continue;
+      }
       this.applyCurrentTask();
       if (this.onDuty && this.task === "restock" && this.lastMinute % this.definition.restockIntervalMinutes === 0) {
         this.runRestock(this.lastMinute);
@@ -83,16 +96,18 @@ export class EmployeeAutomation {
     this.applyCurrentTask();
     return this.lastRestock;
   }
-  private runRestock(absMinute: number): void {
+  public reconcilePhysicalWork():void {if(this.physical){this.physical.reconcile(this.onDuty);this.applyCurrentTask();}}
+  private runRestock(absMinute: number, targetShelfId?:string): void {
     // 默认保持售价，不覆盖玩家手动定价；仅当该员工配置明确为reference时才使用参考价。
-    const plan = planAutomaticRestock(this.economy, this.config, this.economy.shopId, this.definition.restockPricingMode);
+    let plan = planAutomaticRestock(this.economy, this.config, this.economy.shopId, targetShelfId===undefined?this.definition.restockPricingMode:"keep");
+    if(targetShelfId!==undefined){let left=EMPLOYEE_BATCH_SIZE;const lines=plan.lines.filter(x=>x.toContainerId===targetShelfId).flatMap(x=>{const quantity=Math.min(left,x.quantity);left-=quantity;return quantity>0?[{...x,quantity}]:[];});plan={...plan,lines,totalQuantity:EMPLOYEE_BATCH_SIZE-left};}
     if (plan.totalQuantity <= 0) { this.lastRestock = null; return; }
     this.sequence += 1;
     const result = new ExecuteAutomaticRestock(this.economy, this.config).execute(plan, `employee_${this.definition.id}_${this.sequence}`);
     this.lastRestock = result; this.lastRestockMinute = absMinute;
   }
   public exportSnapshot(): EmployeeSnapshot {
-    return { ...(this.memories.length ? {memories:this.getHistory()} : {}), schemaVersion: 1, employeeId: this.definition.id, task: this.task, onDuty: this.onDuty,
+    return { ...(this.memories.length ? {memories:this.getHistory()} : {}), schemaVersion: this.physical?2:1,...(this.physical?{work:this.physical.snapshot()}:{}), employeeId: this.definition.id, task: this.task, onDuty: this.onDuty,
       lastProcessedMinute: this.lastMinute, lastRestockMinute: this.lastRestockMinute,
       nextRestockSequence: this.sequence + 1 };
   }
@@ -105,7 +120,7 @@ export class EmployeeAutomation {
     const fail = (d: string): never => { throw new Error(`INVALID_EMPLOYEE_SNAPSHOT:${d}`); };
     if (typeof raw !== "object" || raw === null || Array.isArray(raw)) fail("root");
     const s = raw as Record<string, unknown>;
-    if (s.schemaVersion !== 1 || s.employeeId !== this.definition.id || !TASKS.includes(s.task as EmployeeTask)
+    if (s.schemaVersion !== (this.physical?2:1) || (!this.physical&&Object.prototype.hasOwnProperty.call(s,"work")) || s.employeeId !== this.definition.id || !TASKS.includes(s.task as EmployeeTask)
       || typeof s.onDuty !== "boolean" || !Number.isSafeInteger(s.lastProcessedMinute) || (s.lastProcessedMinute as number) < 0
       || !Number.isSafeInteger(s.nextRestockSequence) || (s.nextRestockSequence as number) < 1) fail("fields");
     const minute = s.lastProcessedMinute as number;
@@ -114,8 +129,9 @@ export class EmployeeAutomation {
     if (s.lastRestockMinute !== null && (!Number.isSafeInteger(s.lastRestockMinute) || (s.lastRestockMinute as number) < 0 || (s.lastRestockMinute as number) > minute)) fail("restockTime");
     const lastRestockMinute = s.lastRestockMinute as number | null;
     const nextRestockSequence = s.nextRestockSequence as number;
-    if (lastRestockMinute !== null && (!this.isWorkMinute(lastRestockMinute) || lastRestockMinute % this.definition.restockIntervalMinutes !== 0)) fail("restockSchedule");
+    if (lastRestockMinute !== null && (!this.physical&&(!this.isWorkMinute(lastRestockMinute) || lastRestockMinute % this.definition.restockIntervalMinutes !== 0))) fail("restockSchedule");
     if ((nextRestockSequence === 1) !== (lastRestockMinute === null)) fail("sequenceRestockMismatch");
+    this.physical?.restore(s.work,s.task as EmployeeTask,s.onDuty as boolean);
     this.memories=history;
     const task = s.task as EmployeeTask; this.task = task; this.onDuty = s.onDuty as boolean; this.lastMinute = minute;
     this.lastRestockMinute = lastRestockMinute;

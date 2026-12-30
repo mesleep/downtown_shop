@@ -1,0 +1,149 @@
+import { buildStoreAccessNavigation, validateStoreLayoutAccessibility, isSegmentClearOfRects, type StoreAccessPoint, type StoreAccessCell } from "../../domain/layout/StoreAccessibility";
+import type {StoreLayoutDefinition,StoreLayoutSnapshot} from "../../domain/layout/StoreLayoutTypes";
+import type {EmployeeTask} from "../../domain/employee/Employee";
+export type EmployeeWorkMode="physical-v1";
+export type EmployeeWorkPhase="idle"|"to_storage"|"loading"|"to_shelf"|"shelving"|"to_checkout"|"checkout_setup"|"cashier_ready"|"to_consultation"|"consultation_ready"|"blocked"|"off_duty";
+export interface EmployeeWorkContext { getDefinition():StoreLayoutDefinition; getSnapshot():StoreLayoutSnapshot }
+export interface EmployeeWorkSnapshot { readonly mode:EmployeeWorkMode; readonly phase:EmployeeWorkPhase; readonly position:StoreAccessPoint; readonly route:readonly StoreAccessPoint[]; readonly targetShelfId:string|null; readonly remainingMinutes:number }
+export interface EmployeeWorkView {readonly phase:EmployeeWorkPhase;readonly position:StoreAccessPoint;readonly motionRevision:number;readonly walkTrace:readonly StoreAccessPoint[];readonly walkSpeedPxPerMinute:number;readonly targetShelfId:string|null;readonly targetName:string|null;readonly statusLabel:string}
+export const EMPLOYEE_WORK_SPEED=80, EMPLOYEE_BATCH_SIZE=12;
+const same=(a:StoreAccessPoint,b:StoreAccessPoint)=>Math.hypot(a.x-b.x,a.y-b.y)<1e-7;
+const distance=(a:StoreAccessPoint,b:StoreAccessPoint)=>Math.hypot(a.x-b.x,a.y-b.y);
+const point=(p:StoreAccessPoint)=>({x:p.x,y:p.y});
+const key=(p:StoreAccessCell)=>p.gx+":"+p.gy;
+const PHASES:readonly EmployeeWorkPhase[]=["idle","to_storage","loading","to_shelf","shelving","to_checkout","checkout_setup","cashier_ready","to_consultation","consultation_ready","blocked","off_duty"];
+const labels:Record<EmployeeWorkPhase,string>={idle:"待命",to_storage:"去仓库",loading:"取货",to_shelf:"搬货",shelving:"上架",to_checkout:"去收银台",checkout_setup:"准备收银",cashier_ready:"在台",to_consultation:"去咨询点",consultation_ready:"咨询",blocked:"无通路",off_duty:"离岗"};
+
+export class EmployeePhysicalWork {
+  private phase:EmployeeWorkPhase="idle";
+  private position:StoreAccessPoint;
+  private route:StoreAccessPoint[]=[];
+  private targetShelfId:string|null=null;
+  private remainingMinutes=0;
+  private trace:StoreAccessPoint[]=[];
+  private revision=0;
+  private geometry:ReturnType<typeof buildStoreAccessNavigation>;
+  private report:ReturnType<typeof validateStoreLayoutAccessibility>;
+  public constructor(private readonly context:EmployeeWorkContext) {
+    const snapshot=context.getSnapshot(),definition=context.getDefinition();
+    this.geometry=buildStoreAccessNavigation(snapshot,definition);
+    this.report=validateStoreLayoutAccessibility(snapshot,definition);
+    const start=this.report.entranceReachCell;
+    if(!start) throw Error("EMPLOYEE_WORK_NO_START");
+    this.position=point(start);
+  }
+  private clear(p:StoreAccessPoint,q:StoreAccessPoint):boolean {
+    const w=this.geometry.world;
+    return [p,q].every(v=>Number.isFinite(v.x)&&Number.isFinite(v.y)&&v.x>=32&&v.y>=32&&v.x<=w.width-32&&v.y<=w.height-32)
+      && isSegmentClearOfRects(p,q,this.geometry.blockers,32);
+  }
+  private nearest(p:StoreAccessPoint,requireConnection:boolean):StoreAccessCell|undefined {
+    return [...this.geometry.reachableCells].sort((a,b)=>distance(a,p)-distance(b,p)||a.gy-b.gy||a.gx-b.gx).find(c=>!requireConnection||this.clear(p,c));
+  }
+  private service(phase:EmployeeWorkPhase,shelf=this.targetShelfId):StoreAccessCell|null {
+    if(phase==="to_storage"||phase==="loading") return this.report.storageReachCell;
+    if(phase==="to_shelf"||phase==="shelving") return this.report.shelves.find(x=>x.containerId===shelf)?.reachCell??null;
+    if(phase==="to_consultation"||phase==="consultation_ready") return this.report.entranceReachCell;
+    if(phase==="to_checkout"||phase==="checkout_setup"||phase==="cashier_ready"){
+      const counter=this.context.getDefinition().fixedRegions.find(x=>x.kind==="checkout")?.rect;
+      if(counter){
+        const rear=this.geometry.reachableCells.filter(c=>c.x>=counter.x&&c.x<=counter.x+counter.width&&c.y>=counter.y+counter.height&&c.y<=counter.y+counter.height+64)
+          .sort((a,b)=>distance(a,{x:counter.x+counter.width/2,y:counter.y+counter.height})-distance(b,{x:counter.x+counter.width/2,y:counter.y+counter.height})||a.gy-b.gy||a.gx-b.gx)[0];
+        if(rear)return rear;
+      }
+      return this.report.checkoutReachCell;
+    }
+    return null;
+  }
+  public reset(onDuty:boolean):void {this.phase=onDuty?"idle":"off_duty";this.route=[];this.targetShelfId=null;this.remainingMinutes=0;}
+  public reconcile(onDuty:boolean):void {
+    const snapshot=this.context.getSnapshot(),definition=this.context.getDefinition();
+    this.geometry=buildStoreAccessNavigation(snapshot,definition);this.report=validateStoreLayoutAccessibility(snapshot,definition);
+    if(!this.nearest(this.position,true)){
+      const nearest=this.nearest(this.position,false);if(!nearest) throw Error("EMPLOYEE_WORK_NO_SAFE_CELL");
+      this.position=point(nearest);
+    }
+    this.reset(onDuty);this.trace=[];this.revision++;
+  }
+  public beginAdvance():void {this.trace=[];}
+  private start(phase:EmployeeWorkPhase):void {
+    const target=this.service(phase),start=this.nearest(this.position,true);
+    if(!target||!start){this.phase="blocked";this.route=[];this.targetShelfId=null;return;}
+    const cells=new Map(this.geometry.reachableCells.map(c=>[key(c),c]));
+    const queue=[start],previous=new Map<string,string|null>([[key(start),null]]);
+    for(let i=0;i<queue.length;i++){
+      const current=queue[i]!;
+      if(key(current)===key(target))break;
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]] as const){
+        const next=cells.get((current.gx+dx)+":"+(current.gy+dy));
+        if(next&&!previous.has(key(next))&&this.clear(current,next)){previous.set(key(next),key(current));queue.push(next);}
+      }
+    }
+    if(!previous.has(key(target))){this.phase="blocked";this.route=[];this.targetShelfId=null;return;}
+    const reversed:StoreAccessPoint[]=[];
+    let cursor:string|null=key(target);
+    while(cursor!==null){reversed.push(point(cells.get(cursor)!));cursor=previous.get(cursor)??null;}
+    this.route=reversed.reverse();if(same(this.position,this.route[0]!))this.route.shift();
+    this.phase=phase;
+    if(!this.route.length)this.arrive();
+  }
+  private arrive():void {
+    if(this.phase==="to_storage"){this.phase="loading";this.remainingMinutes=2;}
+    else if(this.phase==="to_shelf"){this.phase="shelving";this.remainingMinutes=2;}
+    else if(this.phase==="to_checkout"){this.phase="checkout_setup";this.remainingMinutes=1;}
+    else if(this.phase==="to_consultation")this.phase="consultation_ready";
+  }
+  private walk():boolean {
+    let budget=EMPLOYEE_WORK_SPEED;
+    while(this.route.length&&budget>1e-7){
+      const next=this.route[0]!,d=distance(this.position,next);
+      if(!this.trace.length)this.trace.push(point(this.position));
+      if(d<=budget+1e-7){this.position=point(next);this.route.shift();budget-=d;}
+      else {this.position={x:this.position.x+(next.x-this.position.x)*budget/d,y:this.position.y+(next.y-this.position.y)*budget/d};budget=0;}
+      this.trace.push(point(this.position));this.revision++;
+    }
+    return !this.route.length;
+  }
+  public step(task:EmployeeTask,onDuty:boolean,nextShelf:()=>string|null,restock:(id:string)=>void,consult:()=>void):void {
+    if(!onDuty){this.reset(false);return;}
+    if(this.phase==="off_duty"||this.phase==="blocked")this.reset(true);
+    if(this.phase==="idle"){
+      if(task==="restock"){const shelf=nextShelf();if(!shelf)return;this.targetShelfId=shelf;this.start("to_storage");}
+      if(task==="cashier")this.start("to_checkout");
+      if(task==="consultation")this.start("to_consultation");
+      if(!this.phase.startsWith("to_"))return;
+    }
+    if(this.phase.startsWith("to_")){
+      if(!this.walk())return;
+      this.arrive();
+      return;
+    }
+    if(this.phase==="loading"&&--this.remainingMinutes===0)this.start("to_shelf");
+    else if(this.phase==="shelving"&&--this.remainingMinutes===0){if(this.targetShelfId)restock(this.targetShelfId);this.reset(true);}
+    else if(this.phase==="checkout_setup"&&--this.remainingMinutes===0)this.phase="cashier_ready";
+    else if(this.phase==="consultation_ready")consult();
+  }
+  public ready():boolean{return this.phase==="cashier_ready";}
+  public snapshot():EmployeeWorkSnapshot{return {mode:"physical-v1",phase:this.phase,position:point(this.position),route:this.route.map(point),targetShelfId:this.targetShelfId,remainingMinutes:this.remainingMinutes};}
+  public view():EmployeeWorkView{return {phase:this.phase,position:point(this.position),motionRevision:this.revision,walkTrace:this.trace.map(point),walkSpeedPxPerMinute:EMPLOYEE_WORK_SPEED,targetShelfId:this.targetShelfId,targetName:this.report.shelves.find(x=>x.containerId===this.targetShelfId)?.displayName??null,statusLabel:labels[this.phase]};}
+  public restore(raw:unknown,task:EmployeeTask,onDuty:boolean):void {
+    const fail=()=>{throw Error("INVALID_EMPLOYEE_WORK_SNAPSHOT");};
+    if(!raw||typeof raw!=="object"||Array.isArray(raw))return fail();
+    const s=raw as EmployeeWorkSnapshot;
+    const validPoint=(p:StoreAccessPoint)=>!!p&&typeof p==="object"&&Object.keys(p).sort().join(",")==="x,y"&&this.clear(p,p);
+    if(Object.keys(s).sort().join(",")!=="mode,phase,position,remainingMinutes,route,targetShelfId"||s.mode!=="physical-v1"||!PHASES.includes(s.phase)||!validPoint(s.position)||!this.nearest(s.position,true)||!Array.isArray(s.route)||s.route.length>3000||!s.route.every(validPoint)||!Number.isSafeInteger(s.remainingMinutes))return fail();
+    const rest=["to_storage","loading","to_shelf","shelving"].includes(s.phase);
+    const cash=["to_checkout","checkout_setup","cashier_ready"].includes(s.phase);
+    const consult=["to_consultation","consultation_ready"].includes(s.phase);
+    if((rest&&task!=="restock")||(cash&&task!=="cashier")||(consult&&task!=="consultation")||(!onDuty&&s.phase!=="off_duty")||(onDuty&&s.phase==="off_duty")|| (rest?typeof s.targetShelfId!=="string"||!this.report.shelves.some(x=>x.containerId===s.targetShelfId):s.targetShelfId!==null))return fail();
+    const max=s.phase==="loading"||s.phase==="shelving"?2:s.phase==="checkout_setup"?1:0;
+    if(max===0?s.remainingMinutes!==0:s.remainingMinutes<1||s.remainingMinutes>max)return fail();
+    const target=this.service(s.phase,s.targetShelfId);
+    if(s.phase.startsWith("to_")){
+      if(!target||!s.route.length||!same(s.route.at(-1)!,target))return fail();
+      let prev=s.position;
+      for(let i=0;i<s.route.length;i++){const next=s.route[i]!;if(!this.clear(prev,next)||same(prev,next)||!this.geometry.reachableCells.some(c=>same(c,next))||(i>0&&(Math.abs(prev.x-next.x)+Math.abs(prev.y-next.y)!==16)))return fail();prev=next;}
+    }else if(s.route.length||(target&&!same(s.position,target)))return fail();
+    this.position=point(s.position);this.route=s.route.map(point);this.phase=s.phase;this.targetShelfId=s.targetShelfId;this.remainingMinutes=s.remainingMinutes;this.trace=[];this.revision=0;
+  }
+}

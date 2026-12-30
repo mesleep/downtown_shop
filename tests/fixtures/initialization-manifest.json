@@ -30,7 +30,7 @@
       "source": "DATA_SCHEMA.md",
       "destination": "docs/DATA_SCHEMA.md",
       "sourceSha256": "8b675178f010488875689f4dce01e57c40dbc9b737e74452aa2baa42dd6ef904",
-      "repositorySha256": "d120661e32362b92e5b2888c7d740f039a27249f641fe04f5e6e9d191c82fcb0"
+      "repositorySha256": "ba503c3eab4b73f15f99125fd486b496513fea7ca2759787ba25de1d40998d41"
     },
     {
       "source": "ROADMAP.md",

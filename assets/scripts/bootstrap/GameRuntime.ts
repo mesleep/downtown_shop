@@ -1,3 +1,4 @@
+import type {EmployeeWorkMode} from "../application/employee/EmployeePhysicalWork";
 import type { StoreRoomProfile } from "../domain/layout/StoreLayoutTypes";
 import type { ConfigSource } from "../application/config/ConfigSource";
 import { LoadGameConfig } from "../application/config/LoadGameConfig";
@@ -158,6 +159,7 @@ export class GameRuntime {
     weatherRulesInput?: unknown | (() => Promise<unknown>),
     weatherBusinessRulesInput?: unknown | (() => Promise<unknown>),
     roomProfile?: StoreRoomProfile,
+    employeeWorkMode?:EmployeeWorkMode,
   ): Promise<GameRuntime> {
     if (GameRuntime.current !== null) {
       return GameRuntime.current;
@@ -177,7 +179,7 @@ export class GameRuntime {
       const weatherBusinessRulesRaw = typeof weatherBusinessRulesInput === "function"
         ? await (weatherBusinessRulesInput as () => Promise<unknown>)()
         : weatherBusinessRulesInput;
-      const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile);
+      const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode);
       GameRuntime.current = runtime;
       return runtime;
     })();
@@ -198,8 +200,9 @@ export class GameRuntime {
     weatherRulesRaw?: unknown,
     weatherBusinessRulesRaw?: unknown,
     roomProfile?: StoreRoomProfile,
+    employeeWorkMode?:EmployeeWorkMode,
   ): GameRuntime {
-    const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile);
+    const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode);
     GameRuntime.current = runtime;
     return runtime;
   }
@@ -353,6 +356,7 @@ export class GameRuntime {
     const route = buildStoreDynamicRoute(this.config, this.storeLayout, this.economy.shopId);
     this.navigation.setRegionOverride("scene_shop", region);
     this.customerSimulation.updateRoute(route);
+    this.employeeAutomation.reconcilePhysicalWork();
     let relocatedPlayer = false;
     if (this.navigation.getLocationSnapshot().regionId === "scene_shop") {
       const current = this.navigation.getLocationSnapshot().position;
@@ -576,6 +580,7 @@ export class GameRuntime {
     weatherRulesRaw?: unknown,
     weatherBusinessRulesRaw?: unknown,
     roomProfile?: StoreRoomProfile,
+    employeeWorkMode?:EmployeeWorkMode,
   ): GameRuntime {
     const balance = config.getBalance();
     const session = GameSession.createNew({
@@ -639,7 +644,8 @@ export class GameRuntime {
     if (employee === undefined) throw new Error("EMPLOYEE_CONFIG_MISSING");
     const startAbs = initialTime.dayIndex * 1440 + initialTime.minuteOfDay;
     const consultationService = new CustomerConsultationService(economy, config, customerSimulation, economy.shopId, startAbs, effectivePrice);
-    const employeeAutomation = new EmployeeAutomation(economy, config, customerSimulation, checkoutService, employee, startAbs, consultationService);
+    if(employeeWorkMode&&roomProfile!=="coarse80-v1")throw Error("EMPLOYEE_PHYSICAL_REQUIRES_COARSE");
+    const employeeAutomation = new EmployeeAutomation(economy, config, customerSimulation, checkoutService, employee, startAbs, consultationService,employeeWorkMode==="physical-v1"?storeLayout:undefined);
     employeeAutomation.advanceTo(startAbs);
     // Align checkout's processed minute with the new session even when the employee's default
     // task is not cashier; a fresh runtime is then immediately a valid unified-save capture point.

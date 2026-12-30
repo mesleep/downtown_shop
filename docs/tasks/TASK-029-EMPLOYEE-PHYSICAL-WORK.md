@@ -23,3 +23,8 @@ B：实际 Creator 3.8.8 Web Mobile 新独立18030 /town-shop-029/，桌面及�
 
 ### 用户补充（实施前）
 员工从仓库去货架应有抱货箱可见反馈；本阶段原型优先，使用简单几何箱，不制作正式图片。箱子仅 to_shelf/shelving 时显示，位置在腰胸而非头部，随真实朝向和步相略微起伏，向后走时放在身体后层。它表示正在搬运的工序意图，并非预扣/预留库存；账本仍在真实上架完成后更新。验收实拍搬货箱/非搬货隐藏。
+### 029A 真实核心验收（分支独立运行）
+实现 EmployeePhysicalWork 与真实 16px 可达格/32px clearance 的四邻 BFS；从真实脚位移动、按 80px/游戏分钟走折线路径，服务位置取实际 committed definition；收银优先后侧可达格。新 employee work state、统一存档 v8、legacy v6/v7 不变；未到位不占台，补货仅在 shelving 完成后重算真实计划并限12，空批无交易；切岗/离岗、布局提交清旧意图并复核脚位，统一现有结算。保留 original cost 与售价（physical 默认 keep）。
+实际比较同一商品、同一仓库、同一新局配置：默认零食架 first delivery 12游戏分钟；将同一架移至粗格 (col5,row6) 仍通过完整布局/顾客可达性验证，实际 first delivery 19分钟，折线路程更长。测试逐段确认与所有真实障碍净空32，只有 shelving 完成才减仓且每趟<=12。
+实际 7 项专门测试通过（包含 deterministic multi-minute、mid-walk exact save/restore、active checkout exact replay、角色切换、空仓/离岗、错误 v8 marker/路线拒绝、legacy v7 不变）；此前 6 项时全量 926/926，通过核心类型检查及内容3/3。最终全量另记。未运行 Creator UI，不伪造 Cocos meta；由合并分支真实 Editor 导入生成 EmployeePhysicalWork.ts.meta。单员工物理模式，不宣称多员工/技能/体力。
+最终全量实测：130文件、927/927通过（7.25s）；TypeScript核心检查成功、内容校验3/3。独立核心无浏览器/Cocos构建，合并视觉验收仍待父任务。
