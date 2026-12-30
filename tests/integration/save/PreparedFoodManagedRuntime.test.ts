@@ -2,7 +2,6 @@ import {describe,it,expect} from "vitest";
 import { GameRuntime } from "../../../assets/scripts/bootstrap/GameRuntime";
 import { PRODUCTION_GAME_CONFIG } from "../../fixtures/config/ProductionConfigFixture";
 import { EMPTY_UI_SEQUENCES,currentAbsMinute } from "../../fixtures/save/SaveRuntimeFixture";
-import { FOOD_RECIPES } from "../../../assets/scripts/domain/prepared-food/PreparedFoodCatalog";
 const config=PRODUCTION_GAME_CONFIG;
 const fresh=()=>GameRuntime.createNewFromConfig(config,undefined,undefined,undefined,"coarse80-v1","physical-v1","crowd-v1","management-v1","prepared-food-v1");
 const save={savedAt:"2026-12-30T08:00:00.000Z",saveId:"v11-food",uiSequences:EMPTY_UI_SEQUENCES};
