@@ -1,0 +1,317 @@
+{
+  "checks": [
+    {
+      "label": "new game actual coarse profile 8 by 7",
+      "pass": true,
+      "detail": {
+        "grid": {
+          "originX": 160,
+          "originY": 32,
+          "cellSize": 80,
+          "cols": 8,
+          "rows": 7
+        },
+        "layout": 4,
+        "roomProfile": "coarse80-v1"
+      }
+    },
+    {
+      "label": "actual known product with question and exact deadline",
+      "pass": true,
+      "detail": {
+        "req": {
+          "requestId": "consult_0001",
+          "customerId": "customer_000001",
+          "itemId": "item_bottled_water",
+          "kind": "availability",
+          "questionText": "请问还有瓶装矿泉水吗？",
+          "askedAtMinute": 515,
+          "status": "pending",
+          "answerText": null,
+          "answeredBy": null,
+          "answeredAtMinute": null,
+          "expiresAtMinute": 527,
+          "closedAtMinute": null
+        },
+        "c": {
+          "id": "customer_000001",
+          "status": "browsing",
+          "wait": 0,
+          "deadline": 0,
+          "location": {
+            "x": 520,
+            "y": 328
+          },
+          "leave": null,
+          "order": null
+        },
+        "model": {
+          "glyph": "consult",
+          "underlying": "consult",
+          "itemId": "item_bottled_water",
+          "timer": {
+            "kind": "consultation",
+            "deadline": 527,
+            "remaining": 12,
+            "fraction": 1
+          },
+          "question": true
+        },
+        "m": 515
+      }
+    },
+    {
+      "label": "actual pause retains authoritative timer",
+      "pass": true,
+      "detail": {
+        "p1": true,
+        "p2": true,
+        "m1": 515,
+        "m2": 515,
+        "t1": {
+          "kind": "consultation",
+          "deadline": 527,
+          "remaining": 12,
+          "fraction": 1
+        },
+        "t2": {
+          "kind": "consultation",
+          "deadline": 527,
+          "remaining": 12,
+          "fraction": 1
+        }
+      }
+    },
+    {
+      "label": "actual blocked high priority marker clear and reachable",
+      "pass": true,
+      "detail": {
+        "markers": [
+          {
+            "id": "customer_000002",
+            "model": {
+              "glyph": "checkout",
+              "underlying": "checkout",
+              "itemId": "item_biscuit",
+              "timer": null,
+              "question": false
+            },
+            "placement": {
+              "id": "customer_000002",
+              "x": 383.40919296540545,
+              "y": -79.0379724832768,
+              "visible": true
+            }
+          },
+          {
+            "id": "customer_000003",
+            "model": {
+              "glyph": "blocked",
+              "underlying": "queue",
+              "itemId": "item_bottled_water",
+              "timer": {
+                "kind": "patience",
+                "deadline": 597,
+                "remaining": 34,
+                "fraction": 0.85
+              },
+              "question": false
+            },
+            "placement": {
+              "id": "customer_000003",
+              "x": 435.5378380808899,
+              "y": 12.648919040444952,
+              "visible": true
+            }
+          },
+          {
+            "id": "customer_000004",
+            "model": {
+              "glyph": "consult",
+              "underlying": "consult",
+              "itemId": "item_potato_chips",
+              "timer": {
+                "kind": "consultation",
+                "deadline": 572,
+                "remaining": 9,
+                "fraction": 0.75
+              },
+              "question": true
+            },
+            "placement": {
+              "id": "customer_000004",
+              "x": 487.92,
+              "y": 23.840000000000003,
+              "visible": true
+            }
+          }
+        ],
+        "bubbles": [
+          {
+            "actorId": "customer_000004",
+            "key": "consult:consult_0004",
+            "text": "请问还有薯片吗？",
+            "priority": 100,
+            "repeat": true,
+            "anchor": {
+              "x": 678.64,
+              "y": 419.40000000000003
+            },
+            "x": 678.64,
+            "y": 446.40000000000003,
+            "width": 186,
+            "height": 38,
+            "fontSize": 20
+          }
+        ]
+      }
+    },
+    {
+      "label": "real queue blockage countdown shrinks",
+      "pass": true,
+      "detail": {
+        "before": {
+          "c": {
+            "id": "customer_000003",
+            "status": "walking_to_queue",
+            "wait": 3,
+            "deadline": 597,
+            "location": {
+              "x": 520,
+              "y": 376
+            },
+            "leave": null,
+            "order": "reserved"
+          },
+          "model": {
+            "glyph": "blocked",
+            "underlying": "queue",
+            "itemId": "item_bottled_water",
+            "timer": {
+              "kind": "patience",
+              "deadline": 597,
+              "remaining": 34,
+              "fraction": 0.85
+            },
+            "question": false
+          },
+          "m": 563,
+          "placement": {
+            "id": "customer_000003",
+            "x": 435.5378380808899,
+            "y": 12.648919040444952,
+            "visible": true
+          }
+        },
+        "after": {
+          "c": {
+            "id": "customer_000003",
+            "status": "walking_to_queue",
+            "wait": 4,
+            "deadline": 597,
+            "location": {
+              "x": 520,
+              "y": 376
+            },
+            "leave": null,
+            "order": "reserved"
+          },
+          "model": {
+            "glyph": "blocked",
+            "underlying": "queue",
+            "itemId": "item_bottled_water",
+            "timer": {
+              "kind": "patience",
+              "deadline": 597,
+              "remaining": 33,
+              "fraction": 0.825
+            },
+            "question": false
+          },
+          "m": 564,
+          "placement": {
+            "id": "customer_000003",
+            "x": 468.1525247973634,
+            "y": 28.95626239868168,
+            "visible": true
+          }
+        },
+        "markers": [
+          {
+            "id": "customer_000002",
+            "model": {
+              "glyph": "checkout",
+              "underlying": "checkout",
+              "itemId": "item_biscuit",
+              "timer": null,
+              "question": false
+            },
+            "placement": {
+              "id": "customer_000002",
+              "x": 383.40919296540545,
+              "y": -77.1445964827027,
+              "visible": true
+            }
+          },
+          {
+            "id": "customer_000003",
+            "model": {
+              "glyph": "blocked",
+              "underlying": "queue",
+              "itemId": "item_bottled_water",
+              "timer": {
+                "kind": "patience",
+                "deadline": 597,
+                "remaining": 33,
+                "fraction": 0.825
+              },
+              "question": false
+            },
+            "placement": {
+              "id": "customer_000003",
+              "x": 468.1525247973634,
+              "y": 28.95626239868168,
+              "visible": true
+            }
+          },
+          {
+            "id": "customer_000004",
+            "model": {
+              "glyph": "consult",
+              "underlying": "consult",
+              "itemId": "item_potato_chips",
+              "timer": {
+                "kind": "consultation",
+                "deadline": 572,
+                "remaining": 8,
+                "fraction": 0.6666666666666666
+              },
+              "question": true
+            },
+            "placement": {
+              "id": "customer_000004",
+              "x": 423.33596159802255,
+              "y": 20.339352799595613,
+              "visible": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "actual visible marker rectangles never overlap",
+      "pass": true,
+      "detail": {
+        "overlap": false,
+        "observations": 85
+      }
+    },
+    {
+      "label": "no page/network errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "url": "http://127.0.0.1:18037/town-shop-040-final/"
+}
