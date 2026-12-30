@@ -63,7 +63,7 @@ export class EmployeeManagementView {
     if(!c){
       const allowed=!!this.actions.recruit&&!!this.actions.canRecruit?.(candidate);
       text("CandidateSkills",`收银 ${candidate.skills.cashier/100}%  补货 ${candidate.skills.restock/100}%  制作 ${candidate.skills.cook/100}%  服务 ${candidate.skills.service/100}%`,top-row*5);
-      text("RecruitmentInfo",allowed?"确认工资后招聘；实际岗位需另分配":"暂无已接通的工作容量／招聘入口",top-row*6,0,w-45,allowed?ACCENT:WARN);
+      text("RecruitmentInfo",allowed?(this.actions.soloStart?"招聘后安排可用岗位，可在员工管理调整":"确认工资后招聘；实际岗位需另分配"):"暂无已接通的工作容量／招聘入口",top-row*6,0,w-45,allowed?ACCENT:WARN);
       button("确认招聘",0,top-row*7,w*.4,()=>{if(this.actions.recruit?.(candidate,draft))this.select("staff",contracts.length);else{this.message="招聘失败·无可用工作容量";this.render();}},!allowed);
     }else{
       const y=top-row*5;
