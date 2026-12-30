@@ -14,3 +14,8 @@ Wallpaper, floor finishes and wall decorations SHALL be independently configurab
 #### Scenario: Renovate a store
 - **WHEN** the player changes finish or hangs eligible wall decor
 - **THEN** the prototype visibly reflects the selected finish and actual configured benefit while preserving walkable cells and service slots.
+### Requirement: Configurable store audio ambience
+A speaker facility SHALL support configurable coverage, mount type and audio controls, with an optional bounded experience benefit only for covered visitors while active; absent audio assets SHALL be identified as a prototype placeholder.
+#### Scenario: Audio ambience is toggled
+- **WHEN** speaker configuration is changed or switched off
+- **THEN** the ambience coverage and eligibility reflect its actual state without inventing revenue or playback.
