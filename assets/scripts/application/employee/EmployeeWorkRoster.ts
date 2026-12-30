@@ -22,7 +22,7 @@ export class EmployeeWorkRoster {
     if(!Number.isInteger(capacity)||capacity<1||capacity>4||!employment.getContract(primary.definition.id))throw Error("INVALID_EMPLOYEE_ROSTER");
     this.workers.set(primary.definition.id,primary);
   }
-  public getAutomations(){return [...this.workers.values()].sort((a,b)=>a.definition.id.localeCompare(b.definition.id));}
+  public getAutomations(){return Array.from(this.workers.values()).sort((a,b)=>a.definition.id.localeCompare(b.definition.id));}
   public getAutomation(id:string){return this.workers.get(id)??null;}
   private isActive(id:string){return this.employment.getContract(id)?.status!=="resigned";}
   private canRelease(id:string){return this.checkout.getOperatorId()!==id||this.checkout.getActive()===null;}
@@ -96,8 +96,8 @@ export class EmployeeWorkRoster {
       if(matches.some(m=>!m||Number(m[1])<1||Number(m[1])>=s.nextRestockSequence))throw Error("INVALID_ROSTER_TRANSFER_SEQUENCE");
       next.set(candidate.definition.id,worker);
     }
-    if(this.employment.getContracts().some(c=>!next.has(c.employeeId))||[...next].filter(([id])=>this.isActive(id)).length>this.capacity)throw Error("INVALID_ROSTER_SNAPSHOT");
-    for(const role of physicalRoles)if([...next.values()].filter(e=>this.isActive(e.definition.id)&&e.getTask()===role).length>1)throw Error("INVALID_ROSTER_ROLE_CONFLICT");
+    if(this.employment.getContracts().some(c=>!next.has(c.employeeId))||Array.from(next).filter(([id])=>this.isActive(id)).length>this.capacity)throw Error("INVALID_ROSTER_SNAPSHOT");
+    for(const role of physicalRoles)if(Array.from(next.values()).filter(e=>this.isActive(e.definition.id)&&e.getTask()===role).length>1)throw Error("INVALID_ROSTER_ROLE_CONFLICT");
     const operator=this.checkout.getOperatorId();
     if(operator&&operator!=="player"){
       const worker=next.get(operator),state=worker?.getPresentationState();

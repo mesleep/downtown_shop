@@ -52,8 +52,8 @@ export class EmploymentService implements EmploymentProfile {
       this.candidates.set(c.definition.id,{definition:{...c.definition},expectedWageCents:c.expectedWageCents,skills:{...c.skills}});
     }
   }
-  public getCandidates(){return [...this.candidates.values()].map(c=>({...c,definition:{...c.definition},skills:{...c.skills}}));}
-  public getContracts(){return [...this.contracts.values()].map(copy);}
+  public getCandidates(){return Array.from(this.candidates.values()).map(c=>({...c,definition:{...c.definition},skills:{...c.skills}}));}
+  public getContracts(){return Array.from(this.contracts.values()).map(copy);}
   public getContract(id:string){const c=this.contracts.get(id);return c?copy(c):null;}
   public getBills():readonly EmploymentWageBill[]{return this.bills.map(b=>({...b}));}
   public getLastProcessedMinute(){return this.lastMinute;}
@@ -172,7 +172,7 @@ export class EmploymentService implements EmploymentProfile {
       const latest=bills.filter(b=>b.employeeId===c.employeeId).sort((a,b)=>b.dayIndex-a.dayIndex)[0];
       if(c.lastActualWageCents!==(latest?(latest.status==="paid"?latest.amountCents:0):null))return fail();
     }
-    for(const e of ledger)if(e.type==="expense"&&[...contracts.keys()].some(id=>e.transactionId.startsWith("expense:wage_"+id+"_day_"))&&!bills.some(b=>"expense:"+b.billId===e.transactionId))return fail();
+    for(const e of ledger)if(e.type==="expense"&&Array.from(contracts.keys()).some(id=>e.transactionId.startsWith("expense:wage_"+id+"_day_"))&&!bills.some(b=>"expense:"+b.billId===e.transactionId))return fail();
     this.contracts=contracts;this.bills=bills;this.lastMinute=last;
   }
 }

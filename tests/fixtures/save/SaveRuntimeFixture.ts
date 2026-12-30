@@ -35,7 +35,7 @@ export function advanceSaveRuntimeOneMinute(runtime: GameRuntime): void {
   runtime.syncEventWeatherInfluences();
   runtime.customerSimulation.advanceTo(absMinute);
   runtime.consultationService.advanceTo(absMinute);
-  runtime.employeeAutomation.advanceTo(absMinute);
+  if(runtime.employeeRoster)runtime.employeeRoster.advanceTo(absMinute);else runtime.employeeAutomation.advanceTo(absMinute);
   runtime.checkoutService.advanceTo(absMinute);
   runtime.operatingFinance.advanceTo(absMinute);
 }

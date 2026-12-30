@@ -176,7 +176,7 @@ export class StoreEnvironmentService {
         const contribution=Math.max(0,Math.round(250*(1-distance/(cell*2))));
         floorByCatalog.set(instance.catalogId,Math.max(floorByCatalog.get(instance.catalogId)??0,contribution));
       }
-      bonus+=[...floorByCatalog.values()].reduce((a,b)=>a+b,0);
+      bonus+=Array.from(floorByCatalog.values()).reduce((a,b)=>a+b,0);
       for(const a of this.state.shelfAttachments)if(a.hostId===host.id)bonus+=SHELF_REWARDS[a.kind].bonusBps;
       const slots=this.getWallSlots();
       for(const a of this.state.wallDecorations){
