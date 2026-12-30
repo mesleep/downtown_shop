@@ -1,1 +1,4 @@
 See TASK-038. Actual consultation text and observed state changes only; independent presentation lifetime, no simulation/storage/random changes; screen-space anchor from rendered actor.
+
+### In-world consultation as service strategy
+Physical consultation employees must route on reachable floor cells to a live pending customer's nearby unobstructed cell, not the entrance. Re-evaluate target on movement/expiry, serve only after arriving, spend at least one simulation minute; roles, layout and save recovery safely cancel/replan. Player response likewise requires nearby actual customer and unobstructed segment. Unanswered timeout feeds the existing patience/departure/experience system once, without undoing paid or checkout orders. Integrate with the existing request and roster services; no duplicate source of truth or artificial stats.

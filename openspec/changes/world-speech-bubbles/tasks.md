@@ -2,3 +2,7 @@
 - [ ] Implement reusable actor speech anchor/view and deterministic actual customer speech policy.
 - [ ] Connect runtime and validate actual browser desktop/touch, no state changes.
 - [ ] Remove legacy HUD consultation count/control and verify specific actual-customer response by bubble/actor.
+
+## Consultation service strategy (user addition, 16:56)
+- [ ] Replace remote entrance answering with real nearby customer approach and service for consultation-role employees, safe dynamic routing and cancellation; player requires proximity and clear route.
+- [ ] Connect unanswered expiry to existing customer patience, satisfaction and leaving statistics; preserve paid/checkout orders and old-save recovery; verify deterministic cases and real preview.
