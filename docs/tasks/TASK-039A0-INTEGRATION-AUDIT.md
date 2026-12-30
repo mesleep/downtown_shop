@@ -45,3 +45,4 @@
 - v12必填playerWork/workClaims，严格实际claim/角色/目标/时钟/位置/批次序号、布局不回退、真实历史转移来源最大12件；restore一次采用、旧档不迁移。独立MANUAL_WORK_MAIN_KEY/BACKUP_KEY，默认/旧slot拒绝v12，新slot拒绝v11，避免转错storage。同源040没有改动。
 - 实际测试（不伪造坐标）：真实导航走仓库，loading/carrying/shelving三阶段JSON统一恢复、两个真实员工争抢，玩家先上架12件真实仓减12架增12、钱包不变；同lane第二员工认领，玩家被拒绝，改岗释放；玩家到实际收银台，自然来客进入真实订单，drain完成同一账本只收一次，当前分钟不可抢、下一真实员工走到并接手，玩家再实际搬货；取消未提交意图无变化。另测员工真实到架有transfer且争抢失败、伪造瞬时/错误owner/未来分钟拒绝；v12损坏section/位置/clock/lease拒绝，v11旧slot原字节未变。
 - typecheck:core通过，专项3/3；全量151文件1036/1036（--testTimeout 20000）。未改Bootstrap/ShopUi/ShopView/WorldView，未启用公开新预览、不动040存档，无push。实际用户UI和触屏/微信验收待A0-2；员工下班旧取消、零员工、岗位优先级、强制休息、玩家做餐仍不宣称完毕。
+- actual Creator 3.8.8 Web Mobile build log Finished in 7s（既有CLI exit36），真实生成 ManualWorkRuntime.ts.meta；未运行新UI浏览器验收，因为新入口尚未接线。
