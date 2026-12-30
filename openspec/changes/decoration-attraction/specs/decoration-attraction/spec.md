@@ -9,3 +9,8 @@ Shelf-mounted decorations SHALL require an unlocked level and a valid stable she
 #### Scenario: Mount earned decoration
 - **WHEN** an unlocked player mounts a reward on an eligible shelf
 - **THEN** the local attraction may increase while footprint, capacity and traversable/service cells remain unchanged.
+### Requirement: Replaceable interior finishes and wall decorations
+Wallpaper, floor finishes and wall decorations SHALL be independently configurable and SHALL NOT add ground occupancy; wall decorations may affect local attraction and finishes may yield a bounded experience benefit.
+#### Scenario: Renovate a store
+- **WHEN** the player changes finish or hangs eligible wall decor
+- **THEN** the prototype visibly reflects the selected finish and actual configured benefit while preserving walkable cells and service slots.
