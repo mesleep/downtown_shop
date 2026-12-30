@@ -9,3 +9,9 @@ Actual business events SHALL provide clear positive feedback and reporting; upgr
 #### Scenario: Daily progress
 - **WHEN** a business day ends
 - **THEN** the player can see actual operating results and a concrete next investment goal.
+
+### Requirement: Viable early investment paths
+The player SHALL be free to prioritize scale, automation, or staffing in early growth. Their distinct costs, effort, and cash-flow consequences SHALL be observable and no single path is mandatory.
+#### Scenario: Choosing staff instead of equipment
+- **WHEN** a player elects to recruit instead of buying the first checkout upgrade
+- **THEN** the choice remains available with real wage costs and service capacity, rather than an artificial progression lock.
