@@ -880,13 +880,14 @@ export class ShopView {
       addShopBox(root, "Dashboard", { x, y: y(0.5), width, height }, { fill: shopColor("inkPanel"), radius: 12 });
     }
     const titleSize = compact ? 17 : 21;
-    modal.addLabel("Station", view.stationOccupied ? "自动收银" : "暂离", titleSize, left, y(0.1), inner, 28, GREEN);
+    const manual=this.controller.isManualWork(),owner=view.occupiedBy,release=this.controller.getManualCheckoutRelease();
+    modal.addLabel("Station", manual ? (owner==="player"?"你正在收银":owner?"员工收银中":"收银台空闲") : view.stationOccupied ? "自动收银" : "暂离", titleSize, left, y(0.1), inner, 28, GREEN);
     modal.addLabel("Waiting", `排队 ${view.waitingCount}    已结 ${view.completedCount} 笔`, titleSize, left, y(0.1), inner, 28, TEXT, Label.HorizontalAlign.RIGHT);
     if (active === null) {
       const last = this.controller.getLastOfficialCheckoutResult();
       modal.addLabel("Idle", view.waitingCount ? "顾客正在走来" : "等待顾客", compact ? 22 : 28,
         left, y(0.46), inner, 36, TEXT, center);
-      modal.addLabel("LastSale", last ? `上一笔   +${formatYuan(last.revenueCents)}` : "顾客到达后自动结账",
+      modal.addLabel("LastSale", last ? `上一笔   +${formatYuan(last.revenueCents)}` : manual ? (owner ? "顾客到台后开始结账" : "先安排收银人员") : "顾客到达后自动结账",
         titleSize, left, y(0.65), inner, 30, last ? GREEN : MUTED, center);
     } else {
       const shown = compact ? 2 : 3;
@@ -926,7 +927,6 @@ export class ShopView {
     }
     const buttonY = bottom - (compact ? 30 : 38);
     const buttonHeight = compact ? 42 : 50;
-    const manual=this.controller.isManualWork(),owner=view.occupiedBy,release=this.controller.getManualCheckoutRelease();
     addShopButton(root,{
       name:"OfficialLeaveStation",box:{x:left,y:buttonY,width,height:buttonHeight},text:manual?(owner==="player"?(release==="draining"?"正在交接":active?"本单完成后离岗":"离开收银台"):owner?"员工收银中 · 关闭":"开始收银"):"离开收银台",fontSize:titleSize,tone:"wood",
       onClick:()=>{if(manual&&!owner){this.act(()=>this.controller.enterManualCheckout());return;}this.controller.leaveCheckoutStation();this.afterAction();},

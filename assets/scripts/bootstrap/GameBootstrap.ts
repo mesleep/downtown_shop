@@ -857,9 +857,15 @@ export class GameBootstrap extends Component {
       const region = runtime.navigation.getCurrentRegion();
       const doors = ((region as unknown as { doors?: readonly { id: string; enabled?: boolean }[] }).doors ?? []);
       const isDoor = candidate !== null && doors.some((door) => door.id === candidate.target.id && door.enabled !== false);
-      debugView.setInteractionPrompt(
-        candidate === null || isDoor ? null : getInteractionPrompt(candidate.target),
-      );
+      const work = runtime.manualWork?.playerWork.getView();
+      const prompt = work && (work.phase === "loading" || work.phase === "shelving") ? null
+        : work?.phase === "carrying" ? (candidate?.target.type === "shelf" ? "目标货架旁上架" : null)
+        : runtime.manualWork && runtime.checkoutService.getOperatorId() === "player" ? "安全离岗"
+        : candidate === null || isDoor ? null
+        : runtime.manualWork && candidate.target.type === "storage" ? "选择装箱计划"
+        : runtime.manualWork && candidate.target.type === "checkout" ? "收银台工作"
+        : getInteractionPrompt(candidate.target);
+      debugView.setInteractionPrompt(prompt);
     }
     this.syncTownPresentation();
     this.syncManualWorkPresentation();

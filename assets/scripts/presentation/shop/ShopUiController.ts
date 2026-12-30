@@ -700,11 +700,11 @@ export class ShopUiController {
   /** D05：只保留当前阶段的一句引导；首次真实成交后消失，不再常驻地图底部。 */
   public getGuidance(regionId?: string): string {
     if (this.economy.getCompletedSales() > 0) return "";
-    if (this.economy.getTotalShelfQuantity() > 0) return "3 / 3   到收银台或等店员收款";
+    if (this.economy.getTotalShelfQuantity() > 0) return this.manualWork ? "3 / 3   到收银台亲自收银，或安排员工收银" : "3 / 3   到收银台或等店员收款";
     if (this.economy.getWarehouseTotalQuantity() > 0) {
       if (regionId === "scene_market") return "2 / 3   从左侧出口回老街，回店上架";
       if (regionId === "scene_old_street") return "2 / 3   从批发部向左上走，回小城杂货补货";
-      return "2 / 3   到货架旁一键补货";
+      return this.manualWork ? (this.manualWork.playerWork.getView().phase === "carrying" ? "2 / 3   带货箱到目标货架，交互上架" : "2 / 3   先到仓库装箱，再到目标货架上架") : "2 / 3   到货架旁一键补货";
     }
     if (regionId === "scene_old_street") return "1 / 3   从杂货店往右下走，到小镇批发部门口交互";
     if (regionId === "scene_market") return "1 / 3   摊位仅展示，到市场中央批发柜台统一采购";

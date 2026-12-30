@@ -10,3 +10,6 @@
 
 ## A0-2正式接线细化（代码前）
 基线bc4836e（v12核心及真实WorkClaims/guard已合），明确只在 H5 pathname /town-shop-039a0/ 或显式 query manualWork=1 启用manual-work-v1（旧040/038默认v11），存档双key用核心导出 MANUAL_WORK_MAIN_KEY/BACKUP_KEY；本地验证使用18041独立同源，不复制旧档。Controller只在v12包装真实API，自己释放库存Modal pause后开始装箱，失败重新取得本Modal令牌。货架若正在携货通过Bootstrap实际E调用beginShelving；不对应拒绝。未携货可查看定价/库存但无直接上下架/一键补货。收银员工占台只读，玩家占台关闭/离开为requestCheckoutRelease；显式取消当前真实订单需二次确认，不能取消别人的单；收银状态和实际 owner 反馈。UI按钮不绕domain guard。实际world target取committed layout模块/interaction point，绑定真实player node和动画；HUD仅active显示取消/安全交接，实际结果由唯一planId显示一次。所有新行为仅runtime.manualWork存在时接线，旧行为保留。核心已强制禁移动及离店、装修提交；UI提前拒绝并说明。
+
+## 真机H5首轮后的文案修正（实施前）
+桌面及窄横屏截图显示 v12 遗留了“到货架旁一键补货”“查看库存区”（携箱时）以及本人占台仍叫“自动收银”的旧文案。仅在 manualWork 模式修正为仓库装箱→目标货架上架、实际工作阶段提示和本人/员工身份；旧 v11 保持原字串及行为。无存档或经营逻辑改动。
