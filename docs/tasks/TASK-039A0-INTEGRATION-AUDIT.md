@@ -34,3 +34,8 @@
 4. B/C/零员工/玩家咨询与热食：后续独立安全调度才改变员工下班/调岗drain，因其旧实现先reset再leaveStation，不能在A0同时隐式改而造成演员消失/服务延续却无人。实际玩家咨询038已有邻点E，但A0 busy guard使其不能同时答；完整claim与制作尚未启用。零员工需要重构必填primary并新schema，员工体力policy也需正式调度；此次只保留已写核心，非用户完成承诺。
 
 **本次交付状态：AUDIT/DESIGN ONLY。** 未修改Runtime/Save/Bootstrap/ShopUi/employee任何共享源，未运行游戏变更、未清存档、未推送。根决定下一步唯一集成者；建议先做1，明确可验证完整v12核心再接UI。
+
+## 6. WorkClaims核心合并后核对（根 ba0b668）
+已读实际 WorkClaims.ts：构造 actorIds，支持registerActor/removeActor、resourceClaim(jobKey)、activeClaim(actorId)、tryClaim(actorId,{role,jobKey,targetId,availableSinceMinute,deadlineMinute},minute)、markEngaged/markProgress、requestDrain、release(actorId,jobKey,minute,safeBoundary)、restoreSnapshot(raw,minute)。A0仅使用此权威表，不创建WorkScheduler策略对象、不启用B0。snapshot仅schemaVersion与claims，actor集合由player+真实已恢复合同/roster身份重建；招聘成功时registerActor（提前注册失败则不得承诺招聘，后续失败应回收新actor），已离职且无lease可移除，恢复必须拒绝离职持有lease。
+- 实际WorkClaim没有executorJobId，targetId对restock可独立于shop key，应保持真实shelfContainerId。不要为了适配A0改动刚合并的B基础schema或另建权威map。PlayerWorkService本身唯一拥有jobId和序号，扩展claim port的tryClaim/owns/release末尾targetShelfId（兼容旧fixtures），adapter仅在同步服务调用中核对actor+resource+role+target，jobId由PlayerWork严格校验/真实交易对账；当前begin时claim已占用而job尚未写入是同一同步命令，无异步可插入。统一save交叉校验精确唯一active job与同一角色、实际目标lease（不虚构claim中另有jobId）。有相同目标的旧job已取消/完成后不再有任何回调；不会从UI直接调用adapter。若将来B增加异步执行，需要真正引入持久executor identity并升级schema。
+- 新claim从当前绝对分钟创建 deadline=null、availableSinceMinute=minute；开始实际装卸 markEngaged，真实进度 markProgress，完成或未提交取消 release(...,true)。员工到点还需检查 phase/target 与claim，离岗/无路/改岗后安全释放，restore只恢复并验证而不重新tryClaim。同一表也可在A0玩家checkout占台时认领checkout:shop_main，targetId使用真实固定checkout实例；若先只给搬运lane使用此表，必须通过Runtime强制checkout operator互斥并明确B才引入收银claim，不能用两套lease宣称统一全部资源。
