@@ -58,7 +58,6 @@ import { CheckoutCashFeedbackView } from "../presentation/checkout/CheckoutCashF
 import { CheckoutPresentationTracker } from "../presentation/checkout/CheckoutPresentationTracker";
 import { resolveContinuousCheckoutProgress } from "../presentation/checkout/PresentationClock";
 import { EmployeeControlView } from "../presentation/employee/EmployeeControlView";
-import { ConsultationControlView } from "../presentation/customer/ConsultationControlView";
 import { EmployeeWorldView } from "../presentation/employee/EmployeeWorldView";
 import { PreparedFoodManagementView } from "../presentation/prepared-food/PreparedFoodManagementView";
 import { EmployeeManagementView } from "../presentation/employee/EmployeeManagementView";
@@ -178,7 +177,6 @@ export class GameBootstrap extends Component {
   /** 已从 resources/weather 读取的天气/季节经营 TUNING（TASK-010C）；undefined 时使用内置默认镜像。 */
   private weatherBusinessRulesRaw: unknown = undefined;
   private employeeControlView: EmployeeControlView | null = null;
-  private consultationControlView: ConsultationControlView | null = null;
   private keyboardInput: KeyboardInput | null = null;
   private playerInput: CompositePlayerInput | null = null;
   private playerController: PlayerController | null = null;
@@ -517,8 +515,6 @@ export class GameBootstrap extends Component {
     this.employeeWorldView = null;
     this.employeeControlView?.destroy();
     this.employeeControlView = null;
-    this.consultationControlView?.destroy();
-    this.consultationControlView = null;
     this.cameraController = null;
     this.cameraHeldKeys.clear();
     this.cameraDrag = null;
@@ -590,7 +586,7 @@ export class GameBootstrap extends Component {
       this.employeeWorldView.setCounterRegion(runtime.navigation.getCurrentRegion());
       this.employeeWorldView.sync(runtime.employeeAutomation.getPresentationState());
       this.syncAdditionalEmployeeWorldViews(runtime,0);
-      this.customerWorldView = new CustomerWorldView(worldView.root, runtime.customerSimulation, pixelArt,runtime.consultationService);
+      this.customerWorldView = new CustomerWorldView(worldView.root, runtime.customerSimulation, pixelArt,runtime.consultationService,(actorId,requestId)=>this.answerCustomerConsultation(actorId,requestId));
       this.customerWorldView.sync();
     }
     // TASK-009H：收银进度条与完成追踪只读同一 runtime 的 CheckoutService；baseline=当前已完成笔数，
@@ -657,26 +653,6 @@ export class GameBootstrap extends Component {
         else this.autoSaveIfSafe(true);
       } else automation.assignTask(task);
       return automation.getTask();
-    });
-    this.consultationControlView?.destroy();
-    this.consultationControlView = new ConsultationControlView(this.node, viewport.width, viewport.height, () => {
-      const rt = this.runtime;
-      if (rt === null) return null;
-      const shopRegionId = rt.config.getCustomerRoute(rt.economy.shopId).regionId;
-      if (rt.navigation.getCurrentRegion().id !== shopRegionId) return null;
-      const time = rt.session.getTime();
-      const answer = rt.consultationService.answerOldest("player", time.dayIndex * 1440 + time.minuteOfDay);
-      if (answer) {
-        const bonus = rt.config.getCustomerSpawnRules().consultationAnswerBonusMinutes;
-        const effect = bonus ? `\n顾客浏览或等待时间最多延长 ${bonus} 分钟` : "";
-        this.debugView?.showMessage(`已回复顾客：${answer.answerText}${effect}`);
-      }
-      return answer?.answerText ?? null;
-    }, () => {
-      const rt = this.runtime;
-      if (rt === null) return [];
-      const shopRegionId = rt.config.getCustomerRoute(rt.economy.shopId).regionId;
-      return rt.navigation.getCurrentRegion().id === shopRegionId ? rt.consultationService.getPending() : [];
     });
     debugView.bindWorld(region.displayName, joystickState);
     this.shopUi = new ShopUiController(runtime.session, runtime.economy, runtime.config, runtime.checkoutService, runtime.operatingFinance, (supplierId) => runtime.worldEvents.isSupplierAvailable(supplierId),()=>runtime.customerSimulation.getCustomerExperience());
@@ -867,7 +843,6 @@ export class GameBootstrap extends Component {
     const employee=runtime.employeeAutomation;
     this.employeeControlView?.refresh({...employee.getPresentationState(), trust:employee.getTrust(),
       leave:Math.max(0,employee.getLeaveUntil()-employee.getLastProcessedMinute())}, inConsultShop && !this.isManagementPanelOpen());
-    this.consultationControlView?.refresh(inConsultShop && !this.isManagementPanelOpen() ? runtime.consultationService.getPendingCount() : 0);
     debugView.refresh();
   }
 
@@ -878,6 +853,9 @@ export class GameBootstrap extends Component {
     }
     const candidate = runtime.navigation.getNearbyInteraction();
     if (candidate === null) {
+      const position=runtime.navigation.getLocationSnapshot().position;
+      const pending=runtime.consultationService.getPending().filter(r=>runtime.consultationService.canAnswerAt(r.requestId,position,runtime.storeLayout));
+      if(pending[0]&&this.answerCustomerConsultation(pending[0].customerId,pending[0].requestId,true))return;
       this.debugView?.showMessage(runtime.navigation.getCurrentRegion().id === "scene_market"
         ? "摊位仅展示，请到市场中央的批发柜台进货。" : "附近没有可交互目标。");
       return;
@@ -1491,7 +1469,7 @@ export class GameBootstrap extends Component {
     this.customerWorldView = null;
     const shopRegionId = runtime.config.getCustomerRoute(runtime.economy.shopId).regionId;
     if (runtime.navigation.getCurrentRegion().id !== shopRegionId) return;
-    this.customerWorldView = new CustomerWorldView(worldRoot, runtime.customerSimulation, PixelArtLibrary.getCurrent(),runtime.consultationService);
+    this.customerWorldView = new CustomerWorldView(worldRoot, runtime.customerSimulation, PixelArtLibrary.getCurrent(),runtime.consultationService,(actorId,requestId)=>this.answerCustomerConsultation(actorId,requestId));
     this.customerWorldView.sync();
   }
 
@@ -1818,6 +1796,26 @@ export class GameBootstrap extends Component {
     }
   }
 
+  /** Scene-specific interaction: never answer a different customer's request or remotely. */
+  private answerCustomerConsultation(actorId:string,requestId:string, quiet=false):boolean {
+    const rt=this.runtime;
+    if(!rt||rt.session.isPaused()||this.sceneTransitionPending||this.exteriorEditor?.isOpen===true||
+      this.shopUi?.isOpen()===true||this.saveMenuView?.isOpen()===true||this.shopOperationModal!==null||this.isManagementPanelOpen())return false;
+    if(rt.navigation.getCurrentRegion().id!==rt.config.getCustomerRoute(rt.economy.shopId).regionId)return false;
+    if(!rt.consultationService.getPending().some(r=>r.customerId===actorId&&r.requestId===requestId))return false;
+    const t=rt.session.getTime(),position=rt.navigation.getLocationSnapshot().position;
+    const result=rt.consultationService.answerAt(requestId,"player",t.dayIndex*1440+t.minuteOfDay,position,rt.storeLayout);
+    if(!result){
+      if(!quiet)this.debugView?.showMessage("请走到顾客身边再回应。");
+      return false;
+    }
+    this.hideCustomerIntent();
+    this.debugView?.showMessage("已回复顾客："+result.answerText);
+    this.syncCustomerSpeech(0);
+    this.autoSaveIfSafe(true);
+    return true;
+  }
+
   public getWorldSpeechDebugState(){return this.customerWorldView?.getSpeechDebugState()??[];}
   private syncCustomerSpeech(deltaSeconds:number):void{
     this.customerWorldView?.syncSpeech(this.getViewportSize(),deltaSeconds, this.exteriorEditor?.isOpen!==true&&this.shopUi?.isOpen()!==true&&this.saveMenuView?.isOpen()!==true&&this.shopOperationModal===null&&!this.isManagementPanelOpen());
@@ -1896,6 +1894,8 @@ export class GameBootstrap extends Component {
       this.hideCustomerIntent();
       return;
     }
+    const request=runtime.consultationService.getPending().find(r=>r.customerId===hit);
+    if(request&&this.answerCustomerConsultation(hit,request.requestId))return;
     if (this.selectedIntentCustomerId === hit) {
       this.hideCustomerIntent();
       return;
