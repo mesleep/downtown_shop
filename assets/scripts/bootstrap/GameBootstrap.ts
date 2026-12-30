@@ -362,6 +362,7 @@ export class GameBootstrap extends Component {
       // TASK-009H：暂停冻结收银进度/完成保持计时/收款特效；不 observe 新成交。
       this.syncCheckoutPresentation(0, true);
       // TASK-009K：暂停时卡片仍跟随冻结的可见位置，提示计时不推进。
+      this.syncCustomerSpeech(0);
       this.syncCustomerIntent(0);
       this.refreshHud();
       return;
@@ -404,6 +405,7 @@ export class GameBootstrap extends Component {
     // TASK-009E: only non-paused frames reach here; pass real frame delta so walk phases advance by time,
     // while position deltas (inside sync) decide whether a character is actually walking.
     this.customerWorldView?.sync(deltaTime);
+    this.syncCustomerSpeech(deltaTime);
     // TASK-009K：卡片跟随顾客可见位置；首次有顾客时轻提示一次；不暂停模拟。
     this.syncCustomerIntent(deltaTime);
     const employeeRuntime = GameRuntime.peek();
@@ -588,7 +590,7 @@ export class GameBootstrap extends Component {
       this.employeeWorldView.setCounterRegion(runtime.navigation.getCurrentRegion());
       this.employeeWorldView.sync(runtime.employeeAutomation.getPresentationState());
       this.syncAdditionalEmployeeWorldViews(runtime,0);
-      this.customerWorldView = new CustomerWorldView(worldView.root, runtime.customerSimulation, pixelArt);
+      this.customerWorldView = new CustomerWorldView(worldView.root, runtime.customerSimulation, pixelArt,runtime.consultationService);
       this.customerWorldView.sync();
     }
     // TASK-009H：收银进度条与完成追踪只读同一 runtime 的 CheckoutService；baseline=当前已完成笔数，
@@ -1489,7 +1491,7 @@ export class GameBootstrap extends Component {
     this.customerWorldView = null;
     const shopRegionId = runtime.config.getCustomerRoute(runtime.economy.shopId).regionId;
     if (runtime.navigation.getCurrentRegion().id !== shopRegionId) return;
-    this.customerWorldView = new CustomerWorldView(worldRoot, runtime.customerSimulation, PixelArtLibrary.getCurrent());
+    this.customerWorldView = new CustomerWorldView(worldRoot, runtime.customerSimulation, PixelArtLibrary.getCurrent(),runtime.consultationService);
     this.customerWorldView.sync();
   }
 
@@ -1816,6 +1818,10 @@ export class GameBootstrap extends Component {
     }
   }
 
+  public getWorldSpeechDebugState(){return this.customerWorldView?.getSpeechDebugState()??[];}
+  private syncCustomerSpeech(deltaSeconds:number):void{
+    this.customerWorldView?.syncSpeech(this.getViewportSize(),deltaSeconds, this.exteriorEditor?.isOpen!==true&&this.shopUi?.isOpen()!==true&&this.saveMenuView?.isOpen()!==true&&this.shopOperationModal===null&&!this.isManagementPanelOpen());
+  }
   private syncCustomerIntent(deltaSeconds: number): void {
     const view = this.customerIntentView;
     const runtime = this.runtime;

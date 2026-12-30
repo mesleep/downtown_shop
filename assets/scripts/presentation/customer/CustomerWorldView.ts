@@ -15,6 +15,11 @@ import { isShopIsoRoot, projectShopPoint, viewPoint, setIsoActorFoot, SHOP_ISO_A
 import { applyWorldDepthOrder } from "../world/WorldDepthOrder";
 import { resolveCustomerAppearance } from "../animation/CharacterAppearance";
 import { PrototypeCharacterView, prototypeAppearanceEnabled } from "../animation/PrototypeCharacterView";
+import { CustomerSpeechPolicy } from "../speech/CustomerSpeechPolicy";
+import { WorldSpeechBubbleView } from "../speech/WorldSpeechBubbleView";
+import type { CustomerConsultationService } from "../../application/customer/CustomerConsultationService";
+import { isJourneyArrived } from "../../domain/customer/CustomerMovement";
+import { CUSTOMER_STATUS_ICON_ABOVE_HEAD_PX } from "./CustomerStatusIconView";
 import { CustomerStatusMarker } from "./CustomerStatusMarker";
 
 const NODE_COLOR = new Color(110, 205, 235, 255);
@@ -41,11 +46,16 @@ export class CustomerWorldView {
   private readonly animators = new Map<string, CharacterAnimationController>();
   private readonly poseKeys = new Map<string, string>();
   private destroyed = false;
+  private readonly speechPolicy=new CustomerSpeechPolicy();
+  private readonly speechView:WorldSpeechBubbleView;
   public constructor(
     private readonly parent: Node,
     private readonly simulation: CustomerStoreSimulation,
     private readonly art: PixelArtLibrary | null = null,
+    private readonly consultation:Pick<CustomerConsultationService,"getPending">|null=null,
+    onConsultationTap?:(actorId:string,requestId:string)=>void,
   ) {
+    this.speechView=new WorldSpeechBubbleView(parent,onConsultationTap);
     this.routePoints = simulation.getRoute().points.map((point) => ({
       id: point.id,
       x: point.position.x,
@@ -71,7 +81,23 @@ export class CustomerWorldView {
     };
   }
 
-  /** TASK-009J diagnostics: current presentation waypoint target for a customer, or null. */
+  /** Visible head/marker top screen anchor, including per-character prototype height. */
+  public getCustomerSpeechAnchor(customerId:string,viewport:{readonly width:number;readonly height:number}):{x:number;y:number}|null{
+    const foot=this.getCustomerVisualScreenPosition(customerId,viewport);if(!foot)return null;
+    const body=this.prototypeBodies.get(customerId),scale=isShopIsoRoot(this.parent)?SHOP_ISO_ACTOR_SCALE:1;
+    const height=(body?body.profile.height+16:CUSTOMER_STATUS_ICON_ABOVE_HEAD_PX)*scale + 15;
+    return {x:foot.x,y:foot.y+height};
+  }
+  public syncSpeech(viewport:{readonly width:number;readonly height:number},deltaSeconds:number,visible=true):void{
+    if(this.destroyed)return;
+    const active=this.simulation.getActiveCustomers().flatMap(c=>{
+      const location=this.simulation.getCustomerLocation(c.id);return location?[{...c,location,journeyArrived:isJourneyArrived(c.journey)}]:[];
+    });
+    const candidates=this.speechPolicy.observe(this.simulation.getCurrentMinute(),active,this.consultation?.getPending()??[]);
+    this.speechView.sync(candidates,id=>this.getCustomerSpeechAnchor(id,viewport),viewport,deltaSeconds,visible);
+  }
+  public getSpeechDebugState(){return this.speechView.getDebugState();}
+    /** TASK-009J diagnostics: current presentation waypoint target for a customer, or null. */
   public getPresentationRouteTarget(customerId: string): { x: number; y: number } | null {
     const buffer = this.routeBuffers.get(customerId);
     if (buffer === undefined) return null;
@@ -188,6 +214,8 @@ export class CustomerWorldView {
     this.destroyed = true;
     this.nodes.forEach((node) => { if (node.isValid) node.destroy(); });
     this.markers.forEach((marker) => marker.destroy());
+    this.speechView.destroy();
+    this.speechPolicy.clear();
     this.nodes.clear();
     this.markers.clear();
     this.lastPositions.clear();
