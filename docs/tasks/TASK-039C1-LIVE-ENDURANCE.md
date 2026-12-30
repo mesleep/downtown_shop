@@ -1,0 +1,6 @@
+# TASK-039C1 · 实际体力与原地休息核心（实施前）
+基线05040ca，B1 v14调度已真实核心验收，C1只新增 explicit endurance-v1/v15，独立save key，不改v14/13/旧模式及UI、不扩cook/042/C2设施。独立工作树，原用户项目/入口不动。
+- EmploymentService拥有每合同唯一 EmployeeEndurance（旧 staminaBps 仅同步兼容投影、旧recordActivity新模式不再扣加），候选稳定profile两种体力容量 prototype 2400/3200，恢复倍率10000/9500；实际TUNING待游戏验证，旧配置fingerprint不变。实际minute工作由物理前后坐标/phase/剩余及真实订单起止采样；after checkout统一记一次，最后一分钟不能漏，idle在班不恢复，offshift32，原地休息80×倍率。工资计算仍原唯一ledger，新模式移除低体力额外工资积极性惩罚，使用日实际负荷结算一次。
+- 采用纯Endurance现有预留10%、警35%、强制<25%、休息至少15且>=70%再自动回岗。休息前先安全drain当前租约，无新工作：收银在真实锁定时长启动门内预估18×duration（含同拍已经做的服务上限），不足请求休息；已开始订单自然完成；补货在领新claim前用实际4邻域可达路线到仓→目标架、最低速度36px/min、加载及上架各最多5分钟计最坏消耗（含携货24/走路14系列），完成真实意向批次或在无预扣情况下安全撤销。不因阈值跨过就中止交易。咨询实际route/服务可安全停止，保留最大每分钟预留。新工作不足预留时早休息（若能力上限不足整个路径则标不可做，不反复休息）。保持员工实际在班可见，原地静止，释放原岗位后另一员工/玩家可接手。无设施模式禁止虚假slot；C2以后接现有port。
+- 统一时钟 m：B1调度前读取耐力phase进 actor.available和eligibleJobs；按实际真实工作推进，收银前采 active订单，checkout后采实际服务分钟，统一record once；安全无claim且无实际服务时进入原地休息，下一minute真恢复。手动休息请求同样走drain，不能跳过最短时长/强制；自动恢复不改岗位配置。列表可读 getEndurance(id)/worker view，聘任候选capacity可见，离职真实释放后冻结耐力。
+- v15 snapshot新增employeeEndurance(真实全部合同ID含离职历史)，每ID profile/clock/投影严格核对，旧employment shape不变；无员工=[]合法。保存恢复实际正在工作、drain、休息/恢复中严格一致，无设施时不得有facility phase。只使用真实新档/隔离测试；无旧档迁移。测试连续真实收银/搬运到低/休息/恢复，另一人真实接班、工资唯一、岗位配置持久化、无设施休息不移动不产出；禁止直接修改stamina伪造实测。H5 UI不在当前核心交付。

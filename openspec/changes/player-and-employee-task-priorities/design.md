@@ -98,3 +98,5 @@ B0已实际实现（独立纯核心）：WorkClaims 的成功返回含 acquired 
 根追加：A1 真实空 roster 为 B1/C1 前置，详细设计见上述独立文档末节0A。建议 solo-start-v1/v13 先验收、scheduled-work-v1/v14再接；如 A1 尚未独立发布可同一新版本分提交一次发布。现有 v12 真实员工、存档及入口保持。不自动雇佣、无假员工、无工资账；招聘和经营真实生效。C2与玩家热食另做。
 
 B1 implementation boundary (4dba339): explicit scheduled-work-v1 v14 after v13 zero-roster; single shared table, real cashier/restock/consultation policies and safe handoff. Cook and C1 remain separate, legacy modes unchanged; see TASK-039B1-SCHEDULED-WORK-CORE.md before editing.
+
+C1 implementation (05040ca): opt-in endurance-v1/v15, actual executor-minute samples and single EmployeeEndurance per real contract, safe release before visible in-place recovery, reserve-aware starts, no duplicate payroll penalty, old v14/13 unchanged. See TASK-039C1-LIVE-ENDURANCE.md. No C2 facilities or UI are implemented in this core task.
