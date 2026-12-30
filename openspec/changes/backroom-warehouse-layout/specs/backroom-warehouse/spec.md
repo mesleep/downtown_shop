@@ -14,3 +14,9 @@ Legal reachable employee rest facilities in a warehouse SHALL consume space and 
 #### Scenario: Worker rests in backroom
 - **WHEN** an eligible worker reaches a free claimed rest position
 - **THEN** the real rest effect applies without producing goods or continuing an active job simultaneously.
+
+### Requirement: Extensible functional zones
+The spatial model SHALL support distinguishable logical zones with type-specific allowed facilities and actual service contracts, without requiring walls for every zone.
+#### Scenario: Retail, checkout and dining in one open plan
+- **WHEN** a player designates legal retail, checkout and dining zones with shared public passages
+- **THEN** each zone has its actual allowed facilities and operating behavior, while a restricted warehouse remains inaccessible to customers.
