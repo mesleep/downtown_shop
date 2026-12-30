@@ -1,0 +1,5059 @@
+{
+  "start": 557,
+  "final": 852,
+  "perChunk": 8,
+  "trace": [
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 2,
+        "active": 1,
+        "served": 0,
+        "waiting": 0,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 0,
+          "queue_timeout": 0,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 0,
+      "mealSales": 0,
+      "minute": 566
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 3,
+        "active": 2,
+        "served": 0,
+        "waiting": 0,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 0,
+          "queue_timeout": 0,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 0,
+      "mealSales": 0,
+      "minute": 574
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 3,
+        "active": 2,
+        "served": 0,
+        "waiting": 1,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 0,
+          "queue_timeout": 0,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 0,
+      "mealSales": 0,
+      "minute": 582
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 3,
+        "active": 2,
+        "served": 0,
+        "waiting": 1,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 0,
+          "queue_timeout": 0,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 0,
+      "mealSales": 0,
+      "minute": 590
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 3,
+        "active": 2,
+        "served": 0,
+        "waiting": 1,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 0,
+          "queue_timeout": 0,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 0,
+      "mealSales": 0,
+      "minute": 598
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 4,
+        "active": 3,
+        "served": 0,
+        "waiting": 1,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 0,
+          "queue_timeout": 0,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 0,
+      "mealSales": 0,
+      "minute": 606
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 5,
+        "active": 4,
+        "served": 0,
+        "waiting": 1,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 1,
+          "queue_timeout": 0,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 0,
+      "mealSales": 0,
+      "minute": 615
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 5,
+        "active": 4,
+        "served": 0,
+        "waiting": 1,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 1,
+          "queue_timeout": 0,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 0,
+      "mealSales": 0,
+      "minute": 623
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 5,
+        "active": 4,
+        "served": 0,
+        "waiting": 0,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 1,
+          "queue_timeout": 1,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 0,
+      "mealSales": 0,
+      "minute": 631
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 5,
+        "active": 4,
+        "served": 0,
+        "waiting": 0,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 1,
+          "queue_timeout": 1,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 0,
+      "mealSales": 0,
+      "minute": 639
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 5,
+        "active": 4,
+        "served": 0,
+        "waiting": 0,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 2,
+          "queue_timeout": 1,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 0,
+      "mealSales": 0,
+      "minute": 647
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 5,
+        "active": 4,
+        "served": 0,
+        "waiting": 0,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 2,
+          "queue_timeout": 1,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 0,
+      "mealSales": 0,
+      "minute": 656
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 5,
+        "active": 3,
+        "served": 0,
+        "waiting": 0,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 3,
+          "queue_timeout": 1,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 0,
+      "mealSales": 0,
+      "minute": 664
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 5,
+        "active": 0,
+        "served": 0,
+        "waiting": 0,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 3,
+          "queue_timeout": 1,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 0,
+      "mealSales": 0,
+      "minute": 672
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 6,
+        "active": 1,
+        "served": 0,
+        "waiting": 0,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 3,
+          "queue_timeout": 1,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 0,
+      "mealSales": 0,
+      "minute": 680
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 6,
+        "active": 1,
+        "served": 0,
+        "waiting": 0,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 3,
+          "queue_timeout": 1,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 0,
+      "mealSales": 0,
+      "minute": 688
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 7,
+        "active": 2,
+        "served": 0,
+        "waiting": 0,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 3,
+          "queue_timeout": 1,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 0,
+      "mealSales": 0,
+      "minute": 696
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 8,
+        "active": 3,
+        "served": 0,
+        "waiting": 1,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 3,
+          "queue_timeout": 1,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 0,
+      "mealSales": 0,
+      "minute": 705
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 8,
+        "active": 3,
+        "served": 0,
+        "waiting": 1,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 3,
+          "queue_timeout": 1,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 0,
+      "mealSales": 0,
+      "minute": 713
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 9,
+        "active": 4,
+        "served": 0,
+        "waiting": 1,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 3,
+          "queue_timeout": 1,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 0,
+      "mealSales": 0,
+      "minute": 721
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 9,
+        "active": 4,
+        "served": 1,
+        "waiting": 1,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 3,
+          "queue_timeout": 1,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 1,
+      "mealSales": 0,
+      "minute": 729
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 10,
+        "active": 4,
+        "served": 1,
+        "waiting": 2,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 3,
+          "queue_timeout": 1,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 1,
+      "mealSales": 0,
+      "minute": 737
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 10,
+        "active": 4,
+        "served": 1,
+        "waiting": 2,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 3,
+          "queue_timeout": 1,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 1,
+      "mealSales": 0,
+      "minute": 745
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 10,
+        "active": 4,
+        "served": 1,
+        "waiting": 2,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 3,
+          "queue_timeout": 1,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 1,
+      "mealSales": 0,
+      "minute": 754
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 10,
+        "active": 4,
+        "served": 1,
+        "waiting": 3,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 3,
+          "queue_timeout": 1,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 1,
+      "mealSales": 0,
+      "minute": 762
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 10,
+        "active": 4,
+        "served": 1,
+        "waiting": 3,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 3,
+          "queue_timeout": 1,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 1,
+      "mealSales": 0,
+      "minute": 770
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 10,
+        "active": 4,
+        "served": 1,
+        "waiting": 2,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 3,
+          "queue_timeout": 2,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 1,
+      "mealSales": 0,
+      "minute": 778
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 10,
+        "active": 4,
+        "served": 1,
+        "waiting": 2,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 4,
+          "queue_timeout": 2,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 1,
+      "mealSales": 0,
+      "minute": 786
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 11,
+        "active": 2,
+        "served": 2,
+        "waiting": 1,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 4,
+          "queue_timeout": 2,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 2,
+      "mealSales": 0,
+      "minute": 795
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 11,
+        "active": 2,
+        "served": 2,
+        "waiting": 1,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 4,
+          "queue_timeout": 2,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 2,
+      "mealSales": 0,
+      "minute": 803
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 11,
+        "active": 1,
+        "served": 3,
+        "waiting": 0,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 4,
+          "queue_timeout": 2,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 3,
+      "mealSales": 0,
+      "minute": 811
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 11,
+        "active": 1,
+        "served": 3,
+        "waiting": 0,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 4,
+          "queue_timeout": 2,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 3,
+      "mealSales": 0,
+      "minute": 819
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [],
+      "shop": "open",
+      "warehouse": 40,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 12,
+        "active": 2,
+        "served": 3,
+        "waiting": 0,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 4,
+          "queue_timeout": 2,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 3,
+      "mealSales": 0,
+      "minute": 827
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [
+        {
+          "customerId": "customer_000011",
+          "stationId": "shelf_daily_main",
+          "recipeId": "recipe_hotdog",
+          "budgetCents": 2336,
+          "dineIn": false,
+          "patienceMinutes": 30,
+          "orderId": "food_order_customer_000011",
+          "requestedAt": 828,
+          "deadline": 858,
+          "lockedPriceCents": 650,
+          "status": "ready",
+          "reason": "none",
+          "workerId": null,
+          "remainingWorkBps": 0,
+          "startedAt": 829,
+          "readyAt": 833,
+          "paidAt": null,
+          "collectedAt": null,
+          "seatId": null,
+          "seatDeadline": null,
+          "seatedAt": null,
+          "diningEndsAt": null,
+          "addonWanted": [],
+          "addonSelected": [],
+          "addonOrderId": null
+        }
+      ],
+      "shop": "open",
+      "warehouse": 38,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 4
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 4
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 12,
+        "active": 2,
+        "served": 3,
+        "waiting": 1,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 4,
+          "queue_timeout": 2,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 3,
+      "mealSales": 0,
+      "minute": 835
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [
+        {
+          "customerId": "customer_000011",
+          "stationId": "shelf_daily_main",
+          "recipeId": "recipe_hotdog",
+          "budgetCents": 2336,
+          "dineIn": false,
+          "patienceMinutes": 30,
+          "orderId": "food_order_customer_000011",
+          "requestedAt": 828,
+          "deadline": 858,
+          "lockedPriceCents": 650,
+          "status": "ready",
+          "reason": "none",
+          "workerId": null,
+          "remainingWorkBps": 0,
+          "startedAt": 829,
+          "readyAt": 833,
+          "paidAt": null,
+          "collectedAt": null,
+          "seatId": null,
+          "seatDeadline": null,
+          "seatedAt": null,
+          "diningEndsAt": null,
+          "addonWanted": [],
+          "addonSelected": [],
+          "addonOrderId": null
+        }
+      ],
+      "shop": "open",
+      "warehouse": 38,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 4
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 4
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 13,
+        "active": 3,
+        "served": 3,
+        "waiting": 1,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 4,
+          "queue_timeout": 2,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 3,
+      "mealSales": 0,
+      "minute": 844
+    },
+    {
+      "state": {
+        "task": "cook",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "cook_ready",
+          "position": {
+            "x": 552,
+            "y": 312
+          },
+          "motionRevision": 78,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 76,
+          "targetShelfId": null,
+          "targetStationId": "shelf_daily_main",
+          "targetName": null,
+          "statusLabel": "在制作台"
+        }
+      },
+      "offers": [
+        {
+          "id": "employee_market_helper",
+          "stationId": "shelf_daily_main",
+          "atWorkPoint": true,
+          "available": true,
+          "efficiencyBps": 9500
+        }
+      ],
+      "station": {
+        "id": "shelf_daily_main",
+        "containerId": "shop_shelf_daily",
+        "orderPoint": {
+          "x": 520,
+          "y": 152
+        },
+        "pickupPoint": {
+          "x": 600,
+          "y": 152
+        },
+        "workerPoint": {
+          "x": 552,
+          "y": 312
+        },
+        "orderPointId": "nav_32_09",
+        "pickupPointId": "nav_37_09",
+        "workerPointId": "nav_34_19",
+        "rect": {
+          "x": 480,
+          "y": 192,
+          "width": 160,
+          "height": 80
+        }
+      },
+      "visits": [
+        {
+          "customerId": "customer_000011",
+          "stationId": "shelf_daily_main",
+          "recipeId": "recipe_hotdog",
+          "budgetCents": 2336,
+          "dineIn": false,
+          "patienceMinutes": 30,
+          "orderId": "food_order_customer_000011",
+          "requestedAt": 828,
+          "deadline": 858,
+          "lockedPriceCents": 650,
+          "status": "finished",
+          "reason": "takeaway",
+          "workerId": null,
+          "remainingWorkBps": 0,
+          "startedAt": 829,
+          "readyAt": 833,
+          "paidAt": 849,
+          "collectedAt": 852,
+          "seatId": null,
+          "seatDeadline": null,
+          "seatedAt": null,
+          "diningEndsAt": null,
+          "addonWanted": [],
+          "addonSelected": [],
+          "addonOrderId": null
+        }
+      ],
+      "shop": "open",
+      "warehouse": 38,
+      "ingredients": [
+        {
+          "id": "item_ingredient_broth",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_fishcake",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_sausage",
+          "quantity": 4
+        },
+        {
+          "id": "item_ingredient_bread",
+          "quantity": 4
+        },
+        {
+          "id": "item_ingredient_riceball",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_noodle",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_rice",
+          "quantity": 5
+        },
+        {
+          "id": "item_ingredient_topping",
+          "quantity": 5
+        }
+      ],
+      "menu": [
+        {
+          "recipe": "recipe_oden",
+          "available": true,
+          "price": 750
+        },
+        {
+          "recipe": "recipe_hotdog",
+          "available": true,
+          "price": 650
+        },
+        {
+          "recipe": "recipe_riceball",
+          "available": true,
+          "price": 550
+        },
+        {
+          "recipe": "recipe_noodles",
+          "available": true,
+          "price": 1250
+        },
+        {
+          "recipe": "recipe_rice",
+          "available": true,
+          "price": 1350
+        }
+      ],
+      "stats": {
+        "arrivals": 13,
+        "active": 3,
+        "served": 4,
+        "waiting": 0,
+        "leftByReason": {
+          "out_of_stock": 1,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 4,
+          "queue_timeout": 2,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      },
+      "sales": 4,
+      "mealSales": 1,
+      "minute": 852
+    }
+  ]
+}
