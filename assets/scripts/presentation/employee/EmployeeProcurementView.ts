@@ -86,7 +86,7 @@ export class EmployeeProcurementView {
       addShopProductIcon(sc.content,p.itemId,-rowW/2+24,cy,compact?28:36);
       const controls=compact?155:185,detailW=rowW-controls-48,detailX=-rowW/2+45+detailW/2;
       label(sc.content,`Name_${p.itemId}`,p.name,detailX,cy+10,detailW,22,normal,"cream",Label.HorizontalAlign.LEFT);
-      label(sc.content,`Price_${p.itemId}`,`${money(p.unitPriceCents)} / ${p.unit} · 仓${p.warehouseQuantity} 架${p.shelfQuantity}`,detailX,cy-12,detailW,20,small,"mutedText",Label.HorizontalAlign.LEFT);
+      label(sc.content,`Price_${p.itemId}`,`${money(p.unitPriceCents)} / ${p.unit} · 仓库 ${p.warehouseQuantity} · 货架 ${p.shelfQuantity}`,detailX,cy-12,detailW,20,small,"mutedText",Label.HorizontalAlign.LEFT);
       const bw=compact?30:36,bh=compact?32:42,start=rowW/2-controls+16,gap=(controls-12)/5;
       button(sc.content,"−5",start,cy,bw,bh,()=>this.adjust(p.itemId,-5),q===0);
       button(sc.content,"−",start+gap,cy,bw,bh,()=>this.adjust(p.itemId,-1),q===0);
@@ -112,7 +112,7 @@ export class EmployeeProcurementView {
     button(root,"按货款",rx,y,ctrlW,Math.min(step-2,36),()=>{this.draft.autoBudget();this.render();});
     button(root,"+ ¥5",rx+ctrlW+3,y,ctrlW,Math.min(step-2,36),()=>{this.draft.adjustBudget(products,500);this.render();});
     y-=step;
-    label(root,"WalletWarehouse",`资金 ${money(quote.walletCents)}　仓空 ${quote.warehouseRemaining} 件`,rx,y,rw-pad*2,step,small,"cream");
+    label(root,"WalletWarehouse",`资金 ${money(quote.walletCents)}　仓库余量 ${quote.warehouseRemaining} 件`,rx,y,rw-pad*2,step,small,"cream");
     addShopMeter(root,"WarehouseQuoteMeter",box(rx,y-step*.42,rw-pad*2,6),Math.max(0,quote.warehouseCapacity-quote.warehouseRemaining),quote.warehouseCapacity,quote.quantity);
     y-=step*1.1;
     label(root,"Eta",`往返 ${time(quote.estimatedMinutes)}${quote.availableShiftMinutes==null?"":` · 班余 ${time(quote.availableShiftMinutes)}`}`,rx,y,rw-pad*2,step,normal,"mintStroke");
