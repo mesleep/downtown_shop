@@ -1,0 +1,294 @@
+{
+  "url": "http://127.0.0.1:18028/town-shop-027a-r2/",
+  "checks": [
+    {
+      "name": "real game starts in scene_shop with actual projected player",
+      "pass": true,
+      "detail": {
+        "pos": {
+          "x": 480,
+          "y": 150
+        },
+        "render": {
+          "x": 480,
+          "y": 150
+        },
+        "facing": "down",
+        "animationColumn": 1,
+        "animationMoving": false,
+        "screen": {
+          "x": 340.20000000000005,
+          "y": -89.10000000000001
+        },
+        "root": {
+          "x": -449.28000000000003,
+          "y": 8.560000000000002
+        },
+        "region": "scene_shop",
+        "blocked": false,
+        "children": [
+          {
+            "name": "MapGraphics",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "name": "SeasonDecorationLayer",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "name": "TownBase_closed_north_bay",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "name": "TownBase_IsoDoor",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "name": "TownProp_shelf_snacks_main",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "name": "TownProp_storage_rack",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "name": "TownProp_shelf_daily_main",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "name": "Player",
+            "x": 340.20000000000005,
+            "y": -89.10000000000001
+          },
+          {
+            "name": "TownProp_shelf_stationery_main",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "name": "Employee",
+            "x": 521.1,
+            "y": -147.15
+          },
+          {
+            "name": "TownProp_checkout_counter",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "name": "PlayerLabel",
+            "x": 340.20000000000005,
+            "y": -16.940000000000012
+          },
+          {
+            "name": "EmployeeLabel",
+            "x": 521.1,
+            "y": -77.79
+          },
+          {
+            "name": "TownLabel_checkout_counter_label",
+            "x": 486.00000000000006,
+            "y": -124.70000000000002
+          },
+          {
+            "name": "TownLabel_storage_rack_label",
+            "x": 213.3,
+            "y": 43.25
+          },
+          {
+            "name": "TownLabel_closed_north_bay_label",
+            "x": 596.1600000000001,
+            "y": 38.88
+          },
+          {
+            "name": "TownLabel_shelf_daily_main_label",
+            "x": 561.6,
+            "y": 13.119999999999997
+          },
+          {
+            "name": "TownLabel_shelf_snacks_main_label",
+            "x": 375.84000000000003,
+            "y": 106
+          },
+          {
+            "name": "TownLabel_shelf_stationery_main_label",
+            "x": 691.2,
+            "y": -51.68000000000001
+          },
+          {
+            "name": "TownLabel_IsoDoor_label",
+            "x": 298.08000000000004,
+            "y": -110.16000000000001
+          },
+          {
+            "name": "CheckoutProgressView",
+            "x": 494.1,
+            "y": -126.65
+          },
+          {
+            "name": "TownUpper_DoorHighlight",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "name": "TownUpper_DoorPrompt",
+            "x": 315.36,
+            "y": -137.52
+          }
+        ]
+      }
+    },
+    {
+      "name": "W moves visibly upward using runtime input",
+      "pass": true,
+      "detail": {
+        "delta": {
+          "x": 1.7053025658242404e-13,
+          "y": 17.309974003446627
+        },
+        "face": "up_left",
+        "col": 4
+      }
+    },
+    {
+      "name": "S reverses visibly downward",
+      "pass": true,
+      "detail": {
+        "delta": {
+          "x": -1.7053025658242404e-13,
+          "y": -17.309974003446627
+        },
+        "face": "down_right",
+        "col": 0
+      }
+    },
+    {
+      "name": "D moves visibly right",
+      "pass": true,
+      "detail": {
+        "delta": {
+          "x": 30.547012947258736,
+          "y": 8.526512829121202e-14
+        },
+        "face": "up_right",
+        "col": 6
+      }
+    },
+    {
+      "name": "A reverses visibly left",
+      "pass": true,
+      "detail": {
+        "delta": {
+          "x": -30.547012947258793,
+          "y": -8.526512829121202e-14
+        },
+        "face": "down_left",
+        "col": 2
+      }
+    },
+    {
+      "name": "W+D visibly moves up-right",
+      "pass": true,
+      "detail": {
+        "delta": {
+          "x": 14.571775458055868,
+          "y": 14.571775458055924
+        },
+        "face": "up",
+        "col": 5
+      }
+    },
+    {
+      "name": "S+A visibly reverses diagonally",
+      "pass": true,
+      "detail": {
+        "delta": {
+          "x": -13.66103949192734,
+          "y": -13.661039491927411
+        },
+        "face": "down",
+        "col": 1
+      }
+    },
+    {
+      "name": "actual projected interior editor opens",
+      "pass": true,
+      "detail": {
+        "spaceId": "shop_floor",
+        "originX": 0,
+        "originY": 0,
+        "cellSize": 16,
+        "cols": 60,
+        "rows": 44
+      }
+    },
+    {
+      "name": "real projected click matches world/grid candidate",
+      "pass": true,
+      "detail": {
+        "grid": {
+          "gridX": 6,
+          "gridY": 37,
+          "rotation": 0,
+          "cellsX": 1,
+          "cellsY": 1,
+          "col": 7,
+          "row": 38,
+          "valid": true,
+          "reason": ""
+        },
+        "instance": [
+          {
+            "id": "deco_warm_lamp_1",
+            "catalogId": "deco_warm_lamp",
+            "kind": "decoration",
+            "area": "interior",
+            "spaceId": "shop_floor",
+            "slotId": null,
+            "gridX": 6,
+            "gridY": 37,
+            "rotation": 0,
+            "level": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "click occupied counter rejects projected candidate",
+      "pass": true,
+      "detail": {
+        "grid": {
+          "gridX": 43,
+          "gridY": 9,
+          "rotation": 0,
+          "cellsX": 1,
+          "cellsY": 1,
+          "col": 44,
+          "row": 10,
+          "valid": false,
+          "reason": "压到固定设施"
+        },
+        "issues": [
+          {
+            "code": "LAYOUT_OVERLAPS_FIXED_REGION",
+            "message": "模块 deco_warm_lamp_preview 与固定区域 checkout_counter（收银台）重叠；固定设施不可移动或占用。",
+            "instanceId": "deco_warm_lamp_preview"
+          }
+        ]
+      }
+    },
+    {
+      "name": "no page/network errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": []
+}

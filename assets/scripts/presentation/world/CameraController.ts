@@ -1,3 +1,4 @@
+import { isShopIsoRoot, projectShopPoint, unprojectShopPoint } from "./ShopIsoProjection";
 import type { Node } from "cc";
 import { DEFAULT_CAMERA_VIEWPORT, type CameraViewport } from "../../application/world/WorldNavigation";
 import { CameraRig, type CameraMode } from "../../application/world/CameraRig";
@@ -23,7 +24,13 @@ export class CameraController {
 
   private applyRigCenter(): WorldPosition {
     const center = this.rig.getCenter();
-    this.worldRoot.setPosition(-center.x, -center.y, 0);
+    if(isShopIsoRoot(this.worldRoot)){
+      const world=this.rig.getWorld();
+      // Keep enclosed room framed in gameplay; allow explicit camera pan in free/layout mode.
+      const mode=this.rig.getMode();
+      const point=projectShopPoint(mode==="follow"?world.width/2:center.x,mode==="follow"?world.height/2:center.y);
+      this.worldRoot.setPosition(-point.x-(mode==="layout"?150:0),-point.y-26,0);
+    }else this.worldRoot.setPosition(-center.x, -center.y, 0);
     return center;
   }
 
@@ -70,12 +77,14 @@ export class CameraController {
   }
 
   public panByScreen(dxScreen: number, dyScreen: number): void {
-    this.rig.panByScreen(dxScreen, dyScreen);
+    if(isShopIsoRoot(this.worldRoot)){const p=unprojectShopPoint(dxScreen,dyScreen);this.rig.panByScreen(p.x,p.y);}
+    else this.rig.panByScreen(dxScreen, dyScreen);
     this.applyRigCenter();
   }
 
   public panByKeyboard(dxWorld: number, dyWorld: number): void {
-    this.rig.panByKeyboard(dxWorld, dyWorld);
+    if(isShopIsoRoot(this.worldRoot)){const p=unprojectShopPoint(dxWorld,dyWorld);this.rig.panByKeyboard(p.x,p.y);}
+    else this.rig.panByKeyboard(dxWorld, dyWorld);
     this.applyRigCenter();
   }
 

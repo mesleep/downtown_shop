@@ -11,6 +11,7 @@ import {
   CustomerPresentationRouteBuffer,
   type CustomerRouteBufferPoint,
 } from "../animation/CustomerPresentationRouteBuffer";
+import { isShopIsoRoot, projectShopPoint, viewPoint, setIsoActorFoot, SHOP_ISO_ACTOR_SCALE } from "../world/ShopIsoProjection";
 import { applyWorldDepthOrder } from "../world/WorldDepthOrder";
 import { CustomerStatusMarker } from "./CustomerStatusMarker";
 
@@ -90,6 +91,7 @@ export class CustomerWorldView {
       if (node === undefined) {
         node = new Node(`Customer_${customer.id}`); node.layer = this.parent.layer; node.parent = this.parent;
         node.addComponent(UITransform);
+        if(isShopIsoRoot(this.parent))node.setScale(SHOP_ISO_ACTOR_SCALE,SHOP_ISO_ACTOR_SCALE,1);
         if (this.art !== null && hasSheet) {
           const spriteNode = new Node("BodySprite"); spriteNode.layer = this.parent.layer; spriteNode.parent = node;
           spriteNode.addComponent(UITransform).setContentSize(PIXEL_ART_CELL_WIDTH, PIXEL_ART_CELL_HEIGHT);
@@ -126,10 +128,13 @@ export class CustomerWorldView {
       const visualDx = step.headingX; const visualDy = step.headingY; const visualDistance = step.travel;
       const moved = visualDistance > 0.02;
       // 方向取最后实际走过的路段，步相按折线长度推进，瞬移不转身（拐角处自然转向），停步时保持上一朝向；不读按键/不改逻辑。
+      const visualHeading = isShopIsoRoot(this.parent) ? projectShopPoint(visualDx,visualDy) : {x:visualDx,y:visualDy};
       const column = visualDistance > 0.05
-        ? directionColumn(visualDx, visualDy)
+        ? directionColumn(visualHeading.x, visualHeading.y)
         : previous.column;
-      node.setPosition(step.x, step.y, 0);
+      const visual = viewPoint(this.parent,step.x,step.y);
+      node.setPosition(visual.x,visual.y,0);
+      if(isShopIsoRoot(this.parent))setIsoActorFoot(node,step.x,step.y);
       // TASK-009H：头顶美术图标（无文字/无气泡底），随 glide 可见位置同步；位置/淡入由 marker 管理。
       this.markers.get(customer.id)?.sync(customer.status, step.x, step.y, deltaSeconds);
       this.lastPositions.set(customer.id, { x: position.x, y: position.y, column });

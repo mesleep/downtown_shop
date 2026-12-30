@@ -1,3 +1,5 @@
+import { isShopIsoRoot, projectShopPoint, unprojectShopPoint, isoDepthOrder, isoRectBounds } from "../world/ShopIsoProjection";
+import { isoGroundRect, shopPropHeight } from "../world/ShopIsoArt";
 import { Color, EventTouch, Graphics, Label, Node, Sprite, UITransform } from "cc";
 import { PixelArtLibrary } from "../art/PixelArtLibrary";
 import type { AudioEventName } from "../../audio/AudioManifest";
@@ -131,7 +133,7 @@ export class ExteriorEditorView {
   private fineGrid = false;
   private facadePage = false;
   private cameraHandActive = false;
-  private drag: { mode: "add" | "move"; instanceId?: string; catalogId?: string; offsetGx: number; offsetGy: number; rotation: number; gridX: number; gridY: number; moved: boolean } | null = null;
+  private drag: { mode: "add" | "move"; instanceId?: string; catalogId?: string; offsetGx: number; offsetGy: number; rotation: number; gridX: number; gridY: number; moved: boolean; isoLift?: number } | null = null;
   /** TASK-025：贴在世界根节点下的网格/候选格预览；只存在于编辑期间，关闭即销毁。 */
   private gridRoot: Node | null = null;
   private lastGridInfo: { gridX: number; gridY: number; col: number; row: number; cellsX: number; cellsY: number; rotation: number; valid: boolean; reason: string } | null = null;
@@ -550,19 +552,27 @@ export class ExteriorEditorView {
     node.parent = parent;
     node.setPosition(0, 0, 0);
     const g = node.addComponent(Graphics);
+    const iso = this.mode==="interior" && isShopIsoRoot(parent);
+    const point=(x:number,y:number)=>iso?projectShopPoint(x,y):{x,y};
+    const move=(x:number,y:number)=>{const p=point(x,y);g.moveTo(p.x,p.y);};
+    const line=(x:number,y:number)=>{const p=point(x,y);g.lineTo(p.x,p.y);};
+    const region=(x:number,y:number,w:number,h:number)=>{
+      if(iso)isoGroundRect(g,{x,y,width:w,height:h},g.fillColor,g.strokeColor,g.lineWidth);
+      else {g.rect(x,y,w,h);g.fill();g.stroke();}
+    };
     // 深色主格在木纹上仍可见，选中区域以实际碰撞单位细分。
     const shade = (rect: {x:number;y:number;width:number;height:number}, fill: Color, edge: Color) => {
       g.fillColor = fill; g.strokeColor = edge; g.lineWidth = 2;
-      g.rect(rect.x, rect.y, rect.width, rect.height); g.fill(); g.stroke();
+      region(rect.x, rect.y, rect.width, rect.height);
     };
-    shade({x:ox,y:oy,width:cols*cell,height:rows*cell},new Color(23,70,72,49),GOLD);
+    shade({x:ox,y:oy,width:cols*cell,height:rows*cell},new Color(23,70,72,iso?14:49),GOLD);
     for (const region of view.fixedRegions ?? []) {
       shade(region.rect, region.kind==="entrance"?new Color(255,215,100,90):new Color(61,46,37,103),GOLD);
     }
     if(view.frontage) shade(view.frontage.doorClearance,new Color(255,215,100,98),GOLD);
     for (const mod of view.modules ?? view.frontage?.modules ?? []) {
       const rect = mod.rect ?? frontageModuleRect(mod);
-      if (rect) shade(rect,new Color(26,67,76,54),new Color(104,222,204));
+      if (rect) shade(rect,new Color(26,67,76,iso?20:54),new Color(104,222,204));
     }
     const focus = this.lastGridInfo;
     const lines = (vertical:boolean, length:number, extent:number) => {
@@ -577,8 +587,8 @@ export class ExteriorEditorView {
         const b=full ? extent:Math.min(extent,(vertical?focus.gridY+focus.cellsY:focus.gridX+focus.cellsX)+2);
         g.lineWidth=major?2:1;
         g.strokeColor=major?new Color(34,58,62,156):new Color(255,248,218,150);
-        g.moveTo(ox+(vertical?n:a)*cell,oy+(vertical?a:n)*cell);
-        g.lineTo(ox+(vertical?n:b)*cell,oy+(vertical?b:n)*cell);
+        move(ox+(vertical?n:a)*cell,oy+(vertical?a:n)*cell);
+        line(ox+(vertical?n:b)*cell,oy+(vertical?b:n)*cell);
         g.stroke();
       }
     };
@@ -586,7 +596,7 @@ export class ExteriorEditorView {
     for (const area of view.extensions ?? []) {
       shade(area.rect,area.unlocked ? new Color(46,166,120,115) : new Color(40,43,47,100),area.unlocked?MINT:GOLD);
       const title = new Node("BayState"); title.layer = node.layer; title.parent = node;
-      title.setPosition(area.rect.x+area.rect.width/2,area.rect.y+area.rect.height/2,0);
+      const p=point(area.rect.x+area.rect.width/2,area.rect.y+area.rect.height/2);title.setPosition(p.x,p.y,0);
       const label=title.addComponent(Label);label.fontSize=19;label.lineHeight=24;
       label.string=area.unlocked?"北区 · 已开放":"北区 · 待扩建";label.color=CREAM;
     }
@@ -597,8 +607,8 @@ export class ExteriorEditorView {
         const cx = entrance.rect.x + entrance.rect.width / 2;
         const topY = entrance.rect.y + entrance.rect.height + 22;
         g.strokeColor = GOLD; g.fillColor = GOLD; g.lineWidth = 2;
-        g.moveTo(cx, topY - 18); g.lineTo(cx, topY); g.stroke();
-        g.moveTo(cx - 7, topY - 7); g.lineTo(cx, topY + 2); g.lineTo(cx + 7, topY - 7); g.stroke();
+        move(cx, topY - 18); line(cx, topY); g.stroke();
+        move(cx - 7, topY - 7); line(cx, topY + 2); line(cx + 7, topY - 7); g.stroke();
       }
     }
     const info = this.lastGridInfo;
@@ -615,14 +625,14 @@ export class ExteriorEditorView {
         g.fillColor = new Color(233, 140, 120, 82);
         g.strokeColor = RED;
       }
-      g.rect(x, y, width, height); g.fill(); g.stroke();
+      region(x,y,width,height);
       if (!info.valid) {
         g.lineWidth = 1;
         for (let cx = 0; cx < info.cellsX; cx += 1) {
           for (let cy = 0; cy < info.cellsY; cy += 1) {
             const px = x + cx * cell; const py = y + cy * cell;
-            g.moveTo(px, py); g.lineTo(px + cell, py + cell);
-            g.moveTo(px + cell, py); g.lineTo(px, py + cell);
+            move(px, py); line(px + cell, py + cell);
+            move(px + cell, py); line(px, py + cell);
           }
         }
         g.stroke();
@@ -632,14 +642,14 @@ export class ExteriorEditorView {
     for (let col = 0; col < cols; col += 4) {
       const labelNode = new Node(`GridCol_${col + 1}`); labelNode.layer = parent.layer; labelNode.parent = node;
       labelNode.addComponent(UITransform).setContentSize(26, 12);
-      labelNode.setPosition(ox + (col + 0.5) * cell, oy - 10, 0);
+      const p=point(ox + (col + 0.5) * cell,oy-10);labelNode.setPosition(p.x,p.y,0);
       const label = labelNode.addComponent(Label);
       label.string = String(col + 1); label.fontSize = 10; label.lineHeight = 12; label.useSystemFont = true; label.color = CREAM;
     }
     for (let row = 0; row < rows; row += 4) {
       const labelNode = new Node(`GridRow_${row + 1}`); labelNode.layer = parent.layer; labelNode.parent = node;
       labelNode.addComponent(UITransform).setContentSize(26, 12);
-      labelNode.setPosition(ox - 14, oy + (row + 0.5) * cell, 0);
+      const p=point(ox-14,oy+(row+0.5)*cell);labelNode.setPosition(p.x,p.y,0);
       const label = labelNode.addComponent(Label);
       label.string = String(row + 1); label.fontSize = 10; label.lineHeight = 12; label.useSystemFont = true; label.color = CREAM;
     }
@@ -884,10 +894,9 @@ export class ExteriorEditorView {
     }
     const root = this.getWorldRootPosition();
     if (root === null) return null;
-    return {
-      x: uiX - this.viewport.width / 2 - root.x,
-      y: uiY - this.viewport.height / 2 - root.y,
-    };
+    const sx=uiX-this.viewport.width/2-root.x,sy=uiY-this.viewport.height/2-root.y;
+    if(this.mode==="interior"&&isShopIsoRoot(this.worldOverlayParent))return unprojectShopPoint(sx,sy-(this.drag?.isoLift??0));
+    return {x:sx,y:sy};
   }
 
   private gridForPlacement(catalogId: string, worldX: number, worldY: number, rotation: number): { gridX: number; gridY: number; entry: NonNullable<ReturnType<typeof frontageCatalogEntry>> } | null {
@@ -915,26 +924,28 @@ export class ExteriorEditorView {
     const swapped = Math.abs(rotation % 180) === 90;
     const cellsX = swapped ? Number(entry.footprint?.cellsY ?? 1) : Number(entry.footprint?.cellsX ?? 1);
     const cellsY = swapped ? Number(entry.footprint?.cellsX ?? 1) : Number(entry.footprint?.cellsY ?? 1);
-    const gridX = Math.round(worldX / 16 - cellsX / 2);
-    const gridY = Math.round(worldY / 16 - cellsY / 2);
+    const cell=Number(view?.gridSpace?.cellSize)||16,ox=Number(view?.gridSpace?.originX)||0,oy=Number(view?.gridSpace?.originY)||0;
+    const gridX = Math.round((worldX-ox) / cell - cellsX / 2);
+    const gridY = Math.round((worldY-oy) / cell - cellsY / 2);
     return { gridX, gridY, cellsX, cellsY };
   }
 
-  private handleInteriorPointerStart(worldX: number, worldY: number): boolean {
+  private handleInteriorPointerStart(worldX: number, worldY: number, pickedId?:string, isoLift=0): boolean {
     const view = this.readView();
     const modules: any[] = Array.isArray(view?.modules) ? view.modules : [];
+    const cell=Number(view?.gridSpace?.cellSize)||16,ox=Number(view?.gridSpace?.originX)||0,oy=Number(view?.gridSpace?.originY)||0;
     // 命中已有模块优先（最后绘制/列表末尾者优先）。
     for (let i = modules.length - 1; i >= 0; i -= 1) {
       const mod = modules[i];
       const rect = mod.rect;
-      if (rect === undefined || rect === null || !pointInTownRect(rect, worldX, worldY)) continue;
+      if (rect === undefined || rect === null || (pickedId!==undefined&&mod.id!==pickedId) || !pointInTownRect(rect, worldX, worldY)) continue;
       this.selectedModuleId = mod.id;
       this.selectedPaletteCatalogId = null;
-      const cellsX = Math.max(1, Math.round(Number(rect.width) / 16));
-      const cellsY = Math.max(1, Math.round(Number(rect.height) / 16));
-      const offsetGx = Math.max(0, Math.min(cellsX - 1, Math.floor((worldX - Number(rect.x)) / 16)));
-      const offsetGy = Math.max(0, Math.min(cellsY - 1, Math.floor((worldY - Number(rect.y)) / 16)));
-      this.drag = { mode: "move", instanceId: mod.id, catalogId: mod.catalogId, offsetGx, offsetGy, rotation: Number(mod.rotation) || 0, gridX: Number(mod.gridX), gridY: Number(mod.gridY), moved: false };
+      const cellsX = Math.max(1, Math.round(Number(rect.width) / cell));
+      const cellsY = Math.max(1, Math.round(Number(rect.height) / cell));
+      const offsetGx = Math.max(0, Math.min(cellsX - 1, Math.floor((worldX - Number(rect.x)) / cell)));
+      const offsetGy = Math.max(0, Math.min(cellsY - 1, Math.floor((worldY - Number(rect.y)) / cell)));
+      this.drag = { mode: "move", instanceId: mod.id, catalogId: mod.catalogId, offsetGx, offsetGy, rotation: Number(mod.rotation) || 0, gridX: Number(mod.gridX), gridY: Number(mod.gridY), moved: false, isoLift };
       try { this.service.clearDraftPreview?.(); } catch { /* ignore */ }
       this.setNotice("", false);
       this.refresh();
@@ -947,8 +958,8 @@ export class ExteriorEditorView {
         mode: "add", catalogId: this.selectedPaletteCatalogId, offsetGx: 0, offsetGy: 0,
         rotation: this.placementRotation, gridX: target.gridX, gridY: target.gridY, moved: false,
       };
-      this.drag.offsetGx = Math.max(0, Math.min(target.cellsX - 1, Math.floor((worldX - target.gridX * 16) / 16)));
-      this.drag.offsetGy = Math.max(0, Math.min(target.cellsY - 1, Math.floor((worldY - target.gridY * 16) / 16)));
+      this.drag.offsetGx = Math.max(0, Math.min(target.cellsX - 1, Math.floor((worldX - ox - target.gridX * cell) / cell)));
+      this.drag.offsetGy = Math.max(0, Math.min(target.cellsY - 1, Math.floor((worldY - oy - target.gridY * cell) / cell)));
       this.previewAt(worldX, worldY);
       this.updateGridPreview();
       return true;
@@ -1005,7 +1016,23 @@ export class ExteriorEditorView {
     if (this.cameraHandActive) return false;
     const wp = this.worldPoint(uiX, uiY);
     if (wp === null) return false;
-    if (this.mode === "interior") return this.handleInteriorPointerStart(wp.x, wp.y);
+    if (this.mode === "interior") {
+      if(isShopIsoRoot(this.worldOverlayParent)){
+        const projected=projectShopPoint(wp.x,wp.y);
+        const view=this.readView();
+        const modules=(Array.isArray(view?.modules)?view.modules:[]).filter((m:any)=>m.rect&&m.id) as Array<{id:string;rect:TownRect;kind:string;artKey:string}>;
+        // Pick the frontmost visible prism at its actual ground footprint; keep height offset while dragging.
+        const ordered=isoDepthOrder(modules,m=>isoRectBounds(m.rect),m=>m.id).order.reverse();
+        for(const m of ordered){
+          const height=shopPropHeight(m.kind,m.artKey);
+          for(let z=height;z>=0;z--){
+            const ground=unprojectShopPoint(projected.x,projected.y-z);
+            if(pointInTownRect(m.rect,ground.x,ground.y))return this.handleInteriorPointerStart(ground.x,ground.y,m.id,z);
+          }
+        }
+      }
+      return this.handleInteriorPointerStart(wp.x, wp.y);
+    }
     const view = this.readView();
     const modules: any[] = Array.isArray(view?.frontage?.modules) ? view.frontage.modules : [];
     // Hit existing frontage module first (topmost/last created wins).
@@ -1040,8 +1067,9 @@ export class ExteriorEditorView {
     const drag = this.drag;
     if (drag === null) return null;
     if (this.mode === "interior") {
-      const gridX = Math.floor(worldX / 16) - drag.offsetGx;
-      const gridY = Math.floor(worldY / 16) - drag.offsetGy;
+      const view=this.readView(),cell=Number(view?.gridSpace?.cellSize)||16,ox=Number(view?.gridSpace?.originX)||0,oy=Number(view?.gridSpace?.originY)||0;
+      const gridX = Math.floor((worldX-ox) / cell) - drag.offsetGx;
+      const gridY = Math.floor((worldY-oy) / cell) - drag.offsetGy;
       drag.gridX = gridX;
       drag.gridY = gridY;
       try {

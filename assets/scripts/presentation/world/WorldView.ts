@@ -22,6 +22,8 @@ import {
   type PixelArtLibrary,
 } from "../art/PixelArtLibrary";
 import { applyWorldDepthOrder } from "./WorldDepthOrder";
+import { flagShopIsoRoot, isShopIsoRoot, setIsoActorFoot, viewPoint, shopScreenDirection, screenDirectionForGroundVector, SHOP_ISO_ACTOR_SCALE } from "./ShopIsoProjection";
+import { drawIsoFloor } from "./ShopIsoArt";
 
 const FLOOR = new Color(30, 41, 53, 255);
 const BORDER = new Color(150, 170, 190, 255);
@@ -70,6 +72,7 @@ export class WorldView {
   private lastPlayerX = 0;
   private lastPlayerY = 0;
   private playerCellKey = "";
+  private lastIsoFacing: Direction | null = null;
   /** TASK-015B：只读诊断用的最近一次玩家步态 pose（不参与游戏逻辑/存档）。 */
   private lastPlayerPose: ReturnType<CharacterAnimationController["update"]> | null = null;
 
@@ -80,11 +83,14 @@ export class WorldView {
     root.parent = parent;
     root.addComponent(UITransform);
     this.root = root;
+    if (region.id === "scene_shop") flagShopIsoRoot(root);
 
     const width = region.gridWidth * region.tileSize;
     const height = region.gridHeight * region.tileSize;
     const sceneFrame = art?.getScene(region.id) ?? null;
-    if (sceneFrame !== null && art !== null) {
+    if (isShopIsoRoot(root)) {
+      drawIsoFloor(this.createGraphicsNode("MapGraphics", root), region);
+    } else if (sceneFrame !== null && art !== null) {
       const background = new Node("PixelSceneBackground");
       background.layer = root.layer;
       background.parent = root;
@@ -98,12 +104,13 @@ export class WorldView {
       const graphics = this.createGraphicsNode("MapGraphics", root);
       this.drawRegion(graphics, region);
     }
-    this.createLabels(region);
+    if (!isShopIsoRoot(root)) this.createLabels(region);
 
     const playerNode = new Node("Player");
     playerNode.layer = root.layer;
     playerNode.parent = root;
     playerNode.addComponent(UITransform);
+    if (isShopIsoRoot(root)) playerNode.setScale(SHOP_ISO_ACTOR_SCALE, SHOP_ISO_ACTOR_SCALE, 1);
     const playerSheet = art?.getCharacterSheet("player") ?? null;
     if (art !== null && playerSheet !== null) {
       const spriteNode = new Node("PlayerSprite");
@@ -196,15 +203,21 @@ export class WorldView {
     const dy = position.y - this.lastPlayerY;
     const displacement = Math.hypot(dx, dy);
     const moved = displacement > 0.01;
-    this.playerRoot.setPosition(position.x, position.y, 0);
+    const visual = viewPoint(this.root, position.x, position.y);
+    this.playerRoot.setPosition(visual.x, visual.y, 0);
+    if (isShopIsoRoot(this.root)) setIsoActorFoot(this.playerRoot, position.x, position.y);
+    const displayedFacing = isShopIsoRoot(this.root) ? (moved ? screenDirectionForGroundVector(dx,dy) : this.lastIsoFacing ?? shopScreenDirection(facing)) : facing;
+    if(isShopIsoRoot(this.root))this.lastIsoFacing=displayedFacing;
+    if (isShopIsoRoot(this.root)) applyWorldDepthOrder(this.root.children);
     // 名牌在 root 标签层，位置 = 玩家落点 + 旧版相对偏移（像素：脚底上方 82；灰盒：同落点）。
-    this.playerLabel.setPosition(position.x, position.y + (this.playerSprite !== null ? PIXEL_ART_CELL_HEIGHT + 10 : 0), 0);
+    if (isShopIsoRoot(this.root)) this.playerLabel.setPosition(visual.x, visual.y + (this.playerSprite !== null ? (PIXEL_ART_CELL_HEIGHT + 10) * SHOP_ISO_ACTOR_SCALE : 0), 0);
+    else this.playerLabel.setPosition(position.x, position.y + (this.playerSprite !== null ? PIXEL_ART_CELL_HEIGHT + 10 : 0), 0);
     this.lastPlayerX = position.x;
     this.lastPlayerY = position.y;
 
     if (this.playerSprite !== null && this.art !== null && this.playerAnimator !== null) {
       // TASK-009E：按实际位移/帧时间推进行走循环；撞墙/停步立即 idle；转向保留步态相位。
-      const pose = this.playerAnimator.update(facingColumn(facing), moved, deltaSeconds, displacement);
+      const pose = this.playerAnimator.update(facingColumn(displayedFacing), moved, deltaSeconds, displacement);
       this.lastPlayerPose = pose;
       this.applyPlayerCell(pose.column, pose.row);
       return;
@@ -213,8 +226,8 @@ export class WorldView {
     this.indicator.clear();
     this.indicator.lineWidth = 5;
     this.indicator.strokeColor = PLAYER_COLOR;
-    const dirX = facing.includes("right") ? 1 : facing.includes("left") ? -1 : 0;
-    const dirY = facing.includes("up") ? 1 : facing.includes("down") ? -1 : 0;
+    const dirX = displayedFacing.includes("right") ? 1 : displayedFacing.includes("left") ? -1 : 0;
+    const dirY = displayedFacing.includes("up") ? 1 : displayedFacing.includes("down") ? -1 : 0;
     this.indicator.moveTo(dirX * 17, dirY * 17);
     this.indicator.lineTo(dirX * 32, dirY * 32);
     this.indicator.stroke();
@@ -235,10 +248,17 @@ export class WorldView {
     readonly interpolationAlpha: number;
     readonly presentationReset: boolean;
   }): void {
-    this.playerRoot.setPosition(sample.position.x, sample.position.y, 0);
+    const visual = viewPoint(this.root, sample.position.x, sample.position.y);
+    this.playerRoot.setPosition(visual.x, visual.y, 0);
+    if (isShopIsoRoot(this.root)) setIsoActorFoot(this.playerRoot,sample.position.x,sample.position.y);
+    const dx=sample.position.x-this.lastPlayerX,dy=sample.position.y-this.lastPlayerY;
+    const displayedFacing = isShopIsoRoot(this.root) ?
+      (!sample.presentationReset && Math.hypot(dx,dy)>.01 ? screenDirectionForGroundVector(dx,dy) : this.lastIsoFacing??shopScreenDirection(sample.facing)) : sample.facing;
+    if(isShopIsoRoot(this.root))this.lastIsoFacing=displayedFacing;
+    if (isShopIsoRoot(this.root)) applyWorldDepthOrder(this.root.children);
     this.playerLabel.setPosition(
-      sample.position.x,
-      sample.position.y + (this.playerSprite !== null ? PIXEL_ART_CELL_HEIGHT + 10 : 0),
+      visual.x,
+      visual.y + (this.playerSprite !== null ? (PIXEL_ART_CELL_HEIGHT + 10) * (isShopIsoRoot(this.root) ? SHOP_ISO_ACTOR_SCALE : 1) : 0),
       0,
     );
     this.lastPlayerX = sample.position.x;
@@ -246,7 +266,7 @@ export class WorldView {
 
     if (this.playerSprite !== null && this.art !== null && this.playerAnimator !== null) {
       const pose = this.playerAnimator.updateMotion({
-        column: facingColumn(sample.facing),
+        column: facingColumn(displayedFacing),
         deltaSeconds: sample.deltaSeconds,
         locomotion: sample.locomotion,
         stepDistance: sample.stepDistance,
@@ -262,8 +282,8 @@ export class WorldView {
     this.indicator.clear();
     this.indicator.lineWidth = 5;
     this.indicator.strokeColor = PLAYER_COLOR;
-    const dirX = sample.facing.includes("right") ? 1 : sample.facing.includes("left") ? -1 : 0;
-    const dirY = sample.facing.includes("up") ? 1 : sample.facing.includes("down") ? -1 : 0;
+    const dirX = displayedFacing.includes("right") ? 1 : displayedFacing.includes("left") ? -1 : 0;
+    const dirY = displayedFacing.includes("up") ? 1 : displayedFacing.includes("down") ? -1 : 0;
     this.indicator.moveTo(dirX * 17, dirY * 17);
     this.indicator.lineTo(dirX * 32, dirY * 32);
     this.indicator.stroke();

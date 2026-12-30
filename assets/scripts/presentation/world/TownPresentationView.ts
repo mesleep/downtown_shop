@@ -1,4 +1,7 @@
 import { Color, Graphics, Label, Node, Sprite, UITransform } from "cc";
+import type { StoreLayoutDefinition } from "../../domain/layout/StoreLayoutTypes";
+import { addIsoProp, isoGroundRect, shopPropHeight } from "./ShopIsoArt";
+import { isShopIsoRoot, projectShopPoint } from "./ShopIsoProjection";
 import type { RegionDefinition } from "../../domain/world/RegionDefinition";
 import type { PixelArtLibrary } from "../art/PixelArtLibrary";
 import {
@@ -106,11 +109,12 @@ export class TownPresentationView {
     nearbyDoorId: string | null,
     layoutSnapshot: unknown,
     invalidInstanceIds: ReadonlySet<string> = new Set<string>(),
+    layoutDefinition?: StoreLayoutDefinition,
   ): void {
     if (this.destroyed || !this.parent.isValid) return;
     const state = resolveTownExteriorRenderState(layoutSnapshot);
     // TASK-011E：室内模块（shops_floor）独立解析；切场景/草稿预览变化时与外部状态一同驱动重建。
-    const interiorState = region.id === "scene_shop" ? resolveShopInteriorRenderState(layoutSnapshot) : null;
+    const interiorState = region.id === "scene_shop" ? resolveShopInteriorRenderState(layoutSnapshot, layoutDefinition) : null;
     const invalidSignature = Array.from(invalidInstanceIds).sort().join(",");
     // 封闭区属于正式有效区域，纯扩建不会改变模块签名；必须在确认后驱动画面重建。
     const closedAreaSignature = region.obstacles
@@ -179,8 +183,11 @@ export class TownPresentationView {
     this.nodes.length = 0;
     if (region.id === "scene_old_street") this.buildStreet(region, state, invalidInstanceIds);
     else if (region.id === "scene_shop") {
-      this.buildInteriorLayout(region, interiorState, invalidInstanceIds);
-      this.buildInteriorDoor(region, "shop_to_street", TOWN_ART.returnShop, "wood");
+      if (isShopIsoRoot(this.parent)) this.buildIsoInterior(region, interiorState, invalidInstanceIds);
+      else {
+        this.buildInteriorLayout(region, interiorState, invalidInstanceIds);
+        this.buildInteriorDoor(region, "shop_to_street", TOWN_ART.returnShop, "wood");
+      }
     }
     else if (region.id === "scene_market") this.buildInteriorDoor(region, "market_to_street", TOWN_ART.returnMarket, "shutter");
     // Keep overlay guidance nodes last so they render above the rebuilt layers.
@@ -391,6 +398,46 @@ export class TownPresentationView {
   // TASK-011B/E — 室内模块化渲染（干净底图 + 货架/装饰按布局快照绘制 + 动态名牌 + 非法红显）
   // ---------------------------------------------------------------------------------------------
 
+  /** Actual hit/collision rectangles, not baked sprite bounds; preview candidate comes from layout draft. */
+  private buildIsoInterior(region: RegionDefinition, state: ShopInteriorRenderState | null, invalid: ReadonlySet<string>): void {
+    for (const obstacle of region.obstacles) {
+      if (obstacle.kind === "counter" || obstacle.kind === "storage") {
+        this.addNode(addIsoProp(this.parent, TOWN_PROP_PREFIX + obstacle.id, obstacle, obstacle.kind, obstacle.id));
+        this.addIsoLabel(obstacle.id, obstacle.displayName ?? "", obstacle.x + obstacle.width / 2, obstacle.y + obstacle.height / 2, shopPropHeight(obstacle.kind, obstacle.id) + 10);
+      } else if (obstacle.id.startsWith("closed_")) {
+        const closed = this.addNode(new Node(TOWN_BASE_PREFIX + obstacle.id));
+        closed.layer = this.parent.layer; closed.parent = this.parent;
+        isoGroundRect(closed.addComponent(Graphics), obstacle, new Color(96,111,100), new Color(63,72,64), 2);
+        this.addIsoLabel(obstacle.id, "待扩建", obstacle.x + obstacle.width / 2, obstacle.y + obstacle.height / 2, 0);
+      }
+    }
+    for (const module of state?.modules ?? []) {
+      const node = this.addNode(addIsoProp(this.parent, (module.layer === "floor" ? TOWN_BASE_PREFIX : TOWN_PROP_PREFIX) + module.id, module.rect, module.kind, module.artKey));
+      if (invalid.has(module.id)) {
+        const red = this.addNode(new Node(TOWN_UPPER_PREFIX + "Invalid_" + module.id));
+        red.layer = this.parent.layer; red.parent = this.parent;
+        isoGroundRect(red.addComponent(Graphics), module.rect, new Color(210,76,58,90), new Color(255,106,90), 2);
+      }
+      if (module.kind === "shelf") this.addIsoLabel(module.id, module.displayName, module.rect.x + module.rect.width / 2, module.rect.y + module.rect.height / 2, shopPropHeight("shelf", module.artKey) + 9);
+      void node;
+    }
+    const door = this.doorsOf(region).find(o => o.id === "shop_to_street");
+    if (door !== undefined) {
+      const threshold = this.addNode(new Node(TOWN_BASE_PREFIX + "IsoDoor"));
+      threshold.layer = this.parent.layer; threshold.parent = this.parent;
+      // Keep the actual door anchor for interaction; the opening in the south cutaway wall is visual.
+      isoGroundRect(threshold.addComponent(Graphics), {x:door.x-door.width/2,y:door.y-door.height/2,width:door.width,height:door.height}, new Color(90,143,115,125), new Color(68,111,91), 2);
+      this.addIsoLabel("IsoDoor", "出口", door.x, door.y-32, 0);
+    }
+  }
+  private addIsoLabel(id:string,text:string,x:number,y:number,height:number):void{
+    const node=this.addNode(new Node("TownLabel_" + id + "_label"));
+    node.layer=this.parent.layer;node.parent=this.parent;node.addComponent(UITransform).setContentSize(180,24);
+    const point=projectShopPoint(x,y);node.setPosition(point.x,point.y+height,0);
+    const label=node.addComponent(Label);label.string=text;label.fontSize=15;label.lineHeight=18;label.color=CREAM;label.enableOutline=true;label.outlineColor=INK;label.outlineWidth=2;
+    label.useSystemFont=true;label.fontFamily="Arial";label.horizontalAlign=Label.HorizontalAlign.CENTER;label.verticalAlign=Label.VerticalAlign.CENTER;
+  }
+
   private buildInteriorLayout(
     region: RegionDefinition,
     state: ShopInteriorRenderState | null,
@@ -575,12 +622,17 @@ export class TownPresentationView {
     g.fillColor = new Color(255, 221, 130, 34);
     g.strokeColor = GOLD;
     g.lineWidth = 3;
-    g.roundRect(rect.x - 5, rect.y - 5, rect.width + 10, rect.height + 10, 6);
-    g.fill(); g.stroke();
+    if (isShopIsoRoot(this.parent)) {
+      isoGroundRect(g, {x:door.x-door.width/2,y:door.y-door.height/2,width:door.width,height:door.height},new Color(255,221,130,70),GOLD,2);
+    } else {
+      g.roundRect(rect.x - 5, rect.y - 5, rect.width + 10, rect.height + 10, 6);
+      g.fill(); g.stroke();
+    }
     // little approach chevron on the standing point
     g.fillColor = new Color(255, 221, 130, 210);
-    g.circle(door.x, door.y, 5); g.fill();
-    g.strokeColor = INK; g.lineWidth = 1.5; g.circle(door.x, door.y, 8); g.stroke();
+    const doorPoint = isShopIsoRoot(this.parent) ? projectShopPoint(door.x,door.y) : {x:door.x,y:door.y};
+    g.circle(doorPoint.x, doorPoint.y, 5); g.fill();
+    g.strokeColor = INK; g.lineWidth = 1.5; g.circle(doorPoint.x, doorPoint.y, 8); g.stroke();
 
     const promptText = `E  ${door.prompt ?? `进入${door.displayName ?? "店铺"}`}`;
     this.promptLabel.string = promptText;
@@ -595,7 +647,8 @@ export class TownPresentationView {
     else if (door.facing === "left") { px = door.x + 62; py = door.y; }
     else if (door.facing === "right") { px = door.x - 62; py = door.y; }
     this.promptNode.active = true;
-    this.promptNode.setPosition(px, py, 0);
+    if(isShopIsoRoot(this.parent)) this.promptNode.setPosition(doorPoint.x,doorPoint.y-36,0);
+    else this.promptNode.setPosition(px, py, 0);
     const pg = this.promptGraphics;
     pg.clear();
     pg.fillColor = new Color(23, 48, 68, 240);

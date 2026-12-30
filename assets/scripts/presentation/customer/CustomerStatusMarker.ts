@@ -1,3 +1,4 @@
+import { isShopIsoRoot, viewPoint, SHOP_ISO_ACTOR_SCALE } from "../world/ShopIsoProjection";
 import { Color, Node, Sprite, UITransform } from "cc";
 import type { StoreCustomerStatus } from "../../domain/customer/CustomerStoreSimulation";
 import type { PixelArtLibrary } from "../art/PixelArtLibrary";
@@ -68,11 +69,10 @@ export class CustomerStatusMarker {
       return;
     }
     if (!this.node.active) this.node.active = true;
-    this.node.setPosition(
-      footX + pose.offsetX,
-      footY + CUSTOMER_STATUS_ICON_ABOVE_HEAD_PX + pose.offsetY,
-      0,
-    );
+    if(isShopIsoRoot(this.node.parent)){
+      const visual=viewPoint(this.node.parent,footX,footY);
+      this.node.setPosition(visual.x + pose.offsetX,visual.y + CUSTOMER_STATUS_ICON_ABOVE_HEAD_PX*SHOP_ISO_ACTOR_SCALE + pose.offsetY,0);
+    }else this.node.setPosition(footX + pose.offsetX,footY + CUSTOMER_STATUS_ICON_ABOVE_HEAD_PX + pose.offsetY,0);
     this.applyArt(frame);
     const alpha = Math.round(Math.max(0, Math.min(1, pose.opacity)) * 255);
     if (alpha !== this.lastOpacity) {

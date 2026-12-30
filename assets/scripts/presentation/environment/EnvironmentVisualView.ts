@@ -1,3 +1,4 @@
+import { isShopIsoRoot } from "../world/ShopIsoProjection";
 import { Color, Graphics, Node, resources, Sprite, SpriteFrame, UITransform } from "cc";
 import { PixelArtLibrary } from "../art/PixelArtLibrary";
 import { DEFAULT_PIXEL_ART_STYLE, resolveArtPathForStyle, type PixelArtStyle } from "../art/PixelStyleRegistry";
@@ -99,7 +100,7 @@ export class EnvironmentVisualView {
       if (frame !== null) {
         if (this.destroyed) return;
         this.patchFrames.set(name, frame);
-        if (this.lastState !== null && this.lastPatchKey === this.lastState.patchKey) {
+        if (!isShopIsoRoot(this.worldRoot) && this.lastState !== null && this.lastPatchKey === this.lastState.patchKey) {
           this.rebuildPatches(this.lastState);
           this.drawPatchFallbackOrSprites(this.lastState);
         }
@@ -116,6 +117,12 @@ export class EnvironmentVisualView {
     this.timeSeconds += dt;
     this.lastState = state;
     this.applySceneTint(state);
+    const indoorIso=isShopIsoRoot(this.worldRoot);
+    if(indoorIso){
+      this.clearPatchNodes();this.patchGraphics.clear();this.lastPatchBudget=0;
+      this.drawOverlayAndParticles(state);
+      return;
+    }
     const budget = environmentPatchBudget(regionId);
     if (this.lastPatchKey !== state.patchKey || this.lastPatchBudget !== budget) {
       this.lastPatchKey = state.patchKey; this.lastPatchBudget = budget;
@@ -202,9 +209,10 @@ export class EnvironmentVisualView {
       g.fillColor = css(state.ambientOverlay.color); g.rect(x0, y0, w, h); g.fill();
     }
     // Weather wash.
-    if (state.weatherOverlay.color.a > 0) {
+    if (!isShopIsoRoot(this.worldRoot) && state.weatherOverlay.color.a > 0) {
       g.fillColor = css(state.weatherOverlay.color); g.rect(x0, y0, w, h); g.fill();
     }
+    if(isShopIsoRoot(this.worldRoot))return;
     const seedBase = state.seasonIndex * 131 + (state.weather === null ? 0 : state.weather.length * 17 + 7);
     const t = this.timeSeconds;
     for (const spec of state.particles) this.drawParticles(g, spec, state, seedBase, t, w, h);

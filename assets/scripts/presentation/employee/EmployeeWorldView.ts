@@ -1,8 +1,10 @@
 import { Color, Graphics, Label, Node, Sprite, UITransform } from "cc";
+import type { RegionDefinition } from "../../domain/world/RegionDefinition";
 import type { EmployeeTask } from "../../domain/employee/Employee";
 import { PIXEL_ART_CELL_HEIGHT, PIXEL_ART_CELL_WIDTH, type PixelArtLibrary } from "../art/PixelArtLibrary";
 import { CharacterAnimationController } from "../animation/CharacterAnimationController";
 import { resolveWalkCycle } from "../animation/WalkCycle";
+import { isShopIsoRoot, viewPoint, setIsoActorFoot, SHOP_ISO_ACTOR_SCALE } from "../world/ShopIsoProjection";
 import { applyWorldDepthOrder } from "../world/WorldDepthOrder";
 
 const TASK_LABEL: Readonly<Record<EmployeeTask, string>> = { idle: "待命", cashier: "收银", restock: "补货", consultation: "咨询" };
@@ -26,7 +28,10 @@ export class EmployeeWorldView {
 
   public constructor(parent: Node, private readonly art: PixelArtLibrary | null = null) {
     this.node = new Node("Employee"); this.node.layer = parent.layer; this.node.parent = parent;
-    this.node.addComponent(UITransform); this.node.setPosition(EMPLOYEE_NODE_X, EMPLOYEE_NODE_Y, 0);
+    this.node.addComponent(UITransform);
+    const foot=viewPoint(parent,EMPLOYEE_NODE_X,EMPLOYEE_NODE_Y);
+    this.node.setPosition(foot.x,foot.y,0);
+    if(isShopIsoRoot(parent)){this.node.setScale(SHOP_ISO_ACTOR_SCALE,SHOP_ISO_ACTOR_SCALE,1);setIsoActorFoot(this.node,EMPLOYEE_NODE_X,EMPLOYEE_NODE_Y);}
     const sheet = art?.getCharacterSheet("employee") ?? null;
     if (art !== null && sheet !== null) {
       const spriteNode = new Node("BodySprite"); spriteNode.layer = parent.layer; spriteNode.parent = this.node;
@@ -46,7 +51,8 @@ export class EmployeeWorldView {
     }
     const markerNode = new Node("EmployeeLabel"); markerNode.layer = parent.layer; markerNode.parent = parent;
     markerNode.addComponent(UITransform).setContentSize(150, 24);
-    markerNode.setPosition(EMPLOYEE_NODE_X, EMPLOYEE_NODE_Y + EMPLOYEE_MARKER_OFFSET_Y, 0);
+    if(isShopIsoRoot(parent))markerNode.setPosition(foot.x,foot.y+PIXEL_ART_CELL_HEIGHT*SHOP_ISO_ACTOR_SCALE+6,0);
+    else markerNode.setPosition(EMPLOYEE_NODE_X, EMPLOYEE_NODE_Y + EMPLOYEE_MARKER_OFFSET_Y, 0);
     this.markerNode = markerNode;
     this.marker = markerNode.addComponent(Label); this.marker.fontSize = 15; this.marker.lineHeight = 20; this.marker.useSystemFont = true; this.marker.fontFamily = "Arial";
     this.marker.horizontalAlign = Label.HorizontalAlign.CENTER; this.marker.verticalAlign = Label.VerticalAlign.CENTER;
@@ -54,6 +60,19 @@ export class EmployeeWorldView {
     this.marker.enableOutline = true; this.marker.outlineColor = LABEL_OUTLINE; this.marker.outlineWidth = 2;
     // 初始顺序：底图 → 角色 → 标签（WorldDepthOrder 契约）。
     applyWorldDepthOrder(parent.children);
+  }
+
+  public setCounterRegion(region:RegionDefinition):void {
+    const counter=region.obstacles.find(o=>o.kind==="counter");
+    if(!counter)return;
+    const x=counter.x+counter.width/2,y=counter.y+counter.height+30;
+    const parent=this.node.parent;
+    const foot=viewPoint(parent,x,y);
+    this.node.setPosition(foot.x,foot.y,0);
+    if(isShopIsoRoot(parent)){
+      setIsoActorFoot(this.node,x,y);
+      this.markerNode.setPosition(foot.x,foot.y+PIXEL_ART_CELL_HEIGHT*SHOP_ISO_ACTOR_SCALE+6,0);
+    }else this.markerNode.setPosition(x,y+EMPLOYEE_MARKER_OFFSET_Y,0);
   }
 
   /**

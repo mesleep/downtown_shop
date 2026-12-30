@@ -1,6 +1,7 @@
 import { Color, Graphics, Node, UITransform } from "cc";
 import type { CheckoutServiceView } from "../../application/shop/CheckoutService";
 import type { RegionDefinition } from "../../domain/world/RegionDefinition";
+import { isShopIsoRoot, viewPoint } from "../world/ShopIsoProjection";
 import { applyWorldDepthOrder } from "../world/WorldDepthOrder";
 import {
   CHECKOUT_PROGRESS_FLASH,
@@ -41,12 +42,13 @@ export class CheckoutProgressView {
     this.node.parent = parent;
     this.node.addComponent(UITransform).setContentSize(CHECKOUT_PROGRESS_OUTER_WIDTH, CHECKOUT_PROGRESS_OUTER_HEIGHT);
     const anchor = resolveCheckoutProgressAnchor(region);
-    this.anchorX = anchor?.x ?? null;
-    this.anchorY = anchor?.y ?? null;
+    const point=anchor===null?null:viewPoint(parent,anchor.x,anchor.y);
+    this.anchorX = point?.x ?? null;
+    this.anchorY = point===null?null:point.y+(isShopIsoRoot(parent)?34:0);
     this.animation = new CheckoutProgressAnimation(initialCompletedCount);
     this.graphics = this.node.addComponent(Graphics);
     this.node.active = false;
-    if (anchor !== null) this.node.setPosition(anchor.x, anchor.y, 0);
+    if (this.anchorX !== null && this.anchorY !== null) this.node.setPosition(this.anchorX,this.anchorY,0);
   }
 
   public sync(view: CheckoutServiceView, deltaSeconds: number, paused = false, continuousProgress: number | null = null): void {

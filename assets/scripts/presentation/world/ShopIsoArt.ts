@@ -1,0 +1,110 @@
+import { Color, Graphics, Node, UITransform } from "cc";
+import type { RegionDefinition } from "../../domain/world/RegionDefinition";
+import { projectShopPoint, projectShopRect, type IsoRect, setIsoFootprint } from "./ShopIsoProjection";
+type Point = {readonly x:number;readonly y:number};
+const ink = new Color(54,43,35);
+const wood = new Color(151,105,69);
+const top = new Color(210,170,112);
+const left = new Color(132,87,57);
+const right = new Color(102,71,52);
+export function isoPolygon(g:Graphics,points:readonly Point[],fill:Color,stroke?:Color,lineWidth=1):void{
+  if(!points.length)return;
+  g.moveTo(points[0]!.x,points[0]!.y);
+  for(let i=1;i<points.length;i++)g.lineTo(points[i]!.x,points[i]!.y);
+  g.close();g.fillColor=fill;g.fill();
+  if(stroke){g.strokeColor=stroke;g.lineWidth=lineWidth;g.moveTo(points[0]!.x,points[0]!.y);for(let i=1;i<points.length;i++)g.lineTo(points[i]!.x,points[i]!.y);g.close();g.stroke();}
+}
+export function isoGroundRect(g:Graphics,r:IsoRect,fill:Color,stroke?:Color,lineWidth=1):void{
+  isoPolygon(g,projectShopRect(r),fill,stroke,lineWidth);
+}
+function raise(p:Point,z:number):Point{return{x:p.x,y:p.y+z};}
+function quad(g:Graphics,a:Point,b:Point,lo:number,hi:number,fill:Color,edge?:Color):void{
+  isoPolygon(g,[raise(a,lo),raise(b,lo),raise(b,hi),raise(a,hi)],fill,edge);
+}
+function lerp(a:Point,b:Point,t:number):Point{return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};}
+function box(g:Graphics,r:IsoRect,h:number,colors:readonly [Color,Color,Color]=[top,left,right]):readonly Point[]{
+  const p=projectShopRect(r), a=p[0]!,b=p[1]!,c=p[2]!;
+  quad(g,a,b,0,h,colors[1],ink);quad(g,b,c,0,h,colors[2],ink);
+  isoPolygon(g,p.map(q=>raise(q,h)),colors[0],ink);
+  return p;
+}
+function shelfFace(g:Graphics,a:Point,b:Point,h:number,count:number,palette:readonly Color[]):void{
+  for(let row=0;row<2;row++){
+    const lo=5+row*(h-10)/2,hi=lo+(h-10)/2-4;
+    quad(g,lerp(a,b,0.035),lerp(a,b,.965),lo,hi,new Color(86,59,41));
+    for(let j=0;j<count;j++){
+      const start=(j+.18)/count,end=(j+.79)/count;
+      const height=(hi-lo)*(.68+(j%3)*.098);
+      quad(g,lerp(a,b,start),lerp(a,b,end),lo+1,lo+height,palette[(j+row*2)%palette.length]!);
+      quad(g,lerp(a,b,start),lerp(a,b,end),lo+3,Math.min(lo+6,lo+height),new Color(242,219,181,210));
+    }
+    quad(g,a,b,hi,hi+3,wood);
+  }
+}
+const palette=[new Color(185,86,60),new Color(220,175,72),new Color(90,141,111),new Color(109,156,182),new Color(236,201,151)];
+export function shopPropHeight(kind:string,key:string):number{
+  if(kind==="shelf")return key.includes("cold")||key.includes("drink")?48:43;
+  if(kind==="counter")return 30;
+  if(kind==="storage")return 40;
+  if(key.includes("rug"))return 0;
+  if(key.includes("lamp"))return 44;
+  if(key.includes("plant")||key.includes("flower"))return 33;
+  return 30;
+}
+export function drawIsoProp(g:Graphics,rect:IsoRect,kind:string,key:string):void{
+  const height=shopPropHeight(kind,key);
+  if(key.includes("rug")){isoGroundRect(g,rect,new Color(135,104,79),new Color(90,58,40),2);return;}
+  if(kind==="shelf"||kind==="storage"||key.includes("display")){
+    const p=box(g,rect,height, kind==="storage"?[new Color(176,147,105),new Color(131,104,72),new Color(111,84,60)]:[top,left,right]);
+    const a=p[0]!,b=p[1]!,c=p[2]!;
+    shelfFace(g,a,b,height,Math.max(1,Math.round(rect.width/24)),palette);
+    shelfFace(g,b,c,height,Math.max(1,Math.round(rect.height/24)),palette);
+    return;
+  }
+  if(kind==="counter"){
+    box(g,rect,height,[new Color(218,187,133),new Color(97,120,105),new Color(63,99,96)]);
+    const x=rect.x+rect.width*.68,y=rect.y+rect.height*.46;
+    boxRaised(g,{x:x-13,y:y-10,width:28,height:25},height,12,[new Color(50,65,66),new Color(42,52,56),new Color(33,43,48)]);
+    const screen=projectShopPoint(x,y);g.fillColor=new Color(142,199,174);g.rect(screen.x-8,screen.y+height+7,16,9);g.fill();
+    return;
+  }
+  const center=projectShopPoint(rect.x+rect.width/2,rect.y+rect.height/2);
+  if(key.includes("plant")||key.includes("flower")){
+    box(g,rect,9,[new Color(184,127,76),new Color(153,91,57),new Color(112,74,49)]);
+    for(const [dx,dy,r] of [[0,17,10],[-8,21,9],[8,24,9],[0,30,10]] as const){
+      g.fillColor=new Color(72+Math.round(dy/2),130+Math.round(dy/2),72);g.circle(center.x+dx,center.y+dy,r);g.fill();
+    }
+    if(key.includes("flower")){g.fillColor=new Color(242,170,156);g.circle(center.x+7,center.y+28,4);g.fill();}
+  }else if(key.includes("lamp")){
+    box(g,rect,5,[top,left,right]);g.strokeColor=ink;g.lineWidth=3;g.moveTo(center.x,center.y+5);g.lineTo(center.x,center.y+34);g.stroke();
+    g.fillColor=new Color(240,204,117);g.circle(center.x,center.y+37,8);g.fill();
+  }else{
+    box(g,rect,height,[new Color(165,150,101),new Color(78,118,105),new Color(64,90,84)]);
+  }
+}
+function boxRaised(g:Graphics,r:IsoRect,base:number,h:number,colors:readonly [Color,Color,Color]):void{
+  const p=projectShopRect(r),a=p[0]!,b=p[1]!,c=p[2]!;
+  quad(g,a,b,base,base+h,colors[1],ink);quad(g,b,c,base,base+h,colors[2],ink);
+  isoPolygon(g,p.map(q=>raise(q,base+h)),colors[0],ink);
+}
+export function drawIsoFloor(g:Graphics,region:RegionDefinition):void{
+  const w=region.gridWidth*region.tileSize,h=region.gridHeight*region.tileSize;
+  const boundary={x:0,y:0,width:w,height:h};
+  g.fillColor=new Color(27,44,40);g.rect(-1800,-1800,3600,3600);g.fill();
+  isoPolygon(g,projectShopRect(boundary).map(p=>({x:p.x+5,y:p.y-10})),new Color(17,32,30));
+  isoGroundRect(g,boundary,new Color(205,169,120),ink,2);
+  // Decorative 32px tile pattern; edit grid is separately derived from actual 16px geometry.
+  for(let y=0;y<h;y+=32)for(let x=0;x<w;x+=32){
+    const r={x,y,width:Math.min(32,w-x),height:Math.min(32,h-y)};
+    const tone=(x/32+y/32)%2?new Color(222,194,151):new Color(215,184,139);
+    isoGroundRect(g,r,tone,new Color(195,163,119),.55);
+  }
+  // High walls on the far sides; near walls are a low cutaway. Collisions remain in logical data.
+  const walls=region.obstacles.filter(o=>o.kind==="wall"&&!o.id.startsWith("closed_"));
+  walls.filter(o=>o.id==="wall_left"||o.id==="wall_top").forEach(o=>box(g,o,46,[new Color(203,186,148),new Color(157,149,113),new Color(125,134,107)]));
+  walls.filter(o=>o.id!=="wall_left"&&o.id!=="wall_top").forEach(o=>box(g,o,6,[new Color(178,144,95),new Color(131,103,68),new Color(111,91,62)]));
+}
+export function addIsoProp(parent:Node,name:string,rect:IsoRect,kind:string,key:string):Node{
+  const node=new Node(name);node.layer=parent.layer;node.parent=parent;node.addComponent(UITransform);
+  setIsoFootprint(node,rect);drawIsoProp(node.addComponent(Graphics),rect,kind,key);return node;
+}

@@ -1,3 +1,4 @@
+import { getIsoBounds, isoDepthOrder } from "./ShopIsoProjection";
 /**
  * TASK-009F 世界层绘制顺序（纯 TypeScript；可脱离 cc 单测）。
  *
@@ -11,9 +12,7 @@
  *   3. label：所有场景标签 + 角色名牌（“你”/“店员·…”/顾客状态），统一在所有角色之上，保持原相对顺序；
  *   4. other：不认识的节点保持原相对顺序、留在最后，避免误伤未来叠加层。
  *
- * 限制（如实记录）：场景底图是单张已烘焙 PNG，没有建筑屋顶/柜台前沿等前景遮挡层，
- * 因此只能保证“角色之间按 y 排序 + 标签始终在角色之上”，不能做到角色走到货架/柜台后方被遮挡；
- * 真正的建筑前景遮挡需要额外的前景遮罩素材，属后续美术任务。
+ * 027A：店内使用真实家具地面矩形与人物脚点统一排序；店外仍维持原先单点 y 排序。
  *
  * 命名契约与 WorldView / CustomerWorldView / EmployeeWorldView 的节点命名一一对应，见下方常量。
  */
@@ -109,7 +108,14 @@ export interface WorldDepthOrderableNode {
 export function applyWorldDepthOrder(children: readonly WorldDepthOrderableNode[]): void {
   if (children.length <= 1) return;
   const entries = children.map((node, order) => ({ node, name: node.name, y: node.position.y, order }));
-  const ordered = buildWorldDepthOrder(entries);
+  let ordered = buildWorldDepthOrder(entries);
+  // A store character and every physical fixture share one footprint queue; labels and floor remain separate.
+  const iso = ordered.filter(entry => entry.kind === "character" && getIsoBounds(entry.node) !== undefined);
+  if (iso.length > 1) {
+    const sorted = isoDepthOrder(iso, entry => getIsoBounds(entry.node)!, entry => entry.name).order;
+    let n = 0;
+    ordered = ordered.map(entry => entry.kind === "character" && getIsoBounds(entry.node) !== undefined ? sorted[n++]! : entry);
+  }
   ordered.forEach((entry, index) => {
     if (entry.node.getSiblingIndex() !== index) entry.node.setSiblingIndex(index);
   });

@@ -47,6 +47,7 @@ import { SceneTransitionController } from "../presentation/world/SceneTransition
 import { WorldView } from "../presentation/world/WorldView";
 import { TownPresentationView } from "../presentation/world/TownPresentationView";
 import { ExteriorEditorView } from "../presentation/tools/ExteriorEditorView";
+import { isShopIsoRoot, unprojectShopPoint } from "../presentation/world/ShopIsoProjection";
 import { doorClickRect, pointInTownRect, worldToUi } from "../presentation/world/TownArtLayout";
 import { CustomerWorldView } from "../presentation/customer/CustomerWorldView";
 import { buildCustomerIntentModel, pointInsideIntentRect, resolveCustomerIntentPlacement, type CustomerIntentModel } from "../presentation/customer/CustomerIntentCard";
@@ -555,6 +556,7 @@ export class GameBootstrap extends Component {
     const pixelArt = PixelArtLibrary.getCurrent();
     if (region.id === runtime.customerSimulation.getRoute().regionId) {
       this.employeeWorldView = new EmployeeWorldView(worldView.root, pixelArt);
+      this.employeeWorldView.setCounterRegion(runtime.navigation.getCurrentRegion());
       this.employeeWorldView.sync(runtime.employeeAutomation.getPresentationState());
       this.customerWorldView = new CustomerWorldView(worldView.root, runtime.customerSimulation, pixelArt);
       this.customerWorldView.sync();
@@ -1558,7 +1560,7 @@ export class GameBootstrap extends Component {
       }
     }
     const invalidIds = this.readRenderableLayoutInvalidIds();
-    townView.sync(region, nearbyDoorId, this.readRenderableLayoutSnapshot(), invalidIds);
+    townView.sync(region, nearbyDoorId, this.readRenderableLayoutSnapshot(), invalidIds, runtime.storeLayout.getDefinition());
   }
 
   /** TASK-012D：把 layout 服务当前 preview/草稿的非法实例 id 交给表现层做红色预览。 */
@@ -1591,7 +1593,10 @@ export class GameBootstrap extends Component {
       if (door.enabled === false) continue;
       const rect = doorClickRect(door);
       const ui = worldToUi(rect.x, rect.y, root.x, root.y, vp.width, vp.height);
-      if (!pointInTownRect({ x: ui.x, y: ui.y, width: rect.width, height: rect.height }, location.x, location.y)) continue;
+      if (isShopIsoRoot(this.worldRoot)) {
+        const ground=unprojectShopPoint(location.x-vp.width/2-root.x,location.y-vp.height/2-root.y);
+        if(!pointInTownRect(rect,ground.x,ground.y)) continue;
+      }else if (!pointInTownRect({ x: ui.x, y: ui.y, width: rect.width, height: rect.height }, location.x, location.y)) continue;
       const reach = (door.interactionRadius ?? 56) + 12;
       if (Math.hypot(player.x - door.x, player.y - door.y) > reach) {
         this.debugView?.showMessage(`走近门口再交互：${door.prompt ?? "进入"}`);

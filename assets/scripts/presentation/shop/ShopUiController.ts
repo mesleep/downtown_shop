@@ -687,7 +687,7 @@ export class ShopUiController {
     }
     if (regionId === "scene_old_street") return "1 / 3   从杂货店往右下走，到小镇批发部门口交互";
     if (regionId === "scene_market") return "1 / 3   摊位仅展示，到市场中央批发柜台统一采购";
-    return "1 / 3   从下方出门，沿老街往右下走到小镇批发部进货";
+    return "1 / 3   沿出口标记出门，沿老街往右下走到小镇批发部进货";
   }
 
   private get warehouseCapacity(): number {
