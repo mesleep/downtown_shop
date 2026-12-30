@@ -19,7 +19,7 @@ const DEFAULT={workers:3,speed:100,seats:5,wage:14,seatPatience:4,eatDuration:6,
 // Preallocated deterministic intent rolls, independent of worker/seat/stock decisions.
 const roll=(i,salt)=>{let n=Math.imul(i+1,0x9e3779b1)^Math.imul(salt+1,0x85ebca6b);n=Math.imul(n^(n>>>16),0x7feb352d);n=Math.imul(n^(n>>>15),0x846ca68b);return ((n^(n>>>16))>>>0)/4294967296};
 const DEMAND=Array.from({length:24},(_,i)=>({id:'G'+String(i+1).padStart(2,'0'),at:1+Math.floor(i/3)*4+i%3,menu:MENU[i%3].id,dine:i%4!==1,intentRoll:roll(i,1),mealRoll:roll(i,2),drinkRoll:roll(i,3),tissueRoll:roll(i,4)}));
-const HORIZON=64, RECENT=12;
+const HORIZON=64, RECENT=20;
 const reasonNames={smooth:'顺利取餐',slow:'等待较久',timeout:'等餐超时',stockout:'缺少原料',noSeat:'无座改带走',cancelled:'主动取消'};
 const score={smooth:95,slow:75,timeout:30,stockout:40,noSeat:60,cancelled:35};
 const clone=o=>JSON.parse(JSON.stringify(o));

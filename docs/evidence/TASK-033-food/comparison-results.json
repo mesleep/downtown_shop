@@ -31,7 +31,7 @@
       "net": 0,
       "waiting": null,
       "rating": 30,
-      "samples": 12,
+      "samples": 20,
       "allRatings": 24,
       "reasons": {
         "smooth": 0,
@@ -82,7 +82,7 @@
       "net": -7376,
       "waiting": 7,
       "rating": 30,
-      "samples": 12,
+      "samples": 20,
       "allRatings": 24,
       "reasons": {
         "smooth": 1,
@@ -132,8 +132,8 @@
       "gross": 8040,
       "net": 3768,
       "waiting": 6.647058823529412,
-      "rating": 43.75,
-      "samples": 12,
+      "rating": 52.75,
+      "samples": 20,
       "allRatings": 24,
       "reasons": {
         "smooth": 3,
@@ -183,8 +183,8 @@
       "gross": 7720,
       "net": 428,
       "waiting": 7.666666666666667,
-      "rating": 34.416666666666664,
-      "samples": 12,
+      "rating": 44.1,
+      "samples": 20,
       "allRatings": 24,
       "reasons": {
         "smooth": 4,
@@ -234,8 +234,8 @@
       "gross": 12910,
       "net": 10222,
       "waiting": 4.958333333333333,
-      "rating": 65.83333333333333,
-      "samples": 12,
+      "rating": 67,
+      "samples": 20,
       "allRatings": 24,
       "reasons": {
         "smooth": 6,
@@ -285,8 +285,8 @@
       "gross": 21220,
       "net": 18532,
       "waiting": 6.541666666666667,
-      "rating": 91.66666666666667,
-      "samples": 12,
+      "rating": 95,
+      "samples": 20,
       "allRatings": 24,
       "reasons": {
         "smooth": 19,
@@ -336,8 +336,8 @@
       "gross": 17020,
       "net": 14332,
       "waiting": 6.541666666666667,
-      "rating": 88.16666666666667,
-      "samples": 12,
+      "rating": 91.6,
+      "samples": 20,
       "allRatings": 24,
       "reasons": {
         "smooth": 19,

@@ -10,7 +10,7 @@ test('orders and payments idempotent; queued cancel uses no material, interrupte
 test('same-demand runs are deterministic, sold raw plus waste reconcile, add-ons not imaginary',()=>{
  for(const p of [{workers:1,seats:2},{workers:2,seats:0},{workers:3,seats:5},{workers:3,seats:5,addonStock:0},{workers:3,seats:5,initialStock:0}]){
  const s=complete(p),m=G.metrics(s);assert.deepEqual(m,G.run(p));assert.equal(m.arrivals,24);assert.equal(m.served+m.dropped,24);assert.equal(m.allRatings,24);assert.equal(new Set(s.ratings.map(r=>r.orderId)).size,24);
- assert.ok(s.ratings.every(r=>r.score>=0&&r.score<=100));assert.equal(m.rating,s.ratings.slice(-12).reduce((n,r)=>n+r.score,0)/12);
+ assert.ok(s.ratings.every(r=>r.score>=0&&r.score<=100));assert.equal(m.rating,s.ratings.slice(-G.RECENT).reduce((n,r)=>n+r.score,0)/G.RECENT);
  assert.equal(m.material,m.soldCost-m.addonCost+m.loss);assert.equal(m.net,m.revenue-m.soldCost-m.loss-m.labor);
  const ledgerCount=s.ledger.length;
  for(const o of s.orders){assert.equal(G.collect(s,o.id),false);assert.equal(G.cancel(s,o.id),false);assert.equal(s.ledger.filter(l=>l.kind==='revenue'&&l.orderId===o.id).length,o.paid?1:0);assert.ok(s.ledger.filter(l=>l.kind==='material'&&l.orderId===o.id).length<=1);assert.ok(o.addons.length===0||o.seatStartedAt!==null)}

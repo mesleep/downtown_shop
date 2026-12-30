@@ -14,7 +14,7 @@
 <label>顾客耐心<select id="patience"><option>5</option><option>8</option><option selected>12</option><option>16</option></select></label>
 <label>初始库存<select id="stock"><option value="0">0%</option><option value="50">50%</option><option value="100" selected>100%</option><option value="200">200%</option></select></label>
 <label>连带品库存<select id="addonStock"><option value="0">缺货 0%</option><option value="50">50%</option><option value="100" selected>100%</option></select></label><label>用餐时长<select id="eatDuration"><option>3</option><option selected>6</option><option>10</option></select></label></div>
-<div class="section">实时经营</div><div class="kpis" id="metrics"></div><div id="reasonStats" class="line"></div><div class="note">单位：游戏分钟／人民币现金分换算。毛利 = 收入−已售原料；试验净收益 = 毛利−食材损耗−在岗人工（每人 ¥0.14/分钟）。未扣设施资本、房租或正式工资，无无限收益。满意度取最近12位离店顾客平均（无样本显示—）。实际入座完成堂食加8分，额外等位/缺货扣分；有桌子本身不加分。</div>
+<div class="section">实时经营</div><div class="kpis" id="metrics"></div><div id="reasonStats" class="line"></div><div class="note">单位：游戏分钟／人民币现金分换算。毛利 = 收入−已售原料；试验净收益 = 毛利−食材损耗−在岗人工（每人 ¥0.14/分钟）。未扣设施资本、房租或正式工资，无无限收益。满意度取最近20位离店顾客平均（无样本显示—）。实际入座完成堂食加8分，额外等位/缺货扣分；有桌子本身不加分。</div>
 </div>
 <div class="card"><div class="section">菜单 · 便携小吃 / 堂食正餐（TUNING）</div><div class="menu" id="menu"></div><div class="section" style="margin-top:10px">材料存量</div><div class="stock" id="materials"></div><div class="section" style="margin-top:9px">连带品 · 入座后才有机会购买</div><div class="stock" id="addons"></div><div class="note">热食档口占地3×2（员工端／点单端／取餐端分离）；餐桌2×1可设四邻座；窗边吧台3×1可设三个邻座。此版只验证座位数量和独占，空间碰撞及容量成本后续联动032。</div></div>
 <div class="card"><div class="section">真实事件流水 · 最近24条</div><div class="log" id="log"></div><div class="note">每条来自刚才推进的仿真事件，不是预置经营数据。</div></div>
