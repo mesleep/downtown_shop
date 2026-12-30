@@ -14,3 +14,8 @@ The prototype SHALL expose actual completion, waiting and congestion metrics und
 #### Scenario: Compare alternative layout
 - **WHEN** the user runs two layouts with the same inputs
 - **THEN** metrics derive from simulated movement and selection, and the existing game and its saves remain unchanged.
+### Requirement: Congestion-aware customer satisfaction
+The prototype SHALL record one bounded satisfaction outcome per departing or externally abandoning customer, with actual blockage and abandonment causes. A completed purchase SHALL remain complete even if exit is congested.
+#### Scenario: Congestion harms experience
+- **WHEN** equal-demand layouts experience different actual customer waiting and abandonment
+- **THEN** the score reflects waiting and outcomes, displays sample count and reasons, and timed-out customers leave rather than blocking indefinitely.
