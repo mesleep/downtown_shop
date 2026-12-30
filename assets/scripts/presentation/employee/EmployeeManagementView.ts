@@ -6,6 +6,7 @@ const ROLE_TEXT:Readonly<Record<EmploymentRole,string>>={idle:"待命",cashier:"
 const money=(c:number|null)=>c===null?"未发薪":`¥${(c/100).toFixed(2)}`;
 /** Dispatch operations are supplied by the real runtime; absent capacity/actions are visibly disabled. */
 export interface EmployeeManagementActions {
+  readonly soloStart?:boolean;
   getWork(id:string): {readonly role:EmploymentRole;readonly actualStatus:string}|null;
   canRecruit?(candidate:EmploymentCandidate):boolean;
   recruit?(candidate:EmploymentCandidate,amountCents:number):boolean;
@@ -25,6 +26,7 @@ export class EmployeeManagementView {
   private mode:"staff"|"candidates"="staff";
   public constructor(parent:Node,viewport:CameraViewport,private readonly service:EmploymentService,private readonly actions:EmployeeManagementActions,onClose:()=>void){
     this.modal=new ModalController(parent,viewport,"员工管理",()=>{this.destroy();onClose();});
+    if(this.actions.soloStart&&this.service.getContracts().length===0)this.mode="candidates";
     this.render();
   }
   private select(mode:"staff"|"candidates",index=0){this.mode=mode;this.selected=index;this.salaryDraft=null;this.message="";this.render();}
@@ -41,7 +43,7 @@ export class EmployeeManagementView {
     button("招聘候选",w*.24,top-row,w*.42,()=>this.select("candidates"),this.mode==="candidates");
     const candidates=this.service.getCandidates();
     const entries=this.mode==="staff"?contracts.map(c=>c.employeeId):candidates.filter(c=>!contracts.some(x=>x.employeeId===c.definition.id)).map(c=>c.definition.id);
-    if(!entries.length){text("EmptyEmployment","暂无"+(this.mode==="staff"?"员工":"候选人"),top-row*3);return;}
+    if(!entries.length){text("EmptyEmployment",this.actions.soloStart&&this.mode==="staff"?"当前独自经营 · 可打开招聘候选":"暂无"+(this.mode==="staff"?"员工":"候选人"),top-row*3);return;}
     this.selected=Math.max(0,Math.min(entries.length-1,this.selected));
     const id=entries[this.selected]!,candidate=candidates.find(c=>c.definition.id===id)!;
     const c=this.service.getContract(id);

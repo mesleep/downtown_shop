@@ -12,7 +12,8 @@ export class EmployeeControlView {
   private readonly label: Label;
   private readonly choices: Node[] = [];
   private destroyed = false;
-  public constructor(parent: Node, width: number, height: number, private readonly select: (task: EmployeeTask) => EmployeeTask) {
+  private soloEmpty = false;
+  public constructor(parent: Node, width: number, height: number, private readonly select: (task: EmployeeTask) => EmployeeTask, private readonly openRecruitment?:()=>void) {
     this.root = new Node("EmployeeControl"); this.root.layer = parent.layer; this.root.parent = parent;
     this.root.addComponent(UITransform).setContentSize(210, 44);
     // 在微信小屏也避开右侧系统胶囊；与顾客调试按钮错开而不遮挡地图中心。
@@ -44,7 +45,8 @@ export class EmployeeControlView {
       });
       button.active = false; this.choices.push(button);
     });
-    this.root.on(Node.EventType.TOUCH_END, () => {
+    this.root.on(Node.EventType.TOUCH_END, (event:{propagationStopped:boolean}) => {
+      if(this.soloEmpty){event.propagationStopped=true;this.openRecruitment?.();return;}
       const open = !this.choices[0]?.active;
       this.choices.forEach(n => { n.active = open; });
     });
@@ -54,9 +56,14 @@ export class EmployeeControlView {
     this.root.active = visible;
     if (!visible) this.choices.forEach(n => { n.active = false; });
     if (display !== undefined) {
+      this.soloEmpty=false;
       this.label.string = display.leave ? `请假中 · 余${display.leave}分 · 信任${display.trust} ▾` : `店员：${TASK_TEXT[display.task]}${display.onDuty ? (display.work ? " · "+display.work.statusLabel : display.stationedAtCheckout ? " · 收银台" : " · 在岗") : " · 下班"}${display.trust ? " · 信任"+display.trust : ""} ▾`;
       this.label.color = display.onDuty ? new Color(225, 242, 248, 255) : new Color(155, 170, 180, 255);
     }
+  }
+  public refreshSoloEmpty(visible:boolean):void{
+    if(this.destroyed)return;this.soloEmpty=true;this.root.active=visible;
+    this.choices.forEach(n=>{n.active=false;});this.label.string="当前0员工 · 招聘";this.label.color=new Color(225,242,248,255);
   }
   public static nextTask(task: EmployeeTask): EmployeeTask {
     const index = NEXT_TASKS.indexOf(task);
