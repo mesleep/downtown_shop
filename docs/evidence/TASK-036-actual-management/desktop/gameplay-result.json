@@ -1,0 +1,653 @@
+{
+  "checks": [
+    {
+      "label": "new game actual coarse profile 8 by 7",
+      "pass": true,
+      "detail": {
+        "grid": {
+          "originX": 160,
+          "originY": 32,
+          "cellSize": 80,
+          "cols": 8,
+          "rows": 7
+        },
+        "layout": 4,
+        "roomProfile": "coarse80-v1"
+      }
+    },
+    {
+      "label": "shop door routes to existing street scene",
+      "pass": true
+    },
+    {
+      "label": "street entrance routes to existing wholesale market",
+      "pass": true
+    },
+    {
+      "label": "actual purchase UI bought 10 goods x5",
+      "pass": true,
+      "detail": {
+        "wallet": 93050,
+        "warehouse": 50,
+        "shelves": 0,
+        "ledger": 1
+      }
+    },
+    {
+      "label": "market/street/shop full round trip",
+      "pass": true
+    },
+    {
+      "label": "new production employment contracts active",
+      "pass": true,
+      "detail": {
+        "contracts": [
+          {
+            "employeeId": "employee_young_clerk",
+            "hiredAtMinute": 480,
+            "firstPayDay": 1,
+            "wageCents": 1000,
+            "scheduledWage": null,
+            "motivation": 70,
+            "trust": 0,
+            "staminaBps": 10000,
+            "lowWageDays": 0,
+            "lastActualWageCents": null,
+            "lastActivityMinute": 532,
+            "resting": false,
+            "status": "employed",
+            "resignedAtMinute": null
+          }
+        ],
+        "bills": [],
+        "workers": [
+          {
+            "id": "employee_young_clerk",
+            "task": "cashier",
+            "onDuty": true,
+            "stationedAtCheckout": true,
+            "work": {
+              "phase": "cashier_ready",
+              "position": {
+                "x": 712,
+                "y": 312
+              },
+              "motionRevision": 36,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 80,
+              "targetShelfId": null,
+              "targetName": null,
+              "statusLabel": "在台"
+            }
+          }
+        ],
+        "nodes": [
+          {
+            "name": "Employee",
+            "active": true,
+            "x": 552.96,
+            "y": -108
+          },
+          {
+            "name": "EmployeeLabel",
+            "active": true,
+            "x": 552.96,
+            "y": -38.64
+          }
+        ],
+        "warehouse": 50,
+        "shelves": 0,
+        "wallet": 93050,
+        "sales": 0,
+        "minute": 532
+      }
+    },
+    {
+      "label": "actual wage adjustment applies next cycle",
+      "pass": true,
+      "detail": {
+        "employeeId": "employee_young_clerk",
+        "hiredAtMinute": 480,
+        "firstPayDay": 1,
+        "wageCents": 1000,
+        "scheduledWage": {
+          "amountCents": 1500,
+          "effectiveDay": 1
+        },
+        "motivation": 70,
+        "trust": 0,
+        "staminaBps": 10000,
+        "lowWageDays": 0,
+        "lastActualWageCents": null,
+        "lastActivityMinute": 532,
+        "resting": false,
+        "status": "employed",
+        "resignedAtMinute": null
+      }
+    },
+    {
+      "label": "actual recruitment creates second contracted worker",
+      "pass": true,
+      "detail": {
+        "contracts": [
+          {
+            "employeeId": "employee_young_clerk",
+            "hiredAtMinute": 480,
+            "firstPayDay": 1,
+            "wageCents": 1000,
+            "scheduledWage": {
+              "amountCents": 1500,
+              "effectiveDay": 1
+            },
+            "motivation": 70,
+            "trust": 0,
+            "staminaBps": 10000,
+            "lowWageDays": 0,
+            "lastActualWageCents": null,
+            "lastActivityMinute": 532,
+            "resting": false,
+            "status": "employed",
+            "resignedAtMinute": null
+          },
+          {
+            "employeeId": "employee_market_helper",
+            "hiredAtMinute": 532,
+            "firstPayDay": 1,
+            "wageCents": 950,
+            "scheduledWage": null,
+            "motivation": 70,
+            "trust": 0,
+            "staminaBps": 10000,
+            "lowWageDays": 0,
+            "lastActualWageCents": null,
+            "lastActivityMinute": 532,
+            "resting": false,
+            "status": "employed",
+            "resignedAtMinute": null
+          }
+        ],
+        "bills": [],
+        "workers": [
+          {
+            "id": "employee_market_helper",
+            "task": "restock",
+            "onDuty": true,
+            "stationedAtCheckout": false,
+            "work": {
+              "phase": "idle",
+              "position": {
+                "x": 472,
+                "y": 56
+              },
+              "motionRevision": 0,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 80,
+              "targetShelfId": null,
+              "targetName": null,
+              "statusLabel": "待命"
+            }
+          },
+          {
+            "id": "employee_young_clerk",
+            "task": "cashier",
+            "onDuty": true,
+            "stationedAtCheckout": true,
+            "work": {
+              "phase": "cashier_ready",
+              "position": {
+                "x": 712,
+                "y": 312
+              },
+              "motionRevision": 36,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 80,
+              "targetShelfId": null,
+              "targetName": null,
+              "statusLabel": "在台"
+            }
+          }
+        ],
+        "nodes": [
+          {
+            "name": "Employee",
+            "active": true,
+            "x": 552.96,
+            "y": -108
+          },
+          {
+            "name": "Employee_employee_market_helper",
+            "active": true,
+            "x": 285.12,
+            "y": -112.32000000000001
+          },
+          {
+            "name": "EmployeeLabel",
+            "active": true,
+            "x": 552.96,
+            "y": -38.64
+          },
+          {
+            "name": "EmployeeLabel_employee_market_helper",
+            "active": true,
+            "x": 285.12,
+            "y": -42.96000000000001
+          }
+        ],
+        "warehouse": 50,
+        "shelves": 0,
+        "wallet": 93050,
+        "sales": 0,
+        "minute": 532
+      }
+    },
+    {
+      "label": "second employee has actual unique scene actor and label",
+      "pass": true,
+      "detail": [
+        {
+          "name": "Employee",
+          "active": true,
+          "x": 552.96,
+          "y": -108
+        },
+        {
+          "name": "Employee_employee_market_helper",
+          "active": true,
+          "x": 285.12,
+          "y": -112.32000000000001
+        },
+        {
+          "name": "EmployeeLabel",
+          "active": true,
+          "x": 552.96,
+          "y": -38.64
+        },
+        {
+          "name": "EmployeeLabel_employee_market_helper",
+          "active": true,
+          "x": 285.12,
+          "y": -42.96000000000001
+        }
+      ]
+    },
+    {
+      "label": "actual hired employee completes physical restock",
+      "pass": true,
+      "detail": {
+        "contracts": [
+          {
+            "employeeId": "employee_young_clerk",
+            "hiredAtMinute": 480,
+            "firstPayDay": 1,
+            "wageCents": 1000,
+            "scheduledWage": {
+              "amountCents": 1500,
+              "effectiveDay": 1
+            },
+            "motivation": 70,
+            "trust": 0,
+            "staminaBps": 10000,
+            "lowWageDays": 0,
+            "lastActualWageCents": null,
+            "lastActivityMinute": 543,
+            "resting": false,
+            "status": "employed",
+            "resignedAtMinute": null
+          },
+          {
+            "employeeId": "employee_market_helper",
+            "hiredAtMinute": 532,
+            "firstPayDay": 1,
+            "wageCents": 950,
+            "scheduledWage": null,
+            "motivation": 70,
+            "trust": 0,
+            "staminaBps": 9944,
+            "lowWageDays": 0,
+            "lastActualWageCents": null,
+            "lastActivityMinute": 543,
+            "resting": false,
+            "status": "employed",
+            "resignedAtMinute": null
+          }
+        ],
+        "bills": [],
+        "workers": [
+          {
+            "id": "employee_market_helper",
+            "task": "restock",
+            "onDuty": true,
+            "stationedAtCheckout": false,
+            "work": {
+              "phase": "idle",
+              "position": {
+                "x": 360,
+                "y": 232
+              },
+              "motionRevision": 39,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 91.744,
+              "targetShelfId": null,
+              "targetName": null,
+              "statusLabel": "待命"
+            }
+          },
+          {
+            "id": "employee_young_clerk",
+            "task": "cashier",
+            "onDuty": true,
+            "stationedAtCheckout": true,
+            "work": {
+              "phase": "cashier_ready",
+              "position": {
+                "x": 712,
+                "y": 312
+              },
+              "motionRevision": 36,
+              "walkTrace": [],
+              "walkSpeedPxPerMinute": 80,
+              "targetShelfId": null,
+              "targetName": null,
+              "statusLabel": "在台"
+            }
+          }
+        ],
+        "nodes": [
+          {
+            "name": "Employee_employee_market_helper",
+            "active": true,
+            "x": 319.68,
+            "y": -34.56
+          },
+          {
+            "name": "Employee",
+            "active": true,
+            "x": 552.96,
+            "y": -108
+          },
+          {
+            "name": "EmployeeLabel",
+            "active": true,
+            "x": 552.96,
+            "y": -38.64
+          },
+          {
+            "name": "EmployeeLabel_employee_market_helper",
+            "active": true,
+            "x": 319.68,
+            "y": 34.8
+          }
+        ],
+        "warehouse": 38,
+        "shelves": 12,
+        "wallet": 93050,
+        "sales": 0,
+        "minute": 543
+      }
+    },
+    {
+      "label": "actual reload retains roster/contract next-day wage",
+      "pass": true,
+      "detail": {
+        "saved": {
+          "contracts": [
+            {
+              "employeeId": "employee_young_clerk",
+              "hiredAtMinute": 480,
+              "firstPayDay": 1,
+              "wageCents": 1000,
+              "scheduledWage": {
+                "amountCents": 1500,
+                "effectiveDay": 1
+              },
+              "motivation": 70,
+              "trust": 0,
+              "staminaBps": 10000,
+              "lowWageDays": 0,
+              "lastActualWageCents": null,
+              "lastActivityMinute": 543,
+              "resting": false,
+              "status": "employed",
+              "resignedAtMinute": null
+            },
+            {
+              "employeeId": "employee_market_helper",
+              "hiredAtMinute": 532,
+              "firstPayDay": 1,
+              "wageCents": 950,
+              "scheduledWage": null,
+              "motivation": 70,
+              "trust": 0,
+              "staminaBps": 9944,
+              "lowWageDays": 0,
+              "lastActualWageCents": null,
+              "lastActivityMinute": 543,
+              "resting": false,
+              "status": "employed",
+              "resignedAtMinute": null
+            }
+          ],
+          "bills": [],
+          "workers": [
+            {
+              "id": "employee_market_helper",
+              "task": "restock",
+              "onDuty": true,
+              "stationedAtCheckout": false,
+              "work": {
+                "phase": "idle",
+                "position": {
+                  "x": 360,
+                  "y": 232
+                },
+                "motionRevision": 39,
+                "walkTrace": [],
+                "walkSpeedPxPerMinute": 91.744,
+                "targetShelfId": null,
+                "targetName": null,
+                "statusLabel": "待命"
+              }
+            },
+            {
+              "id": "employee_young_clerk",
+              "task": "cashier",
+              "onDuty": true,
+              "stationedAtCheckout": true,
+              "work": {
+                "phase": "cashier_ready",
+                "position": {
+                  "x": 712,
+                  "y": 312
+                },
+                "motionRevision": 36,
+                "walkTrace": [],
+                "walkSpeedPxPerMinute": 80,
+                "targetShelfId": null,
+                "targetName": null,
+                "statusLabel": "在台"
+              }
+            }
+          ],
+          "nodes": [
+            {
+              "name": "Employee_employee_market_helper",
+              "active": true,
+              "x": 319.68,
+              "y": -34.56
+            },
+            {
+              "name": "Employee",
+              "active": true,
+              "x": 552.96,
+              "y": -108
+            },
+            {
+              "name": "EmployeeLabel",
+              "active": true,
+              "x": 552.96,
+              "y": -38.64
+            },
+            {
+              "name": "EmployeeLabel_employee_market_helper",
+              "active": true,
+              "x": 319.68,
+              "y": 34.8
+            }
+          ],
+          "warehouse": 38,
+          "shelves": 12,
+          "wallet": 93050,
+          "sales": 0,
+          "minute": 543
+        },
+        "restored": {
+          "contracts": [
+            {
+              "employeeId": "employee_young_clerk",
+              "hiredAtMinute": 480,
+              "firstPayDay": 1,
+              "wageCents": 1000,
+              "scheduledWage": {
+                "amountCents": 1500,
+                "effectiveDay": 1
+              },
+              "motivation": 70,
+              "trust": 0,
+              "staminaBps": 10000,
+              "lowWageDays": 0,
+              "lastActualWageCents": null,
+              "lastActivityMinute": 544,
+              "resting": false,
+              "status": "employed",
+              "resignedAtMinute": null
+            },
+            {
+              "employeeId": "employee_market_helper",
+              "hiredAtMinute": 532,
+              "firstPayDay": 1,
+              "wageCents": 950,
+              "scheduledWage": null,
+              "motivation": 70,
+              "trust": 0,
+              "staminaBps": 9936,
+              "lowWageDays": 0,
+              "lastActualWageCents": null,
+              "lastActivityMinute": 544,
+              "resting": false,
+              "status": "employed",
+              "resignedAtMinute": null
+            }
+          ],
+          "bills": [],
+          "workers": [
+            {
+              "id": "employee_market_helper",
+              "task": "restock",
+              "onDuty": true,
+              "stationedAtCheckout": false,
+              "work": {
+                "phase": "to_storage",
+                "position": {
+                  "x": 360,
+                  "y": 140.176
+                },
+                "motionRevision": 6,
+                "walkTrace": [
+                  {
+                    "x": 360,
+                    "y": 232
+                  },
+                  {
+                    "x": 360,
+                    "y": 216
+                  },
+                  {
+                    "x": 360,
+                    "y": 200
+                  },
+                  {
+                    "x": 360,
+                    "y": 184
+                  },
+                  {
+                    "x": 360,
+                    "y": 168
+                  },
+                  {
+                    "x": 360,
+                    "y": 152
+                  },
+                  {
+                    "x": 360,
+                    "y": 140.176
+                  }
+                ],
+                "walkSpeedPxPerMinute": 91.824,
+                "targetShelfId": "shop_shelf_snacks",
+                "targetName": "零食货架",
+                "statusLabel": "去仓库"
+              }
+            },
+            {
+              "id": "employee_young_clerk",
+              "task": "cashier",
+              "onDuty": true,
+              "stationedAtCheckout": true,
+              "work": {
+                "phase": "cashier_ready",
+                "position": {
+                  "x": 712,
+                  "y": 312
+                },
+                "motionRevision": 0,
+                "walkTrace": [],
+                "walkSpeedPxPerMinute": 80,
+                "targetShelfId": null,
+                "targetName": null,
+                "statusLabel": "在台"
+              }
+            }
+          ],
+          "nodes": [
+            {
+              "name": "Employee_employee_market_helper",
+              "active": true,
+              "x": 317.0381133302543,
+              "y": -35.88094333487288
+            },
+            {
+              "name": "Employee",
+              "active": true,
+              "x": 552.96,
+              "y": -108
+            },
+            {
+              "name": "EmployeeLabel",
+              "active": true,
+              "x": 552.96,
+              "y": -38.64
+            },
+            {
+              "name": "EmployeeLabel_employee_market_helper",
+              "active": true,
+              "x": 317.0381133302543,
+              "y": 33.47905666512712
+            }
+          ],
+          "warehouse": 38,
+          "shelves": 12,
+          "wallet": 93050,
+          "sales": 0,
+          "minute": 544
+        }
+      }
+    },
+    {
+      "label": "no page/network errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "url": "http://127.0.0.1:18036/town-shop-036/"
+}
