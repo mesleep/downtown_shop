@@ -27,6 +27,7 @@ export class StoreLayoutDemandPolicy implements CustomerDemandPolicy {
   public constructor(
     private readonly base: CustomerDemandPolicy,
     private readonly effects: StoreLayoutEffectsService,
+    private readonly additionalOfferAttractionBonusBps?: (containerId:string,itemId:string)=>number,
   ) {}
 
   /** 只读诊断/测试：底层事件→天气→季节策略（不暴露修改入口）。 */
@@ -38,7 +39,7 @@ export class StoreLayoutDemandPolicy implements CustomerDemandPolicy {
     const base = this.base.assess(shopId, offer);
     const local = this.effects.resolveInterior(offer.containerId, offer.itemId);
     return {
-      demandMultiplierBps: multiplyBps(base.demandMultiplierBps, local.purchaseWeightBonusBps),
+      demandMultiplierBps: multiplyBps(base.demandMultiplierBps, local.purchaseWeightBonusBps + Math.max(0,this.additionalOfferAttractionBonusBps?.(offer.containerId,offer.itemId)??0)),
       // 局部装饰不直接改变顾客价格接受度：售价已由有效价修正，预算/价格门槛对实际售价生效。
       priceAcceptanceMultiplierBps: base.priceAcceptanceMultiplierBps,
     };

@@ -98,6 +98,8 @@ export class AudioManager {
 
   private root: Node | null = null;
   private bgmSource: AudioSource | null = null;
+  /** Temporary in-store speaker volume factor; never persisted or alters global user settings. */
+  private storeMusicFactor: number | null = null;
   private readonly sfxSources: AudioSource[] = [];
   private readonly clips = new Map<string, AudioClip>();
   private readonly missingClipPaths: string[] = [];
@@ -170,7 +172,7 @@ export class AudioManager {
     const bgm = bgmNode.addComponent(AudioSource);
     bgm.playOnAwake = false;
     bgm.loop = true;
-    bgm.volume = this.settings.musicVolume;
+    bgm.volume = this.effectiveMusicVolume();
     this.bgmSource = bgm;
     for (let i = 0; i < AUDIO_SFX_POOL_SIZE; i += 1) {
       const node = new Node(`${SFX_NODE_PREFIX}${i}`);
@@ -278,8 +280,19 @@ export class AudioManager {
   public setMusicVolume(volume: number): void {
     this.settings = applyAudioSettingsPatch(this.settings, { musicVolume: volume });
     this.persistSettings();
-    if (this.bgmSource !== null) this.bgmSource.volume = this.settings.musicVolume;
+    if (this.bgmSource !== null) this.bgmSource.volume = this.effectiveMusicVolume();
   }
+
+  /** Only the documented existing project theme is playable. Reuse its BGM channel, never start a duplicate. */
+  public setStoreMusicOverride(factor: number | null): void {
+    const value = factor === null || !Number.isFinite(factor) ? null : Math.max(0, Math.min(1, factor));
+    if (value === this.storeMusicFactor) return;
+    this.storeMusicFactor = value;
+    if (this.bgmSource !== null) this.bgmSource.volume = this.effectiveMusicVolume();
+  }
+
+  public getStoreMusicOverride(): number | null { return this.storeMusicFactor; }
+  private effectiveMusicVolume(): number { return this.settings.musicVolume * (this.storeMusicFactor ?? 1); }
 
   public setSfxVolume(volume: number): void {
     this.settings = applyAudioSettingsPatch(this.settings, { sfxVolume: volume });
@@ -331,7 +344,7 @@ export class AudioManager {
     try {
       source.clip = clip;
       source.loop = AUDIO_BGM.loop;
-      source.volume = this.settings.musicVolume;
+      source.volume = this.effectiveMusicVolume();
       source.play();
       this.bgmIntendedPlaying = true;
       if (mode === "resume" && this.bgmStartedOnce) this.bgmResumeCount += 1;
@@ -350,7 +363,7 @@ export class AudioManager {
     const source = this.bgmSource;
     if (source === null) return;
     if (this.shouldBgmPlay()) {
-      source.volume = this.settings.musicVolume;
+      source.volume = this.effectiveMusicVolume();
       if (!this.bgmIntendedPlaying) this.startBgmNow(this.bgmStartedOnce ? "resume" : "initial");
       return;
     }

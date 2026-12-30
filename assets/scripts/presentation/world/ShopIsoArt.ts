@@ -88,23 +88,31 @@ function boxRaised(g:Graphics,r:IsoRect,base:number,h:number,colors:readonly [Co
   quad(g,a,b,base,base+h,colors[1],ink);quad(g,b,c,base,base+h,colors[2],ink);
   isoPolygon(g,p.map(q=>raise(q,base+h)),colors[0],ink);
 }
-export function drawIsoFloor(g:Graphics,region:RegionDefinition,definition?:StoreLayoutDefinition):void{
+export interface ShopIsoEnvironmentPalette {
+  readonly floorBase: Color;
+  readonly floorTones: readonly [Color,Color];
+  readonly floorStroke: Color;
+  readonly farWall: readonly [Color,Color,Color];
+  readonly nearWall: readonly [Color,Color,Color];
+}
+export function drawIsoFloor(g:Graphics,region:RegionDefinition,definition?:StoreLayoutDefinition,palette?:ShopIsoEnvironmentPalette):void{
   const grid=definition?.interiorPlacementGrid;
   const w=region.gridWidth*region.tileSize,h=region.gridHeight*region.tileSize;
   const boundary=grid===undefined?{x:0,y:0,width:w,height:h}:{x:grid.origin.x,y:grid.origin.y,width:grid.cols*grid.cellSize,height:grid.maxRows*grid.cellSize};
   g.fillColor=new Color(27,44,40);g.rect(-1800,-1800,3600,3600);g.fill();
   isoPolygon(g,projectShopRect(boundary).map(p=>({x:p.x+5,y:p.y-10})),new Color(17,32,30));
-  isoGroundRect(g,boundary,new Color(205,169,120),ink,2);
+  isoGroundRect(g,boundary,palette?.floorBase??new Color(205,169,120),ink,2);
   // In the coarse room every visible diamond is one actual physical placement square.
   // Legacy room uses the original 32px decorative pattern; its 16px editing grid remains separate.
   const size=grid?.cellSize??32;
   for(let gy=0;gy<boundary.height;gy+=size)for(let gx=0;gx<boundary.width;gx+=size){
     const r={x:boundary.x+gx,y:boundary.y+gy,width:Math.min(size,boundary.width-gx),height:Math.min(size,boundary.height-gy)};
-    const tone=(gx/size+gy/size)%2?new Color(222,194,151):new Color(215,184,139);
-    isoGroundRect(g,r,tone,new Color(195,163,119),grid?1:.55);
+    const alternate=(gx/size+gy/size)%2;
+    const tone=palette?.floorTones[alternate?0:1]??(alternate?new Color(222,194,151):new Color(215,184,139));
+    isoGroundRect(g,r,tone,palette?.floorStroke??new Color(195,163,119),grid?1:.55);
   }
-  const far=[new Color(203,186,148),new Color(157,149,113),new Color(125,134,107)] as const;
-  const near=[new Color(178,144,95),new Color(131,103,68),new Color(111,91,62)] as const;
+  const far=palette?.farWall??([new Color(203,186,148),new Color(157,149,113),new Color(125,134,107)] as const);
+  const near=palette?.nearWall??([new Color(178,144,95),new Color(131,103,68),new Color(111,91,62)] as const);
   if(grid!==undefined){
     const {x,y,width,height}=boundary,t=16;
     const entry=definition!.fixedRegions.find(r=>r.kind==="entrance")?.rect;
