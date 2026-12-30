@@ -1,5 +1,6 @@
 import { Color, Graphics, Label, Node, Sprite, UITransform } from "cc";
 import type { RegionDefinition } from "../../domain/world/RegionDefinition";
+import type { EnduranceView } from "../../domain/employee/EmployeeEndurance";
 import type { EmployeeTask } from "../../domain/employee/Employee";
 import { PIXEL_ART_CELL_HEIGHT, PIXEL_ART_CELL_WIDTH, type PixelArtLibrary } from "../art/PixelArtLibrary";
 import { CharacterAnimationController } from "../animation/CharacterAnimationController";
@@ -24,6 +25,8 @@ export class EmployeeWorldView {
   private readonly markerNode: Node;
   private readonly marker: Label;
   private readonly crate: Node;
+  private restIndicator:Node|null=null;
+  private restIndicatorKey="";
   private readonly prototype: PrototypeCharacterView | null = null;
   private readonly sprite: Sprite | null = null;
   /** Actual physical-work trace drives the same displacement-based gait as other characters. */
@@ -98,7 +101,7 @@ export class EmployeeWorldView {
 
   /** Read-only visual sync; 0dt preserves the current pose and consumes no path. */
   public sync(
-    display: { readonly task: EmployeeTask; readonly onDuty: boolean; readonly stationedAtCheckout: boolean; readonly work?: EmployeeWorkPresentation },
+    display: { readonly task: EmployeeTask; readonly onDuty: boolean; readonly stationedAtCheckout: boolean; readonly work?: EmployeeWorkPresentation; readonly endurance?:EnduranceView },
     deltaSeconds = 0,
   ): void {
     if (this.destroyed) return;
@@ -106,8 +109,9 @@ export class EmployeeWorldView {
     this.markerNode.active = display.onDuty;
     this.marker.string = `${this.identity?.displayName??"店员"}·${TASK_LABEL[display.task]}${display.stationedAtCheckout ? "·在台" : ""}`;
     let travel=0, reset=false;
+    const resting=display.endurance?.phase==="resting_here"||display.endurance?.phase==="resting_facility";
     if(display.work !== undefined){
-      const step=this.trace.sync(display.work,display.onDuty,deltaSeconds,this.minuteMs);
+      const step=this.trace.sync(display.work,display.onDuty&&!resting,deltaSeconds,this.minuteMs);
       travel=step.travel; reset=step.reset;
       const parent=this.node.parent, foot=viewPoint(parent,step.x,step.y);
       this.node.setPosition(foot.x,foot.y,0);
@@ -119,7 +123,7 @@ export class EmployeeWorldView {
       if(travel>0.0001)this.column=((Math.round((-Math.atan2(heading.y,heading.x)*180/Math.PI-90)/45)%8)+8)%8;
       this.marker.string=`${this.identity?.displayName??"店员"}·${step.pending||travel>0 ? "行走"+(display.work.targetName?"·"+display.work.targetName:"") : display.work.statusLabel}`;
     }
-    const carrying = display.onDuty && (display.work?.phase === "to_shelf" || display.work?.phase === "shelving");
+    const carrying = display.onDuty && !resting && (display.work?.phase === "to_shelf" || display.work?.phase === "shelving");
     if ((this.sprite !== null || this.prototype !== null) && this.animator !== null && (deltaSeconds>0 || reset || !this.poseKey)) {
       const pose = this.animator.update(this.column, travel>0, deltaSeconds, travel);
       this.prototype?.update({...pose, carrying});
@@ -138,8 +142,29 @@ export class EmployeeWorldView {
       this.crate.setPosition(left?-10:right?10:0,24+bob,0);
       this.crate.setSiblingIndex(back?0:this.node.children.length-1);
     }
+    this.syncEnduranceIndicator(display.endurance,display.onDuty);
     // Actual visible foot participates in the same footprint depth order as every actor.
     applyWorldDepthOrder(this.node.parent?.children ?? []);
+  }
+
+  private syncEnduranceIndicator(e:EnduranceView|undefined,onDuty:boolean):void{
+    const show=onDuty&&!!e&&(e.phase==="draining"||e.phase==="resting_here"||e.phase==="resting_facility");
+    if(!show){if(this.restIndicator)this.restIndicator.active=false;return;}
+    if(!this.restIndicator){
+      const n=new Node("EmployeeRestIndicator");n.layer=this.markerNode.layer;n.parent=this.markerNode;
+      n.addComponent(UITransform).setContentSize(44,33);n.setPosition(0,27,0);n.addComponent(Graphics);this.restIndicator=n;
+    }
+    const n=this.restIndicator;n.active=true;
+    const key=e!.phase+":"+Math.round(e!.staminaBps/100);
+    if(this.restIndicatorKey===key)return;this.restIndicatorKey=key;
+    const g=n.getComponent(Graphics)!;g.clear();
+    const waiting=e!.phase==="draining",color=waiting?new Color(255,187,106):new Color(154,231,195);
+    g.fillColor=new Color(26,61,68,245);g.strokeColor=color;g.lineWidth=1.6;g.roundRect(-20,-15,40,30,7);g.fill();g.stroke();
+    g.fillColor=color;
+    if(waiting){g.moveTo(-6,9);g.lineTo(6,9);g.lineTo(0,2);g.close();g.fill();g.moveTo(-6,-5);g.lineTo(6,-5);g.lineTo(0,2);g.close();g.fill();}
+    else {g.roundRect(-7,-4,4,14,1);g.roundRect(3,-4,4,14,1);g.fill();}
+    g.fillColor=new Color(58,77,79);g.roundRect(-15,-11,30,4,1);g.fill();
+    const fill=Math.max(0,Math.min(1,e!.staminaBps/10000));if(fill>0){g.fillColor=color;g.roundRect(-15,-11,30*fill,4,1);g.fill();}
   }
 
   public destroy(): void {
