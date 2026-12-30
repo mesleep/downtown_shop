@@ -6,15 +6,17 @@ import {planAutomaticRestock} from "../../../assets/scripts/application/shop/Aut
 import {ExecuteAutomaticRestock} from "../../../assets/scripts/application/shop/ExecuteAutomaticRestock";
 // Explicitly opt in: 54 x 7 real game days; not a default regression test.
 it.runIf(process.env.AUDIT_041 === "1")("seven-day real v11 sensitivity",()=>{
- const seeds=[2654435769,3001,8009],pairs=[[10000,3000],[12000,4500],[15000,5000]],strategies=["normal","conservative","poor"] as const;
+ const focus=process.env.AUDIT_041_FOCUS==="1";
+ const seeds=[2654435769,3001,8009],pairs=focus?[[12000,7000],[12000,8000],[15000,9000]]:[[10000,3000],[12000,4500],[15000,5000]],strategies=["normal","conservative","poor"] as const;
  for(const mode of ["employee","solo_proxy"] as const)for(const strategy of strategies)for(const [funds,price] of pairs)for(const seed of seeds){
+ if(focus&&!(mode==="solo_proxy"&&strategy!=="poor"||mode==="employee"&&strategy==="poor"&&price===7000))continue;
  const raw=readProductionConfigRaw(),collections=new Map(raw.collections),bal:any=collections.get("balance"),growth:any=collections.get("growth_rules"),finance:any=collections.get("finance_rules");
  bal.balance.initialRandomSeed=seed;bal.balance.initialFundsCents=funds;growth.rules[0].upgradeCostCents=price;growth.rules[0].warehouseCapacityBonus=0;growth.rules[0].shelfCapacityBonus=0;
  if(mode==="solo_proxy"){finance.employeeDailyWageCents=1;const employees:any=collections.get("employees");employees.employees[0].defaultTask="idle";}
  const config=buildGameConfigRegistry(raw.manifest,collections),r=GameRuntime.createNewFromConfig(config,undefined,undefined,undefined,"coarse80-v1","physical-v1","crowd-v1","management-v1","prepared-food-v1");
  const economy=r.economy,items=config.getItems().filter(x=>x.unlockShopLevel===1),shop=config.getPrimaryShop();
  let firstBuy:null|number=null,afterBuy:null|number=null,firstEligible:null|number=null,minimum=funds,shortPurchase=0,deniedPurchase=0,totalOrdered=0,sequence=0,dayRows:any[]=[],lastSale="",busy=0,waitsPre:number[]=[],waitsPost:number[]=[],servicePre:number[]=[],servicePost:number[]=[],offUntil=0,absence=0,stockUnits=0;
- const reserve=strategy==="conservative"?5000:4000,target=strategy==="normal"?5:3;
+ const reserve=focus||strategy==="conservative"?5000:4000,target=strategy==="normal"?5:3;
  const total=(id:string)=>[shop.warehouseContainerId,...shop.shelfContainerIds].reduce((sum,c)=>(economy.getInventoryRecord(c,id)?.quantity??0)+sum,0);
  function checkCash(){minimum=Math.min(minimum,economy.getWalletBalanceCents());}
  function buy(){let available=economy.getWalletBalanceCents(),free=economy.getContainerCapacity(shop.warehouseContainerId)-economy.getWarehouseTotalQuantity();const lines:{itemId:string,quantity:number}[]=[];let desired=0;for(const item of items){const need=Math.max(0,target-total(item.id));desired+=need;const qty=Math.min(need,free,Math.floor(available/item.basePurchasePriceCents));if(qty>0){free-=qty;available-=qty*item.basePurchasePriceCents;lines.push({itemId:item.id,quantity:qty});}}
