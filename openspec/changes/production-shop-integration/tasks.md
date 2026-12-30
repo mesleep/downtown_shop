@@ -1,5 +1,5 @@
 - [x] Document baseline, actual production contracts, staging and compatibility.
 - [x] 035A Production directional shopping, collision, shelf variants, actual satisfaction and configurable time.
-- [ ] 035B Actual food transactions, seated customers, workload and cross-selling integration.
+- [x] 035B Actual food transactions, seated customers, workload and cross-selling integration.
 - [x] 035C Actual decor/finishes, mounted rewards, audio configuration and customer effects.
-- [ ] Run complete regressions, actual game desktop/touch, save/reload, and provide independent playable entry.
+- [x] Run complete regressions, actual game desktop/touch, save/reload, and provide independent playable entry.
