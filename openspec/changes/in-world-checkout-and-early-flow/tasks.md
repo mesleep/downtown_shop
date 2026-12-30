@@ -1,0 +1,4 @@
+- [x] Record user playtest and design before code.
+- [ ] Implement actual in-world cashier with safe handoff and explicit management entry.
+- [ ] Compare slower initial customer flow in real seven-day economy and choose viable tuning.
+- [ ] Verify actual transactions, scene visibility, touch, no save destruction, and early flow; deliver stable preview.
