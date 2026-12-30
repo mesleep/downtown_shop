@@ -1,0 +1,5268 @@
+{
+  "checks": [
+    {
+      "label": "new game actual coarse profile 8 by 7",
+      "pass": true,
+      "detail": {
+        "grid": {
+          "originX": 160,
+          "originY": 32,
+          "cellSize": 80,
+          "cols": 8,
+          "rows": 7
+        },
+        "layout": 4,
+        "roomProfile": "coarse80-v1"
+      }
+    },
+    {
+      "label": "v15 fresh actual no employees/endurance actors",
+      "pass": true,
+      "detail": {
+        "d": {
+          "panel": null,
+          "paused": false,
+          "extraEmployeeViews": [],
+          "environment": {
+            "snapshot": {
+              "schemaVersion": 1,
+              "wallpaperId": "original",
+              "floorMaterialId": "original",
+              "shelfAttachments": [],
+              "wallDecorations": [],
+              "speaker": null
+            },
+            "level": 1,
+            "surfaceComfort": 0,
+            "hosts": [
+              {
+                "id": "shelf_daily_main",
+                "containerId": "shop_shelf_daily",
+                "name": "日用品货架",
+                "rect": {
+                  "x": 560,
+                  "y": 352,
+                  "width": 160,
+                  "height": 80
+                },
+                "capacity": 40,
+                "artKey": "shelf_daily"
+              },
+              {
+                "id": "shelf_snacks_main",
+                "containerId": "shop_shelf_snacks",
+                "name": "零食货架",
+                "rect": {
+                  "x": 240,
+                  "y": 272,
+                  "width": 240,
+                  "height": 80
+                },
+                "capacity": 40,
+                "artKey": "shelf_snacks"
+              },
+              {
+                "id": "shelf_stationery_main",
+                "containerId": "shop_shelf_stationery",
+                "name": "文具货架",
+                "rect": {
+                  "x": 320,
+                  "y": 432,
+                  "width": 160,
+                  "height": 80
+                },
+                "capacity": 40,
+                "artKey": "shelf_stationery"
+              }
+            ],
+            "wallSlots": [
+              {
+                "wallId": "wall_bottom_left",
+                "slot": 0,
+                "point": {
+                  "x": 200,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧左墙 1段"
+              },
+              {
+                "wallId": "wall_bottom_left",
+                "slot": 1,
+                "point": {
+                  "x": 280,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧左墙 2段"
+              },
+              {
+                "wallId": "wall_bottom_left",
+                "slot": 2,
+                "point": {
+                  "x": 360,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧左墙 3段"
+              },
+              {
+                "wallId": "wall_bottom_right",
+                "slot": 0,
+                "point": {
+                  "x": 600,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧右墙 1段"
+              },
+              {
+                "wallId": "wall_bottom_right",
+                "slot": 1,
+                "point": {
+                  "x": 680,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧右墙 2段"
+              },
+              {
+                "wallId": "wall_bottom_right",
+                "slot": 2,
+                "point": {
+                  "x": 760,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧右墙 3段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 0,
+                "point": {
+                  "x": 160,
+                  "y": 72
+                },
+                "side": "west",
+                "displayName": "西侧墙体 1段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 1,
+                "point": {
+                  "x": 160,
+                  "y": 152
+                },
+                "side": "west",
+                "displayName": "西侧墙体 2段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 2,
+                "point": {
+                  "x": 160,
+                  "y": 232
+                },
+                "side": "west",
+                "displayName": "西侧墙体 3段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 3,
+                "point": {
+                  "x": 160,
+                  "y": 312
+                },
+                "side": "west",
+                "displayName": "西侧墙体 4段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 4,
+                "point": {
+                  "x": 160,
+                  "y": 392
+                },
+                "side": "west",
+                "displayName": "西侧墙体 5段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 5,
+                "point": {
+                  "x": 160,
+                  "y": 472
+                },
+                "side": "west",
+                "displayName": "西侧墙体 6段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 6,
+                "point": {
+                  "x": 160,
+                  "y": 552
+                },
+                "side": "west",
+                "displayName": "西侧墙体 7段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 7,
+                "point": {
+                  "x": 160,
+                  "y": 632
+                },
+                "side": "west",
+                "displayName": "西侧墙体 8段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 0,
+                "point": {
+                  "x": 800,
+                  "y": 72
+                },
+                "side": "east",
+                "displayName": "东侧墙体 1段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 1,
+                "point": {
+                  "x": 800,
+                  "y": 152
+                },
+                "side": "east",
+                "displayName": "东侧墙体 2段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 2,
+                "point": {
+                  "x": 800,
+                  "y": 232
+                },
+                "side": "east",
+                "displayName": "东侧墙体 3段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 3,
+                "point": {
+                  "x": 800,
+                  "y": 312
+                },
+                "side": "east",
+                "displayName": "东侧墙体 4段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 4,
+                "point": {
+                  "x": 800,
+                  "y": 392
+                },
+                "side": "east",
+                "displayName": "东侧墙体 5段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 5,
+                "point": {
+                  "x": 800,
+                  "y": 472
+                },
+                "side": "east",
+                "displayName": "东侧墙体 6段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 6,
+                "point": {
+                  "x": 800,
+                  "y": 552
+                },
+                "side": "east",
+                "displayName": "东侧墙体 7段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 7,
+                "point": {
+                  "x": 800,
+                  "y": 632
+                },
+                "side": "east",
+                "displayName": "东侧墙体 8段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 0,
+                "point": {
+                  "x": 200,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 1段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 1,
+                "point": {
+                  "x": 280,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 2段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 2,
+                "point": {
+                  "x": 360,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 3段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 3,
+                "point": {
+                  "x": 440,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 4段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 4,
+                "point": {
+                  "x": 520,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 5段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 5,
+                "point": {
+                  "x": 600,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 6段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 6,
+                "point": {
+                  "x": 680,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 7段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 7,
+                "point": {
+                  "x": 760,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 8段"
+              }
+            ],
+            "speaker": null
+          },
+          "employeeContracts": [],
+          "workers": [],
+          "soloStart": true,
+          "legacyActor": null,
+          "actorViewIds": [],
+          "scheduledWork": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 480,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          },
+          "enduranceEnabled": true,
+          "storeMusicFactor": null,
+          "preparedFood": {
+            "schemaVersion": 1,
+            "minute": 480,
+            "finalizedCustomerIds": [],
+            "visits": []
+          },
+          "foodSpace": {
+            "stations": [],
+            "seats": [],
+            "workers": []
+          }
+        },
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "targetVisible": false
+          },
+          "canMove": true,
+          "canExit": true,
+          "owner": null,
+          "release": "unoccupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 480,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "t": {
+          "dayIndex": 0,
+          "minuteOfDay": 480
+        },
+        "p": {
+          "x": 480,
+          "y": 150
+        },
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 480,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "wallet": 100000,
+        "warehouse": 0,
+        "shelves": 0,
+        "ledger": [],
+        "transactions": [],
+        "pause": false
+      }
+    },
+    {
+      "label": "young clerk actual capacity shown",
+      "pass": true,
+      "detail": [
+        "你",
+        "收银台",
+        "库存区",
+        "待扩建",
+        "日用品货架",
+        "零食货架",
+        "文具货架",
+        "出口",
+        "第1年 · 春1日",
+        "08:01  晴",
+        "已暂停",
+        "资金 ¥930.00 · 库存 80 件",
+        "恢复（空格）",
+        "调试 ▾",
+        "存档",
+        "店面",
+        "♪ 开",
+        "",
+        "",
+        "",
+        "员工管理",
+        "关闭",
+        "资金 ¥930.00    日薪 ¥0.00    欠薪 ¥0.00",
+        "在职／历史",
+        "招聘候选",
+        "岗位策略",
+        "‹",
+        "年轻店员  (1/2)",
+        "›",
+        "期望日薪 ¥10.00",
+        "- ¥5",
+        "- ¥1",
+        "¥10.00",
+        "+ ¥1",
+        "+ ¥5",
+        "收银 100%  补货 100%  制作 100%  服务 100%",
+        "体力容量 10000 · 原地恢复 100%",
+        "招聘后安排可用岗位，可在员工管理调整",
+        "确认招聘"
+      ]
+    },
+    {
+      "label": "helper actual capacity shown",
+      "pass": true,
+      "detail": [
+        "你",
+        "收银台",
+        "库存区",
+        "待扩建",
+        "日用品货架",
+        "零食货架",
+        "文具货架",
+        "出口",
+        "第1年 · 春1日",
+        "08:01  晴",
+        "已暂停",
+        "资金 ¥930.00 · 库存 80 件",
+        "恢复（空格）",
+        "调试 ▾",
+        "存档",
+        "店面",
+        "♪ 开",
+        "",
+        "",
+        "",
+        "员工管理",
+        "关闭",
+        "资金 ¥930.00    日薪 ¥0.00    欠薪 ¥0.00",
+        "在职／历史",
+        "招聘候选",
+        "岗位策略",
+        "‹",
+        "小林  (2/2)",
+        "›",
+        "期望日薪 ¥9.50",
+        "- ¥5",
+        "- ¥1",
+        "¥9.50",
+        "+ ¥1",
+        "+ ¥5",
+        "收银 90%  补货 115%  制作 95%  服务 105%",
+        "体力容量 12000 · 原地恢复 95%",
+        "招聘后安排可用岗位，可在员工管理调整",
+        "确认招聘"
+      ]
+    },
+    {
+      "label": "actual recruited worker integer stamina shown",
+      "pass": true,
+      "detail": {
+        "d": {
+          "panel": "employees",
+          "paused": true,
+          "extraEmployeeViews": [
+            "employee_young_clerk"
+          ],
+          "environment": {
+            "snapshot": {
+              "schemaVersion": 1,
+              "wallpaperId": "original",
+              "floorMaterialId": "original",
+              "shelfAttachments": [],
+              "wallDecorations": [],
+              "speaker": null
+            },
+            "level": 1,
+            "surfaceComfort": 0,
+            "hosts": [
+              {
+                "id": "shelf_daily_main",
+                "containerId": "shop_shelf_daily",
+                "name": "日用品货架",
+                "rect": {
+                  "x": 560,
+                  "y": 352,
+                  "width": 160,
+                  "height": 80
+                },
+                "capacity": 40,
+                "artKey": "shelf_daily"
+              },
+              {
+                "id": "shelf_snacks_main",
+                "containerId": "shop_shelf_snacks",
+                "name": "零食货架",
+                "rect": {
+                  "x": 240,
+                  "y": 272,
+                  "width": 240,
+                  "height": 80
+                },
+                "capacity": 40,
+                "artKey": "shelf_snacks"
+              },
+              {
+                "id": "shelf_stationery_main",
+                "containerId": "shop_shelf_stationery",
+                "name": "文具货架",
+                "rect": {
+                  "x": 320,
+                  "y": 432,
+                  "width": 160,
+                  "height": 80
+                },
+                "capacity": 40,
+                "artKey": "shelf_stationery"
+              }
+            ],
+            "wallSlots": [
+              {
+                "wallId": "wall_bottom_left",
+                "slot": 0,
+                "point": {
+                  "x": 200,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧左墙 1段"
+              },
+              {
+                "wallId": "wall_bottom_left",
+                "slot": 1,
+                "point": {
+                  "x": 280,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧左墙 2段"
+              },
+              {
+                "wallId": "wall_bottom_left",
+                "slot": 2,
+                "point": {
+                  "x": 360,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧左墙 3段"
+              },
+              {
+                "wallId": "wall_bottom_right",
+                "slot": 0,
+                "point": {
+                  "x": 600,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧右墙 1段"
+              },
+              {
+                "wallId": "wall_bottom_right",
+                "slot": 1,
+                "point": {
+                  "x": 680,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧右墙 2段"
+              },
+              {
+                "wallId": "wall_bottom_right",
+                "slot": 2,
+                "point": {
+                  "x": 760,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧右墙 3段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 0,
+                "point": {
+                  "x": 160,
+                  "y": 72
+                },
+                "side": "west",
+                "displayName": "西侧墙体 1段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 1,
+                "point": {
+                  "x": 160,
+                  "y": 152
+                },
+                "side": "west",
+                "displayName": "西侧墙体 2段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 2,
+                "point": {
+                  "x": 160,
+                  "y": 232
+                },
+                "side": "west",
+                "displayName": "西侧墙体 3段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 3,
+                "point": {
+                  "x": 160,
+                  "y": 312
+                },
+                "side": "west",
+                "displayName": "西侧墙体 4段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 4,
+                "point": {
+                  "x": 160,
+                  "y": 392
+                },
+                "side": "west",
+                "displayName": "西侧墙体 5段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 5,
+                "point": {
+                  "x": 160,
+                  "y": 472
+                },
+                "side": "west",
+                "displayName": "西侧墙体 6段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 6,
+                "point": {
+                  "x": 160,
+                  "y": 552
+                },
+                "side": "west",
+                "displayName": "西侧墙体 7段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 7,
+                "point": {
+                  "x": 160,
+                  "y": 632
+                },
+                "side": "west",
+                "displayName": "西侧墙体 8段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 0,
+                "point": {
+                  "x": 800,
+                  "y": 72
+                },
+                "side": "east",
+                "displayName": "东侧墙体 1段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 1,
+                "point": {
+                  "x": 800,
+                  "y": 152
+                },
+                "side": "east",
+                "displayName": "东侧墙体 2段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 2,
+                "point": {
+                  "x": 800,
+                  "y": 232
+                },
+                "side": "east",
+                "displayName": "东侧墙体 3段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 3,
+                "point": {
+                  "x": 800,
+                  "y": 312
+                },
+                "side": "east",
+                "displayName": "东侧墙体 4段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 4,
+                "point": {
+                  "x": 800,
+                  "y": 392
+                },
+                "side": "east",
+                "displayName": "东侧墙体 5段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 5,
+                "point": {
+                  "x": 800,
+                  "y": 472
+                },
+                "side": "east",
+                "displayName": "东侧墙体 6段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 6,
+                "point": {
+                  "x": 800,
+                  "y": 552
+                },
+                "side": "east",
+                "displayName": "东侧墙体 7段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 7,
+                "point": {
+                  "x": 800,
+                  "y": 632
+                },
+                "side": "east",
+                "displayName": "东侧墙体 8段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 0,
+                "point": {
+                  "x": 200,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 1段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 1,
+                "point": {
+                  "x": 280,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 2段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 2,
+                "point": {
+                  "x": 360,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 3段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 3,
+                "point": {
+                  "x": 440,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 4段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 4,
+                "point": {
+                  "x": 520,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 5段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 5,
+                "point": {
+                  "x": 600,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 6段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 6,
+                "point": {
+                  "x": 680,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 7段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 7,
+                "point": {
+                  "x": 760,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 8段"
+              }
+            ],
+            "speaker": null
+          },
+          "employeeContracts": [
+            {
+              "employeeId": "employee_young_clerk",
+              "hiredAtMinute": 481,
+              "firstPayDay": 1,
+              "wageCents": 1000,
+              "scheduledWage": null,
+              "motivation": 70,
+              "trust": 0,
+              "staminaBps": 10000,
+              "lowWageDays": 0,
+              "lastActualWageCents": null,
+              "lastActivityMinute": 481,
+              "resting": false,
+              "status": "employed",
+              "resignedAtMinute": null
+            }
+          ],
+          "workers": [
+            {
+              "id": "employee_young_clerk",
+              "work": {
+                "endurance": {
+                  "staminaUnits": 10000,
+                  "capacityUnits": 10000,
+                  "staminaBps": 10000,
+                  "phase": "available",
+                  "forcedRest": false,
+                  "warning": false,
+                  "reserveExhausted": false,
+                  "restMinutes": 0,
+                  "slotId": null,
+                  "canResume": false,
+                  "workload": {
+                    "dayIndex": 0,
+                    "activeMinutes": 0,
+                    "loadUnits": 0,
+                    "roleMinutes": {
+                      "cashier": 0,
+                      "restock": 0,
+                      "consultation": 0,
+                      "cook": 0,
+                      "service": 0
+                    },
+                    "actualSwitches": 0,
+                    "restMinutes": 0,
+                    "lastWorkRole": null
+                  },
+                  "consecutiveOverloadDays": 0
+                },
+                "task": "idle",
+                "onDuty": true,
+                "stationedAtCheckout": false,
+                "work": {
+                  "phase": "idle",
+                  "position": {
+                    "x": 472,
+                    "y": 56
+                  },
+                  "motionRevision": 0,
+                  "walkTrace": [],
+                  "walkSpeedPxPerMinute": 80,
+                  "targetShelfId": null,
+                  "targetName": null,
+                  "statusLabel": "待命"
+                }
+              }
+            }
+          ],
+          "soloStart": true,
+          "legacyActor": null,
+          "actorViewIds": [
+            "employee_young_clerk"
+          ],
+          "scheduledWork": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 481,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [
+              {
+                "actorId": "employee_young_clerk",
+                "orderedRoles": [
+                  "restock"
+                ],
+                "primaryUnavailableSinceMinute": null,
+                "returnPendingRole": null
+              }
+            ],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          },
+          "enduranceEnabled": true,
+          "storeMusicFactor": null,
+          "preparedFood": {
+            "schemaVersion": 1,
+            "minute": 481,
+            "finalizedCustomerIds": [],
+            "visits": []
+          },
+          "foodSpace": {
+            "stations": [],
+            "seats": [],
+            "workers": []
+          }
+        },
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "targetVisible": false
+          },
+          "canMove": true,
+          "canExit": true,
+          "owner": null,
+          "release": "unoccupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 481,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [
+              {
+                "actorId": "employee_young_clerk",
+                "orderedRoles": [
+                  "restock"
+                ],
+                "primaryUnavailableSinceMinute": null,
+                "returnPendingRole": null
+              }
+            ],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "t": {
+          "dayIndex": 0,
+          "minuteOfDay": 481
+        },
+        "p": {
+          "x": 480,
+          "y": 150
+        },
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 481,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "wallet": 93000,
+        "warehouse": 80,
+        "shelves": 0,
+        "ledger": [
+          {
+            "entryId": "entry:purchase:endurance-ui-prep-0",
+            "transactionId": "purchase:endurance-ui-prep-0",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 481
+            },
+            "type": "purchase",
+            "cashDeltaCents": -7000,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "transactions": [
+          {
+            "transactionId": "purchase:endurance-ui-prep-0",
+            "type": "purchase",
+            "fingerprint": "[\"shop_main\",\"supplier_market\",[{\"itemId\":\"item_bottled_water\",\"quantity\":40},{\"itemId\":\"item_spicy_snack\",\"quantity\":40}]]",
+            "totalCostCents": 7000
+          }
+        ],
+        "pause": true
+      }
+    },
+    {
+      "label": "ordinary-production actual work reaches forced rest without stamina injection",
+      "pass": true,
+      "detail": {
+        "d": {
+          "panel": null,
+          "paused": false,
+          "extraEmployeeViews": [
+            "employee_young_clerk"
+          ],
+          "environment": {
+            "snapshot": {
+              "schemaVersion": 1,
+              "wallpaperId": "original",
+              "floorMaterialId": "original",
+              "shelfAttachments": [],
+              "wallDecorations": [],
+              "speaker": null
+            },
+            "level": 1,
+            "surfaceComfort": 0,
+            "hosts": [
+              {
+                "id": "shelf_daily_main",
+                "containerId": "shop_shelf_daily",
+                "name": "日用品货架",
+                "rect": {
+                  "x": 560,
+                  "y": 352,
+                  "width": 160,
+                  "height": 80
+                },
+                "capacity": 40,
+                "artKey": "shelf_daily"
+              },
+              {
+                "id": "shelf_snacks_main",
+                "containerId": "shop_shelf_snacks",
+                "name": "零食货架",
+                "rect": {
+                  "x": 240,
+                  "y": 272,
+                  "width": 240,
+                  "height": 80
+                },
+                "capacity": 40,
+                "artKey": "shelf_snacks"
+              },
+              {
+                "id": "shelf_stationery_main",
+                "containerId": "shop_shelf_stationery",
+                "name": "文具货架",
+                "rect": {
+                  "x": 320,
+                  "y": 432,
+                  "width": 160,
+                  "height": 80
+                },
+                "capacity": 40,
+                "artKey": "shelf_stationery"
+              }
+            ],
+            "wallSlots": [
+              {
+                "wallId": "wall_bottom_left",
+                "slot": 0,
+                "point": {
+                  "x": 200,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧左墙 1段"
+              },
+              {
+                "wallId": "wall_bottom_left",
+                "slot": 1,
+                "point": {
+                  "x": 280,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧左墙 2段"
+              },
+              {
+                "wallId": "wall_bottom_left",
+                "slot": 2,
+                "point": {
+                  "x": 360,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧左墙 3段"
+              },
+              {
+                "wallId": "wall_bottom_right",
+                "slot": 0,
+                "point": {
+                  "x": 600,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧右墙 1段"
+              },
+              {
+                "wallId": "wall_bottom_right",
+                "slot": 1,
+                "point": {
+                  "x": 680,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧右墙 2段"
+              },
+              {
+                "wallId": "wall_bottom_right",
+                "slot": 2,
+                "point": {
+                  "x": 760,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧右墙 3段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 0,
+                "point": {
+                  "x": 160,
+                  "y": 72
+                },
+                "side": "west",
+                "displayName": "西侧墙体 1段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 1,
+                "point": {
+                  "x": 160,
+                  "y": 152
+                },
+                "side": "west",
+                "displayName": "西侧墙体 2段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 2,
+                "point": {
+                  "x": 160,
+                  "y": 232
+                },
+                "side": "west",
+                "displayName": "西侧墙体 3段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 3,
+                "point": {
+                  "x": 160,
+                  "y": 312
+                },
+                "side": "west",
+                "displayName": "西侧墙体 4段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 4,
+                "point": {
+                  "x": 160,
+                  "y": 392
+                },
+                "side": "west",
+                "displayName": "西侧墙体 5段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 5,
+                "point": {
+                  "x": 160,
+                  "y": 472
+                },
+                "side": "west",
+                "displayName": "西侧墙体 6段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 6,
+                "point": {
+                  "x": 160,
+                  "y": 552
+                },
+                "side": "west",
+                "displayName": "西侧墙体 7段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 7,
+                "point": {
+                  "x": 160,
+                  "y": 632
+                },
+                "side": "west",
+                "displayName": "西侧墙体 8段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 0,
+                "point": {
+                  "x": 800,
+                  "y": 72
+                },
+                "side": "east",
+                "displayName": "东侧墙体 1段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 1,
+                "point": {
+                  "x": 800,
+                  "y": 152
+                },
+                "side": "east",
+                "displayName": "东侧墙体 2段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 2,
+                "point": {
+                  "x": 800,
+                  "y": 232
+                },
+                "side": "east",
+                "displayName": "东侧墙体 3段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 3,
+                "point": {
+                  "x": 800,
+                  "y": 312
+                },
+                "side": "east",
+                "displayName": "东侧墙体 4段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 4,
+                "point": {
+                  "x": 800,
+                  "y": 392
+                },
+                "side": "east",
+                "displayName": "东侧墙体 5段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 5,
+                "point": {
+                  "x": 800,
+                  "y": 472
+                },
+                "side": "east",
+                "displayName": "东侧墙体 6段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 6,
+                "point": {
+                  "x": 800,
+                  "y": 552
+                },
+                "side": "east",
+                "displayName": "东侧墙体 7段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 7,
+                "point": {
+                  "x": 800,
+                  "y": 632
+                },
+                "side": "east",
+                "displayName": "东侧墙体 8段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 0,
+                "point": {
+                  "x": 200,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 1段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 1,
+                "point": {
+                  "x": 280,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 2段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 2,
+                "point": {
+                  "x": 360,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 3段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 3,
+                "point": {
+                  "x": 440,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 4段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 4,
+                "point": {
+                  "x": 520,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 5段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 5,
+                "point": {
+                  "x": 600,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 6段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 6,
+                "point": {
+                  "x": 680,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 7段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 7,
+                "point": {
+                  "x": 760,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 8段"
+              }
+            ],
+            "speaker": null
+          },
+          "employeeContracts": [
+            {
+              "employeeId": "employee_young_clerk",
+              "hiredAtMinute": 481,
+              "firstPayDay": 1,
+              "wageCents": 1000,
+              "scheduledWage": null,
+              "motivation": 70,
+              "trust": 0,
+              "staminaBps": 2208,
+              "lowWageDays": 0,
+              "lastActualWageCents": null,
+              "lastActivityMinute": 968,
+              "resting": false,
+              "status": "employed",
+              "resignedAtMinute": null
+            }
+          ],
+          "workers": [
+            {
+              "id": "employee_young_clerk",
+              "work": {
+                "endurance": {
+                  "staminaUnits": 2208,
+                  "capacityUnits": 10000,
+                  "staminaBps": 2208,
+                  "phase": "resting_here",
+                  "forcedRest": true,
+                  "warning": true,
+                  "reserveExhausted": false,
+                  "restMinutes": 0,
+                  "slotId": null,
+                  "canResume": false,
+                  "workload": {
+                    "dayIndex": 0,
+                    "activeMinutes": 411,
+                    "loadUnits": 7792,
+                    "roleMinutes": {
+                      "cashier": 167,
+                      "restock": 244,
+                      "consultation": 0,
+                      "cook": 0,
+                      "service": 0
+                    },
+                    "actualSwitches": 10,
+                    "restMinutes": 0,
+                    "lastWorkRole": "restock"
+                  },
+                  "consecutiveOverloadDays": 0
+                },
+                "task": "idle",
+                "onDuty": true,
+                "stationedAtCheckout": false,
+                "work": {
+                  "phase": "idle",
+                  "position": {
+                    "x": 392,
+                    "y": 392
+                  },
+                  "motionRevision": 999,
+                  "walkTrace": [],
+                  "walkSpeedPxPerMinute": 58.248,
+                  "targetShelfId": null,
+                  "targetName": null,
+                  "statusLabel": "原地休息"
+                }
+              }
+            }
+          ],
+          "soloStart": true,
+          "legacyActor": null,
+          "actorViewIds": [
+            "employee_young_clerk"
+          ],
+          "scheduledWork": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 968,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [
+              {
+                "actorId": "employee_young_clerk",
+                "orderedRoles": [
+                  "cashier",
+                  "restock",
+                  "consultation"
+                ],
+                "primaryUnavailableSinceMinute": null,
+                "returnPendingRole": null
+              }
+            ],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          },
+          "enduranceEnabled": true,
+          "storeMusicFactor": null,
+          "preparedFood": {
+            "schemaVersion": 1,
+            "minute": 968,
+            "finalizedCustomerIds": [],
+            "visits": []
+          },
+          "foodSpace": {
+            "stations": [],
+            "seats": [],
+            "workers": []
+          }
+        },
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "targetVisible": false
+          },
+          "canMove": true,
+          "canExit": true,
+          "owner": null,
+          "release": "unoccupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 968,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [
+              {
+                "actorId": "employee_young_clerk",
+                "orderedRoles": [
+                  "cashier",
+                  "restock",
+                  "consultation"
+                ],
+                "primaryUnavailableSinceMinute": null,
+                "returnPendingRole": null
+              }
+            ],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "t": {
+          "dayIndex": 0,
+          "minuteOfDay": 968
+        },
+        "p": {
+          "x": 480,
+          "y": 150
+        },
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 2,
+          "completedCount": 9,
+          "busy": false,
+          "currentMinute": 968,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 21,
+            "active": 2,
+            "served": 9,
+            "waiting": 2,
+            "leftByReason": {
+              "out_of_stock": 7,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 1,
+              "queue_timeout": 2,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "wallet": 76250,
+        "warehouse": 188,
+        "shelves": 92,
+        "ledger": [
+          {
+            "entryId": "entry:purchase:endurance-ui-prep-0",
+            "transactionId": "purchase:endurance-ui-prep-0",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 481
+            },
+            "type": "purchase",
+            "cashDeltaCents": -7000,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:purchase:endurance-ui-prep-90",
+            "transactionId": "purchase:endurance-ui-prep-90",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 572
+            },
+            "type": "purchase",
+            "cashDeltaCents": -7000,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000003_1",
+            "transactionId": "sale:store_order_shop_main_customer_000003_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 582
+            },
+            "type": "sale",
+            "cashDeltaCents": 150,
+            "revenueCents": 150,
+            "costOfGoodsSoldCents": 110,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:purchase:endurance-ui-prep-177",
+            "transactionId": "purchase:endurance-ui-prep-177",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 660
+            },
+            "type": "purchase",
+            "cashDeltaCents": -7000,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000005_1",
+            "transactionId": "sale:store_order_shop_main_customer_000005_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 666
+            },
+            "type": "sale",
+            "cashDeltaCents": 100,
+            "revenueCents": 100,
+            "costOfGoodsSoldCents": 65,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000006_1",
+            "transactionId": "sale:store_order_shop_main_customer_000006_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 687
+            },
+            "type": "sale",
+            "cashDeltaCents": 450,
+            "revenueCents": 450,
+            "costOfGoodsSoldCents": 330,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000007_1",
+            "transactionId": "sale:store_order_shop_main_customer_000007_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 710
+            },
+            "type": "sale",
+            "cashDeltaCents": 450,
+            "revenueCents": 450,
+            "costOfGoodsSoldCents": 330,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:purchase:endurance-ui-prep-267",
+            "transactionId": "purchase:endurance-ui-prep-267",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 751
+            },
+            "type": "purchase",
+            "cashDeltaCents": -3150,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000009_1",
+            "transactionId": "sale:store_order_shop_main_customer_000009_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 759
+            },
+            "type": "sale",
+            "cashDeltaCents": 100,
+            "revenueCents": 100,
+            "costOfGoodsSoldCents": 65,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000010_1",
+            "transactionId": "sale:store_order_shop_main_customer_000010_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 781
+            },
+            "type": "sale",
+            "cashDeltaCents": 200,
+            "revenueCents": 200,
+            "costOfGoodsSoldCents": 130,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000013_1",
+            "transactionId": "sale:store_order_shop_main_customer_000013_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 831
+            },
+            "type": "sale",
+            "cashDeltaCents": 450,
+            "revenueCents": 450,
+            "costOfGoodsSoldCents": 330,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:purchase:endurance-ui-prep-357",
+            "transactionId": "purchase:endurance-ui-prep-357",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 842
+            },
+            "type": "purchase",
+            "cashDeltaCents": -1050,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000014_1",
+            "transactionId": "sale:store_order_shop_main_customer_000014_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 854
+            },
+            "type": "sale",
+            "cashDeltaCents": 300,
+            "revenueCents": 300,
+            "costOfGoodsSoldCents": 195,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000015_1",
+            "transactionId": "sale:store_order_shop_main_customer_000015_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 877
+            },
+            "type": "sale",
+            "cashDeltaCents": 300,
+            "revenueCents": 300,
+            "costOfGoodsSoldCents": 195,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:purchase:endurance-ui-prep-447",
+            "transactionId": "purchase:endurance-ui-prep-447",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 932
+            },
+            "type": "purchase",
+            "cashDeltaCents": -1050,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "transactions": [
+          {
+            "transactionId": "purchase:endurance-ui-prep-0",
+            "type": "purchase",
+            "fingerprint": "[\"shop_main\",\"supplier_market\",[{\"itemId\":\"item_bottled_water\",\"quantity\":40},{\"itemId\":\"item_spicy_snack\",\"quantity\":40}]]",
+            "totalCostCents": 7000
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_1:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_bottled_water\",\"warehouse_main\",\"shop_shelf_daily\",12]",
+            "itemId": "item_bottled_water",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 12,
+            "costCents": 1320
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_2:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_bottled_water\",\"warehouse_main\",\"shop_shelf_snacks\",12]",
+            "itemId": "item_bottled_water",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_snacks",
+            "quantity": 12,
+            "costCents": 1320
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_3:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_bottled_water\",\"warehouse_main\",\"shop_shelf_daily\",5]",
+            "itemId": "item_bottled_water",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 5,
+            "costCents": 550
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_3:transfer:1",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_daily\",7]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 7,
+            "costCents": 455
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_4:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_snacks\",12]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_snacks",
+            "quantity": 12,
+            "costCents": 780
+          },
+          {
+            "transactionId": "purchase:endurance-ui-prep-90",
+            "type": "purchase",
+            "fingerprint": "[\"shop_main\",\"supplier_market\",[{\"itemId\":\"item_bottled_water\",\"quantity\":40},{\"itemId\":\"item_spicy_snack\",\"quantity\":40}]]",
+            "totalCostCents": 7000
+          },
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000003_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000003_1\"]",
+            "orderId": "store_order_shop_main_customer_000003_1",
+            "revenueCents": 150,
+            "costOfGoodsSoldCents": 110
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_5:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_bottled_water\",\"warehouse_main\",\"shop_shelf_daily\",8]",
+            "itemId": "item_bottled_water",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 8,
+            "costCents": 880
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_5:transfer:1",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_daily\",4]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 4,
+            "costCents": 260
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_6:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_bottled_water\",\"warehouse_main\",\"shop_shelf_snacks\",2]",
+            "itemId": "item_bottled_water",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_snacks",
+            "quantity": 2,
+            "costCents": 220
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_6:transfer:1",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_snacks\",10]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_snacks",
+            "quantity": 10,
+            "costCents": 650
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_7:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_bottled_water\",\"warehouse_main\",\"shop_shelf_daily\",2]",
+            "itemId": "item_bottled_water",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 2,
+            "costCents": 220
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_7:transfer:1",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_daily\",2]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 2,
+            "costCents": 130
+          },
+          {
+            "transactionId": "purchase:endurance-ui-prep-177",
+            "type": "purchase",
+            "fingerprint": "[\"shop_main\",\"supplier_market\",[{\"itemId\":\"item_bottled_water\",\"quantity\":40},{\"itemId\":\"item_spicy_snack\",\"quantity\":40}]]",
+            "totalCostCents": 7000
+          },
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000005_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000005_1\"]",
+            "orderId": "store_order_shop_main_customer_000005_1",
+            "revenueCents": 100,
+            "costOfGoodsSoldCents": 65
+          },
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000006_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000006_1\"]",
+            "orderId": "store_order_shop_main_customer_000006_1",
+            "revenueCents": 450,
+            "costOfGoodsSoldCents": 330
+          },
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000007_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000007_1\"]",
+            "orderId": "store_order_shop_main_customer_000007_1",
+            "revenueCents": 450,
+            "costOfGoodsSoldCents": 330
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_8:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_bottled_water\",\"warehouse_main\",\"shop_shelf_daily\",1]",
+            "itemId": "item_bottled_water",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 1,
+            "costCents": 110
+          },
+          {
+            "transactionId": "purchase:endurance-ui-prep-267",
+            "type": "purchase",
+            "fingerprint": "[\"shop_main\",\"supplier_market\",[{\"itemId\":\"item_bottled_water\",\"quantity\":18},{\"itemId\":\"item_spicy_snack\",\"quantity\":18}]]",
+            "totalCostCents": 3150
+          },
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000009_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000009_1\"]",
+            "orderId": "store_order_shop_main_customer_000009_1",
+            "revenueCents": 100,
+            "costOfGoodsSoldCents": 65
+          },
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000010_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000010_1\"]",
+            "orderId": "store_order_shop_main_customer_000010_1",
+            "revenueCents": 200,
+            "costOfGoodsSoldCents": 130
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_9:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_bottled_water\",\"warehouse_main\",\"shop_shelf_snacks\",12]",
+            "itemId": "item_bottled_water",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_snacks",
+            "quantity": 12,
+            "costCents": 1320
+          },
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000013_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000013_1\"]",
+            "orderId": "store_order_shop_main_customer_000013_1",
+            "revenueCents": 450,
+            "costOfGoodsSoldCents": 330
+          },
+          {
+            "transactionId": "purchase:endurance-ui-prep-357",
+            "type": "purchase",
+            "fingerprint": "[\"shop_main\",\"supplier_market\",[{\"itemId\":\"item_bottled_water\",\"quantity\":6},{\"itemId\":\"item_spicy_snack\",\"quantity\":6}]]",
+            "totalCostCents": 1050
+          },
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000014_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000014_1\"]",
+            "orderId": "store_order_shop_main_customer_000014_1",
+            "revenueCents": 300,
+            "costOfGoodsSoldCents": 195
+          },
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000015_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000015_1\"]",
+            "orderId": "store_order_shop_main_customer_000015_1",
+            "revenueCents": 300,
+            "costOfGoodsSoldCents": 195
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_10:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_snacks\",11]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_snacks",
+            "quantity": 11,
+            "costCents": 715
+          },
+          {
+            "transactionId": "purchase:endurance-ui-prep-447",
+            "type": "purchase",
+            "fingerprint": "[\"shop_main\",\"supplier_market\",[{\"itemId\":\"item_bottled_water\",\"quantity\":6},{\"itemId\":\"item_spicy_snack\",\"quantity\":6}]]",
+            "totalCostCents": 1050
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_11:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_bottled_water\",\"warehouse_main\",\"shop_shelf_stationery\",12]",
+            "itemId": "item_bottled_water",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_stationery",
+            "quantity": 12,
+            "costCents": 1320
+          }
+        ],
+        "pause": false
+      }
+    },
+    {
+      "label": "forced rest actual actor and icon visible",
+      "pass": true,
+      "detail": {
+        "visible": true,
+        "actor": true,
+        "pos": {
+          "x": 423.36,
+          "y": 0,
+          "z": 0
+        }
+      }
+    },
+    {
+      "label": "forced rest actual management reason/status",
+      "pass": true,
+      "detail": [
+        "你",
+        "收银台",
+        "库存区",
+        "待扩建",
+        "日用品货架",
+        "零食货架",
+        "文具货架",
+        "出口",
+        "年轻店员·原地休息",
+        "第1年 · 春1日",
+        "16:08  小雨",
+        "已暂停",
+        "资金 ¥762.50 · 库存 280 件",
+        "恢复（空格）",
+        "调试 ▾",
+        "存档",
+        "店面",
+        "♪ 开",
+        "",
+        "信任 -1，店员继续值班",
+        "",
+        "员工管理",
+        "关闭",
+        "资金 ¥762.50    日薪 ¥10.00    欠薪 ¥0.00",
+        "在职／历史",
+        "招聘候选",
+        "岗位策略",
+        "‹",
+        "年轻店员  (1/1)",
+        "›",
+        "期望 ¥10.00 / 合同 ¥10.00 / 最近实发 未发薪",
+        "- ¥5",
+        "- ¥1",
+        "¥10.00",
+        "+ ¥1",
+        "+ ¥5",
+        "确认次日工资",
+        "积极性 70%",
+        "体力 2208/10000",
+        "信任 0",
+        "强制原地休息 · 0/至少15分 · 达70%自动回岗",
+        "今日实际工作 411分 · 休息 0分",
+        "无欠薪",
+        "原地休息 · 自动回岗",
+        "确认离职",
+        "主岗：收银 · 编辑岗位策略"
+      ]
+    },
+    {
+      "label": "actual forced rest saved v15 no fake actor",
+      "pass": true,
+      "detail": {
+        "schemaVersion": 1,
+        "employees": [
+          {
+            "schemaVersion": 1,
+            "employeeId": "employee_young_clerk",
+            "profileRevision": "starter-endurance-v1",
+            "profileFingerprint": "[\"starter-endurance-v1\",10000,10000]",
+            "staminaUnits": 2288,
+            "startedAtMinute": 481,
+            "lastActivityMinute": 969,
+            "phase": "resting_here",
+            "forcedRest": true,
+            "restMinutes": 1,
+            "slotId": null,
+            "daily": {
+              "dayIndex": 0,
+              "activeMinutes": 411,
+              "loadUnits": 7792,
+              "roleMinutes": {
+                "cashier": 167,
+                "restock": 244,
+                "consultation": 0,
+                "cook": 0,
+                "service": 0
+              },
+              "actualSwitches": 10,
+              "restMinutes": 1,
+              "lastWorkRole": "restock"
+            },
+            "consecutiveOverloadDays": 0,
+            "lastSettledLoadDay": -1
+          }
+        ]
+      }
+    },
+    {
+      "label": "actual forced rest restored with same foot",
+      "pass": true,
+      "detail": {
+        "d": {
+          "panel": null,
+          "paused": false,
+          "extraEmployeeViews": [
+            "employee_young_clerk"
+          ],
+          "environment": {
+            "snapshot": {
+              "schemaVersion": 1,
+              "wallpaperId": "original",
+              "floorMaterialId": "original",
+              "shelfAttachments": [],
+              "wallDecorations": [],
+              "speaker": null
+            },
+            "level": 1,
+            "surfaceComfort": 0,
+            "hosts": [
+              {
+                "id": "shelf_daily_main",
+                "containerId": "shop_shelf_daily",
+                "name": "日用品货架",
+                "rect": {
+                  "x": 560,
+                  "y": 352,
+                  "width": 160,
+                  "height": 80
+                },
+                "capacity": 40,
+                "artKey": "shelf_daily"
+              },
+              {
+                "id": "shelf_snacks_main",
+                "containerId": "shop_shelf_snacks",
+                "name": "零食货架",
+                "rect": {
+                  "x": 240,
+                  "y": 272,
+                  "width": 240,
+                  "height": 80
+                },
+                "capacity": 40,
+                "artKey": "shelf_snacks"
+              },
+              {
+                "id": "shelf_stationery_main",
+                "containerId": "shop_shelf_stationery",
+                "name": "文具货架",
+                "rect": {
+                  "x": 320,
+                  "y": 432,
+                  "width": 160,
+                  "height": 80
+                },
+                "capacity": 40,
+                "artKey": "shelf_stationery"
+              }
+            ],
+            "wallSlots": [
+              {
+                "wallId": "wall_bottom_left",
+                "slot": 0,
+                "point": {
+                  "x": 200,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧左墙 1段"
+              },
+              {
+                "wallId": "wall_bottom_left",
+                "slot": 1,
+                "point": {
+                  "x": 280,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧左墙 2段"
+              },
+              {
+                "wallId": "wall_bottom_left",
+                "slot": 2,
+                "point": {
+                  "x": 360,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧左墙 3段"
+              },
+              {
+                "wallId": "wall_bottom_right",
+                "slot": 0,
+                "point": {
+                  "x": 600,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧右墙 1段"
+              },
+              {
+                "wallId": "wall_bottom_right",
+                "slot": 1,
+                "point": {
+                  "x": 680,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧右墙 2段"
+              },
+              {
+                "wallId": "wall_bottom_right",
+                "slot": 2,
+                "point": {
+                  "x": 760,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧右墙 3段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 0,
+                "point": {
+                  "x": 160,
+                  "y": 72
+                },
+                "side": "west",
+                "displayName": "西侧墙体 1段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 1,
+                "point": {
+                  "x": 160,
+                  "y": 152
+                },
+                "side": "west",
+                "displayName": "西侧墙体 2段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 2,
+                "point": {
+                  "x": 160,
+                  "y": 232
+                },
+                "side": "west",
+                "displayName": "西侧墙体 3段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 3,
+                "point": {
+                  "x": 160,
+                  "y": 312
+                },
+                "side": "west",
+                "displayName": "西侧墙体 4段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 4,
+                "point": {
+                  "x": 160,
+                  "y": 392
+                },
+                "side": "west",
+                "displayName": "西侧墙体 5段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 5,
+                "point": {
+                  "x": 160,
+                  "y": 472
+                },
+                "side": "west",
+                "displayName": "西侧墙体 6段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 6,
+                "point": {
+                  "x": 160,
+                  "y": 552
+                },
+                "side": "west",
+                "displayName": "西侧墙体 7段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 7,
+                "point": {
+                  "x": 160,
+                  "y": 632
+                },
+                "side": "west",
+                "displayName": "西侧墙体 8段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 0,
+                "point": {
+                  "x": 800,
+                  "y": 72
+                },
+                "side": "east",
+                "displayName": "东侧墙体 1段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 1,
+                "point": {
+                  "x": 800,
+                  "y": 152
+                },
+                "side": "east",
+                "displayName": "东侧墙体 2段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 2,
+                "point": {
+                  "x": 800,
+                  "y": 232
+                },
+                "side": "east",
+                "displayName": "东侧墙体 3段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 3,
+                "point": {
+                  "x": 800,
+                  "y": 312
+                },
+                "side": "east",
+                "displayName": "东侧墙体 4段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 4,
+                "point": {
+                  "x": 800,
+                  "y": 392
+                },
+                "side": "east",
+                "displayName": "东侧墙体 5段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 5,
+                "point": {
+                  "x": 800,
+                  "y": 472
+                },
+                "side": "east",
+                "displayName": "东侧墙体 6段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 6,
+                "point": {
+                  "x": 800,
+                  "y": 552
+                },
+                "side": "east",
+                "displayName": "东侧墙体 7段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 7,
+                "point": {
+                  "x": 800,
+                  "y": 632
+                },
+                "side": "east",
+                "displayName": "东侧墙体 8段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 0,
+                "point": {
+                  "x": 200,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 1段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 1,
+                "point": {
+                  "x": 280,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 2段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 2,
+                "point": {
+                  "x": 360,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 3段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 3,
+                "point": {
+                  "x": 440,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 4段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 4,
+                "point": {
+                  "x": 520,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 5段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 5,
+                "point": {
+                  "x": 600,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 6段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 6,
+                "point": {
+                  "x": 680,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 7段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 7,
+                "point": {
+                  "x": 760,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 8段"
+              }
+            ],
+            "speaker": null
+          },
+          "employeeContracts": [
+            {
+              "employeeId": "employee_young_clerk",
+              "hiredAtMinute": 481,
+              "firstPayDay": 1,
+              "wageCents": 1000,
+              "scheduledWage": null,
+              "motivation": 70,
+              "trust": 0,
+              "staminaBps": 2288,
+              "lowWageDays": 0,
+              "lastActualWageCents": null,
+              "lastActivityMinute": 969,
+              "resting": false,
+              "status": "employed",
+              "resignedAtMinute": null
+            }
+          ],
+          "workers": [
+            {
+              "id": "employee_young_clerk",
+              "work": {
+                "endurance": {
+                  "staminaUnits": 2288,
+                  "capacityUnits": 10000,
+                  "staminaBps": 2288,
+                  "phase": "resting_here",
+                  "forcedRest": true,
+                  "warning": true,
+                  "reserveExhausted": false,
+                  "restMinutes": 1,
+                  "slotId": null,
+                  "canResume": false,
+                  "workload": {
+                    "dayIndex": 0,
+                    "activeMinutes": 411,
+                    "loadUnits": 7792,
+                    "roleMinutes": {
+                      "cashier": 167,
+                      "restock": 244,
+                      "consultation": 0,
+                      "cook": 0,
+                      "service": 0
+                    },
+                    "actualSwitches": 10,
+                    "restMinutes": 1,
+                    "lastWorkRole": "restock"
+                  },
+                  "consecutiveOverloadDays": 0
+                },
+                "task": "idle",
+                "onDuty": true,
+                "stationedAtCheckout": false,
+                "work": {
+                  "phase": "idle",
+                  "position": {
+                    "x": 392,
+                    "y": 392
+                  },
+                  "motionRevision": 0,
+                  "walkTrace": [],
+                  "walkSpeedPxPerMinute": 80,
+                  "targetShelfId": null,
+                  "targetName": null,
+                  "statusLabel": "原地休息"
+                }
+              }
+            }
+          ],
+          "soloStart": true,
+          "legacyActor": null,
+          "actorViewIds": [
+            "employee_young_clerk"
+          ],
+          "scheduledWork": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 969,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [
+              {
+                "actorId": "employee_young_clerk",
+                "orderedRoles": [
+                  "cashier",
+                  "restock",
+                  "consultation"
+                ],
+                "primaryUnavailableSinceMinute": null,
+                "returnPendingRole": null
+              }
+            ],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          },
+          "enduranceEnabled": true,
+          "storeMusicFactor": null,
+          "preparedFood": {
+            "schemaVersion": 1,
+            "minute": 969,
+            "finalizedCustomerIds": [],
+            "visits": []
+          },
+          "foodSpace": {
+            "stations": [],
+            "seats": [],
+            "workers": []
+          }
+        },
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "targetVisible": false
+          },
+          "canMove": true,
+          "canExit": true,
+          "owner": null,
+          "release": "unoccupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 969,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [
+              {
+                "actorId": "employee_young_clerk",
+                "orderedRoles": [
+                  "cashier",
+                  "restock",
+                  "consultation"
+                ],
+                "primaryUnavailableSinceMinute": null,
+                "returnPendingRole": null
+              }
+            ],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "t": {
+          "dayIndex": 0,
+          "minuteOfDay": 969
+        },
+        "p": {
+          "x": 480,
+          "y": 150
+        },
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 2,
+          "completedCount": 9,
+          "busy": false,
+          "currentMinute": 969,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 21,
+            "active": 2,
+            "served": 9,
+            "waiting": 2,
+            "leftByReason": {
+              "out_of_stock": 7,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 1,
+              "queue_timeout": 2,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "wallet": 76250,
+        "warehouse": 188,
+        "shelves": 92,
+        "ledger": [
+          {
+            "entryId": "entry:purchase:endurance-ui-prep-0",
+            "transactionId": "purchase:endurance-ui-prep-0",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 481
+            },
+            "type": "purchase",
+            "cashDeltaCents": -7000,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:purchase:endurance-ui-prep-90",
+            "transactionId": "purchase:endurance-ui-prep-90",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 572
+            },
+            "type": "purchase",
+            "cashDeltaCents": -7000,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000003_1",
+            "transactionId": "sale:store_order_shop_main_customer_000003_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 582
+            },
+            "type": "sale",
+            "cashDeltaCents": 150,
+            "revenueCents": 150,
+            "costOfGoodsSoldCents": 110,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:purchase:endurance-ui-prep-177",
+            "transactionId": "purchase:endurance-ui-prep-177",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 660
+            },
+            "type": "purchase",
+            "cashDeltaCents": -7000,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000005_1",
+            "transactionId": "sale:store_order_shop_main_customer_000005_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 666
+            },
+            "type": "sale",
+            "cashDeltaCents": 100,
+            "revenueCents": 100,
+            "costOfGoodsSoldCents": 65,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000006_1",
+            "transactionId": "sale:store_order_shop_main_customer_000006_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 687
+            },
+            "type": "sale",
+            "cashDeltaCents": 450,
+            "revenueCents": 450,
+            "costOfGoodsSoldCents": 330,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000007_1",
+            "transactionId": "sale:store_order_shop_main_customer_000007_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 710
+            },
+            "type": "sale",
+            "cashDeltaCents": 450,
+            "revenueCents": 450,
+            "costOfGoodsSoldCents": 330,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:purchase:endurance-ui-prep-267",
+            "transactionId": "purchase:endurance-ui-prep-267",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 751
+            },
+            "type": "purchase",
+            "cashDeltaCents": -3150,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000009_1",
+            "transactionId": "sale:store_order_shop_main_customer_000009_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 759
+            },
+            "type": "sale",
+            "cashDeltaCents": 100,
+            "revenueCents": 100,
+            "costOfGoodsSoldCents": 65,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000010_1",
+            "transactionId": "sale:store_order_shop_main_customer_000010_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 781
+            },
+            "type": "sale",
+            "cashDeltaCents": 200,
+            "revenueCents": 200,
+            "costOfGoodsSoldCents": 130,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000013_1",
+            "transactionId": "sale:store_order_shop_main_customer_000013_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 831
+            },
+            "type": "sale",
+            "cashDeltaCents": 450,
+            "revenueCents": 450,
+            "costOfGoodsSoldCents": 330,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:purchase:endurance-ui-prep-357",
+            "transactionId": "purchase:endurance-ui-prep-357",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 842
+            },
+            "type": "purchase",
+            "cashDeltaCents": -1050,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000014_1",
+            "transactionId": "sale:store_order_shop_main_customer_000014_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 854
+            },
+            "type": "sale",
+            "cashDeltaCents": 300,
+            "revenueCents": 300,
+            "costOfGoodsSoldCents": 195,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000015_1",
+            "transactionId": "sale:store_order_shop_main_customer_000015_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 877
+            },
+            "type": "sale",
+            "cashDeltaCents": 300,
+            "revenueCents": 300,
+            "costOfGoodsSoldCents": 195,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:purchase:endurance-ui-prep-447",
+            "transactionId": "purchase:endurance-ui-prep-447",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 932
+            },
+            "type": "purchase",
+            "cashDeltaCents": -1050,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "transactions": [
+          {
+            "transactionId": "purchase:endurance-ui-prep-0",
+            "type": "purchase",
+            "fingerprint": "[\"shop_main\",\"supplier_market\",[{\"itemId\":\"item_bottled_water\",\"quantity\":40},{\"itemId\":\"item_spicy_snack\",\"quantity\":40}]]",
+            "totalCostCents": 7000
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_1:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_bottled_water\",\"warehouse_main\",\"shop_shelf_daily\",12]",
+            "itemId": "item_bottled_water",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 12,
+            "costCents": 1320
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_2:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_bottled_water\",\"warehouse_main\",\"shop_shelf_snacks\",12]",
+            "itemId": "item_bottled_water",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_snacks",
+            "quantity": 12,
+            "costCents": 1320
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_3:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_bottled_water\",\"warehouse_main\",\"shop_shelf_daily\",5]",
+            "itemId": "item_bottled_water",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 5,
+            "costCents": 550
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_3:transfer:1",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_daily\",7]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 7,
+            "costCents": 455
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_4:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_snacks\",12]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_snacks",
+            "quantity": 12,
+            "costCents": 780
+          },
+          {
+            "transactionId": "purchase:endurance-ui-prep-90",
+            "type": "purchase",
+            "fingerprint": "[\"shop_main\",\"supplier_market\",[{\"itemId\":\"item_bottled_water\",\"quantity\":40},{\"itemId\":\"item_spicy_snack\",\"quantity\":40}]]",
+            "totalCostCents": 7000
+          },
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000003_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000003_1\"]",
+            "orderId": "store_order_shop_main_customer_000003_1",
+            "revenueCents": 150,
+            "costOfGoodsSoldCents": 110
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_5:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_bottled_water\",\"warehouse_main\",\"shop_shelf_daily\",8]",
+            "itemId": "item_bottled_water",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 8,
+            "costCents": 880
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_5:transfer:1",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_daily\",4]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 4,
+            "costCents": 260
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_6:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_bottled_water\",\"warehouse_main\",\"shop_shelf_snacks\",2]",
+            "itemId": "item_bottled_water",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_snacks",
+            "quantity": 2,
+            "costCents": 220
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_6:transfer:1",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_snacks\",10]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_snacks",
+            "quantity": 10,
+            "costCents": 650
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_7:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_bottled_water\",\"warehouse_main\",\"shop_shelf_daily\",2]",
+            "itemId": "item_bottled_water",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 2,
+            "costCents": 220
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_7:transfer:1",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_daily\",2]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 2,
+            "costCents": 130
+          },
+          {
+            "transactionId": "purchase:endurance-ui-prep-177",
+            "type": "purchase",
+            "fingerprint": "[\"shop_main\",\"supplier_market\",[{\"itemId\":\"item_bottled_water\",\"quantity\":40},{\"itemId\":\"item_spicy_snack\",\"quantity\":40}]]",
+            "totalCostCents": 7000
+          },
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000005_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000005_1\"]",
+            "orderId": "store_order_shop_main_customer_000005_1",
+            "revenueCents": 100,
+            "costOfGoodsSoldCents": 65
+          },
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000006_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000006_1\"]",
+            "orderId": "store_order_shop_main_customer_000006_1",
+            "revenueCents": 450,
+            "costOfGoodsSoldCents": 330
+          },
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000007_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000007_1\"]",
+            "orderId": "store_order_shop_main_customer_000007_1",
+            "revenueCents": 450,
+            "costOfGoodsSoldCents": 330
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_8:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_bottled_water\",\"warehouse_main\",\"shop_shelf_daily\",1]",
+            "itemId": "item_bottled_water",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 1,
+            "costCents": 110
+          },
+          {
+            "transactionId": "purchase:endurance-ui-prep-267",
+            "type": "purchase",
+            "fingerprint": "[\"shop_main\",\"supplier_market\",[{\"itemId\":\"item_bottled_water\",\"quantity\":18},{\"itemId\":\"item_spicy_snack\",\"quantity\":18}]]",
+            "totalCostCents": 3150
+          },
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000009_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000009_1\"]",
+            "orderId": "store_order_shop_main_customer_000009_1",
+            "revenueCents": 100,
+            "costOfGoodsSoldCents": 65
+          },
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000010_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000010_1\"]",
+            "orderId": "store_order_shop_main_customer_000010_1",
+            "revenueCents": 200,
+            "costOfGoodsSoldCents": 130
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_9:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_bottled_water\",\"warehouse_main\",\"shop_shelf_snacks\",12]",
+            "itemId": "item_bottled_water",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_snacks",
+            "quantity": 12,
+            "costCents": 1320
+          },
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000013_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000013_1\"]",
+            "orderId": "store_order_shop_main_customer_000013_1",
+            "revenueCents": 450,
+            "costOfGoodsSoldCents": 330
+          },
+          {
+            "transactionId": "purchase:endurance-ui-prep-357",
+            "type": "purchase",
+            "fingerprint": "[\"shop_main\",\"supplier_market\",[{\"itemId\":\"item_bottled_water\",\"quantity\":6},{\"itemId\":\"item_spicy_snack\",\"quantity\":6}]]",
+            "totalCostCents": 1050
+          },
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000014_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000014_1\"]",
+            "orderId": "store_order_shop_main_customer_000014_1",
+            "revenueCents": 300,
+            "costOfGoodsSoldCents": 195
+          },
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000015_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000015_1\"]",
+            "orderId": "store_order_shop_main_customer_000015_1",
+            "revenueCents": 300,
+            "costOfGoodsSoldCents": 195
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_10:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_snacks\",11]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_snacks",
+            "quantity": 11,
+            "costCents": 715
+          },
+          {
+            "transactionId": "purchase:endurance-ui-prep-447",
+            "type": "purchase",
+            "fingerprint": "[\"shop_main\",\"supplier_market\",[{\"itemId\":\"item_bottled_water\",\"quantity\":6},{\"itemId\":\"item_spicy_snack\",\"quantity\":6}]]",
+            "totalCostCents": 1050
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_11:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_bottled_water\",\"warehouse_main\",\"shop_shelf_stationery\",12]",
+            "itemId": "item_bottled_water",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_stationery",
+            "quantity": 12,
+            "costCents": 1320
+          }
+        ],
+        "pause": false
+      }
+    },
+    {
+      "label": "forced rest actual stationary and claim-free",
+      "pass": true,
+      "detail": [
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 969
+          },
+          "units": 2288,
+          "restMinutes": 1,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 970
+          },
+          "units": 2368,
+          "restMinutes": 2,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 971
+          },
+          "units": 2448,
+          "restMinutes": 3,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 973
+          },
+          "units": 2608,
+          "restMinutes": 5,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 974
+          },
+          "units": 2688,
+          "restMinutes": 6,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 975
+          },
+          "units": 2768,
+          "restMinutes": 7,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 976
+          },
+          "units": 2848,
+          "restMinutes": 8,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 977
+          },
+          "units": 2928,
+          "restMinutes": 9,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 978
+          },
+          "units": 3008,
+          "restMinutes": 10,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 979
+          },
+          "units": 3088,
+          "restMinutes": 11,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 980
+          },
+          "units": 3168,
+          "restMinutes": 12,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 981
+          },
+          "units": 3248,
+          "restMinutes": 13,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 982
+          },
+          "units": 3328,
+          "restMinutes": 14,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 983
+          },
+          "units": 3408,
+          "restMinutes": 15,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 984
+          },
+          "units": 3488,
+          "restMinutes": 16,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 985
+          },
+          "units": 3568,
+          "restMinutes": 17,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 986
+          },
+          "units": 3648,
+          "restMinutes": 18,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 987
+          },
+          "units": 3728,
+          "restMinutes": 19,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 988
+          },
+          "units": 3808,
+          "restMinutes": 20,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 989
+          },
+          "units": 3888,
+          "restMinutes": 21,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 990
+          },
+          "units": 3968,
+          "restMinutes": 22,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 991
+          },
+          "units": 4048,
+          "restMinutes": 23,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 992
+          },
+          "units": 4128,
+          "restMinutes": 24,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 993
+          },
+          "units": 4208,
+          "restMinutes": 25,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 994
+          },
+          "units": 4288,
+          "restMinutes": 26,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 995
+          },
+          "units": 4368,
+          "restMinutes": 27,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 996
+          },
+          "units": 4448,
+          "restMinutes": 28,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 997
+          },
+          "units": 4528,
+          "restMinutes": 29,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 998
+          },
+          "units": 4608,
+          "restMinutes": 30,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 999
+          },
+          "units": 4688,
+          "restMinutes": 31,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 1000
+          },
+          "units": 4768,
+          "restMinutes": 32,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 1001
+          },
+          "units": 4848,
+          "restMinutes": 33,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 1002
+          },
+          "units": 4928,
+          "restMinutes": 34,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 1003
+          },
+          "units": 5008,
+          "restMinutes": 35,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 1004
+          },
+          "units": 5088,
+          "restMinutes": 36,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 1005
+          },
+          "units": 5168,
+          "restMinutes": 37,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 1006
+          },
+          "units": 5248,
+          "restMinutes": 38,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 1007
+          },
+          "units": 5328,
+          "restMinutes": 39,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 1008
+          },
+          "units": 5408,
+          "restMinutes": 40,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 1009
+          },
+          "units": 5488,
+          "restMinutes": 41,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 1010
+          },
+          "units": 5568,
+          "restMinutes": 42,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 1011
+          },
+          "units": 5648,
+          "restMinutes": 43,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 1012
+          },
+          "units": 5728,
+          "restMinutes": 44,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 1013
+          },
+          "units": 5808,
+          "restMinutes": 45,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 1014
+          },
+          "units": 5888,
+          "restMinutes": 46,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 1015
+          },
+          "units": 5968,
+          "restMinutes": 47,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 1016
+          },
+          "units": 6048,
+          "restMinutes": 48,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 1017
+          },
+          "units": 6128,
+          "restMinutes": 49,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 1018
+          },
+          "units": 6208,
+          "restMinutes": 50,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 1019
+          },
+          "units": 6288,
+          "restMinutes": 51,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 1020
+          },
+          "units": 6368,
+          "restMinutes": 52,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 1021
+          },
+          "units": 6448,
+          "restMinutes": 53,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 1022
+          },
+          "units": 6528,
+          "restMinutes": 54,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 1023
+          },
+          "units": 6608,
+          "restMinutes": 55,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 1024
+          },
+          "units": 6688,
+          "restMinutes": 56,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 1025
+          },
+          "units": 6768,
+          "restMinutes": 57,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 1026
+          },
+          "units": 6848,
+          "restMinutes": 58,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        },
+        {
+          "t": {
+            "dayIndex": 0,
+            "minuteOfDay": 1027
+          },
+          "units": 6928,
+          "restMinutes": 59,
+          "phase": "resting_here",
+          "role": "idle",
+          "pos": {
+            "x": 392,
+            "y": 392
+          }
+        }
+      ]
+    },
+    {
+      "label": "actual forced rest recovery reaches threshold and auto resumes",
+      "pass": true,
+      "detail": {
+        "d": {
+          "panel": null,
+          "paused": false,
+          "extraEmployeeViews": [
+            "employee_young_clerk"
+          ],
+          "environment": {
+            "snapshot": {
+              "schemaVersion": 1,
+              "wallpaperId": "original",
+              "floorMaterialId": "original",
+              "shelfAttachments": [],
+              "wallDecorations": [],
+              "speaker": null
+            },
+            "level": 1,
+            "surfaceComfort": 0,
+            "hosts": [
+              {
+                "id": "shelf_daily_main",
+                "containerId": "shop_shelf_daily",
+                "name": "日用品货架",
+                "rect": {
+                  "x": 560,
+                  "y": 352,
+                  "width": 160,
+                  "height": 80
+                },
+                "capacity": 40,
+                "artKey": "shelf_daily"
+              },
+              {
+                "id": "shelf_snacks_main",
+                "containerId": "shop_shelf_snacks",
+                "name": "零食货架",
+                "rect": {
+                  "x": 240,
+                  "y": 272,
+                  "width": 240,
+                  "height": 80
+                },
+                "capacity": 40,
+                "artKey": "shelf_snacks"
+              },
+              {
+                "id": "shelf_stationery_main",
+                "containerId": "shop_shelf_stationery",
+                "name": "文具货架",
+                "rect": {
+                  "x": 320,
+                  "y": 432,
+                  "width": 160,
+                  "height": 80
+                },
+                "capacity": 40,
+                "artKey": "shelf_stationery"
+              }
+            ],
+            "wallSlots": [
+              {
+                "wallId": "wall_bottom_left",
+                "slot": 0,
+                "point": {
+                  "x": 200,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧左墙 1段"
+              },
+              {
+                "wallId": "wall_bottom_left",
+                "slot": 1,
+                "point": {
+                  "x": 280,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧左墙 2段"
+              },
+              {
+                "wallId": "wall_bottom_left",
+                "slot": 2,
+                "point": {
+                  "x": 360,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧左墙 3段"
+              },
+              {
+                "wallId": "wall_bottom_right",
+                "slot": 0,
+                "point": {
+                  "x": 600,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧右墙 1段"
+              },
+              {
+                "wallId": "wall_bottom_right",
+                "slot": 1,
+                "point": {
+                  "x": 680,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧右墙 2段"
+              },
+              {
+                "wallId": "wall_bottom_right",
+                "slot": 2,
+                "point": {
+                  "x": 760,
+                  "y": 32
+                },
+                "side": "south",
+                "displayName": "南侧右墙 3段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 0,
+                "point": {
+                  "x": 160,
+                  "y": 72
+                },
+                "side": "west",
+                "displayName": "西侧墙体 1段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 1,
+                "point": {
+                  "x": 160,
+                  "y": 152
+                },
+                "side": "west",
+                "displayName": "西侧墙体 2段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 2,
+                "point": {
+                  "x": 160,
+                  "y": 232
+                },
+                "side": "west",
+                "displayName": "西侧墙体 3段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 3,
+                "point": {
+                  "x": 160,
+                  "y": 312
+                },
+                "side": "west",
+                "displayName": "西侧墙体 4段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 4,
+                "point": {
+                  "x": 160,
+                  "y": 392
+                },
+                "side": "west",
+                "displayName": "西侧墙体 5段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 5,
+                "point": {
+                  "x": 160,
+                  "y": 472
+                },
+                "side": "west",
+                "displayName": "西侧墙体 6段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 6,
+                "point": {
+                  "x": 160,
+                  "y": 552
+                },
+                "side": "west",
+                "displayName": "西侧墙体 7段"
+              },
+              {
+                "wallId": "wall_left",
+                "slot": 7,
+                "point": {
+                  "x": 160,
+                  "y": 632
+                },
+                "side": "west",
+                "displayName": "西侧墙体 8段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 0,
+                "point": {
+                  "x": 800,
+                  "y": 72
+                },
+                "side": "east",
+                "displayName": "东侧墙体 1段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 1,
+                "point": {
+                  "x": 800,
+                  "y": 152
+                },
+                "side": "east",
+                "displayName": "东侧墙体 2段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 2,
+                "point": {
+                  "x": 800,
+                  "y": 232
+                },
+                "side": "east",
+                "displayName": "东侧墙体 3段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 3,
+                "point": {
+                  "x": 800,
+                  "y": 312
+                },
+                "side": "east",
+                "displayName": "东侧墙体 4段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 4,
+                "point": {
+                  "x": 800,
+                  "y": 392
+                },
+                "side": "east",
+                "displayName": "东侧墙体 5段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 5,
+                "point": {
+                  "x": 800,
+                  "y": 472
+                },
+                "side": "east",
+                "displayName": "东侧墙体 6段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 6,
+                "point": {
+                  "x": 800,
+                  "y": 552
+                },
+                "side": "east",
+                "displayName": "东侧墙体 7段"
+              },
+              {
+                "wallId": "wall_right",
+                "slot": 7,
+                "point": {
+                  "x": 800,
+                  "y": 632
+                },
+                "side": "east",
+                "displayName": "东侧墙体 8段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 0,
+                "point": {
+                  "x": 200,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 1段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 1,
+                "point": {
+                  "x": 280,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 2段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 2,
+                "point": {
+                  "x": 360,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 3段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 3,
+                "point": {
+                  "x": 440,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 4段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 4,
+                "point": {
+                  "x": 520,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 5段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 5,
+                "point": {
+                  "x": 600,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 6段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 6,
+                "point": {
+                  "x": 680,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 7段"
+              },
+              {
+                "wallId": "wall_top",
+                "slot": 7,
+                "point": {
+                  "x": 760,
+                  "y": 672
+                },
+                "side": "north",
+                "displayName": "北侧墙体 8段"
+              }
+            ],
+            "speaker": null
+          },
+          "employeeContracts": [
+            {
+              "employeeId": "employee_young_clerk",
+              "hiredAtMinute": 481,
+              "firstPayDay": 1,
+              "wageCents": 1000,
+              "scheduledWage": null,
+              "motivation": 70,
+              "trust": 0,
+              "staminaBps": 7008,
+              "lowWageDays": 0,
+              "lastActualWageCents": null,
+              "lastActivityMinute": 1028,
+              "resting": false,
+              "status": "employed",
+              "resignedAtMinute": null
+            }
+          ],
+          "workers": [
+            {
+              "id": "employee_young_clerk",
+              "work": {
+                "endurance": {
+                  "staminaUnits": 7008,
+                  "capacityUnits": 10000,
+                  "staminaBps": 7008,
+                  "phase": "available",
+                  "forcedRest": false,
+                  "warning": false,
+                  "reserveExhausted": false,
+                  "restMinutes": 0,
+                  "slotId": null,
+                  "canResume": false,
+                  "workload": {
+                    "dayIndex": 0,
+                    "activeMinutes": 411,
+                    "loadUnits": 7792,
+                    "roleMinutes": {
+                      "cashier": 167,
+                      "restock": 244,
+                      "consultation": 0,
+                      "cook": 0,
+                      "service": 0
+                    },
+                    "actualSwitches": 10,
+                    "restMinutes": 60,
+                    "lastWorkRole": "restock"
+                  },
+                  "consecutiveOverloadDays": 0
+                },
+                "task": "idle",
+                "onDuty": true,
+                "stationedAtCheckout": false,
+                "work": {
+                  "phase": "idle",
+                  "position": {
+                    "x": 392,
+                    "y": 392
+                  },
+                  "motionRevision": 0,
+                  "walkTrace": [],
+                  "walkSpeedPxPerMinute": 80,
+                  "targetShelfId": null,
+                  "targetName": null,
+                  "statusLabel": "待命"
+                }
+              }
+            }
+          ],
+          "soloStart": true,
+          "legacyActor": null,
+          "actorViewIds": [
+            "employee_young_clerk"
+          ],
+          "scheduledWork": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 1028,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [
+              {
+                "actorId": "employee_young_clerk",
+                "orderedRoles": [
+                  "cashier",
+                  "restock",
+                  "consultation"
+                ],
+                "primaryUnavailableSinceMinute": null,
+                "returnPendingRole": null
+              }
+            ],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          },
+          "enduranceEnabled": true,
+          "storeMusicFactor": null,
+          "preparedFood": {
+            "schemaVersion": 1,
+            "minute": 1028,
+            "finalizedCustomerIds": [],
+            "visits": []
+          },
+          "foodSpace": {
+            "stations": [],
+            "seats": [],
+            "workers": []
+          }
+        },
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "targetVisible": false
+          },
+          "canMove": true,
+          "canExit": true,
+          "owner": null,
+          "release": "unoccupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 1028,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [
+              {
+                "actorId": "employee_young_clerk",
+                "orderedRoles": [
+                  "cashier",
+                  "restock",
+                  "consultation"
+                ],
+                "primaryUnavailableSinceMinute": null,
+                "returnPendingRole": null
+              }
+            ],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "t": {
+          "dayIndex": 0,
+          "minuteOfDay": 1028
+        },
+        "p": {
+          "x": 480,
+          "y": 150
+        },
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 1,
+          "completedCount": 9,
+          "busy": false,
+          "currentMinute": 1028,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 24,
+            "active": 3,
+            "served": 9,
+            "waiting": 1,
+            "leftByReason": {
+              "out_of_stock": 7,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 1,
+              "queue_timeout": 4,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "wallet": 76250,
+        "warehouse": 188,
+        "shelves": 92,
+        "ledger": [
+          {
+            "entryId": "entry:purchase:endurance-ui-prep-0",
+            "transactionId": "purchase:endurance-ui-prep-0",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 481
+            },
+            "type": "purchase",
+            "cashDeltaCents": -7000,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:purchase:endurance-ui-prep-90",
+            "transactionId": "purchase:endurance-ui-prep-90",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 572
+            },
+            "type": "purchase",
+            "cashDeltaCents": -7000,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000003_1",
+            "transactionId": "sale:store_order_shop_main_customer_000003_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 582
+            },
+            "type": "sale",
+            "cashDeltaCents": 150,
+            "revenueCents": 150,
+            "costOfGoodsSoldCents": 110,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:purchase:endurance-ui-prep-177",
+            "transactionId": "purchase:endurance-ui-prep-177",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 660
+            },
+            "type": "purchase",
+            "cashDeltaCents": -7000,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000005_1",
+            "transactionId": "sale:store_order_shop_main_customer_000005_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 666
+            },
+            "type": "sale",
+            "cashDeltaCents": 100,
+            "revenueCents": 100,
+            "costOfGoodsSoldCents": 65,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000006_1",
+            "transactionId": "sale:store_order_shop_main_customer_000006_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 687
+            },
+            "type": "sale",
+            "cashDeltaCents": 450,
+            "revenueCents": 450,
+            "costOfGoodsSoldCents": 330,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000007_1",
+            "transactionId": "sale:store_order_shop_main_customer_000007_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 710
+            },
+            "type": "sale",
+            "cashDeltaCents": 450,
+            "revenueCents": 450,
+            "costOfGoodsSoldCents": 330,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:purchase:endurance-ui-prep-267",
+            "transactionId": "purchase:endurance-ui-prep-267",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 751
+            },
+            "type": "purchase",
+            "cashDeltaCents": -3150,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000009_1",
+            "transactionId": "sale:store_order_shop_main_customer_000009_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 759
+            },
+            "type": "sale",
+            "cashDeltaCents": 100,
+            "revenueCents": 100,
+            "costOfGoodsSoldCents": 65,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000010_1",
+            "transactionId": "sale:store_order_shop_main_customer_000010_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 781
+            },
+            "type": "sale",
+            "cashDeltaCents": 200,
+            "revenueCents": 200,
+            "costOfGoodsSoldCents": 130,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000013_1",
+            "transactionId": "sale:store_order_shop_main_customer_000013_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 831
+            },
+            "type": "sale",
+            "cashDeltaCents": 450,
+            "revenueCents": 450,
+            "costOfGoodsSoldCents": 330,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:purchase:endurance-ui-prep-357",
+            "transactionId": "purchase:endurance-ui-prep-357",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 842
+            },
+            "type": "purchase",
+            "cashDeltaCents": -1050,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000014_1",
+            "transactionId": "sale:store_order_shop_main_customer_000014_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 854
+            },
+            "type": "sale",
+            "cashDeltaCents": 300,
+            "revenueCents": 300,
+            "costOfGoodsSoldCents": 195,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000015_1",
+            "transactionId": "sale:store_order_shop_main_customer_000015_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 877
+            },
+            "type": "sale",
+            "cashDeltaCents": 300,
+            "revenueCents": 300,
+            "costOfGoodsSoldCents": 195,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:purchase:endurance-ui-prep-447",
+            "transactionId": "purchase:endurance-ui-prep-447",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 932
+            },
+            "type": "purchase",
+            "cashDeltaCents": -1050,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "transactions": [
+          {
+            "transactionId": "purchase:endurance-ui-prep-0",
+            "type": "purchase",
+            "fingerprint": "[\"shop_main\",\"supplier_market\",[{\"itemId\":\"item_bottled_water\",\"quantity\":40},{\"itemId\":\"item_spicy_snack\",\"quantity\":40}]]",
+            "totalCostCents": 7000
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_1:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_bottled_water\",\"warehouse_main\",\"shop_shelf_daily\",12]",
+            "itemId": "item_bottled_water",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 12,
+            "costCents": 1320
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_2:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_bottled_water\",\"warehouse_main\",\"shop_shelf_snacks\",12]",
+            "itemId": "item_bottled_water",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_snacks",
+            "quantity": 12,
+            "costCents": 1320
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_3:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_bottled_water\",\"warehouse_main\",\"shop_shelf_daily\",5]",
+            "itemId": "item_bottled_water",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 5,
+            "costCents": 550
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_3:transfer:1",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_daily\",7]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 7,
+            "costCents": 455
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_4:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_snacks\",12]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_snacks",
+            "quantity": 12,
+            "costCents": 780
+          },
+          {
+            "transactionId": "purchase:endurance-ui-prep-90",
+            "type": "purchase",
+            "fingerprint": "[\"shop_main\",\"supplier_market\",[{\"itemId\":\"item_bottled_water\",\"quantity\":40},{\"itemId\":\"item_spicy_snack\",\"quantity\":40}]]",
+            "totalCostCents": 7000
+          },
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000003_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000003_1\"]",
+            "orderId": "store_order_shop_main_customer_000003_1",
+            "revenueCents": 150,
+            "costOfGoodsSoldCents": 110
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_5:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_bottled_water\",\"warehouse_main\",\"shop_shelf_daily\",8]",
+            "itemId": "item_bottled_water",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 8,
+            "costCents": 880
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_5:transfer:1",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_daily\",4]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 4,
+            "costCents": 260
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_6:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_bottled_water\",\"warehouse_main\",\"shop_shelf_snacks\",2]",
+            "itemId": "item_bottled_water",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_snacks",
+            "quantity": 2,
+            "costCents": 220
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_6:transfer:1",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_snacks\",10]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_snacks",
+            "quantity": 10,
+            "costCents": 650
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_7:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_bottled_water\",\"warehouse_main\",\"shop_shelf_daily\",2]",
+            "itemId": "item_bottled_water",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 2,
+            "costCents": 220
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_7:transfer:1",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_daily\",2]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 2,
+            "costCents": 130
+          },
+          {
+            "transactionId": "purchase:endurance-ui-prep-177",
+            "type": "purchase",
+            "fingerprint": "[\"shop_main\",\"supplier_market\",[{\"itemId\":\"item_bottled_water\",\"quantity\":40},{\"itemId\":\"item_spicy_snack\",\"quantity\":40}]]",
+            "totalCostCents": 7000
+          },
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000005_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000005_1\"]",
+            "orderId": "store_order_shop_main_customer_000005_1",
+            "revenueCents": 100,
+            "costOfGoodsSoldCents": 65
+          },
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000006_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000006_1\"]",
+            "orderId": "store_order_shop_main_customer_000006_1",
+            "revenueCents": 450,
+            "costOfGoodsSoldCents": 330
+          },
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000007_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000007_1\"]",
+            "orderId": "store_order_shop_main_customer_000007_1",
+            "revenueCents": 450,
+            "costOfGoodsSoldCents": 330
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_8:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_bottled_water\",\"warehouse_main\",\"shop_shelf_daily\",1]",
+            "itemId": "item_bottled_water",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 1,
+            "costCents": 110
+          },
+          {
+            "transactionId": "purchase:endurance-ui-prep-267",
+            "type": "purchase",
+            "fingerprint": "[\"shop_main\",\"supplier_market\",[{\"itemId\":\"item_bottled_water\",\"quantity\":18},{\"itemId\":\"item_spicy_snack\",\"quantity\":18}]]",
+            "totalCostCents": 3150
+          },
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000009_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000009_1\"]",
+            "orderId": "store_order_shop_main_customer_000009_1",
+            "revenueCents": 100,
+            "costOfGoodsSoldCents": 65
+          },
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000010_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000010_1\"]",
+            "orderId": "store_order_shop_main_customer_000010_1",
+            "revenueCents": 200,
+            "costOfGoodsSoldCents": 130
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_9:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_bottled_water\",\"warehouse_main\",\"shop_shelf_snacks\",12]",
+            "itemId": "item_bottled_water",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_snacks",
+            "quantity": 12,
+            "costCents": 1320
+          },
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000013_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000013_1\"]",
+            "orderId": "store_order_shop_main_customer_000013_1",
+            "revenueCents": 450,
+            "costOfGoodsSoldCents": 330
+          },
+          {
+            "transactionId": "purchase:endurance-ui-prep-357",
+            "type": "purchase",
+            "fingerprint": "[\"shop_main\",\"supplier_market\",[{\"itemId\":\"item_bottled_water\",\"quantity\":6},{\"itemId\":\"item_spicy_snack\",\"quantity\":6}]]",
+            "totalCostCents": 1050
+          },
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000014_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000014_1\"]",
+            "orderId": "store_order_shop_main_customer_000014_1",
+            "revenueCents": 300,
+            "costOfGoodsSoldCents": 195
+          },
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000015_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000015_1\"]",
+            "orderId": "store_order_shop_main_customer_000015_1",
+            "revenueCents": 300,
+            "costOfGoodsSoldCents": 195
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_10:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_snacks\",11]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_snacks",
+            "quantity": 11,
+            "costCents": 715
+          },
+          {
+            "transactionId": "purchase:endurance-ui-prep-447",
+            "type": "purchase",
+            "fingerprint": "[\"shop_main\",\"supplier_market\",[{\"itemId\":\"item_bottled_water\",\"quantity\":6},{\"itemId\":\"item_spicy_snack\",\"quantity\":6}]]",
+            "totalCostCents": 1050
+          },
+          {
+            "transactionId": "transfer:employee_employee_young_clerk_11:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_bottled_water\",\"warehouse_main\",\"shop_shelf_stationery\",12]",
+            "itemId": "item_bottled_water",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_stationery",
+            "quantity": 12,
+            "costCents": 1320
+          }
+        ],
+        "pause": false
+      }
+    },
+    {
+      "label": "no page/network errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "url": "http://127.0.0.1:18044/town-shop-039c1/"
+}

@@ -1,0 +1,210 @@
+[
+  {
+    "time": {
+      "dayIndex": 0,
+      "minuteOfDay": 502
+    },
+    "units": 9744,
+    "phase": "resting_here",
+    "restMinutes": 2,
+    "firstPos": {
+      "x": 632,
+      "y": 312
+    },
+    "secondTask": "idle",
+    "secondPhase": "idle",
+    "firstTransfers": 1
+  },
+  {
+    "time": {
+      "dayIndex": 0,
+      "minuteOfDay": 503
+    },
+    "units": 9824,
+    "phase": "resting_here",
+    "restMinutes": 3,
+    "firstPos": {
+      "x": 632,
+      "y": 312
+    },
+    "secondTask": "restock",
+    "secondPhase": "to_storage",
+    "firstTransfers": 1
+  },
+  {
+    "time": {
+      "dayIndex": 0,
+      "minuteOfDay": 504
+    },
+    "units": 9904,
+    "phase": "resting_here",
+    "restMinutes": 4,
+    "firstPos": {
+      "x": 632,
+      "y": 312
+    },
+    "secondTask": "restock",
+    "secondPhase": "to_storage",
+    "firstTransfers": 1
+  },
+  {
+    "time": {
+      "dayIndex": 0,
+      "minuteOfDay": 505
+    },
+    "units": 9984,
+    "phase": "resting_here",
+    "restMinutes": 5,
+    "firstPos": {
+      "x": 632,
+      "y": 312
+    },
+    "secondTask": "restock",
+    "secondPhase": "loading",
+    "firstTransfers": 1
+  },
+  {
+    "time": {
+      "dayIndex": 0,
+      "minuteOfDay": 506
+    },
+    "units": 10000,
+    "phase": "resting_here",
+    "restMinutes": 6,
+    "firstPos": {
+      "x": 632,
+      "y": 312
+    },
+    "secondTask": "restock",
+    "secondPhase": "loading",
+    "firstTransfers": 1
+  },
+  {
+    "time": {
+      "dayIndex": 0,
+      "minuteOfDay": 507
+    },
+    "units": 10000,
+    "phase": "resting_here",
+    "restMinutes": 7,
+    "firstPos": {
+      "x": 632,
+      "y": 312
+    },
+    "secondTask": "restock",
+    "secondPhase": "to_shelf",
+    "firstTransfers": 1
+  },
+  {
+    "time": {
+      "dayIndex": 0,
+      "minuteOfDay": 508
+    },
+    "units": 10000,
+    "phase": "resting_here",
+    "restMinutes": 8,
+    "firstPos": {
+      "x": 632,
+      "y": 312
+    },
+    "secondTask": "restock",
+    "secondPhase": "to_shelf",
+    "firstTransfers": 1
+  },
+  {
+    "time": {
+      "dayIndex": 0,
+      "minuteOfDay": 509
+    },
+    "units": 10000,
+    "phase": "resting_here",
+    "restMinutes": 9,
+    "firstPos": {
+      "x": 632,
+      "y": 312
+    },
+    "secondTask": "restock",
+    "secondPhase": "to_shelf",
+    "firstTransfers": 1
+  },
+  {
+    "time": {
+      "dayIndex": 0,
+      "minuteOfDay": 510
+    },
+    "units": 10000,
+    "phase": "resting_here",
+    "restMinutes": 10,
+    "firstPos": {
+      "x": 632,
+      "y": 312
+    },
+    "secondTask": "restock",
+    "secondPhase": "to_shelf",
+    "firstTransfers": 1
+  },
+  {
+    "time": {
+      "dayIndex": 0,
+      "minuteOfDay": 511
+    },
+    "units": 10000,
+    "phase": "resting_here",
+    "restMinutes": 11,
+    "firstPos": {
+      "x": 632,
+      "y": 312
+    },
+    "secondTask": "restock",
+    "secondPhase": "to_shelf",
+    "firstTransfers": 1
+  },
+  {
+    "time": {
+      "dayIndex": 0,
+      "minuteOfDay": 512
+    },
+    "units": 10000,
+    "phase": "resting_here",
+    "restMinutes": 12,
+    "firstPos": {
+      "x": 632,
+      "y": 312
+    },
+    "secondTask": "restock",
+    "secondPhase": "to_shelf",
+    "firstTransfers": 1
+  },
+  {
+    "time": {
+      "dayIndex": 0,
+      "minuteOfDay": 513
+    },
+    "units": 10000,
+    "phase": "resting_here",
+    "restMinutes": 13,
+    "firstPos": {
+      "x": 632,
+      "y": 312
+    },
+    "secondTask": "restock",
+    "secondPhase": "to_shelf",
+    "firstTransfers": 1
+  },
+  {
+    "time": {
+      "dayIndex": 0,
+      "minuteOfDay": 514
+    },
+    "units": 10000,
+    "phase": "resting_here",
+    "restMinutes": 14,
+    "firstPos": {
+      "x": 632,
+      "y": 312
+    },
+    "secondTask": "restock",
+    "secondPhase": "shelving",
+    "firstTransfers": 1
+  }
+]
