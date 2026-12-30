@@ -852,7 +852,7 @@ export class ShopView {
     }
     if(activeTab==="devices"&&deviceQuote){this.renderCheckoutDevice(top,deviceQuote,view);return;}
     if (activeTab === "daily") {
-      const { summary: s, top: best, warehouse, shelves } = this.controller.getDailyReport();
+      const { summary: s, top: best, warehouse, shelves,restChairSpendingCents } = this.controller.getDailyReport();
       const rows:[string,number,string,number][] = [
         ["营业额", s.salesRevenueCents, "进货支出", s.purchaseSpendingCents],
         ["售出成本", s.costOfGoodsSoldCents, "经营费用", s.operatingExpenseCents],
@@ -871,7 +871,7 @@ export class ShopView {
         }
       });
       [`今日销量前三   ${best || "暂无成交"}`, `当前库存   仓库 ${warehouse} 件    全店货架 ${shelves} 件（含预留）`,
-        deviceQuote?"设备资本支出单列，不计经营净利润；现金已真实扣除。":"毛利扣经营费用得净利润。进货先减少现金，商品售出时才计成本。"].forEach((line, i) => {
+        this.controller.isControlledBackroomRest()?`休息椅支出 ${formatYuan(restChairSpendingCents)}（布局支出，不计经营净利）`:deviceQuote?"设备资本支出单列，不计经营净利润；现金已真实扣除。":"毛利扣经营费用得净利润。进货先减少现金，商品售出时才计成本。"].forEach((line, i) => {
         modal.addLabel("DailyNote" + i, line, compact ? 15 : 18, 0, top - (i + rows.length + .6) * gap, w - 70, 28,
           i === 0 ? GREEN : CREAM, Label.HorizontalAlign.CENTER);
       });

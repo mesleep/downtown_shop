@@ -331,6 +331,7 @@ export class ShopUiController {
     private readonly checkoutDevices:CheckoutDeviceService|null=null,
   ) {}
 
+  public isControlledBackroomRest():boolean{return this.config.getStoreLayout().backroomRestMode==="backroom-rest-v1";}
   public isControlledBackroom():boolean{return this.config.getStoreLayout().backroomLayoutMode==="backroom-layout-v1";}
   public isManualWork():boolean{return this.manualWork!==null;}
   public getManualPlans(){return buildManualPlans(this.manualWork?.playerWork.getAvailablePlans()??[],id=>({id,name:this.shelfDisplayName(id),used:this.economy.getContainerRecords(id).reduce((n,r)=>n+r.quantity,0),capacity:this.economy.getContainerCapacity(id)}));}
@@ -581,7 +582,9 @@ export class ShopUiController {
     }
     const top = Array.from(sold.entries()).sort((a,b) => b[1] - a[1]).slice(0, 3)
       .map(([id, count]) => this.getItemDisplayName(id) + " ×" + count).join("   ");
-    return { summary: this.economy.getDailySummary(day), top,
+    const receipt=this.config.getStoreLayout().backroomRestMode?this.economy.getRestChairReceipt():null;
+    const restChairSpendingCents=receipt?this.economy.getLedgerEntries().filter(e=>e.transactionId===receipt&&e.gameTime.dayIndex===day).reduce((n,e)=>n-e.cashDeltaCents,0):0;
+    return { summary: this.economy.getDailySummary(day), top,restChairSpendingCents,
       warehouse: this.economy.getWarehouseTotalQuantity(), shelves: this.economy.getTotalShelfQuantity() };
   }
 

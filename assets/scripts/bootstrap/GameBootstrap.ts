@@ -1,3 +1,4 @@
+import { BACKROOM_REST_MAIN_KEY, BACKROOM_REST_BACKUP_KEY, isControlledBackroomRest } from "../domain/layout/BackroomRestControlledProfile";
 import { BACKROOM_MAIN_KEY, BACKROOM_BACKUP_KEY, isControlledBackroom } from "../domain/layout/BackroomControlledProfile";
 import {EQUIPMENT_GROWTH_MAIN_KEY,EQUIPMENT_GROWTH_BACKUP_KEY} from "../domain/shop/CheckoutDeviceCatalog";
 import {ENDURANCE_MAIN_KEY,ENDURANCE_BACKUP_KEY,type EnduranceMode} from "../application/employee/EmploymentService";
@@ -162,6 +163,7 @@ export class GameBootstrap extends Component {
   private interactionMode: "gameplay" | "layoutEditor" = "gameplay";
   /** TASK-015D：营业管理弹窗（打烊/取消打烊/开门/装修入口）；仅此菜单可临时暂停便于选择。 */
   private shopOperationModal: ModalController | null = null;
+  private restChairPanel: ModalController | null = null;
   private shopOperationPauseToken: string | null = null;
   private pendingOpenEditorAfterClose = false;
   /** TASK-014A/B/C：常驻音频管理器（BGM 跨场景；纯表现层，不进存档/随机/经营状态）。 */
@@ -212,9 +214,13 @@ export class GameBootstrap extends Component {
   private worldCancelOrderId:string|null=null;
   private lastManualResult:string|null=null;
   private manualTargetCache:{jobId:string;name:string;rect:{x:number;y:number;width:number;height:number};interactionPoint:{x:number;y:number}|null}|null=null;
+  private backroomRestMode():"backroom-rest-v1"|undefined{
+    if(typeof location==="undefined")return undefined;
+    return /\/town-shop-042c2\//.test(location.pathname)||/(?:^|[?&])backroomRest=1(?:&|$)/.test(location.search)?"backroom-rest-v1":undefined;
+  }
   private backroomLayoutMode():"backroom-layout-v1"|undefined{
     if(typeof location==="undefined")return undefined;
-    return /\/town-shop-042a\//.test(location.pathname)||/(?:^|[?&])backroomLayout=1(?:&|$)/.test(location.search)?"backroom-layout-v1":undefined;
+    return this.backroomRestMode()!==undefined||/\/town-shop-042a\//.test(location.pathname)||/(?:^|[?&])backroomLayout=1(?:&|$)/.test(location.search)?"backroom-layout-v1":undefined;
   }
   private equipmentGrowthMode():"equipment-growth-v1"|undefined{
     if(typeof location==="undefined")return undefined;
@@ -289,7 +295,7 @@ export class GameBootstrap extends Component {
         const businessRaw = await loadCocosWeatherBusinessRules();
         this.weatherBusinessRulesRaw = businessRaw;
         return businessRaw;
-      }, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode(),this.soloStartMode(),this.scheduledWorkMode(),this.enduranceMode(),this.equipmentGrowthMode(),this.backroomLayoutMode());
+      }, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode(),this.soloStartMode(),this.scheduledWorkMode(),this.enduranceMode(),this.equipmentGrowthMode(),this.backroomLayoutMode(),this.backroomRestMode());
       if (this.destroyed || !this.node.isValid) {
         return;
       }
@@ -334,7 +340,7 @@ export class GameBootstrap extends Component {
       this.ensureAudioManager();
       this.statusView?.destroy();
       this.statusView = null;
-      this.saveSlotStore = new SaveSlotStore(new CocosSaveStorage(), runtime.config, { weatherRulesRaw: this.weatherRulesRaw,...(isControlledBackroom(runtime.storeLayout.getDefinition())?{mainKey:BACKROOM_MAIN_KEY,backupKey:BACKROOM_BACKUP_KEY}:runtime.checkoutDevices?{mainKey:EQUIPMENT_GROWTH_MAIN_KEY,backupKey:EQUIPMENT_GROWTH_BACKUP_KEY}:runtime.employment?.hasEndurance()?{mainKey:ENDURANCE_MAIN_KEY,backupKey:ENDURANCE_BACKUP_KEY}:runtime.manualWork?.scheduler?{mainKey:SCHEDULED_WORK_MAIN_KEY,backupKey:SCHEDULED_WORK_BACKUP_KEY}:runtime.employeeRoster?.isSoloRoster()?{mainKey:SOLO_START_MAIN_KEY,backupKey:SOLO_START_BACKUP_KEY}:runtime.manualWork?{mainKey:MANUAL_WORK_MAIN_KEY,backupKey:MANUAL_WORK_BACKUP_KEY}:{}) });
+      this.saveSlotStore = new SaveSlotStore(new CocosSaveStorage(), runtime.config, { weatherRulesRaw: this.weatherRulesRaw,...(isControlledBackroomRest(runtime.storeLayout.getDefinition())?{mainKey:BACKROOM_REST_MAIN_KEY,backupKey:BACKROOM_REST_BACKUP_KEY}:isControlledBackroom(runtime.storeLayout.getDefinition())?{mainKey:BACKROOM_MAIN_KEY,backupKey:BACKROOM_BACKUP_KEY}:runtime.checkoutDevices?{mainKey:EQUIPMENT_GROWTH_MAIN_KEY,backupKey:EQUIPMENT_GROWTH_BACKUP_KEY}:runtime.employment?.hasEndurance()?{mainKey:ENDURANCE_MAIN_KEY,backupKey:ENDURANCE_BACKUP_KEY}:runtime.manualWork?.scheduler?{mainKey:SCHEDULED_WORK_MAIN_KEY,backupKey:SCHEDULED_WORK_BACKUP_KEY}:runtime.employeeRoster?.isSoloRoster()?{mainKey:SOLO_START_MAIN_KEY,backupKey:SOLO_START_BACKUP_KEY}:runtime.manualWork?{mainKey:MANUAL_WORK_MAIN_KEY,backupKey:MANUAL_WORK_BACKUP_KEY}:{}) });
       if (GameBootstrap.skipStartMenuOnNextScene) {
         GameBootstrap.skipStartMenuOnNextScene = false;
         this.initializeScene(runtime);
@@ -454,7 +460,7 @@ export class GameBootstrap extends Component {
 
     // TASK-015D：closing→closed 的排空判定在时间/顾客/收银/财务全部推进后执行，绝不清表。
     if (runtime.tryFinishShopClosing()) this.handleShopClosedTransition();
-    if (this.interactionMode === "layoutEditor" || this.exteriorEditor?.isOpen === true || runtime.checkoutDevices&&this.shopUi?.isCheckoutReportOnly()) {
+    if (this.interactionMode === "layoutEditor" || this.exteriorEditor?.isOpen === true || runtime.checkoutDevices&&this.shopUi?.isCheckoutReportOnly() || this.restChairPanel!==null) {
       // 装修或v16显式只读经营报表不暂停真实时钟，但屏蔽底层玩家移动与普通交互。
       this.clearInput();
       this.playerInput?.consumeInteract();
@@ -1389,7 +1395,7 @@ export class GameBootstrap extends Component {
   }
 
   private isManagementPanelOpen():boolean {
-    return this.employeeManagementView!==null||this.storeEnvironmentPanel!==null||this.preparedFoodPanel!==null;
+    return this.employeeManagementView!==null||this.storeEnvironmentPanel!==null||this.preparedFoodPanel!==null||this.restChairPanel!==null;
   }
 
   private openManagementPanel(kind:"employees"|"environment"|"food",openPolicy=false):void {
@@ -1410,6 +1416,7 @@ export class GameBootstrap extends Component {
           soloStart:roster.isSoloRoster(),
           scheduled:!!runtime.manualWork?.scheduler,
           endurance:runtime.employment?.hasEndurance()??false,
+          restFacilityMode:isControlledBackroomRest(runtime.storeLayout.getDefinition()),
           getEndurance:id=>roster.getEndurance(id),
           getEnduranceProfile:id=>roster.getEnduranceProfile(id),
           getPolicy:id=>roster.getPolicy(id),
@@ -1452,6 +1459,7 @@ export class GameBootstrap extends Component {
     this.employeeManagementView?.destroy();this.employeeManagementView=null;
     this.storeEnvironmentPanel?.destroy();this.storeEnvironmentPanel=null;
     this.preparedFoodPanel?.destroy();this.preparedFoodPanel=null;
+    this.restChairPanel?.destroy();this.restChairPanel=null;
     const runtime=this.runtime;
     if(this.managementPauseToken!==null&&runtime!==null)runtime.session.releasePause(this.managementPauseToken);
     this.managementPauseToken=null;
@@ -1504,11 +1512,12 @@ export class GameBootstrap extends Component {
       modal.addButton({ text: "关闭", x: 0, y: -100, width: 180, height: 44, onClick: () => this.closeShopOperationMenu() });
     }
     if(runtime.navigation.getCurrentRegion().id==="scene_shop"){
-      const backroom=isControlledBackroom(runtime.storeLayout.getDefinition());
+      const backroom=isControlledBackroom(runtime.storeLayout.getDefinition()),restMode=isControlledBackroomRest(runtime.storeLayout.getDefinition());
       const hasFood=runtime.preparedFood!==undefined&&!backroom,hasDevices=runtime.checkoutDevices!==undefined;
       if(runtime.employeeRoster!==undefined&&runtime.employment!==undefined)modal.addButton({text:"员工管理",x:hasDevices?-224:hasFood?-190:-145,y:-157,width:hasDevices?104:hasFood?175:260,height:40,fill:shopColor("inkPanel"),onClick:()=>this.openManagementPanel("employees")});
       if(runtime.storeEnvironment!==undefined)modal.addButton({text:hasDevices?"装修 / 音响":"环境装修 / 音响",x:hasDevices?-112:hasFood?0:145,y:-157,width:hasDevices?104:hasFood?175:260,height:40,fill:shopColor("inkPanel"),onClick:()=>this.openManagementPanel("environment")});
-      if(backroom)modal.addLabel("BackroomFoodLocked","热食 / 餐区\n暂未开放",14,0,-157,104,40,shopColor("mutedText"),Label.HorizontalAlign.CENTER,true);
+      if(restMode){modal.addButton({text:"休息椅",x:0,y:-157,width:104,height:40,fill:shopColor("inkPanel"),onClick:()=>this.openRestChairPanel()});modal.addLabel("BackroomFoodLocked","热食 / 餐区暂未开放",13,0,-194,240,22,shopColor("mutedText"),Label.HorizontalAlign.CENTER);}
+      else if(backroom)modal.addLabel("BackroomFoodLocked","热食 / 餐区\n暂未开放",14,0,-157,104,40,shopColor("mutedText"),Label.HorizontalAlign.CENTER,true);
       if(hasFood)modal.addButton({text:"热食经营",x:hasDevices?0:190,y:-157,width:hasDevices?104:175,height:40,fill:shopColor("inkPanel"),onClick:()=>this.openManagementPanel("food")});
       if(hasDevices){
         modal.addButton({text:"设备采购",x:112,y:-157,width:104,height:40,fill:shopColor("inkPanel"),onClick:()=>{this.closeShopOperationMenu();this.openCheckoutDevicePanel();}});
@@ -1517,6 +1526,34 @@ export class GameBootstrap extends Component {
     }
   }
 
+  private openRestChairPanel():void{
+    const runtime=this.runtime;
+    if(!runtime||!isControlledBackroomRest(runtime.storeLayout.getDefinition())||runtime.navigation.getCurrentRegion().id!=="scene_shop"||this.isManagementPanelOpen())return;
+    this.closeShopOperationMenu();this.hideCustomerIntent();this.clearInput();this.fractionalMilliseconds=0;
+    this.restChairPanel=new ModalController(this.node,this.getViewportSize(),"后仓休息椅 · 现场安装",()=>this.closeManagementPanel(true),undefined,{width:640,height:450});
+    this.renderRestChairPanel();this.refreshHud();
+  }
+  /** Quote is expensive geometry validation; only read on open, explicit refresh or attempted purchase. */
+  private renderRestChairPanel(message=""):void{
+    const runtime=this.runtime,modal=this.restChairPanel;if(!runtime||!modal)return;
+    const q=runtime.getRestChairQuote();if(!q){this.closeManagementPanel(true);return;}
+    modal.clearBody();const w=modal.width,center=Label.HorizontalAlign.CENTER;
+    const yuan=(n:number)=>`¥${(n/100).toFixed(2)}`;
+    modal.addLabel("RestChairTitle",q.installed?"已安装 · 单人椅":"普通休息椅 · 固定后仓槽",22,0,128,w-42,36,shopColor(q.installed?"mintStroke":"goldText"),center);
+    modal.addLabel("RestChairPrice",q.installed?`已购 ${yuan(q.priceCents)} · 当前 ${yuan(q.walletCents)}`:`安装 ${yuan(q.priceCents)}   现有 ${yuan(q.walletCents)}   买后 ${yuan(q.remainingCents)}`,20,0,82,w-42,36,shopColor("warmWhite"),center);
+    modal.addLabel("RestChairEffect","原地 80 / 分  →  到椅 "+q.recoveryUnitsPerMinute+" / 分（乘个人恢复倍率）",16,0,46,w-36,32,shopColor("cream"),center);
+    const reason=q.installed?"一把椅仅供一人；占用时其他员工原地休息。":q.eligible?"安装条件已满足；确认即扣款一次。":q.reasons.join(" · ");
+    modal.addLabel("RestChairReasons",reason,16,0,-9,w-52,68,shopColor(q.installed||q.eligible?"mintStroke":"goldText"),center,true);
+    if(message)modal.addLabel("RestChairResult",message,16,0,-68,w-42,38,shopColor("cream"),center,true);
+    modal.addButton({text:"刷新条件",x:-146,y:-126,width:230,height:50,onClick:()=>this.renderRestChairPanel()});
+    addShopButton(modal.bodyRoot,{name:"RestChairBuy",box:{x:146,y:-126,width:230,height:50},text:q.installed?"已安装":`确认安装 ${yuan(q.priceCents)}`,tone:q.eligible?"primary":"ghost",disabled:!q.eligible,onClick:()=>{
+      try{const result=runtime.purchaseRestChair(q.bayId);this.syncTownPresentation();this.syncManagementWorld(runtime);this.autoSaveIfSafe(true);this.renderRestChairPanel(result.idempotent?"已安装，无重复扣款":"安装成功 · 已实际扣款");}
+      catch(error){this.renderRestChairPanel(error instanceof Error?error.message:"安装未成功");}
+    }});
+    modal.addLabel("RestChairHelp","条件变化后刷新；时间持续。返回现场可走到后仓标记。",14,0,-185,w-42,22,shopColor("mutedText"),center);
+    for(const name of ["ModalTitle","Button_关闭"]){const header=modal.panel.getChildByName(name);if(header)header.setSiblingIndex(modal.panel.children.length-1);}
+    this.refreshHud();
+  }
   private openCheckoutDevicePanel(devices=true):void{
     const rt=this.runtime,ui=this.shopUi;
     if(!rt?.checkoutDevices||!ui||rt.navigation.getCurrentRegion().id!=="scene_shop"||this.isManagementPanelOpen()||
@@ -1891,7 +1928,7 @@ export class GameBootstrap extends Component {
     const device=runtime.config.getEquipmentGrowthCatalog()?.checkoutDevice;
     // Validated equipmentIds is a strict projection of actual purchased/installed records. No separate UI state.
     const installed=!!device&&runtime.economy.getEquipmentIds().includes(device.equipmentId);
-    townView.sync(region, nearbyDoorId, this.readRenderableLayoutSnapshot(), invalidIds, runtime.storeLayout.getDefinition(),installed);
+    townView.sync(region, nearbyDoorId, this.readRenderableLayoutSnapshot(), invalidIds, runtime.storeLayout.getDefinition(),installed,runtime.storeLayout.getBackroomRestSpace());
     const environment=runtime.storeEnvironment;
     if(environment!==undefined&&region.id==="scene_shop"){
       const model=environment.getView();
@@ -2415,7 +2452,7 @@ export class GameBootstrap extends Component {
     this.saveMenuConfirmNew = false;
     this.startMenuError = null;
     try {
-      const fresh = GameRuntime.createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode(),this.soloStartMode(),this.scheduledWorkMode(),this.enduranceMode(),this.equipmentGrowthMode(),this.backroomLayoutMode());
+      const fresh = GameRuntime.createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode(),this.soloStartMode(),this.scheduledWorkMode(),this.enduranceMode(),this.equipmentGrowthMode(),this.backroomLayoutMode(),this.backroomRestMode());
       this.hideSaveMenuModal();
       this.saveMenuKind = "in-game";
       this.lastAutoSaveMinute = -1;

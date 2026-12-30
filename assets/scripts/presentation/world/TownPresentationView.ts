@@ -1,3 +1,5 @@
+import { CONTROLLED_REST_CHAIR,isControlledBackroomRest } from "../../domain/layout/BackroomRestControlledProfile";
+import type { BackroomRestValidated } from "../../domain/layout/BackroomRestFacilityPrototype";
 import { BACKROOM_FIXED_RACKS,BACKROOM_FIXED_ZONING,isControlledBackroom } from "../../domain/layout/BackroomControlledProfile";
 import { deriveBackroomPartition } from "../../domain/layout/BackroomGeometryPrototype";
 import { Color, Graphics, Label, Node, Sprite, UITransform } from "cc";
@@ -117,6 +119,7 @@ export class TownPresentationView {
     invalidInstanceIds: ReadonlySet<string> = new Set<string>(),
     layoutDefinition?: StoreLayoutDefinition,
     checkoutDeviceInstalled=false,
+    restSpace:BackroomRestValidated|null=null,
   ): void {
     if (this.destroyed || !this.parent.isValid) return;
     const state = resolveTownExteriorRenderState(layoutSnapshot);
@@ -128,13 +131,13 @@ export class TownPresentationView {
       .filter((obstacle) => obstacle.id.startsWith("closed_"))
       .map(({ id, x, y, width, height }) => `${id}:${x},${y},${width},${height}`)
       .sort().join(";");
-    const signature = `${region.id}|${townExteriorRenderSignature(state)}|${interiorState?.signature ?? ""}|${invalidSignature}|${closedAreaSignature}|${checkoutDeviceInstalled?"qr-installed":""}`;
+    const signature = `${region.id}|${townExteriorRenderSignature(state)}|${interiorState?.signature ?? ""}|${invalidSignature}|${closedAreaSignature}|${checkoutDeviceInstalled?"qr-installed":""}|${restSpace?.restFacilities.map(f=>f.instance.id).join(",")??""}`;
     if (this.currentRegion?.id !== region.id || signature !== this.currentSignature) {
       // Derive visible service and seating markers only on layout/region rebuild, never per frame.
       const foodSpace = region.id==="scene_shop" && layoutDefinition?.preparedFoodMode==="food-v1"
         && interiorState?.modules.some(m=>m.catalogId.includes("_hot_food")||m.catalogId.startsWith("deco_dining_"))
         ? resolvePreparedFoodSpace(layoutSnapshot as StoreLayoutSnapshot, layoutDefinition) : undefined;
-      this.rebuild(region, state, invalidInstanceIds, interiorState, foodSpace,checkoutDeviceInstalled,layoutDefinition);
+      this.rebuild(region, state, invalidInstanceIds, interiorState, foodSpace,checkoutDeviceInstalled,layoutDefinition,restSpace);
       this.currentRegion = region;
       this.currentSignature = signature;
     }
@@ -192,13 +195,14 @@ export class TownPresentationView {
     foodSpace?: PreparedFoodSpace,
     checkoutDeviceInstalled=false,
     layoutDefinition?:StoreLayoutDefinition,
+    restSpace:BackroomRestValidated|null=null,
   ): void {
     for (const node of this.nodes) if (node.isValid) node.destroy();
     this.nodes.length = 0;
     this.checkoutDeviceRendered=false;
     if (region.id === "scene_old_street") this.buildStreet(region, state, invalidInstanceIds);
     else if (region.id === "scene_shop") {
-      if (isShopIsoRoot(this.parent)) this.buildIsoInterior(region, interiorState, invalidInstanceIds, foodSpace,checkoutDeviceInstalled,layoutDefinition);
+      if (isShopIsoRoot(this.parent)) this.buildIsoInterior(region, interiorState, invalidInstanceIds, foodSpace,checkoutDeviceInstalled,layoutDefinition,restSpace);
       else {
         this.buildInteriorLayout(region, interiorState, invalidInstanceIds);
         this.buildInteriorDoor(region, "shop_to_street", TOWN_ART.returnShop, "wood");
@@ -414,9 +418,9 @@ export class TownPresentationView {
   // ---------------------------------------------------------------------------------------------
 
   /** Actual hit/collision rectangles, not baked sprite bounds; preview candidate comes from layout draft. */
-  private buildIsoInterior(region: RegionDefinition, state: ShopInteriorRenderState | null, invalid: ReadonlySet<string>, foodSpace?:PreparedFoodSpace,checkoutDeviceInstalled=false,definition?:StoreLayoutDefinition): void {
+  private buildIsoInterior(region: RegionDefinition, state: ShopInteriorRenderState | null, invalid: ReadonlySet<string>, foodSpace?:PreparedFoodSpace,checkoutDeviceInstalled=false,definition?:StoreLayoutDefinition,restSpace:BackroomRestValidated|null=null): void {
     const backroom=definition!==undefined&&isControlledBackroom(definition);
-    if(backroom&&definition)this.buildBackroom(definition);
+    if(backroom&&definition){this.buildBackroom(definition);if(isControlledBackroomRest(definition))this.buildRestChair(definition,restSpace);}
     for (const obstacle of region.obstacles) {
       if(backroom&&(obstacle.id.startsWith("warehouse_")||obstacle.id.startsWith("closed_")))continue;
       if (obstacle.kind === "counter" || obstacle.kind === "storage") {
@@ -483,6 +487,20 @@ export class TownPresentationView {
       }
     }
     this.addIsoLabel("BackroomZone","员工后仓 · 顾客止步",p.rearRect.x+p.rearRect.width*.45,p.rearRect.y+p.rearRect.height*.55,0);
+  }
+  private buildRestChair(definition:StoreLayoutDefinition,space:BackroomRestValidated|null):void{
+    const f=space?.restFacilities[0],slot=space?.restSlots[0],grid=definition.interiorPlacementGrid;if(!grid)return;
+    if(f&&slot){
+      this.addNode(addIsoProp(this.parent,TOWN_PROP_PREFIX+f.instance.id,f.rect,"rest_chair",f.instance.id));
+      const mark=this.addNode(new Node(TOWN_BASE_PREFIX+"RestChairSlot"));mark.layer=this.parent.layer;mark.parent=this.parent;
+      isoGroundRect(mark.addComponent(Graphics),{x:slot.position.x-14,y:slot.position.y-14,width:28,height:28},new Color(107,162,130,150),new Color(49,110,83),2);
+      this.addIsoLabel("RestChair","休息椅 · 1 位",f.rect.x+f.rect.width/2,f.rect.y+f.rect.height/2,34);
+    }else{
+      const c=grid.cellSize,r={x:grid.origin.x+CONTROLLED_REST_CHAIR.col*c,y:grid.origin.y+CONTROLLED_REST_CHAIR.row*c,width:c,height:c};
+      const mark=this.addNode(new Node(TOWN_BASE_PREFIX+"RestChairBay"));mark.layer=this.parent.layer;mark.parent=this.parent;
+      isoGroundRect(mark.addComponent(Graphics),r,new Color(238,187,92,85),new Color(182,133,63),2);
+      this.addIsoLabel("RestChairBay","休息椅预留位",r.x+r.width/2,r.y+r.height/2,0);
+    }
   }
   private addIsoLabel(id:string,text:string,x:number,y:number,height:number):void{
     const node=this.addNode(new Node("TownLabel_" + id + "_label"));

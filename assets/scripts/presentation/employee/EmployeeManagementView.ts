@@ -5,10 +5,11 @@ import type { EnduranceView,EnduranceProfile } from "../../domain/employee/Emplo
 import type { PolicyRole,WorkActorPolicy } from "../../application/work/WorkScheduler";
 import { ModalController } from "../ui/ModalController";
 const ROLE_TEXT:Readonly<Record<EmploymentRole,string>>={idle:"待命",cashier:"收银",restock:"补货",consultation:"咨询",cook:"制作",service:"服务"};
-const restLabel=(e:EnduranceView):string=>{
-  if(e.phase==="draining")return (e.forcedRest?"体力不足":"主动休息")+" · 完成本次工作后原地休息";
+const restLabel=(e:EnduranceView,restFacilityMode=false):string=>{
+  if(e.phase==="draining")return (e.forcedRest?"体力不足":"主动休息")+(restFacilityMode?" · 完成本次工作后安排休息":" · 完成本次工作后原地休息");
   if(e.phase==="resting_here")return (e.forcedRest?"强制":"主动")+"原地休息 · "+e.restMinutes+"/至少15分 · 达70%自动回岗";
-  if(e.phase==="to_rest"||e.phase==="resting_facility")return "休息中 · "+e.restMinutes+"分";
+  if(e.phase==="to_rest")return "前往休息椅 · 在途不恢复";
+  if(e.phase==="resting_facility")return "休息椅恢复 · "+e.restMinutes+"分 · 达70%自动回岗";
   return e.warning?"体力偏低 · 注意安排休息":"在岗待命不恢复体力";
 };
 const money=(c:number|null)=>c===null?"未发薪":`¥${(c/100).toFixed(2)}`;
@@ -17,6 +18,7 @@ export interface EmployeeManagementActions {
   readonly soloStart?:boolean;
   readonly scheduled?:boolean;
   readonly endurance?:boolean;
+  readonly restFacilityMode?:boolean;
   getEndurance?(id:string):EnduranceView|null;
   getEnduranceProfile?(id:string):EnduranceProfile|null;
   getPolicy?(id:string):WorkActorPolicy|null;
@@ -81,7 +83,7 @@ export class EmployeeManagementView {
       const display=(roles:readonly PolicyRole[])=>roles.map((role,i)=>(i===0?"主岗 ":"备"+i+" ")+ROLE_TEXT[role]).join(" → ");
       text("PolicyApplied","已应用："+display(policy.orderedRoles),top-row*3,0,w-55,ACCENT,17);
       text("PolicyActual",real?"实际："+ROLE_TEXT[real.role]+" · "+real.actualStatus:"尚无实际工作",top-row*4,0,w-55,DIM,18);
-      text("PolicyTransition",e&&e.phase!=="available"?restLabel(e):policy.returnPendingRole?"正安全完成当前工作 → "+ROLE_TEXT[policy.returnPendingRole]:draining?"正在安全交接当前工作":"主岗无任务满3游戏分钟后再尝试备用",top-row*5,0,w-55,draining||policy.returnPendingRole||e&&e.phase!=="available"?WARN:DIM,15);
+      text("PolicyTransition",e&&e.phase!=="available"?restLabel(e,this.actions.restFacilityMode):policy.returnPendingRole?"正安全完成当前工作 → "+ROLE_TEXT[policy.returnPendingRole]:draining?"正在安全交接当前工作":"主岗无任务满3游戏分钟后再尝试备用",top-row*5,0,w-55,draining||policy.returnPendingRole||e&&e.phase!=="available"?WARN:DIM,15);
       const roles=this.policyDraft??[...policy.orderedRoles];this.policyDraft=roles;
       const edit=(next:PolicyRole[])=>{this.policyDraft=next;this.message="";this.render();};
       text("PolicyDraft","编辑顺序（先主岗，再依次备用）",top-row*6,0,w-55,undefined,17);
@@ -132,7 +134,7 @@ export class EmployeeManagementView {
       else bar("体力",c.staminaBps,10000,0,top-row*6);
       bar("信任",c.trust+100,200,w*.30,top-row*6,String(c.trust));
       const real=this.actions.getWork(id);
-      text("ActualJob",e&&e.phase!=="available"?restLabel(e):real?`${ROLE_TEXT[real.role]} · ${real.actualStatus} · 效率 ${Math.round(this.service.speedBps(id,real.role)/100)}%`:"尚未分配真实工作",top-row*7,0,w-55,DIM);
+      text("ActualJob",e&&e.phase!=="available"?restLabel(e,this.actions.restFacilityMode):real?`${ROLE_TEXT[real.role]} · ${real.actualStatus} · 效率 ${Math.round(this.service.speedBps(id,real.role)/100)}%`:"尚未分配真实工作",top-row*7,0,w-55,DIM);
       const warning=this.service.warning(id);
       text("EmployeeWarning",e?(warning?warning+" · ":"")+(!warning&&e.warning&&e.phase==="available"?"体力偏低 · ":"")+"今日实际工作 "+e.workload.activeMinutes+"分 · 休息 "+e.workload.restMinutes+"分":warning??`低薪连续 ${c.lowWageDays} 日 · 信任 ${c.trust}`,top-row*8,0,w-55,warning||e?.warning?WARN:DIM,17);
       const available=this.service.getBills().find(b=>b.employeeId===id&&b.status!=="paid");

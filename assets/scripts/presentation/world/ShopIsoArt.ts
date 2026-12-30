@@ -46,6 +46,7 @@ function shelfFace(g:Graphics,a:Point,b:Point,h:number,count:number,palette:read
 }
 const palette=[new Color(185,86,60),new Color(220,175,72),new Color(90,141,111),new Color(109,156,182),new Color(236,201,151)];
 export function shopPropHeight(kind:string,key:string):number{
+  if(kind==="rest_chair")return 34;
   if(key.startsWith("prototype_partition_"))return 18;
   if(key.startsWith("warehouse_"))return 40;
   if(kind==="shelf")return key.includes("hot_food")?29:key.includes("island")?28:key.includes("cold_double")?30:key.includes("cold")||key.includes("drink")?48:43;
@@ -60,6 +61,12 @@ export function shopPropHeight(kind:string,key:string):number{
 }
 export function drawIsoProp(g:Graphics,rect:IsoRect,kind:string,key:string):void{
   const height=shopPropHeight(kind,key);
+  if(kind==="rest_chair"){
+    // Real 1-cell footprint; chair inset is a visual cutaway, not different collision.
+    box(g,{x:rect.x+12,y:rect.y+13,width:rect.width-24,height:rect.height-23},11,[new Color(167,126,83),new Color(110,77,51),new Color(90,63,43)]);
+    boxRaised(g,{x:rect.x+12,y:rect.y+rect.height-20,width:rect.width-24,height:9},11,23,[new Color(204,180,134),new Color(148,113,74),new Color(111,83,58)]);
+    boxRaised(g,{x:rect.x+17,y:rect.y+17,width:rect.width-34,height:rect.height-38},11,4,[new Color(120,159,120),new Color(78,113,84),new Color(63,93,68)]);return;
+  }
   if(key.startsWith("prototype_partition_")){box(g,rect,height,[new Color(183,197,194),new Color(105,135,134),new Color(83,108,109)]);return;}
   if(key.startsWith("warehouse_")){
     const p=box(g,rect,height,[new Color(150,167,166),new Color(89,112,115),new Color(67,88,91)]);
