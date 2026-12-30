@@ -1,0 +1,4 @@
+- [x] Record prior state, requested behavior, implementation boundaries.
+- [ ] Implement closed start, one actual employee, safe close and sleep integration.
+- [ ] Make separate controls visible and understandable.
+- [ ] Verify live economy, actual gameplay, desktop/touch and save isolation; document results.

@@ -1,0 +1,3 @@
+- [x] Record user feedback and design.
+- [ ] Build portrait, skill/energy bars, wage and action cards from real data.
+- [ ] Verify actual hires, states and responsive layout.

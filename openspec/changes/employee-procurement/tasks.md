@@ -1,0 +1,4 @@
+- [x] Record request and scope before code.
+- [ ] Audit current market, worker scheduler and ledger, refine design.
+- [ ] Implement actual persisted procurement lifecycle and controls.
+- [ ] Verify real timing, capacity, funds, absence, arrival and save/refresh.
