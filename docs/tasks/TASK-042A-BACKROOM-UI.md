@@ -1,0 +1,2 @@
+# TASK-042A 受控后仓正式H5表现（实施前）
+基线 f65e8ba；依据 BACKROOM-CONTROLLED-V17-042 与 TASK-042。v17显式 /town-shop-042a/，独立slot；旧v16仍原入口。读取同一真实StoreLayoutDefinition / deriveBackroomPartition，绘制后场不同地砖、16px实际隔断低切面、真实80px门阈值与后场3件真实仓架，用同一depth sort锚点，保持人物可见。三架容量40+40+80取自已安装catalog并对应同一warehouse，不创造分库存或虚假货物；仓库装箱唯一交互点仍(200,486)，标出真实取货区域。普通室内调整/扩建/热食暂锁，店面外观编辑仍真实可用；环境墙纸/地砖配置保留，仓地板固定色调区分。经营等级升级不等于物理扩建，界面明确。实现仅GameBootstrap/TownPresentationView/ShopIsoArt/ExteriorEditorView/ShopUI相关表现；无核心修改、素材生成或旧档更动。实测真实Creator与独立18046两端、门/墙实际通行/顾客前场、仓点搬货前架、保存重载及原世界收银；不将固定4+3行称为可调。预览只独立，录像不提交。
