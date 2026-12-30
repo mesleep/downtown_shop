@@ -13,3 +13,8 @@
 - 以基线分独立 worktree，源码/测试/记录小步提交，A优先串联；其他核心可独立并行但公共接口由根协调后整合，禁止覆盖彼此 / git force push。新增 Meta 由真实 Creator 生成；录像不进Git。复用032–034数据与测试事实，原型不删。
 - 按每个阶段记录 OpenSpec delta 和版本/实际变更，编译、内容、全量 core、OpenSpec；真实 Creator 3.8.8 H5构建、独立 Chrome 新档及恢复，先分阶段端口（预定18035及独立路径，同源只在确认兼容时复用），真实 PC/触屏购买、排队、选购、员工补货/做餐、装修、账本/存档验证。保留旧 personal 18020 同源，绝不读取/清除。未实际通过的功能不宣称完成，微信/安卓真机未检。
 - 后续跨域工作：见036，新增招聘/排班/工资、积极性、信任、技能、离职和角色事件，需同一员工真实工作调度。世界构建后置。
+
+## 16:15 共享接口与合并顺序（实际实施前增量）
+- 035A 负责 outer v9 / customer schema3，旧 v6–8 原逻辑；setExperiencePolicy({offerWeightBps(customer,offer),observeComfortAt(position,customer),scoreAdjustment(customer,reason,observedComfort)})，实际访客舒适度 max0..7 随顾客存档，离场单次计分；有界增益。先单A验收再接C，C只加已有局部吸引的增量，防双乘或双计。
+- 035C 根接入 StoreEnvironmentService.createNew/restore/exportSnapshot，由 actual layout/economy/effects 构造，提交布局后 reconcile 宿主；供应给顾客局部 bonus 和实际位置观察，音频仅对应店内的可用合法资源/设置；装修面板真实调用 service。036 根接入 EmploymentService，实际同一工资账本（旧 finance 工资关闭），逐分钟 advance、真实 EmployeeAutomation 的速度与工作可用性；就业状态与候选在同一保存/校验。至少A真实新档与结算通过后再启用组合，统一新建显式业务版本 v10（环境/就业/阵容字段必需，v9独立旧模式，不让旧快照带未校验字段）。
+- 035B 餐饮与真实库存配置的扩展只在显式新业务模式生效并有匹配 configFingerprint；原v6–10 config保持同源文件版本或明确隔离访问。独立 PreparedFoodService 以实际 customerId、stationId/containerId、workerId/到站、座位世界坐标为输入；制作经济事务 beginFoodPreparation/finishFoodPreparation/cancelFoodPreparation，成餐才生成真实标准 SaleOrder，顾客走已存在的FIFO与CheckoutService；付费后真实取餐，堂食有限座位/实际入座才提供加购意图，连带追加标准第二订单，离场一次评价。实际柜台/座位布局与角色路径接入后才能交付，不得直接模拟成交或扣钱。版本和快照需要新状态的全量严格恢复与相互引用。若任意阶段阻塞，已完成阶段独立验收/发布但不称全套完成。
