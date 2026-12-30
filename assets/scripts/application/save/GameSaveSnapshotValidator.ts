@@ -18,7 +18,7 @@ import {
   GAME_SAVE_SCHEMA_VERSION,
   GAME_SAVE_SCHEMA_VERSION_COARSE,
   GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE,
-  GAME_SAVE_SCHEMA_VERSION_CROWD, GAME_SAVE_SCHEMA_VERSION_MANAGEMENT, GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD,
+  GAME_SAVE_SCHEMA_VERSION_CROWD, GAME_SAVE_SCHEMA_VERSION_MANAGEMENT, GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD, GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK,
   GAME_SAVE_SCHEMA_VERSION_V2,
   GAME_SAVE_SCHEMA_VERSION_V3,
   GAME_SAVE_SCHEMA_VERSION_V4,
@@ -60,7 +60,7 @@ const SECTION_KEYS = [
   "shopOperation",
 ] as const;
 const MANAGEMENT_SECTIONS=["employment","employeeRoster","storeEnvironment"] as const;
-type SectionKey = (typeof SECTION_KEYS)[number]|(typeof MANAGEMENT_SECTIONS)[number]|"preparedFood";
+type SectionKey = (typeof SECTION_KEYS)[number]|(typeof MANAGEMENT_SECTIONS)[number]|"preparedFood"|"playerWork"|"workClaims";
 const LAYOUT_SECTION_KEY = "layout" as const;
 /** v5 必填根字段：除 layout 外的全部 section + 元数据。layout 缺失/非法走默认布局回退 + 诊断。 */
 const ROOT_REQUIRED_KEYS: readonly string[] = [
@@ -571,7 +571,7 @@ export function validateGameSaveSnapshot(
   // rejected rather than guessed.
   let source: Record<string, unknown>;
   let migratedFromVersion: number | null = null;
-  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_MANAGEMENT || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_CROWD || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_COARSE) {
+  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_MANAGEMENT || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_CROWD || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_COARSE) {
     if (!isMarkedCoarseShopLayout(raw.layout)) fail("UNSUPPORTED_SAVE_SCHEMA_VERSION", "$.schemaVersion", "schemaVersion 7 requires a marked coarse layout v4.");
     source = raw;
   } else if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION) {
@@ -617,11 +617,12 @@ export function validateGameSaveSnapshot(
     );
   }
 
-  const food=source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD;
+  const manual=source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK;
+  const food=manual||source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD;
   if(food)config=withPreparedFoodConfig(config);
   assertRootFields(
     source,
-    food?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS,"preparedFood"]:source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_MANAGEMENT?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS]:ROOT_REQUIRED_KEYS,
+    manual?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS,"preparedFood","playerWork","workClaims"]:food?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS,"preparedFood"]:source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_MANAGEMENT?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS]:ROOT_REQUIRED_KEYS,
     ROOT_OPTIONAL_KEYS,
     migratedFromVersion === null ? `schema v${String(source.schemaVersion)}` : `migrated schema v${migratedFromVersion}→v6`,
   );
@@ -652,6 +653,7 @@ export function validateGameSaveSnapshot(
   // resolveStoreLayoutSectionForSave 返回规范化 v2 快照（分区回退：exterior 独立回退）；
   // 缺失/非法/旧档迁移都会产生诊断并回调。
   const managed=food||source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_MANAGEMENT;
+  if(manual&&(!isPlainRecord(source.playerWork)||!isPlainRecord(source.workClaims)))fail("INVALID_SAVE_SECTION","$.playerWork","Manual work sections required");
   if(food&&!isPlainRecord(source.preparedFood))fail("INVALID_SAVE_SECTION","$.preparedFood","Prepared food section required");
   if(managed)for(const key of MANAGEMENT_SECTIONS)if(!isPlainRecord(source[key]))fail("INVALID_SAVE_SECTION",`$.${key}`,"management section must be an object");
   const crowd=managed||source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_CROWD;
@@ -665,6 +667,7 @@ export function validateGameSaveSnapshot(
   let layoutResolution;
   try { layoutResolution = resolveStoreLayoutSectionForSave(source.layout, crowd?deriveCrowdShopDefinition(config.getStoreLayout()):config.getStoreLayout(), { migratedFromVersion, legacyOuterVersion }); }
   catch (error) { fail("INVALID_SAVE_SECTION","$.layout",errorDetail(error)); }
+  if(manual&&layoutResolution.diagnostics.length)fail("INVALID_SAVE_SECTION","$.layout","Manual-work layout must restore exactly");
   for (const diagnostic of layoutResolution.diagnostics) options.onLayoutDiagnostic?.(diagnostic);
   source = { ...source, layout: layoutResolution.snapshot };
   const uiSequences = Object.prototype.hasOwnProperty.call(source, "uiSequences") ? validateUiSequences(source.uiSequences) : undefined;
@@ -676,6 +679,7 @@ export function validateGameSaveSnapshot(
   for (const key of SECTION_KEYS) assertSectionRoundTrips(key, snapshot[key], restoredSections[key]);
   if(managed)for(const key of MANAGEMENT_SECTIONS)assertSectionRoundTrips(key,snapshot[key],restoredSections[key]);
   if(food)assertSectionRoundTrips("preparedFood",snapshot.preparedFood,restoredSections.preparedFood);
+  if(manual){assertSectionRoundTrips("playerWork",snapshot.playerWork,restoredSections.playerWork);assertSectionRoundTrips("workClaims",snapshot.workClaims,restoredSections.workClaims);}
   validateCrossDomain(snapshot, components, config);
   validateUiSequenceCrossCheck(snapshot, uiSequences);
 

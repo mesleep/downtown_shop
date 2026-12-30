@@ -21,9 +21,9 @@ export interface PlayerWorkSpatialPort {
 }
 /** One owner per shared resource and one active resource per actor; root supplies both invariants. */
 export interface PlayerWorkClaimPort {
-  tryClaim(resourceKey:string,actorId:string,jobId:string):boolean;
-  owns(resourceKey:string,actorId:string,jobId:string):boolean;
-  release(resourceKey:string,actorId:string,jobId:string):void;
+  tryClaim(resourceKey:string,actorId:string,jobId:string,targetShelfContainerId?:string):boolean;
+  owns(resourceKey:string,actorId:string,jobId:string,targetShelfContainerId?:string):boolean;
+  release(resourceKey:string,actorId:string,jobId:string,targetShelfContainerId?:string):void;
 }
 export interface PlayerRestockLine {readonly itemId:string;readonly quantity:number;}
 export interface PlayerRestockJob {
@@ -152,7 +152,7 @@ export class PlayerWorkService {
     const jobId="player_work_"+this.nextRestockSequence,resourceKey=this.resourceKey();
     if(this.transactionSequenceHighWater()>=this.nextRestockSequence)return this.fail("transaction_conflict");
     if(this.nextRestockSequence>=Number.MAX_SAFE_INTEGER)return this.fail("transaction_conflict");
-    if(!this.claims.tryClaim(resourceKey,PLAYER_WORK_ACTOR_ID,jobId)||!this.claims.owns(resourceKey,PLAYER_WORK_ACTOR_ID,jobId))return this.fail("resource_busy");
+    if(!this.claims.tryClaim(resourceKey,PLAYER_WORK_ACTOR_ID,jobId,shelfContainerId)||!this.claims.owns(resourceKey,PLAYER_WORK_ACTOR_ID,jobId,shelfContainerId))return this.fail("resource_busy");
     this.nextRestockSequence++;
     this.active={jobId,resourceKey,warehouseId:this.shop().warehouseContainerId,shelfContainerId,planKind:manualLines===undefined?"automatic":"manual",intentLines:lines,layoutStamp:this.layoutStamp()};
     this.phase="loading";this.remainingMinutes=PLAYER_RESTOCK_LOADING_MINUTES;this.blockedReason=null;this.lastResult=null;
@@ -160,7 +160,7 @@ export class PlayerWorkService {
   }
   private guardJob():PlayerWorkBlockedReason|null{
     const j=this.active;if(!j)return "wrong_phase";
-    if(!this.claims.owns(j.resourceKey,PLAYER_WORK_ACTOR_ID,j.jobId))return "claim_lost";
+    if(!this.claims.owns(j.resourceKey,PLAYER_WORK_ACTOR_ID,j.jobId,j.shelfContainerId))return "claim_lost";
     if(j.layoutStamp!==this.layoutStamp())return "layout_changed";
     return this.geometry().reason;
   }
@@ -173,7 +173,7 @@ export class PlayerWorkService {
   }
   private finish(reason:PlayerWorkBlockedReason|null):void{
     const j=this.active;
-    if(j&&this.claims.owns(j.resourceKey,PLAYER_WORK_ACTOR_ID,j.jobId))this.claims.release(j.resourceKey,PLAYER_WORK_ACTOR_ID,j.jobId);
+    if(j&&this.claims.owns(j.resourceKey,PLAYER_WORK_ACTOR_ID,j.jobId,j.shelfContainerId))this.claims.release(j.resourceKey,PLAYER_WORK_ACTOR_ID,j.jobId,j.shelfContainerId);
     this.active=null;this.phase="idle";this.remainingMinutes=0;this.blockedReason=reason;
   }
   public cancel():boolean{
@@ -264,8 +264,8 @@ export class PlayerWorkService {
       if(s.phase==="carrying"?s.remainingMinutes!==0:s.remainingMinutes<1||s.remainingMinutes>2)return fail("duration");
       const location=s.phase==="loading"?this.atAccess("warehouse"):s.phase==="shelving"?this.atAccess("shelf",j.shelfContainerId):this.geometry().reason;
       if(location!==null)return fail("location");
-      const owns=this.claims.owns(j.resourceKey,PLAYER_WORK_ACTOR_ID,j.jobId);
-      if(!owns&&(requireExistingClaim||!this.claims.tryClaim(j.resourceKey,PLAYER_WORK_ACTOR_ID,j.jobId)))return fail("lease");
+      const owns=this.claims.owns(j.resourceKey,PLAYER_WORK_ACTOR_ID,j.jobId,j.shelfContainerId);
+      if(!owns&&(requireExistingClaim||!this.claims.tryClaim(j.resourceKey,PLAYER_WORK_ACTOR_ID,j.jobId,j.shelfContainerId)))return fail("lease");
     }
     this.phase=s.phase;this.active=s.active?copyJob(s.active):null;this.remainingMinutes=s.remainingMinutes;this.lastProcessedMinute=s.lastProcessedMinute;this.nextRestockSequence=s.nextRestockSequence;this.blockedReason=null;this.lastResult=null;
   }

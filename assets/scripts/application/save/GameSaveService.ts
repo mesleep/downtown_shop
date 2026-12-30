@@ -1,3 +1,4 @@
+import {ManualWorkRuntime} from "../work/ManualWorkRuntime";
 import {deriveCrowdShopDefinition} from "../../domain/layout/CoarseShopSpace";
 import type { GameConfigRegistry } from "../../domain/config/ConfigRegistry";
 import type { CustomerOrderLink, CustomerReservationGateway } from "../../domain/customer/CustomerStoreSimulation";
@@ -27,6 +28,7 @@ import {
   buildStoreDynamicRoute,
   createCustomerPriceResolver,
   createStoreEffectsService,
+  buildStoreShopRegion,
 } from "../layout/StoreLayoutRuntimeFactory";
 import { PreparedFoodRuntimeBridge } from "../prepared-food/PreparedFoodRuntimeBridge";
 import type { PreparedFoodService } from "../prepared-food/PreparedFoodService";
@@ -46,6 +48,7 @@ import {
   GAME_SAVE_SCHEMA_VERSION_CROWD,
   GAME_SAVE_SCHEMA_VERSION_MANAGEMENT,
   GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD,
+  GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK,
   isValidIsoUtcTimestamp,
   isValidSaveId,
   validateUiSequences,
@@ -76,6 +79,7 @@ export interface GameSaveCaptureSource {
   readonly storeEnvironment?:StoreEnvironmentService|undefined;
   readonly preparedFood?:PreparedFoodService|undefined;
   readonly foodBridge?:PreparedFoodRuntimeBridge|undefined;
+  readonly manualWork?:ManualWorkRuntime|undefined;
 }
 
 /** Builds every pure-data section from the live services. No wall-clock or storage access. */
@@ -97,6 +101,7 @@ export function captureGameSaveSections(source: GameSaveCaptureSource): GameSave
     ...(source.employeeRoster?{employeeRoster:source.employeeRoster.exportSnapshot()}:{}),
     ...(source.storeEnvironment?{storeEnvironment:source.storeEnvironment.exportSnapshot()}:{}),
     ...(source.preparedFood?{preparedFood:source.preparedFood.exportSnapshot()}:{}),
+    ...(source.manualWork?{playerWork:source.manualWork.playerWork.exportSnapshot(),workClaims:source.manualWork.claims.exportSnapshot()}:{}),
   };
 }
 
@@ -121,7 +126,7 @@ export function captureGameSaveSnapshot(source: GameSaveCaptureSource, options: 
   const uiSequences = options.uiSequences === undefined ? undefined : validateUiSequences(options.uiSequences);
   const sections = captureGameSaveSections(source);
   const snapshot: GameSaveSnapshot = {
-    schemaVersion: sections.preparedFood?GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD:sections.employment&&sections.employeeRoster&&sections.storeEnvironment?GAME_SAVE_SCHEMA_VERSION_MANAGEMENT:sections.customerSimulation.schemaVersion===3?GAME_SAVE_SCHEMA_VERSION_CROWD:sections.employee.schemaVersion===2?GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE:sections.layout.roomProfile === "coarse80-v1" ? GAME_SAVE_SCHEMA_VERSION_COARSE : GAME_SAVE_SCHEMA_VERSION,
+    schemaVersion: sections.playerWork&&sections.workClaims?GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK:sections.preparedFood?GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD:sections.employment&&sections.employeeRoster&&sections.storeEnvironment?GAME_SAVE_SCHEMA_VERSION_MANAGEMENT:sections.customerSimulation.schemaVersion===3?GAME_SAVE_SCHEMA_VERSION_CROWD:sections.employee.schemaVersion===2?GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE:sections.layout.roomProfile === "coarse80-v1" ? GAME_SAVE_SCHEMA_VERSION_COARSE : GAME_SAVE_SCHEMA_VERSION,
     saveId,
     contentVersion: source.config.getContentVersion(),
     configFingerprint: computeConfigFingerprint(source.config),
@@ -145,7 +150,7 @@ export type GameSaveComponentName =
   | "worldEvents"
   | "weather"
   | "layout"
-  | "shopOperation" | "employment" | "employeeRoster" | "storeEnvironment" | "preparedFood";
+  | "shopOperation" | "employment" | "employeeRoster" | "storeEnvironment" | "preparedFood" | "playerWork" | "workClaims";
 
 export class GameSaveRestoreStageError extends Error {
   public constructor(
@@ -212,6 +217,7 @@ export interface RestoredSaveComponents {
   readonly storeEnvironment?:StoreEnvironmentService|undefined;
   readonly preparedFood?:PreparedFoodService|undefined;
   readonly foodBridge?:PreparedFoodRuntimeBridge|undefined;
+  readonly manualWork?:ManualWorkRuntime|undefined;
 }
 
 /**
@@ -293,8 +299,16 @@ export function createRestoredSaveComponents(
   });
 
   const employment=snapshot.employment?stage("employment",()=>{const s=new EmploymentService(economy,config.getFinanceRules(),createEmploymentCandidates(config),startAbsMinute);s.restoreSnapshot(snapshot.employment);return s;}):undefined;
+  const manualMode=snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK;
+  const manualWork=manualMode?stage("workClaims",()=>{
+    if(!employment)throw Error("MANUAL_WORK_REQUIRES_EMPLOYMENT");
+    const m=new ManualWorkRuntime(economy,config,session,navigation,storeLayout,employment.getContracts().filter(c=>c.status!=="resigned").map(c=>c.employeeId),startAbsMinute);
+    navigation.setRegionOverride("scene_shop",buildStoreShopRegion(config,storeLayout));
+    m.claims.restoreSnapshot(snapshot.workClaims,startAbsMinute);
+    return m;
+  }):undefined;
   const checkoutService = stage("checkout", () => {
-    const service = new CheckoutService(economy,customerSimulation,config,config.getCheckoutRules(),undefined,employment?(id,role)=>employment.speedBps(id,role):undefined);
+    const service = new CheckoutService(economy,customerSimulation,config,config.getCheckoutRules(),undefined,employment?(id,role)=>employment.speedBps(id,role):undefined,!!manualWork,manualWork?(id,minute)=>manualWork.canEnterCheckout(id,minute):undefined);
     service.restoreSnapshot(snapshot.checkout);
     return service;
   });
@@ -307,11 +321,15 @@ export function createRestoredSaveComponents(
   const employeeAutomation = stage("employee", () => {
     const definition = config.getEmployees()[0];
     if (definition === undefined) throw new Error("EMPLOYEE_CONFIG_MISSING");
-    const automation = new EmployeeAutomation(economy, config, customerSimulation, checkoutService, definition, startAbsMinute, consultationService,snapshot.employee.schemaVersion===2?storeLayout:undefined,employment,foodBridge?.cookPort);
+    const automation = new EmployeeAutomation(economy, config, customerSimulation, checkoutService, definition, startAbsMinute, consultationService,snapshot.employee.schemaVersion===2?storeLayout:undefined,employment,foodBridge?.cookPort,manualWork?.employeeLane);
     automation.restoreSnapshot(snapshot.employee, false);
     return automation;
   });
-  const employeeRoster=snapshot.employeeRoster&&employment?stage("employeeRoster",()=>{const roster=new EmployeeWorkRoster(employeeAutomation,employment,economy,config,customerSimulation,checkoutService,consultationService,storeLayout,2,foodBridge?.cookPort);roster.restoreSnapshot(snapshot.employeeRoster);return roster;}):undefined;
+  const employeeRoster=snapshot.employeeRoster&&employment?stage("employeeRoster",()=>{const roster=new EmployeeWorkRoster(employeeAutomation,employment,economy,config,customerSimulation,checkoutService,consultationService,storeLayout,2,foodBridge?.cookPort,manualWork?.employeeLane);roster.restoreSnapshot(snapshot.employeeRoster);return roster;}):undefined;
+  if(manualWork&&employeeRoster){
+    manualWork.attachCheckout(checkoutService,employeeRoster);
+    stage("playerWork",()=>{manualWork.playerWork.restoreSnapshot(snapshot.playerWork,true);manualWork.assertCrossDomain(employeeRoster.getAutomations().map(e=>e.exportSnapshot()),startAbsMinute);});
+  }
   if(foodBridge&&employeeRoster)foodBridge.attachRoster(employeeRoster);
   const preparedFood=foodBridge?stage("preparedFood",()=>foodBridge.create(config,economy,startAbsMinute,snapshot.preparedFood)):undefined;
   const operatingFinance = stage("finance", () => {
@@ -322,5 +340,5 @@ export function createRestoredSaveComponents(
   // TASK-015D：营业状态独立于暂停令牌/时钟；仅恢复 open/closing/closed 意图。
   const shopOperation = stage("shopOperation", () => ShopOperationService.restore(snapshot.shopOperation));
 
-  return { session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents, weather, storeLayout, weatherBusinessRules, shopOperation,...(employment?{employment}:{}),...(employeeRoster?{employeeRoster}:{}),...(storeEnvironment?{storeEnvironment}:{}),...(preparedFood?{preparedFood}:{}),...(foodBridge?{foodBridge}:{}) };
+  return { session, navigation, economy, customerSimulation, checkoutService, employeeAutomation, operatingFinance, consultationService, worldEvents, weather, storeLayout, weatherBusinessRules, shopOperation,...(employment?{employment}:{}),...(employeeRoster?{employeeRoster}:{}),...(storeEnvironment?{storeEnvironment}:{}),...(preparedFood?{preparedFood}:{}),...(foodBridge?{foodBridge}:{}),...(manualWork?{manualWork}:{}) };
 }

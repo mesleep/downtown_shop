@@ -1,3 +1,4 @@
+import {RESTOCK_WORK_PHASES,type EmployeeRestockLane} from "../work/ManualWorkRuntime";
 import type { EmployeeCookPort,FoodWorkerOffer } from "./EmployeeCookPort";
 import type { EmploymentProfile } from "./EmploymentService";
 import {EmployeePhysicalWork, EMPLOYEE_BATCH_SIZE, type EmployeeWorkContext, type EmployeeWorkSnapshot, type EmployeeWorkView} from "./EmployeePhysicalWork";
@@ -35,7 +36,7 @@ export class EmployeeAutomation {
     if(!this.onDuty || scene.actor!==this.definition.id || this.checkout.getActive()) throw Error("店员正在忙");
     this.memories=respond(this.memories,scene,reply,this.lastMinute);
     this.onDuty=this.isWorkMinute(this.lastMinute);
-    if(!this.onDuty)this.physical?.reset(false);
+    if(!this.onDuty){this.physical?.reset(false);this.releaseInactiveRestockLane();}
     this.applyCurrentTask();
   }
   private onDuty: boolean;
@@ -47,7 +48,7 @@ export class EmployeeAutomation {
   public constructor(private readonly economy: ShopEconomy, private readonly config: GameConfigRegistry,
     _simulation: CustomerStoreSimulation, private readonly checkout: CheckoutService,
     public readonly definition: EmployeeDefinition, startMinute: number,
-    private readonly consultations: CustomerConsultationService | null = null, physicalContext?:EmployeeWorkContext, private readonly employment?:EmploymentProfile,private readonly cookPort?:EmployeeCookPort) {
+    private readonly consultations: CustomerConsultationService | null = null, physicalContext?:EmployeeWorkContext, private readonly employment?:EmploymentProfile,private readonly cookPort?:EmployeeCookPort,private readonly restockLane?:EmployeeRestockLane) {
     if (!Number.isSafeInteger(startMinute) || startMinute < 0) throw new Error("EMPLOYEE_INVALID_START_MINUTE");
     this.task = definition.defaultTask; this.lastMinute = startMinute; this.onDuty = this.isWorkMinute(startMinute);
     if(physicalContext&&consultations)consultations.enablePhysicalConsultation(physicalContext);
@@ -85,10 +86,19 @@ export class EmployeeAutomation {
   public assignTask(task: EmployeeTask): boolean {
     if (!TASKS.includes(task)||(task==="cook"&&!this.canCook())) return false;
     if(this.task==="cook"&&task!==this.task&&!this.interruptCooking())return false;
-    if(this.task!==task)this.physical?.reset(this.onDuty);
+    if(this.task!==task){this.physical?.reset(this.onDuty);this.releaseInactiveRestockLane();}
     this.task = task;
     this.applyCurrentTask();
     return true;
+  }
+  private releaseInactiveRestockLane():void{
+    const w=this.physical?.view();
+    if(!w||!RESTOCK_WORK_PHASES.includes(w.phase))this.restockLane?.release(this.definition.id,this.lastMinute);
+  }
+  private nextRestockShelf():string|null{
+    const target=planAutomaticRestock(this.economy,this.config,this.economy.shopId,"keep").lines[0]?.toContainerId??null;
+    if(!target)return null;
+    return !this.restockLane||this.restockLane.tryClaim(this.definition.id,target,this.lastMinute)?target:null;
   }
   private applyCurrentTask(): void {
     const shouldCashier = this.onDuty && this.task === "cashier" && (!this.physical||this.physical.ready());
@@ -103,9 +113,13 @@ export class EmployeeAutomation {
       this.lastMinute += 1;
       this.onDuty = this.isWorkMinute(this.lastMinute);
       if(this.physical){
-        this.physical.step(this.task,this.onDuty,()=>planAutomaticRestock(this.economy,this.config,this.economy.shopId,"keep").lines[0]?.toContainerId??null,
+        const prior=this.physical.view();
+        if(this.restockLane&&RESTOCK_WORK_PHASES.includes(prior.phase)&&(!prior.targetShelfId||!this.restockLane.owns(this.definition.id,prior.targetShelfId)))this.physical.reset(this.onDuty);
+        this.physical.step(this.task,this.onDuty,()=>this.nextRestockShelf(),
           id=>this.runRestock(this.lastMinute,id),()=>{},this.employment?.speedBps(this.definition.id,this.task));
-        const phase=this.physical.view().phase;
+        const work=this.physical.view(),phase=work.phase;
+        if(RESTOCK_WORK_PHASES.includes(phase)&&work.targetShelfId)this.restockLane?.markProgress(this.definition.id,work.targetShelfId,this.lastMinute);
+        this.releaseInactiveRestockLane();
         this.employment?.recordActivity(this.definition.id,this.lastMinute,this.onDuty&&(phase.startsWith("to_")||phase==="loading"||phase==="shelving"||phase==="checkout_setup"||(phase==="cashier_ready"&&this.checkout.getOperatorId()===this.definition.id&&this.checkout.getActive()!==null)||this.physical.didConsultationWork()||phase==="cook_setup"||(phase==="cook_ready"&&this.hasCookAssignment())));
         this.applyCurrentTask();
         continue;
@@ -121,10 +135,11 @@ export class EmployeeAutomation {
   }
   public reconcileEmploymentDuty():void {
     const duty=this.isWorkMinute(this.lastMinute);
-    if(duty!==this.onDuty){this.onDuty=duty;this.physical?.reset(duty);this.applyCurrentTask();}
+    if(duty!==this.onDuty){this.onDuty=duty;this.physical?.reset(duty);this.releaseInactiveRestockLane();this.applyCurrentTask();}
   }
-  public reconcilePhysicalWork():void {if(this.physical){this.physical.reconcile(this.onDuty);this.applyCurrentTask();}}
+  public reconcilePhysicalWork():void {if(this.physical){this.physical.reconcile(this.onDuty);this.releaseInactiveRestockLane();this.applyCurrentTask();}}
   private runRestock(absMinute: number, targetShelfId?:string): void {
+    if(this.restockLane&&(!targetShelfId||!this.restockLane.owns(this.definition.id,targetShelfId)))return;
     // 默认保持售价，不覆盖玩家手动定价；仅当该员工配置明确为reference时才使用参考价。
     let plan = planAutomaticRestock(this.economy, this.config, this.economy.shopId, targetShelfId===undefined?this.definition.restockPricingMode:"keep");
     if(targetShelfId!==undefined){let left=EMPLOYEE_BATCH_SIZE;const lines=plan.lines.filter(x=>x.toContainerId===targetShelfId).flatMap(x=>{const quantity=Math.min(left,x.quantity);left-=quantity;return quantity>0?[{...x,quantity}]:[];});plan={...plan,lines,totalQuantity:EMPLOYEE_BATCH_SIZE-left};}

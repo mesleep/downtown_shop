@@ -117,7 +117,8 @@ export type WorldNavigationErrorCode =
   | "UNKNOWN_EXIT"
   | "DOOR_DISABLED"
   | "INVALID_TRANSITION_TARGET"
-  | "SCENE_LOAD_FAILED";
+  | "SCENE_LOAD_FAILED"
+  | "PLAYER_WORK_ACTIVE";
 
 export class WorldNavigationError extends Error {
   public constructor(
@@ -148,6 +149,9 @@ export class WorldNavigation {
   private renderCurrentPosition: WorldPosition;
   private lastRenderAlpha = 0;
   private lastPresentationReset = true;
+  private workMovementAllowed?:()=>boolean;
+  private workExitAllowed?:()=>boolean;
+  public setWorkGuard(move:()=>boolean,exit:()=>boolean):void{this.workMovementAllowed=move;this.workExitAllowed=exit;}
 
   public constructor(
     private readonly session: GameSession,
@@ -301,7 +305,7 @@ export class WorldNavigation {
       renderPosition: copyWorldPosition(position), renderAlpha: 0, stepDistance: 0, lastSubstepDistance: 0,
       locomotion: "idle", presentationReset: true,
     });
-    if (this.session.isPaused()) {
+    if (this.session.isPaused() || this.workMovementAllowed?.()===false) {
       // 暂停/失焦：清除速度与固定子步余量；恢复后必须重新输入，不带着惯性继续。
       this.resetPlayerMotion();
       return zero();
@@ -443,6 +447,7 @@ export class WorldNavigation {
    * finally 只释放本流程自己的令牌，其他有效暂停令牌保持不动。
    */
   public async transitionToExit(exitId: string, loader: SceneLoader): Promise<SceneTransitionPlan> {
+    if(this.workExitAllowed?.()===false)throw new WorldNavigationError("PLAYER_WORK_ACTIVE","Finish or cancel the current work before leaving.");
     const plan = this.planTransition(exitId);
     const previous = this.location.toSnapshot();
     const token = this.session.acquirePause("scene-transition");

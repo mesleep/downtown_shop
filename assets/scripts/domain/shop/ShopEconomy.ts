@@ -130,6 +130,12 @@ function compareFoodTime(a: GameTime, b: GameTime): number { return a.dayIndex -
  * 任何抛错都不会修改钱包、库存、订单、账本或幂等记录。
  */
 export class ShopEconomy {
+  private physicalTransferGuard?: (command:TransferStockCommand)=>boolean;
+  /** Optional runtime-only physical work capability; old economy modes have no gate. */
+  public setPhysicalTransferGuard(guard:(command:TransferStockCommand)=>boolean):void{
+    if(this.physicalTransferGuard)throw Error("PHYSICAL_TRANSFER_GUARD_ALREADY_BOUND");
+    this.physicalTransferGuard=guard;
+  }
   private wallet: Wallet;
   private ledger: Ledger;
   private containers: Map<string, InventoryContainer>;
@@ -787,6 +793,7 @@ export class ShopEconomy {
         idempotent: true,
       };
     }
+    if(this.physicalTransferGuard?.(command)===false)throw new EconomyError("INVALID_TRANSFER","请在实际搬运工作完成后转移商品。");
     this.requireShop(shopId);
     const movedItem = this.requireItem(itemId);
     if (isFoodIngredient(movedItem) || isPreparedMeal(movedItem)) throw new EconomyError("FOOD_TRANSFER_FORBIDDEN", "热食原料与已制成餐不能普通上下架。");

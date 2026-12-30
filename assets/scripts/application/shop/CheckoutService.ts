@@ -173,6 +173,7 @@ export class CheckoutService {
     private readonly isScanUnlocked: () => boolean = () => this.hasScanEquipment(),
     private readonly resolveOperatorSpeedBps?: CheckoutOperatorSpeedResolver,
     private readonly enableSafeRelease = false,
+    private readonly canEnterOperator?: (operatorId:string,minute:number)=>boolean,
   ) {
     if (!Number.isSafeInteger(rules.cashServiceMinutes) || rules.cashServiceMinutes <= 0
       || !Number.isSafeInteger(rules.scanServiceMinutes) || rules.scanServiceMinutes <= 0
@@ -225,7 +226,7 @@ export class CheckoutService {
   }
   /** 玩家到达收银岗位；可反复调用保持原服务。 */
   public enterStation(atMinute: number, operatorId = "player"): boolean {
-    if (!Number.isSafeInteger(atMinute) || atMinute < 0) return false;
+    if (!Number.isSafeInteger(atMinute) || atMinute < 0 || this.canEnterOperator?.(operatorId,atMinute)===false) return false;
     if (this.enableSafeRelease) {
       if (atMinute < this.currentMinute || (this.handoffAvailableAtMinute !== undefined && atMinute < this.handoffAvailableAtMinute)) return false;
       if (this.occupied) return this.occupiedBy === operatorId;

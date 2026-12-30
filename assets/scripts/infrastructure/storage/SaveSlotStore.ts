@@ -1,3 +1,4 @@
+import {MANUAL_WORK_MAIN_KEY,MANUAL_WORK_BACKUP_KEY} from "../../application/work/ManualWorkRuntime";
 import type { GameSaveSnapshot } from "../../application/save/GameSaveSnapshot";
 import type { GameSaveValidationErrorCode } from "../../application/save/GameSaveErrors";
 import type { SaveDiagnostic, SaveDiagnosticStage } from "../../application/save/SaveDiagnostics";
@@ -204,11 +205,16 @@ export class SaveSlotStore {
     this.mainKey = options.mainKey ?? DEFAULT_SAVE_MAIN_KEY;
     this.backupKey = options.backupKey ?? DEFAULT_SAVE_BACKUP_KEY;
     this.weatherRulesRaw = options.weatherRulesRaw;
+    if((this.mainKey===MANUAL_WORK_MAIN_KEY)!==(this.backupKey===MANUAL_WORK_BACKUP_KEY))throw Error("MANUAL_WORK_SAVE_SLOT_KEYS_MISMATCH");
     if (this.mainKey.trim() === "" || this.backupKey.trim() === "" || this.mainKey === this.backupKey) {
       throw new Error("SAVE_SLOT_KEYS_INVALID");
     }
   }
 
+  private assertSlotVersion(snapshot:GameSaveSnapshot):void{
+    const manual=this.mainKey===MANUAL_WORK_MAIN_KEY&&this.backupKey===MANUAL_WORK_BACKUP_KEY;
+    if((snapshot.schemaVersion===12)!==manual)throw new GameSaveValidationError("INVALID_SAVE_ROOT","$.schemaVersion","Manual-work saves are isolated from existing slots.");
+  }
   private readSlot(key: string): SlotReadOutcome {
     let raw: string | null;
     try {
@@ -228,6 +234,7 @@ export class SaveSlotStore {
       const snapshot = validateGameSaveSnapshot(parsed, this.config, this.weatherRulesRaw, {
         onLayoutDiagnostic: (diagnostic) => layoutDiagnostics.push(diagnostic),
       });
+      this.assertSlotVersion(snapshot);
       return { present: true, snapshot, metadata: metadataOf(snapshot), errorCode: null, errorMessage: null, layoutDiagnostics };
     } catch (error: unknown) {
       if (error instanceof GameSaveValidationError) {
@@ -333,6 +340,7 @@ export class SaveSlotStore {
     let validated: GameSaveSnapshot;
     try {
       validated = validateGameSaveSnapshot(raw, this.config, this.weatherRulesRaw);
+      this.assertSlotVersion(validated);
     } catch (error: unknown) {
       throw snapshotValidationError(error);
     }
@@ -362,7 +370,7 @@ export class SaveSlotStore {
     let previousMainValid = false;
     if (previousMainRaw !== null) {
       try {
-        validateGameSaveSnapshot(JSON.parse(previousMainRaw), this.config, this.weatherRulesRaw);
+        this.assertSlotVersion(validateGameSaveSnapshot(JSON.parse(previousMainRaw), this.config, this.weatherRulesRaw));
         previousMainValid = true;
       } catch {
         previousMainValid = false;

@@ -1,3 +1,4 @@
+import type {EmployeeRestockLane} from "../work/ManualWorkRuntime";
 import type { EmployeeCookPort,FoodWorkerOffer } from "./EmployeeCookPort";
 import { EmployeeAutomation,type EmployeeSnapshot } from "./EmployeeAutomation";
 import { EmploymentService,type EmploymentCandidate,type EmploymentRole } from "./EmploymentService";
@@ -19,7 +20,7 @@ export class EmployeeWorkRoster {
   public constructor(private readonly primary:EmployeeAutomation,private readonly employment:EmploymentService,
     private readonly economy:ShopEconomy,private readonly config:GameConfigRegistry,private readonly customers:CustomerStoreSimulation,
     private readonly checkout:CheckoutService,private readonly consultations:CustomerConsultationService|null,
-    private readonly context:EmployeeWorkContext,private readonly capacity=2,private readonly cookPort?:EmployeeCookPort){
+    private readonly context:EmployeeWorkContext,private readonly capacity=2,private readonly cookPort?:EmployeeCookPort,private readonly restockLane?:EmployeeRestockLane){
     if(!Number.isInteger(capacity)||capacity<1||capacity>4||!employment.getContract(primary.definition.id))throw Error("INVALID_EMPLOYEE_ROSTER");
     this.workers.set(primary.definition.id,primary);
   }
@@ -39,7 +40,7 @@ export class EmployeeWorkRoster {
     return !this.employment.getContract(candidate.definition.id)&&this.getAutomations().filter(e=>this.isActive(e.definition.id)).length<this.capacity&&this.getAvailableRole()!==null;
   }
   private create(candidate:EmploymentCandidate,minute:number):EmployeeAutomation{
-    return new EmployeeAutomation(this.economy,this.config,this.customers,this.checkout,candidate.definition,minute,this.consultations,this.context,this.employment,this.cookPort);
+    return new EmployeeAutomation(this.economy,this.config,this.customers,this.checkout,candidate.definition,minute,this.consultations,this.context,this.employment,this.cookPort,this.restockLane);
   }
   public hire(candidate:EmploymentCandidate,wageCents:number):boolean{
     const actual=this.employment.getCandidates().find(c=>c.definition.id===candidate.definition.id);
@@ -48,6 +49,7 @@ export class EmployeeWorkRoster {
     const minute=this.primary.getLastProcessedMinute();
     if(minute!==this.employment.getLastProcessedMinute())return false; // no mid-tick recruitment
     if(!this.employment.hire(actual.definition.id,wageCents,()=>true))return false;
+    if(this.restockLane&&!this.restockLane.registerActor(actual.definition.id))throw Error("WORK_ACTOR_REGISTER_FAILED");
     const worker=this.create(actual,minute);worker.assignTask(role);
     this.workers.set(actual.definition.id,worker);return true;
   }
