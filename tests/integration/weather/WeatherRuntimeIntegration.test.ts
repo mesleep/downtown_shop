@@ -190,7 +190,7 @@ describe("TASK-010A GameRuntime 天气接入：创建、查询、推进、存档
     // 场景切换/已有 runtime 时 loader 不重复调用，但新建/读档必须共用同一份天气规则。
     expect(source).toContain("loadCocosWeatherRules");
     expect(source).toContain("loadCocosWeatherBusinessRules");
-    expect(source).toContain("createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw, \"coarse80-v1\", \"physical-v1\",\"crowd-v1\")");
+    expect(source).toContain("createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw, \"coarse80-v1\", \"physical-v1\",\"crowd-v1\",\"management-v1\")");
     expect(source).toContain("restoreFromSave(loaded.snapshot, base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw)");
     expect(source).toContain("weatherRulesRaw: this.weatherRulesRaw");
   });
