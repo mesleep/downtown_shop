@@ -96,3 +96,5 @@ B0已实际实现（独立纯核心）：WorkClaims 的成功返回含 acquired 
 以 [TASK-039B1-C1-INTEGRATION-DESIGN](../../../docs/tasks/TASK-039B1-C1-INTEGRATION-DESIGN.md) 为详细实施顺序；保留 v12 manual-work 行为与历史入口，新 v13 opt-in、独立主备。WorkScheduler 注入 ManualWorkRuntime 同一个 WorkClaims，单表恢复；真实 activeRole 独立于配置，现有 executor 仍持唯一业务状态。业务启动入口加入 ownership/实际预留 gate，按真实 safe-boundary observation drain，不重复 claim/order。先 B1 再 C1，无设施原地休息可见、同岗不能同时提供订单服务，疲劳只用实际一分钟活动；恢复必须交叉核验所有真实 owner，旧档复制升级另验收，不默默迁移。C2、A1 和玩家烹饪不在本次接线范围。此为审计设计，非完成证明。
 
 根追加：A1 真实空 roster 为 B1/C1 前置，详细设计见上述独立文档末节0A。建议 solo-start-v1/v13 先验收、scheduled-work-v1/v14再接；如 A1 尚未独立发布可同一新版本分提交一次发布。现有 v12 真实员工、存档及入口保持。不自动雇佣、无假员工、无工资账；招聘和经营真实生效。C2与玩家热食另做。
+
+B1 implementation boundary (4dba339): explicit scheduled-work-v1 v14 after v13 zero-roster; single shared table, real cashier/restock/consultation policies and safe handoff. Cook and C1 remain separate, legacy modes unchanged; see TASK-039B1-SCHEDULED-WORK-CORE.md before editing.
