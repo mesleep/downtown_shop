@@ -2,7 +2,7 @@ import {describe,it,expect} from "vitest";
 import {GameRuntime} from "../../../assets/scripts/bootstrap/GameRuntime";
 import {PRODUCTION_GAME_CONFIG as config} from "../../fixtures/config/ProductionConfigFixture";
 import {currentAbsMinute} from "../../fixtures/save/SaveRuntimeFixture";
-import {PlayerWorkService,type PlayerWorkClaimPort,type PlayerWorkSpatialPort} from "../../../assets/scripts/application/work/PlayerWorkService";
+import {PlayerWorkService,type PlayerWorkClaimPort,type PlayerWorkSpatialPort,type PlayerRestockResult} from "../../../assets/scripts/application/work/PlayerWorkService";
 import {buildStoreAccessNavigation,validateStoreLayoutAccessibility,isSegmentClearOfRects,type StoreAccessCell,type StoreAccessPoint} from "../../../assets/scripts/domain/layout/StoreAccessibility";
 import {ShopEconomy} from "../../../assets/scripts/domain/shop/ShopEconomy";
 import {resolveStoreShelfSpecs} from "../../../assets/scripts/domain/layout/StoreShelfSpecs";
@@ -24,7 +24,7 @@ function fixture(){
  e.setRetailPrice({shopId:e.shopId,itemId:WATER,priceCents:240});
  const spatial:PlayerWorkSpatialPort={getLocation:()=>r.navigation.getLocationSnapshot(),getDefinition:()=>r.storeLayout.getDefinition(),getSnapshot:()=>r.storeLayout.getSnapshot(),isPaused:()=>r.session.isPaused()};
  let w=new PlayerWorkService(e,config,spatial,claims,currentAbsMinute(r));
- const tick=(n=1)=>{let result=null;for(let i=0;i<n;i++){r.session.advanceGameMinutes(1);result=w.advanceTo(currentAbsMinute(r));}return result;};
+ const tick=(n=1)=>{let result:PlayerRestockResult|null=null;for(let i=0;i<n;i++){r.session.advanceGameMinutes(1);result=w.advanceTo(currentAbsMinute(r));}return result;};
  const report=validateStoreLayoutAccessibility(r.storeLayout.getSnapshot(),r.storeLayout.getDefinition());
  const storage=report.storageReachCell!,shelf=report.shelves.find(x=>x.containerId===S)!.reachCell!;
  // Actual legal walking through WorldNavigation, no direct position setter.
