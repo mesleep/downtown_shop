@@ -224,7 +224,7 @@ describe("TASK-009F 世界层排序接线（背景 < 角色按 y < 标签；HUD/
     expect(bootstrap).toContain("worldView.root.setSiblingIndex(0);");
     expect(bootstrap).toContain("titleNode.setSiblingIndex(this.node.children.length - 1);");
     expect(bootstrap).toContain("this.employeeWorldView = new EmployeeWorldView(worldView.root, pixelArt, runtime.config.getBalance().realMillisecondsPerGameMinute);");
-    expect(bootstrap).toContain("this.customerWorldView = new CustomerWorldView(worldView.root, runtime.customerSimulation, pixelArt);");
+    expect(bootstrap).toContain("this.customerWorldView = new CustomerWorldView(worldView.root, runtime.customerSimulation, pixelArt,runtime.consultationService");
     const hud = code("assets/scripts/presentation/debug/ClockDebugView.ts");
     expect(hud).not.toContain("WorldDepthOrder");
     expect(hud).not.toContain("PixelControlArt");
