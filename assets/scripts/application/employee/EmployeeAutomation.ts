@@ -1,3 +1,4 @@
+import type {RestRoute} from "../../domain/layout/BackroomRestFacilityPrototype";
 import type {ActualActivity,EnduranceView} from "../../domain/employee/EmployeeEndurance";
 import {RESTOCK_WORK_PHASES,type EmployeeRestockLane} from "../work/ManualWorkRuntime";
 import type { EmployeeCookPort,FoodWorkerOffer } from "./EmployeeCookPort";
@@ -69,6 +70,8 @@ export class EmployeeAutomation {
   private actualActivity:ActualActivity={kind:"idle"};
   public getActualActivity():ActualActivity{return this.actualActivity;}
   public estimateWorkUnits(role:EmployeeTask,target:string):number{return this.physical?.estimateWorkUnits(role,target)??Infinity;}
+  public beginFacilityRest(slotId:string,route:RestRoute):void{if(this.task!=="idle"||!this.physical)throw Error("REST_WORKER_BUSY");this.physical.beginRestRoute(slotId,route);}
+  public clearFacilityRest():void{this.physical?.reset(this.onDuty);}
   public scheduledAvailable(minute:number):boolean{return this.isWorkMinute(minute);}
   public adoptScheduledTask(task:EmployeeTask):void{if(!this.restockLane?.scheduler)throw Error("WORK_NOT_SCHEDULED");this.physical?.reset(this.onDuty);this.task=task;}
   public canCook():boolean{return !!this.physical?.getAvailableCookStationId();}
@@ -127,6 +130,7 @@ export class EmployeeAutomation {
       const scheduled=this.restockLane?.scheduler?.getActiveClaim(this.definition.id);
       this.onDuty = this.isWorkMinute(this.lastMinute)||!!(scheduled&&this.task!=="idle");
       this.actualActivity={kind:this.onDuty?"idle":"off_shift"};
+      if(scheduled?.role==="rest"){if(this.physical?.stepRest(this.onDuty,this.employment?.speedBps(this.definition.id,"idle")))this.actualActivity={kind:"rest_travel"};continue;}
       if(this.restockLane?.scheduler&&(!scheduled||this.task==="idle")){this.physical?.reset(this.onDuty);this.employment?.recordActivity(this.definition.id,this.lastMinute,false);continue;}
       if(this.physical){
         const prior=this.physical.view(),priorTask=this.task,priorRemaining=this.physical.snapshot().remainingMinutes;

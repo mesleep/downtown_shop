@@ -1,3 +1,4 @@
+import {isControlledBackroomRest,REST_INSTALL_TARGET,REST_INSTALL_PRICE} from "../layout/BackroomRestControlledProfile";
 import {getCheckoutDeviceSlotId} from "./CheckoutDeviceCatalog";
 import type { GameConfigRegistry } from "../config/ConfigRegistry";
 import type { ShopDefinition } from "../config/ConfigTypes";
@@ -580,7 +581,17 @@ export class ShopEconomy {
    * TASK-025：一次布局确认的经营侧结算——先在草稿里校验全部容量/品类/余额，再一次性
    * 应用新容量、扣换型/扩建费用、写一条 layout 账本与幂等记录。任何失败不改状态。
    */
-  public settleStoreLayout(
+  private restInstallGuard?: (time:GameTime)=>boolean;
+  public bindRestInstallGuard(guard:(time:GameTime)=>boolean):void{if(!isControlledBackroomRest(this.config.getStoreLayout()))throw Error("REST_MODE");this.restInstallGuard=guard;}
+  public getRestChairReceipt():string|null{const rows=Array.from(this.transactions.values()).filter(r=>r.type==="layout"&&r.targetIds.includes(REST_INSTALL_TARGET));if(rows.length>1)throw Error("REST_DUPLICATE_INSTALL");return rows[0]?.transactionId??null;}
+  public purchaseRestChair(gameTime:GameTime):StoreLayoutSettlementResult{
+    if(!isControlledBackroomRest(this.config.getStoreLayout()))throw Error("REST_MODE");const existing=this.getRestChairReceipt();if(existing)return {transactionId:existing,feeCents:REST_INSTALL_PRICE,targetIds:[REST_INSTALL_TARGET],idempotent:true};
+    if(!this.restInstallGuard?.(gameTime))throw Error("REST_INSTALL_UNSAFE");return this.settleLayoutInternal({shopId:this.shopId,fees:[{targetId:REST_INSTALL_TARGET,amountCents:REST_INSTALL_PRICE}],shelfSpecs:[]},gameTime);
+  }
+  public settleStoreLayout(command:StoreLayoutSettlementCommand,gameTime:GameTime):StoreLayoutSettlementResult{
+    if(Array.isArray(command.fees)&&command.fees.some(f=>typeof f?.targetId==="string"&&f.targetId.startsWith("rest-install:")))throw Error("REST_RESERVED_INSTALL_TARGET");return this.settleLayoutInternal(command,gameTime);
+  }
+  private settleLayoutInternal(
     command: StoreLayoutSettlementCommand,
     gameTime: GameTime,
   ): StoreLayoutSettlementResult {
@@ -1492,6 +1503,10 @@ export class ShopEconomy {
           || !Array.isArray(rawTargetIds) || rawTargetIds.length === 0
           || rawTargetIds.some((targetId) => typeof targetId !== "string" || targetId.trim() === "")) {
           snapshotFail(`布局费用交易记录 ${transactionId} 非法。`);
+        }
+        if((rawTargetIds as string[]).some(id=>id.startsWith("rest-install:"))){
+          const ordinal=ledger.getEntries().findIndex(e=>e.transactionId===transactionId);
+          if(!isControlledBackroomRest(config.getStoreLayout())||rawTargetIds.length!==1||rawTargetIds[0]!==REST_INSTALL_TARGET||amountCents!==REST_INSTALL_PRICE||ordinal<0||ledger.getEntries()[ordinal]?.entryId!=="entry:"+transactionId||transactionId!==`layout:${ordinal}:${REST_INSTALL_TARGET}:${REST_INSTALL_PRICE}`||fingerprint!==JSON.stringify(["layout",shopId,ordinal,[[REST_INSTALL_TARGET,REST_INSTALL_PRICE]],[]])||Array.from(transactions.values()).some(x=>x.type==="layout"&&x.targetIds.includes(REST_INSTALL_TARGET)))snapshotFail("invalid rest installation receipt");
         }
         transactions.set(transactionId, Object.freeze({
           transactionId, type: "layout", fingerprint, amountCents: amountCents as MoneyCents,

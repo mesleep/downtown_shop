@@ -152,6 +152,7 @@ export class WorkScheduler {
     for(const claim of this.claims.getClaims()){
       const o=observations.get(claim.actorId);
       if(o?.completed){relinquish(claim,"completed",o);continue;}
+      if(claim.role==="rest"&&claim.phase!=="draining"){if(o&&!o.valid)relinquish(claim,"invalid",o);continue;}
       if(claim.phase==="draining"){
         // A prior drain request is irreversible until the executor acknowledges release.
         if(o?.safeToRelease)relinquish(claim,claim.drainReason??"completed",o);
@@ -195,7 +196,7 @@ export class WorkScheduler {
       if(!active||active.phase!=="draining")pending=null;
       // If a policy changes, drain a current role that is no longer allowed. If a higher role
       // becomes genuinely claimable, request a return, but never reserve its resource in advance.
-      if(active&&active.phase!=="draining"){
+      if(active&&active.role!=="rest"&&active.phase!=="draining"){
         const index=p.orderedRoles.indexOf(active.role as PolicyRole);
         const higher=p.orderedRoles.slice(0,index<0?p.orderedRoles.length:index).find(r=>r!=="idle"&&demandFor(p.actorId,r).length>0);
         if(index<0||higher){

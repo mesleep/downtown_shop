@@ -1,3 +1,4 @@
+import {createBackroomRestSlotPort,tryClaimRestCandidate} from "./BackroomRestSlotAccess";
 import type {EmployeeRestockLane} from "../work/ManualWorkRuntime";
 import type { EmployeeCookPort,FoodWorkerOffer } from "./EmployeeCookPort";
 import { EmployeeAutomation,type EmployeeSnapshot } from "./EmployeeAutomation";
@@ -29,6 +30,7 @@ export class EmployeeWorkRoster {
       (primary!==null?!employment.getContract(primary.definition.id):minute!==employment.getLastProcessedMinute()))throw Error("INVALID_EMPLOYEE_ROSTER");
     this.lastMinute=minute;
     if(primary)this.workers.set(primary.definition.id,primary);
+    if(this.employment.hasFacilityRest()){if(!this.restockLane?.restClaims)throw Error("REST_CLAIMS_REQUIRED");this.employment.bindRestFacilityPort(createBackroomRestSlotPort(()=>this.context.getBackroomRestSpace?.()??null,this.restockLane.restClaims,id=>this.workers.get(id)?.getPresentationState().work?.position??null));}
   }
   public getAutomations(){return Array.from(this.workers.values()).sort((a,b)=>a.definition.id.localeCompare(b.definition.id));}
   public getAutomation(id:string){return this.workers.get(id)??null;}
@@ -76,9 +78,18 @@ export class EmployeeWorkRoster {
     if(!this.employment.hasEndurance())return;for(const worker of this.getAutomations()){const id=worker.definition.id;if(!this.isActive(id))continue;
       const observed=worker.getActualActivity();if(id===activeCashierId&&observed.kind!=="idle"&&observed.kind!=="cashier")throw Error("ENDURANCE_CONFLICTING_CHECKOUT_ACTIVITY");
       const sample=id===activeCashierId?{kind:"cashier" as const,role:"cashier" as const}:worker.getActualActivity();
-      this.employment.recordActualMinute(id,minute,sample);const view=this.employment.getEndurance(id)!;
-      if(view.phase==="draining"&&!this.restockLane?.scheduler?.getActiveClaim(id)&&worker.getTask()==="idle")this.employment.enterRest(id);
-      else if(view.canResume)this.employment.resumeRest(id);
+      this.employment.recordActualMinute(id,minute,sample);let view=this.employment.getEndurance(id)!;
+      const claims=this.restockLane?.restClaims,claim=claims?.activeClaim(id),work=worker.getPresentationState().work;
+      if(claim?.role==="rest"&&claims){
+        if(view.phase==="to_rest"&&work?.phase==="resting_facility"){if(this.employment.arriveRest(id,claim.targetId)){claims.markEngaged(id,claim.jobKey,minute);view=this.employment.getEndurance(id)!;}else{worker.clearFacilityRest();claims.release(id,claim.jobKey,minute,true);this.employment.abandonRest(id);continue;}}
+        if(view.phase!=="to_rest"&&view.phase!=="resting_facility"||view.canResume||!worker.isOnDuty()||!["to_rest","resting_facility"].includes(work?.phase??"")){worker.clearFacilityRest();claims.release(id,claim.jobKey,minute,true);if(view.canResume)this.employment.resumeRest(id);else this.employment.abandonRest(id);}
+        continue;
+      }
+      if(view.phase==="draining"&&!this.restockLane?.scheduler?.getActiveClaim(id)&&worker.getTask()==="idle"){
+        const candidate=claims&&worker.isOnDuty()&&work?tryClaimRestCandidate(this.context.getBackroomRestSpace?.()??null,claims,id,work.position,minute,undefined,Math.max(0,view.staminaUnits-Math.ceil(view.capacityUnits/10))):null;
+        if(candidate&&claims){worker.beginFacilityRest(candidate.candidate.slot.slotId,candidate.candidate.route);this.employment.enterRest(id,candidate.candidate.slot.slotId);if(this.employment.getEndurance(id)?.slotId!==candidate.candidate.slot.slotId){worker.clearFacilityRest();claims.release(id,candidate.claim.jobKey,minute,true);}else if(worker.getPresentationState().work?.phase==="resting_facility")claims.markEngaged(id,candidate.claim.jobKey,minute);}
+        else this.employment.enterRest(id);
+      }else if(view.canResume)this.employment.resumeRest(id);
     }
   }
   public getPolicy(id:string){return this.restockLane?.scheduler?.getPolicy(id)??null;}
@@ -88,7 +99,7 @@ export class EmployeeWorkRoster {
     return !!this.workers.get(id)&&c?.status==="employed"&&(!resting||this.canRelease(id))&&(!this.restockLane?.scheduler||!this.restockLane.scheduler.getActiveClaim(id));
   }
   public setResting(id:string,resting:boolean):boolean{
-    if(this.employment.hasEndurance())return this.canSetResting(id,resting)&&this.employment.setResting(id,resting);
+    if(this.employment.hasEndurance()){if(!this.canSetResting(id,resting))return false;const claims=this.restockLane?.restClaims,c=claims?.activeClaim(id);if(!resting&&c?.role==="rest"&&claims){this.workers.get(id)!.clearFacilityRest();claims.release(id,c.jobKey,this.getLastProcessedMinute(),true);}return this.employment.setResting(id,resting);}
     if(!this.canSetResting(id,resting)||(resting&&!this.workers.get(id)!.interruptCooking())||!this.employment.setResting(id,resting))return false;
     this.workers.get(id)!.reconcileEmploymentDuty();return true;
   }

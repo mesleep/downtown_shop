@@ -1,3 +1,5 @@
+import {resolveControlledRestSpace,isControlledBackroomRest} from "../../domain/layout/BackroomRestControlledProfile";
+import type {BackroomRestValidated} from "../../domain/layout/BackroomRestFacilityPrototype";
 import {matchesControlledBackroomFloor,isControlledBackroom} from "../../domain/layout/BackroomControlledProfile";
 /**
  * TASK-011A / TASK-012D — StoreLayout 应用服务。
@@ -392,13 +394,19 @@ function draftIssue(code: StoreLayoutIssueCode, path: string, message: string, i
 
 export class StoreLayoutService {
   private committed: StoreLayoutSnapshot;
+  private restSpace:BackroomRestValidated|null=null;
+  private restCommitGuard?: (installed:boolean)=>boolean;
+  public bindControlledRestCommitGuard(guard:(installed:boolean)=>boolean):void{if(!isControlledBackroomRest(this.definition))throw Error("REST_PROFILE_REQUIRED");this.restCommitGuard=guard;}
+  public getBackroomRestSpace():BackroomRestValidated|null{return this.restSpace;}
+  public previewControlledRest(installed:boolean,quantity:number):BackroomRestValidated{return resolveControlledRestSpace(this.getSnapshot(),this.definition,installed,quantity);}
+  public applyControlledRest(proof:BackroomRestValidated):void{if(!isControlledBackroomRest(this.definition)||!isControlledBackroomRest(proof.physicalDefinition)||!matchesControlledBackroomFloor(this.committed,proof.physicalDefinition))throw Error("REST_PROFILE_REQUIRED");const installed=proof.restSlots.length>0;if(this.restCommitGuard?.(installed)===false)throw Error("REST_INSTALLATION_UNPAID");const exact=resolveControlledRestSpace(this.getSnapshot(),this.definition,installed,0);if(JSON.stringify(exact.restFacilities)!==JSON.stringify(proof.restFacilities))throw Error("REST_INSTALLATION_GEOMETRY");this.definition=exact.physicalDefinition;this.restSpace=exact;}
   private draft: StoreLayoutDraft | null = null;
   /** UI 预览候选（可非法）：只在内存，不改变 draft、不进存档。 */
   private preview: StoreLayoutPreview | null = null;
   private readonly diagnostics: readonly StoreLayoutDiagnostic[];
 
   private constructor(
-    private readonly definition: StoreLayoutDefinition,
+    private definition: StoreLayoutDefinition,
     committed: StoreLayoutSnapshot,
     diagnostics: readonly StoreLayoutDiagnostic[],
   ) {
