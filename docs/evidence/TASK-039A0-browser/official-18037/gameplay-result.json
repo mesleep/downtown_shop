@@ -1,0 +1,1016 @@
+{
+  "checks": [
+    {
+      "label": "new game actual coarse profile 8 by 7",
+      "pass": true,
+      "detail": {
+        "grid": {
+          "originX": 160,
+          "originY": 32,
+          "cellSize": 80,
+          "cols": 8,
+          "rows": 7
+        },
+        "layout": 4,
+        "roomProfile": "coarse80-v1"
+      }
+    },
+    {
+      "label": "v12 tutorial uses warehouse then target rack",
+      "pass": true,
+      "detail": [
+        "你",
+        "店员·行走",
+        "收银台",
+        "库存区",
+        "待扩建",
+        "日用品货架",
+        "零食货架",
+        "文具货架",
+        "出口",
+        "E  回到老街",
+        "第1年 · 春1日",
+        "08:01  晴",
+        "营业中 ▾",
+        "资金 ¥971.80 · 库存 36 件",
+        "暂停（空格）",
+        "调试 ▾",
+        "存档",
+        "店面",
+        "♪ 开",
+        "",
+        "",
+        "2 / 3   先到仓库装箱，再到目标货架上架",
+        "交互 E",
+        "店员：收银 · 去收银台 ▾"
+      ]
+    },
+    {
+      "label": "explicit manual mode active with no invented warehouse movement",
+      "pass": true,
+      "detail": {
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "targetVisible": false
+          },
+          "canMove": true,
+          "canExit": true,
+          "owner": null,
+          "release": "unoccupied"
+        },
+        "pos": {
+          "x": 480,
+          "y": 150
+        },
+        "warehouse": 36,
+        "shelves": 0,
+        "transactions": [],
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 481,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "pause": false
+      }
+    },
+    {
+      "label": "actual load or carry began with warehouse unchanged and no transfer",
+      "pass": true,
+      "detail": {
+        "m": {
+          "work": {
+            "phase": "loading",
+            "active": {
+              "jobId": "player_work_1",
+              "resourceKey": "restock:shop_main",
+              "warehouseId": "warehouse_main",
+              "shelfContainerId": "shop_shelf_daily",
+              "planKind": "manual",
+              "intentLines": [
+                {
+                  "itemId": "item_spicy_snack",
+                  "quantity": 12
+                }
+              ],
+              "layoutStamp": "[4,\"coarse80-v1\",[],[{\"id\":\"ext_default_bench\",\"catalogId\":\"ext_bench\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_frontage\",\"slotId\":null,\"gridX\":1,\"gridY\":0,\"rotation\":0,\"level\":1},{\"id\":\"ext_default_bike\",\"catalogId\":\"ext_bike\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_frontage\",\"slotId\":null,\"gridX\":20,\"gridY\":2,\"rotation\":0,\"level\":1},{\"id\":\"ext_default_plant\",\"catalogId\":\"ext_pot_plant\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_frontage\",\"slotId\":null,\"gridX\":1,\"gridY\":3,\"rotation\":0,\"level\":1},{\"id\":\"facade_awning\",\"catalogId\":\"ext_awning_red\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_facade\",\"slotId\":\"awning\",\"gridX\":39,\"gridY\":58,\"rotation\":0,\"level\":1},{\"id\":\"facade_door_mat\",\"catalogId\":\"ext_door_mat\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_facade\",\"slotId\":\"door_mat\",\"gridX\":42,\"gridY\":55,\"rotation\":0,\"level\":1},{\"id\":\"facade_doorlamp\",\"catalogId\":\"ext_lamp_lantern\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_facade\",\"slotId\":\"doorlamp\",\"gridX\":40,\"gridY\":58,\"rotation\":0,\"level\":1},{\"id\":\"facade_signboard\",\"catalogId\":\"ext_sign_warm\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_facade\",\"slotId\":\"signboard\",\"gridX\":40,\"gridY\":64,\"rotation\":0,\"level\":1},{\"id\":\"facade_window_left\",\"catalogId\":\"ext_window_goods\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_facade\",\"slotId\":\"window_left\",\"gridX\":35,\"gridY\":58,\"rotation\":0,\"level\":1},{\"id\":\"facade_window_right\",\"catalogId\":\"ext_window_goods\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_facade\",\"slotId\":\"window_right\",\"gridX\":49,\"gridY\":58,\"rotation\":0,\"level\":1},{\"id\":\"shelf_daily_main\",\"catalogId\":\"shelf_daily\",\"kind\":\"shelf\",\"area\":\"interior\",\"spaceId\":\"shop_floor\",\"slotId\":null,\"gridX\":35,\"gridY\":22,\"rotation\":0,\"level\":1},{\"id\":\"shelf_snacks_main\",\"catalogId\":\"shelf_snacks\",\"kind\":\"shelf\",\"area\":\"interior\",\"spaceId\":\"shop_floor\",\"slotId\":null,\"gridX\":15,\"gridY\":17,\"rotation\":0,\"level\":1},{\"id\":\"shelf_stationery_main\",\"catalogId\":\"shelf_stationery\",\"kind\":\"shelf\",\"area\":\"interior\",\"spaceId\":\"shop_floor\",\"slotId\":null,\"gridX\":20,\"gridY\":27,\"rotation\":0,\"level\":1}]]"
+            },
+            "remainingMinutes": 2,
+            "carrying": false,
+            "movementAllowed": false,
+            "canLeaveStore": false,
+            "canCancel": true,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "loading",
+              "carrying": false,
+              "progress": 0,
+              "remaining": 2,
+              "targetId": "shop_shelf_daily",
+              "targetName": "日用品货架",
+              "quantity": 12,
+              "canCancel": true,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "targetVisible": true
+          },
+          "canMove": false,
+          "canExit": false,
+          "owner": null,
+          "release": "unoccupied"
+        },
+        "pos": {
+          "x": 259.11345554709163,
+          "y": 91.33333333333334
+        },
+        "warehouse": 36,
+        "shelves": 0,
+        "transactions": [],
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 488,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "pause": false
+      }
+    },
+    {
+      "label": "actual carrying crate visible; stock not duplicated",
+      "pass": true,
+      "detail": {
+        "m": {
+          "work": {
+            "phase": "carrying",
+            "active": {
+              "jobId": "player_work_1",
+              "resourceKey": "restock:shop_main",
+              "warehouseId": "warehouse_main",
+              "shelfContainerId": "shop_shelf_daily",
+              "planKind": "manual",
+              "intentLines": [
+                {
+                  "itemId": "item_spicy_snack",
+                  "quantity": 12
+                }
+              ],
+              "layoutStamp": "[4,\"coarse80-v1\",[],[{\"id\":\"ext_default_bench\",\"catalogId\":\"ext_bench\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_frontage\",\"slotId\":null,\"gridX\":1,\"gridY\":0,\"rotation\":0,\"level\":1},{\"id\":\"ext_default_bike\",\"catalogId\":\"ext_bike\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_frontage\",\"slotId\":null,\"gridX\":20,\"gridY\":2,\"rotation\":0,\"level\":1},{\"id\":\"ext_default_plant\",\"catalogId\":\"ext_pot_plant\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_frontage\",\"slotId\":null,\"gridX\":1,\"gridY\":3,\"rotation\":0,\"level\":1},{\"id\":\"facade_awning\",\"catalogId\":\"ext_awning_red\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_facade\",\"slotId\":\"awning\",\"gridX\":39,\"gridY\":58,\"rotation\":0,\"level\":1},{\"id\":\"facade_door_mat\",\"catalogId\":\"ext_door_mat\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_facade\",\"slotId\":\"door_mat\",\"gridX\":42,\"gridY\":55,\"rotation\":0,\"level\":1},{\"id\":\"facade_doorlamp\",\"catalogId\":\"ext_lamp_lantern\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_facade\",\"slotId\":\"doorlamp\",\"gridX\":40,\"gridY\":58,\"rotation\":0,\"level\":1},{\"id\":\"facade_signboard\",\"catalogId\":\"ext_sign_warm\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_facade\",\"slotId\":\"signboard\",\"gridX\":40,\"gridY\":64,\"rotation\":0,\"level\":1},{\"id\":\"facade_window_left\",\"catalogId\":\"ext_window_goods\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_facade\",\"slotId\":\"window_left\",\"gridX\":35,\"gridY\":58,\"rotation\":0,\"level\":1},{\"id\":\"facade_window_right\",\"catalogId\":\"ext_window_goods\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_facade\",\"slotId\":\"window_right\",\"gridX\":49,\"gridY\":58,\"rotation\":0,\"level\":1},{\"id\":\"shelf_daily_main\",\"catalogId\":\"shelf_daily\",\"kind\":\"shelf\",\"area\":\"interior\",\"spaceId\":\"shop_floor\",\"slotId\":null,\"gridX\":35,\"gridY\":22,\"rotation\":0,\"level\":1},{\"id\":\"shelf_snacks_main\",\"catalogId\":\"shelf_snacks\",\"kind\":\"shelf\",\"area\":\"interior\",\"spaceId\":\"shop_floor\",\"slotId\":null,\"gridX\":15,\"gridY\":17,\"rotation\":0,\"level\":1},{\"id\":\"shelf_stationery_main\",\"catalogId\":\"shelf_stationery\",\"kind\":\"shelf\",\"area\":\"interior\",\"spaceId\":\"shop_floor\",\"slotId\":null,\"gridX\":20,\"gridY\":27,\"rotation\":0,\"level\":1}]]"
+            },
+            "remainingMinutes": 0,
+            "carrying": true,
+            "movementAllowed": true,
+            "canLeaveStore": false,
+            "canCancel": true,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "carrying",
+              "carrying": true,
+              "progress": null,
+              "remaining": null,
+              "targetId": "shop_shelf_daily",
+              "targetName": "日用品货架",
+              "quantity": 12,
+              "canCancel": true,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": true,
+            "crateOffset": {
+              "x": -10,
+              "y": 24
+            },
+            "targetVisible": true
+          },
+          "canMove": true,
+          "canExit": false,
+          "owner": "employee_young_clerk",
+          "release": "occupied"
+        },
+        "pos": {
+          "x": 259.11345554709163,
+          "y": 91.33333333333334
+        },
+        "warehouse": 36,
+        "shelves": 0,
+        "transactions": [],
+        "checkout": {
+          "stationOccupied": true,
+          "occupiedBy": "employee_young_clerk",
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 490,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "pause": false
+      }
+    },
+    {
+      "label": "new carry tutorial no instant restock",
+      "pass": true,
+      "detail": [
+        "你",
+        "店员·在台",
+        "收银台",
+        "库存区",
+        "待扩建",
+        "日用品货架",
+        "零食货架",
+        "文具货架",
+        "出口",
+        "→ 日用品货架 · 12件",
+        "第1年 · 春1日",
+        "08:10  晴",
+        "营业中 ▾",
+        "资金 ¥971.80 · 库存 36 件",
+        "暂停（空格）",
+        "调试 ▾",
+        "存档",
+        "店面",
+        "♪ 开",
+        "",
+        "",
+        "2 / 3   带货箱到目标货架，交互上架",
+        "交互 E",
+        "店员：收银 · 在台 · 信任-1 ▾",
+        "取消搬运"
+      ]
+    },
+    {
+      "label": "actual v12 manual slot isolated, active carry saved",
+      "pass": true,
+      "detail": {
+        "schema": 12,
+        "phase": "carrying",
+        "old": false
+      }
+    },
+    {
+      "label": "actual carry restored job, qty, unchanged stock",
+      "pass": true,
+      "detail": {
+        "m": {
+          "work": {
+            "phase": "carrying",
+            "active": {
+              "jobId": "player_work_1",
+              "resourceKey": "restock:shop_main",
+              "warehouseId": "warehouse_main",
+              "shelfContainerId": "shop_shelf_daily",
+              "planKind": "manual",
+              "intentLines": [
+                {
+                  "itemId": "item_spicy_snack",
+                  "quantity": 12
+                }
+              ],
+              "layoutStamp": "[4,\"coarse80-v1\",[],[{\"id\":\"ext_default_bench\",\"catalogId\":\"ext_bench\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_frontage\",\"slotId\":null,\"gridX\":1,\"gridY\":0,\"rotation\":0,\"level\":1},{\"id\":\"ext_default_bike\",\"catalogId\":\"ext_bike\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_frontage\",\"slotId\":null,\"gridX\":20,\"gridY\":2,\"rotation\":0,\"level\":1},{\"id\":\"ext_default_plant\",\"catalogId\":\"ext_pot_plant\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_frontage\",\"slotId\":null,\"gridX\":1,\"gridY\":3,\"rotation\":0,\"level\":1},{\"id\":\"facade_awning\",\"catalogId\":\"ext_awning_red\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_facade\",\"slotId\":\"awning\",\"gridX\":39,\"gridY\":58,\"rotation\":0,\"level\":1},{\"id\":\"facade_door_mat\",\"catalogId\":\"ext_door_mat\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_facade\",\"slotId\":\"door_mat\",\"gridX\":42,\"gridY\":55,\"rotation\":0,\"level\":1},{\"id\":\"facade_doorlamp\",\"catalogId\":\"ext_lamp_lantern\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_facade\",\"slotId\":\"doorlamp\",\"gridX\":40,\"gridY\":58,\"rotation\":0,\"level\":1},{\"id\":\"facade_signboard\",\"catalogId\":\"ext_sign_warm\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_facade\",\"slotId\":\"signboard\",\"gridX\":40,\"gridY\":64,\"rotation\":0,\"level\":1},{\"id\":\"facade_window_left\",\"catalogId\":\"ext_window_goods\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_facade\",\"slotId\":\"window_left\",\"gridX\":35,\"gridY\":58,\"rotation\":0,\"level\":1},{\"id\":\"facade_window_right\",\"catalogId\":\"ext_window_goods\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_facade\",\"slotId\":\"window_right\",\"gridX\":49,\"gridY\":58,\"rotation\":0,\"level\":1},{\"id\":\"shelf_daily_main\",\"catalogId\":\"shelf_daily\",\"kind\":\"shelf\",\"area\":\"interior\",\"spaceId\":\"shop_floor\",\"slotId\":null,\"gridX\":35,\"gridY\":22,\"rotation\":0,\"level\":1},{\"id\":\"shelf_snacks_main\",\"catalogId\":\"shelf_snacks\",\"kind\":\"shelf\",\"area\":\"interior\",\"spaceId\":\"shop_floor\",\"slotId\":null,\"gridX\":15,\"gridY\":17,\"rotation\":0,\"level\":1},{\"id\":\"shelf_stationery_main\",\"catalogId\":\"shelf_stationery\",\"kind\":\"shelf\",\"area\":\"interior\",\"spaceId\":\"shop_floor\",\"slotId\":null,\"gridX\":20,\"gridY\":27,\"rotation\":0,\"level\":1}]]"
+            },
+            "remainingMinutes": 0,
+            "carrying": true,
+            "movementAllowed": true,
+            "canLeaveStore": false,
+            "canCancel": true,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "carrying",
+              "carrying": true,
+              "progress": null,
+              "remaining": null,
+              "targetId": "shop_shelf_daily",
+              "targetName": "日用品货架",
+              "quantity": 12,
+              "canCancel": true,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": true,
+            "crateOffset": {
+              "x": -10,
+              "y": 24
+            },
+            "targetVisible": true
+          },
+          "canMove": true,
+          "canExit": false,
+          "owner": "employee_young_clerk",
+          "release": "occupied"
+        },
+        "pos": {
+          "x": 259.11345554709163,
+          "y": 91.33333333333334
+        },
+        "warehouse": 36,
+        "shelves": 0,
+        "transactions": [],
+        "checkout": {
+          "stationOccupied": true,
+          "occupiedBy": "employee_young_clerk",
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 490,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "pause": false
+      }
+    },
+    {
+      "label": "actual single batch transaction after real shelf placement",
+      "pass": true,
+      "detail": {
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": {
+              "planId": "player_work_1",
+              "restockedQuantity": 12,
+              "restockedItemCount": 1,
+              "remainingWarehouseQuantity": 24,
+              "pricing": [
+                {
+                  "itemId": "item_spicy_snack",
+                  "mode": "keep",
+                  "priceCents": 100,
+                  "applied": false
+                }
+              ],
+              "failures": [],
+              "fullySuccessful": true,
+              "intendedQuantity": 12,
+              "revalidatedQuantity": 12,
+              "unfulfilledQuantity": 0,
+              "completeIntent": true
+            }
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": {
+                "id": "player_work_1",
+                "complete": true,
+                "moved": 12,
+                "intended": 12,
+                "shortfall": 0
+              }
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 10,
+              "y": 24
+            },
+            "targetVisible": false
+          },
+          "canMove": true,
+          "canExit": true,
+          "owner": "employee_young_clerk",
+          "release": "occupied"
+        },
+        "pos": {
+          "x": 611.7652591627017,
+          "y": 304.4493987947971
+        },
+        "warehouse": 24,
+        "shelves": 12,
+        "transactions": [
+          {
+            "transactionId": "transfer:player_work_1:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_daily\",12]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 12,
+            "costCents": 780
+          }
+        ],
+        "checkout": {
+          "stationOccupied": true,
+          "occupiedBy": "employee_young_clerk",
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 501,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "pause": false
+      }
+    },
+    {
+      "label": "actual player owns checkout, movement and exit blocked",
+      "pass": true,
+      "detail": {
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": {
+              "planId": "player_work_1",
+              "restockedQuantity": 12,
+              "restockedItemCount": 1,
+              "remainingWarehouseQuantity": 24,
+              "pricing": [
+                {
+                  "itemId": "item_spicy_snack",
+                  "mode": "keep",
+                  "priceCents": 100,
+                  "applied": false
+                }
+              ],
+              "failures": [],
+              "fullySuccessful": true,
+              "intendedQuantity": 12,
+              "revalidatedQuantity": 12,
+              "unfulfilledQuantity": 0,
+              "completeIntent": true
+            }
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": {
+                "id": "player_work_1",
+                "complete": true,
+                "moved": 12,
+                "intended": 12,
+                "shortfall": 0
+              }
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 10,
+              "y": 24
+            },
+            "targetVisible": false
+          },
+          "canMove": false,
+          "canExit": false,
+          "owner": "player",
+          "release": "occupied"
+        },
+        "pos": {
+          "x": 711.3172550619399,
+          "y": 87.21755672246216
+        },
+        "warehouse": 24,
+        "shelves": 12,
+        "transactions": [
+          {
+            "transactionId": "transfer:player_work_1:transfer:0",
+            "type": "transfer",
+            "fingerprint": "[\"shop_main\",\"item_spicy_snack\",\"warehouse_main\",\"shop_shelf_daily\",12]",
+            "itemId": "item_spicy_snack",
+            "fromContainerId": "warehouse_main",
+            "toContainerId": "shop_shelf_daily",
+            "quantity": 12,
+            "costCents": 780
+          }
+        ],
+        "checkout": {
+          "stationOccupied": true,
+          "occupiedBy": "player",
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 510,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 1,
+            "active": 1,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "pause": false
+      }
+    },
+    {
+      "label": "real naturally arriving customer order",
+      "pass": true,
+      "detail": {
+        "t": {
+          "dayIndex": 0,
+          "minuteOfDay": 550
+        },
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": {
+              "planId": "player_work_1",
+              "restockedQuantity": 12,
+              "restockedItemCount": 1,
+              "remainingWarehouseQuantity": 24,
+              "pricing": [
+                {
+                  "itemId": "item_spicy_snack",
+                  "mode": "keep",
+                  "priceCents": 100,
+                  "applied": false
+                }
+              ],
+              "failures": [],
+              "fullySuccessful": true,
+              "intendedQuantity": 12,
+              "revalidatedQuantity": 12,
+              "unfulfilledQuantity": 0,
+              "completeIntent": true
+            }
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": {
+                "id": "player_work_1",
+                "complete": true,
+                "moved": 12,
+                "intended": 12,
+                "shortfall": 0
+              }
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 10,
+              "y": 24
+            },
+            "targetVisible": false
+          },
+          "canMove": false,
+          "canExit": false,
+          "owner": "player",
+          "release": "occupied"
+        },
+        "checkout": {
+          "stationOccupied": true,
+          "occupiedBy": "player",
+          "active": {
+            "customerId": "customer_000002",
+            "orderId": "store_order_shop_main_customer_000002_1",
+            "paymentMethod": "cash",
+            "startedAtMinute": 550,
+            "completesAtMinute": 562,
+            "lockedSpeedBps": 10000,
+            "lockedDurationMinutes": 12,
+            "totalCents": 300,
+            "lines": [
+              {
+                "itemId": "item_spicy_snack",
+                "quantity": 3,
+                "unitPriceCents": 100
+              }
+            ]
+          },
+          "waitingCount": 1,
+          "completedCount": 0,
+          "busy": true,
+          "currentMinute": 550,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 2,
+            "active": 1,
+            "served": 0,
+            "waiting": 1,
+            "leftByReason": {
+              "out_of_stock": 1,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "completed": 0,
+        "wallet": 97180,
+        "sales": [],
+        "paused": false
+      }
+    },
+    {
+      "label": "active order safe drain retains order and player locks",
+      "pass": true,
+      "detail": {
+        "t": {
+          "dayIndex": 0,
+          "minuteOfDay": 551
+        },
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": {
+              "planId": "player_work_1",
+              "restockedQuantity": 12,
+              "restockedItemCount": 1,
+              "remainingWarehouseQuantity": 24,
+              "pricing": [
+                {
+                  "itemId": "item_spicy_snack",
+                  "mode": "keep",
+                  "priceCents": 100,
+                  "applied": false
+                }
+              ],
+              "failures": [],
+              "fullySuccessful": true,
+              "intendedQuantity": 12,
+              "revalidatedQuantity": 12,
+              "unfulfilledQuantity": 0,
+              "completeIntent": true
+            }
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": {
+                "id": "player_work_1",
+                "complete": true,
+                "moved": 12,
+                "intended": 12,
+                "shortfall": 0
+              }
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 10,
+              "y": 24
+            },
+            "targetVisible": false
+          },
+          "canMove": false,
+          "canExit": false,
+          "owner": "player",
+          "release": "draining"
+        },
+        "checkout": {
+          "stationOccupied": true,
+          "occupiedBy": "player",
+          "active": {
+            "customerId": "customer_000002",
+            "orderId": "store_order_shop_main_customer_000002_1",
+            "paymentMethod": "cash",
+            "startedAtMinute": 550,
+            "completesAtMinute": 562,
+            "lockedSpeedBps": 10000,
+            "lockedDurationMinutes": 12,
+            "totalCents": 300,
+            "lines": [
+              {
+                "itemId": "item_spicy_snack",
+                "quantity": 3,
+                "unitPriceCents": 100
+              }
+            ]
+          },
+          "waitingCount": 1,
+          "completedCount": 0,
+          "busy": true,
+          "currentMinute": 551,
+          "progressBps": 833,
+          "statistics": {
+            "arrivals": 2,
+            "active": 1,
+            "served": 0,
+            "waiting": 1,
+            "leftByReason": {
+              "out_of_stock": 1,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "completed": 0,
+        "wallet": 97180,
+        "sales": [],
+        "paused": false
+      }
+    },
+    {
+      "label": "actual completed one paid order then released",
+      "pass": true,
+      "detail": {
+        "t": {
+          "dayIndex": 0,
+          "minuteOfDay": 562
+        },
+        "m": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": {
+              "planId": "player_work_1",
+              "restockedQuantity": 12,
+              "restockedItemCount": 1,
+              "remainingWarehouseQuantity": 24,
+              "pricing": [
+                {
+                  "itemId": "item_spicy_snack",
+                  "mode": "keep",
+                  "priceCents": 100,
+                  "applied": false
+                }
+              ],
+              "failures": [],
+              "fullySuccessful": true,
+              "intendedQuantity": 12,
+              "revalidatedQuantity": 12,
+              "unfulfilledQuantity": 0,
+              "completeIntent": true
+            }
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": {
+                "id": "player_work_1",
+                "complete": true,
+                "moved": 12,
+                "intended": 12,
+                "shortfall": 0
+              }
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 10,
+              "y": 24
+            },
+            "targetVisible": false
+          },
+          "canMove": true,
+          "canExit": true,
+          "owner": null,
+          "release": "unoccupied"
+        },
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 1,
+          "busy": false,
+          "currentMinute": 562,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 3,
+            "active": 2,
+            "served": 1,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 1,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "completed": 1,
+        "wallet": 97480,
+        "sales": [
+          {
+            "transactionId": "sale:store_order_shop_main_customer_000002_1",
+            "type": "sale",
+            "fingerprint": "[\"sale\",\"store_order_shop_main_customer_000002_1\"]",
+            "orderId": "store_order_shop_main_customer_000002_1",
+            "revenueCents": 300,
+            "costOfGoodsSoldCents": 195
+          }
+        ],
+        "paused": true
+      }
+    },
+    {
+      "label": "no page/network errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "url": "http://127.0.0.1:18037/town-shop-039a0/"
+}
