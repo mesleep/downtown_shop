@@ -1,0 +1,4675 @@
+{
+  "checks": [
+    {
+      "label": "real v20 starts closed with one cashier",
+      "pass": true,
+      "detail": {
+        "mode": "employee-procurement-v1",
+        "time": {
+          "dayIndex": 0,
+          "minuteOfDay": 480
+        },
+        "minute": 480,
+        "shop": "closed",
+        "wallet": 12000,
+        "warehouse": 0,
+        "shelf": 0,
+        "ledger": [],
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 480,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "id": "employee_young_clerk",
+        "task": "idle",
+        "worker": {
+          "endurance": {
+            "staminaUnits": 10000,
+            "capacityUnits": 10000,
+            "staminaBps": 10000,
+            "phase": "available",
+            "forcedRest": false,
+            "warning": false,
+            "reserveExhausted": false,
+            "restMinutes": 0,
+            "slotId": null,
+            "canResume": false,
+            "workload": {
+              "dayIndex": 0,
+              "activeMinutes": 0,
+              "loadUnits": 0,
+              "roleMinutes": {
+                "cashier": 0,
+                "restock": 0,
+                "consultation": 0,
+                "cook": 0,
+                "service": 0
+              },
+              "actualSwitches": 0,
+              "restMinutes": 0,
+              "lastWorkRole": null
+            },
+            "consecutiveOverloadDays": 0
+          },
+          "task": "idle",
+          "onDuty": true,
+          "stationedAtCheckout": false,
+          "work": {
+            "phase": "idle",
+            "position": {
+              "x": 472,
+              "y": 56
+            },
+            "motionRevision": 0,
+            "walkTrace": [],
+            "walkSpeedPxPerMinute": 80,
+            "targetShelfId": null,
+            "targetName": null,
+            "statusLabel": "待命"
+          }
+        },
+        "claim": null,
+        "policy": {
+          "actorId": "employee_young_clerk",
+          "orderedRoles": [
+            "cashier"
+          ],
+          "primaryUnavailableSinceMinute": null,
+          "returnPendingRole": null
+        },
+        "outsideActors": [
+          "employee_young_clerk"
+        ],
+        "orders": [],
+        "p": null,
+        "paused": false,
+        "panel": null,
+        "stats": {
+          "arrivals": 0,
+          "active": 0,
+          "served": 0,
+          "waiting": 0,
+          "leftByReason": {
+            "out_of_stock": 0,
+            "price_too_high": 0,
+            "budget_insufficient": 0,
+            "no_matching_items": 0,
+            "patience_exhausted": 0,
+            "queue_timeout": 0,
+            "service_interrupted": 0,
+            "store_closing": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "fixture purchase moved by real worker actual restock (no direct stock transfer)",
+      "pass": true,
+      "detail": {
+        "minute": 538,
+        "ledger": [
+          {
+            "entryId": "entry:purchase:proc-ui-stock-fixture",
+            "transactionId": "purchase:proc-ui-stock-fixture",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 480
+            },
+            "type": "purchase",
+            "cashDeltaCents": -2400,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          }
+        ]
+      }
+    },
+    {
+      "label": "actual store opens and cashier receives genuine checkout order",
+      "pass": true,
+      "detail": {
+        "minute": 585,
+        "active": {
+          "customerId": "customer_000001",
+          "orderId": "store_order_shop_main_customer_000001_1",
+          "paymentMethod": "cash",
+          "startedAtMinute": 585,
+          "completesAtMinute": 598,
+          "lockedSpeedBps": 9530,
+          "lockedDurationMinutes": 13,
+          "totalCents": 100,
+          "lines": [
+            {
+              "itemId": "item_eraser",
+              "quantity": 1,
+              "unitPriceCents": 100
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "entry via selected staff management uses real worker and does not pause",
+      "pass": true,
+      "detail": {
+        "mode": "employee-procurement-v1",
+        "time": {
+          "dayIndex": 0,
+          "minuteOfDay": 585
+        },
+        "minute": 585,
+        "shop": "open",
+        "wallet": 9600,
+        "warehouse": 0,
+        "shelf": 36,
+        "ledger": [
+          {
+            "entryId": "entry:purchase:proc-ui-stock-fixture",
+            "transactionId": "purchase:proc-ui-stock-fixture",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 480
+            },
+            "type": "purchase",
+            "cashDeltaCents": -2400,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "checkout": {
+          "stationOccupied": true,
+          "occupiedBy": "employee_young_clerk",
+          "active": {
+            "customerId": "customer_000001",
+            "orderId": "store_order_shop_main_customer_000001_1",
+            "paymentMethod": "cash",
+            "startedAtMinute": 585,
+            "completesAtMinute": 598,
+            "lockedSpeedBps": 9530,
+            "lockedDurationMinutes": 13,
+            "totalCents": 100,
+            "lines": [
+              {
+                "itemId": "item_eraser",
+                "quantity": 1,
+                "unitPriceCents": 100
+              }
+            ]
+          },
+          "waitingCount": 1,
+          "completedCount": 0,
+          "busy": true,
+          "currentMinute": 585,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 2,
+            "active": 2,
+            "served": 0,
+            "waiting": 1,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "id": "employee_young_clerk",
+        "task": "cashier",
+        "worker": {
+          "endurance": {
+            "staminaUnits": 8658,
+            "capacityUnits": 10000,
+            "staminaBps": 8658,
+            "phase": "available",
+            "forcedRest": false,
+            "warning": false,
+            "reserveExhausted": false,
+            "restMinutes": 0,
+            "slotId": null,
+            "canResume": false,
+            "workload": {
+              "dayIndex": 0,
+              "activeMinutes": 66,
+              "loadUnits": 1342,
+              "roleMinutes": {
+                "cashier": 8,
+                "restock": 58,
+                "consultation": 0,
+                "cook": 0,
+                "service": 0
+              },
+              "actualSwitches": 1,
+              "restMinutes": 0,
+              "lastWorkRole": "cashier"
+            },
+            "consecutiveOverloadDays": 0
+          },
+          "task": "cashier",
+          "onDuty": true,
+          "stationedAtCheckout": true,
+          "work": {
+            "phase": "cashier_ready",
+            "position": {
+              "x": 712,
+              "y": 312
+            },
+            "motionRevision": 241,
+            "walkTrace": [],
+            "walkSpeedPxPerMinute": 76.24,
+            "targetShelfId": null,
+            "targetName": null,
+            "statusLabel": "在台"
+          }
+        },
+        "claim": {
+          "actorId": "employee_young_clerk",
+          "role": "cashier",
+          "jobKey": "checkout:shop_main",
+          "targetId": "checkout_counter",
+          "claimedAtMinute": 576,
+          "lastProgressMinute": 583,
+          "phase": "in_progress",
+          "drainReason": null
+        },
+        "policy": {
+          "actorId": "employee_young_clerk",
+          "orderedRoles": [
+            "cashier"
+          ],
+          "primaryUnavailableSinceMinute": null,
+          "returnPendingRole": null
+        },
+        "outsideActors": [
+          "employee_young_clerk"
+        ],
+        "orders": [],
+        "p": null,
+        "paused": false,
+        "panel": "procurement",
+        "stats": {
+          "arrivals": 2,
+          "active": 2,
+          "served": 0,
+          "waiting": 1,
+          "leftByReason": {
+            "out_of_stock": 0,
+            "price_too_high": 0,
+            "budget_insufficient": 0,
+            "no_matching_items": 0,
+            "patience_exhausted": 0,
+            "queue_timeout": 0,
+            "service_interrupted": 0,
+            "store_closing": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "UI actual selected qty and budget/return notice",
+      "pass": true,
+      "detail": [
+        "资金 ¥96.00 · 库存 36 件",
+        "5 件　¥4.70",
+        "预算 ¥4.70",
+        "资金 ¥96.00　仓库余量 200 件",
+        "往返 63 分",
+        "到仓付款 · 不锁资金/仓位 · 不自动上架"
+      ]
+    },
+    {
+      "label": "under-budget draft rejected without order",
+      "pass": true,
+      "detail": [
+        "你",
+        "年轻店员·在台",
+        "收银台",
+        "库存区",
+        "待扩建",
+        "日用品货架",
+        "零食货架",
+        "文具货架",
+        "出口",
+        "E  回到老街",
+        "第1年 · 春1日",
+        "09:46  晴",
+        "营业中",
+        "资金 ¥96.00 · 库存 36 件",
+        "暂停（空格）",
+        "调试 ▾",
+        "存档",
+        "店面",
+        "♪ 开",
+        "",
+        "信任 -1，店员继续值班",
+        "",
+        "委派采购",
+        "关闭",
+        "采购清单",
+        "采购订单 0",
+        "‹",
+        "农贸市场批发商",
+        "›",
+        "已选",
+        "瓶装矿泉水",
+        "¥0.94 / 瓶（550ml） · 仓库 0 · 货架 12",
+        "−5",
+        "−",
+        "10",
+        "+",
+        "+5",
+        "辣条",
+        "¥0.55 / 袋 · 仓库 0 · 货架 12",
+        "−5",
+        "−",
+        "0",
+        "+",
+        "+5",
+        "袋装方便面",
+        "¥1.57 / 袋 · 仓库 0 · 货架 0",
+        "−5",
+        "−",
+        "0",
+        "+",
+        "+5",
+        "薯片",
+        "¥2.55 / 袋 · 仓库 0 · 货架 0",
+        "−5",
+        "−",
+        "0",
+        "+",
+        "+5",
+        "饼干",
+        "¥1.79 / 袋 · 仓库 0 · 货架 0",
+        "−5",
+        "−",
+        "0",
+        "+",
+        "+5",
+        "中性笔",
+        "¥0.77 / 支 · 仓库 0 · 货架 0",
+        "−5",
+        "−",
+        "0",
+        "+",
+        "+5",
+        "作业本",
+        "¥0.51 / 本 · 仓库 0 · 货架 0",
+        "−5",
+        "−",
+        "0",
+        "+",
+        "+5",
+        "盒装常温奶",
+        "¥1.79 / 盒 · 仓库 0 · 货架 0",
+        "−5",
+        "−",
+        "0",
+        "+",
+        "+5",
+        "橡皮",
+        "¥0.51 / 块 · 仓库 0 · 货架 12",
+        "−5",
+        "−",
+        "0",
+        "+",
+        "+5",
+        "口香糖",
+        "¥0.85 / 瓶 · 仓库 0 · 货架 0",
+        "−5",
+        "−",
+        "0",
+        "+",
+        "+5",
+        "汤底",
+        "¥0.80 / 份 · 仓库 0 · 货架 0",
+        "−5",
+        "−",
+        "0",
+        "+",
+        "+5",
+        "关东煮丸子",
+        "¥1.00 / 份 · 仓库 0 · 货架 0",
+        "−5",
+        "−",
+        "0",
+        "+",
+        "+5",
+        "香肠",
+        "¥1.40 / 份 · 仓库 0 · 货架 0",
+        "−5",
+        "−",
+        "0",
+        "+",
+        "+5",
+        "热狗面包",
+        "¥0.80 / 份 · 仓库 0 · 货架 0",
+        "−5",
+        "−",
+        "0",
+        "+",
+        "+5",
+        "待加热饭团",
+        "¥2.20 / 份 · 仓库 0 · 货架 0",
+        "−5",
+        "−",
+        "0",
+        "+",
+        "+5",
+        "面条份",
+        "¥1.60 / 份 · 仓库 0 · 货架 0",
+        "−5",
+        "−",
+        "0",
+        "+",
+        "+5",
+        "米饭份",
+        "¥1.90 / 份 · 仓库 0 · 货架 0",
+        "−5",
+        "−",
+        "0",
+        "+",
+        "+5",
+        "拌饭面配料",
+        "¥2.50 / 份 · 仓库 0 · 货架 0",
+        "−5",
+        "−",
+        "0",
+        "+",
+        "+5",
+        "餐用纸巾",
+        "¥0.75 / 包 · 仓库 0 · 货架 0",
+        "−5",
+        "−",
+        "0",
+        "+",
+        "+5",
+        "‹",
+        "年轻店员",
+        "›",
+        "在台",
+        "10 件　¥9.40",
+        "预算 ¥4.40",
+        "− ¥5",
+        "按货款",
+        "+ ¥5",
+        "资金 ¥96.00　仓库余量 200 件",
+        "往返 —",
+        "实际报价超过预算",
+        "到仓付款 · 不锁资金/仓位 · 不自动上架",
+        "确认派去进货"
+      ]
+    },
+    {
+      "label": "real UI request creates unique order without purchase or warehouse mutation",
+      "pass": true,
+      "detail": {
+        "requestId": "ui_procurement_1",
+        "employeeId": "employee_young_clerk",
+        "supplierId": "supplier_market",
+        "lines": [
+          {
+            "itemId": "item_bottled_water",
+            "quantity": 5
+          }
+        ],
+        "budgetCents": 470,
+        "orderId": "employee_procurement_1",
+        "phase": "pending_dispatch",
+        "requestedAt": 586,
+        "startedAt": null,
+        "finishedAt": null,
+        "quoteCents": 470,
+        "marketQuoteCents": null,
+        "actualCostCents": null,
+        "transactionId": null,
+        "cancelRequested": false,
+        "reason": null,
+        "journey": null,
+        "activeMinutes": 0,
+        "walkMinutes": 0,
+        "carryMinutes": 0,
+        "processMinutes": 0,
+        "receiveMinutes": 0
+      }
+    },
+    {
+      "label": "same real employee absent from shop and never checkout operator outside",
+      "pass": true,
+      "detail": {
+        "mode": "employee-procurement-v1",
+        "time": {
+          "dayIndex": 0,
+          "minuteOfDay": 604
+        },
+        "minute": 604,
+        "shop": "open",
+        "wallet": 9700,
+        "warehouse": 0,
+        "shelf": 35,
+        "ledger": [
+          {
+            "entryId": "entry:purchase:proc-ui-stock-fixture",
+            "transactionId": "purchase:proc-ui-stock-fixture",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 480
+            },
+            "type": "purchase",
+            "cashDeltaCents": -2400,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000001_1",
+            "transactionId": "sale:store_order_shop_main_customer_000001_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 598
+            },
+            "type": "sale",
+            "cashDeltaCents": 100,
+            "revenueCents": 100,
+            "costOfGoodsSoldCents": 51,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 1,
+          "completedCount": 1,
+          "busy": false,
+          "currentMinute": 604,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 3,
+            "active": 2,
+            "served": 1,
+            "waiting": 1,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "id": "employee_young_clerk",
+        "task": "idle",
+        "worker": {
+          "endurance": {
+            "staminaUnits": 8340,
+            "capacityUnits": 10000,
+            "staminaBps": 8340,
+            "phase": "available",
+            "forcedRest": false,
+            "warning": false,
+            "reserveExhausted": false,
+            "restMinutes": 0,
+            "slotId": null,
+            "canResume": false,
+            "workload": {
+              "dayIndex": 0,
+              "activeMinutes": 85,
+              "loadUnits": 1660,
+              "roleMinutes": {
+                "cashier": 21,
+                "restock": 58,
+                "consultation": 0,
+                "cook": 0,
+                "service": 6
+              },
+              "actualSwitches": 2,
+              "restMinutes": 0,
+              "lastWorkRole": "service"
+            },
+            "consecutiveOverloadDays": 0
+          },
+          "procurement": {
+            "orderId": "employee_procurement_1",
+            "phase": "outbound",
+            "regionId": "scene_old_street",
+            "position": {
+              "x": 704,
+              "y": 856
+            },
+            "statusLabel": "去市场进货",
+            "remainingMinutes": 59,
+            "progressBps": 923
+          },
+          "task": "idle",
+          "onDuty": true,
+          "stationedAtCheckout": false,
+          "work": {
+            "phase": "idle",
+            "position": {
+              "x": 472,
+              "y": 104
+            },
+            "motionRevision": 247,
+            "walkTrace": [],
+            "walkSpeedPxPerMinute": 75.392,
+            "targetShelfId": null,
+            "targetName": null,
+            "statusLabel": "去市场进货"
+          }
+        },
+        "claim": {
+          "actorId": "employee_young_clerk",
+          "role": "procurement",
+          "jobKey": "procurement:shop_main",
+          "targetId": "employee_procurement_1",
+          "claimedAtMinute": 599,
+          "lastProgressMinute": 604,
+          "phase": "in_progress",
+          "drainReason": null
+        },
+        "policy": {
+          "actorId": "employee_young_clerk",
+          "orderedRoles": [
+            "cashier"
+          ],
+          "primaryUnavailableSinceMinute": 599,
+          "returnPendingRole": null
+        },
+        "outsideActors": [],
+        "orders": [
+          {
+            "requestId": "ui_procurement_1",
+            "employeeId": "employee_young_clerk",
+            "supplierId": "supplier_market",
+            "lines": [
+              {
+                "itemId": "item_bottled_water",
+                "quantity": 5
+              }
+            ],
+            "budgetCents": 470,
+            "orderId": "employee_procurement_1",
+            "phase": "outbound",
+            "requestedAt": 586,
+            "startedAt": 599,
+            "finishedAt": null,
+            "quoteCents": 470,
+            "marketQuoteCents": null,
+            "actualCostCents": null,
+            "transactionId": null,
+            "cancelRequested": false,
+            "reason": null,
+            "journey": {
+              "route": {
+                "revision": "market-walk-v1",
+                "legs": [
+                  {
+                    "id": "shop_out",
+                    "regionId": "scene_shop",
+                    "points": [
+                      {
+                        "x": 712,
+                        "y": 312
+                      },
+                      {
+                        "x": 696,
+                        "y": 312
+                      },
+                      {
+                        "x": 680,
+                        "y": 312
+                      },
+                      {
+                        "x": 664,
+                        "y": 312
+                      },
+                      {
+                        "x": 648,
+                        "y": 312
+                      },
+                      {
+                        "x": 632,
+                        "y": 312
+                      },
+                      {
+                        "x": 616,
+                        "y": 312
+                      },
+                      {
+                        "x": 600,
+                        "y": 312
+                      },
+                      {
+                        "x": 584,
+                        "y": 312
+                      },
+                      {
+                        "x": 568,
+                        "y": 312
+                      },
+                      {
+                        "x": 552,
+                        "y": 312
+                      },
+                      {
+                        "x": 536,
+                        "y": 312
+                      },
+                      {
+                        "x": 520,
+                        "y": 312
+                      },
+                      {
+                        "x": 520,
+                        "y": 296
+                      },
+                      {
+                        "x": 520,
+                        "y": 280
+                      },
+                      {
+                        "x": 520,
+                        "y": 264
+                      },
+                      {
+                        "x": 520,
+                        "y": 248
+                      },
+                      {
+                        "x": 504,
+                        "y": 248
+                      },
+                      {
+                        "x": 504,
+                        "y": 232
+                      },
+                      {
+                        "x": 488,
+                        "y": 232
+                      },
+                      {
+                        "x": 472,
+                        "y": 232
+                      },
+                      {
+                        "x": 472,
+                        "y": 216
+                      },
+                      {
+                        "x": 472,
+                        "y": 200
+                      },
+                      {
+                        "x": 472,
+                        "y": 184
+                      },
+                      {
+                        "x": 472,
+                        "y": 168
+                      },
+                      {
+                        "x": 472,
+                        "y": 152
+                      },
+                      {
+                        "x": 472,
+                        "y": 136
+                      },
+                      {
+                        "x": 472,
+                        "y": 120
+                      },
+                      {
+                        "x": 472,
+                        "y": 104
+                      }
+                    ],
+                    "portal": {
+                      "doorId": "shop_to_street",
+                      "targetRegionId": "scene_old_street",
+                      "targetSpawnId": "street_from_shop",
+                      "spawn": {
+                        "x": 704,
+                        "y": 856
+                      }
+                    }
+                  },
+                  {
+                    "id": "street_out",
+                    "regionId": "scene_old_street",
+                    "points": [
+                      {
+                        "x": 704,
+                        "y": 856
+                      },
+                      {
+                        "x": 704,
+                        "y": 690
+                      },
+                      {
+                        "x": 1080,
+                        "y": 690
+                      },
+                      {
+                        "x": 1080,
+                        "y": 355
+                      },
+                      {
+                        "x": 1344,
+                        "y": 372
+                      }
+                    ],
+                    "portal": {
+                      "doorId": "street_to_market",
+                      "targetRegionId": "scene_market",
+                      "targetSpawnId": "market_from_street",
+                      "spawn": {
+                        "x": 136,
+                        "y": 416
+                      }
+                    }
+                  },
+                  {
+                    "id": "market_out",
+                    "regionId": "scene_market",
+                    "points": [
+                      {
+                        "x": 136,
+                        "y": 416
+                      },
+                      {
+                        "x": 530,
+                        "y": 416
+                      },
+                      {
+                        "x": 540,
+                        "y": 330
+                      },
+                      {
+                        "x": 650,
+                        "y": 330
+                      }
+                    ],
+                    "portal": null
+                  },
+                  {
+                    "id": "market_return",
+                    "regionId": "scene_market",
+                    "points": [
+                      {
+                        "x": 650,
+                        "y": 330
+                      },
+                      {
+                        "x": 540,
+                        "y": 330
+                      },
+                      {
+                        "x": 530,
+                        "y": 416
+                      },
+                      {
+                        "x": 136,
+                        "y": 416
+                      }
+                    ],
+                    "portal": {
+                      "doorId": "market_to_street",
+                      "targetRegionId": "scene_old_street",
+                      "targetSpawnId": "street_from_market",
+                      "spawn": {
+                        "x": 1344,
+                        "y": 372
+                      }
+                    }
+                  },
+                  {
+                    "id": "street_return",
+                    "regionId": "scene_old_street",
+                    "points": [
+                      {
+                        "x": 1344,
+                        "y": 372
+                      },
+                      {
+                        "x": 1080,
+                        "y": 355
+                      },
+                      {
+                        "x": 1080,
+                        "y": 690
+                      },
+                      {
+                        "x": 704,
+                        "y": 690
+                      },
+                      {
+                        "x": 704,
+                        "y": 856
+                      }
+                    ],
+                    "portal": {
+                      "doorId": "street_to_shop",
+                      "targetRegionId": "scene_shop",
+                      "targetSpawnId": "shop_from_street",
+                      "spawn": {
+                        "x": 480,
+                        "y": 128
+                      }
+                    }
+                  },
+                  {
+                    "id": "shop_return",
+                    "regionId": "scene_shop",
+                    "points": [
+                      {
+                        "x": 480,
+                        "y": 128
+                      },
+                      {
+                        "x": 472,
+                        "y": 120
+                      },
+                      {
+                        "x": 456,
+                        "y": 120
+                      },
+                      {
+                        "x": 440,
+                        "y": 120
+                      },
+                      {
+                        "x": 424,
+                        "y": 120
+                      },
+                      {
+                        "x": 408,
+                        "y": 120
+                      },
+                      {
+                        "x": 392,
+                        "y": 120
+                      },
+                      {
+                        "x": 376,
+                        "y": 120
+                      },
+                      {
+                        "x": 360,
+                        "y": 120
+                      },
+                      {
+                        "x": 360,
+                        "y": 104
+                      },
+                      {
+                        "x": 360,
+                        "y": 88
+                      },
+                      {
+                        "x": 344,
+                        "y": 88
+                      },
+                      {
+                        "x": 344,
+                        "y": 72
+                      },
+                      {
+                        "x": 328,
+                        "y": 72
+                      },
+                      {
+                        "x": 312,
+                        "y": 72
+                      },
+                      {
+                        "x": 296,
+                        "y": 72
+                      },
+                      {
+                        "x": 280,
+                        "y": 72
+                      },
+                      {
+                        "x": 264,
+                        "y": 72
+                      },
+                      {
+                        "x": 248,
+                        "y": 72
+                      },
+                      {
+                        "x": 232,
+                        "y": 72
+                      }
+                    ],
+                    "portal": null
+                  }
+                ],
+                "distance": 4211.566159578719,
+                "marketPoint": {
+                  "x": 650,
+                  "y": 330
+                },
+                "warehousePoint": {
+                  "x": 232,
+                  "y": 72
+                }
+              },
+              "start": {
+                "x": 712,
+                "y": 312
+              },
+              "regionId": "scene_old_street",
+              "position": {
+                "x": 704,
+                "y": 856
+              },
+              "storePosition": {
+                "x": 472,
+                "y": 104
+              },
+              "legIndex": 1,
+              "nextPoint": 1,
+              "serviceRemaining": 0,
+              "abortAt": null
+            },
+            "activeMinutes": 6,
+            "walkMinutes": 6,
+            "carryMinutes": 0,
+            "processMinutes": 0,
+            "receiveMinutes": 0
+          }
+        ],
+        "p": {
+          "orderId": "employee_procurement_1",
+          "phase": "outbound",
+          "regionId": "scene_old_street",
+          "position": {
+            "x": 704,
+            "y": 856
+          },
+          "statusLabel": "去市场进货",
+          "remainingMinutes": 59,
+          "progressBps": 923
+        },
+        "paused": false,
+        "panel": "procurement",
+        "stats": {
+          "arrivals": 3,
+          "active": 2,
+          "served": 1,
+          "waiting": 1,
+          "leftByReason": {
+            "out_of_stock": 0,
+            "price_too_high": 0,
+            "budget_insufficient": 0,
+            "no_matching_items": 0,
+            "patience_exhausted": 0,
+            "queue_timeout": 0,
+            "service_interrupted": 0,
+            "store_closing": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "order UI refreshes actual stage without pausing or charging",
+      "pass": true,
+      "detail": [
+        "你",
+        "收银台",
+        "库存区",
+        "待扩建",
+        "日用品货架",
+        "零食货架",
+        "文具货架",
+        "出口",
+        "E  回到老街",
+        "第1年 · 春1日",
+        "10:04  晴",
+        "营业中",
+        "资金 ¥97.00 · 库存 35 件",
+        "暂停（空格）",
+        "调试 ▾",
+        "存档",
+        "店面",
+        "♪ 开",
+        "",
+        "信任 -1，店员继续值班",
+        "",
+        "委派采购",
+        "关闭",
+        "采购清单",
+        "采购订单 1",
+        "刷新",
+        "年轻店员 · 农贸市场批发商    前往市场",
+        "交接",
+        "出门",
+        "市场",
+        "返店",
+        "入仓",
+        "5 件　预算 ¥4.70　预估 ¥4.70",
+        "预计剩余 59 分　已用 6 分 未付款",
+        "取消采购",
+        "已派单，员工交接后出发"
+      ]
+    },
+    {
+      "label": "actual external trip reaches market with no warehouse delivery",
+      "pass": true,
+      "detail": {
+        "mode": "employee-procurement-v1",
+        "time": {
+          "dayIndex": 0,
+          "minuteOfDay": 628
+        },
+        "minute": 628,
+        "shop": "open",
+        "wallet": 9700,
+        "warehouse": 0,
+        "shelf": 35,
+        "ledger": [
+          {
+            "entryId": "entry:purchase:proc-ui-stock-fixture",
+            "transactionId": "purchase:proc-ui-stock-fixture",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 480
+            },
+            "type": "purchase",
+            "cashDeltaCents": -2400,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000001_1",
+            "transactionId": "sale:store_order_shop_main_customer_000001_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 598
+            },
+            "type": "sale",
+            "cashDeltaCents": 100,
+            "revenueCents": 100,
+            "costOfGoodsSoldCents": 51,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 1,
+          "completedCount": 1,
+          "busy": false,
+          "currentMinute": 628,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 3,
+            "active": 1,
+            "served": 1,
+            "waiting": 1,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 1,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "id": "employee_young_clerk",
+        "task": "idle",
+        "worker": {
+          "endurance": {
+            "staminaUnits": 8004,
+            "capacityUnits": 10000,
+            "staminaBps": 8004,
+            "phase": "available",
+            "forcedRest": false,
+            "warning": false,
+            "reserveExhausted": false,
+            "restMinutes": 0,
+            "slotId": null,
+            "canResume": false,
+            "workload": {
+              "dayIndex": 0,
+              "activeMinutes": 109,
+              "loadUnits": 1996,
+              "roleMinutes": {
+                "cashier": 21,
+                "restock": 58,
+                "consultation": 0,
+                "cook": 0,
+                "service": 30
+              },
+              "actualSwitches": 2,
+              "restMinutes": 0,
+              "lastWorkRole": "service"
+            },
+            "consecutiveOverloadDays": 0
+          },
+          "procurement": {
+            "orderId": "employee_procurement_1",
+            "phase": "market_processing",
+            "regionId": "scene_market",
+            "position": {
+              "x": 650,
+              "y": 330
+            },
+            "statusLabel": "市场办理采购",
+            "remainingMinutes": 36,
+            "progressBps": 4545
+          },
+          "task": "idle",
+          "onDuty": true,
+          "stationedAtCheckout": false,
+          "work": {
+            "phase": "idle",
+            "position": {
+              "x": 472,
+              "y": 104
+            },
+            "motionRevision": 271,
+            "walkTrace": [],
+            "walkSpeedPxPerMinute": 74.448,
+            "targetShelfId": null,
+            "targetName": null,
+            "statusLabel": "市场办理采购"
+          }
+        },
+        "claim": {
+          "actorId": "employee_young_clerk",
+          "role": "procurement",
+          "jobKey": "procurement:shop_main",
+          "targetId": "employee_procurement_1",
+          "claimedAtMinute": 599,
+          "lastProgressMinute": 628,
+          "phase": "in_progress",
+          "drainReason": null
+        },
+        "policy": {
+          "actorId": "employee_young_clerk",
+          "orderedRoles": [
+            "cashier"
+          ],
+          "primaryUnavailableSinceMinute": 599,
+          "returnPendingRole": null
+        },
+        "outsideActors": [],
+        "orders": [
+          {
+            "requestId": "ui_procurement_1",
+            "employeeId": "employee_young_clerk",
+            "supplierId": "supplier_market",
+            "lines": [
+              {
+                "itemId": "item_bottled_water",
+                "quantity": 5
+              }
+            ],
+            "budgetCents": 470,
+            "orderId": "employee_procurement_1",
+            "phase": "market_processing",
+            "requestedAt": 586,
+            "startedAt": 599,
+            "finishedAt": null,
+            "quoteCents": 470,
+            "marketQuoteCents": null,
+            "actualCostCents": null,
+            "transactionId": null,
+            "cancelRequested": false,
+            "reason": null,
+            "journey": {
+              "route": {
+                "revision": "market-walk-v1",
+                "legs": [
+                  {
+                    "id": "shop_out",
+                    "regionId": "scene_shop",
+                    "points": [
+                      {
+                        "x": 712,
+                        "y": 312
+                      },
+                      {
+                        "x": 696,
+                        "y": 312
+                      },
+                      {
+                        "x": 680,
+                        "y": 312
+                      },
+                      {
+                        "x": 664,
+                        "y": 312
+                      },
+                      {
+                        "x": 648,
+                        "y": 312
+                      },
+                      {
+                        "x": 632,
+                        "y": 312
+                      },
+                      {
+                        "x": 616,
+                        "y": 312
+                      },
+                      {
+                        "x": 600,
+                        "y": 312
+                      },
+                      {
+                        "x": 584,
+                        "y": 312
+                      },
+                      {
+                        "x": 568,
+                        "y": 312
+                      },
+                      {
+                        "x": 552,
+                        "y": 312
+                      },
+                      {
+                        "x": 536,
+                        "y": 312
+                      },
+                      {
+                        "x": 520,
+                        "y": 312
+                      },
+                      {
+                        "x": 520,
+                        "y": 296
+                      },
+                      {
+                        "x": 520,
+                        "y": 280
+                      },
+                      {
+                        "x": 520,
+                        "y": 264
+                      },
+                      {
+                        "x": 520,
+                        "y": 248
+                      },
+                      {
+                        "x": 504,
+                        "y": 248
+                      },
+                      {
+                        "x": 504,
+                        "y": 232
+                      },
+                      {
+                        "x": 488,
+                        "y": 232
+                      },
+                      {
+                        "x": 472,
+                        "y": 232
+                      },
+                      {
+                        "x": 472,
+                        "y": 216
+                      },
+                      {
+                        "x": 472,
+                        "y": 200
+                      },
+                      {
+                        "x": 472,
+                        "y": 184
+                      },
+                      {
+                        "x": 472,
+                        "y": 168
+                      },
+                      {
+                        "x": 472,
+                        "y": 152
+                      },
+                      {
+                        "x": 472,
+                        "y": 136
+                      },
+                      {
+                        "x": 472,
+                        "y": 120
+                      },
+                      {
+                        "x": 472,
+                        "y": 104
+                      }
+                    ],
+                    "portal": {
+                      "doorId": "shop_to_street",
+                      "targetRegionId": "scene_old_street",
+                      "targetSpawnId": "street_from_shop",
+                      "spawn": {
+                        "x": 704,
+                        "y": 856
+                      }
+                    }
+                  },
+                  {
+                    "id": "street_out",
+                    "regionId": "scene_old_street",
+                    "points": [
+                      {
+                        "x": 704,
+                        "y": 856
+                      },
+                      {
+                        "x": 704,
+                        "y": 690
+                      },
+                      {
+                        "x": 1080,
+                        "y": 690
+                      },
+                      {
+                        "x": 1080,
+                        "y": 355
+                      },
+                      {
+                        "x": 1344,
+                        "y": 372
+                      }
+                    ],
+                    "portal": {
+                      "doorId": "street_to_market",
+                      "targetRegionId": "scene_market",
+                      "targetSpawnId": "market_from_street",
+                      "spawn": {
+                        "x": 136,
+                        "y": 416
+                      }
+                    }
+                  },
+                  {
+                    "id": "market_out",
+                    "regionId": "scene_market",
+                    "points": [
+                      {
+                        "x": 136,
+                        "y": 416
+                      },
+                      {
+                        "x": 530,
+                        "y": 416
+                      },
+                      {
+                        "x": 540,
+                        "y": 330
+                      },
+                      {
+                        "x": 650,
+                        "y": 330
+                      }
+                    ],
+                    "portal": null
+                  },
+                  {
+                    "id": "market_return",
+                    "regionId": "scene_market",
+                    "points": [
+                      {
+                        "x": 650,
+                        "y": 330
+                      },
+                      {
+                        "x": 540,
+                        "y": 330
+                      },
+                      {
+                        "x": 530,
+                        "y": 416
+                      },
+                      {
+                        "x": 136,
+                        "y": 416
+                      }
+                    ],
+                    "portal": {
+                      "doorId": "market_to_street",
+                      "targetRegionId": "scene_old_street",
+                      "targetSpawnId": "street_from_market",
+                      "spawn": {
+                        "x": 1344,
+                        "y": 372
+                      }
+                    }
+                  },
+                  {
+                    "id": "street_return",
+                    "regionId": "scene_old_street",
+                    "points": [
+                      {
+                        "x": 1344,
+                        "y": 372
+                      },
+                      {
+                        "x": 1080,
+                        "y": 355
+                      },
+                      {
+                        "x": 1080,
+                        "y": 690
+                      },
+                      {
+                        "x": 704,
+                        "y": 690
+                      },
+                      {
+                        "x": 704,
+                        "y": 856
+                      }
+                    ],
+                    "portal": {
+                      "doorId": "street_to_shop",
+                      "targetRegionId": "scene_shop",
+                      "targetSpawnId": "shop_from_street",
+                      "spawn": {
+                        "x": 480,
+                        "y": 128
+                      }
+                    }
+                  },
+                  {
+                    "id": "shop_return",
+                    "regionId": "scene_shop",
+                    "points": [
+                      {
+                        "x": 480,
+                        "y": 128
+                      },
+                      {
+                        "x": 472,
+                        "y": 120
+                      },
+                      {
+                        "x": 456,
+                        "y": 120
+                      },
+                      {
+                        "x": 440,
+                        "y": 120
+                      },
+                      {
+                        "x": 424,
+                        "y": 120
+                      },
+                      {
+                        "x": 408,
+                        "y": 120
+                      },
+                      {
+                        "x": 392,
+                        "y": 120
+                      },
+                      {
+                        "x": 376,
+                        "y": 120
+                      },
+                      {
+                        "x": 360,
+                        "y": 120
+                      },
+                      {
+                        "x": 360,
+                        "y": 104
+                      },
+                      {
+                        "x": 360,
+                        "y": 88
+                      },
+                      {
+                        "x": 344,
+                        "y": 88
+                      },
+                      {
+                        "x": 344,
+                        "y": 72
+                      },
+                      {
+                        "x": 328,
+                        "y": 72
+                      },
+                      {
+                        "x": 312,
+                        "y": 72
+                      },
+                      {
+                        "x": 296,
+                        "y": 72
+                      },
+                      {
+                        "x": 280,
+                        "y": 72
+                      },
+                      {
+                        "x": 264,
+                        "y": 72
+                      },
+                      {
+                        "x": 248,
+                        "y": 72
+                      },
+                      {
+                        "x": 232,
+                        "y": 72
+                      }
+                    ],
+                    "portal": null
+                  }
+                ],
+                "distance": 4211.566159578719,
+                "marketPoint": {
+                  "x": 650,
+                  "y": 330
+                },
+                "warehousePoint": {
+                  "x": 232,
+                  "y": 72
+                }
+              },
+              "start": {
+                "x": 712,
+                "y": 312
+              },
+              "regionId": "scene_market",
+              "position": {
+                "x": 650,
+                "y": 330
+              },
+              "storePosition": {
+                "x": 472,
+                "y": 104
+              },
+              "legIndex": 2,
+              "nextPoint": 4,
+              "serviceRemaining": 5,
+              "abortAt": null
+            },
+            "activeMinutes": 30,
+            "walkMinutes": 30,
+            "carryMinutes": 0,
+            "processMinutes": 0,
+            "receiveMinutes": 0
+          }
+        ],
+        "p": {
+          "orderId": "employee_procurement_1",
+          "phase": "market_processing",
+          "regionId": "scene_market",
+          "position": {
+            "x": 650,
+            "y": 330
+          },
+          "statusLabel": "市场办理采购",
+          "remainingMinutes": 36,
+          "progressBps": 4545
+        },
+        "paused": false,
+        "panel": null,
+        "stats": {
+          "arrivals": 3,
+          "active": 1,
+          "served": 1,
+          "waiting": 1,
+          "leftByReason": {
+            "out_of_stock": 0,
+            "price_too_high": 0,
+            "budget_insufficient": 0,
+            "no_matching_items": 0,
+            "patience_exhausted": 0,
+            "queue_timeout": 1,
+            "service_interrupted": 0,
+            "store_closing": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "actual v20 saved mid-trip with separate slot",
+      "pass": true,
+      "detail": {
+        "requestId": "ui_procurement_1",
+        "employeeId": "employee_young_clerk",
+        "supplierId": "supplier_market",
+        "lines": [
+          {
+            "itemId": "item_bottled_water",
+            "quantity": 5
+          }
+        ],
+        "budgetCents": 470,
+        "orderId": "employee_procurement_1",
+        "phase": "market_processing",
+        "requestedAt": 586,
+        "startedAt": 599,
+        "finishedAt": null,
+        "quoteCents": 470,
+        "marketQuoteCents": null,
+        "actualCostCents": null,
+        "transactionId": null,
+        "cancelRequested": false,
+        "reason": null,
+        "journey": {
+          "route": {
+            "revision": "market-walk-v1",
+            "legs": [
+              {
+                "id": "shop_out",
+                "regionId": "scene_shop",
+                "points": [
+                  {
+                    "x": 712,
+                    "y": 312
+                  },
+                  {
+                    "x": 696,
+                    "y": 312
+                  },
+                  {
+                    "x": 680,
+                    "y": 312
+                  },
+                  {
+                    "x": 664,
+                    "y": 312
+                  },
+                  {
+                    "x": 648,
+                    "y": 312
+                  },
+                  {
+                    "x": 632,
+                    "y": 312
+                  },
+                  {
+                    "x": 616,
+                    "y": 312
+                  },
+                  {
+                    "x": 600,
+                    "y": 312
+                  },
+                  {
+                    "x": 584,
+                    "y": 312
+                  },
+                  {
+                    "x": 568,
+                    "y": 312
+                  },
+                  {
+                    "x": 552,
+                    "y": 312
+                  },
+                  {
+                    "x": 536,
+                    "y": 312
+                  },
+                  {
+                    "x": 520,
+                    "y": 312
+                  },
+                  {
+                    "x": 520,
+                    "y": 296
+                  },
+                  {
+                    "x": 520,
+                    "y": 280
+                  },
+                  {
+                    "x": 520,
+                    "y": 264
+                  },
+                  {
+                    "x": 520,
+                    "y": 248
+                  },
+                  {
+                    "x": 504,
+                    "y": 248
+                  },
+                  {
+                    "x": 504,
+                    "y": 232
+                  },
+                  {
+                    "x": 488,
+                    "y": 232
+                  },
+                  {
+                    "x": 472,
+                    "y": 232
+                  },
+                  {
+                    "x": 472,
+                    "y": 216
+                  },
+                  {
+                    "x": 472,
+                    "y": 200
+                  },
+                  {
+                    "x": 472,
+                    "y": 184
+                  },
+                  {
+                    "x": 472,
+                    "y": 168
+                  },
+                  {
+                    "x": 472,
+                    "y": 152
+                  },
+                  {
+                    "x": 472,
+                    "y": 136
+                  },
+                  {
+                    "x": 472,
+                    "y": 120
+                  },
+                  {
+                    "x": 472,
+                    "y": 104
+                  }
+                ],
+                "portal": {
+                  "doorId": "shop_to_street",
+                  "targetRegionId": "scene_old_street",
+                  "targetSpawnId": "street_from_shop",
+                  "spawn": {
+                    "x": 704,
+                    "y": 856
+                  }
+                }
+              },
+              {
+                "id": "street_out",
+                "regionId": "scene_old_street",
+                "points": [
+                  {
+                    "x": 704,
+                    "y": 856
+                  },
+                  {
+                    "x": 704,
+                    "y": 690
+                  },
+                  {
+                    "x": 1080,
+                    "y": 690
+                  },
+                  {
+                    "x": 1080,
+                    "y": 355
+                  },
+                  {
+                    "x": 1344,
+                    "y": 372
+                  }
+                ],
+                "portal": {
+                  "doorId": "street_to_market",
+                  "targetRegionId": "scene_market",
+                  "targetSpawnId": "market_from_street",
+                  "spawn": {
+                    "x": 136,
+                    "y": 416
+                  }
+                }
+              },
+              {
+                "id": "market_out",
+                "regionId": "scene_market",
+                "points": [
+                  {
+                    "x": 136,
+                    "y": 416
+                  },
+                  {
+                    "x": 530,
+                    "y": 416
+                  },
+                  {
+                    "x": 540,
+                    "y": 330
+                  },
+                  {
+                    "x": 650,
+                    "y": 330
+                  }
+                ],
+                "portal": null
+              },
+              {
+                "id": "market_return",
+                "regionId": "scene_market",
+                "points": [
+                  {
+                    "x": 650,
+                    "y": 330
+                  },
+                  {
+                    "x": 540,
+                    "y": 330
+                  },
+                  {
+                    "x": 530,
+                    "y": 416
+                  },
+                  {
+                    "x": 136,
+                    "y": 416
+                  }
+                ],
+                "portal": {
+                  "doorId": "market_to_street",
+                  "targetRegionId": "scene_old_street",
+                  "targetSpawnId": "street_from_market",
+                  "spawn": {
+                    "x": 1344,
+                    "y": 372
+                  }
+                }
+              },
+              {
+                "id": "street_return",
+                "regionId": "scene_old_street",
+                "points": [
+                  {
+                    "x": 1344,
+                    "y": 372
+                  },
+                  {
+                    "x": 1080,
+                    "y": 355
+                  },
+                  {
+                    "x": 1080,
+                    "y": 690
+                  },
+                  {
+                    "x": 704,
+                    "y": 690
+                  },
+                  {
+                    "x": 704,
+                    "y": 856
+                  }
+                ],
+                "portal": {
+                  "doorId": "street_to_shop",
+                  "targetRegionId": "scene_shop",
+                  "targetSpawnId": "shop_from_street",
+                  "spawn": {
+                    "x": 480,
+                    "y": 128
+                  }
+                }
+              },
+              {
+                "id": "shop_return",
+                "regionId": "scene_shop",
+                "points": [
+                  {
+                    "x": 480,
+                    "y": 128
+                  },
+                  {
+                    "x": 472,
+                    "y": 120
+                  },
+                  {
+                    "x": 456,
+                    "y": 120
+                  },
+                  {
+                    "x": 440,
+                    "y": 120
+                  },
+                  {
+                    "x": 424,
+                    "y": 120
+                  },
+                  {
+                    "x": 408,
+                    "y": 120
+                  },
+                  {
+                    "x": 392,
+                    "y": 120
+                  },
+                  {
+                    "x": 376,
+                    "y": 120
+                  },
+                  {
+                    "x": 360,
+                    "y": 120
+                  },
+                  {
+                    "x": 360,
+                    "y": 104
+                  },
+                  {
+                    "x": 360,
+                    "y": 88
+                  },
+                  {
+                    "x": 344,
+                    "y": 88
+                  },
+                  {
+                    "x": 344,
+                    "y": 72
+                  },
+                  {
+                    "x": 328,
+                    "y": 72
+                  },
+                  {
+                    "x": 312,
+                    "y": 72
+                  },
+                  {
+                    "x": 296,
+                    "y": 72
+                  },
+                  {
+                    "x": 280,
+                    "y": 72
+                  },
+                  {
+                    "x": 264,
+                    "y": 72
+                  },
+                  {
+                    "x": 248,
+                    "y": 72
+                  },
+                  {
+                    "x": 232,
+                    "y": 72
+                  }
+                ],
+                "portal": null
+              }
+            ],
+            "distance": 4211.566159578719,
+            "marketPoint": {
+              "x": 650,
+              "y": 330
+            },
+            "warehousePoint": {
+              "x": 232,
+              "y": 72
+            }
+          },
+          "start": {
+            "x": 712,
+            "y": 312
+          },
+          "regionId": "scene_market",
+          "position": {
+            "x": 650,
+            "y": 330
+          },
+          "storePosition": {
+            "x": 472,
+            "y": 104
+          },
+          "legIndex": 2,
+          "nextPoint": 4,
+          "serviceRemaining": 5,
+          "abortAt": null
+        },
+        "activeMinutes": 30,
+        "walkMinutes": 30,
+        "carryMinutes": 0,
+        "processMinutes": 0,
+        "receiveMinutes": 0
+      }
+    },
+    {
+      "label": "actual browser reload retains same live procurement ID",
+      "pass": true,
+      "detail": {
+        "mode": "employee-procurement-v1",
+        "time": {
+          "dayIndex": 0,
+          "minuteOfDay": 629
+        },
+        "minute": 629,
+        "shop": "open",
+        "wallet": 9700,
+        "warehouse": 0,
+        "shelf": 35,
+        "ledger": [
+          {
+            "entryId": "entry:purchase:proc-ui-stock-fixture",
+            "transactionId": "purchase:proc-ui-stock-fixture",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 480
+            },
+            "type": "purchase",
+            "cashDeltaCents": -2400,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000001_1",
+            "transactionId": "sale:store_order_shop_main_customer_000001_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 598
+            },
+            "type": "sale",
+            "cashDeltaCents": 100,
+            "revenueCents": 100,
+            "costOfGoodsSoldCents": 51,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 1,
+          "completedCount": 1,
+          "busy": false,
+          "currentMinute": 629,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 3,
+            "active": 1,
+            "served": 1,
+            "waiting": 1,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 1,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "id": "employee_young_clerk",
+        "task": "idle",
+        "worker": {
+          "endurance": {
+            "staminaUnits": 7988,
+            "capacityUnits": 10000,
+            "staminaBps": 7988,
+            "phase": "available",
+            "forcedRest": false,
+            "warning": false,
+            "reserveExhausted": false,
+            "restMinutes": 0,
+            "slotId": null,
+            "canResume": false,
+            "workload": {
+              "dayIndex": 0,
+              "activeMinutes": 110,
+              "loadUnits": 2012,
+              "roleMinutes": {
+                "cashier": 21,
+                "restock": 58,
+                "consultation": 0,
+                "cook": 0,
+                "service": 31
+              },
+              "actualSwitches": 2,
+              "restMinutes": 0,
+              "lastWorkRole": "service"
+            },
+            "consecutiveOverloadDays": 0
+          },
+          "procurement": {
+            "orderId": "employee_procurement_1",
+            "phase": "market_processing",
+            "regionId": "scene_market",
+            "position": {
+              "x": 650,
+              "y": 330
+            },
+            "statusLabel": "市场办理采购",
+            "remainingMinutes": 35,
+            "progressBps": 4697
+          },
+          "task": "idle",
+          "onDuty": true,
+          "stationedAtCheckout": false,
+          "work": {
+            "phase": "idle",
+            "position": {
+              "x": 472,
+              "y": 104
+            },
+            "motionRevision": 1,
+            "walkTrace": [],
+            "walkSpeedPxPerMinute": 74.408,
+            "targetShelfId": null,
+            "targetName": null,
+            "statusLabel": "市场办理采购"
+          }
+        },
+        "claim": {
+          "actorId": "employee_young_clerk",
+          "role": "procurement",
+          "jobKey": "procurement:shop_main",
+          "targetId": "employee_procurement_1",
+          "claimedAtMinute": 599,
+          "lastProgressMinute": 629,
+          "phase": "in_progress",
+          "drainReason": null
+        },
+        "policy": {
+          "actorId": "employee_young_clerk",
+          "orderedRoles": [
+            "cashier"
+          ],
+          "primaryUnavailableSinceMinute": 599,
+          "returnPendingRole": null
+        },
+        "outsideActors": [],
+        "orders": [
+          {
+            "requestId": "ui_procurement_1",
+            "employeeId": "employee_young_clerk",
+            "supplierId": "supplier_market",
+            "lines": [
+              {
+                "itemId": "item_bottled_water",
+                "quantity": 5
+              }
+            ],
+            "budgetCents": 470,
+            "orderId": "employee_procurement_1",
+            "phase": "market_processing",
+            "requestedAt": 586,
+            "startedAt": 599,
+            "finishedAt": null,
+            "quoteCents": 470,
+            "marketQuoteCents": null,
+            "actualCostCents": null,
+            "transactionId": null,
+            "cancelRequested": false,
+            "reason": null,
+            "journey": {
+              "route": {
+                "revision": "market-walk-v1",
+                "legs": [
+                  {
+                    "id": "shop_out",
+                    "regionId": "scene_shop",
+                    "points": [
+                      {
+                        "x": 712,
+                        "y": 312
+                      },
+                      {
+                        "x": 696,
+                        "y": 312
+                      },
+                      {
+                        "x": 680,
+                        "y": 312
+                      },
+                      {
+                        "x": 664,
+                        "y": 312
+                      },
+                      {
+                        "x": 648,
+                        "y": 312
+                      },
+                      {
+                        "x": 632,
+                        "y": 312
+                      },
+                      {
+                        "x": 616,
+                        "y": 312
+                      },
+                      {
+                        "x": 600,
+                        "y": 312
+                      },
+                      {
+                        "x": 584,
+                        "y": 312
+                      },
+                      {
+                        "x": 568,
+                        "y": 312
+                      },
+                      {
+                        "x": 552,
+                        "y": 312
+                      },
+                      {
+                        "x": 536,
+                        "y": 312
+                      },
+                      {
+                        "x": 520,
+                        "y": 312
+                      },
+                      {
+                        "x": 520,
+                        "y": 296
+                      },
+                      {
+                        "x": 520,
+                        "y": 280
+                      },
+                      {
+                        "x": 520,
+                        "y": 264
+                      },
+                      {
+                        "x": 520,
+                        "y": 248
+                      },
+                      {
+                        "x": 504,
+                        "y": 248
+                      },
+                      {
+                        "x": 504,
+                        "y": 232
+                      },
+                      {
+                        "x": 488,
+                        "y": 232
+                      },
+                      {
+                        "x": 472,
+                        "y": 232
+                      },
+                      {
+                        "x": 472,
+                        "y": 216
+                      },
+                      {
+                        "x": 472,
+                        "y": 200
+                      },
+                      {
+                        "x": 472,
+                        "y": 184
+                      },
+                      {
+                        "x": 472,
+                        "y": 168
+                      },
+                      {
+                        "x": 472,
+                        "y": 152
+                      },
+                      {
+                        "x": 472,
+                        "y": 136
+                      },
+                      {
+                        "x": 472,
+                        "y": 120
+                      },
+                      {
+                        "x": 472,
+                        "y": 104
+                      }
+                    ],
+                    "portal": {
+                      "doorId": "shop_to_street",
+                      "targetRegionId": "scene_old_street",
+                      "targetSpawnId": "street_from_shop",
+                      "spawn": {
+                        "x": 704,
+                        "y": 856
+                      }
+                    }
+                  },
+                  {
+                    "id": "street_out",
+                    "regionId": "scene_old_street",
+                    "points": [
+                      {
+                        "x": 704,
+                        "y": 856
+                      },
+                      {
+                        "x": 704,
+                        "y": 690
+                      },
+                      {
+                        "x": 1080,
+                        "y": 690
+                      },
+                      {
+                        "x": 1080,
+                        "y": 355
+                      },
+                      {
+                        "x": 1344,
+                        "y": 372
+                      }
+                    ],
+                    "portal": {
+                      "doorId": "street_to_market",
+                      "targetRegionId": "scene_market",
+                      "targetSpawnId": "market_from_street",
+                      "spawn": {
+                        "x": 136,
+                        "y": 416
+                      }
+                    }
+                  },
+                  {
+                    "id": "market_out",
+                    "regionId": "scene_market",
+                    "points": [
+                      {
+                        "x": 136,
+                        "y": 416
+                      },
+                      {
+                        "x": 530,
+                        "y": 416
+                      },
+                      {
+                        "x": 540,
+                        "y": 330
+                      },
+                      {
+                        "x": 650,
+                        "y": 330
+                      }
+                    ],
+                    "portal": null
+                  },
+                  {
+                    "id": "market_return",
+                    "regionId": "scene_market",
+                    "points": [
+                      {
+                        "x": 650,
+                        "y": 330
+                      },
+                      {
+                        "x": 540,
+                        "y": 330
+                      },
+                      {
+                        "x": 530,
+                        "y": 416
+                      },
+                      {
+                        "x": 136,
+                        "y": 416
+                      }
+                    ],
+                    "portal": {
+                      "doorId": "market_to_street",
+                      "targetRegionId": "scene_old_street",
+                      "targetSpawnId": "street_from_market",
+                      "spawn": {
+                        "x": 1344,
+                        "y": 372
+                      }
+                    }
+                  },
+                  {
+                    "id": "street_return",
+                    "regionId": "scene_old_street",
+                    "points": [
+                      {
+                        "x": 1344,
+                        "y": 372
+                      },
+                      {
+                        "x": 1080,
+                        "y": 355
+                      },
+                      {
+                        "x": 1080,
+                        "y": 690
+                      },
+                      {
+                        "x": 704,
+                        "y": 690
+                      },
+                      {
+                        "x": 704,
+                        "y": 856
+                      }
+                    ],
+                    "portal": {
+                      "doorId": "street_to_shop",
+                      "targetRegionId": "scene_shop",
+                      "targetSpawnId": "shop_from_street",
+                      "spawn": {
+                        "x": 480,
+                        "y": 128
+                      }
+                    }
+                  },
+                  {
+                    "id": "shop_return",
+                    "regionId": "scene_shop",
+                    "points": [
+                      {
+                        "x": 480,
+                        "y": 128
+                      },
+                      {
+                        "x": 472,
+                        "y": 120
+                      },
+                      {
+                        "x": 456,
+                        "y": 120
+                      },
+                      {
+                        "x": 440,
+                        "y": 120
+                      },
+                      {
+                        "x": 424,
+                        "y": 120
+                      },
+                      {
+                        "x": 408,
+                        "y": 120
+                      },
+                      {
+                        "x": 392,
+                        "y": 120
+                      },
+                      {
+                        "x": 376,
+                        "y": 120
+                      },
+                      {
+                        "x": 360,
+                        "y": 120
+                      },
+                      {
+                        "x": 360,
+                        "y": 104
+                      },
+                      {
+                        "x": 360,
+                        "y": 88
+                      },
+                      {
+                        "x": 344,
+                        "y": 88
+                      },
+                      {
+                        "x": 344,
+                        "y": 72
+                      },
+                      {
+                        "x": 328,
+                        "y": 72
+                      },
+                      {
+                        "x": 312,
+                        "y": 72
+                      },
+                      {
+                        "x": 296,
+                        "y": 72
+                      },
+                      {
+                        "x": 280,
+                        "y": 72
+                      },
+                      {
+                        "x": 264,
+                        "y": 72
+                      },
+                      {
+                        "x": 248,
+                        "y": 72
+                      },
+                      {
+                        "x": 232,
+                        "y": 72
+                      }
+                    ],
+                    "portal": null
+                  }
+                ],
+                "distance": 4211.566159578719,
+                "marketPoint": {
+                  "x": 650,
+                  "y": 330
+                },
+                "warehousePoint": {
+                  "x": 232,
+                  "y": 72
+                }
+              },
+              "start": {
+                "x": 712,
+                "y": 312
+              },
+              "regionId": "scene_market",
+              "position": {
+                "x": 650,
+                "y": 330
+              },
+              "storePosition": {
+                "x": 472,
+                "y": 104
+              },
+              "legIndex": 2,
+              "nextPoint": 4,
+              "serviceRemaining": 4,
+              "abortAt": null
+            },
+            "activeMinutes": 31,
+            "walkMinutes": 30,
+            "carryMinutes": 0,
+            "processMinutes": 1,
+            "receiveMinutes": 0
+          }
+        ],
+        "p": {
+          "orderId": "employee_procurement_1",
+          "phase": "market_processing",
+          "regionId": "scene_market",
+          "position": {
+            "x": 650,
+            "y": 330
+          },
+          "statusLabel": "市场办理采购",
+          "remainingMinutes": 35,
+          "progressBps": 4697
+        },
+        "paused": false,
+        "panel": null,
+        "stats": {
+          "arrivals": 3,
+          "active": 1,
+          "served": 1,
+          "waiting": 1,
+          "leftByReason": {
+            "out_of_stock": 0,
+            "price_too_high": 0,
+            "budget_insufficient": 0,
+            "no_matching_items": 0,
+            "patience_exhausted": 0,
+            "queue_timeout": 1,
+            "service_interrupted": 0,
+            "store_closing": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "real delivery alone commits exactly one economic purchase and goods in warehouse",
+      "pass": true,
+      "detail": {
+        "order": {
+          "requestId": "ui_procurement_1",
+          "employeeId": "employee_young_clerk",
+          "supplierId": "supplier_market",
+          "lines": [
+            {
+              "itemId": "item_bottled_water",
+              "quantity": 5
+            }
+          ],
+          "budgetCents": 470,
+          "orderId": "employee_procurement_1",
+          "phase": "completed",
+          "requestedAt": 586,
+          "startedAt": 599,
+          "finishedAt": 664,
+          "quoteCents": 470,
+          "marketQuoteCents": 470,
+          "actualCostCents": 470,
+          "transactionId": "purchase:employee_procurement_1",
+          "cancelRequested": false,
+          "reason": null,
+          "journey": {
+            "route": {
+              "revision": "market-walk-v1",
+              "legs": [
+                {
+                  "id": "shop_out",
+                  "regionId": "scene_shop",
+                  "points": [
+                    {
+                      "x": 712,
+                      "y": 312
+                    },
+                    {
+                      "x": 696,
+                      "y": 312
+                    },
+                    {
+                      "x": 680,
+                      "y": 312
+                    },
+                    {
+                      "x": 664,
+                      "y": 312
+                    },
+                    {
+                      "x": 648,
+                      "y": 312
+                    },
+                    {
+                      "x": 632,
+                      "y": 312
+                    },
+                    {
+                      "x": 616,
+                      "y": 312
+                    },
+                    {
+                      "x": 600,
+                      "y": 312
+                    },
+                    {
+                      "x": 584,
+                      "y": 312
+                    },
+                    {
+                      "x": 568,
+                      "y": 312
+                    },
+                    {
+                      "x": 552,
+                      "y": 312
+                    },
+                    {
+                      "x": 536,
+                      "y": 312
+                    },
+                    {
+                      "x": 520,
+                      "y": 312
+                    },
+                    {
+                      "x": 520,
+                      "y": 296
+                    },
+                    {
+                      "x": 520,
+                      "y": 280
+                    },
+                    {
+                      "x": 520,
+                      "y": 264
+                    },
+                    {
+                      "x": 520,
+                      "y": 248
+                    },
+                    {
+                      "x": 504,
+                      "y": 248
+                    },
+                    {
+                      "x": 504,
+                      "y": 232
+                    },
+                    {
+                      "x": 488,
+                      "y": 232
+                    },
+                    {
+                      "x": 472,
+                      "y": 232
+                    },
+                    {
+                      "x": 472,
+                      "y": 216
+                    },
+                    {
+                      "x": 472,
+                      "y": 200
+                    },
+                    {
+                      "x": 472,
+                      "y": 184
+                    },
+                    {
+                      "x": 472,
+                      "y": 168
+                    },
+                    {
+                      "x": 472,
+                      "y": 152
+                    },
+                    {
+                      "x": 472,
+                      "y": 136
+                    },
+                    {
+                      "x": 472,
+                      "y": 120
+                    },
+                    {
+                      "x": 472,
+                      "y": 104
+                    }
+                  ],
+                  "portal": {
+                    "doorId": "shop_to_street",
+                    "targetRegionId": "scene_old_street",
+                    "targetSpawnId": "street_from_shop",
+                    "spawn": {
+                      "x": 704,
+                      "y": 856
+                    }
+                  }
+                },
+                {
+                  "id": "street_out",
+                  "regionId": "scene_old_street",
+                  "points": [
+                    {
+                      "x": 704,
+                      "y": 856
+                    },
+                    {
+                      "x": 704,
+                      "y": 690
+                    },
+                    {
+                      "x": 1080,
+                      "y": 690
+                    },
+                    {
+                      "x": 1080,
+                      "y": 355
+                    },
+                    {
+                      "x": 1344,
+                      "y": 372
+                    }
+                  ],
+                  "portal": {
+                    "doorId": "street_to_market",
+                    "targetRegionId": "scene_market",
+                    "targetSpawnId": "market_from_street",
+                    "spawn": {
+                      "x": 136,
+                      "y": 416
+                    }
+                  }
+                },
+                {
+                  "id": "market_out",
+                  "regionId": "scene_market",
+                  "points": [
+                    {
+                      "x": 136,
+                      "y": 416
+                    },
+                    {
+                      "x": 530,
+                      "y": 416
+                    },
+                    {
+                      "x": 540,
+                      "y": 330
+                    },
+                    {
+                      "x": 650,
+                      "y": 330
+                    }
+                  ],
+                  "portal": null
+                },
+                {
+                  "id": "market_return",
+                  "regionId": "scene_market",
+                  "points": [
+                    {
+                      "x": 650,
+                      "y": 330
+                    },
+                    {
+                      "x": 540,
+                      "y": 330
+                    },
+                    {
+                      "x": 530,
+                      "y": 416
+                    },
+                    {
+                      "x": 136,
+                      "y": 416
+                    }
+                  ],
+                  "portal": {
+                    "doorId": "market_to_street",
+                    "targetRegionId": "scene_old_street",
+                    "targetSpawnId": "street_from_market",
+                    "spawn": {
+                      "x": 1344,
+                      "y": 372
+                    }
+                  }
+                },
+                {
+                  "id": "street_return",
+                  "regionId": "scene_old_street",
+                  "points": [
+                    {
+                      "x": 1344,
+                      "y": 372
+                    },
+                    {
+                      "x": 1080,
+                      "y": 355
+                    },
+                    {
+                      "x": 1080,
+                      "y": 690
+                    },
+                    {
+                      "x": 704,
+                      "y": 690
+                    },
+                    {
+                      "x": 704,
+                      "y": 856
+                    }
+                  ],
+                  "portal": {
+                    "doorId": "street_to_shop",
+                    "targetRegionId": "scene_shop",
+                    "targetSpawnId": "shop_from_street",
+                    "spawn": {
+                      "x": 480,
+                      "y": 128
+                    }
+                  }
+                },
+                {
+                  "id": "shop_return",
+                  "regionId": "scene_shop",
+                  "points": [
+                    {
+                      "x": 480,
+                      "y": 128
+                    },
+                    {
+                      "x": 472,
+                      "y": 120
+                    },
+                    {
+                      "x": 456,
+                      "y": 120
+                    },
+                    {
+                      "x": 440,
+                      "y": 120
+                    },
+                    {
+                      "x": 424,
+                      "y": 120
+                    },
+                    {
+                      "x": 408,
+                      "y": 120
+                    },
+                    {
+                      "x": 392,
+                      "y": 120
+                    },
+                    {
+                      "x": 376,
+                      "y": 120
+                    },
+                    {
+                      "x": 360,
+                      "y": 120
+                    },
+                    {
+                      "x": 360,
+                      "y": 104
+                    },
+                    {
+                      "x": 360,
+                      "y": 88
+                    },
+                    {
+                      "x": 344,
+                      "y": 88
+                    },
+                    {
+                      "x": 344,
+                      "y": 72
+                    },
+                    {
+                      "x": 328,
+                      "y": 72
+                    },
+                    {
+                      "x": 312,
+                      "y": 72
+                    },
+                    {
+                      "x": 296,
+                      "y": 72
+                    },
+                    {
+                      "x": 280,
+                      "y": 72
+                    },
+                    {
+                      "x": 264,
+                      "y": 72
+                    },
+                    {
+                      "x": 248,
+                      "y": 72
+                    },
+                    {
+                      "x": 232,
+                      "y": 72
+                    }
+                  ],
+                  "portal": null
+                }
+              ],
+              "distance": 4211.566159578719,
+              "marketPoint": {
+                "x": 650,
+                "y": 330
+              },
+              "warehousePoint": {
+                "x": 232,
+                "y": 72
+              }
+            },
+            "start": {
+              "x": 712,
+              "y": 312
+            },
+            "regionId": "scene_shop",
+            "position": {
+              "x": 232,
+              "y": 72
+            },
+            "storePosition": {
+              "x": 232,
+              "y": 72
+            },
+            "legIndex": 5,
+            "nextPoint": 20,
+            "serviceRemaining": 0,
+            "abortAt": null
+          },
+          "activeMinutes": 66,
+          "walkMinutes": 30,
+          "carryMinutes": 29,
+          "processMinutes": 5,
+          "receiveMinutes": 2
+        },
+        "samples": 36,
+        "early": false,
+        "regions": [
+          "scene_market",
+          "scene_old_street",
+          "scene_shop"
+        ],
+        "phases": [
+          "market_processing",
+          "returning",
+          "walking_to_warehouse",
+          "receiving",
+          "completed"
+        ],
+        "warehouse": 5
+      }
+    },
+    {
+      "label": "actual order UI shows real payment and arrival",
+      "pass": true,
+      "detail": [
+        "你",
+        "收银台",
+        "库存区",
+        "待扩建",
+        "日用品货架",
+        "零食货架",
+        "文具货架",
+        "出口",
+        "年轻店员·待命",
+        "E  回到老街",
+        "第1年 · 春1日",
+        "11:04  晴",
+        "营业中",
+        "资金 ¥92.30 · 库存 40 件",
+        "暂停（空格）",
+        "调试 ▾",
+        "存档",
+        "店面",
+        "♪ 开",
+        "",
+        "",
+        "",
+        "委派采购",
+        "关闭",
+        "采购清单",
+        "采购订单 0",
+        "刷新",
+        "年轻店员 · 农贸市场批发商    已入仓",
+        "交接",
+        "出门",
+        "市场",
+        "返店",
+        "入仓",
+        "5 件　预算 ¥4.70　实付 ¥4.70",
+        "实际入仓 5 件 · 待上架"
+      ]
+    },
+    {
+      "label": "real employee returned and resumes cashier role with visible actor",
+      "pass": true,
+      "detail": {
+        "mode": "employee-procurement-v1",
+        "time": {
+          "dayIndex": 0,
+          "minuteOfDay": 691
+        },
+        "minute": 691,
+        "shop": "open",
+        "wallet": 9230,
+        "warehouse": 5,
+        "shelf": 35,
+        "ledger": [
+          {
+            "entryId": "entry:purchase:proc-ui-stock-fixture",
+            "transactionId": "purchase:proc-ui-stock-fixture",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 480
+            },
+            "type": "purchase",
+            "cashDeltaCents": -2400,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000001_1",
+            "transactionId": "sale:store_order_shop_main_customer_000001_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 598
+            },
+            "type": "sale",
+            "cashDeltaCents": 100,
+            "revenueCents": 100,
+            "costOfGoodsSoldCents": 51,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:purchase:employee_procurement_1",
+            "transactionId": "purchase:employee_procurement_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 664
+            },
+            "type": "purchase",
+            "cashDeltaCents": -470,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "checkout": {
+          "stationOccupied": true,
+          "occupiedBy": "employee_young_clerk",
+          "active": {
+            "customerId": "customer_000005",
+            "orderId": "store_order_shop_main_customer_000005_1",
+            "paymentMethod": "cash",
+            "startedAtMinute": 691,
+            "completesAtMinute": 705,
+            "lockedSpeedBps": 8953,
+            "lockedDurationMinutes": 14,
+            "totalCents": 450,
+            "lines": [
+              {
+                "itemId": "item_bottled_water",
+                "quantity": 3,
+                "unitPriceCents": 150
+              }
+            ]
+          },
+          "waitingCount": 1,
+          "completedCount": 1,
+          "busy": true,
+          "currentMinute": 691,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 6,
+            "active": 2,
+            "served": 1,
+            "waiting": 1,
+            "leftByReason": {
+              "out_of_stock": 1,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 2,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "id": "employee_young_clerk",
+        "task": "cashier",
+        "worker": {
+          "endurance": {
+            "staminaUnits": 6990,
+            "capacityUnits": 10000,
+            "staminaBps": 6990,
+            "phase": "available",
+            "forcedRest": false,
+            "warning": false,
+            "reserveExhausted": false,
+            "restMinutes": 0,
+            "slotId": null,
+            "canResume": false,
+            "workload": {
+              "dayIndex": 0,
+              "activeMinutes": 158,
+              "loadUnits": 3010,
+              "roleMinutes": {
+                "cashier": 34,
+                "restock": 58,
+                "consultation": 0,
+                "cook": 0,
+                "service": 66
+              },
+              "actualSwitches": 3,
+              "restMinutes": 0,
+              "lastWorkRole": "cashier"
+            },
+            "consecutiveOverloadDays": 0
+          },
+          "task": "cashier",
+          "onDuty": true,
+          "stationedAtCheckout": true,
+          "work": {
+            "phase": "cashier_ready",
+            "position": {
+              "x": 712,
+              "y": 312
+            },
+            "motionRevision": 91,
+            "walkTrace": [],
+            "walkSpeedPxPerMinute": 71.624,
+            "targetShelfId": null,
+            "targetName": null,
+            "statusLabel": "在台"
+          }
+        },
+        "claim": {
+          "actorId": "employee_young_clerk",
+          "role": "cashier",
+          "jobKey": "checkout:shop_main",
+          "targetId": "checkout_counter",
+          "claimedAtMinute": 679,
+          "lastProgressMinute": 691,
+          "phase": "in_progress",
+          "drainReason": null
+        },
+        "policy": {
+          "actorId": "employee_young_clerk",
+          "orderedRoles": [
+            "cashier"
+          ],
+          "primaryUnavailableSinceMinute": null,
+          "returnPendingRole": null
+        },
+        "outsideActors": [
+          "employee_young_clerk"
+        ],
+        "orders": [
+          {
+            "requestId": "ui_procurement_1",
+            "employeeId": "employee_young_clerk",
+            "supplierId": "supplier_market",
+            "lines": [
+              {
+                "itemId": "item_bottled_water",
+                "quantity": 5
+              }
+            ],
+            "budgetCents": 470,
+            "orderId": "employee_procurement_1",
+            "phase": "completed",
+            "requestedAt": 586,
+            "startedAt": 599,
+            "finishedAt": 664,
+            "quoteCents": 470,
+            "marketQuoteCents": 470,
+            "actualCostCents": 470,
+            "transactionId": "purchase:employee_procurement_1",
+            "cancelRequested": false,
+            "reason": null,
+            "journey": {
+              "route": {
+                "revision": "market-walk-v1",
+                "legs": [
+                  {
+                    "id": "shop_out",
+                    "regionId": "scene_shop",
+                    "points": [
+                      {
+                        "x": 712,
+                        "y": 312
+                      },
+                      {
+                        "x": 696,
+                        "y": 312
+                      },
+                      {
+                        "x": 680,
+                        "y": 312
+                      },
+                      {
+                        "x": 664,
+                        "y": 312
+                      },
+                      {
+                        "x": 648,
+                        "y": 312
+                      },
+                      {
+                        "x": 632,
+                        "y": 312
+                      },
+                      {
+                        "x": 616,
+                        "y": 312
+                      },
+                      {
+                        "x": 600,
+                        "y": 312
+                      },
+                      {
+                        "x": 584,
+                        "y": 312
+                      },
+                      {
+                        "x": 568,
+                        "y": 312
+                      },
+                      {
+                        "x": 552,
+                        "y": 312
+                      },
+                      {
+                        "x": 536,
+                        "y": 312
+                      },
+                      {
+                        "x": 520,
+                        "y": 312
+                      },
+                      {
+                        "x": 520,
+                        "y": 296
+                      },
+                      {
+                        "x": 520,
+                        "y": 280
+                      },
+                      {
+                        "x": 520,
+                        "y": 264
+                      },
+                      {
+                        "x": 520,
+                        "y": 248
+                      },
+                      {
+                        "x": 504,
+                        "y": 248
+                      },
+                      {
+                        "x": 504,
+                        "y": 232
+                      },
+                      {
+                        "x": 488,
+                        "y": 232
+                      },
+                      {
+                        "x": 472,
+                        "y": 232
+                      },
+                      {
+                        "x": 472,
+                        "y": 216
+                      },
+                      {
+                        "x": 472,
+                        "y": 200
+                      },
+                      {
+                        "x": 472,
+                        "y": 184
+                      },
+                      {
+                        "x": 472,
+                        "y": 168
+                      },
+                      {
+                        "x": 472,
+                        "y": 152
+                      },
+                      {
+                        "x": 472,
+                        "y": 136
+                      },
+                      {
+                        "x": 472,
+                        "y": 120
+                      },
+                      {
+                        "x": 472,
+                        "y": 104
+                      }
+                    ],
+                    "portal": {
+                      "doorId": "shop_to_street",
+                      "targetRegionId": "scene_old_street",
+                      "targetSpawnId": "street_from_shop",
+                      "spawn": {
+                        "x": 704,
+                        "y": 856
+                      }
+                    }
+                  },
+                  {
+                    "id": "street_out",
+                    "regionId": "scene_old_street",
+                    "points": [
+                      {
+                        "x": 704,
+                        "y": 856
+                      },
+                      {
+                        "x": 704,
+                        "y": 690
+                      },
+                      {
+                        "x": 1080,
+                        "y": 690
+                      },
+                      {
+                        "x": 1080,
+                        "y": 355
+                      },
+                      {
+                        "x": 1344,
+                        "y": 372
+                      }
+                    ],
+                    "portal": {
+                      "doorId": "street_to_market",
+                      "targetRegionId": "scene_market",
+                      "targetSpawnId": "market_from_street",
+                      "spawn": {
+                        "x": 136,
+                        "y": 416
+                      }
+                    }
+                  },
+                  {
+                    "id": "market_out",
+                    "regionId": "scene_market",
+                    "points": [
+                      {
+                        "x": 136,
+                        "y": 416
+                      },
+                      {
+                        "x": 530,
+                        "y": 416
+                      },
+                      {
+                        "x": 540,
+                        "y": 330
+                      },
+                      {
+                        "x": 650,
+                        "y": 330
+                      }
+                    ],
+                    "portal": null
+                  },
+                  {
+                    "id": "market_return",
+                    "regionId": "scene_market",
+                    "points": [
+                      {
+                        "x": 650,
+                        "y": 330
+                      },
+                      {
+                        "x": 540,
+                        "y": 330
+                      },
+                      {
+                        "x": 530,
+                        "y": 416
+                      },
+                      {
+                        "x": 136,
+                        "y": 416
+                      }
+                    ],
+                    "portal": {
+                      "doorId": "market_to_street",
+                      "targetRegionId": "scene_old_street",
+                      "targetSpawnId": "street_from_market",
+                      "spawn": {
+                        "x": 1344,
+                        "y": 372
+                      }
+                    }
+                  },
+                  {
+                    "id": "street_return",
+                    "regionId": "scene_old_street",
+                    "points": [
+                      {
+                        "x": 1344,
+                        "y": 372
+                      },
+                      {
+                        "x": 1080,
+                        "y": 355
+                      },
+                      {
+                        "x": 1080,
+                        "y": 690
+                      },
+                      {
+                        "x": 704,
+                        "y": 690
+                      },
+                      {
+                        "x": 704,
+                        "y": 856
+                      }
+                    ],
+                    "portal": {
+                      "doorId": "street_to_shop",
+                      "targetRegionId": "scene_shop",
+                      "targetSpawnId": "shop_from_street",
+                      "spawn": {
+                        "x": 480,
+                        "y": 128
+                      }
+                    }
+                  },
+                  {
+                    "id": "shop_return",
+                    "regionId": "scene_shop",
+                    "points": [
+                      {
+                        "x": 480,
+                        "y": 128
+                      },
+                      {
+                        "x": 472,
+                        "y": 120
+                      },
+                      {
+                        "x": 456,
+                        "y": 120
+                      },
+                      {
+                        "x": 440,
+                        "y": 120
+                      },
+                      {
+                        "x": 424,
+                        "y": 120
+                      },
+                      {
+                        "x": 408,
+                        "y": 120
+                      },
+                      {
+                        "x": 392,
+                        "y": 120
+                      },
+                      {
+                        "x": 376,
+                        "y": 120
+                      },
+                      {
+                        "x": 360,
+                        "y": 120
+                      },
+                      {
+                        "x": 360,
+                        "y": 104
+                      },
+                      {
+                        "x": 360,
+                        "y": 88
+                      },
+                      {
+                        "x": 344,
+                        "y": 88
+                      },
+                      {
+                        "x": 344,
+                        "y": 72
+                      },
+                      {
+                        "x": 328,
+                        "y": 72
+                      },
+                      {
+                        "x": 312,
+                        "y": 72
+                      },
+                      {
+                        "x": 296,
+                        "y": 72
+                      },
+                      {
+                        "x": 280,
+                        "y": 72
+                      },
+                      {
+                        "x": 264,
+                        "y": 72
+                      },
+                      {
+                        "x": 248,
+                        "y": 72
+                      },
+                      {
+                        "x": 232,
+                        "y": 72
+                      }
+                    ],
+                    "portal": null
+                  }
+                ],
+                "distance": 4211.566159578719,
+                "marketPoint": {
+                  "x": 650,
+                  "y": 330
+                },
+                "warehousePoint": {
+                  "x": 232,
+                  "y": 72
+                }
+              },
+              "start": {
+                "x": 712,
+                "y": 312
+              },
+              "regionId": "scene_shop",
+              "position": {
+                "x": 232,
+                "y": 72
+              },
+              "storePosition": {
+                "x": 232,
+                "y": 72
+              },
+              "legIndex": 5,
+              "nextPoint": 20,
+              "serviceRemaining": 0,
+              "abortAt": null
+            },
+            "activeMinutes": 66,
+            "walkMinutes": 30,
+            "carryMinutes": 29,
+            "processMinutes": 5,
+            "receiveMinutes": 2
+          }
+        ],
+        "p": null,
+        "paused": false,
+        "panel": null,
+        "stats": {
+          "arrivals": 6,
+          "active": 2,
+          "served": 1,
+          "waiting": 1,
+          "leftByReason": {
+            "out_of_stock": 1,
+            "price_too_high": 0,
+            "budget_insufficient": 0,
+            "no_matching_items": 0,
+            "patience_exhausted": 0,
+            "queue_timeout": 2,
+            "service_interrupted": 0,
+            "store_closing": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "no page or network errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "trace": [
+    {
+      "mode": "employee-procurement-v1",
+      "time": {
+        "dayIndex": 0,
+        "minuteOfDay": 628
+      },
+      "minute": 628,
+      "shop": "open",
+      "wallet": 9700,
+      "warehouse": 0,
+      "shelf": 35,
+      "ledger": [
+        {
+          "entryId": "entry:purchase:proc-ui-stock-fixture",
+          "transactionId": "purchase:proc-ui-stock-fixture",
+          "shopId": "shop_main",
+          "gameTime": {
+            "dayIndex": 0,
+            "minuteOfDay": 480
+          },
+          "type": "purchase",
+          "cashDeltaCents": -2400,
+          "revenueCents": 0,
+          "costOfGoodsSoldCents": 0,
+          "operatingExpenseCents": 0
+        },
+        {
+          "entryId": "entry:sale:store_order_shop_main_customer_000001_1",
+          "transactionId": "sale:store_order_shop_main_customer_000001_1",
+          "shopId": "shop_main",
+          "gameTime": {
+            "dayIndex": 0,
+            "minuteOfDay": 598
+          },
+          "type": "sale",
+          "cashDeltaCents": 100,
+          "revenueCents": 100,
+          "costOfGoodsSoldCents": 51,
+          "operatingExpenseCents": 0
+        }
+      ],
+      "checkout": {
+        "stationOccupied": false,
+        "occupiedBy": null,
+        "active": null,
+        "waitingCount": 1,
+        "completedCount": 1,
+        "busy": false,
+        "currentMinute": 628,
+        "progressBps": 0,
+        "statistics": {
+          "arrivals": 3,
+          "active": 1,
+          "served": 1,
+          "waiting": 1,
+          "leftByReason": {
+            "out_of_stock": 0,
+            "price_too_high": 0,
+            "budget_insufficient": 0,
+            "no_matching_items": 0,
+            "patience_exhausted": 0,
+            "queue_timeout": 1,
+            "service_interrupted": 0,
+            "store_closing": 0
+          }
+        }
+      },
+      "id": "employee_young_clerk",
+      "task": "idle",
+      "worker": {
+        "endurance": {
+          "staminaUnits": 8004,
+          "capacityUnits": 10000,
+          "staminaBps": 8004,
+          "phase": "available",
+          "forcedRest": false,
+          "warning": false,
+          "reserveExhausted": false,
+          "restMinutes": 0,
+          "slotId": null,
+          "canResume": false,
+          "workload": {
+            "dayIndex": 0,
+            "activeMinutes": 109,
+            "loadUnits": 1996,
+            "roleMinutes": {
+              "cashier": 21,
+              "restock": 58,
+              "consultation": 0,
+              "cook": 0,
+              "service": 30
+            },
+            "actualSwitches": 2,
+            "restMinutes": 0,
+            "lastWorkRole": "service"
+          },
+          "consecutiveOverloadDays": 0
+        },
+        "procurement": {
+          "orderId": "employee_procurement_1",
+          "phase": "market_processing",
+          "regionId": "scene_market",
+          "position": {
+            "x": 650,
+            "y": 330
+          },
+          "statusLabel": "市场办理采购",
+          "remainingMinutes": 36,
+          "progressBps": 4545
+        },
+        "task": "idle",
+        "onDuty": true,
+        "stationedAtCheckout": false,
+        "work": {
+          "phase": "idle",
+          "position": {
+            "x": 472,
+            "y": 104
+          },
+          "motionRevision": 271,
+          "walkTrace": [],
+          "walkSpeedPxPerMinute": 74.448,
+          "targetShelfId": null,
+          "targetName": null,
+          "statusLabel": "市场办理采购"
+        }
+      },
+      "claim": {
+        "actorId": "employee_young_clerk",
+        "role": "procurement",
+        "jobKey": "procurement:shop_main",
+        "targetId": "employee_procurement_1",
+        "claimedAtMinute": 599,
+        "lastProgressMinute": 628,
+        "phase": "in_progress",
+        "drainReason": null
+      },
+      "policy": {
+        "actorId": "employee_young_clerk",
+        "orderedRoles": [
+          "cashier"
+        ],
+        "primaryUnavailableSinceMinute": 599,
+        "returnPendingRole": null
+      },
+      "outsideActors": [],
+      "orders": [
+        {
+          "requestId": "ui_procurement_1",
+          "employeeId": "employee_young_clerk",
+          "supplierId": "supplier_market",
+          "lines": [
+            {
+              "itemId": "item_bottled_water",
+              "quantity": 5
+            }
+          ],
+          "budgetCents": 470,
+          "orderId": "employee_procurement_1",
+          "phase": "market_processing",
+          "requestedAt": 586,
+          "startedAt": 599,
+          "finishedAt": null,
+          "quoteCents": 470,
+          "marketQuoteCents": null,
+          "actualCostCents": null,
+          "transactionId": null,
+          "cancelRequested": false,
+          "reason": null,
+          "journey": {
+            "route": {
+              "revision": "market-walk-v1",
+              "legs": [
+                {
+                  "id": "shop_out",
+                  "regionId": "scene_shop",
+                  "points": [
+                    {
+                      "x": 712,
+                      "y": 312
+                    },
+                    {
+                      "x": 696,
+                      "y": 312
+                    },
+                    {
+                      "x": 680,
+                      "y": 312
+                    },
+                    {
+                      "x": 664,
+                      "y": 312
+                    },
+                    {
+                      "x": 648,
+                      "y": 312
+                    },
+                    {
+                      "x": 632,
+                      "y": 312
+                    },
+                    {
+                      "x": 616,
+                      "y": 312
+                    },
+                    {
+                      "x": 600,
+                      "y": 312
+                    },
+                    {
+                      "x": 584,
+                      "y": 312
+                    },
+                    {
+                      "x": 568,
+                      "y": 312
+                    },
+                    {
+                      "x": 552,
+                      "y": 312
+                    },
+                    {
+                      "x": 536,
+                      "y": 312
+                    },
+                    {
+                      "x": 520,
+                      "y": 312
+                    },
+                    {
+                      "x": 520,
+                      "y": 296
+                    },
+                    {
+                      "x": 520,
+                      "y": 280
+                    },
+                    {
+                      "x": 520,
+                      "y": 264
+                    },
+                    {
+                      "x": 520,
+                      "y": 248
+                    },
+                    {
+                      "x": 504,
+                      "y": 248
+                    },
+                    {
+                      "x": 504,
+                      "y": 232
+                    },
+                    {
+                      "x": 488,
+                      "y": 232
+                    },
+                    {
+                      "x": 472,
+                      "y": 232
+                    },
+                    {
+                      "x": 472,
+                      "y": 216
+                    },
+                    {
+                      "x": 472,
+                      "y": 200
+                    },
+                    {
+                      "x": 472,
+                      "y": 184
+                    },
+                    {
+                      "x": 472,
+                      "y": 168
+                    },
+                    {
+                      "x": 472,
+                      "y": 152
+                    },
+                    {
+                      "x": 472,
+                      "y": 136
+                    },
+                    {
+                      "x": 472,
+                      "y": 120
+                    },
+                    {
+                      "x": 472,
+                      "y": 104
+                    }
+                  ],
+                  "portal": {
+                    "doorId": "shop_to_street",
+                    "targetRegionId": "scene_old_street",
+                    "targetSpawnId": "street_from_shop",
+                    "spawn": {
+                      "x": 704,
+                      "y": 856
+                    }
+                  }
+                },
+                {
+                  "id": "street_out",
+                  "regionId": "scene_old_street",
+                  "points": [
+                    {
+                      "x": 704,
+                      "y": 856
+                    },
+                    {
+                      "x": 704,
+                      "y": 690
+                    },
+                    {
+                      "x": 1080,
+                      "y": 690
+                    },
+                    {
+                      "x": 1080,
+                      "y": 355
+                    },
+                    {
+                      "x": 1344,
+                      "y": 372
+                    }
+                  ],
+                  "portal": {
+                    "doorId": "street_to_market",
+                    "targetRegionId": "scene_market",
+                    "targetSpawnId": "market_from_street",
+                    "spawn": {
+                      "x": 136,
+                      "y": 416
+                    }
+                  }
+                },
+                {
+                  "id": "market_out",
+                  "regionId": "scene_market",
+                  "points": [
+                    {
+                      "x": 136,
+                      "y": 416
+                    },
+                    {
+                      "x": 530,
+                      "y": 416
+                    },
+                    {
+                      "x": 540,
+                      "y": 330
+                    },
+                    {
+                      "x": 650,
+                      "y": 330
+                    }
+                  ],
+                  "portal": null
+                },
+                {
+                  "id": "market_return",
+                  "regionId": "scene_market",
+                  "points": [
+                    {
+                      "x": 650,
+                      "y": 330
+                    },
+                    {
+                      "x": 540,
+                      "y": 330
+                    },
+                    {
+                      "x": 530,
+                      "y": 416
+                    },
+                    {
+                      "x": 136,
+                      "y": 416
+                    }
+                  ],
+                  "portal": {
+                    "doorId": "market_to_street",
+                    "targetRegionId": "scene_old_street",
+                    "targetSpawnId": "street_from_market",
+                    "spawn": {
+                      "x": 1344,
+                      "y": 372
+                    }
+                  }
+                },
+                {
+                  "id": "street_return",
+                  "regionId": "scene_old_street",
+                  "points": [
+                    {
+                      "x": 1344,
+                      "y": 372
+                    },
+                    {
+                      "x": 1080,
+                      "y": 355
+                    },
+                    {
+                      "x": 1080,
+                      "y": 690
+                    },
+                    {
+                      "x": 704,
+                      "y": 690
+                    },
+                    {
+                      "x": 704,
+                      "y": 856
+                    }
+                  ],
+                  "portal": {
+                    "doorId": "street_to_shop",
+                    "targetRegionId": "scene_shop",
+                    "targetSpawnId": "shop_from_street",
+                    "spawn": {
+                      "x": 480,
+                      "y": 128
+                    }
+                  }
+                },
+                {
+                  "id": "shop_return",
+                  "regionId": "scene_shop",
+                  "points": [
+                    {
+                      "x": 480,
+                      "y": 128
+                    },
+                    {
+                      "x": 472,
+                      "y": 120
+                    },
+                    {
+                      "x": 456,
+                      "y": 120
+                    },
+                    {
+                      "x": 440,
+                      "y": 120
+                    },
+                    {
+                      "x": 424,
+                      "y": 120
+                    },
+                    {
+                      "x": 408,
+                      "y": 120
+                    },
+                    {
+                      "x": 392,
+                      "y": 120
+                    },
+                    {
+                      "x": 376,
+                      "y": 120
+                    },
+                    {
+                      "x": 360,
+                      "y": 120
+                    },
+                    {
+                      "x": 360,
+                      "y": 104
+                    },
+                    {
+                      "x": 360,
+                      "y": 88
+                    },
+                    {
+                      "x": 344,
+                      "y": 88
+                    },
+                    {
+                      "x": 344,
+                      "y": 72
+                    },
+                    {
+                      "x": 328,
+                      "y": 72
+                    },
+                    {
+                      "x": 312,
+                      "y": 72
+                    },
+                    {
+                      "x": 296,
+                      "y": 72
+                    },
+                    {
+                      "x": 280,
+                      "y": 72
+                    },
+                    {
+                      "x": 264,
+                      "y": 72
+                    },
+                    {
+                      "x": 248,
+                      "y": 72
+                    },
+                    {
+                      "x": 232,
+                      "y": 72
+                    }
+                  ],
+                  "portal": null
+                }
+              ],
+              "distance": 4211.566159578719,
+              "marketPoint": {
+                "x": 650,
+                "y": 330
+              },
+              "warehousePoint": {
+                "x": 232,
+                "y": 72
+              }
+            },
+            "start": {
+              "x": 712,
+              "y": 312
+            },
+            "regionId": "scene_market",
+            "position": {
+              "x": 650,
+              "y": 330
+            },
+            "storePosition": {
+              "x": 472,
+              "y": 104
+            },
+            "legIndex": 2,
+            "nextPoint": 4,
+            "serviceRemaining": 5,
+            "abortAt": null
+          },
+          "activeMinutes": 30,
+          "walkMinutes": 30,
+          "carryMinutes": 0,
+          "processMinutes": 0,
+          "receiveMinutes": 0
+        }
+      ],
+      "p": {
+        "orderId": "employee_procurement_1",
+        "phase": "market_processing",
+        "regionId": "scene_market",
+        "position": {
+          "x": 650,
+          "y": 330
+        },
+        "statusLabel": "市场办理采购",
+        "remainingMinutes": 36,
+        "progressBps": 4545
+      },
+      "paused": false,
+      "panel": null,
+      "stats": {
+        "arrivals": 3,
+        "active": 1,
+        "served": 1,
+        "waiting": 1,
+        "leftByReason": {
+          "out_of_stock": 0,
+          "price_too_high": 0,
+          "budget_insufficient": 0,
+          "no_matching_items": 0,
+          "patience_exhausted": 0,
+          "queue_timeout": 1,
+          "service_interrupted": 0,
+          "store_closing": 0
+        }
+      }
+    },
+    {
+      "minute": 629,
+      "phase": "market_processing",
+      "region": "scene_market",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 630,
+      "phase": "market_processing",
+      "region": "scene_market",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 631,
+      "phase": "market_processing",
+      "region": "scene_market",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 632,
+      "phase": "market_processing",
+      "region": "scene_market",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 633,
+      "phase": "returning",
+      "region": "scene_market",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 634,
+      "phase": "returning",
+      "region": "scene_market",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 635,
+      "phase": "returning",
+      "region": "scene_market",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 636,
+      "phase": "returning",
+      "region": "scene_market",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 637,
+      "phase": "returning",
+      "region": "scene_market",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 638,
+      "phase": "returning",
+      "region": "scene_market",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 639,
+      "phase": "returning",
+      "region": "scene_market",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 640,
+      "phase": "returning",
+      "region": "scene_market",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 641,
+      "phase": "returning",
+      "region": "scene_old_street",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 642,
+      "phase": "returning",
+      "region": "scene_old_street",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 643,
+      "phase": "returning",
+      "region": "scene_old_street",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 644,
+      "phase": "returning",
+      "region": "scene_old_street",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 645,
+      "phase": "returning",
+      "region": "scene_old_street",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 646,
+      "phase": "returning",
+      "region": "scene_old_street",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 647,
+      "phase": "returning",
+      "region": "scene_old_street",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 648,
+      "phase": "returning",
+      "region": "scene_old_street",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 649,
+      "phase": "returning",
+      "region": "scene_old_street",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 650,
+      "phase": "returning",
+      "region": "scene_old_street",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 651,
+      "phase": "returning",
+      "region": "scene_old_street",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 652,
+      "phase": "returning",
+      "region": "scene_old_street",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 653,
+      "phase": "returning",
+      "region": "scene_old_street",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 654,
+      "phase": "returning",
+      "region": "scene_old_street",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 655,
+      "phase": "returning",
+      "region": "scene_old_street",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 656,
+      "phase": "returning",
+      "region": "scene_old_street",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 657,
+      "phase": "walking_to_warehouse",
+      "region": "scene_shop",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 658,
+      "phase": "walking_to_warehouse",
+      "region": "scene_shop",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 659,
+      "phase": "walking_to_warehouse",
+      "region": "scene_shop",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 660,
+      "phase": "walking_to_warehouse",
+      "region": "scene_shop",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 661,
+      "phase": "walking_to_warehouse",
+      "region": "scene_shop",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 662,
+      "phase": "receiving",
+      "region": "scene_shop",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 663,
+      "phase": "receiving",
+      "region": "scene_shop",
+      "warehouse": 0,
+      "cost": null
+    },
+    {
+      "minute": 664,
+      "phase": "completed",
+      "warehouse": 5,
+      "cost": 470
+    }
+  ],
+  "url": "http://127.0.0.1:18037/town-shop-046/",
+  "touch": true
+}
