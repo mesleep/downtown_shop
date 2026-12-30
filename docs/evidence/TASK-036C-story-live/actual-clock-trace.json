@@ -1,0 +1,1701 @@
+[
+  {
+    "contract": {
+      "employeeId": "employee_young_clerk",
+      "hiredAtMinute": 480,
+      "firstPayDay": 1,
+      "wageCents": 1000,
+      "scheduledWage": {
+        "amountCents": 2000,
+        "effectiveDay": 1
+      },
+      "motivation": 70,
+      "trust": 0,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "lastActualWageCents": null,
+      "lastActivityMinute": 661,
+      "resting": false,
+      "status": "employed",
+      "resignedAtMinute": null
+    },
+    "facts": {
+      "employeeId": "employee_young_clerk",
+      "expectedWageCents": 1000,
+      "contractWageCents": 1000,
+      "actualWageCents": null,
+      "motivation": 70,
+      "trust": 0,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "contractDutyAvailable": true,
+      "resignationRisk": false,
+      "status": "employed"
+    },
+    "history": [],
+    "wages": [],
+    "wallet": 100000,
+    "ledger": [],
+    "minute": 661,
+    "narrativeTrust": 0,
+    "paused": true
+  },
+  {
+    "contract": {
+      "employeeId": "employee_young_clerk",
+      "hiredAtMinute": 480,
+      "firstPayDay": 1,
+      "wageCents": 1000,
+      "scheduledWage": {
+        "amountCents": 2000,
+        "effectiveDay": 1
+      },
+      "motivation": 70,
+      "trust": 0,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "lastActualWageCents": null,
+      "lastActivityMinute": 842,
+      "resting": false,
+      "status": "employed",
+      "resignedAtMinute": null
+    },
+    "facts": {
+      "employeeId": "employee_young_clerk",
+      "expectedWageCents": 1000,
+      "contractWageCents": 1000,
+      "actualWageCents": null,
+      "motivation": 70,
+      "trust": 0,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "contractDutyAvailable": true,
+      "resignationRisk": false,
+      "status": "employed"
+    },
+    "history": [
+      {
+        "scene": "family_request",
+        "reply": "no",
+        "at": 661,
+        "trust": -1,
+        "leave": 0
+      }
+    ],
+    "wages": [],
+    "wallet": 100000,
+    "ledger": [],
+    "minute": 842,
+    "narrativeTrust": -1,
+    "paused": false
+  },
+  {
+    "contract": {
+      "employeeId": "employee_young_clerk",
+      "hiredAtMinute": 480,
+      "firstPayDay": 1,
+      "wageCents": 1000,
+      "scheduledWage": {
+        "amountCents": 2000,
+        "effectiveDay": 1
+      },
+      "motivation": 70,
+      "trust": 0,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "lastActualWageCents": null,
+      "lastActivityMinute": 1023,
+      "resting": false,
+      "status": "employed",
+      "resignedAtMinute": null
+    },
+    "facts": {
+      "employeeId": "employee_young_clerk",
+      "expectedWageCents": 1000,
+      "contractWageCents": 1000,
+      "actualWageCents": null,
+      "motivation": 70,
+      "trust": 0,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "contractDutyAvailable": true,
+      "resignationRisk": false,
+      "status": "employed"
+    },
+    "history": [
+      {
+        "scene": "family_request",
+        "reply": "no",
+        "at": 661,
+        "trust": -1,
+        "leave": 0
+      }
+    ],
+    "wages": [],
+    "wallet": 100000,
+    "ledger": [],
+    "minute": 1023,
+    "narrativeTrust": -1,
+    "paused": false
+  },
+  {
+    "contract": {
+      "employeeId": "employee_young_clerk",
+      "hiredAtMinute": 480,
+      "firstPayDay": 1,
+      "wageCents": 1000,
+      "scheduledWage": {
+        "amountCents": 2000,
+        "effectiveDay": 1
+      },
+      "motivation": 70,
+      "trust": 0,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "lastActualWageCents": null,
+      "lastActivityMinute": 1203,
+      "resting": false,
+      "status": "employed",
+      "resignedAtMinute": null
+    },
+    "facts": {
+      "employeeId": "employee_young_clerk",
+      "expectedWageCents": 1000,
+      "contractWageCents": 1000,
+      "actualWageCents": null,
+      "motivation": 70,
+      "trust": 0,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "contractDutyAvailable": false,
+      "resignationRisk": false,
+      "status": "employed"
+    },
+    "history": [
+      {
+        "scene": "family_request",
+        "reply": "no",
+        "at": 661,
+        "trust": -1,
+        "leave": 0
+      }
+    ],
+    "wages": [],
+    "wallet": 100000,
+    "ledger": [],
+    "minute": 1203,
+    "narrativeTrust": -1,
+    "paused": false
+  },
+  {
+    "contract": {
+      "employeeId": "employee_young_clerk",
+      "hiredAtMinute": 480,
+      "firstPayDay": 1,
+      "wageCents": 1000,
+      "scheduledWage": {
+        "amountCents": 2000,
+        "effectiveDay": 1
+      },
+      "motivation": 70,
+      "trust": 0,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "lastActualWageCents": null,
+      "lastActivityMinute": 1383,
+      "resting": false,
+      "status": "employed",
+      "resignedAtMinute": null
+    },
+    "facts": {
+      "employeeId": "employee_young_clerk",
+      "expectedWageCents": 1000,
+      "contractWageCents": 1000,
+      "actualWageCents": null,
+      "motivation": 70,
+      "trust": 0,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "contractDutyAvailable": false,
+      "resignationRisk": false,
+      "status": "employed"
+    },
+    "history": [
+      {
+        "scene": "family_request",
+        "reply": "no",
+        "at": 661,
+        "trust": -1,
+        "leave": 0
+      }
+    ],
+    "wages": [],
+    "wallet": 100000,
+    "ledger": [],
+    "minute": 1383,
+    "narrativeTrust": -1,
+    "paused": false
+  },
+  {
+    "contract": {
+      "employeeId": "employee_young_clerk",
+      "hiredAtMinute": 480,
+      "firstPayDay": 1,
+      "wageCents": 2000,
+      "scheduledWage": null,
+      "motivation": 70,
+      "trust": 0,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "lastActualWageCents": null,
+      "lastActivityMinute": 1564,
+      "resting": false,
+      "status": "employed",
+      "resignedAtMinute": null
+    },
+    "facts": {
+      "employeeId": "employee_young_clerk",
+      "expectedWageCents": 1000,
+      "contractWageCents": 2000,
+      "actualWageCents": null,
+      "motivation": 70,
+      "trust": 0,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "contractDutyAvailable": false,
+      "resignationRisk": false,
+      "status": "employed"
+    },
+    "history": [
+      {
+        "scene": "family_request",
+        "reply": "no",
+        "at": 661,
+        "trust": -1,
+        "leave": 0
+      }
+    ],
+    "wages": [],
+    "wallet": 100000,
+    "ledger": [],
+    "minute": 1564,
+    "narrativeTrust": -1,
+    "paused": false
+  },
+  {
+    "contract": {
+      "employeeId": "employee_young_clerk",
+      "hiredAtMinute": 480,
+      "firstPayDay": 1,
+      "wageCents": 2000,
+      "scheduledWage": null,
+      "motivation": 70,
+      "trust": 0,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "lastActualWageCents": null,
+      "lastActivityMinute": 1744,
+      "resting": false,
+      "status": "employed",
+      "resignedAtMinute": null
+    },
+    "facts": {
+      "employeeId": "employee_young_clerk",
+      "expectedWageCents": 1000,
+      "contractWageCents": 2000,
+      "actualWageCents": null,
+      "motivation": 70,
+      "trust": 0,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "contractDutyAvailable": false,
+      "resignationRisk": false,
+      "status": "employed"
+    },
+    "history": [
+      {
+        "scene": "family_request",
+        "reply": "no",
+        "at": 661,
+        "trust": -1,
+        "leave": 0
+      }
+    ],
+    "wages": [],
+    "wallet": 100000,
+    "ledger": [],
+    "minute": 1744,
+    "narrativeTrust": -1,
+    "paused": false
+  },
+  {
+    "contract": {
+      "employeeId": "employee_young_clerk",
+      "hiredAtMinute": 480,
+      "firstPayDay": 1,
+      "wageCents": 2000,
+      "scheduledWage": null,
+      "motivation": 70,
+      "trust": 0,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "lastActualWageCents": null,
+      "lastActivityMinute": 1924,
+      "resting": false,
+      "status": "employed",
+      "resignedAtMinute": null
+    },
+    "facts": {
+      "employeeId": "employee_young_clerk",
+      "expectedWageCents": 1000,
+      "contractWageCents": 2000,
+      "actualWageCents": null,
+      "motivation": 70,
+      "trust": 0,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "contractDutyAvailable": true,
+      "resignationRisk": false,
+      "status": "employed"
+    },
+    "history": [
+      {
+        "scene": "family_request",
+        "reply": "no",
+        "at": 661,
+        "trust": -1,
+        "leave": 0
+      }
+    ],
+    "wages": [],
+    "wallet": 100000,
+    "ledger": [],
+    "minute": 1924,
+    "narrativeTrust": -1,
+    "paused": true
+  },
+  {
+    "contract": {
+      "employeeId": "employee_young_clerk",
+      "hiredAtMinute": 480,
+      "firstPayDay": 1,
+      "wageCents": 2000,
+      "scheduledWage": null,
+      "motivation": 70,
+      "trust": 0,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "lastActualWageCents": null,
+      "lastActivityMinute": 2105,
+      "resting": false,
+      "status": "employed",
+      "resignedAtMinute": null
+    },
+    "facts": {
+      "employeeId": "employee_young_clerk",
+      "expectedWageCents": 1000,
+      "contractWageCents": 2000,
+      "actualWageCents": null,
+      "motivation": 70,
+      "trust": 0,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "contractDutyAvailable": true,
+      "resignationRisk": false,
+      "status": "employed"
+    },
+    "history": [
+      {
+        "scene": "family_request",
+        "reply": "no",
+        "at": 661,
+        "trust": -1,
+        "leave": 0
+      },
+      {
+        "scene": "family_notice",
+        "reply": "heard",
+        "at": 1924,
+        "trust": 0,
+        "leave": 0
+      }
+    ],
+    "wages": [],
+    "wallet": 99000,
+    "ledger": [],
+    "minute": 2105,
+    "narrativeTrust": -1,
+    "paused": false
+  },
+  {
+    "contract": {
+      "employeeId": "employee_young_clerk",
+      "hiredAtMinute": 480,
+      "firstPayDay": 1,
+      "wageCents": 2000,
+      "scheduledWage": null,
+      "motivation": 70,
+      "trust": 0,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "lastActualWageCents": null,
+      "lastActivityMinute": 2285,
+      "resting": false,
+      "status": "employed",
+      "resignedAtMinute": null
+    },
+    "facts": {
+      "employeeId": "employee_young_clerk",
+      "expectedWageCents": 1000,
+      "contractWageCents": 2000,
+      "actualWageCents": null,
+      "motivation": 70,
+      "trust": 0,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "contractDutyAvailable": true,
+      "resignationRisk": false,
+      "status": "employed"
+    },
+    "history": [
+      {
+        "scene": "family_request",
+        "reply": "no",
+        "at": 661,
+        "trust": -1,
+        "leave": 0
+      },
+      {
+        "scene": "family_notice",
+        "reply": "heard",
+        "at": 1924,
+        "trust": 0,
+        "leave": 0
+      }
+    ],
+    "wages": [],
+    "wallet": 99000,
+    "ledger": [],
+    "minute": 2285,
+    "narrativeTrust": -1,
+    "paused": false
+  },
+  {
+    "contract": {
+      "employeeId": "employee_young_clerk",
+      "hiredAtMinute": 480,
+      "firstPayDay": 1,
+      "wageCents": 2000,
+      "scheduledWage": null,
+      "motivation": 70,
+      "trust": 0,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "lastActualWageCents": null,
+      "lastActivityMinute": 2466,
+      "resting": false,
+      "status": "employed",
+      "resignedAtMinute": null
+    },
+    "facts": {
+      "employeeId": "employee_young_clerk",
+      "expectedWageCents": 1000,
+      "contractWageCents": 2000,
+      "actualWageCents": null,
+      "motivation": 70,
+      "trust": 0,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "contractDutyAvailable": true,
+      "resignationRisk": false,
+      "status": "employed"
+    },
+    "history": [
+      {
+        "scene": "family_request",
+        "reply": "no",
+        "at": 661,
+        "trust": -1,
+        "leave": 0
+      },
+      {
+        "scene": "family_notice",
+        "reply": "heard",
+        "at": 1924,
+        "trust": 0,
+        "leave": 0
+      }
+    ],
+    "wages": [],
+    "wallet": 99000,
+    "ledger": [],
+    "minute": 2466,
+    "narrativeTrust": -1,
+    "paused": false
+  },
+  {
+    "contract": {
+      "employeeId": "employee_young_clerk",
+      "hiredAtMinute": 480,
+      "firstPayDay": 1,
+      "wageCents": 2000,
+      "scheduledWage": null,
+      "motivation": 77,
+      "trust": 3,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "lastActualWageCents": 2000,
+      "lastActivityMinute": 2646,
+      "resting": false,
+      "status": "employed",
+      "resignedAtMinute": null
+    },
+    "facts": {
+      "employeeId": "employee_young_clerk",
+      "expectedWageCents": 1000,
+      "contractWageCents": 2000,
+      "actualWageCents": 2000,
+      "motivation": 77,
+      "trust": 3,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "contractDutyAvailable": false,
+      "resignationRisk": false,
+      "status": "employed"
+    },
+    "history": [
+      {
+        "scene": "family_request",
+        "reply": "no",
+        "at": 661,
+        "trust": -1,
+        "leave": 0
+      },
+      {
+        "scene": "family_notice",
+        "reply": "heard",
+        "at": 1924,
+        "trust": 0,
+        "leave": 0
+      }
+    ],
+    "wages": [
+      {
+        "billId": "wage_employee_young_clerk_day_0001",
+        "kind": "wage",
+        "employeeId": "employee_young_clerk",
+        "dayIndex": 1,
+        "amountCents": 2000,
+        "dueAtMinute": 2580,
+        "graceUntilMinute": 2760,
+        "status": "paid",
+        "paidAtMinute": 2580
+      }
+    ],
+    "wallet": 97000,
+    "ledger": [
+      {
+        "entryId": "entry:expense:wage_employee_young_clerk_day_0001",
+        "transactionId": "expense:wage_employee_young_clerk_day_0001",
+        "shopId": "shop_main",
+        "gameTime": {
+          "dayIndex": 1,
+          "minuteOfDay": 1140
+        },
+        "type": "expense",
+        "cashDeltaCents": -2000,
+        "revenueCents": 0,
+        "costOfGoodsSoldCents": 0,
+        "operatingExpenseCents": 2000
+      }
+    ],
+    "minute": 2646,
+    "narrativeTrust": -1,
+    "paused": false
+  },
+  {
+    "contract": {
+      "employeeId": "employee_young_clerk",
+      "hiredAtMinute": 480,
+      "firstPayDay": 1,
+      "wageCents": 2000,
+      "scheduledWage": null,
+      "motivation": 77,
+      "trust": 3,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "lastActualWageCents": 2000,
+      "lastActivityMinute": 2826,
+      "resting": false,
+      "status": "employed",
+      "resignedAtMinute": null
+    },
+    "facts": {
+      "employeeId": "employee_young_clerk",
+      "expectedWageCents": 1000,
+      "contractWageCents": 2000,
+      "actualWageCents": 2000,
+      "motivation": 77,
+      "trust": 3,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "contractDutyAvailable": false,
+      "resignationRisk": false,
+      "status": "employed"
+    },
+    "history": [
+      {
+        "scene": "family_request",
+        "reply": "no",
+        "at": 661,
+        "trust": -1,
+        "leave": 0
+      },
+      {
+        "scene": "family_notice",
+        "reply": "heard",
+        "at": 1924,
+        "trust": 0,
+        "leave": 0
+      }
+    ],
+    "wages": [
+      {
+        "billId": "wage_employee_young_clerk_day_0001",
+        "kind": "wage",
+        "employeeId": "employee_young_clerk",
+        "dayIndex": 1,
+        "amountCents": 2000,
+        "dueAtMinute": 2580,
+        "graceUntilMinute": 2760,
+        "status": "paid",
+        "paidAtMinute": 2580
+      }
+    ],
+    "wallet": 97000,
+    "ledger": [
+      {
+        "entryId": "entry:expense:wage_employee_young_clerk_day_0001",
+        "transactionId": "expense:wage_employee_young_clerk_day_0001",
+        "shopId": "shop_main",
+        "gameTime": {
+          "dayIndex": 1,
+          "minuteOfDay": 1140
+        },
+        "type": "expense",
+        "cashDeltaCents": -2000,
+        "revenueCents": 0,
+        "costOfGoodsSoldCents": 0,
+        "operatingExpenseCents": 2000
+      }
+    ],
+    "minute": 2826,
+    "narrativeTrust": -1,
+    "paused": false
+  },
+  {
+    "contract": {
+      "employeeId": "employee_young_clerk",
+      "hiredAtMinute": 480,
+      "firstPayDay": 1,
+      "wageCents": 2000,
+      "scheduledWage": null,
+      "motivation": 77,
+      "trust": 3,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "lastActualWageCents": 2000,
+      "lastActivityMinute": 3007,
+      "resting": false,
+      "status": "employed",
+      "resignedAtMinute": null
+    },
+    "facts": {
+      "employeeId": "employee_young_clerk",
+      "expectedWageCents": 1000,
+      "contractWageCents": 2000,
+      "actualWageCents": 2000,
+      "motivation": 77,
+      "trust": 3,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "contractDutyAvailable": false,
+      "resignationRisk": false,
+      "status": "employed"
+    },
+    "history": [
+      {
+        "scene": "family_request",
+        "reply": "no",
+        "at": 661,
+        "trust": -1,
+        "leave": 0
+      },
+      {
+        "scene": "family_notice",
+        "reply": "heard",
+        "at": 1924,
+        "trust": 0,
+        "leave": 0
+      }
+    ],
+    "wages": [
+      {
+        "billId": "wage_employee_young_clerk_day_0001",
+        "kind": "wage",
+        "employeeId": "employee_young_clerk",
+        "dayIndex": 1,
+        "amountCents": 2000,
+        "dueAtMinute": 2580,
+        "graceUntilMinute": 2760,
+        "status": "paid",
+        "paidAtMinute": 2580
+      }
+    ],
+    "wallet": 97000,
+    "ledger": [
+      {
+        "entryId": "entry:expense:wage_employee_young_clerk_day_0001",
+        "transactionId": "expense:wage_employee_young_clerk_day_0001",
+        "shopId": "shop_main",
+        "gameTime": {
+          "dayIndex": 1,
+          "minuteOfDay": 1140
+        },
+        "type": "expense",
+        "cashDeltaCents": -2000,
+        "revenueCents": 0,
+        "costOfGoodsSoldCents": 0,
+        "operatingExpenseCents": 2000
+      }
+    ],
+    "minute": 3007,
+    "narrativeTrust": -1,
+    "paused": false
+  },
+  {
+    "contract": {
+      "employeeId": "employee_young_clerk",
+      "hiredAtMinute": 480,
+      "firstPayDay": 1,
+      "wageCents": 2000,
+      "scheduledWage": null,
+      "motivation": 77,
+      "trust": 3,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "lastActualWageCents": 2000,
+      "lastActivityMinute": 3187,
+      "resting": false,
+      "status": "employed",
+      "resignedAtMinute": null
+    },
+    "facts": {
+      "employeeId": "employee_young_clerk",
+      "expectedWageCents": 1000,
+      "contractWageCents": 2000,
+      "actualWageCents": 2000,
+      "motivation": 77,
+      "trust": 3,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "contractDutyAvailable": false,
+      "resignationRisk": false,
+      "status": "employed"
+    },
+    "history": [
+      {
+        "scene": "family_request",
+        "reply": "no",
+        "at": 661,
+        "trust": -1,
+        "leave": 0
+      },
+      {
+        "scene": "family_notice",
+        "reply": "heard",
+        "at": 1924,
+        "trust": 0,
+        "leave": 0
+      }
+    ],
+    "wages": [
+      {
+        "billId": "wage_employee_young_clerk_day_0001",
+        "kind": "wage",
+        "employeeId": "employee_young_clerk",
+        "dayIndex": 1,
+        "amountCents": 2000,
+        "dueAtMinute": 2580,
+        "graceUntilMinute": 2760,
+        "status": "paid",
+        "paidAtMinute": 2580
+      }
+    ],
+    "wallet": 97000,
+    "ledger": [
+      {
+        "entryId": "entry:expense:wage_employee_young_clerk_day_0001",
+        "transactionId": "expense:wage_employee_young_clerk_day_0001",
+        "shopId": "shop_main",
+        "gameTime": {
+          "dayIndex": 1,
+          "minuteOfDay": 1140
+        },
+        "type": "expense",
+        "cashDeltaCents": -2000,
+        "revenueCents": 0,
+        "costOfGoodsSoldCents": 0,
+        "operatingExpenseCents": 2000
+      }
+    ],
+    "minute": 3187,
+    "narrativeTrust": -1,
+    "paused": false
+  },
+  {
+    "contract": {
+      "employeeId": "employee_young_clerk",
+      "hiredAtMinute": 480,
+      "firstPayDay": 1,
+      "wageCents": 2000,
+      "scheduledWage": null,
+      "motivation": 77,
+      "trust": 3,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "lastActualWageCents": 2000,
+      "lastActivityMinute": 3367,
+      "resting": false,
+      "status": "employed",
+      "resignedAtMinute": null
+    },
+    "facts": {
+      "employeeId": "employee_young_clerk",
+      "expectedWageCents": 1000,
+      "contractWageCents": 2000,
+      "actualWageCents": 2000,
+      "motivation": 77,
+      "trust": 3,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "contractDutyAvailable": true,
+      "resignationRisk": false,
+      "status": "employed"
+    },
+    "history": [
+      {
+        "scene": "family_request",
+        "reply": "no",
+        "at": 661,
+        "trust": -1,
+        "leave": 0
+      },
+      {
+        "scene": "family_notice",
+        "reply": "heard",
+        "at": 1924,
+        "trust": 0,
+        "leave": 0
+      }
+    ],
+    "wages": [
+      {
+        "billId": "wage_employee_young_clerk_day_0001",
+        "kind": "wage",
+        "employeeId": "employee_young_clerk",
+        "dayIndex": 1,
+        "amountCents": 2000,
+        "dueAtMinute": 2580,
+        "graceUntilMinute": 2760,
+        "status": "paid",
+        "paidAtMinute": 2580
+      }
+    ],
+    "wallet": 97000,
+    "ledger": [
+      {
+        "entryId": "entry:expense:wage_employee_young_clerk_day_0001",
+        "transactionId": "expense:wage_employee_young_clerk_day_0001",
+        "shopId": "shop_main",
+        "gameTime": {
+          "dayIndex": 1,
+          "minuteOfDay": 1140
+        },
+        "type": "expense",
+        "cashDeltaCents": -2000,
+        "revenueCents": 0,
+        "costOfGoodsSoldCents": 0,
+        "operatingExpenseCents": 2000
+      }
+    ],
+    "minute": 3367,
+    "narrativeTrust": -1,
+    "paused": false
+  },
+  {
+    "contract": {
+      "employeeId": "employee_young_clerk",
+      "hiredAtMinute": 480,
+      "firstPayDay": 1,
+      "wageCents": 2000,
+      "scheduledWage": null,
+      "motivation": 77,
+      "trust": 3,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "lastActualWageCents": 2000,
+      "lastActivityMinute": 3547,
+      "resting": false,
+      "status": "employed",
+      "resignedAtMinute": null
+    },
+    "facts": {
+      "employeeId": "employee_young_clerk",
+      "expectedWageCents": 1000,
+      "contractWageCents": 2000,
+      "actualWageCents": 2000,
+      "motivation": 77,
+      "trust": 3,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "contractDutyAvailable": true,
+      "resignationRisk": false,
+      "status": "employed"
+    },
+    "history": [
+      {
+        "scene": "family_request",
+        "reply": "no",
+        "at": 661,
+        "trust": -1,
+        "leave": 0
+      },
+      {
+        "scene": "family_notice",
+        "reply": "heard",
+        "at": 1924,
+        "trust": 0,
+        "leave": 0
+      }
+    ],
+    "wages": [
+      {
+        "billId": "wage_employee_young_clerk_day_0001",
+        "kind": "wage",
+        "employeeId": "employee_young_clerk",
+        "dayIndex": 1,
+        "amountCents": 2000,
+        "dueAtMinute": 2580,
+        "graceUntilMinute": 2760,
+        "status": "paid",
+        "paidAtMinute": 2580
+      }
+    ],
+    "wallet": 96000,
+    "ledger": [
+      {
+        "entryId": "entry:expense:wage_employee_young_clerk_day_0001",
+        "transactionId": "expense:wage_employee_young_clerk_day_0001",
+        "shopId": "shop_main",
+        "gameTime": {
+          "dayIndex": 1,
+          "minuteOfDay": 1140
+        },
+        "type": "expense",
+        "cashDeltaCents": -2000,
+        "revenueCents": 0,
+        "costOfGoodsSoldCents": 0,
+        "operatingExpenseCents": 2000
+      }
+    ],
+    "minute": 3547,
+    "narrativeTrust": -1,
+    "paused": false
+  },
+  {
+    "contract": {
+      "employeeId": "employee_young_clerk",
+      "hiredAtMinute": 480,
+      "firstPayDay": 1,
+      "wageCents": 2000,
+      "scheduledWage": null,
+      "motivation": 77,
+      "trust": 3,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "lastActualWageCents": 2000,
+      "lastActivityMinute": 3728,
+      "resting": false,
+      "status": "employed",
+      "resignedAtMinute": null
+    },
+    "facts": {
+      "employeeId": "employee_young_clerk",
+      "expectedWageCents": 1000,
+      "contractWageCents": 2000,
+      "actualWageCents": 2000,
+      "motivation": 77,
+      "trust": 3,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "contractDutyAvailable": true,
+      "resignationRisk": false,
+      "status": "employed"
+    },
+    "history": [
+      {
+        "scene": "family_request",
+        "reply": "no",
+        "at": 661,
+        "trust": -1,
+        "leave": 0
+      },
+      {
+        "scene": "family_notice",
+        "reply": "heard",
+        "at": 1924,
+        "trust": 0,
+        "leave": 0
+      }
+    ],
+    "wages": [
+      {
+        "billId": "wage_employee_young_clerk_day_0001",
+        "kind": "wage",
+        "employeeId": "employee_young_clerk",
+        "dayIndex": 1,
+        "amountCents": 2000,
+        "dueAtMinute": 2580,
+        "graceUntilMinute": 2760,
+        "status": "paid",
+        "paidAtMinute": 2580
+      }
+    ],
+    "wallet": 96000,
+    "ledger": [
+      {
+        "entryId": "entry:expense:wage_employee_young_clerk_day_0001",
+        "transactionId": "expense:wage_employee_young_clerk_day_0001",
+        "shopId": "shop_main",
+        "gameTime": {
+          "dayIndex": 1,
+          "minuteOfDay": 1140
+        },
+        "type": "expense",
+        "cashDeltaCents": -2000,
+        "revenueCents": 0,
+        "costOfGoodsSoldCents": 0,
+        "operatingExpenseCents": 2000
+      }
+    ],
+    "minute": 3728,
+    "narrativeTrust": -1,
+    "paused": false
+  },
+  {
+    "contract": {
+      "employeeId": "employee_young_clerk",
+      "hiredAtMinute": 480,
+      "firstPayDay": 1,
+      "wageCents": 2000,
+      "scheduledWage": null,
+      "motivation": 77,
+      "trust": 3,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "lastActualWageCents": 2000,
+      "lastActivityMinute": 3908,
+      "resting": false,
+      "status": "employed",
+      "resignedAtMinute": null
+    },
+    "facts": {
+      "employeeId": "employee_young_clerk",
+      "expectedWageCents": 1000,
+      "contractWageCents": 2000,
+      "actualWageCents": 2000,
+      "motivation": 77,
+      "trust": 3,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "contractDutyAvailable": true,
+      "resignationRisk": false,
+      "status": "employed"
+    },
+    "history": [
+      {
+        "scene": "family_request",
+        "reply": "no",
+        "at": 661,
+        "trust": -1,
+        "leave": 0
+      },
+      {
+        "scene": "family_notice",
+        "reply": "heard",
+        "at": 1924,
+        "trust": 0,
+        "leave": 0
+      }
+    ],
+    "wages": [
+      {
+        "billId": "wage_employee_young_clerk_day_0001",
+        "kind": "wage",
+        "employeeId": "employee_young_clerk",
+        "dayIndex": 1,
+        "amountCents": 2000,
+        "dueAtMinute": 2580,
+        "graceUntilMinute": 2760,
+        "status": "paid",
+        "paidAtMinute": 2580
+      }
+    ],
+    "wallet": 96000,
+    "ledger": [
+      {
+        "entryId": "entry:expense:wage_employee_young_clerk_day_0001",
+        "transactionId": "expense:wage_employee_young_clerk_day_0001",
+        "shopId": "shop_main",
+        "gameTime": {
+          "dayIndex": 1,
+          "minuteOfDay": 1140
+        },
+        "type": "expense",
+        "cashDeltaCents": -2000,
+        "revenueCents": 0,
+        "costOfGoodsSoldCents": 0,
+        "operatingExpenseCents": 2000
+      }
+    ],
+    "minute": 3908,
+    "narrativeTrust": -1,
+    "paused": false
+  },
+  {
+    "contract": {
+      "employeeId": "employee_young_clerk",
+      "hiredAtMinute": 480,
+      "firstPayDay": 1,
+      "wageCents": 2000,
+      "scheduledWage": null,
+      "motivation": 84,
+      "trust": 6,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "lastActualWageCents": 2000,
+      "lastActivityMinute": 4089,
+      "resting": false,
+      "status": "employed",
+      "resignedAtMinute": null
+    },
+    "facts": {
+      "employeeId": "employee_young_clerk",
+      "expectedWageCents": 1000,
+      "contractWageCents": 2000,
+      "actualWageCents": 2000,
+      "motivation": 84,
+      "trust": 6,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "contractDutyAvailable": false,
+      "resignationRisk": false,
+      "status": "employed"
+    },
+    "history": [
+      {
+        "scene": "family_request",
+        "reply": "no",
+        "at": 661,
+        "trust": -1,
+        "leave": 0
+      },
+      {
+        "scene": "family_notice",
+        "reply": "heard",
+        "at": 1924,
+        "trust": 0,
+        "leave": 0
+      }
+    ],
+    "wages": [
+      {
+        "billId": "wage_employee_young_clerk_day_0001",
+        "kind": "wage",
+        "employeeId": "employee_young_clerk",
+        "dayIndex": 1,
+        "amountCents": 2000,
+        "dueAtMinute": 2580,
+        "graceUntilMinute": 2760,
+        "status": "paid",
+        "paidAtMinute": 2580
+      },
+      {
+        "billId": "wage_employee_young_clerk_day_0002",
+        "kind": "wage",
+        "employeeId": "employee_young_clerk",
+        "dayIndex": 2,
+        "amountCents": 2000,
+        "dueAtMinute": 4020,
+        "graceUntilMinute": 4200,
+        "status": "paid",
+        "paidAtMinute": 4020
+      }
+    ],
+    "wallet": 94000,
+    "ledger": [
+      {
+        "entryId": "entry:expense:wage_employee_young_clerk_day_0001",
+        "transactionId": "expense:wage_employee_young_clerk_day_0001",
+        "shopId": "shop_main",
+        "gameTime": {
+          "dayIndex": 1,
+          "minuteOfDay": 1140
+        },
+        "type": "expense",
+        "cashDeltaCents": -2000,
+        "revenueCents": 0,
+        "costOfGoodsSoldCents": 0,
+        "operatingExpenseCents": 2000
+      },
+      {
+        "entryId": "entry:expense:wage_employee_young_clerk_day_0002",
+        "transactionId": "expense:wage_employee_young_clerk_day_0002",
+        "shopId": "shop_main",
+        "gameTime": {
+          "dayIndex": 2,
+          "minuteOfDay": 1140
+        },
+        "type": "expense",
+        "cashDeltaCents": -2000,
+        "revenueCents": 0,
+        "costOfGoodsSoldCents": 0,
+        "operatingExpenseCents": 2000
+      }
+    ],
+    "minute": 4089,
+    "narrativeTrust": -1,
+    "paused": false
+  },
+  {
+    "contract": {
+      "employeeId": "employee_young_clerk",
+      "hiredAtMinute": 480,
+      "firstPayDay": 1,
+      "wageCents": 2000,
+      "scheduledWage": null,
+      "motivation": 84,
+      "trust": 6,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "lastActualWageCents": 2000,
+      "lastActivityMinute": 4269,
+      "resting": false,
+      "status": "employed",
+      "resignedAtMinute": null
+    },
+    "facts": {
+      "employeeId": "employee_young_clerk",
+      "expectedWageCents": 1000,
+      "contractWageCents": 2000,
+      "actualWageCents": 2000,
+      "motivation": 84,
+      "trust": 6,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "contractDutyAvailable": false,
+      "resignationRisk": false,
+      "status": "employed"
+    },
+    "history": [
+      {
+        "scene": "family_request",
+        "reply": "no",
+        "at": 661,
+        "trust": -1,
+        "leave": 0
+      },
+      {
+        "scene": "family_notice",
+        "reply": "heard",
+        "at": 1924,
+        "trust": 0,
+        "leave": 0
+      }
+    ],
+    "wages": [
+      {
+        "billId": "wage_employee_young_clerk_day_0001",
+        "kind": "wage",
+        "employeeId": "employee_young_clerk",
+        "dayIndex": 1,
+        "amountCents": 2000,
+        "dueAtMinute": 2580,
+        "graceUntilMinute": 2760,
+        "status": "paid",
+        "paidAtMinute": 2580
+      },
+      {
+        "billId": "wage_employee_young_clerk_day_0002",
+        "kind": "wage",
+        "employeeId": "employee_young_clerk",
+        "dayIndex": 2,
+        "amountCents": 2000,
+        "dueAtMinute": 4020,
+        "graceUntilMinute": 4200,
+        "status": "paid",
+        "paidAtMinute": 4020
+      }
+    ],
+    "wallet": 94000,
+    "ledger": [
+      {
+        "entryId": "entry:expense:wage_employee_young_clerk_day_0001",
+        "transactionId": "expense:wage_employee_young_clerk_day_0001",
+        "shopId": "shop_main",
+        "gameTime": {
+          "dayIndex": 1,
+          "minuteOfDay": 1140
+        },
+        "type": "expense",
+        "cashDeltaCents": -2000,
+        "revenueCents": 0,
+        "costOfGoodsSoldCents": 0,
+        "operatingExpenseCents": 2000
+      },
+      {
+        "entryId": "entry:expense:wage_employee_young_clerk_day_0002",
+        "transactionId": "expense:wage_employee_young_clerk_day_0002",
+        "shopId": "shop_main",
+        "gameTime": {
+          "dayIndex": 2,
+          "minuteOfDay": 1140
+        },
+        "type": "expense",
+        "cashDeltaCents": -2000,
+        "revenueCents": 0,
+        "costOfGoodsSoldCents": 0,
+        "operatingExpenseCents": 2000
+      }
+    ],
+    "minute": 4269,
+    "narrativeTrust": -1,
+    "paused": false
+  },
+  {
+    "contract": {
+      "employeeId": "employee_young_clerk",
+      "hiredAtMinute": 480,
+      "firstPayDay": 1,
+      "wageCents": 2000,
+      "scheduledWage": null,
+      "motivation": 84,
+      "trust": 6,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "lastActualWageCents": 2000,
+      "lastActivityMinute": 4449,
+      "resting": false,
+      "status": "employed",
+      "resignedAtMinute": null
+    },
+    "facts": {
+      "employeeId": "employee_young_clerk",
+      "expectedWageCents": 1000,
+      "contractWageCents": 2000,
+      "actualWageCents": 2000,
+      "motivation": 84,
+      "trust": 6,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "contractDutyAvailable": false,
+      "resignationRisk": false,
+      "status": "employed"
+    },
+    "history": [
+      {
+        "scene": "family_request",
+        "reply": "no",
+        "at": 661,
+        "trust": -1,
+        "leave": 0
+      },
+      {
+        "scene": "family_notice",
+        "reply": "heard",
+        "at": 1924,
+        "trust": 0,
+        "leave": 0
+      }
+    ],
+    "wages": [
+      {
+        "billId": "wage_employee_young_clerk_day_0001",
+        "kind": "wage",
+        "employeeId": "employee_young_clerk",
+        "dayIndex": 1,
+        "amountCents": 2000,
+        "dueAtMinute": 2580,
+        "graceUntilMinute": 2760,
+        "status": "paid",
+        "paidAtMinute": 2580
+      },
+      {
+        "billId": "wage_employee_young_clerk_day_0002",
+        "kind": "wage",
+        "employeeId": "employee_young_clerk",
+        "dayIndex": 2,
+        "amountCents": 2000,
+        "dueAtMinute": 4020,
+        "graceUntilMinute": 4200,
+        "status": "paid",
+        "paidAtMinute": 4020
+      }
+    ],
+    "wallet": 94000,
+    "ledger": [
+      {
+        "entryId": "entry:expense:wage_employee_young_clerk_day_0001",
+        "transactionId": "expense:wage_employee_young_clerk_day_0001",
+        "shopId": "shop_main",
+        "gameTime": {
+          "dayIndex": 1,
+          "minuteOfDay": 1140
+        },
+        "type": "expense",
+        "cashDeltaCents": -2000,
+        "revenueCents": 0,
+        "costOfGoodsSoldCents": 0,
+        "operatingExpenseCents": 2000
+      },
+      {
+        "entryId": "entry:expense:wage_employee_young_clerk_day_0002",
+        "transactionId": "expense:wage_employee_young_clerk_day_0002",
+        "shopId": "shop_main",
+        "gameTime": {
+          "dayIndex": 2,
+          "minuteOfDay": 1140
+        },
+        "type": "expense",
+        "cashDeltaCents": -2000,
+        "revenueCents": 0,
+        "costOfGoodsSoldCents": 0,
+        "operatingExpenseCents": 2000
+      }
+    ],
+    "minute": 4449,
+    "narrativeTrust": -1,
+    "paused": false
+  },
+  {
+    "contract": {
+      "employeeId": "employee_young_clerk",
+      "hiredAtMinute": 480,
+      "firstPayDay": 1,
+      "wageCents": 2000,
+      "scheduledWage": null,
+      "motivation": 84,
+      "trust": 6,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "lastActualWageCents": 2000,
+      "lastActivityMinute": 4629,
+      "resting": false,
+      "status": "employed",
+      "resignedAtMinute": null
+    },
+    "facts": {
+      "employeeId": "employee_young_clerk",
+      "expectedWageCents": 1000,
+      "contractWageCents": 2000,
+      "actualWageCents": 2000,
+      "motivation": 84,
+      "trust": 6,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "contractDutyAvailable": false,
+      "resignationRisk": false,
+      "status": "employed"
+    },
+    "history": [
+      {
+        "scene": "family_request",
+        "reply": "no",
+        "at": 661,
+        "trust": -1,
+        "leave": 0
+      },
+      {
+        "scene": "family_notice",
+        "reply": "heard",
+        "at": 1924,
+        "trust": 0,
+        "leave": 0
+      }
+    ],
+    "wages": [
+      {
+        "billId": "wage_employee_young_clerk_day_0001",
+        "kind": "wage",
+        "employeeId": "employee_young_clerk",
+        "dayIndex": 1,
+        "amountCents": 2000,
+        "dueAtMinute": 2580,
+        "graceUntilMinute": 2760,
+        "status": "paid",
+        "paidAtMinute": 2580
+      },
+      {
+        "billId": "wage_employee_young_clerk_day_0002",
+        "kind": "wage",
+        "employeeId": "employee_young_clerk",
+        "dayIndex": 2,
+        "amountCents": 2000,
+        "dueAtMinute": 4020,
+        "graceUntilMinute": 4200,
+        "status": "paid",
+        "paidAtMinute": 4020
+      }
+    ],
+    "wallet": 94000,
+    "ledger": [
+      {
+        "entryId": "entry:expense:wage_employee_young_clerk_day_0001",
+        "transactionId": "expense:wage_employee_young_clerk_day_0001",
+        "shopId": "shop_main",
+        "gameTime": {
+          "dayIndex": 1,
+          "minuteOfDay": 1140
+        },
+        "type": "expense",
+        "cashDeltaCents": -2000,
+        "revenueCents": 0,
+        "costOfGoodsSoldCents": 0,
+        "operatingExpenseCents": 2000
+      },
+      {
+        "entryId": "entry:expense:wage_employee_young_clerk_day_0002",
+        "transactionId": "expense:wage_employee_young_clerk_day_0002",
+        "shopId": "shop_main",
+        "gameTime": {
+          "dayIndex": 2,
+          "minuteOfDay": 1140
+        },
+        "type": "expense",
+        "cashDeltaCents": -2000,
+        "revenueCents": 0,
+        "costOfGoodsSoldCents": 0,
+        "operatingExpenseCents": 2000
+      }
+    ],
+    "minute": 4629,
+    "narrativeTrust": -1,
+    "paused": false
+  },
+  {
+    "contract": {
+      "employeeId": "employee_young_clerk",
+      "hiredAtMinute": 480,
+      "firstPayDay": 1,
+      "wageCents": 2000,
+      "scheduledWage": null,
+      "motivation": 84,
+      "trust": 6,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "lastActualWageCents": 2000,
+      "lastActivityMinute": 4810,
+      "resting": false,
+      "status": "employed",
+      "resignedAtMinute": null
+    },
+    "facts": {
+      "employeeId": "employee_young_clerk",
+      "expectedWageCents": 1000,
+      "contractWageCents": 2000,
+      "actualWageCents": 2000,
+      "motivation": 84,
+      "trust": 6,
+      "staminaBps": 10000,
+      "lowWageDays": 0,
+      "contractDutyAvailable": true,
+      "resignationRisk": false,
+      "status": "employed"
+    },
+    "history": [
+      {
+        "scene": "family_request",
+        "reply": "no",
+        "at": 661,
+        "trust": -1,
+        "leave": 0
+      },
+      {
+        "scene": "family_notice",
+        "reply": "heard",
+        "at": 1924,
+        "trust": 0,
+        "leave": 0
+      }
+    ],
+    "wages": [
+      {
+        "billId": "wage_employee_young_clerk_day_0001",
+        "kind": "wage",
+        "employeeId": "employee_young_clerk",
+        "dayIndex": 1,
+        "amountCents": 2000,
+        "dueAtMinute": 2580,
+        "graceUntilMinute": 2760,
+        "status": "paid",
+        "paidAtMinute": 2580
+      },
+      {
+        "billId": "wage_employee_young_clerk_day_0002",
+        "kind": "wage",
+        "employeeId": "employee_young_clerk",
+        "dayIndex": 2,
+        "amountCents": 2000,
+        "dueAtMinute": 4020,
+        "graceUntilMinute": 4200,
+        "status": "paid",
+        "paidAtMinute": 4020
+      }
+    ],
+    "wallet": 94000,
+    "ledger": [
+      {
+        "entryId": "entry:expense:wage_employee_young_clerk_day_0001",
+        "transactionId": "expense:wage_employee_young_clerk_day_0001",
+        "shopId": "shop_main",
+        "gameTime": {
+          "dayIndex": 1,
+          "minuteOfDay": 1140
+        },
+        "type": "expense",
+        "cashDeltaCents": -2000,
+        "revenueCents": 0,
+        "costOfGoodsSoldCents": 0,
+        "operatingExpenseCents": 2000
+      },
+      {
+        "entryId": "entry:expense:wage_employee_young_clerk_day_0002",
+        "transactionId": "expense:wage_employee_young_clerk_day_0002",
+        "shopId": "shop_main",
+        "gameTime": {
+          "dayIndex": 2,
+          "minuteOfDay": 1140
+        },
+        "type": "expense",
+        "cashDeltaCents": -2000,
+        "revenueCents": 0,
+        "costOfGoodsSoldCents": 0,
+        "operatingExpenseCents": 2000
+      }
+    ],
+    "minute": 4810,
+    "narrativeTrust": -1,
+    "paused": true
+  }
+]
