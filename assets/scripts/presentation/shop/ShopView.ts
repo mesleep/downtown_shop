@@ -167,6 +167,12 @@ export class ShopView {
     else if (kind === "shelf") this.renderShelf(root);
     else this.renderCheckout(kind);
     if (kind === "checkout") this.renderFeedback(kind);
+    // A non-paused v16 report rebuilds a full-size interactive body each game minute.
+    // Keep the real persistent header above that body for pointer hit-testing, not just visually.
+    if(this.controller.isCheckoutReportOnly()){
+      const panel=this.modal.panel;
+      for(const name of ["ModalTitle","Button_存档","Button_关闭"]){const header=panel.getChildByName(name);if(header)header.setSiblingIndex(panel.children.length-1);}
+    }
   }
 
   /**
