@@ -1,4 +1,4 @@
 - [x] Record baseline and user requested design before code.
-- [ ] Audit authoritative deadlines; implement read-only customer intent/patience model.
-- [ ] Render recognizable provisional icons and actual patience bar, integrate current status bubble and input.
-- [ ] Verify countdown, paused state, real expiry and actual H5 desktop/touch; record art gaps.
+- [x] Audit authoritative deadlines; implement read-only customer intent/patience model.
+- [x] Render recognizable provisional icons and actual patience bar, integrate current status bubble and input.
+- [x] Verify countdown, paused state, real expiry and actual H5 desktop/touch; record art gaps.
