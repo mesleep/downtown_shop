@@ -1,0 +1,27 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url');
+const {chromium}=require(process.env.PLAYWRIGHT_CORE||'/Users/a1-6/aiworkplace/.roottools/playwright-core');
+const url=pathToFileURL(path.resolve(__dirname,'../../build/prepared-food-prototype/index.html')).href,out=process.env.FOOD_EVIDENCE||path.resolve(__dirname,'../../docs/evidence/TASK-033-food');fs.mkdirSync(out,{recursive:true});
+(async()=>{const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});let results=[];
+try{for(const [name,viewport] of [['desktop',{width:1280,height:900}],['touch',{width:844,height:390}]]){
+ const p=await b.newPage({viewport,hasTouch:name==='touch'}),errors=[],checks=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url);await p.waitForFunction(()=>window.__food);
+ const state=()=>p.evaluate(()=>window.__food.state()),metrics=()=>p.evaluate(()=>window.__food.metrics());
+ const click=async(id)=>{const selector=p.locator('#'+id);if(name==='touch')await selector.tap();else await selector.click()};
+ const select=(id,value)=>p.locator('#'+id).selectOption(String(value));
+ const check=(n,yes)=>{checks.push({name:n,pass:!!yes});assert.ok(yes,n);console.log(name,n)};
+ const shot=(n,fullPage=false)=>p.screenshot({path:path.join(out,name+'-'+n+'.png'),fullPage});
+ check('default parameters and no phantom satisfaction',(await state()).tuning.workers===3&&(await state()).tuning.seats===5&&(await metrics()).rating===null);
+ const table=await p.evaluate(()=>window.__food.compare());check('computed same-demand comparison 9 rows',table.length===9&&table.every(r=>r.metrics.arrivals===24));
+ check('same-demand no-seat vs five seats increases actual meal and addons',table.find(x=>x.name==='3员工 · 5座').metrics.mealOrders>table.find(x=>x.name==='3员工 · 无座').metrics.mealOrders&&table.find(x=>x.name==='3员工 · 5座').metrics.addonUnits>0&&table.find(x=>x.name==='3员工 · 5座 · 连带缺货').metrics.addonRevenue===0);
+ await click('step');check('step one minute arrives and prepares, material spent only', (await state()).tick===1&&(await metrics()).arrivals===1&&(await metrics()).revenue===0&&(await metrics()).material>0);
+ await click('ten');check('ten minute step processes actual customers', (await state()).tick===11&&(await metrics()).served>0);await shot('live');
+ await click('play');await p.waitForTimeout(540);await click('play');const stopped=(await state()).tick;await p.waitForTimeout(550);check('play & pause freeze clock',(await state()).tick===stopped&&stopped>11);
+ await click('end');let normal=await metrics();check('default complete 24 served, 24 ratings',normal.served===24&&normal.allRatings===24&&normal.addonUnits===24);await shot('complete',name==='desktop');
+ await select('workers',0);await click('reset');await click('end');let zero=await metrics();check('no staff yields no materials, revenue or food',zero.served===0&&zero.material===0&&zero.reasons.timeout===24);
+ await select('workers',3);await select('seats',0);await click('reset');await click('end');let noseat=await metrics();check('no seat yields zero addon and no fabricated seating',noseat.addonUnits===0&&noseat.eaten===0&&noseat.reasons.noSeat>0);
+ await select('seats',5);await select('addonStock',0);await click('reset');await click('end');let missing=await metrics();check('add-on stock removed: same food sales, no addon charge, real satisfaction loss',missing.served===normal.served&&missing.mealOrders===normal.mealOrders&&missing.addonRevenue===0&&missing.addonMissing>0&&missing.rating<normal.rating);
+ await select('addonStock',100);await click('reset');await click('step');
+ const w=p.locator('[data-worker="0"]');if(name==='touch')await w.tap();else await w.click();const cut=await state();check('actual worker leave cancels active recipe with material waste',cut.workers[0].enabled===false&&cut.ledger.some(l=>l.kind==='waste'));await shot('interrupt');
+ await click('compare');check('comparison independent from live state',(await state()).tick===1);
+ await p.locator('#compareRows').scrollIntoViewIfNeeded();await shot('comparison',name==='desktop');check('no browser exceptions',errors.length===0);
+ results.push({name,viewport,checks,errors,normal,noseat,missing,zero});await p.close();
+}}finally{await b.close();fs.writeFileSync(path.join(out,'browser-results.json'),JSON.stringify(results,null,2));}})().catch(e=>{console.error(e);process.exitCode=1});

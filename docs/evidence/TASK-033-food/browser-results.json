@@ -1,0 +1,430 @@
+[
+  {
+    "name": "desktop",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "checks": [
+      {
+        "name": "default parameters and no phantom satisfaction",
+        "pass": true
+      },
+      {
+        "name": "computed same-demand comparison 9 rows",
+        "pass": true
+      },
+      {
+        "name": "same-demand no-seat vs five seats increases actual meal and addons",
+        "pass": true
+      },
+      {
+        "name": "step one minute arrives and prepares, material spent only",
+        "pass": true
+      },
+      {
+        "name": "ten minute step processes actual customers",
+        "pass": true
+      },
+      {
+        "name": "play & pause freeze clock",
+        "pass": true
+      },
+      {
+        "name": "default complete 24 served, 24 ratings",
+        "pass": true
+      },
+      {
+        "name": "no staff yields no materials, revenue or food",
+        "pass": true
+      },
+      {
+        "name": "no seat yields zero addon and no fabricated seating",
+        "pass": true
+      },
+      {
+        "name": "add-on stock removed: same food sales, no addon charge, real satisfaction loss",
+        "pass": true
+      },
+      {
+        "name": "actual worker leave cancels active recipe with material waste",
+        "pass": true
+      },
+      {
+        "name": "comparison independent from live state",
+        "pass": true
+      },
+      {
+        "name": "no browser exceptions",
+        "pass": true
+      }
+    ],
+    "errors": [],
+    "normal": {
+      "arrivals": 24,
+      "mealOrders": 15,
+      "mealServed": 15,
+      "addonUnits": 24,
+      "addonRevenue": 7200,
+      "addonCost": 3000,
+      "addonMissing": 2,
+      "averageTicket": 1366.6666666666667,
+      "served": 24,
+      "dropped": 0,
+      "revenue": 32800,
+      "soldCost": 11580,
+      "material": 8580,
+      "loss": 0,
+      "labor": 2688,
+      "gross": 21220,
+      "net": 18532,
+      "waiting": 6.541666666666667,
+      "rating": 91.66666666666667,
+      "samples": 12,
+      "allRatings": 24,
+      "reasons": {
+        "smooth": 19,
+        "slow": 5,
+        "timeout": 0,
+        "stockout": 0,
+        "noSeat": 0,
+        "cancelled": 0
+      },
+      "occupied": 0,
+      "seatMinutes": 126,
+      "seatUtilization": 39.375,
+      "staffBusyMinutes": 105,
+      "staffUtilization": 54.6875,
+      "stockValue": 6280,
+      "eaten": 21
+    },
+    "noseat": {
+      "arrivals": 24,
+      "mealOrders": 6,
+      "mealServed": 6,
+      "addonUnits": 0,
+      "addonRevenue": 0,
+      "addonCost": 0,
+      "addonMissing": 0,
+      "averageTicket": 829.1666666666666,
+      "served": 24,
+      "dropped": 0,
+      "revenue": 19900,
+      "soldCost": 6990,
+      "material": 6990,
+      "loss": 0,
+      "labor": 2688,
+      "gross": 12910,
+      "net": 10222,
+      "waiting": 4.958333333333333,
+      "rating": 65.83333333333333,
+      "samples": 12,
+      "allRatings": 24,
+      "reasons": {
+        "smooth": 6,
+        "slow": 0,
+        "timeout": 0,
+        "stockout": 0,
+        "noSeat": 18,
+        "cancelled": 0
+      },
+      "occupied": 0,
+      "seatMinutes": 0,
+      "seatUtilization": null,
+      "staffBusyMinutes": 88,
+      "staffUtilization": 45.833333333333336,
+      "stockValue": 10870,
+      "eaten": 0
+    },
+    "missing": {
+      "arrivals": 24,
+      "mealOrders": 15,
+      "mealServed": 15,
+      "addonUnits": 0,
+      "addonRevenue": 0,
+      "addonCost": 0,
+      "addonMissing": 26,
+      "averageTicket": 1066.6666666666667,
+      "served": 24,
+      "dropped": 0,
+      "revenue": 25600,
+      "soldCost": 8580,
+      "material": 8580,
+      "loss": 0,
+      "labor": 2688,
+      "gross": 17020,
+      "net": 14332,
+      "waiting": 6.541666666666667,
+      "rating": 88.16666666666667,
+      "samples": 12,
+      "allRatings": 24,
+      "reasons": {
+        "smooth": 19,
+        "slow": 5,
+        "timeout": 0,
+        "stockout": 0,
+        "noSeat": 0,
+        "cancelled": 0
+      },
+      "occupied": 0,
+      "seatMinutes": 126,
+      "seatUtilization": 39.375,
+      "staffBusyMinutes": 105,
+      "staffUtilization": 54.6875,
+      "stockValue": 5680,
+      "eaten": 21
+    },
+    "zero": {
+      "arrivals": 24,
+      "mealOrders": 15,
+      "mealServed": 0,
+      "addonUnits": 0,
+      "addonRevenue": 0,
+      "addonCost": 0,
+      "addonMissing": 0,
+      "averageTicket": null,
+      "served": 0,
+      "dropped": 24,
+      "revenue": 0,
+      "soldCost": 0,
+      "material": 0,
+      "loss": 0,
+      "labor": 0,
+      "gross": 0,
+      "net": 0,
+      "waiting": null,
+      "rating": 30,
+      "samples": 12,
+      "allRatings": 24,
+      "reasons": {
+        "smooth": 0,
+        "slow": 0,
+        "timeout": 24,
+        "stockout": 0,
+        "noSeat": 0,
+        "cancelled": 0
+      },
+      "occupied": 0,
+      "seatMinutes": 0,
+      "seatUtilization": 0,
+      "staffBusyMinutes": 0,
+      "staffUtilization": null,
+      "stockValue": 17860,
+      "eaten": 0
+    }
+  },
+  {
+    "name": "touch",
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "checks": [
+      {
+        "name": "default parameters and no phantom satisfaction",
+        "pass": true
+      },
+      {
+        "name": "computed same-demand comparison 9 rows",
+        "pass": true
+      },
+      {
+        "name": "same-demand no-seat vs five seats increases actual meal and addons",
+        "pass": true
+      },
+      {
+        "name": "step one minute arrives and prepares, material spent only",
+        "pass": true
+      },
+      {
+        "name": "ten minute step processes actual customers",
+        "pass": true
+      },
+      {
+        "name": "play & pause freeze clock",
+        "pass": true
+      },
+      {
+        "name": "default complete 24 served, 24 ratings",
+        "pass": true
+      },
+      {
+        "name": "no staff yields no materials, revenue or food",
+        "pass": true
+      },
+      {
+        "name": "no seat yields zero addon and no fabricated seating",
+        "pass": true
+      },
+      {
+        "name": "add-on stock removed: same food sales, no addon charge, real satisfaction loss",
+        "pass": true
+      },
+      {
+        "name": "actual worker leave cancels active recipe with material waste",
+        "pass": true
+      },
+      {
+        "name": "comparison independent from live state",
+        "pass": true
+      },
+      {
+        "name": "no browser exceptions",
+        "pass": true
+      }
+    ],
+    "errors": [],
+    "normal": {
+      "arrivals": 24,
+      "mealOrders": 15,
+      "mealServed": 15,
+      "addonUnits": 24,
+      "addonRevenue": 7200,
+      "addonCost": 3000,
+      "addonMissing": 2,
+      "averageTicket": 1366.6666666666667,
+      "served": 24,
+      "dropped": 0,
+      "revenue": 32800,
+      "soldCost": 11580,
+      "material": 8580,
+      "loss": 0,
+      "labor": 2688,
+      "gross": 21220,
+      "net": 18532,
+      "waiting": 6.541666666666667,
+      "rating": 91.66666666666667,
+      "samples": 12,
+      "allRatings": 24,
+      "reasons": {
+        "smooth": 19,
+        "slow": 5,
+        "timeout": 0,
+        "stockout": 0,
+        "noSeat": 0,
+        "cancelled": 0
+      },
+      "occupied": 0,
+      "seatMinutes": 126,
+      "seatUtilization": 39.375,
+      "staffBusyMinutes": 105,
+      "staffUtilization": 54.6875,
+      "stockValue": 6280,
+      "eaten": 21
+    },
+    "noseat": {
+      "arrivals": 24,
+      "mealOrders": 6,
+      "mealServed": 6,
+      "addonUnits": 0,
+      "addonRevenue": 0,
+      "addonCost": 0,
+      "addonMissing": 0,
+      "averageTicket": 829.1666666666666,
+      "served": 24,
+      "dropped": 0,
+      "revenue": 19900,
+      "soldCost": 6990,
+      "material": 6990,
+      "loss": 0,
+      "labor": 2688,
+      "gross": 12910,
+      "net": 10222,
+      "waiting": 4.958333333333333,
+      "rating": 65.83333333333333,
+      "samples": 12,
+      "allRatings": 24,
+      "reasons": {
+        "smooth": 6,
+        "slow": 0,
+        "timeout": 0,
+        "stockout": 0,
+        "noSeat": 18,
+        "cancelled": 0
+      },
+      "occupied": 0,
+      "seatMinutes": 0,
+      "seatUtilization": null,
+      "staffBusyMinutes": 88,
+      "staffUtilization": 45.833333333333336,
+      "stockValue": 10870,
+      "eaten": 0
+    },
+    "missing": {
+      "arrivals": 24,
+      "mealOrders": 15,
+      "mealServed": 15,
+      "addonUnits": 0,
+      "addonRevenue": 0,
+      "addonCost": 0,
+      "addonMissing": 26,
+      "averageTicket": 1066.6666666666667,
+      "served": 24,
+      "dropped": 0,
+      "revenue": 25600,
+      "soldCost": 8580,
+      "material": 8580,
+      "loss": 0,
+      "labor": 2688,
+      "gross": 17020,
+      "net": 14332,
+      "waiting": 6.541666666666667,
+      "rating": 88.16666666666667,
+      "samples": 12,
+      "allRatings": 24,
+      "reasons": {
+        "smooth": 19,
+        "slow": 5,
+        "timeout": 0,
+        "stockout": 0,
+        "noSeat": 0,
+        "cancelled": 0
+      },
+      "occupied": 0,
+      "seatMinutes": 126,
+      "seatUtilization": 39.375,
+      "staffBusyMinutes": 105,
+      "staffUtilization": 54.6875,
+      "stockValue": 5680,
+      "eaten": 21
+    },
+    "zero": {
+      "arrivals": 24,
+      "mealOrders": 15,
+      "mealServed": 0,
+      "addonUnits": 0,
+      "addonRevenue": 0,
+      "addonCost": 0,
+      "addonMissing": 0,
+      "averageTicket": null,
+      "served": 0,
+      "dropped": 24,
+      "revenue": 0,
+      "soldCost": 0,
+      "material": 0,
+      "loss": 0,
+      "labor": 0,
+      "gross": 0,
+      "net": 0,
+      "waiting": null,
+      "rating": 30,
+      "samples": 12,
+      "allRatings": 24,
+      "reasons": {
+        "smooth": 0,
+        "slow": 0,
+        "timeout": 24,
+        "stockout": 0,
+        "noSeat": 0,
+        "cancelled": 0
+      },
+      "occupied": 0,
+      "seatMinutes": 0,
+      "seatUtilization": 0,
+      "staffBusyMinutes": 0,
+      "staffUtilization": null,
+      "stockValue": 17860,
+      "eaten": 0
+    }
+  }
+]
