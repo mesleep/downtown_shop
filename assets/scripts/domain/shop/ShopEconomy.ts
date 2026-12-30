@@ -1,5 +1,6 @@
 import type { GameConfigRegistry } from "../config/ConfigRegistry";
 import type { ShopDefinition } from "../config/ConfigTypes";
+import { getFoodRecipe, hasPreparedFoodConfig, isFoodIngredient, isPreparedMeal, PREPARED_FOOD_CATEGORY, validatePreparedFoodConfig } from "../prepared-food/PreparedFoodCatalog";
 import {
   EconomyError,
   isNonNegativeSafeInteger,
@@ -31,7 +32,8 @@ import {
   type SaleOrderStatus,
 } from "./SaleOrder";
 import {
-  ECONOMY_SNAPSHOT_SCHEMA_VERSION,
+  ECONOMY_SNAPSHOT_SCHEMA_VERSION, FOOD_ECONOMY_SNAPSHOT_SCHEMA_VERSION,
+  type FoodPreparationCommand, type FoodPreparationTransactionRecord, type FoodPreparationView, type FoodReadyTransactionRecord, type FoodWasteTransactionRecord,
   type BeginServingOrderCommand,
   type BeginServingOrderResult,
   type CancelSaleOrderCommand,
@@ -115,6 +117,14 @@ function readSnapshotRecord(value: unknown, label: string): Record<string, unkno
   return value;
 }
 
+function requireExactFoodFields(record: Record<string, unknown>, fields: readonly string[], path: string): void {
+  if (Object.keys(record).length !== fields.length || fields.some(field => !Object.prototype.hasOwnProperty.call(record, field))) snapshotFail("food record fields: " + path);
+}
+function foodPrepareFingerprint(command: FoodPreparationCommand): string {
+  return JSON.stringify(["food_prepare", command.orderId, command.recipeId, command.customerId, command.containerId]);
+}
+function compareFoodTime(a: GameTime, b: GameTime): number { return a.dayIndex - b.dayIndex || a.minuteOfDay - b.minuteOfDay; }
+
 /**
  * 单门店经营聚合。所有命令先在克隆的临时状态上完整执行，只有全部成功才一次性提交；
  * 任何抛错都不会修改钱包、库存、订单、账本或幂等记录。
@@ -151,6 +161,7 @@ export class ShopEconomy {
   }
 
   public static createNew(config: GameConfigRegistry, shopId?: string, shelfSpecs?: readonly StoreShelfSpec[]): ShopEconomy {
+    if (hasPreparedFoodConfig(config)) validatePreparedFoodConfig(config);
     const shop = shopId === undefined ? config.getPrimaryShop() : config.getShop(shopId);
     const wallet = new Wallet(config.getBalance().initialFundsCents);
     const containers = new Map<string, InventoryContainer>();
@@ -287,9 +298,11 @@ export class ShopEconomy {
   /** 上架/自动补货统一入口：该货架规格是否接受该商品。 */
   public isShelfItemAllowed(containerId: string, itemId: string): boolean {
     const allowed = this.shelfCategoryAllowances.get(containerId);
-    if (allowed === undefined || allowed === null) return true;
     try {
-      return allowed.includes(this.config.getItem(itemId).categoryId);
+      const item = this.config.getItem(itemId);
+      if (isFoodIngredient(item) || isPreparedMeal(item)) return false;
+      if (allowed === undefined || allowed === null) return true;
+      return allowed.includes(item.categoryId);
     } catch {
       return false;
     }
@@ -365,6 +378,13 @@ export class ShopEconomy {
     for (const container of this.containers.values()) {
       total = addCents(total, container.getTotalCostCents());
     }
+    // The ingredients consumed at commencement remain work-in-progress value until
+    // actual output is added to the cabinet or the cost is written off.
+    for (const record of this.transactions.values()) {
+      if (record.type === "food_prepare" && !this.transactions.has(`food_ready:${record.orderId}`) && !this.transactions.has(`food_waste:${record.orderId}`)) {
+        total = addCents(total, record.costCents);
+      }
+    }
     return total;
   }
 
@@ -392,6 +412,7 @@ export class ShopEconomy {
     let costOfGoodsSoldCents: MoneyCents = 0;
     let operatingExpenseCents: MoneyCents = 0;
     let netCashChangeCents: MoneyCents = 0;
+    let foodWasteCents: MoneyCents = 0;
     for (const entry of this.ledger.getEntries()) {
       if (entry.gameTime.dayIndex !== dayIndex) continue;
       netCashChangeCents = addCents(netCashChangeCents, entry.cashDeltaCents);
@@ -399,6 +420,8 @@ export class ShopEconomy {
         purchaseSpendingCents = addCents(purchaseSpendingCents, negateCents(entry.cashDeltaCents));
       } else if (entry.type === "expense") {
         operatingExpenseCents = addCents(operatingExpenseCents, entry.operatingExpenseCents);
+      } else if (entry.type === "food_waste") {
+        foodWasteCents = addCents(foodWasteCents, entry.costOfGoodsSoldCents);
       } else {
         salesRevenueCents = addCents(salesRevenueCents, entry.revenueCents);
         costOfGoodsSoldCents = addCents(costOfGoodsSoldCents, entry.costOfGoodsSoldCents);
@@ -412,7 +435,8 @@ export class ShopEconomy {
       costOfGoodsSoldCents,
       grossProfitCents: subtractCents(salesRevenueCents, costOfGoodsSoldCents),
       operatingExpenseCents,
-      netProfitCents: subtractCents(subtractCents(salesRevenueCents, costOfGoodsSoldCents), operatingExpenseCents),
+      netProfitCents: subtractCents(subtractCents(subtractCents(salesRevenueCents, costOfGoodsSoldCents), operatingExpenseCents), foodWasteCents),
+      ...(hasPreparedFoodConfig(this.config) ? { foodWasteCents } : {}),
       netCashChangeCents,
       remainingInventoryValueCents: this.getInventoryValueCents(),
     });
@@ -566,6 +590,10 @@ export class ShopEconomy {
             );
           }
         }
+      }
+      const inFlightFood = this.getFoodPreparations().filter(p => p.preparation.containerId === containerId && (p.status === "cooking" || p.status === "ready"));
+      if (inFlightFood.length > 0 && (allowed === null || !allowed.includes(PREPARED_FOOD_CATEGORY) || container.getTotalQuantity() + inFlightFood.filter(p => p.status === "cooking").length > capacity)) {
+        throw new EconomyError("FOOD_STATION_IN_USE", "请先完成或取消在制/待取餐订单再更换热食柜台。");
       }
       preparedSpecs.push({ spec: { containerId, baseCapacity: spec.baseCapacity, allowedCategoryIds: allowed }, capacity });
     }
@@ -760,7 +788,8 @@ export class ShopEconomy {
       };
     }
     this.requireShop(shopId);
-    this.requireItem(itemId);
+    const movedItem = this.requireItem(itemId);
+    if (isFoodIngredient(movedItem) || isPreparedMeal(movedItem)) throw new EconomyError("FOOD_TRANSFER_FORBIDDEN", "热食原料与已制成餐不能普通上下架。");
     return this.transact((draft) => {
       const from = this.requireContainer(draft, fromContainerId);
       const to = this.requireContainer(draft, toContainerId);
@@ -825,7 +854,8 @@ export class ShopEconomy {
         throw new EconomyError("DUPLICATE_ORDER_LINE", `订单重复商品行：${containerId}/${itemId}。`);
       }
       seen.add(lineKey);
-      this.requireItem(itemId);
+      const saleItem = this.requireItem(itemId);
+      if (isFoodIngredient(saleItem) || isPreparedMeal(saleItem)) throw new EconomyError("FOOD_SPECIAL_ORDER_REQUIRED", "现制热食须经制作事务预留。");
       if (!shop.shelfContainerIds.includes(containerId)) {
         throw new EconomyError("INVALID_SALE_CONTAINER", `只能从该门店货架预留商品：${containerId}。`);
       }
@@ -884,6 +914,12 @@ export class ShopEconomy {
 
   public cancelSaleOrder(command: CancelSaleOrderCommand): CancelSaleOrderResult {
     const orderId = requireNonEmptyString(command.orderId, "orderId");
+    const prep = this.getFoodPreparation(orderId);
+    if (prep !== null) {
+      const ready = this.transactions.get(`food_ready:${orderId}`);
+      this.cancelFoodPreparation(orderId, command.gameTime ?? (ready?.type === "food_ready" ? ready.gameTime : prep.preparation.gameTime));
+      return { orderId, status: "cancelled", idempotent: prep.status === "cancelled" };
+    }
     const current = this.orders.get(orderId);
     if (current === undefined) {
       throw new EconomyError("ORDER_NOT_FOUND", `订单不存在：${orderId}。`);
@@ -981,6 +1017,109 @@ export class ShopEconomy {
     });
   }
 
+  /** One authoritative work-in-process record, actual prepared cabinet stock and original SaleOrder. */
+  public getFoodPreparation(orderId: string): FoodPreparationView | null {
+    const preparation = this.transactions.get(`food_prepare:${orderId}`);
+    if (preparation?.type !== "food_prepare") return null;
+    const order = this.getOrder(orderId);
+    const waste = this.transactions.get(`food_waste:${orderId}`);
+    const status = waste?.type === "food_waste" ? "cancelled" : order?.status === "completed" ? "sold" : order ? "ready" : "cooking";
+    return Object.freeze({ preparation, status, order, wasteCostCents: waste?.type === "food_waste" ? waste.costCents : 0 });
+  }
+
+  public getFoodPreparations(): readonly FoodPreparationView[] {
+    return Object.freeze(Array.from(this.transactions.values()).flatMap(tx => tx.type === "food_prepare" ? [this.getFoodPreparation(tx.orderId)!] : []));
+  }
+
+  public isFoodStationContainer(containerId: string): boolean {
+    return hasPreparedFoodConfig(this.config) && this.shop.shelfContainerIds.includes(containerId)
+      && this.shelfCategoryAllowances.get(containerId)?.includes(PREPARED_FOOD_CATEGORY) === true;
+  }
+
+  /** Start cooking only after caller proves the employee arrived; ingredients leave real warehouse atomically. */
+  public beginFoodPreparation(command: FoodPreparationCommand, gameTime: GameTime): FoodPreparationView {
+    const orderId = requireNonEmptyString(command.orderId, "orderId");
+    const recipeId = requireNonEmptyString(command.recipeId, "recipeId");
+    const customerId = requireNonEmptyString(command.customerId, "customerId");
+    const containerId = requireNonEmptyString(command.containerId, "containerId");
+    const fingerprint = foodPrepareFingerprint({ orderId, recipeId, customerId, containerId });
+    const transactionId = `food_prepare:${orderId}`;
+    const existing = this.transactions.get(transactionId);
+    if (existing) {
+      if (existing.type !== "food_prepare" || existing.fingerprint !== fingerprint) throw new EconomyError("IDEMPOTENCY_CONFLICT", transactionId);
+      return this.getFoodPreparation(orderId)!;
+    }
+    if (!this.isFoodStationContainer(containerId)) throw new EconomyError("FOOD_STATION_REQUIRED", "该货架不是热食柜台。");
+    if (this.orders.has(orderId)) throw new EconomyError("ORDER_ID_ALREADY_EXISTS", orderId);
+    const recipe = getFoodRecipe(recipeId);
+    this.requireItem(recipe.outputItemId);
+    const time = this.validateGameTime(gameTime);
+    const unitPriceCents = this.getRetailPrice(recipe.outputItemId);
+    const pending = this.getFoodPreparations().filter(p => p.status === "cooking" && p.preparation.containerId === containerId).length;
+    this.transact(draft => {
+      const cabinet = this.requireContainer(draft, containerId);
+      if (cabinet.getRemainingCapacity() <= pending) throw new EconomyError("CAPACITY_EXCEEDED", "热食柜台待制/待取餐位已满。");
+      const warehouse = this.requireContainer(draft, this.shop.warehouseContainerId);
+      const ingredients = recipe.ingredients.map(input => Object.freeze({ ...input, costCents: warehouse.removeAvailable(input.itemId, input.quantity) }));
+      const costCents = sumCents(ingredients.map(i => i.costCents));
+      draft.transactions.set(transactionId, Object.freeze({
+        transactionId, type: "food_prepare", fingerprint, orderId, recipeId, customerId, containerId,
+        outputItemId: recipe.outputItemId, unitPriceCents, ingredients: Object.freeze(ingredients), costCents, gameTime: Object.freeze(time),
+      }));
+    });
+    return this.getFoodPreparation(orderId)!;
+  }
+
+  /** Finish physical production into the actual cabinet and reserve it immediately (no publicly available meal stock). */
+  public finishFoodPreparation(orderId: string, gameTime: GameTime): FoodPreparationView {
+    const view = this.getFoodPreparation(orderId);
+    if (!view) throw new EconomyError("FOOD_PREPARATION_NOT_FOUND", orderId);
+    if (view.status === "cancelled") throw new EconomyError("ORDER_CANCELLED", orderId);
+    if (view.status === "ready" || view.status === "sold") return view;
+    const prep = view.preparation;
+    if (!this.isFoodStationContainer(prep.containerId)) throw new EconomyError("FOOD_STATION_REQUIRED", prep.containerId);
+    const time = this.validateGameTime(gameTime);
+    if (compareFoodTime(time, prep.gameTime) < 0) throw new EconomyError("INVALID_GAME_TIME", orderId);
+    this.transact(draft => {
+      const shelf = this.requireContainer(draft, prep.containerId);
+      if (draft.orders.has(orderId)) throw new EconomyError("ORDER_ID_ALREADY_EXISTS", orderId);
+      shelf.addStock(prep.outputItemId, 1, prep.costCents);
+      shelf.reserve(prep.outputItemId, 1);
+      draft.orders.set(orderId, freezeSaleOrder({ orderId, customerId: prep.customerId, shopId: this.shopId, status: "reserved",
+        lines: [{ itemId: prep.outputItemId, containerId: prep.containerId, quantity: 1, unitPriceCents: prep.unitPriceCents }] }));
+      const transactionId = `food_ready:${orderId}`;
+      const record: FoodReadyTransactionRecord = { transactionId, type: "food_ready", fingerprint: JSON.stringify(["food_ready", orderId]), orderId, gameTime: Object.freeze(time) };
+      draft.transactions.set(transactionId, Object.freeze(record));
+    });
+    return this.getFoodPreparation(orderId)!;
+  }
+
+  /** An unfinished serving is discarded once. Completed sales are never refunded by timed-out routing. */
+  public cancelFoodPreparation(orderId: string, gameTime: GameTime): FoodPreparationView {
+    const view = this.getFoodPreparation(orderId);
+    if (!view) throw new EconomyError("FOOD_PREPARATION_NOT_FOUND", orderId);
+    if (view.status === "cancelled") return view;
+    if (view.status === "sold") throw new EconomyError("ORDER_ALREADY_COMPLETED", orderId);
+    const prep = view.preparation;
+    const ready = this.transactions.get(`food_ready:${orderId}`);
+    const time = this.validateGameTime(gameTime);
+    if (compareFoodTime(time, ready?.type === "food_ready" ? ready.gameTime : prep.gameTime) < 0) throw new EconomyError("INVALID_GAME_TIME", orderId);
+    this.transact(draft => {
+      const order = draft.orders.get(orderId);
+      let costCents = prep.costCents;
+      if (order) {
+        costCents = this.requireContainer(draft, prep.containerId).consumeReserved(prep.outputItemId, 1);
+        draft.orders.set(orderId, freezeSaleOrder({ ...copySaleOrder(order), status: "cancelled" }));
+      }
+      const transactionId = `food_waste:${orderId}`;
+      const record: FoodWasteTransactionRecord = { type: "food_waste", transactionId, orderId, fingerprint: JSON.stringify(["food_waste", orderId]), costCents };
+      draft.transactions.set(transactionId, Object.freeze(record));
+      draft.ledger.append({ entryId: `entry:${transactionId}`, transactionId, shopId: this.shopId, gameTime: time,
+        type: "food_waste", cashDeltaCents: 0, revenueCents: 0, operatingExpenseCents: 0, costOfGoodsSoldCents: costCents });
+    });
+    return this.getFoodPreparation(orderId)!;
+  }
+
   public exportSnapshot(): EconomySnapshot {
     const containers = [this.shop.warehouseContainerId, ...this.shop.shelfContainerIds].map((containerId) => {
       const container = this.containers.get(containerId);
@@ -998,7 +1137,7 @@ export class ShopEconomy {
     });
     const transactions = Array.from(this.transactions.values(), (record) => ({ ...record }));
     const snapshot: EconomySnapshot = {
-      schemaVersion: ECONOMY_SNAPSHOT_SCHEMA_VERSION,
+      schemaVersion: hasPreparedFoodConfig(this.config) ? FOOD_ECONOMY_SNAPSHOT_SCHEMA_VERSION : ECONOMY_SNAPSHOT_SCHEMA_VERSION,
       shopId: this.shopId,
       shopLevel: this.shopLevel,
       equipmentIds: [...this.equipmentIds],
@@ -1026,9 +1165,10 @@ export class ShopEconomy {
     shelfSpecs?: readonly StoreLayoutShelfSpecInput[],
   ): ShopEconomy {
     const root = readSnapshotRecord(raw, "快照根");
-    if (root.schemaVersion !== ECONOMY_SNAPSHOT_SCHEMA_VERSION) {
-      snapshotFail(`schemaVersion 必须为 ${ECONOMY_SNAPSHOT_SCHEMA_VERSION}。`);
-    }
+    const foodMode = hasPreparedFoodConfig(config);
+    const version = foodMode ? FOOD_ECONOMY_SNAPSHOT_SCHEMA_VERSION : ECONOMY_SNAPSHOT_SCHEMA_VERSION;
+    if (root.schemaVersion !== version) snapshotFail(`schemaVersion 必须为 ${version}。`);
+    if (foodMode) validatePreparedFoodConfig(config);
     const shopId = readSnapshotString(root, "shopId", "快照");
     let shop: ShopDefinition;
     try {
@@ -1222,7 +1362,7 @@ export class ShopEconomy {
         rawTime.minuteOfDay >= config.getBalance().calendar.minutesPerDay
       ) snapshotFail(`账本 ${entryId} 的游戏时间非法。`);
       const type = entry.type;
-      if (type !== "purchase" && type !== "sale" && type !== "expense" && type !== "upgrade" && type !== "layout") snapshotFail(`账本 ${entryId} 类型非法。`);
+      if (type !== "purchase" && type !== "sale" && type !== "expense" && type !== "upgrade" && type !== "layout" && !(foodMode && type === "food_waste")) snapshotFail(`账本 ${entryId} 类型非法。`);
       const cashDeltaCents = entry.cashDeltaCents;
       const revenueCents = entry.revenueCents;
       const costOfGoodsSoldCents = entry.costOfGoodsSoldCents;
@@ -1237,6 +1377,8 @@ export class ShopEconomy {
         if (cashDeltaCents >= 0 || revenueCents !== 0 || costOfGoodsSoldCents !== 0 || operatingExpenseCents !== 0) snapshotFail(`升级账本 ${entryId} 字段关系不一致。`);
       } else if (type === "layout") {
         if (cashDeltaCents >= 0 || revenueCents !== 0 || costOfGoodsSoldCents !== 0 || operatingExpenseCents !== 0) snapshotFail(`布局费用账本 ${entryId} 字段关系不一致。`);
+      } else if (type === "food_waste") {
+        if (cashDeltaCents !== 0 || revenueCents !== 0 || operatingExpenseCents !== 0) snapshotFail(`热食损耗账本 ${entryId} 字段关系不一致。`);
       } else if (revenueCents !== 0 || costOfGoodsSoldCents !== 0 || cashDeltaCents !== negateCents(operatingExpenseCents)) {
         snapshotFail(`费用账本 ${entryId} 字段关系不一致。`);
       }
@@ -1308,6 +1450,50 @@ export class ShopEconomy {
           transactionId, type: "layout", fingerprint, amountCents: amountCents as MoneyCents,
           targetIds: Object.freeze([...(rawTargetIds as string[])]),
         }));
+      } else if (foodMode && type === "food_prepare") {
+        requireExactFoodFields(entry, ["transactionId", "type", "fingerprint", "orderId", "recipeId", "customerId", "containerId", "outputItemId", "unitPriceCents", "costCents", "ingredients", "gameTime"], transactionId);
+        const orderId = readSnapshotString(entry, "orderId", transactionId);
+        const recipeId = readSnapshotString(entry, "recipeId", transactionId);
+        const customerId = readSnapshotString(entry, "customerId", transactionId);
+        const containerId = readSnapshotString(entry, "containerId", transactionId);
+        const outputItemId = readSnapshotString(entry, "outputItemId", transactionId);
+        const recipe = getFoodRecipe(recipeId);
+        const unitPriceCents = entry.unitPriceCents;
+        const costCents = entry.costCents;
+        const start = readSnapshotRecord(entry.gameTime, transactionId + ".gameTime");
+        requireExactFoodFields(start, ["dayIndex", "minuteOfDay"], transactionId + ".gameTime");
+        if (transactionId !== `food_prepare:${orderId}` || fingerprint !== foodPrepareFingerprint({ orderId, recipeId, customerId, containerId })
+          || !shop.shelfContainerIds.includes(containerId) || recipe.outputItemId !== outputItemId
+          || !isPositiveSafeInteger(unitPriceCents) || unitPriceCents < shop.retailPriceMinCents || unitPriceCents > shop.retailPriceMaxCents
+          || !isValidMoneyCents(costCents) || !isNonNegativeSafeInteger(start.dayIndex) || !isNonNegativeSafeInteger(start.minuteOfDay)
+          || start.minuteOfDay >= config.getBalance().calendar.minutesPerDay) snapshotFail("invalid food preparation");
+        const rawInputs = readSnapshotArray(entry, "ingredients", transactionId);
+        if (rawInputs.length !== recipe.ingredients.length) snapshotFail("food ingredient count");
+        const ingredients = rawInputs.map((rawInput, i) => {
+          const input = readSnapshotRecord(rawInput, transactionId + ".ingredients");
+          requireExactFoodFields(input, ["itemId", "quantity", "costCents"], transactionId + ".ingredients");
+          const reference = recipe.ingredients[i]!;
+          if (input.itemId !== reference.itemId || input.quantity !== reference.quantity || !isValidMoneyCents(input.costCents)
+            || input.costCents !== multiplyCents(config.getItem(reference.itemId).basePurchasePriceCents, reference.quantity)) snapshotFail("food ingredient mismatch");
+          return Object.freeze({ itemId: reference.itemId, quantity: reference.quantity, costCents: input.costCents });
+        });
+        if (sumCents(ingredients.map(i => i.costCents)) !== costCents) snapshotFail("food ingredient cost mismatch");
+        transactions.set(transactionId, Object.freeze({ transactionId, type, fingerprint, orderId, recipeId, customerId, containerId, outputItemId, unitPriceCents, costCents, ingredients: Object.freeze(ingredients), gameTime: Object.freeze({ dayIndex: start.dayIndex, minuteOfDay: start.minuteOfDay }) }));
+      } else if (foodMode && type === "food_ready") {
+        requireExactFoodFields(entry, ["transactionId", "type", "fingerprint", "orderId", "gameTime"], transactionId);
+        const orderId = readSnapshotString(entry, "orderId", transactionId);
+        const ready = readSnapshotRecord(entry.gameTime, transactionId + ".gameTime");
+        requireExactFoodFields(ready, ["dayIndex", "minuteOfDay"], transactionId + ".gameTime");
+        if (transactionId !== `food_ready:${orderId}` || fingerprint !== JSON.stringify(["food_ready", orderId])
+          || !isNonNegativeSafeInteger(ready.dayIndex) || !isNonNegativeSafeInteger(ready.minuteOfDay)
+          || ready.minuteOfDay >= config.getBalance().calendar.minutesPerDay) snapshotFail("invalid food ready");
+        transactions.set(transactionId, Object.freeze({ transactionId, type, fingerprint, orderId, gameTime: Object.freeze({ dayIndex: ready.dayIndex, minuteOfDay: ready.minuteOfDay }) }));
+      } else if (foodMode && type === "food_waste") {
+        requireExactFoodFields(entry, ["transactionId", "type", "fingerprint", "orderId", "costCents"], transactionId);
+        const orderId = readSnapshotString(entry, "orderId", transactionId);
+        const costCents = entry.costCents;
+        if (transactionId !== `food_waste:${orderId}` || fingerprint !== JSON.stringify(["food_waste", orderId]) || !isValidMoneyCents(costCents)) snapshotFail("invalid food waste");
+        transactions.set(transactionId, Object.freeze({ transactionId, type, fingerprint, orderId, costCents }));
       } else {
         snapshotFail(`交易记录 ${transactionId} 类型非法。`);
       }
@@ -1325,10 +1511,12 @@ export class ShopEconomy {
         if (entry.type !== "upgrade" || entry.cashDeltaCents !== negateCents(record.costCents)) snapshotFail(`升级账本 ${entry.entryId} 与交易金额不一致。`);
       } else if (record.type === "layout") {
         if (entry.type !== "layout" || entry.cashDeltaCents !== negateCents(record.amountCents)) snapshotFail(`布局费用账本 ${entry.entryId} 与交易金额不一致。`);
+      } else if (record.type === "food_waste") {
+        if (entry.type !== "food_waste" || entry.costOfGoodsSoldCents !== record.costCents) snapshotFail("food waste ledger mismatch");
       }
     }
     for (const record of transactions.values()) {
-      if ((record.type === "purchase" || record.type === "sale" || record.type === "expense" || record.type === "upgrade" || record.type === "layout") && !ledgerTransactionIds.has(record.transactionId)) snapshotFail(`交易记录 ${record.transactionId} 缺少账本记录。`);
+      if ((record.type === "purchase" || record.type === "sale" || record.type === "expense" || record.type === "upgrade" || record.type === "layout" || record.type === "food_waste") && !ledgerTransactionIds.has(record.transactionId)) snapshotFail(`交易记录 ${record.transactionId} 缺少账本记录。`);
     }
     for (const rule of config.getGrowthRules().rules) {
       if (rule.toLevel <= shopLevel) {
@@ -1346,6 +1534,57 @@ export class ShopEconomy {
       if (order.status === "completed" && !transactions.has(`sale:${order.orderId}`)) snapshotFail(`已完成订单 ${order.orderId} 缺少销售交易记录。`);
     }
 
+    if (foodMode) {
+      const orderByFood = new Map<string, FoodPreparationTransactionRecord>();
+      const pendingCounts = new Map<string, number>();
+      const readyCost = new Map<string, number>();
+      for (const record of transactions.values()) {
+        if (record.type !== "food_prepare") continue;
+        const prep = record;
+        orderByFood.set(prep.orderId, prep);
+        const ready = transactions.get(`food_ready:${prep.orderId}`);
+        const waste = transactions.get(`food_waste:${prep.orderId}`);
+        const order = orders.get(prep.orderId);
+        if (ready === undefined) {
+          if (order !== undefined) snapshotFail("food order without actual preparation finish");
+          if (waste === undefined) pendingCounts.set(prep.containerId, (pendingCounts.get(prep.containerId) ?? 0) + 1);
+          if (waste?.type === "food_waste" && waste.costCents !== prep.costCents) snapshotFail("cooking waste not equal to consumed ingredients");
+        } else {
+          if (ready.type !== "food_ready" || compareFoodTime(ready.gameTime, prep.gameTime) < 0 || !order || order.customerId !== prep.customerId
+            || order.lines.length !== 1 || order.lines[0]!.itemId !== prep.outputItemId || order.lines[0]!.containerId !== prep.containerId
+            || order.lines[0]!.quantity !== 1 || order.lines[0]!.unitPriceCents !== prep.unitPriceCents) snapshotFail("food ready order mismatch");
+          if ((waste !== undefined) !== (order.status === "cancelled")) snapshotFail("food waste cancellation mismatch");
+          if (order.status === "reserved" || order.status === "serving") {
+            const key = prep.containerId + "\u0000" + prep.outputItemId;
+            readyCost.set(key, addCents(readyCost.get(key) ?? 0, prep.costCents));
+          } else {
+            const realised = order.status === "completed" ? transactions.get(`sale:${prep.orderId}`) : waste;
+            const realisedCost = realised?.type === "sale" ? realised.costOfGoodsSoldCents : realised?.type === "food_waste" ? realised.costCents : null;
+            if (realisedCost !== prep.costCents || (realised?.type === "sale" && realised.revenueCents !== prep.unitPriceCents)) snapshotFail("food realised cost or revenue not equal to locked ingredients/price");
+          }
+        }
+        const wasteEntry = waste ? ledger.getEntries().find(e => e.transactionId === waste.transactionId) : undefined;
+        if (waste && (!wasteEntry || compareFoodTime(wasteEntry.gameTime, ready?.type === "food_ready" ? ready.gameTime : prep.gameTime) < 0)) snapshotFail("food waste time mismatch");
+      }
+      for (const tx of transactions.values()) if ((tx.type === "food_ready" || tx.type === "food_waste") && !orderByFood.has(tx.orderId)) snapshotFail("food transaction missing preparation");
+      for (const order of orders.values()) for (const line of order.lines) {
+        const item = config.getItem(line.itemId);
+        if (isFoodIngredient(item) || (isPreparedMeal(item) && !orderByFood.has(order.orderId))) snapshotFail("unprepared meal order");
+      }
+      for (const container of containers.values()) {
+        const pending = pendingCounts.get(container.containerId) ?? 0;
+        if (pending && (!shelfCategoryAllowances.get(container.containerId)?.includes(PREPARED_FOOD_CATEGORY) || container.getTotalQuantity() + pending > container.getCapacity())) snapshotFail("pending food exceeds station capacity");
+        for (const item of container.getRecords()) {
+          const def = config.getItem(item.itemId);
+          if (isFoodIngredient(def) && (container.kind !== "warehouse" || item.totalCostCents !== multiplyCents(def.basePurchasePriceCents, item.quantity))) snapshotFail("ingredient stock value or location invalid");
+          if (isPreparedMeal(def)) {
+            const costKey = container.containerId + "\u0000" + item.itemId;
+            if (container.kind !== "shelf" || !shelfCategoryAllowances.get(container.containerId)?.includes(PREPARED_FOOD_CATEGORY) || item.quantity !== item.reservedQuantity
+              || readyCost.get(costKey) !== item.totalCostCents) snapshotFail("prepared stock must belong to finished reserved orders");
+          }
+        }
+      }
+    }
     return new ShopEconomy(
       config, shopId, shopLevel, equipmentIds, new Wallet(walletBalanceCents), ledger, containers, orders, retailPrices, transactions, shelfCategoryAllowances,
     );

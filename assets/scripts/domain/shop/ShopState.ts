@@ -2,8 +2,10 @@ import type { MoneyCents } from "../economy/Money";
 import type { LedgerEntry } from "../economy/Ledger";
 import type { InventoryContainerKind, InventoryRecord } from "../inventory/InventoryRecord";
 import type { SaleOrder } from "./SaleOrder";
+import type { GameTime } from "../time/GameTime";
 
 export const ECONOMY_SNAPSHOT_SCHEMA_VERSION = 1 as const;
+export const FOOD_ECONOMY_SNAPSHOT_SCHEMA_VERSION = 2 as const;
 
 export interface RetailPriceState {
   readonly itemId: string;
@@ -110,17 +112,58 @@ export interface StoreLayoutTransactionRecord {
   readonly targetIds: readonly string[];
 }
 
+export interface FoodPreparationCommand {
+  readonly orderId: string;
+  readonly recipeId: string;
+  readonly customerId: string;
+  readonly containerId: string;
+}
+export interface FoodPreparationTransactionRecord extends FoodPreparationCommand {
+  readonly transactionId: string;
+  readonly type: "food_prepare";
+  readonly fingerprint: string;
+  readonly outputItemId: string;
+  readonly unitPriceCents: MoneyCents;
+  readonly costCents: MoneyCents;
+  readonly ingredients: readonly { readonly itemId: string; readonly quantity: number; readonly costCents: MoneyCents }[];
+  readonly gameTime: GameTime;
+}
+export interface FoodReadyTransactionRecord {
+  readonly transactionId: string;
+  readonly type: "food_ready";
+  readonly fingerprint: string;
+  readonly orderId: string;
+  readonly gameTime: GameTime;
+}
+export interface FoodWasteTransactionRecord {
+  readonly transactionId: string;
+  readonly type: "food_waste";
+  readonly fingerprint: string;
+  readonly orderId: string;
+  readonly costCents: MoneyCents;
+}
+export type FoodPreparationStatus = "cooking" | "ready" | "sold" | "cancelled";
+export interface FoodPreparationView {
+  readonly preparation: FoodPreparationTransactionRecord;
+  readonly status: FoodPreparationStatus;
+  readonly order: SaleOrder | null;
+  readonly wasteCostCents: MoneyCents;
+}
+
 export type EconomyTransactionRecord =
   | PurchaseTransactionRecord
   | SaleTransactionRecord
   | TransferTransactionRecord
   | ExpenseTransactionRecord
   | UpgradeTransactionRecord
-  | StoreLayoutTransactionRecord;
+  | StoreLayoutTransactionRecord
+  | FoodPreparationTransactionRecord
+  | FoodReadyTransactionRecord
+  | FoodWasteTransactionRecord;
 
 /** 独立经营快照 v1；完整存档/跨系统整合留给 TASK-012。 */
 export interface EconomySnapshot {
-  readonly schemaVersion: 1;
+  readonly schemaVersion: 1 | 2;
   readonly shopId: string;
   readonly shopLevel: number;
   readonly equipmentIds: readonly string[];
@@ -144,6 +187,8 @@ export interface DailyOperatingSummary {
   readonly operatingExpenseCents: MoneyCents;
   /** 毛利润 − 经营费用；仅作为当前经营净收益口径，不含未付账单或税费。 */
   readonly netProfitCents: MoneyCents;
+  /** v2 热食实际损耗（非现金流，已扣原料成本），不计销售成本。 */
+  readonly foodWasteCents?: MoneyCents;
   /** 当日钱包现金净变化 = 销售收款 − 采购支出；销售成本不是第二笔现金流出。 */
   readonly netCashChangeCents: MoneyCents;
   /** 查询时点当前剩余库存价值（非历史估值）。 */
@@ -236,6 +281,7 @@ export interface BeginServingOrderResult {
 
 export interface CancelSaleOrderCommand {
   readonly orderId: string;
+  readonly gameTime?: GameTime;
 }
 
 export interface CancelSaleOrderResult {

@@ -1444,3 +1444,47 @@ export function buildGameConfigRegistry(
     storeLayoutDiagnostics,
   );
 }
+
+/**
+ * Explicit additive merchandise variant from a validated base config. Reuses production
+ * collection parsers and repeats only the affected cross-reference gates; leaves all other
+ * validated collections/geometry unchanged. The variant contentVersion participates in save fingerprint.
+ */
+export function extendGameConfigMerchandise(
+  base: GameConfigRegistry,
+  extraCategories: readonly CategoryDefinition[],
+  extraItems: readonly ItemDefinition[],
+  supplierAdditions: readonly { readonly supplierId: string; readonly itemIds: readonly string[] }[],
+  versionSuffix: string,
+): GameConfigRegistry {
+  if (!/^[a-z0-9-]+$/.test(versionSuffix)) throw new Error("INVALID_CONTENT_VARIANT");
+  const categories = parseCategories({ schemaVersion: 1, categories: [...base.getCategories(), ...extraCategories] });
+  const items = parseItems({ schemaVersion: 1, items: [...base.getItems(), ...extraItems] });
+  const replacements = new Map<string, readonly string[]>();
+  for (const addition of supplierAdditions) {
+    if (replacements.has(addition.supplierId)) throw new Error("DUPLICATE_SUPPLIER_ADDITION");
+    base.getSupplier(addition.supplierId);
+    replacements.set(addition.supplierId, addition.itemIds);
+  }
+  const suppliers = parseSuppliers({ schemaVersion: 1, suppliers: base.getSuppliers().map(s => ({ ...s, itemIds: [...s.itemIds, ...(replacements.get(s.id) ?? [])] })) });
+  const byCategory = new Map(categories.map(c => [c.id, c]));
+  const byItem = new Map(items.map(i => [i.id, i]));
+  const bySupplier = new Map(suppliers.map(s => [s.id, s]));
+  for (const item of items) {
+    if (byCategory.get(item.categoryId)?.parentId == null) throw new Error("UNKNOWN_ITEM_LEAF_CATEGORY:" + item.id);
+    base.getShopLevel(item.unlockShopLevel);
+    for (const equipmentId of item.requiredEquipmentIds) base.getEquipmentById(equipmentId);
+    for (const supplierId of item.supplierIds) {
+      if (!bySupplier.get(supplierId)?.itemIds.includes(item.id)) throw new Error("INVALID_ITEM_SUPPLIER:" + item.id);
+    }
+    for (const sup of suppliers) {
+      if (sup.itemIds.includes(item.id) !== item.supplierIds.includes(sup.id)) throw new Error("INVALID_SUPPLIER_ITEM:" + item.id);
+    }
+  }
+  for (const sup of suppliers) for (const id of sup.itemIds) if (!byItem.has(id)) throw new Error("UNKNOWN_SUPPLIER_ITEM:" + id);
+  const manifest = { ...base.getManifest(), contentVersion: base.getContentVersion() + "+" + versionSuffix };
+  return new GameConfigRegistry(manifest, base.getBalance(), categories, items, suppliers, base.getEquipment(), base.getShopLevels(),
+    base.getShops(), base.getRegionRegistry(), { schemaVersion: 1, archetypes: base.getCustomerArchetypes() }, base.getCustomerSpawnRules(),
+    base.getCustomerRoutes(), base.getCheckoutRules(), base.getEmployees(), base.getFinanceRules(), base.getGrowthRules(),
+    base.getStoreLayout(), base.getStoreLayoutDiagnostics());
+}
