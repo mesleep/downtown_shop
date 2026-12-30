@@ -84,7 +84,12 @@ function draw(){
  if(showRoute){for(const r of routes){const p=r.path.map(c=>project(c.x+.5,c.y+.5,1));if(p.length>1){line(p,'#3f5b50',6);line(p,'#b6e4a7',3)}for(const t of p){ctx.fillStyle='#c8eaa5';ctx.beginPath();ctx.arc(t[0],t[1],3.1,0,Math.PI*2);ctx.fill()}}}
  if(hover&&G.inside(state,hover.x,hover.y)&&mode==='walk')polygon(quad(hover.x,hover.y,1,1),'#f2eebc44','#f1d486',2);
  hit=[];const entries=state.objects.map(o=>({d:o.x+o.y+G.size(o).w+G.size(o).h-.03,fn:()=>drawFurniture(o)}));
- entries.push({d:player.pos.x+player.pos.y+1,fn:()=>drawActor(player,false)},{d:worker.pos.x+worker.pos.y+1,fn:()=>drawActor(worker,true)});entries.sort((a,b)=>a.d-b.d).forEach(e=>e.fn());if(ghost)drawGhost(ghost);
+ // Furniture keeps its own depth order. Actor silhouette is a priority legibility layer;
+ // even in overlapping projected positions, furniture/preview never paints over a character.
+ entries.sort((a,b)=>a.d-b.d).forEach(e=>e.fn());if(ghost)drawGhost(ghost);
+ const actors=[{actor:player,isWorker:false},{actor:worker,isWorker:true}];
+ actors.sort((a,b)=>(a.actor.pos.x+a.actor.pos.y)-(b.actor.pos.x+b.actor.pos.y));
+ for(const item of actors)drawActor(item.actor,item.isWorker);
 }
 function setHint(s,isBad=false){notice=s;bad=isBad;$('hint').textContent=s;$('hint').classList.toggle('bad',bad)}
 function recompute(){const from={x:Math.round(worker.pos.x),y:Math.round(worker.pos.y)};routes=G.workRoute(state,G.blocked(state,from.x,from.y)?state.entry:from);worker.step=0;const v=G.validate(state);$('dimensions').textContent=state.cols+'×'+state.rows;$('free').textContent=v.free+' 格';$('reach').textContent=v.reachable+' 格';$('route').textContent='示范动线：'+routes.map(r=>r.name+' '+r.steps+' 格').join(' → ')+'｜总长 '+routes.reduce((a,r)=>a+r.steps,0)+' 格';$('expand').disabled=state.rows>=10;$('expand').textContent=state.rows>=10?'示例已扩到上限':'扩建一排 +'+state.cols+' 格';const sel=state.objects.find(o=>o.id===selection);$('selection').textContent=pending?'待放置：'+G.types[pending.type].name+' · '+G.size(pending).w+'×'+G.size(pending).h+' 格':sel?G.types[sel.type].name+' · '+G.size(sel).w+'×'+G.size(sel).h+' 格'+(G.types[sel.type].capacity?' · 容量 '+G.types[sel.type].capacity+' 件':''):'点击家具选中，再点空格移动；或从上方选择新增。';$('rotate').disabled=!sel&&!pending;$('remove').disabled=!sel||['cashier','storage'].includes(sel.type);$('undo').disabled=history.length===0&&!ghost;for(const b of $('palette').children)b.classList.toggle('active',pending?.type===b.dataset.type);}

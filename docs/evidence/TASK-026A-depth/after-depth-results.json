@@ -1,0 +1,380 @@
+{
+  "samples": [
+    {
+      "who": "worker",
+      "label": "worker-initial-near-shelf",
+      "position": {
+        "x": 1,
+        "y": 2
+      },
+      "head": [
+        43,
+        76,
+        73
+      ],
+      "face": [
+        241,
+        196,
+        161
+      ],
+      "body": [
+        230,
+        214,
+        182
+      ],
+      "leftFoot": [
+        71,
+        62,
+        53
+      ],
+      "rightFoot": [
+        71,
+        62,
+        53
+      ],
+      "pass": true
+    },
+    {
+      "who": "player",
+      "label": "player-6-4",
+      "position": {
+        "x": 6,
+        "y": 4
+      },
+      "head": [
+        76,
+        53,
+        45
+      ],
+      "face": [
+        241,
+        196,
+        161
+      ],
+      "body": [
+        184,
+        123,
+        85
+      ],
+      "leftFoot": [
+        71,
+        62,
+        53
+      ],
+      "rightFoot": [
+        71,
+        62,
+        53
+      ],
+      "pass": true
+    },
+    {
+      "who": "player",
+      "label": "player-4-2",
+      "position": {
+        "x": 4,
+        "y": 2
+      },
+      "head": [
+        76,
+        53,
+        45
+      ],
+      "face": [
+        241,
+        196,
+        161
+      ],
+      "body": [
+        184,
+        123,
+        85
+      ],
+      "leftFoot": [
+        71,
+        62,
+        53
+      ],
+      "rightFoot": [
+        71,
+        62,
+        53
+      ],
+      "pass": true
+    },
+    {
+      "who": "player",
+      "label": "player-3-2",
+      "position": {
+        "x": 3,
+        "y": 2
+      },
+      "head": [
+        76,
+        53,
+        45
+      ],
+      "face": [
+        241,
+        196,
+        161
+      ],
+      "body": [
+        184,
+        123,
+        85
+      ],
+      "leftFoot": [
+        71,
+        62,
+        53
+      ],
+      "rightFoot": [
+        71,
+        62,
+        53
+      ],
+      "pass": true
+    },
+    {
+      "who": "player",
+      "label": "player-2-2",
+      "position": {
+        "x": 2,
+        "y": 2
+      },
+      "head": [
+        76,
+        53,
+        45
+      ],
+      "face": [
+        241,
+        196,
+        161
+      ],
+      "body": [
+        184,
+        123,
+        85
+      ],
+      "leftFoot": [
+        71,
+        62,
+        53
+      ],
+      "rightFoot": [
+        71,
+        62,
+        53
+      ],
+      "pass": true
+    },
+    {
+      "who": "player",
+      "label": "player-3-0",
+      "position": {
+        "x": 3,
+        "y": 0
+      },
+      "head": [
+        76,
+        53,
+        45
+      ],
+      "face": [
+        241,
+        196,
+        161
+      ],
+      "body": [
+        184,
+        123,
+        85
+      ],
+      "leftFoot": [
+        71,
+        62,
+        53
+      ],
+      "rightFoot": [
+        71,
+        62,
+        53
+      ],
+      "pass": true
+    },
+    {
+      "who": "worker",
+      "label": "worker-moving-0",
+      "position": {
+        "x": 1,
+        "y": 2
+      },
+      "head": [
+        43,
+        76,
+        73
+      ],
+      "face": [
+        241,
+        196,
+        161
+      ],
+      "body": [
+        230,
+        214,
+        182
+      ],
+      "leftFoot": [
+        71,
+        62,
+        53
+      ],
+      "rightFoot": [
+        71,
+        62,
+        53
+      ],
+      "pass": true
+    },
+    {
+      "who": "worker",
+      "label": "worker-moving-1",
+      "position": {
+        "x": 1.675000000000001,
+        "y": 2
+      },
+      "head": [
+        43,
+        76,
+        73
+      ],
+      "face": [
+        241,
+        196,
+        161
+      ],
+      "body": [
+        230,
+        214,
+        182
+      ],
+      "leftFoot": [
+        71,
+        62,
+        53
+      ],
+      "rightFoot": [
+        71,
+        62,
+        53
+      ],
+      "pass": true
+    },
+    {
+      "who": "worker",
+      "label": "worker-moving-2",
+      "position": {
+        "x": 2,
+        "y": 2
+      },
+      "head": [
+        43,
+        76,
+        73
+      ],
+      "face": [
+        241,
+        196,
+        161
+      ],
+      "body": [
+        230,
+        214,
+        182
+      ],
+      "leftFoot": [
+        71,
+        62,
+        53
+      ],
+      "rightFoot": [
+        71,
+        62,
+        53
+      ],
+      "pass": true
+    },
+    {
+      "who": "worker",
+      "label": "worker-moving-3",
+      "position": {
+        "x": 2.1125,
+        "y": 2
+      },
+      "head": [
+        43,
+        76,
+        73
+      ],
+      "face": [
+        241,
+        196,
+        161
+      ],
+      "body": [
+        230,
+        214,
+        182
+      ],
+      "leftFoot": [
+        71,
+        62,
+        53
+      ],
+      "rightFoot": [
+        71,
+        62,
+        53
+      ],
+      "pass": true
+    },
+    {
+      "who": "worker",
+      "label": "worker-moving-4",
+      "position": {
+        "x": 3.0749250000000026,
+        "y": 2
+      },
+      "head": [
+        43,
+        76,
+        73
+      ],
+      "face": [
+        241,
+        196,
+        161
+      ],
+      "body": [
+        230,
+        214,
+        182
+      ],
+      "leftFoot": [
+        71,
+        62,
+        53
+      ],
+      "rightFoot": [
+        71,
+        62,
+        53
+      ],
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "baseline": false
+}
