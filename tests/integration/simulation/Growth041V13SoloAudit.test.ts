@@ -24,20 +24,24 @@ function pathTo(region:RegionDefinition,current:WorldPosition,goal:(p:WorldPosit
  // Compress straight safe segments to model continuous walking rather than reaccelerating on every cell.
  const reduced:WorldPosition[]=[];for(let i=0;i<path.length;i++){const a=path[i-1],b=path[i],c=path[i+1];if(a&&b&&c&&b.x-a.x===c.x-b.x&&b.y-a.y===c.y-b.y)continue;reduced.push(b!);}return reduced;
 }
-it.runIf(process.env.AUDIT_041_V13==="1"||process.env.AUDIT_041_V16==="1")("real manual work, market trips, 7-day self-operation",async()=>{
- const independent=process.env.AUDIT_041_V16==="1";
+it.runIf(process.env.AUDIT_041_V13==="1"||process.env.AUDIT_041_V16==="1"||process.env.AUDIT_044_V19==="1")("real manual work, market trips, 7-day self-operation",async()=>{
+ const daily=process.env.AUDIT_044_V19==="1";
+ const independent=process.env.AUDIT_041_V16==="1"||daily;
+ const noScan=daily&&process.env.AUDIT_044_NO_SCAN==="1",wholesaleBps=daily?Number(process.env.AUDIT_044_WHOLESALE_BPS??10000):10000,rentCents=daily?Number(process.env.AUDIT_044_RENT_CENTS??1000):1000,stockTarget=daily&&process.env.AUDIT_044_STOCK_FOOD_DRINKS==="1";
  const scanPrice=independent||process.env.AUDIT_041_V13_PRICE==="50"?5000:7000, reserve=5000;
  const seeds=process.env.AUDIT_041_V13_ONE==="1"?[2654435769]:[2654435769,3001,8009];
  for(const seed of seeds){
  const raw=readProductionConfigRaw(),collections=new Map(raw.collections),bal=collections.get("balance") as {balance:{initialRandomSeed:number;initialFundsCents:number}},growth=collections.get("growth_rules") as {rules:{upgradeCostCents:number;warehouseCapacityBonus:number;shelfCapacityBonus:number}[]};
+ if(rentCents!==1000)(collections.get("finance_rules") as {dailyRentCents:number}).dailyRentCents=rentCents;
+ if(wholesaleBps!==10000){const rawItems=collections.get("items") as {items:{basePurchasePriceCents:number;unlockShopLevel:number}[]};for(const item of rawItems.items)if(item.unlockShopLevel===1)item.basePurchasePriceCents=Math.max(1,Math.round(item.basePurchasePriceCents*wholesaleBps/10000));}
  bal.balance.initialRandomSeed=seed;bal.balance.initialFundsCents=12000;if(!independent){growth.rules[0]!.upgradeCostCents=scanPrice;growth.rules[0]!.warehouseCapacityBonus=0;growth.rules[0]!.shelfCapacityBonus=0;}
- const config=buildGameConfigRegistry(raw.manifest,collections),r=GameRuntime.createNewFromConfig(config,undefined,undefined,undefined,"coarse80-v1","physical-v1","crowd-v1","management-v1","prepared-food-v1","manual-work-v1","solo-start-v1",independent?"scheduled-work-v1":undefined,independent?"endurance-v1":undefined,independent?"equipment-growth-v1":undefined),e=r.economy,shop=config.getPrimaryShop(),items=config.getItems().filter(x=>x.unlockShopLevel===1);
+ const config=buildGameConfigRegistry(raw.manifest,collections),r=GameRuntime.createNewFromConfig(config,undefined,undefined,undefined,"coarse80-v1","physical-v1","crowd-v1","management-v1","prepared-food-v1","manual-work-v1","solo-start-v1",independent?"scheduled-work-v1":undefined,independent?"endurance-v1":undefined,independent?"equipment-growth-v1":undefined,undefined,undefined,daily?"daily-operations-v1":undefined),e=r.economy,shop=config.getPrimaryShop(),items=config.getItems().filter(x=>x.unlockShopLevel===1);
  const work=r.manualWork!,buckets=emptyBuckets(),dayRows:unknown[]=[],trips:{out:number;buy:number;back:number;quantity:number;cost:number}[]=[];
  let minimum=12000,dayMin=12000,firstEligible:number|null=null,firstAffordable:number|null=null,boughtAt:number|null=null,afterUpgrade:number|null=null,purchases=0,units=0,partial=0,denied=0,hauls=0,haulUnits=0,answered=0,previous=r.customerSimulation.getOperatingStatistics();
  const startWallet=e.getWalletBalanceCents();
  const actualRules=r.customerSimulation.getRegistry().config.spawnRules;
  if(independent){expect(actualRules.checkIntervalMinutes).toBe(20);expect(actualRules.spawnProbabilityBps).toBe(6500);expect(r.customerSimulation.getEffectiveActiveLimit()).toBe(3);}
- let peakActive=0,peakQueue=0,queuedMinutes=0,queueCustomerMinutes=0;
+ let peakActive=0,peakQueue=0,queuedMinutes=0,queueCustomerMinutes=0,employeeCheckoutMinutes=0;
  const minute=()=>currentAbsMinute(r);
  const cash=()=>{minimum=Math.min(minimum,e.getWalletBalanceCents());dayMin=Math.min(dayMin,e.getWalletBalanceCents());};
  const eligibility=()=>{
@@ -46,11 +50,12 @@ it.runIf(process.env.AUDIT_041_V13==="1"||process.env.AUDIT_041_V16==="1")("real
    if(ok&&e.getWalletBalanceCents()>=scanPrice+reserve&&firstAffordable===null)firstAffordable=minute();
  };
  function advance(bucket:Bucket,ms?:number){
-   const before=minute(),active=r.checkoutService.getActive();
+   const before=minute(),active=r.checkoutService.getActive(),operator=r.checkoutService.getOperatorId();
    if(ms===undefined)r.session.advanceGameMinutes(1);else r.session.advanceRealTime(ms);
    const now=minute();if(now===before)return;
    r.advanceOperatingTo(now);buckets[bucket==="checkout_wait"&&active?"checkout_active":bucket]+=now-before;cash();eligibility();
    const st=r.customerSimulation.getOperatingStatistics();
+   if(active&&operator&&operator!=="player")employeeCheckoutMinutes+=now-before;
    peakActive=Math.max(peakActive,st.active);peakQueue=Math.max(peakQueue,st.waiting);queuedMinutes+=(st.waiting>0?now-before:0);queueCustomerMinutes+=st.waiting*(now-before);
  }
  function tick(n:number,bucket:Bucket){for(let i=0;i<n;i++)advance(bucket);}
@@ -88,7 +93,7 @@ it.runIf(process.env.AUDIT_041_V13==="1"||process.env.AUDIT_041_V16==="1")("real
    for(let i=0;i<60&&r.checkoutService.getOperatorId()==="player";i++)advance("checkout_wait");
    if(r.checkoutService.getOperatorId()!==null)throw Error("drain timed out");
  }
- function deficits(){return items.map(item=>({itemId:item.id,quantity:Math.max(0,3-[shop.warehouseContainerId,...shop.shelfContainerIds].reduce((n,id)=>n+(e.getInventoryRecord(id,item.id)?.quantity??0),0)),cost:item.basePurchasePriceCents})).filter(x=>x.quantity>0);}
+ function deficits(){return items.map(item=>({itemId:item.id,quantity:Math.max(0,(stockTarget&&["category_food","category_drinks"].includes(item.categoryId)?4:3)-[shop.warehouseContainerId,...shop.shelfContainerIds].reduce((n,id)=>n+(e.getInventoryRecord(id,item.id)?.quantity??0),0)),cost:item.basePurchasePriceCents})).filter(x=>x.quantity>0);}
  async function procure(){
    if(!deficits().length)return;drain();let t=minute();
    await exit("shop_to_street");await exit("street_to_market");walkInteraction("supplier_market","procurement");
@@ -111,6 +116,7 @@ it.runIf(process.env.AUDIT_041_V13==="1"||process.env.AUDIT_041_V16==="1")("real
    for(let i=0;i<10&&plan;i++){
      const report=validateStoreLayoutAccessibility(r.storeLayout.getSnapshot(),r.storeLayout.getDefinition());
      walkCell(report.storageReachCell!,"haul_walk");
+     if(daily){plan=stockPlan();if(!plan)break;}
      const start=work.beginRestock(plan.shelfContainerId);if(!start.ok)throw Error("restock failed "+start.reason);
      tick(2,"loading");expect(work.playerWork.getView().phase).toBe("carrying");
      walkCell(report.shelves.find(x=>x.containerId===plan!.shelfContainerId)!.reachCell!,"haul_walk");
@@ -127,25 +133,38 @@ it.runIf(process.env.AUDIT_041_V13==="1"||process.env.AUDIT_041_V16==="1")("real
      drain();walkCell(cell,"consult_walk");const result=r.answerPlayerConsultation(target.requestId);if(result){answered++;tick(1,"consult_service");}return;
    }
  }
- function stand(){if(r.checkoutService.getOperatorId()==="player")return;const report=validateStoreLayoutAccessibility(r.storeLayout.getSnapshot(),r.storeLayout.getDefinition());walkCell(report.checkoutReachCell!,"checkout_walk");if(!work.enterCheckout()){advance("checkout_wait");expect(work.enterCheckout()).toBe(true);}}
- function maybeBuy(){if(boughtAt===null&&firstAffordable!==null&&e.getWalletBalanceCents()>=scanPrice+reserve&&(independent||e.getUpgradeQuote().eligible)){drain();if(independent){for(let i=0;i<5&&!r.checkoutDevices!.quote().eligible;i++)advance("checkout_wait");if(!r.checkoutDevices!.quote().eligible)return;r.checkoutDevices!.purchase("solo-audit-real-scanner");expect(e.getShopLevel()).toBe(1);}else e.upgradeShop({upgradeId:"solo-audit-scan-proxy",shopId:e.shopId},r.session.getTime());boughtAt=minute();afterUpgrade=e.getWalletBalanceCents();cash();}}
- expect(r.getEmployeeAutomations()).toEqual([]);
+ function stand(){if(daily)return;if(r.checkoutService.getOperatorId()==="player")return;const report=validateStoreLayoutAccessibility(r.storeLayout.getSnapshot(),r.storeLayout.getDefinition());walkCell(report.checkoutReachCell!,"checkout_walk");if(!work.enterCheckout()){advance("checkout_wait");expect(work.enterCheckout()).toBe(true);}}
+ function maybeBuy(){if(noScan||daily&&!r.shopOperation.isClosed())return;if(boughtAt===null&&firstAffordable!==null&&e.getWalletBalanceCents()>=scanPrice+reserve&&(independent||e.getUpgradeQuote().eligible)){drain();if(independent){if(daily){const report=validateStoreLayoutAccessibility(r.storeLayout.getSnapshot(),r.storeLayout.getDefinition());walkCell(report.checkoutReachCell!,"checkout_walk");}for(let i=0;i<5&&!r.checkoutDevices!.quote().eligible;i++)advance("checkout_wait");if(!r.checkoutDevices!.quote().eligible)return;r.checkoutDevices!.purchase("solo-audit-real-scanner");expect(e.getShopLevel()).toBe(1);}else e.upgradeShop({upgradeId:"solo-audit-scan-proxy",shopId:e.shopId},r.session.getTime());boughtAt=minute();afterUpgrade=e.getWalletBalanceCents();cash();}}
+ if(daily){expect(r.getEmployeeAutomations()).toHaveLength(1);expect(r.shopOperation.isClosed()).toBe(true);}else expect(r.getEmployeeAutomations()).toEqual([]);
  for(let day=0;day<7;day++){
    const start=day*1440+480,end=day*1440+1200;
    if(minute()<start)tick(start-minute(),"off_hours");
-   const beforeBuckets={...buckets};dayMin=e.getWalletBalanceCents();peakActive=0;peakQueue=0;queuedMinutes=0;queueCustomerMinutes=0;
-   await procure();restock();consult();stand();let midday=false,nextRefill=Math.floor(minute()/30)*30+30;
+   const beforeBuckets={...buckets};dayMin=e.getWalletBalanceCents();peakActive=0;peakQueue=0;queuedMinutes=0;queueCustomerMinutes=0;employeeCheckoutMinutes=0;
+   await procure();restock();consult();stand();if(daily)expect(r.reopenShop()).toBe(true);let midday=false,nextRefill=Math.floor(minute()/30)*30+30;
    while(minute()<end){
      if(!midday&&minute()>=day*1440+720){midday=true;await procure();restock();consult();stand();}
      if(minute()>=nextRefill){nextRefill=Math.floor(minute()/30)*30+30;if(stockPlan()){restock();consult();stand();}else if(!r.checkoutService.getActive()){consult();stand();}}
-     maybeBuy();stand();advance("checkout_wait");
+     maybeBuy();stand();advance(daily?"free":"checkout_wait");
    }
-   drain();const st=r.customerSimulation.getOperatingStatistics(),ledger=e.getLedgerEntries().filter(x=>x.gameTime.dayIndex===day),sum=(key:"revenueCents"|"costOfGoodsSoldCents"|"operatingExpenseCents")=>ledger.reduce((n,row)=>n+row[key],0);
-   dayRows.push({peakActive,peakQueue,queuedMinutes,queueCustomerMinutes,leftByReason:Object.fromEntries(Object.keys(st.leftByReason).map(k=>[k,st.leftByReason[k as keyof typeof st.leftByReason]-previous.leftByReason[k as keyof typeof st.leftByReason]])),day:day+1,end:minute(),cash:e.getWalletBalanceCents(),minimum:dayMin,revenue:sum("revenueCents"),cogs:sum("costOfGoodsSoldCents"),expense:sum("operatingExpenseCents"),arrivals:st.arrivals-previous.arrivals,served:st.served-previous.served,outOfStock:st.leftByReason.out_of_stock-previous.leftByReason.out_of_stock,timeout:st.leftByReason.queue_timeout-previous.leftByReason.queue_timeout,buckets:Object.fromEntries(Object.keys(buckets).map(k=>[k,buckets[k as Bucket]-beforeBuckets[k as Bucket]]))});previous=st;
+   drain();
+   if(daily){
+      expect(r.requestShopClosing()).toBe(true);
+      for(let i=0;i<180&&!r.shopOperation.isClosed();i++)advance("off_hours");
+      expect(r.shopOperation.isClosed()).toBe(true);
+      if(!noScan&&boughtAt===null&&r.economy.getWalletBalanceCents()>=scanPrice+reserve){
+        for(let i=0;i<30&&!r.getSleepQuote()?.eligible;i++)advance("off_hours");
+        maybeBuy();
+      }
+      for(let i=0;i<40&&!r.getSleepQuote()?.eligible;i++)advance("off_hours");
+      expect(r.getSleepQuote()?.eligible).toBe(true);
+   }
+   const st=r.customerSimulation.getOperatingStatistics(),ledger=e.getLedgerEntries().filter(x=>x.gameTime.dayIndex===day),sum=(key:"revenueCents"|"costOfGoodsSoldCents"|"operatingExpenseCents")=>ledger.reduce((n,row)=>n+row[key],0);
+   dayRows.push({employeeCheckoutMinutes,peakActive,peakQueue,queuedMinutes,queueCustomerMinutes,leftByReason:Object.fromEntries(Object.keys(st.leftByReason).map(k=>[k,st.leftByReason[k as keyof typeof st.leftByReason]-previous.leftByReason[k as keyof typeof st.leftByReason]])),day:day+1,end:minute(),cash:e.getWalletBalanceCents(),minimum:dayMin,revenue:sum("revenueCents"),cogs:sum("costOfGoodsSoldCents"),expense:sum("operatingExpenseCents"),arrivals:st.arrivals-previous.arrivals,served:st.served-previous.served,outOfStock:st.leftByReason.out_of_stock-previous.leftByReason.out_of_stock,timeout:st.leftByReason.queue_timeout-previous.leftByReason.queue_timeout,buckets:Object.fromEntries(Object.keys(buckets).map(k=>[k,buckets[k as Bucket]-beforeBuckets[k as Bucket]]))});previous=st;
+   if(daily&&day<6){const report=r.sleepUntilNextMorning();buckets.off_hours+=report.minutesAdvanced;cash();}
  }
- expect(r.employment!.getContracts()).toHaveLength(0);expect(r.employment!.getBills()).toHaveLength(0);
+ if(daily){expect(r.employment!.getContracts()).toHaveLength(1);expect(r.employment!.getBills().length).toBeGreaterThan(0);}else{expect(r.employment!.getContracts()).toHaveLength(0);expect(r.employment!.getBills()).toHaveLength(0);}
  const ledger=e.getLedgerEntries(),sum=(key:"revenueCents"|"costOfGoodsSoldCents"|"operatingExpenseCents"|"cashDeltaCents")=>ledger.reduce((n,row)=>n+row[key],0);
  expect(startWallet+sum("cashDeltaCents")).toBe(e.getWalletBalanceCents());
- console.log(independent?"SOLO041V16":"SOLO041V13",JSON.stringify({flow:[actualRules.checkIntervalMinutes,actualRules.spawnProbabilityBps,r.customerSimulation.getEffectiveActiveLimit()],seed,scanPrice,reserve,minimum,finalCash:e.getWalletBalanceCents(),firstEligible,firstAffordable,boughtAt,afterUpgrade,purchases,units,partial,denied,hauls,haulUnits,answered,revenue:sum("revenueCents"),cogs:sum("costOfGoodsSoldCents"),expense:sum("operatingExpenseCents"),cashDelta:sum("cashDeltaCents"),sales:ledger.filter(x=>x.type==="sale").length,buckets,trips,dayRows}));
+ console.log(daily?"DAILY044V19":independent?"SOLO041V16":"SOLO041V13",JSON.stringify({...(daily?{noScan,wholesaleBps,rentCents,stockTarget,bills:r.operatingFinance.getBills(),contract:r.employment!.getContracts()[0]}:{}),flow:[actualRules.checkIntervalMinutes,actualRules.spawnProbabilityBps,r.customerSimulation.getEffectiveActiveLimit()],seed,scanPrice,reserve,minimum,finalCash:e.getWalletBalanceCents(),firstEligible,firstAffordable,boughtAt,afterUpgrade,purchases,units,partial,denied,hauls,haulUnits,answered,revenue:sum("revenueCents"),cogs:sum("costOfGoodsSoldCents"),expense:sum("operatingExpenseCents"),cashDelta:sum("cashDeltaCents"),sales:ledger.filter(x=>x.type==="sale").length,buckets,trips,dayRows}));
  }
 },180000);
