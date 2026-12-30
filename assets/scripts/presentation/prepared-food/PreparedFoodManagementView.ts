@@ -1,10 +1,10 @@
 import {Color,Label,Node} from "cc";
 import type {CameraViewport} from "../../application/world/WorldNavigation";
-import type {PreparedFoodService,FoodSpatialPort,FoodVisitStatus} from "../../application/prepared-food/PreparedFoodService";
+import type {PreparedFoodService,FoodVisitStatus} from "../../application/prepared-food/PreparedFoodService";
 import type {ShopEconomy} from "../../domain/shop/ShopEconomy";
 import type {GameConfigRegistry} from "../../domain/config/ConfigRegistry";
 import {ModalController} from "../ui/ModalController";
-import {buildPreparedFoodDashboard} from "./PreparedFoodDashboard";
+import {buildPreparedFoodDashboard,type FoodDashboardSpatial} from "./PreparedFoodDashboard";
 
 type Page="overview"|"menu"|"service"|"accounts";
 const CREAM=new Color(246,231,197),MUTED=new Color(206,191,159),GREEN=new Color(49,107,89),WARM=new Color(239,196,117),RED=new Color(235,153,127);
@@ -16,7 +16,7 @@ export class PreparedFoodManagementView {
   private readonly modal:ModalController;
   private page:Page="overview";
   public constructor(parent:Node,viewport:CameraViewport,private readonly service:PreparedFoodService,private readonly economy:ShopEconomy,
-    private readonly config:GameConfigRegistry,private readonly spatial:Pick<FoodSpatialPort,"getStations"|"getSeats"|"getWorkerOffers">,
+    private readonly config:GameConfigRegistry,private readonly spatial:FoodDashboardSpatial,
     private readonly dayIndex:number,onClose:()=>void,private readonly actions:PreparedFoodManagementActions={}) {
     this.modal=new ModalController(parent,viewport,"热食经营",onClose,undefined,{width:1050,height:650});this.render();
   }
@@ -32,10 +32,10 @@ export class PreparedFoodManagementView {
     const tabs:readonly {id:Page;text:string}[]=[{id:"overview",text:"总览"},{id:"menu",text:"菜单与食材"},{id:"service",text:"服务进度"},{id:"accounts",text:"餐饮账目"}];
     const tw=(inner-24)/4;tabs.forEach((t,i)=>button(t.text,-inner/2+tw/2+i*(tw+8),0,tw,()=>{this.page=t.id;this.render();},this.page===t.id));
     if(this.page==="overview"){
-      label("FoodFacilities",`热食柜 ${data.stations}  台    ·    座位 ${data.availableSeats}  空 / ${data.seats}  总`,1,data.stations?WARM:RED,23);
+      label("FoodFacilities",`热食柜 ${data.stations} 台  ·  空位 ${data.availableSeats} / 可达 ${data.seats}${data.nominalSeats===null?"":` / 设计 ${data.nominalSeats}`}`,1,data.nominalSeats!==null&&data.seats<data.nominalSeats?RED:data.stations?WARM:RED,21);
       label("FoodWorkers",`实际到岗 ${data.workersAtPoint}  人 / 已配置 ${data.workers}  人    ·    可制作 ${data.menu.filter(m=>m.portions>0).length}  款`,2,data.workersAtPoint?WARM:RED,21);
       label("FoodActive",`等待 ${data.counts.queued}    ·    制作 ${data.counts.cooking}    ·    待结账 ${data.counts.ready}    ·    堂食 ${data.counts.dining}`,3,CREAM,21);
-      label("FoodGuideSpace",data.stations===0?"① 打烊后进入装修，换型/摆放热食柜，再放餐桌或吧台。":"① 热食柜已就绪。可选餐桌/吧台提升堂食空间。",4,MUTED,17);
+      label("FoodGuideSpace",data.stations===0?"① 打烊后进入装修，换型/摆放热食柜，再放餐桌或吧台。":data.nominalSeats!==null&&data.seats<data.nominalSeats?`① ${data.nominalSeats-data.seats} 个设计座位被阻挡，装修时留出相邻通道。`:"① 热食柜已就绪。可选餐桌/吧台提升堂食空间。",4,MUTED,17);
       label("FoodGuideStock","② 去小镇批发部采购原料；热食按单制作，不需上架成品。",5,MUTED,17);
       label("FoodGuideStaff",data.workersAtPoint===0?"③ 员工管理 → 分配制作岗位；实际到工位才开始做餐。":"③ 制作员工已到岗，按真实订单开始制作。",6,MUTED,17);
       const bw=(inner-10)/2;
@@ -54,7 +54,7 @@ export class PreparedFoodManagementView {
       const active=data.activeVisits.slice(0,5);
       if(active.length===0)label("FoodNoOrders","暂无真实热食订单 · 等待顾客到点单位置",3,MUTED,22);
       active.forEach((v,i)=>label("FoodVisit"+i,`${v.recipeName}  ·  ${statusNames[v.status]}  ·  ${money(v.lockedPriceCents)}${v.status==="cooking"?`  ·  剩余约 ${v.remainingMinutes} 游戏分钟`:""}`,i+2,v.status==="cooking"?WARM:CREAM,19));
-      label("FoodServiceFooter",`当前 ${data.activeVisits.length} 单${data.activeVisits.length>5?" · 仅列前5单":""}  ·  座位实际占用 ${data.seats-data.availableSeats}/${data.seats}`,7,MUTED,16);
+      label("FoodServiceFooter",`当前 ${data.activeVisits.length} 单${data.activeVisits.length>5?" · 仅列前5单":""}  ·  座位占用 ${data.seats-data.availableSeats}/${data.seats} 可达${data.nominalSeats===null?"":` / ${data.nominalSeats} 设计`}`,7,MUTED,16);
     } else {
       label("FoodRevenue",`热食已结账 ${data.soldMeals} 份  ·  收入 ${money(data.foodRevenue)}`,1,WARM,23);
       label("FoodCost",`实际已售原料成本 −${money(data.foodCost)}`,2,CREAM,20);

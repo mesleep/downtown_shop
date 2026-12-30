@@ -358,7 +358,7 @@ export class ExteriorEditorView {
       this.selectedModuleId=null;
       this.cameraHandActive=false;
       this.placementRotation=0;
-      this.setNotice(title+" · 点空格放置",false);
+      this.setNotice(title+(id==="deco_dining_table"?" · 设计4座，需留前后通道":id==="deco_dining_bar"?" · 设计3座，需留正面通道":" · 点空格放置"),false);
       this.refresh();
     },id===this.selectedPaletteCatalogId,20);
     if (!inside && this.callbacks.indoor) this.renderFacadeDraft(view?.snapshot);
@@ -379,7 +379,7 @@ export class ExteriorEditorView {
       const options:any[]=view?.decorations??[];
       const pageSize=options.length>6?5:6,pages=Math.max(1,Math.ceil(options.length/pageSize));
       this.interiorPalettePage=Math.min(this.interiorPalettePage,pages-1);
-      options.slice(this.interiorPalettePage*pageSize,(this.interiorPalettePage+1)*pageSize).forEach((item:any,i:number)=>palette(item.id,item.displayName,i));
+      options.slice(this.interiorPalettePage*pageSize,(this.interiorPalettePage+1)*pageSize).forEach((item:any,i:number)=>palette(item.id,item.id==="deco_dining_table"?"餐桌·设计4座":item.id==="deco_dining_bar"?"吧台·设计3座":item.displayName,i));
       if(pages>1)tile(2,2,3,"InteriorPaletteNext","下一页 "+(this.interiorPalettePage+1)+"/"+pages,()=>{this.interiorPalettePage=(this.interiorPalettePage+1)%pages;this.refresh();},false,18);
     } else if (!this.facadePage) {
       TOWN_FRONTAGE_CATALOG.forEach((item,i)=>palette(item.catalogId,item.displayName,i));

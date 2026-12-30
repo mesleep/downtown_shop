@@ -10,11 +10,11 @@ describe("actual food dashboard projection",()=>{
     const economy=ShopEconomy.createNew(config,shop.id,[{containerId,baseCapacity:8,allowedCategoryIds:[PREPARED_FOOD_CATEGORY],instanceId:"hot",catalogId:"hot",enforceCategories:true,specCostCents:0}]);
     const p={x:10,y:10},station={id:"station",containerId,orderPoint:p,workerPoint:p,pickupPoint:p};
     let workers:FoodWorkerOffer[]=[{id:"cook",stationId:station.id,available:true,atWorkPoint:false,efficiencyBps:10000}];
-    const spatial:FoodSpatialPort={getStations:()=>[station],getSeats:()=>[{id:"seat",position:p}],getWorkerOffers:()=>workers,getCustomerPosition:()=>p,getAddonAccessPoints:()=>[]};
+    const spatial:FoodSpatialPort & {getNominalSeats:()=>number}={getStations:()=>[station],getNominalSeats:()=>4,getSeats:()=>[{id:"seat",position:p}],getWorkerOffers:()=>workers,getCustomerPosition:()=>p,getAddonAccessPoints:()=>[]};
     const service=new PreparedFoodService(config,economy,spatial,480),read=()=>buildPreparedFoodDashboard(service,economy,config,spatial,0);
     const recipe=getFoodRecipe("recipe_oden"),time=(minuteOfDay:number)=>({dayIndex:0,minuteOfDay});
     economy.purchaseStock({purchaseId:"food",shopId:shop.id,supplierId:"supplier_market",lines:recipe.ingredients.map(i=>({...i,quantity:i.quantity*3}))},time(480));
-    expect(read()).toMatchObject({stations:1,seats:1,availableSeats:1,workers:1,workersAtPoint:0,soldMeals:0,foodRevenue:0,foodWaste:0});
+    expect(read()).toMatchObject({stations:1,seats:1,nominalSeats:4,availableSeats:1,workers:1,workersAtPoint:0,soldMeals:0,foodRevenue:0,foodWaste:0});
     expect(read().menu.find(m=>m.id===recipe.id)?.portions).toBe(3);
     service.requestMeal({customerId:"a",stationId:station.id,recipeId:recipe.id,budgetCents:2000,dineIn:false,patienceMinutes:20},480);
     service.advanceTo(481);expect(read().counts).toMatchObject({queued:1,cooking:0});
