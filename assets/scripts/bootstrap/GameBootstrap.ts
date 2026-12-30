@@ -454,6 +454,7 @@ export class GameBootstrap extends Component {
         this.lastCheckoutRenderMinute = absMinute;
         this.shopView?.render();
       }
+      this.employeeProcurementPanel?.refreshOrdersIfChanged();
       this.autoSaveIfSafe(false);
       this.checkConversation(runtime);
     }
