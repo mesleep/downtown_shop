@@ -1508,7 +1508,7 @@ export class GameBootstrap extends Component {
       const hasFood=runtime.preparedFood!==undefined&&!backroom,hasDevices=runtime.checkoutDevices!==undefined;
       if(runtime.employeeRoster!==undefined&&runtime.employment!==undefined)modal.addButton({text:"员工管理",x:hasDevices?-224:hasFood?-190:-145,y:-157,width:hasDevices?104:hasFood?175:260,height:40,fill:shopColor("inkPanel"),onClick:()=>this.openManagementPanel("employees")});
       if(runtime.storeEnvironment!==undefined)modal.addButton({text:hasDevices?"装修 / 音响":"环境装修 / 音响",x:hasDevices?-112:hasFood?0:145,y:-157,width:hasDevices?104:hasFood?175:260,height:40,fill:shopColor("inkPanel"),onClick:()=>this.openManagementPanel("environment")});
-      if(backroom)modal.addLabel("BackroomFoodLocked","热食 / 餐区 暂未开放",14,0,-157,104,40,shopColor("mutedText"),Label.HorizontalAlign.CENTER,true);
+      if(backroom)modal.addLabel("BackroomFoodLocked","热食 / 餐区\n暂未开放",14,0,-157,104,40,shopColor("mutedText"),Label.HorizontalAlign.CENTER,true);
       if(hasFood)modal.addButton({text:"热食经营",x:hasDevices?0:190,y:-157,width:hasDevices?104:175,height:40,fill:shopColor("inkPanel"),onClick:()=>this.openManagementPanel("food")});
       if(hasDevices){
         modal.addButton({text:"设备采购",x:112,y:-157,width:104,height:40,fill:shopColor("inkPanel"),onClick:()=>{this.closeShopOperationMenu();this.openCheckoutDevicePanel();}});

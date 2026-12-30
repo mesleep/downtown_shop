@@ -348,7 +348,7 @@ export class ExteriorEditorView {
     };
     if(this.callbacks.exteriorOnly){
       const unit=(w-14)/4;
-      addLabel("BackroomInteriorLocked","店内固定\n扩建未开放",-1.5*unit,row(0),unit-6,step-5,16,MUTED,center);
+      addLabel("BackroomInteriorLocked","店内锁定",-1.5*unit,row(0),unit-6,step-5,16,MUTED,center);
     }else tile(0,0,4,"EditorTabInterior","店内",()=>this.setMode("interior"),inside);
     tile(0,1,4,"EditorTabExterior","店面",()=>this.setMode("exterior"),!inside);
     tile(0,2,4,"Fine",coarse?(this.fineGrid?"坐标关":"坐标开"):(this.fineGrid?"细格":"主格"),()=>{this.fineGrid=!this.fineGrid;this.refresh()},this.fineGrid);

@@ -418,7 +418,7 @@ export class TownPresentationView {
     const backroom=definition!==undefined&&isControlledBackroom(definition);
     if(backroom&&definition)this.buildBackroom(definition);
     for (const obstacle of region.obstacles) {
-      if(backroom&&obstacle.id.startsWith("warehouse_"))continue;
+      if(backroom&&(obstacle.id.startsWith("warehouse_")||obstacle.id.startsWith("closed_")))continue;
       if (obstacle.kind === "counter" || obstacle.kind === "storage") {
         const terminal=obstacle.kind==="counter"&&checkoutDeviceInstalled;
         this.addNode(addIsoProp(this.parent, TOWN_PROP_PREFIX + obstacle.id, obstacle, obstacle.kind, obstacle.id+(terminal?":qr-installed":"")));
@@ -472,7 +472,7 @@ export class TownPresentationView {
     }
     const threshold=this.addNode(new Node(TOWN_BASE_PREFIX+"BackroomDoor"));threshold.layer=this.parent.layer;threshold.parent=this.parent;
     isoGroundRect(threshold.addComponent(Graphics),p.doorRect,new Color(67,143,121),new Color(42,100,87),2);
-    this.addIsoLabel("BackroomDoor","后仓通道",p.doorRect.x+p.doorRect.width/2,p.boundaryY,4);
+    this.addIsoLabel("BackroomDoor","后仓门",p.doorRect.x+p.doorRect.width/2,p.boundaryY+40,0);
     for(const rack of BACKROOM_FIXED_RACKS){const fixture=definition.fixedRegions.find(r=>r.id===rack.id);if(!fixture)continue;
       this.addNode(addIsoProp(this.parent,TOWN_PROP_PREFIX+fixture.id,fixture.rect,"storage",fixture.id));
       const name=rack.kind==="base40"?"取货架 · 40":rack.kind==="small40"?"小仓架 · 40":"大仓架 · 80";
@@ -482,7 +482,7 @@ export class TownPresentationView {
         this.addIsoLabel("BackroomLoading","装箱 E",a.x,a.y,4);
       }
     }
-    this.addIsoLabel("BackroomZone","员工后仓 · 顾客止步",p.rearRect.x+p.rearRect.width*.58,p.rearRect.y+p.rearRect.height*.40,0);
+    this.addIsoLabel("BackroomZone","员工后仓 · 顾客止步",p.rearRect.x+p.rearRect.width*.45,p.rearRect.y+p.rearRect.height*.55,0);
   }
   private addIsoLabel(id:string,text:string,x:number,y:number,height:number):void{
     const node=this.addNode(new Node("TownLabel_" + id + "_label"));
