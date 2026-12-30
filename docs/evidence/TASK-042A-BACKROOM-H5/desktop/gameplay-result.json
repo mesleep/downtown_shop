@@ -1,0 +1,2535 @@
+{
+  "checks": [
+    {
+      "label": "real new controlled v17 geometry & isolated mode",
+      "pass": true,
+      "detail": {
+        "p": {
+          "x": 480,
+          "y": 150
+        },
+        "mode": "backroom-layout-v1",
+        "warehouse": 160,
+        "warehouseQty": 0,
+        "shelfQty": 0,
+        "wallet": 12000,
+        "fixed": [
+          {
+            "id": "prototype_partition_0",
+            "kind": "wall",
+            "displayName": "prototype_partition_0",
+            "rect": {
+              "x": 160,
+              "y": 344,
+              "width": 320,
+              "height": 16
+            },
+            "accessPoint": null
+          },
+          {
+            "id": "prototype_partition_1",
+            "kind": "wall",
+            "displayName": "prototype_partition_1",
+            "rect": {
+              "x": 560,
+              "y": 344,
+              "width": 240,
+              "height": 16
+            },
+            "accessPoint": null
+          },
+          {
+            "id": "warehouse_base",
+            "kind": "storage",
+            "displayName": "warehouse_base",
+            "rect": {
+              "x": 160,
+              "y": 512,
+              "width": 80,
+              "height": 80
+            },
+            "accessPoint": {
+              "x": 200,
+              "y": 486,
+              "radius": 70
+            }
+          },
+          {
+            "id": "warehouse_small",
+            "kind": "wall",
+            "displayName": "warehouse_small",
+            "rect": {
+              "x": 320,
+              "y": 512,
+              "width": 80,
+              "height": 80
+            },
+            "accessPoint": null
+          },
+          {
+            "id": "warehouse_wide",
+            "kind": "wall",
+            "displayName": "warehouse_wide",
+            "rect": {
+              "x": 560,
+              "y": 512,
+              "width": 160,
+              "height": 80
+            },
+            "accessPoint": null
+          }
+        ],
+        "modules": [
+          {
+            "id": "shop_shelf_daily",
+            "rect": {
+              "x": 240,
+              "y": 192,
+              "width": 160,
+              "height": 80
+            },
+            "access": {
+              "x": 320,
+              "y": 166,
+              "radius": 70
+            }
+          },
+          {
+            "id": "shop_shelf_snacks",
+            "rect": {
+              "x": 160,
+              "y": 32,
+              "width": 80,
+              "height": 160
+            },
+            "access": {
+              "x": 266,
+              "y": 112,
+              "radius": 70
+            }
+          },
+          {
+            "id": "shop_shelf_stationery",
+            "rect": {
+              "x": 480,
+              "y": 192,
+              "width": 160,
+              "height": 80
+            },
+            "access": {
+              "x": 560,
+              "y": 166,
+              "radius": 70
+            }
+          }
+        ],
+        "nodes": [
+          "MapGraphics",
+          "SeasonDecorationLayer",
+          "TownBase_BackroomDoor",
+          "TownBase_BackroomLoading",
+          "TownBase_IsoDoor",
+          "TownProp_warehouse_base",
+          "TownProp_warehouse_small",
+          "TownProp_prototype_partition_0",
+          "TownProp_shelf_daily_main",
+          "TownProp_shelf_snacks_main",
+          "TownProp_warehouse_wide",
+          "TownProp_prototype_partition_1",
+          "TownProp_shelf_stationery_main",
+          "Player",
+          "TownProp_checkout_counter",
+          "PlayerLabel",
+          "TownLabel_BackroomDoor_label",
+          "TownLabel_warehouse_base_label",
+          "TownLabel_BackroomLoading_label",
+          "TownLabel_warehouse_small_label",
+          "TownLabel_warehouse_wide_label",
+          "TownLabel_BackroomZone_label",
+          "TownLabel_checkout_counter_label",
+          "TownLabel_shelf_daily_main_label",
+          "TownLabel_shelf_snacks_main_label",
+          "TownLabel_shelf_stationery_main_label",
+          "TownLabel_IsoDoor_label",
+          "PlayerManualWorkLabel",
+          "PlayerWorkTarget",
+          "CheckoutProgressView",
+          "TownUpper_DoorHighlight",
+          "TownUpper_DoorPrompt",
+          "WorldSpeechBubbleLayer"
+        ],
+        "work": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "targetVisible": false
+          },
+          "canMove": true,
+          "canExit": true,
+          "owner": null,
+          "release": "unoccupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 480,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 480,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "w": {
+          "panelVisible": false,
+          "shopModal": null,
+          "confirmOrderId": null,
+          "owner": null,
+          "release": "unoccupied",
+          "pending": null
+        },
+        "customers": [],
+        "routeRear": 0,
+        "clock": {
+          "dayIndex": 0,
+          "minuteOfDay": 480
+        },
+        "rules": {
+          "schemaVersion": 1,
+          "shopId": "shop_main",
+          "checkIntervalMinutes": 20,
+          "spawnProbabilityBps": 6500,
+          "maxActiveCustomers": 3,
+          "visitStartMinuteOfDay": 480,
+          "visitEndMinuteOfDay": 1200,
+          "maxSpawnPerCheck": 1,
+          "consultationPatienceMinutes": 12,
+          "consultationAnswerBonusMinutes": 6
+        },
+        "ledger": [],
+        "staff": 0
+      }
+    },
+    {
+      "label": "real visual racks partition & door",
+      "pass": true,
+      "detail": [
+        "MapGraphics",
+        "SeasonDecorationLayer",
+        "TownBase_BackroomDoor",
+        "TownBase_BackroomLoading",
+        "TownBase_IsoDoor",
+        "TownProp_warehouse_base",
+        "TownProp_warehouse_small",
+        "TownProp_prototype_partition_0",
+        "TownProp_shelf_daily_main",
+        "TownProp_shelf_snacks_main",
+        "TownProp_warehouse_wide",
+        "TownProp_prototype_partition_1",
+        "TownProp_shelf_stationery_main",
+        "Player",
+        "TownProp_checkout_counter",
+        "PlayerLabel",
+        "TownLabel_BackroomDoor_label",
+        "TownLabel_warehouse_base_label",
+        "TownLabel_BackroomLoading_label",
+        "TownLabel_warehouse_small_label",
+        "TownLabel_warehouse_wide_label",
+        "TownLabel_BackroomZone_label",
+        "TownLabel_checkout_counter_label",
+        "TownLabel_shelf_daily_main_label",
+        "TownLabel_shelf_snacks_main_label",
+        "TownLabel_shelf_stationery_main_label",
+        "TownLabel_IsoDoor_label",
+        "PlayerManualWorkLabel",
+        "PlayerWorkTarget",
+        "CheckoutProgressView",
+        "TownUpper_DoorHighlight",
+        "TownUpper_DoorPrompt",
+        "WorldSpeechBubbleLayer"
+      ]
+    },
+    {
+      "label": "actual business menu shows hot food dining restriction and retains report devices employees",
+      "pass": true,
+      "detail": [
+        "你",
+        "后仓门",
+        "取货架 · 40",
+        "装箱 E",
+        "小仓架 · 40",
+        "大仓架 · 80",
+        "员工后仓 · 顾客止步",
+        "收银台",
+        "日用品小架",
+        "零食小架",
+        "文具小架",
+        "出口",
+        "第1年 · 春1日",
+        "08:00  晴",
+        "已暂停",
+        "资金 ¥120.00 · 库存 0 件",
+        "恢复（空格）",
+        "调试 ▾",
+        "存档",
+        "店面",
+        "♪ 开",
+        "",
+        "",
+        "",
+        "交互 E",
+        "当前0员工 · 招聘",
+        "营业管理",
+        "关闭",
+        "营业中",
+        "打烊后不再接新客，店内顾客可继续结账",
+        "店内",
+        "0",
+        "排队",
+        "0",
+        "预留",
+        "0",
+        "收银",
+        "闲",
+        "咨询",
+        "0",
+        "打烊后改店面",
+        "打烊",
+        "继续营业",
+        "员工管理",
+        "装修 / 音响",
+        "热食 / 餐区\n暂未开放",
+        "设备采购",
+        "经营报表"
+      ]
+    },
+    {
+      "label": "actual player walks through single physical door into rear",
+      "pass": true,
+      "detail": {
+        "p": {
+          "x": 514.9035990148939,
+          "y": 404.75719840879094
+        },
+        "mode": "backroom-layout-v1",
+        "warehouse": 160,
+        "warehouseQty": 0,
+        "shelfQty": 0,
+        "wallet": 12000,
+        "fixed": [
+          {
+            "id": "prototype_partition_0",
+            "kind": "wall",
+            "displayName": "prototype_partition_0",
+            "rect": {
+              "x": 160,
+              "y": 344,
+              "width": 320,
+              "height": 16
+            },
+            "accessPoint": null
+          },
+          {
+            "id": "prototype_partition_1",
+            "kind": "wall",
+            "displayName": "prototype_partition_1",
+            "rect": {
+              "x": 560,
+              "y": 344,
+              "width": 240,
+              "height": 16
+            },
+            "accessPoint": null
+          },
+          {
+            "id": "warehouse_base",
+            "kind": "storage",
+            "displayName": "warehouse_base",
+            "rect": {
+              "x": 160,
+              "y": 512,
+              "width": 80,
+              "height": 80
+            },
+            "accessPoint": {
+              "x": 200,
+              "y": 486,
+              "radius": 70
+            }
+          },
+          {
+            "id": "warehouse_small",
+            "kind": "wall",
+            "displayName": "warehouse_small",
+            "rect": {
+              "x": 320,
+              "y": 512,
+              "width": 80,
+              "height": 80
+            },
+            "accessPoint": null
+          },
+          {
+            "id": "warehouse_wide",
+            "kind": "wall",
+            "displayName": "warehouse_wide",
+            "rect": {
+              "x": 560,
+              "y": 512,
+              "width": 160,
+              "height": 80
+            },
+            "accessPoint": null
+          }
+        ],
+        "modules": [
+          {
+            "id": "shop_shelf_daily",
+            "rect": {
+              "x": 240,
+              "y": 192,
+              "width": 160,
+              "height": 80
+            },
+            "access": {
+              "x": 320,
+              "y": 166,
+              "radius": 70
+            }
+          },
+          {
+            "id": "shop_shelf_snacks",
+            "rect": {
+              "x": 160,
+              "y": 32,
+              "width": 80,
+              "height": 160
+            },
+            "access": {
+              "x": 266,
+              "y": 112,
+              "radius": 70
+            }
+          },
+          {
+            "id": "shop_shelf_stationery",
+            "rect": {
+              "x": 480,
+              "y": 192,
+              "width": 160,
+              "height": 80
+            },
+            "access": {
+              "x": 560,
+              "y": 166,
+              "radius": 70
+            }
+          }
+        ],
+        "nodes": [
+          "MapGraphics",
+          "SeasonDecorationLayer",
+          "TownBase_BackroomDoor",
+          "TownBase_BackroomLoading",
+          "TownBase_IsoDoor",
+          "TownProp_warehouse_base",
+          "TownProp_warehouse_small",
+          "TownProp_prototype_partition_0",
+          "TownProp_shelf_daily_main",
+          "TownProp_shelf_snacks_main",
+          "TownProp_warehouse_wide",
+          "Player",
+          "TownProp_prototype_partition_1",
+          "TownProp_shelf_stationery_main",
+          "TownProp_checkout_counter",
+          "PlayerLabel",
+          "TownLabel_BackroomDoor_label",
+          "TownLabel_warehouse_base_label",
+          "TownLabel_BackroomLoading_label",
+          "TownLabel_warehouse_small_label",
+          "TownLabel_warehouse_wide_label",
+          "TownLabel_BackroomZone_label",
+          "TownLabel_checkout_counter_label",
+          "TownLabel_shelf_daily_main_label",
+          "TownLabel_shelf_snacks_main_label",
+          "TownLabel_shelf_stationery_main_label",
+          "TownLabel_IsoDoor_label",
+          "PlayerManualWorkLabel",
+          "PlayerWorkTarget",
+          "CheckoutProgressView",
+          "TownUpper_DoorHighlight",
+          "TownUpper_DoorPrompt",
+          "WorldSpeechBubbleLayer"
+        ],
+        "work": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "targetVisible": false
+          },
+          "canMove": true,
+          "canExit": true,
+          "owner": null,
+          "release": "unoccupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 489,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 489,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "w": {
+          "panelVisible": false,
+          "shopModal": null,
+          "confirmOrderId": null,
+          "owner": null,
+          "release": "unoccupied",
+          "pending": null
+        },
+        "customers": [],
+        "routeRear": 0,
+        "clock": {
+          "dayIndex": 0,
+          "minuteOfDay": 489
+        },
+        "rules": {
+          "schemaVersion": 1,
+          "shopId": "shop_main",
+          "checkIntervalMinutes": 20,
+          "spawnProbabilityBps": 6500,
+          "maxActiveCustomers": 3,
+          "visitStartMinuteOfDay": 480,
+          "visitEndMinuteOfDay": 1200,
+          "maxSpawnPerCheck": 1,
+          "consultationPatienceMinutes": 12,
+          "consultationAnswerBonusMinutes": 6
+        },
+        "ledger": [],
+        "staff": 0
+      }
+    },
+    {
+      "label": "actual reaches unique loading access in rear",
+      "pass": true,
+      "detail": {
+        "p": {
+          "x": 217.8795012478447,
+          "y": 473.54300877558353
+        },
+        "mode": "backroom-layout-v1",
+        "warehouse": 160,
+        "warehouseQty": 0,
+        "shelfQty": 0,
+        "wallet": 12000,
+        "fixed": [
+          {
+            "id": "prototype_partition_0",
+            "kind": "wall",
+            "displayName": "prototype_partition_0",
+            "rect": {
+              "x": 160,
+              "y": 344,
+              "width": 320,
+              "height": 16
+            },
+            "accessPoint": null
+          },
+          {
+            "id": "prototype_partition_1",
+            "kind": "wall",
+            "displayName": "prototype_partition_1",
+            "rect": {
+              "x": 560,
+              "y": 344,
+              "width": 240,
+              "height": 16
+            },
+            "accessPoint": null
+          },
+          {
+            "id": "warehouse_base",
+            "kind": "storage",
+            "displayName": "warehouse_base",
+            "rect": {
+              "x": 160,
+              "y": 512,
+              "width": 80,
+              "height": 80
+            },
+            "accessPoint": {
+              "x": 200,
+              "y": 486,
+              "radius": 70
+            }
+          },
+          {
+            "id": "warehouse_small",
+            "kind": "wall",
+            "displayName": "warehouse_small",
+            "rect": {
+              "x": 320,
+              "y": 512,
+              "width": 80,
+              "height": 80
+            },
+            "accessPoint": null
+          },
+          {
+            "id": "warehouse_wide",
+            "kind": "wall",
+            "displayName": "warehouse_wide",
+            "rect": {
+              "x": 560,
+              "y": 512,
+              "width": 160,
+              "height": 80
+            },
+            "accessPoint": null
+          }
+        ],
+        "modules": [
+          {
+            "id": "shop_shelf_daily",
+            "rect": {
+              "x": 240,
+              "y": 192,
+              "width": 160,
+              "height": 80
+            },
+            "access": {
+              "x": 320,
+              "y": 166,
+              "radius": 70
+            }
+          },
+          {
+            "id": "shop_shelf_snacks",
+            "rect": {
+              "x": 160,
+              "y": 32,
+              "width": 80,
+              "height": 160
+            },
+            "access": {
+              "x": 266,
+              "y": 112,
+              "radius": 70
+            }
+          },
+          {
+            "id": "shop_shelf_stationery",
+            "rect": {
+              "x": 480,
+              "y": 192,
+              "width": 160,
+              "height": 80
+            },
+            "access": {
+              "x": 560,
+              "y": 166,
+              "radius": 70
+            }
+          }
+        ],
+        "nodes": [
+          "MapGraphics",
+          "SeasonDecorationLayer",
+          "TownBase_BackroomDoor",
+          "TownBase_BackroomLoading",
+          "TownBase_IsoDoor",
+          "TownProp_warehouse_base",
+          "Player",
+          "TownProp_warehouse_small",
+          "TownProp_prototype_partition_0",
+          "TownProp_shelf_daily_main",
+          "TownProp_shelf_snacks_main",
+          "TownProp_warehouse_wide",
+          "TownProp_prototype_partition_1",
+          "TownProp_shelf_stationery_main",
+          "TownProp_checkout_counter",
+          "PlayerLabel",
+          "TownLabel_BackroomDoor_label",
+          "TownLabel_warehouse_base_label",
+          "TownLabel_BackroomLoading_label",
+          "TownLabel_warehouse_small_label",
+          "TownLabel_warehouse_wide_label",
+          "TownLabel_BackroomZone_label",
+          "TownLabel_checkout_counter_label",
+          "TownLabel_shelf_daily_main_label",
+          "TownLabel_shelf_snacks_main_label",
+          "TownLabel_shelf_stationery_main_label",
+          "TownLabel_IsoDoor_label",
+          "PlayerManualWorkLabel",
+          "PlayerWorkTarget",
+          "CheckoutProgressView",
+          "TownUpper_DoorHighlight",
+          "TownUpper_DoorPrompt",
+          "WorldSpeechBubbleLayer"
+        ],
+        "work": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "targetVisible": false
+          },
+          "canMove": true,
+          "canExit": true,
+          "owner": null,
+          "release": "unoccupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 493,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 493,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "w": {
+          "panelVisible": false,
+          "shopModal": null,
+          "confirmOrderId": null,
+          "owner": null,
+          "release": "unoccupied",
+          "pending": null
+        },
+        "customers": [],
+        "routeRear": 0,
+        "clock": {
+          "dayIndex": 0,
+          "minuteOfDay": 493
+        },
+        "rules": {
+          "schemaVersion": 1,
+          "shopId": "shop_main",
+          "checkIntervalMinutes": 20,
+          "spawnProbabilityBps": 6500,
+          "maxActiveCustomers": 3,
+          "visitStartMinuteOfDay": 480,
+          "visitEndMinuteOfDay": 1200,
+          "maxSpawnPerCheck": 1,
+          "consultationPatienceMinutes": 12,
+          "consultationAnswerBonusMinutes": 6
+        },
+        "ledger": [],
+        "staff": 0
+      }
+    },
+    {
+      "label": "actual loaded box carries no duplicate inventory",
+      "pass": true,
+      "detail": {
+        "p": {
+          "x": 217.8795012478447,
+          "y": 473.54300877558353
+        },
+        "mode": "backroom-layout-v1",
+        "warehouse": 160,
+        "warehouseQty": 4,
+        "shelfQty": 0,
+        "wallet": 11740,
+        "fixed": [
+          {
+            "id": "prototype_partition_0",
+            "kind": "wall",
+            "displayName": "prototype_partition_0",
+            "rect": {
+              "x": 160,
+              "y": 344,
+              "width": 320,
+              "height": 16
+            },
+            "accessPoint": null
+          },
+          {
+            "id": "prototype_partition_1",
+            "kind": "wall",
+            "displayName": "prototype_partition_1",
+            "rect": {
+              "x": 560,
+              "y": 344,
+              "width": 240,
+              "height": 16
+            },
+            "accessPoint": null
+          },
+          {
+            "id": "warehouse_base",
+            "kind": "storage",
+            "displayName": "warehouse_base",
+            "rect": {
+              "x": 160,
+              "y": 512,
+              "width": 80,
+              "height": 80
+            },
+            "accessPoint": {
+              "x": 200,
+              "y": 486,
+              "radius": 70
+            }
+          },
+          {
+            "id": "warehouse_small",
+            "kind": "wall",
+            "displayName": "warehouse_small",
+            "rect": {
+              "x": 320,
+              "y": 512,
+              "width": 80,
+              "height": 80
+            },
+            "accessPoint": null
+          },
+          {
+            "id": "warehouse_wide",
+            "kind": "wall",
+            "displayName": "warehouse_wide",
+            "rect": {
+              "x": 560,
+              "y": 512,
+              "width": 160,
+              "height": 80
+            },
+            "accessPoint": null
+          }
+        ],
+        "modules": [
+          {
+            "id": "shop_shelf_daily",
+            "rect": {
+              "x": 240,
+              "y": 192,
+              "width": 160,
+              "height": 80
+            },
+            "access": {
+              "x": 320,
+              "y": 166,
+              "radius": 70
+            }
+          },
+          {
+            "id": "shop_shelf_snacks",
+            "rect": {
+              "x": 160,
+              "y": 32,
+              "width": 80,
+              "height": 160
+            },
+            "access": {
+              "x": 266,
+              "y": 112,
+              "radius": 70
+            }
+          },
+          {
+            "id": "shop_shelf_stationery",
+            "rect": {
+              "x": 480,
+              "y": 192,
+              "width": 160,
+              "height": 80
+            },
+            "access": {
+              "x": 560,
+              "y": 166,
+              "radius": 70
+            }
+          }
+        ],
+        "nodes": [
+          "MapGraphics",
+          "SeasonDecorationLayer",
+          "TownBase_BackroomDoor",
+          "TownBase_BackroomLoading",
+          "TownBase_IsoDoor",
+          "TownProp_warehouse_base",
+          "Player",
+          "TownProp_warehouse_small",
+          "TownProp_prototype_partition_0",
+          "TownProp_shelf_daily_main",
+          "TownProp_shelf_snacks_main",
+          "TownProp_warehouse_wide",
+          "TownProp_prototype_partition_1",
+          "TownProp_shelf_stationery_main",
+          "TownProp_checkout_counter",
+          "PlayerLabel",
+          "TownLabel_BackroomDoor_label",
+          "TownLabel_warehouse_base_label",
+          "TownLabel_BackroomLoading_label",
+          "TownLabel_warehouse_small_label",
+          "TownLabel_warehouse_wide_label",
+          "TownLabel_BackroomZone_label",
+          "TownLabel_checkout_counter_label",
+          "TownLabel_shelf_daily_main_label",
+          "TownLabel_shelf_snacks_main_label",
+          "TownLabel_shelf_stationery_main_label",
+          "TownLabel_IsoDoor_label",
+          "PlayerWorkTarget",
+          "CheckoutProgressView",
+          "TownUpper_DoorHighlight",
+          "TownUpper_DoorPrompt",
+          "WorldSpeechBubbleLayer",
+          "PlayerManualWorkLabel"
+        ],
+        "work": {
+          "work": {
+            "phase": "carrying",
+            "active": {
+              "jobId": "player_work_1",
+              "resourceKey": "restock:shop_main",
+              "warehouseId": "warehouse_main",
+              "shelfContainerId": "shop_shelf_snacks",
+              "planKind": "manual",
+              "intentLines": [
+                {
+                  "itemId": "item_spicy_snack",
+                  "quantity": 4
+                }
+              ],
+              "layoutStamp": "[4,\"coarse80-v1\",[],[{\"id\":\"ext_default_bench\",\"catalogId\":\"ext_bench\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_frontage\",\"slotId\":null,\"gridX\":1,\"gridY\":0,\"rotation\":0,\"level\":1},{\"id\":\"ext_default_bike\",\"catalogId\":\"ext_bike\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_frontage\",\"slotId\":null,\"gridX\":20,\"gridY\":2,\"rotation\":0,\"level\":1},{\"id\":\"ext_default_plant\",\"catalogId\":\"ext_pot_plant\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_frontage\",\"slotId\":null,\"gridX\":1,\"gridY\":3,\"rotation\":0,\"level\":1},{\"id\":\"facade_awning\",\"catalogId\":\"ext_awning_red\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_facade\",\"slotId\":\"awning\",\"gridX\":39,\"gridY\":58,\"rotation\":0,\"level\":1},{\"id\":\"facade_door_mat\",\"catalogId\":\"ext_door_mat\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_facade\",\"slotId\":\"door_mat\",\"gridX\":42,\"gridY\":55,\"rotation\":0,\"level\":1},{\"id\":\"facade_doorlamp\",\"catalogId\":\"ext_lamp_lantern\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_facade\",\"slotId\":\"doorlamp\",\"gridX\":40,\"gridY\":58,\"rotation\":0,\"level\":1},{\"id\":\"facade_signboard\",\"catalogId\":\"ext_sign_warm\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_facade\",\"slotId\":\"signboard\",\"gridX\":40,\"gridY\":64,\"rotation\":0,\"level\":1},{\"id\":\"facade_window_left\",\"catalogId\":\"ext_window_goods\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_facade\",\"slotId\":\"window_left\",\"gridX\":35,\"gridY\":58,\"rotation\":0,\"level\":1},{\"id\":\"facade_window_right\",\"catalogId\":\"ext_window_goods\",\"kind\":\"decoration\",\"area\":\"exterior\",\"spaceId\":\"shop_facade\",\"slotId\":\"window_right\",\"gridX\":49,\"gridY\":58,\"rotation\":0,\"level\":1},{\"id\":\"shelf_daily_main\",\"catalogId\":\"shelf_daily_small\",\"kind\":\"shelf\",\"area\":\"interior\",\"spaceId\":\"shop_floor\",\"slotId\":null,\"gridX\":15,\"gridY\":12,\"rotation\":0,\"level\":1},{\"id\":\"shelf_snacks_main\",\"catalogId\":\"shelf_snacks_small\",\"kind\":\"shelf\",\"area\":\"interior\",\"spaceId\":\"shop_floor\",\"slotId\":null,\"gridX\":10,\"gridY\":2,\"rotation\":270,\"level\":1},{\"id\":\"shelf_stationery_main\",\"catalogId\":\"shelf_stationery_small\",\"kind\":\"shelf\",\"area\":\"interior\",\"spaceId\":\"shop_floor\",\"slotId\":null,\"gridX\":30,\"gridY\":12,\"rotation\":0,\"level\":1}]]"
+            },
+            "remainingMinutes": 0,
+            "carrying": true,
+            "movementAllowed": true,
+            "canLeaveStore": false,
+            "canCancel": true,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "carrying",
+              "carrying": true,
+              "progress": null,
+              "remaining": null,
+              "targetId": "shop_shelf_snacks",
+              "targetName": "零食小架",
+              "quantity": 4,
+              "canCancel": true,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": true,
+            "crateOffset": {
+              "x": -10,
+              "y": 24
+            },
+            "targetVisible": true
+          },
+          "canMove": true,
+          "canExit": false,
+          "owner": null,
+          "release": "unoccupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 496,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": [
+                {
+                  "actorId": "player",
+                  "role": "restock",
+                  "jobKey": "restock:shop_main",
+                  "targetId": "shop_shelf_snacks",
+                  "claimedAtMinute": 494,
+                  "lastProgressMinute": 496,
+                  "phase": "in_progress",
+                  "drainReason": null
+                }
+              ]
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 496,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "w": {
+          "panelVisible": false,
+          "shopModal": null,
+          "confirmOrderId": null,
+          "owner": null,
+          "release": "unoccupied",
+          "pending": null
+        },
+        "customers": [],
+        "routeRear": 0,
+        "clock": {
+          "dayIndex": 0,
+          "minuteOfDay": 496
+        },
+        "rules": {
+          "schemaVersion": 1,
+          "shopId": "shop_main",
+          "checkIntervalMinutes": 20,
+          "spawnProbabilityBps": 6500,
+          "maxActiveCustomers": 3,
+          "visitStartMinuteOfDay": 480,
+          "visitEndMinuteOfDay": 1200,
+          "maxSpawnPerCheck": 1,
+          "consultationPatienceMinutes": 12,
+          "consultationAnswerBonusMinutes": 6
+        },
+        "ledger": [
+          {
+            "entryId": "entry:purchase:backroom-browser-stock",
+            "transactionId": "purchase:backroom-browser-stock",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 493
+            },
+            "type": "purchase",
+            "cashDeltaCents": -260,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "staff": 0
+      }
+    },
+    {
+      "label": "actual rear to front transfer completes 4 goods",
+      "pass": true,
+      "detail": {
+        "p": {
+          "x": 304.4608947565994,
+          "y": 100.29321963866536
+        },
+        "mode": "backroom-layout-v1",
+        "warehouse": 160,
+        "warehouseQty": 0,
+        "shelfQty": 4,
+        "wallet": 11740,
+        "fixed": [
+          {
+            "id": "prototype_partition_0",
+            "kind": "wall",
+            "displayName": "prototype_partition_0",
+            "rect": {
+              "x": 160,
+              "y": 344,
+              "width": 320,
+              "height": 16
+            },
+            "accessPoint": null
+          },
+          {
+            "id": "prototype_partition_1",
+            "kind": "wall",
+            "displayName": "prototype_partition_1",
+            "rect": {
+              "x": 560,
+              "y": 344,
+              "width": 240,
+              "height": 16
+            },
+            "accessPoint": null
+          },
+          {
+            "id": "warehouse_base",
+            "kind": "storage",
+            "displayName": "warehouse_base",
+            "rect": {
+              "x": 160,
+              "y": 512,
+              "width": 80,
+              "height": 80
+            },
+            "accessPoint": {
+              "x": 200,
+              "y": 486,
+              "radius": 70
+            }
+          },
+          {
+            "id": "warehouse_small",
+            "kind": "wall",
+            "displayName": "warehouse_small",
+            "rect": {
+              "x": 320,
+              "y": 512,
+              "width": 80,
+              "height": 80
+            },
+            "accessPoint": null
+          },
+          {
+            "id": "warehouse_wide",
+            "kind": "wall",
+            "displayName": "warehouse_wide",
+            "rect": {
+              "x": 560,
+              "y": 512,
+              "width": 160,
+              "height": 80
+            },
+            "accessPoint": null
+          }
+        ],
+        "modules": [
+          {
+            "id": "shop_shelf_daily",
+            "rect": {
+              "x": 240,
+              "y": 192,
+              "width": 160,
+              "height": 80
+            },
+            "access": {
+              "x": 320,
+              "y": 166,
+              "radius": 70
+            }
+          },
+          {
+            "id": "shop_shelf_snacks",
+            "rect": {
+              "x": 160,
+              "y": 32,
+              "width": 80,
+              "height": 160
+            },
+            "access": {
+              "x": 266,
+              "y": 112,
+              "radius": 70
+            }
+          },
+          {
+            "id": "shop_shelf_stationery",
+            "rect": {
+              "x": 480,
+              "y": 192,
+              "width": 160,
+              "height": 80
+            },
+            "access": {
+              "x": 560,
+              "y": 166,
+              "radius": 70
+            }
+          }
+        ],
+        "nodes": [
+          "MapGraphics",
+          "SeasonDecorationLayer",
+          "TownBase_BackroomDoor",
+          "TownBase_BackroomLoading",
+          "TownBase_IsoDoor",
+          "TownProp_warehouse_base",
+          "TownProp_warehouse_small",
+          "TownProp_prototype_partition_0",
+          "TownProp_shelf_daily_main",
+          "TownProp_shelf_snacks_main",
+          "TownProp_warehouse_wide",
+          "Player",
+          "TownProp_prototype_partition_1",
+          "TownProp_shelf_stationery_main",
+          "TownProp_checkout_counter",
+          "PlayerLabel",
+          "TownLabel_BackroomDoor_label",
+          "TownLabel_warehouse_base_label",
+          "TownLabel_BackroomLoading_label",
+          "TownLabel_warehouse_small_label",
+          "TownLabel_warehouse_wide_label",
+          "TownLabel_BackroomZone_label",
+          "TownLabel_checkout_counter_label",
+          "TownLabel_shelf_daily_main_label",
+          "TownLabel_shelf_snacks_main_label",
+          "TownLabel_shelf_stationery_main_label",
+          "TownLabel_IsoDoor_label",
+          "PlayerWorkTarget",
+          "CheckoutProgressView",
+          "TownUpper_DoorHighlight",
+          "TownUpper_DoorPrompt",
+          "PlayerManualWorkLabel",
+          "WorldSpeechBubbleLayer"
+        ],
+        "work": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": {
+              "planId": "player_work_1",
+              "restockedQuantity": 4,
+              "restockedItemCount": 1,
+              "remainingWarehouseQuantity": 0,
+              "pricing": [
+                {
+                  "itemId": "item_spicy_snack",
+                  "mode": "keep",
+                  "priceCents": 100,
+                  "applied": false
+                }
+              ],
+              "failures": [],
+              "fullySuccessful": true,
+              "intendedQuantity": 4,
+              "revalidatedQuantity": 4,
+              "unfulfilledQuantity": 0,
+              "completeIntent": true
+            }
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": {
+                "id": "player_work_1",
+                "complete": true,
+                "moved": 4,
+                "intended": 4,
+                "shortfall": 0
+              }
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": -10,
+              "y": 24
+            },
+            "targetVisible": false
+          },
+          "canMove": true,
+          "canExit": true,
+          "owner": null,
+          "release": "unoccupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 511,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 511,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "w": {
+          "panelVisible": false,
+          "shopModal": null,
+          "confirmOrderId": null,
+          "owner": null,
+          "release": "unoccupied",
+          "pending": null
+        },
+        "customers": [],
+        "routeRear": 0,
+        "clock": {
+          "dayIndex": 0,
+          "minuteOfDay": 511
+        },
+        "rules": {
+          "schemaVersion": 1,
+          "shopId": "shop_main",
+          "checkIntervalMinutes": 20,
+          "spawnProbabilityBps": 6500,
+          "maxActiveCustomers": 3,
+          "visitStartMinuteOfDay": 480,
+          "visitEndMinuteOfDay": 1200,
+          "maxSpawnPerCheck": 1,
+          "consultationPatienceMinutes": 12,
+          "consultationAnswerBonusMinutes": 6
+        },
+        "ledger": [
+          {
+            "entryId": "entry:purchase:backroom-browser-stock",
+            "transactionId": "purchase:backroom-browser-stock",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 493
+            },
+            "type": "purchase",
+            "cashDeltaCents": -260,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "staff": 0
+      }
+    },
+    {
+      "label": "actual v17 retains field checkout",
+      "pass": true,
+      "detail": {
+        "p": {
+          "x": 708.4272359508442,
+          "y": 76.63891295977152
+        },
+        "mode": "backroom-layout-v1",
+        "warehouse": 160,
+        "warehouseQty": 0,
+        "shelfQty": 4,
+        "wallet": 11740,
+        "fixed": [
+          {
+            "id": "prototype_partition_0",
+            "kind": "wall",
+            "displayName": "prototype_partition_0",
+            "rect": {
+              "x": 160,
+              "y": 344,
+              "width": 320,
+              "height": 16
+            },
+            "accessPoint": null
+          },
+          {
+            "id": "prototype_partition_1",
+            "kind": "wall",
+            "displayName": "prototype_partition_1",
+            "rect": {
+              "x": 560,
+              "y": 344,
+              "width": 240,
+              "height": 16
+            },
+            "accessPoint": null
+          },
+          {
+            "id": "warehouse_base",
+            "kind": "storage",
+            "displayName": "warehouse_base",
+            "rect": {
+              "x": 160,
+              "y": 512,
+              "width": 80,
+              "height": 80
+            },
+            "accessPoint": {
+              "x": 200,
+              "y": 486,
+              "radius": 70
+            }
+          },
+          {
+            "id": "warehouse_small",
+            "kind": "wall",
+            "displayName": "warehouse_small",
+            "rect": {
+              "x": 320,
+              "y": 512,
+              "width": 80,
+              "height": 80
+            },
+            "accessPoint": null
+          },
+          {
+            "id": "warehouse_wide",
+            "kind": "wall",
+            "displayName": "warehouse_wide",
+            "rect": {
+              "x": 560,
+              "y": 512,
+              "width": 160,
+              "height": 80
+            },
+            "accessPoint": null
+          }
+        ],
+        "modules": [
+          {
+            "id": "shop_shelf_daily",
+            "rect": {
+              "x": 240,
+              "y": 192,
+              "width": 160,
+              "height": 80
+            },
+            "access": {
+              "x": 320,
+              "y": 166,
+              "radius": 70
+            }
+          },
+          {
+            "id": "shop_shelf_snacks",
+            "rect": {
+              "x": 160,
+              "y": 32,
+              "width": 80,
+              "height": 160
+            },
+            "access": {
+              "x": 266,
+              "y": 112,
+              "radius": 70
+            }
+          },
+          {
+            "id": "shop_shelf_stationery",
+            "rect": {
+              "x": 480,
+              "y": 192,
+              "width": 160,
+              "height": 80
+            },
+            "access": {
+              "x": 560,
+              "y": 166,
+              "radius": 70
+            }
+          }
+        ],
+        "nodes": [
+          "MapGraphics",
+          "SeasonDecorationLayer",
+          "TownBase_BackroomDoor",
+          "TownBase_BackroomLoading",
+          "TownBase_IsoDoor",
+          "TownProp_warehouse_base",
+          "TownProp_warehouse_small",
+          "TownProp_prototype_partition_0",
+          "TownProp_shelf_daily_main",
+          "TownProp_shelf_snacks_main",
+          "TownProp_warehouse_wide",
+          "TownProp_prototype_partition_1",
+          "TownProp_shelf_stationery_main",
+          "TownProp_checkout_counter",
+          "Player",
+          "PlayerLabel",
+          "TownLabel_BackroomDoor_label",
+          "TownLabel_warehouse_base_label",
+          "TownLabel_BackroomLoading_label",
+          "TownLabel_warehouse_small_label",
+          "TownLabel_warehouse_wide_label",
+          "TownLabel_BackroomZone_label",
+          "TownLabel_checkout_counter_label",
+          "TownLabel_shelf_daily_main_label",
+          "TownLabel_shelf_snacks_main_label",
+          "TownLabel_shelf_stationery_main_label",
+          "TownLabel_IsoDoor_label",
+          "PlayerWorkTarget",
+          "CheckoutProgressView",
+          "TownUpper_DoorHighlight",
+          "TownUpper_DoorPrompt",
+          "PlayerManualWorkLabel",
+          "WorldSpeechBubbleLayer"
+        ],
+        "work": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": {
+              "planId": "player_work_1",
+              "restockedQuantity": 4,
+              "restockedItemCount": 1,
+              "remainingWarehouseQuantity": 0,
+              "pricing": [
+                {
+                  "itemId": "item_spicy_snack",
+                  "mode": "keep",
+                  "priceCents": 100,
+                  "applied": false
+                }
+              ],
+              "failures": [],
+              "fullySuccessful": true,
+              "intendedQuantity": 4,
+              "revalidatedQuantity": 4,
+              "unfulfilledQuantity": 0,
+              "completeIntent": true
+            }
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": {
+                "id": "player_work_1",
+                "complete": true,
+                "moved": 4,
+                "intended": 4,
+                "shortfall": 0
+              }
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": -10,
+              "y": 24
+            },
+            "targetVisible": false
+          },
+          "canMove": false,
+          "canExit": false,
+          "owner": "player",
+          "release": "occupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 518,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": [
+                {
+                  "actorId": "player",
+                  "role": "cashier",
+                  "jobKey": "checkout:shop_main",
+                  "targetId": "checkout_counter",
+                  "claimedAtMinute": 517,
+                  "lastProgressMinute": 517,
+                  "phase": "in_progress",
+                  "drainReason": null
+                }
+              ]
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "checkout": {
+          "stationOccupied": true,
+          "occupiedBy": "player",
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 0,
+          "busy": false,
+          "currentMinute": 518,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 0,
+            "active": 0,
+            "served": 0,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 0,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "w": {
+          "panelVisible": true,
+          "shopModal": null,
+          "confirmOrderId": null,
+          "owner": "player",
+          "release": "occupied",
+          "pending": null
+        },
+        "customers": [],
+        "routeRear": 0,
+        "clock": {
+          "dayIndex": 0,
+          "minuteOfDay": 518
+        },
+        "rules": {
+          "schemaVersion": 1,
+          "shopId": "shop_main",
+          "checkIntervalMinutes": 20,
+          "spawnProbabilityBps": 6500,
+          "maxActiveCustomers": 3,
+          "visitStartMinuteOfDay": 480,
+          "visitEndMinuteOfDay": 1200,
+          "maxSpawnPerCheck": 1,
+          "consultationPatienceMinutes": 12,
+          "consultationAnswerBonusMinutes": 6
+        },
+        "ledger": [
+          {
+            "entryId": "entry:purchase:backroom-browser-stock",
+            "transactionId": "purchase:backroom-browser-stock",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 493
+            },
+            "type": "purchase",
+            "cashDeltaCents": -260,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "staff": 0
+      }
+    },
+    {
+      "label": "actual customers only front across live minutes",
+      "pass": true,
+      "detail": {
+        "peak": 2,
+        "maxY": 312,
+        "active": {
+          "customerId": "customer_000002",
+          "orderId": "store_order_shop_main_customer_000002_1",
+          "paymentMethod": "cash",
+          "startedAtMinute": 572,
+          "completesAtMinute": 584,
+          "lockedSpeedBps": 10000,
+          "lockedDurationMinutes": 12,
+          "totalCents": 300,
+          "lines": [
+            {
+              "itemId": "item_spicy_snack",
+              "quantity": 3,
+              "unitPriceCents": 100
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "real customer sale completed",
+      "pass": true,
+      "detail": {
+        "p": {
+          "x": 708.4272359508442,
+          "y": 76.63891295977152
+        },
+        "mode": "backroom-layout-v1",
+        "warehouse": 160,
+        "warehouseQty": 0,
+        "shelfQty": 1,
+        "wallet": 12040,
+        "fixed": [
+          {
+            "id": "prototype_partition_0",
+            "kind": "wall",
+            "displayName": "prototype_partition_0",
+            "rect": {
+              "x": 160,
+              "y": 344,
+              "width": 320,
+              "height": 16
+            },
+            "accessPoint": null
+          },
+          {
+            "id": "prototype_partition_1",
+            "kind": "wall",
+            "displayName": "prototype_partition_1",
+            "rect": {
+              "x": 560,
+              "y": 344,
+              "width": 240,
+              "height": 16
+            },
+            "accessPoint": null
+          },
+          {
+            "id": "warehouse_base",
+            "kind": "storage",
+            "displayName": "warehouse_base",
+            "rect": {
+              "x": 160,
+              "y": 512,
+              "width": 80,
+              "height": 80
+            },
+            "accessPoint": {
+              "x": 200,
+              "y": 486,
+              "radius": 70
+            }
+          },
+          {
+            "id": "warehouse_small",
+            "kind": "wall",
+            "displayName": "warehouse_small",
+            "rect": {
+              "x": 320,
+              "y": 512,
+              "width": 80,
+              "height": 80
+            },
+            "accessPoint": null
+          },
+          {
+            "id": "warehouse_wide",
+            "kind": "wall",
+            "displayName": "warehouse_wide",
+            "rect": {
+              "x": 560,
+              "y": 512,
+              "width": 160,
+              "height": 80
+            },
+            "accessPoint": null
+          }
+        ],
+        "modules": [
+          {
+            "id": "shop_shelf_daily",
+            "rect": {
+              "x": 240,
+              "y": 192,
+              "width": 160,
+              "height": 80
+            },
+            "access": {
+              "x": 320,
+              "y": 166,
+              "radius": 70
+            }
+          },
+          {
+            "id": "shop_shelf_snacks",
+            "rect": {
+              "x": 160,
+              "y": 32,
+              "width": 80,
+              "height": 160
+            },
+            "access": {
+              "x": 266,
+              "y": 112,
+              "radius": 70
+            }
+          },
+          {
+            "id": "shop_shelf_stationery",
+            "rect": {
+              "x": 480,
+              "y": 192,
+              "width": 160,
+              "height": 80
+            },
+            "access": {
+              "x": 560,
+              "y": 166,
+              "radius": 70
+            }
+          }
+        ],
+        "nodes": [
+          "MapGraphics",
+          "SeasonDecorationLayer",
+          "TownBase_BackroomDoor",
+          "TownBase_BackroomLoading",
+          "TownBase_IsoDoor",
+          "TownProp_warehouse_base",
+          "TownProp_warehouse_small",
+          "TownProp_prototype_partition_0",
+          "TownProp_shelf_daily_main",
+          "TownProp_shelf_snacks_main",
+          "TownProp_warehouse_wide",
+          "Customer_customer_000003",
+          "TownProp_prototype_partition_1",
+          "TownProp_shelf_stationery_main",
+          "TownProp_checkout_counter",
+          "Customer_customer_000002",
+          "Player",
+          "PlayerLabel",
+          "TownLabel_BackroomDoor_label",
+          "TownLabel_warehouse_base_label",
+          "TownLabel_BackroomLoading_label",
+          "TownLabel_warehouse_small_label",
+          "TownLabel_warehouse_wide_label",
+          "TownLabel_BackroomZone_label",
+          "TownLabel_checkout_counter_label",
+          "TownLabel_shelf_daily_main_label",
+          "TownLabel_shelf_snacks_main_label",
+          "TownLabel_shelf_stationery_main_label",
+          "TownLabel_IsoDoor_label",
+          "CustomerLabel_customer_000002",
+          "CustomerLabel_customer_000003",
+          "PlayerWorkTarget",
+          "CheckoutProgressView",
+          "TownUpper_DoorHighlight",
+          "TownUpper_DoorPrompt",
+          "PlayerManualWorkLabel",
+          "WorldSpeechBubbleLayer"
+        ],
+        "work": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": {
+              "planId": "player_work_1",
+              "restockedQuantity": 4,
+              "restockedItemCount": 1,
+              "remainingWarehouseQuantity": 0,
+              "pricing": [
+                {
+                  "itemId": "item_spicy_snack",
+                  "mode": "keep",
+                  "priceCents": 100,
+                  "applied": false
+                }
+              ],
+              "failures": [],
+              "fullySuccessful": true,
+              "intendedQuantity": 4,
+              "revalidatedQuantity": 4,
+              "unfulfilledQuantity": 0,
+              "completeIntent": true
+            }
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": {
+                "id": "player_work_1",
+                "complete": true,
+                "moved": 4,
+                "intended": 4,
+                "shortfall": 0
+              }
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": -10,
+              "y": 24
+            },
+            "targetVisible": false
+          },
+          "canMove": false,
+          "canExit": false,
+          "owner": "player",
+          "release": "occupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 584,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": [
+                {
+                  "actorId": "player",
+                  "role": "cashier",
+                  "jobKey": "checkout:shop_main",
+                  "targetId": "checkout_counter",
+                  "claimedAtMinute": 517,
+                  "lastProgressMinute": 584,
+                  "phase": "in_progress",
+                  "drainReason": null
+                }
+              ]
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "checkout": {
+          "stationOccupied": true,
+          "occupiedBy": "player",
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 1,
+          "busy": false,
+          "currentMinute": 584,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 3,
+            "active": 2,
+            "served": 1,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 1,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "w": {
+          "panelVisible": true,
+          "shopModal": null,
+          "confirmOrderId": null,
+          "owner": "player",
+          "release": "occupied",
+          "pending": null
+        },
+        "customers": [
+          {
+            "id": "customer_000002",
+            "p": {
+              "x": 680,
+              "y": 72
+            }
+          },
+          {
+            "id": "customer_000003",
+            "p": {
+              "x": 440,
+              "y": 268.68629150101526
+            }
+          }
+        ],
+        "routeRear": 0,
+        "clock": {
+          "dayIndex": 0,
+          "minuteOfDay": 584
+        },
+        "rules": {
+          "schemaVersion": 1,
+          "shopId": "shop_main",
+          "checkIntervalMinutes": 20,
+          "spawnProbabilityBps": 6500,
+          "maxActiveCustomers": 3,
+          "visitStartMinuteOfDay": 480,
+          "visitEndMinuteOfDay": 1200,
+          "maxSpawnPerCheck": 1,
+          "consultationPatienceMinutes": 12,
+          "consultationAnswerBonusMinutes": 6
+        },
+        "ledger": [
+          {
+            "entryId": "entry:purchase:backroom-browser-stock",
+            "transactionId": "purchase:backroom-browser-stock",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 493
+            },
+            "type": "purchase",
+            "cashDeltaCents": -260,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000002_1",
+            "transactionId": "sale:store_order_shop_main_customer_000002_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 584
+            },
+            "type": "sale",
+            "cashDeltaCents": 300,
+            "revenueCents": 300,
+            "costOfGoodsSoldCents": 195,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "staff": 0
+      }
+    },
+    {
+      "label": "v17 saved schema and independent slot",
+      "pass": true,
+      "detail": {
+        "schema": 17,
+        "marker": {
+          "schemaVersion": 1,
+          "mode": "backroom-layout-v1",
+          "zoning": {
+            "boundaryRow": 4,
+            "doorCol": 4,
+            "publicUses": []
+          },
+          "racks": [
+            {
+              "id": "warehouse_base",
+              "kind": "base40",
+              "col": 0,
+              "row": 6,
+              "rotation": 0
+            },
+            {
+              "id": "warehouse_small",
+              "kind": "small40",
+              "col": 2,
+              "row": 6,
+              "rotation": 0
+            },
+            {
+              "id": "warehouse_wide",
+              "kind": "wide80",
+              "col": 5,
+              "row": 6,
+              "rotation": 0
+            }
+          ]
+        },
+        "old": null
+      }
+    },
+    {
+      "label": "actual saved v17 restored room, capacity and inventory",
+      "pass": true,
+      "detail": {
+        "p": {
+          "x": 708.4272359508442,
+          "y": 76.63891295977152
+        },
+        "mode": "backroom-layout-v1",
+        "warehouse": 160,
+        "warehouseQty": 0,
+        "shelfQty": 1,
+        "wallet": 12040,
+        "fixed": [
+          {
+            "id": "prototype_partition_0",
+            "kind": "wall",
+            "displayName": "prototype_partition_0",
+            "rect": {
+              "x": 160,
+              "y": 344,
+              "width": 320,
+              "height": 16
+            },
+            "accessPoint": null
+          },
+          {
+            "id": "prototype_partition_1",
+            "kind": "wall",
+            "displayName": "prototype_partition_1",
+            "rect": {
+              "x": 560,
+              "y": 344,
+              "width": 240,
+              "height": 16
+            },
+            "accessPoint": null
+          },
+          {
+            "id": "warehouse_base",
+            "kind": "storage",
+            "displayName": "warehouse_base",
+            "rect": {
+              "x": 160,
+              "y": 512,
+              "width": 80,
+              "height": 80
+            },
+            "accessPoint": {
+              "x": 200,
+              "y": 486,
+              "radius": 70
+            }
+          },
+          {
+            "id": "warehouse_small",
+            "kind": "wall",
+            "displayName": "warehouse_small",
+            "rect": {
+              "x": 320,
+              "y": 512,
+              "width": 80,
+              "height": 80
+            },
+            "accessPoint": null
+          },
+          {
+            "id": "warehouse_wide",
+            "kind": "wall",
+            "displayName": "warehouse_wide",
+            "rect": {
+              "x": 560,
+              "y": 512,
+              "width": 160,
+              "height": 80
+            },
+            "accessPoint": null
+          }
+        ],
+        "modules": [
+          {
+            "id": "shop_shelf_daily",
+            "rect": {
+              "x": 240,
+              "y": 192,
+              "width": 160,
+              "height": 80
+            },
+            "access": {
+              "x": 320,
+              "y": 166,
+              "radius": 70
+            }
+          },
+          {
+            "id": "shop_shelf_snacks",
+            "rect": {
+              "x": 160,
+              "y": 32,
+              "width": 80,
+              "height": 160
+            },
+            "access": {
+              "x": 266,
+              "y": 112,
+              "radius": 70
+            }
+          },
+          {
+            "id": "shop_shelf_stationery",
+            "rect": {
+              "x": 480,
+              "y": 192,
+              "width": 160,
+              "height": 80
+            },
+            "access": {
+              "x": 560,
+              "y": 166,
+              "radius": 70
+            }
+          }
+        ],
+        "nodes": [
+          "MapGraphics",
+          "SeasonDecorationLayer",
+          "TownBase_BackroomDoor",
+          "TownBase_BackroomLoading",
+          "TownBase_IsoDoor",
+          "TownProp_warehouse_base",
+          "TownProp_warehouse_small",
+          "TownProp_prototype_partition_0",
+          "TownProp_shelf_daily_main",
+          "TownProp_shelf_snacks_main",
+          "TownProp_warehouse_wide",
+          "Customer_customer_000003",
+          "TownProp_prototype_partition_1",
+          "TownProp_shelf_stationery_main",
+          "Customer_customer_000002",
+          "TownProp_checkout_counter",
+          "Player",
+          "PlayerLabel",
+          "CustomerLabel_customer_000002",
+          "CustomerLabel_customer_000003",
+          "TownLabel_BackroomDoor_label",
+          "TownLabel_warehouse_base_label",
+          "TownLabel_BackroomLoading_label",
+          "TownLabel_warehouse_small_label",
+          "TownLabel_warehouse_wide_label",
+          "TownLabel_BackroomZone_label",
+          "TownLabel_checkout_counter_label",
+          "TownLabel_shelf_daily_main_label",
+          "TownLabel_shelf_snacks_main_label",
+          "TownLabel_shelf_stationery_main_label",
+          "TownLabel_IsoDoor_label",
+          "PlayerManualWorkLabel",
+          "PlayerWorkTarget",
+          "CheckoutProgressView",
+          "TownUpper_DoorHighlight",
+          "TownUpper_DoorPrompt",
+          "WorldSpeechBubbleLayer"
+        ],
+        "work": {
+          "work": {
+            "phase": "idle",
+            "active": null,
+            "remainingMinutes": 0,
+            "carrying": false,
+            "movementAllowed": true,
+            "canLeaveStore": true,
+            "canCancel": false,
+            "blockedReason": null,
+            "lastResult": null
+          },
+          "view": {
+            "display": {
+              "phase": "idle",
+              "carrying": false,
+              "progress": null,
+              "remaining": null,
+              "targetId": null,
+              "targetName": null,
+              "quantity": 0,
+              "canCancel": false,
+              "blocked": "",
+              "result": null
+            },
+            "crateActive": false,
+            "crateOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "targetVisible": false
+          },
+          "canMove": true,
+          "canExit": true,
+          "owner": null,
+          "release": "unoccupied",
+          "scheduled": {
+            "schemaVersion": 1,
+            "lastProcessedMinute": 585,
+            "fallbackDelayMinutes": 3,
+            "idleClaimTimeoutMinutes": 3,
+            "policies": [],
+            "claims": {
+              "schemaVersion": 1,
+              "claims": []
+            },
+            "pendingPlayerRequest": null
+          }
+        },
+        "checkout": {
+          "stationOccupied": false,
+          "occupiedBy": null,
+          "active": null,
+          "waitingCount": 0,
+          "completedCount": 1,
+          "busy": false,
+          "currentMinute": 585,
+          "progressBps": 0,
+          "statistics": {
+            "arrivals": 3,
+            "active": 2,
+            "served": 1,
+            "waiting": 0,
+            "leftByReason": {
+              "out_of_stock": 1,
+              "price_too_high": 0,
+              "budget_insufficient": 0,
+              "no_matching_items": 0,
+              "patience_exhausted": 0,
+              "queue_timeout": 0,
+              "service_interrupted": 0,
+              "store_closing": 0
+            }
+          }
+        },
+        "w": {
+          "panelVisible": false,
+          "shopModal": null,
+          "confirmOrderId": null,
+          "owner": null,
+          "release": "unoccupied",
+          "pending": null
+        },
+        "customers": [
+          {
+            "id": "customer_000002",
+            "p": {
+              "x": 616,
+              "y": 72
+            }
+          },
+          {
+            "id": "customer_000003",
+            "p": {
+              "x": 460.68629150101526,
+              "y": 312
+            }
+          }
+        ],
+        "routeRear": 0,
+        "clock": {
+          "dayIndex": 0,
+          "minuteOfDay": 585
+        },
+        "rules": {
+          "schemaVersion": 1,
+          "shopId": "shop_main",
+          "checkIntervalMinutes": 20,
+          "spawnProbabilityBps": 6500,
+          "maxActiveCustomers": 3,
+          "visitStartMinuteOfDay": 480,
+          "visitEndMinuteOfDay": 1200,
+          "maxSpawnPerCheck": 1,
+          "consultationPatienceMinutes": 12,
+          "consultationAnswerBonusMinutes": 6
+        },
+        "ledger": [
+          {
+            "entryId": "entry:purchase:backroom-browser-stock",
+            "transactionId": "purchase:backroom-browser-stock",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 493
+            },
+            "type": "purchase",
+            "cashDeltaCents": -260,
+            "revenueCents": 0,
+            "costOfGoodsSoldCents": 0,
+            "operatingExpenseCents": 0
+          },
+          {
+            "entryId": "entry:sale:store_order_shop_main_customer_000002_1",
+            "transactionId": "sale:store_order_shop_main_customer_000002_1",
+            "shopId": "shop_main",
+            "gameTime": {
+              "dayIndex": 0,
+              "minuteOfDay": 584
+            },
+            "type": "sale",
+            "cashDeltaCents": 300,
+            "revenueCents": 300,
+            "costOfGoodsSoldCents": 195,
+            "operatingExpenseCents": 0
+          }
+        ],
+        "staff": 0
+      }
+    },
+    {
+      "label": "no runtime/network error",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "url": "http://127.0.0.1:18037/town-shop-042a/"
+}
