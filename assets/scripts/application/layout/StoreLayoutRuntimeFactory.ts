@@ -1,3 +1,4 @@
+import {isFlexibleBackroom} from "../../domain/layout/FlexibleBackroomProfile";
 import {safeRoute} from "../../domain/layout/BackroomGeometryPrototype";
 import {buildStoreAccessNavigation,STORE_ACCESS_ROUTE_CLEARANCE_PX} from "../../domain/layout/StoreAccessibility";
 import {controlledCustomerDefinition,isControlledBackroom} from "../../domain/layout/BackroomControlledProfile";
@@ -66,7 +67,7 @@ export function buildStoreDynamicRoute(
 ): CustomerRouteDefinition {
   const baseRoute = config.getCustomerRoute(shopId);
   const anchors = customerRouteAnchors(baseRoute);
-  const snapshot=storeLayout.getSnapshot(),definition=controlledCustomerDefinition(snapshot,storeLayout.getDefinition());
+  const snapshot=storeLayout.getSnapshot(),physical=storeLayout.getDefinition(),definition=isFlexibleBackroom(physical)?storeLayout.getBackroomRestSpace()!.customerDefinition:controlledCustomerDefinition(snapshot,physical);
   const route=buildDynamicCustomerRoute(snapshot, definition, {
     crowdMode:storeLayout.getDefinition().customerCrowdMode==="crowd-v1",
     shopId: baseRoute.shopId,
@@ -75,7 +76,7 @@ export function buildStoreDynamicRoute(
     exitPoint: anchors.exitPoint,
     queueCapacity: anchors.queueCapacity,
   });
-  return isControlledBackroom(definition)?safeRoute(route,buildStoreAccessNavigation(snapshot,definition,anchors.entrancePoint).blockers,STORE_ACCESS_ROUTE_CLEARANCE_PX):route;
+  return isControlledBackroom(definition)||isFlexibleBackroom(definition)?safeRoute(route,buildStoreAccessNavigation(snapshot,definition,anchors.entrancePoint).blockers,STORE_ACCESS_ROUTE_CLEARANCE_PX):route;
 }
 
 export function buildStoreShopRegion(

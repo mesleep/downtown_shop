@@ -1,3 +1,6 @@
+import {withFlexibleBackroomConfig} from "../domain/config/FlexibleBackroomConfig";
+import {FLEXIBLE_BACKROOM_MODE,isFlexibleBackroom,readFlexibleBackroomPlan,flexibleFixtureFees,type FlexibleBackroomPlan} from "../domain/layout/FlexibleBackroomProfile";
+import type {BackroomRestValidated} from "../domain/layout/BackroomRestFacilityPrototype";
 import {withProcurementConfig} from "../domain/config/ProcurementConfig";
 import {withBackroomRestConfig} from "../domain/config/BackroomLayoutConfig";
 import {isControlledBackroomRest,CONTROLLED_REST_BAY,CONTROLLED_REST_CHAIR,REST_INSTALL_PRICE} from "../domain/layout/BackroomRestControlledProfile";
@@ -78,7 +81,7 @@ import type {
 } from "../domain/weather/WeatherTypes";
 
 const RUNTIME_SNAPSHOT_SECTION_KEYS = [
-  "session", "navigation", "economy", "customerSimulation", "checkout", "employee", "finance", "consultation", "worldEvents", "weather", "layout", "shopOperation", "employment","employeeRoster","storeEnvironment","preparedFood","playerWork","workClaims","workScheduler","employeeEndurance","backroom","backroomRest","dailyOperations","procurement",
+  "session", "navigation", "economy", "customerSimulation", "checkout", "employee", "finance", "consultation", "worldEvents", "weather", "layout", "shopOperation", "employment","employeeRoster","storeEnvironment","preparedFood","playerWork","workClaims","workScheduler","employeeEndurance","backroom","backroomRest","dailyOperations","procurement","flexibleBackroom",
 ] as const;
 
 /**
@@ -123,7 +126,55 @@ export class GameRuntime {
     this.storeLayoutEffects = createStoreEffectsService(this.config, this.storeLayout);
     this.customerSimulation.setSpawningEnabled(this.shopOperation.isOpen());
     if(isControlledBackroomRest(this.config.getStoreLayout())){this.economy.bindRestInstallGuard(t=>this.restInstallInProgress&&t.dayIndex*1440+t.minuteOfDay===this.getOperatingMinute());this.storeLayout.bindControlledRestCommitGuard(installed=>this.restInstallInProgress||installed===!!this.economy.getRestChairReceipt());}
+    if(isFlexibleBackroom(this.config.getStoreLayout())){
+      this.storeLayout.bindFlexibleBackroomCommitGuard(plan=>this.flexibleCommit?.plan!==undefined&&canonicalJson(plan)===canonicalJson(this.flexibleCommit.plan));
+      this.economy.bindFlexibleWarehouseGuard((capacity,fees,t)=>!!this.flexibleCommit&&capacity===this.flexibleCommit.capacity&&canonicalJson(fees)===canonicalJson(this.flexibleCommit.fees)&&t.dayIndex*1440+t.minuteOfDay===this.getOperatingMinute());
+    }
     if(this.config.getEquipmentGrowthCatalog()){if(!this.manualWork)throw Error("EQUIPMENT_GROWTH_REQUIRES_MANUAL_WORK");this.checkoutDevices=new CheckoutDeviceService(config,economy,session,storeLayout,checkoutService,this.manualWork,()=>this.getOperatingMinute());}
+  }
+
+  private flexibleCommit:{plan:FlexibleBackroomPlan;capacity:number;fees:{targetId:string;amountCents:number}[]}|null=null;
+  private flexibleActorIssues(proof:BackroomRestValidated,snapshot=this.storeLayout.getSnapshot()):string[]{
+    const result:string[]=[],location=this.navigation.getLocationSnapshot(),region=buildShopRuntimeRegion(this.config.getRegion("scene_shop"),snapshot,proof.physicalDefinition);
+    if(location.regionId!=="scene_shop")result.push("请返回店内确认分区");
+    else if(!isWalkablePosition(region,location.position)||!proof.staffNavigation.reachableCells.some(c=>Math.hypot(c.x-location.position.x,c.y-location.position.y)<=56&&isSegmentClearOfRects(location.position,c,proof.staffNavigation.blockers,8)))result.push("玩家脚下布局将改变，请先离开冲突位置");
+    for(const w of this.getEmployeeAutomations()){
+      const feet=w.getPresentationState().work?.position;
+      if(w.getTask()!=="idle")result.push("员工正在工作，请等待空闲");
+      if(feet&&!proof.staffNavigation.reachableCells.some(c=>Math.hypot(c.x-feet.x,c.y-feet.y)<=64&&isSegmentClearOfRects(feet,c,proof.staffNavigation.blockers,32)))result.push("员工站位与新布局冲突，请先留出通道");
+    }
+    return Array.from(new Set(result));
+  }
+  public getFlexibleBackroomQuote(raw:unknown){
+    const before=this.storeLayout.getFlexibleBackroomPlan();if(!before)return null;
+    const plan=readFlexibleBackroomPlan(raw),warehouseId=this.config.getPrimaryShop().warehouseContainerId;
+    const quantity=this.economy.getContainerRecords(warehouseId).reduce((n,r)=>n+r.quantity,0),capacityBefore=this.economy.getContainerCapacity(warehouseId),wallet=this.economy.getWalletBalanceCents();
+    const reasons:string[]=[];let fees:{targetId:string;amountCents:number}[]=[];
+    try{fees=flexibleFixtureFees(before,plan);}catch(e){reasons.push(String(e instanceof Error?e.message:e));}
+    const costCents=fees.reduce((n,f)=>n+f.amountCents,0);
+    const proof=this.storeLayout.previewFlexibleBackroom(plan,quantity);
+    if(!proof.ok)reasons.push(...proof.issues.map(i=>i.detail));
+    else reasons.push(...this.flexibleActorIssues(proof));
+    if(this.session.isPaused()||this.session.getTime().dayIndex*1440+this.session.getTime().minuteOfDay!==this.getOperatingMinute())reasons.push("请恢复游戏时间");
+    if(!this.shopOperation.isClosed()||Object.values(this.getShopDrainState()).some(v=>!!v)||this.preparedFood?.getVisits().length)reasons.push("请先打烊并等待订单及顾客排空");
+    if(!this.manualWork?.canEditLayout()||this.manualWork.scheduler?.exportSnapshot().pendingPlayerRequest||this.storeLayout.getDraft())reasons.push("请先完成工作、采购和其他装修");
+    if(wallet<costCents)reasons.push("钱包余额不足");
+    return {plan,proof,fees,costCents,walletCents:wallet,quantity,capacityBefore,capacityAfter:proof.ok?proof.warehouse.capacity:undefined,eligible:reasons.length===0,reasons:Array.from(new Set(reasons))};
+  }
+  public commitFlexibleBackroom(raw:unknown){
+    const quote=this.getFlexibleBackroomQuote(raw),before=this.storeLayout.getFlexibleBackroomPlan();
+    if(!quote||!before||!quote.eligible||!quote.proof.ok)throw Error(quote?.reasons.join("；")||"后仓布局非法");
+    const capacity=quote.proof.warehouse.capacity;
+    this.flexibleCommit={plan:quote.plan,capacity,fees:quote.fees};
+    try{
+      this.storeLayout.applyFlexibleBackroom(quote.plan,quote.quantity);
+      let result;
+      try{result=this.economy.settleFlexibleWarehouse(capacity,quote.fees,this.session.getTime());}
+      catch(e){this.flexibleCommit={plan:before,capacity:quote.capacityBefore,fees:[]};this.storeLayout.applyFlexibleBackroom(before,quote.quantity);throw e;}
+      const reconciled=this.reconcileStoreLayoutAfterCommit();
+      if(reconciled.relocatedPlayer)throw Error("FLEXIBLE_BACKROOM_UNEXPECTED_RELOCATION");
+      return result;
+    }finally{this.flexibleCommit=null;}
   }
 
   private restInstallInProgress=false;
@@ -295,6 +346,7 @@ export class GameRuntime {
     backroomRestMode?:"backroom-rest-v1",
     dailyOperationsMode?:DailyOperationsMode,
     procurementMode?:"employee-procurement-v1",
+    flexibleBackroomMode?:typeof FLEXIBLE_BACKROOM_MODE,
   ): Promise<GameRuntime> {
     if (GameRuntime.current !== null) {
       return GameRuntime.current;
@@ -314,7 +366,7 @@ export class GameRuntime {
       const weatherBusinessRulesRaw = typeof weatherBusinessRulesInput === "function"
         ? await (weatherBusinessRulesInput as () => Promise<unknown>)()
         : weatherBusinessRulesInput;
-      const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode,managementMode,foodMode,manualWorkMode,soloStartMode,scheduledMode,enduranceMode,equipmentGrowthMode,backroomLayoutMode,backroomRestMode,dailyOperationsMode,procurementMode);
+      const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode,managementMode,foodMode,manualWorkMode,soloStartMode,scheduledMode,enduranceMode,equipmentGrowthMode,backroomLayoutMode,backroomRestMode,dailyOperationsMode,procurementMode,flexibleBackroomMode);
       GameRuntime.current = runtime;
       return runtime;
     })();
@@ -348,8 +400,9 @@ export class GameRuntime {
     backroomRestMode?:"backroom-rest-v1",
     dailyOperationsMode?:DailyOperationsMode,
     procurementMode?:"employee-procurement-v1",
+    flexibleBackroomMode?:typeof FLEXIBLE_BACKROOM_MODE,
   ): GameRuntime {
-    const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode,managementMode,foodMode,manualWorkMode,soloStartMode,scheduledMode,enduranceMode,equipmentGrowthMode,backroomLayoutMode,backroomRestMode,dailyOperationsMode,procurementMode);
+    const runtime = GameRuntime.buildNewRuntime(config, eventPackRaw, weatherRulesRaw, weatherBusinessRulesRaw, roomProfile, employeeWorkMode,customerCrowdMode,managementMode,foodMode,manualWorkMode,soloStartMode,scheduledMode,enduranceMode,equipmentGrowthMode,backroomLayoutMode,backroomRestMode,dailyOperationsMode,procurementMode,flexibleBackroomMode);
     GameRuntime.current = runtime;
     return runtime;
   }
@@ -368,12 +421,13 @@ export class GameRuntime {
     weatherBusinessRulesRaw?: unknown,
   ): GameRuntime {
     // TASK-011A：收集布局回退/迁移诊断（缺失/非法 layout → 默认布局 + 诊断，不拒绝整份存档）。
-    if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&(raw.schemaVersion===11||raw.schemaVersion===12||raw.schemaVersion===13||raw.schemaVersion===14||raw.schemaVersion===15||raw.schemaVersion===16||raw.schemaVersion===17||raw.schemaVersion===18||raw.schemaVersion===19||raw.schemaVersion===20))config=withPreparedFoodConfig(config);
-    if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&(raw.schemaVersion===16||raw.schemaVersion===17||raw.schemaVersion===18||raw.schemaVersion===19||raw.schemaVersion===20))config=withEquipmentGrowthConfig(config);
+    if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&(raw.schemaVersion===11||raw.schemaVersion===12||raw.schemaVersion===13||raw.schemaVersion===14||raw.schemaVersion===15||raw.schemaVersion===16||raw.schemaVersion===17||raw.schemaVersion===18||raw.schemaVersion===19||(raw.schemaVersion===20||raw.schemaVersion===21)))config=withPreparedFoodConfig(config);
+    if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&(raw.schemaVersion===16||raw.schemaVersion===17||raw.schemaVersion===18||raw.schemaVersion===19||(raw.schemaVersion===20||raw.schemaVersion===21)))config=withEquipmentGrowthConfig(config);
     if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&(raw.schemaVersion===17||raw.schemaVersion===18))config=withBackroomLayoutConfig(config);
     if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&raw.schemaVersion===18)config=withBackroomRestConfig(config);
-    if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&(raw.schemaVersion===19||raw.schemaVersion===20))config=withDailyOperationsConfig(config);
-    if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&raw.schemaVersion===20)config=withProcurementConfig(config);
+    if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&(raw.schemaVersion===19||(raw.schemaVersion===20||raw.schemaVersion===21)))config=withDailyOperationsConfig(config);
+    if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&(raw.schemaVersion===20||raw.schemaVersion===21))config=withProcurementConfig(config);
+    if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&raw.schemaVersion===21)config=withFlexibleBackroomConfig(config);
     const collectedLayoutDiagnostics: StoreLayoutDiagnostic[] = [];
     const snapshot = validateGameSaveSnapshot(raw, config, weatherRulesRaw, {
       onLayoutDiagnostic: (diagnostic) => collectedLayoutDiagnostics.push(diagnostic),
@@ -570,6 +624,13 @@ export class GameRuntime {
     const candidate = candidateOutcome.snapshot;
     if(!matchesControlledBackroomFloor(candidate,definition))return {ok:false,snapshot:null,issues:[{code:"LAYOUT_CROWD_ACTIVE",path:"$.layout",message:"后场试验暂固定室内格与仓架；仅允许外观装修。"}]};
 
+    if(definition.flexibleBackroomPlan){
+      const warehouse=this.economy.getContainerRecords(this.config.getPrimaryShop().warehouseContainerId).reduce((n,r)=>n+r.quantity,0);
+      const proof=this.storeLayout.previewFlexibleBackroom(definition.flexibleBackroomPlan,warehouse,candidate);
+      if(!proof.ok)return {ok:false,snapshot:null,issues:proof.issues.map(i=>({code:"LAYOUT_CROWD_ACTIVE",path:"$.layout",message:i.detail,...(i.instanceId?{instanceId:i.instanceId}:{})}))};
+      const actors=this.flexibleActorIssues(proof,candidate);
+      if(actors.length)return {ok:false,snapshot:null,issues:actors.map(message=>({code:"ACCESS_PLAYER_BLOCKED",path:"$.layout",message}))};
+    }
     const location = this.navigation.getLocationSnapshot();
     const shopRegion = this.config.getRegion("scene_shop");
     const accessibility = validateStoreLayoutAccessibility(
@@ -753,8 +814,11 @@ export class GameRuntime {
     backroomRestMode?:"backroom-rest-v1",
     dailyOperationsMode?:DailyOperationsMode,
     procurementMode?:"employee-procurement-v1",
+    flexibleBackroomMode?:typeof FLEXIBLE_BACKROOM_MODE,
   ): GameRuntime {
     if(dailyOperationsMode&&(!equipmentGrowthMode||backroomLayoutMode||backroomRestMode))throw Error("DAILY_OPERATIONS_REQUIRES_EDITABLE_EQUIPMENT_GROWTH");
+    if(flexibleBackroomMode&&!procurementMode)throw Error("FLEXIBLE_BACKROOM_REQUIRES_PROCUREMENT");
+    if(!flexibleBackroomMode&&isFlexibleBackroom(config.getStoreLayout()))throw Error("FLEXIBLE_BACKROOM_MODE_REQUIRED");
     if(procurementMode&&!dailyOperationsMode)throw Error("PROCUREMENT_REQUIRES_DAILY_OPERATIONS");
     if(!procurementMode&&config.getProcurementMode())throw Error("PROCUREMENT_MODE_REQUIRED");
     if(!dailyOperationsMode&&config.getDailyOperationsMode())throw Error("DAILY_OPERATIONS_MODE_REQUIRED");
@@ -773,6 +837,7 @@ export class GameRuntime {
     if(backroomRestMode)config=withBackroomRestConfig(config);
     if(dailyOperationsMode)config=withDailyOperationsConfig(config);
     if(procurementMode)config=withProcurementConfig(config);
+    if(flexibleBackroomMode)config=withFlexibleBackroomConfig(config);
     const balance = config.getBalance();
     const session = GameSession.createNew({
       calendarConfig: balance.calendar,
@@ -841,7 +906,7 @@ export class GameRuntime {
     const consultationService = new CustomerConsultationService(economy, config, customerSimulation, economy.shopId, startAbs, effectivePrice);
     if(employeeWorkMode&&roomProfile!=="coarse80-v1")throw Error("EMPLOYEE_PHYSICAL_REQUIRES_COARSE");
     const foodBridge=foodMode?new PreparedFoodRuntimeBridge(storeLayout,customerSimulation):undefined;
-    const employment=managementMode?new EmploymentService(economy,config.getFinanceRules(),createEmploymentCandidates(config,!!enduranceMode),startAbs,enduranceMode,!!backroomRestMode):undefined;
+    const employment=managementMode?new EmploymentService(economy,config.getFinanceRules(),createEmploymentCandidates(config,!!enduranceMode),startAbs,enduranceMode,!!backroomRestMode||!!flexibleBackroomMode):undefined;
     if(employment&&!soloStartMode&&!employment.hire(employee.id,config.getFinanceRules().employeeDailyWageCents,()=>true))throw Error("INITIAL_EMPLOYMENT_FAILED");
     const manualWork=manualWorkMode?new ManualWorkRuntime(economy,config,session,navigation,storeLayout,soloStartMode?[]:[employee.id],startAbs,scheduledMode):undefined;
     const checkoutService=new CheckoutService(economy,customerSimulation,config,config.getCheckoutRules(),undefined,employment?(id,role)=>employment.speedBps(id,role):undefined,!!manualWork,manualWork?(id,minute)=>manualWork.canEnterCheckout(id,minute):undefined);

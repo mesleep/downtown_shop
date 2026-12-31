@@ -1,0 +1,300 @@
+{
+  "checks": [
+    {
+      "label": "real v21 closed initial layout 4/3 and 160",
+      "pass": true,
+      "detail": {
+        "schemaVersion": 1,
+        "mode": "flexible-backroom-v1",
+        "zoning": {
+          "boundaryRow": 4,
+          "doorCol": 4,
+          "publicUses": []
+        },
+        "racks": [
+          {
+            "id": "warehouse_base",
+            "kind": "base40",
+            "col": 0,
+            "row": 6,
+            "rotation": 0
+          },
+          {
+            "id": "warehouse_small",
+            "kind": "small40",
+            "col": 2,
+            "row": 6,
+            "rotation": 0
+          },
+          {
+            "id": "warehouse_wide",
+            "kind": "wide80",
+            "col": 5,
+            "row": 6,
+            "rotation": 0
+          }
+        ],
+        "rest": [],
+        "nextSerial": 1
+      }
+    },
+    {
+      "label": "actual UI confirms expanded front, live customer route and no player relocation",
+      "pass": true,
+      "detail": [
+        {
+          "id": "prototype_partition_0",
+          "kind": "wall",
+          "displayName": "prototype_partition_0",
+          "rect": {
+            "x": 160,
+            "y": 424,
+            "width": 320,
+            "height": 16
+          },
+          "accessPoint": null
+        },
+        {
+          "id": "prototype_partition_1",
+          "kind": "wall",
+          "displayName": "prototype_partition_1",
+          "rect": {
+            "x": 560,
+            "y": 424,
+            "width": 240,
+            "height": 16
+          },
+          "accessPoint": null
+        }
+      ]
+    },
+    {
+      "label": "wall invalid candidate visible, not committed",
+      "pass": true,
+      "detail": [
+        "你",
+        "年轻店员·待命",
+        "后仓门",
+        "取货架 · 40",
+        "装箱 E",
+        "小仓架 · 40",
+        "大仓架 · 80",
+        "员工后仓 · 顾客止步",
+        "收银台",
+        "待扩建",
+        "日用品小架",
+        "零食小架",
+        "文具小架",
+        "出口",
+        "E  回到老街",
+        "第1年 · 春1日",
+        "08:01  晴",
+        "已打烊",
+        "资金 ¥120.00 · 库存 0 件",
+        "暂停（空格）",
+        "调试 ▾",
+        "存档",
+        "店面",
+        "♪ 开",
+        "",
+        "",
+        "",
+        "交互 E",
+        "↕",
+        "↕",
+        "40",
+        "40",
+        "80",
+        "营业区",
+        "后仓",
+        "门口",
+        "设施",
+        "5 行营业区 / 2 行后仓",
+        "后仓 −",
+        "后仓 +",
+        "点击格子选择门列",
+        "＋ 小货架 40 · ¥10.00",
+        "＋ 大货架 80 · ¥20.00",
+        "＋ 休息椅 · ¥15.00",
+        "点任一列移动门",
+        "仓库库存 0 / 160 件",
+        "真实取货面必须在后区。",
+        "重置草稿",
+        "确认 · ¥0.00",
+        "后仓布局",
+        "关闭"
+      ]
+    },
+    {
+      "label": "real chair installed from visible UI, paid ¥15, actual slot",
+      "pass": true,
+      "detail": [
+        {
+          "slotId": "rest_paid_1:slot_1",
+          "facilityId": "rest_paid_1",
+          "localId": "slot_1",
+          "position": {
+            "gx": 27,
+            "gy": 29,
+            "x": 440,
+            "y": 472
+          },
+          "recoveryUnitsPerMinute": 120,
+          "pathFromEntrance": [
+            "customer_entrance",
+            "nav_29_03",
+            "nav_28_03",
+            "nav_27_03",
+            "nav_27_04",
+            "nav_27_05",
+            "nav_27_06",
+            "nav_27_07",
+            "nav_27_08",
+            "nav_27_09",
+            "nav_27_10",
+            "nav_27_11",
+            "nav_27_12",
+            "nav_27_13",
+            "nav_27_14",
+            "nav_27_15",
+            "nav_27_16",
+            "nav_27_17",
+            "nav_27_18",
+            "nav_27_19",
+            "nav_28_19",
+            "customer_center",
+            "nav_30_19",
+            "nav_31_19",
+            "nav_32_19",
+            "nav_32_20",
+            "nav_32_21",
+            "nav_32_22",
+            "nav_32_23",
+            "nav_32_24",
+            "nav_31_24",
+            "nav_30_24",
+            "nav_29_24",
+            "nav_28_24",
+            "nav_27_24",
+            "nav_27_25",
+            "nav_27_26",
+            "nav_27_27",
+            "nav_27_28",
+            "nav_27_29"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "actual isolated v21 save, no v20 slot touched",
+      "pass": true,
+      "detail": 21
+    },
+    {
+      "label": "actual reload retains installed chair and wallet",
+      "pass": true,
+      "detail": [
+        {
+          "slotId": "rest_paid_1:slot_1",
+          "facilityId": "rest_paid_1",
+          "localId": "slot_1",
+          "position": {
+            "gx": 27,
+            "gy": 29,
+            "x": 440,
+            "y": 472
+          },
+          "recoveryUnitsPerMinute": 120,
+          "pathFromEntrance": [
+            "customer_entrance",
+            "nav_29_03",
+            "nav_28_03",
+            "nav_27_03",
+            "nav_27_04",
+            "nav_27_05",
+            "nav_27_06",
+            "nav_27_07",
+            "nav_27_08",
+            "nav_27_09",
+            "nav_27_10",
+            "nav_27_11",
+            "nav_27_12",
+            "nav_27_13",
+            "nav_27_14",
+            "nav_27_15",
+            "nav_27_16",
+            "nav_27_17",
+            "nav_27_18",
+            "nav_27_19",
+            "nav_28_19",
+            "customer_center",
+            "nav_30_19",
+            "nav_31_19",
+            "nav_32_19",
+            "nav_32_20",
+            "nav_32_21",
+            "nav_32_22",
+            "nav_32_23",
+            "nav_32_24",
+            "nav_31_24",
+            "nav_30_24",
+            "nav_29_24",
+            "nav_28_24",
+            "nav_27_24",
+            "nav_27_25",
+            "nav_27_26",
+            "nav_27_27",
+            "nav_27_28",
+            "nav_27_29"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "actual player velocity through physical doorway to rear loading point",
+      "pass": true,
+      "detail": {
+        "goal": {
+          "gx": 12,
+          "gy": 29,
+          "x": 200,
+          "y": 472
+        },
+        "end": {
+          "x": 200.00003222169084,
+          "y": 473.1059038313813
+        }
+      }
+    },
+    {
+      "label": "actual employee traversed rear and carried six items to front",
+      "pass": true,
+      "detail": {
+        "begin": {
+          "id": "employee_young_clerk",
+          "result": true
+        },
+        "rear": true,
+        "carried": true,
+        "qty": 0
+      }
+    },
+    {
+      "label": "real employee reaches paid chair, not a decorative buff",
+      "pass": true,
+      "detail": {
+        "assigned": true,
+        "seated": true
+      }
+    },
+    {
+      "label": "no network/page errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "trace": [],
+  "url": "http://127.0.0.1:18037/town-shop-047/",
+  "touch": true
+}

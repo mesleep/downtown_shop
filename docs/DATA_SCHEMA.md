@@ -973,3 +973,6 @@ WeatherDefinition：id（clear/rain，未来hot/snow等）、出现权重/季节
 - 明确选择 coarse80-v1 + physical-v1 的新局使用统一存档外层 v8；layout 仍为 v4，employee section v2，原稳定 employeeId、task、shift、lastProcessedMinute、lastRestockMinute、nextRestockSequence、memories 保留。
 - v2 新增 work: `{ mode:"physical-v1", phase, position:{x,y}, route:[{x,y},...], targetShelfId:string|null, remainingMinutes:number }`。position 与 route 均为真实地面世界坐标（非屏幕投影）；route 为尚未走完的路径，服务阶段正好位于实际目标，取放2分钟、收银准备1分钟、移动80px/游戏分钟。走动轨迹、动画相位与 motionRevision 为瞬态呈现，不写存档。
 - v8 必须使用 coarse v4 布局及 physical v2 员工；旧 v1–v7 + employee v1 不自动迁移。v8 路线、脚点、岗职、阶段、目标、计时、存档时收银占用和补货序号一致性严格校验，不默认清空、不重放历史交易。恢复阶段不执行收银 leave/enter 或自动补货。
+
+## TASK-047 可调后仓（显式 v21，2026-12-31）
+继承 v20 采购、日常经营、员工、装备及设施各 section，新增 `flexibleBackroom` 计划 schemaVersion:1，mode: flexible-backroom-v1，zoning:{boundaryRow,doorCol,publicUses}，racks/rest 各记录唯一稳定标识、kind、col、row、rotation，nextSerial 单调递增。外层 schemaVersion 必须为21；主备槽 town_shop.save.flexible-backroom.main.v1 / town_shop.save.flexible-backroom.backup.v1。真实仓容由合法架 proof 导出；已购设施与唯一经济收据一致、验证库存不超过容量及实体路径。旧 v17/18/20 未迁移。

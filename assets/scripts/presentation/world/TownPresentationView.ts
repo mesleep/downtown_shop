@@ -1,3 +1,4 @@
+import {isFlexibleBackroom} from "../../domain/layout/FlexibleBackroomProfile";
 import { CONTROLLED_REST_CHAIR,isControlledBackroomRest } from "../../domain/layout/BackroomRestControlledProfile";
 import type { BackroomRestValidated } from "../../domain/layout/BackroomRestFacilityPrototype";
 import { BACKROOM_FIXED_RACKS,BACKROOM_FIXED_ZONING,isControlledBackroom } from "../../domain/layout/BackroomControlledProfile";
@@ -131,7 +132,7 @@ export class TownPresentationView {
       .filter((obstacle) => obstacle.id.startsWith("closed_"))
       .map(({ id, x, y, width, height }) => `${id}:${x},${y},${width},${height}`)
       .sort().join(";");
-    const signature = `${region.id}|${townExteriorRenderSignature(state)}|${interiorState?.signature ?? ""}|${invalidSignature}|${closedAreaSignature}|${checkoutDeviceInstalled?"qr-installed":""}|${restSpace?.restFacilities.map(f=>f.instance.id).join(",")??""}`;
+    const signature = `${region.id}|${townExteriorRenderSignature(state)}|${interiorState?.signature ?? ""}|${invalidSignature}|${closedAreaSignature}|${checkoutDeviceInstalled?"qr-installed":""}|${restSpace?.restFacilities.map(f=>f.instance.id).join(",")??""}|${JSON.stringify(layoutDefinition?.flexibleBackroomPlan??null)}`;
     if (this.currentRegion?.id !== region.id || signature !== this.currentSignature) {
       // Derive visible service and seating markers only on layout/region rebuild, never per frame.
       const foodSpace = region.id==="scene_shop" && layoutDefinition?.preparedFoodMode==="food-v1"
@@ -419,10 +420,10 @@ export class TownPresentationView {
 
   /** Actual hit/collision rectangles, not baked sprite bounds; preview candidate comes from layout draft. */
   private buildIsoInterior(region: RegionDefinition, state: ShopInteriorRenderState | null, invalid: ReadonlySet<string>, foodSpace?:PreparedFoodSpace,checkoutDeviceInstalled=false,definition?:StoreLayoutDefinition,restSpace:BackroomRestValidated|null=null): void {
-    const backroom=definition!==undefined&&isControlledBackroom(definition);
-    if(backroom&&definition){this.buildBackroom(definition);if(isControlledBackroomRest(definition))this.buildRestChair(definition,restSpace);}
+    const flexible=definition!==undefined&&isFlexibleBackroom(definition),backroom=definition!==undefined&&(isControlledBackroom(definition)||flexible);
+    if(backroom&&definition){this.buildBackroom(definition,restSpace);if(flexible)this.buildFlexibleRest(restSpace);else if(isControlledBackroomRest(definition))this.buildRestChair(definition,restSpace);}
     for (const obstacle of region.obstacles) {
-      if(backroom&&(obstacle.id.startsWith("warehouse_")||obstacle.id.startsWith("closed_")))continue;
+      if(backroom&&(obstacle.id.startsWith("warehouse_")||(!flexible&&obstacle.id.startsWith("closed_"))))continue;
       if (obstacle.kind === "counter" || obstacle.kind === "storage") {
         const terminal=obstacle.kind==="counter"&&checkoutDeviceInstalled;
         this.addNode(addIsoProp(this.parent, TOWN_PROP_PREFIX + obstacle.id, obstacle, obstacle.kind, obstacle.id+(terminal?":qr-installed":"")));
@@ -467,8 +468,8 @@ export class TownPresentationView {
       this.addIsoLabel("IsoDoor", "出口", door.x, door.y-32, 0);
     }
   }
-  private buildBackroom(definition:StoreLayoutDefinition):void {
-    const result=deriveBackroomPartition(definition.defaultLayout,definition,BACKROOM_FIXED_ZONING);if(!result.ok)return;
+  private buildBackroom(definition:StoreLayoutDefinition,space:BackroomRestValidated|null):void {
+    const result=deriveBackroomPartition(definition.defaultLayout,definition,definition.flexibleBackroomPlan?.zoning??BACKROOM_FIXED_ZONING);if(!result.ok)return;
     const p=result.partition;
     for(const wall of definition.fixedRegions.filter(r=>r.id.startsWith("prototype_partition_"))){
       // Short cutaway wall on the actual collision footprint, sorted with actors.
@@ -477,7 +478,7 @@ export class TownPresentationView {
     const threshold=this.addNode(new Node(TOWN_BASE_PREFIX+"BackroomDoor"));threshold.layer=this.parent.layer;threshold.parent=this.parent;
     isoGroundRect(threshold.addComponent(Graphics),p.doorRect,new Color(67,143,121),new Color(42,100,87),2);
     this.addIsoLabel("BackroomDoor","后仓门",p.doorRect.x+p.doorRect.width/2,p.boundaryY+40,0);
-    for(const rack of BACKROOM_FIXED_RACKS){const fixture=definition.fixedRegions.find(r=>r.id===rack.id);if(!fixture)continue;
+    for(const rack of definition.flexibleBackroomPlan?.racks??BACKROOM_FIXED_RACKS){const fixture=definition.fixedRegions.find(r=>r.id===rack.id);if(!fixture)continue;
       this.addNode(addIsoProp(this.parent,TOWN_PROP_PREFIX+fixture.id,fixture.rect,"storage",fixture.id));
       const name=rack.kind==="base40"?"取货架 · 40":rack.kind==="small40"?"小仓架 · 40":"大仓架 · 80";
       this.addIsoLabel(fixture.id,name,fixture.rect.x+fixture.rect.width/2,fixture.rect.y+fixture.rect.height/2,46);
@@ -487,6 +488,16 @@ export class TownPresentationView {
       }
     }
     this.addIsoLabel("BackroomZone","员工后仓 · 顾客止步",p.rearRect.x+p.rearRect.width*.45,p.rearRect.y+p.rearRect.height*.55,0);
+  }
+  private buildFlexibleRest(space:BackroomRestValidated|null):void{
+    for(const f of space?.restFacilities??[]){
+      this.addNode(addIsoProp(this.parent,TOWN_PROP_PREFIX+f.instance.id,f.rect,"rest_chair",f.instance.id));
+      this.addIsoLabel(f.instance.id,f.catalog.name+" · "+f.catalog.slots+" 位",f.rect.x+f.rect.width/2,f.rect.y+f.rect.height/2,34);
+      for(const slot of f.slots){
+        const mark=this.addNode(new Node(TOWN_BASE_PREFIX+"RestSlot_"+slot.slotId));mark.layer=this.parent.layer;mark.parent=this.parent;
+        isoGroundRect(mark.addComponent(Graphics),{x:slot.position.x-14,y:slot.position.y-14,width:28,height:28},new Color(107,162,130,150),new Color(49,110,83),2);
+      }
+    }
   }
   private buildRestChair(definition:StoreLayoutDefinition,space:BackroomRestValidated|null):void{
     const f=space?.restFacilities[0],slot=space?.restSlots[0],grid=definition.interiorPlacementGrid;if(!grid)return;

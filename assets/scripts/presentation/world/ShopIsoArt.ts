@@ -1,3 +1,4 @@
+import {isFlexibleBackroom} from "../../domain/layout/FlexibleBackroomProfile";
 import { Color, Graphics, Node, UITransform } from "cc";
 import { BACKROOM_FIXED_ZONING,isControlledBackroom } from "../../domain/layout/BackroomControlledProfile";
 import { deriveBackroomPartition } from "../../domain/layout/BackroomGeometryPrototype";
@@ -159,13 +160,13 @@ export function drawIsoFloor(g:Graphics,region:RegionDefinition,definition?:Stor
   // In the coarse room every visible diamond is one actual physical placement square.
   // Legacy room uses the original 32px decorative pattern; its 16px editing grid remains separate.
   const size=grid?.cellSize??32;
-  const partition=definition&&isControlledBackroom(definition)?deriveBackroomPartition(definition.defaultLayout,definition,BACKROOM_FIXED_ZONING):null;
+  const partition=definition&&(isControlledBackroom(definition)||isFlexibleBackroom(definition))?deriveBackroomPartition(definition.defaultLayout,definition,definition.flexibleBackroomPlan?.zoning??BACKROOM_FIXED_ZONING):null;
   const rear=partition?.ok?partition.partition.rearRect:null;
   for(let gy=0;gy<boundary.height;gy+=size)for(let gx=0;gx<boundary.width;gx+=size){
     const r={x:boundary.x+gx,y:boundary.y+gy,width:Math.min(size,boundary.width-gx),height:Math.min(size,boundary.height-gy)};
     const alternate=(gx/size+gy/size)%2;
     const tone=palette?.floorTones[alternate?0:1]??(alternate?new Color(222,194,151):new Color(215,184,139));
-    const back=rear!==null&&r.y>=rear.y;
+    const back=rear!==null&&r.y>=rear.y&&r.y<rear.y+rear.height;
     isoGroundRect(g,r,back?(alternate?new Color(157,183,178):new Color(146,170,167)):tone,back?new Color(118,147,144):palette?.floorStroke??new Color(195,163,119),grid?1:.55);
   }
   const far=palette?.farWall??([new Color(203,186,148),new Color(157,149,113),new Color(125,134,107)] as const);

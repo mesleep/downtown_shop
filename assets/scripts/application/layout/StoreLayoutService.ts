@@ -1,3 +1,4 @@
+import {isFlexibleBackroom,resolveFlexibleBackroom,readFlexibleBackroomPlan,type FlexibleBackroomPlan} from "../../domain/layout/FlexibleBackroomProfile";
 import {resolveControlledRestSpace,isControlledBackroomRest} from "../../domain/layout/BackroomRestControlledProfile";
 import type {BackroomRestValidated} from "../../domain/layout/BackroomRestFacilityPrototype";
 import {matchesControlledBackroomFloor,isControlledBackroom} from "../../domain/layout/BackroomControlledProfile";
@@ -141,6 +142,7 @@ export function resolveStoreLayoutSectionForSave(
     const actual = resolveProfiledShopDefinition(rawLayout, definition);
     const validation = validateStoreLayoutSnapshot(rawLayout, actual);
     if (!validation.ok) throw new StoreLayoutValidationError(validation.issues);
+    if(isFlexibleBackroom(actual))return {snapshot:validation.snapshot,diagnostics:[]};
     const accessibility = validateStoreLayoutAccessibility(validation.snapshot, actual);
     if (!accessibility.ok) throw new StoreLayoutValidationError(accessibility.issues);
     return {snapshot: validation.snapshot, diagnostics: []};
@@ -395,6 +397,28 @@ function draftIssue(code: StoreLayoutIssueCode, path: string, message: string, i
 export class StoreLayoutService {
   private committed: StoreLayoutSnapshot;
   private restSpace:BackroomRestValidated|null=null;
+  private flexibleCommitGuard?:(plan:FlexibleBackroomPlan)=>boolean;
+  public getFlexibleBackroomPlan():FlexibleBackroomPlan|null{return this.definition.flexibleBackroomPlan?readFlexibleBackroomPlan(this.definition.flexibleBackroomPlan):null;}
+  public bindFlexibleBackroomCommitGuard(guard:(plan:FlexibleBackroomPlan)=>boolean):void{
+    if(!isFlexibleBackroom(this.definition)||this.flexibleCommitGuard)throw Error("FLEXIBLE_BACKROOM_MODE_REQUIRED");this.flexibleCommitGuard=guard;
+  }
+  public previewFlexibleBackroom(raw:unknown,quantity=0,snapshot=this.getSnapshot()){
+    const proof=resolveFlexibleBackroom(snapshot,this.definition,raw,quantity);
+    if(!proof.ok)return proof;
+    const food=resolvePreparedFoodSpace(snapshot,proof.physicalDefinition,proof.customerRoute);
+    if(!food.ok)return {ok:false as const,issues:food.issues.map(i=>({code:i.code,detail:i.message,instanceId:i.instanceId}))};
+    return proof;
+  }
+  private applyFlexibleProof(proof:BackroomRestValidated,snapshot:StoreLayoutSnapshot):void{
+    this.definition={...proof.physicalDefinition,defaultLayout:snapshot};this.restSpace=proof;
+  }
+  public applyFlexibleBackroom(raw:unknown,quantity=0):void{
+    const plan=readFlexibleBackroomPlan(raw);
+    if(!this.flexibleCommitGuard?.(plan))throw Error("FLEXIBLE_BACKROOM_COMMIT_UNAUTHORIZED");
+    const proof=this.previewFlexibleBackroom(plan,quantity);
+    if(!proof.ok)throw Error(proof.issues.map(i=>i.detail).join("；"));
+    this.applyFlexibleProof(proof,this.getSnapshot());
+  }
   private restCommitGuard?: (installed:boolean)=>boolean;
   public bindControlledRestCommitGuard(guard:(installed:boolean)=>boolean):void{if(!isControlledBackroomRest(this.definition))throw Error("REST_PROFILE_REQUIRED");this.restCommitGuard=guard;}
   public getBackroomRestSpace():BackroomRestValidated|null{return this.restSpace;}
@@ -419,15 +443,23 @@ export class StoreLayoutService {
     if (roomProfile === "coarse80-v1" && definition.interiorPlacementGrid === undefined) definition = definition.preparedFoodMode ? deriveCrowdShopDefinition(definition) : deriveCoarseShopDefinition(definition);
     const validation = validateStoreLayoutSnapshot(definition.defaultLayout, definition);
     if (!validation.ok) throw new StoreLayoutValidationError(validation.issues);
-    return new StoreLayoutService(definition, validation.snapshot, []);
+    const service=new StoreLayoutService(definition,validation.snapshot,[]);
+    if(definition.flexibleBackroomPlan){const proof=service.previewFlexibleBackroom(definition.flexibleBackroomPlan);if(!proof.ok)throw Error(proof.issues.map(i=>i.detail).join(";"));service.applyFlexibleProof(proof,validation.snapshot);}
+    return service;
   }
 
   /** 严格恢复 v2 快照：非法抛 StoreLayoutValidationError（validator 已保证传入的是合法快照）。 */
-  public static restore(snapshot: StoreLayoutSnapshot, definition: StoreLayoutDefinition): StoreLayoutService {
+  public static restore(snapshot: StoreLayoutSnapshot, definition: StoreLayoutDefinition, flexiblePlan?:unknown): StoreLayoutService {
     definition = resolveProfiledShopDefinition(snapshot, definition);
     const validation = validateStoreLayoutSnapshot(snapshot, definition);
     if(!matchesControlledBackroomFloor(snapshot,definition))throw new Error("BACKROOM_FIXED_FLOOR_REQUIRED");
     if (!validation.ok) throw new StoreLayoutValidationError(validation.issues);
+    if(isFlexibleBackroom(definition)){
+      const service=new StoreLayoutService(definition,validation.snapshot,[]);
+      const proof=service.previewFlexibleBackroom(flexiblePlan);
+      if(!proof.ok)throw Error(proof.issues.map(i=>i.detail).join(";"));
+      service.applyFlexibleProof(proof,validation.snapshot);return service;
+    }
     if(definition.preparedFoodMode){
       const accessibility=validateStoreLayoutAccessibility(validation.snapshot,definition);
       if(!accessibility.ok)throw new StoreLayoutValidationError(accessibility.issues);
@@ -451,6 +483,11 @@ export class StoreLayoutService {
     if(!matchesControlledBackroomFloor(snapshot,this.definition))throw Error("BACKROOM_FIXED_FLOOR_REQUIRED");
     const validation = validateStoreLayoutSnapshot(snapshot, this.definition);
     if (!validation.ok) throw new StoreLayoutValidationError(validation.issues);
+    if(this.definition.flexibleBackroomPlan){
+      const proof=this.previewFlexibleBackroom(this.definition.flexibleBackroomPlan,0,validation.snapshot);
+      if(!proof.ok)throw Error("FLEXIBLE_ROLLBACK_INVALID");
+      this.applyFlexibleProof(proof,validation.snapshot);
+    }
     this.committed = validation.snapshot;
     this.draft = draft;
     this.preview = null;
@@ -1159,6 +1196,11 @@ export class StoreLayoutService {
     const accessibility = validateStoreLayoutAccessibility(outcome.snapshot, this.definition);
     if (!accessibility.ok) {
       return { ok: false, snapshot: null, issues: accessibility.issues.map((issue) => ({ ...issue })) };
+    }
+    if(this.definition.flexibleBackroomPlan){
+      const proof=this.previewFlexibleBackroom(this.definition.flexibleBackroomPlan,0,outcome.snapshot);
+      if(!proof.ok)return {ok:false,snapshot:null,issues:proof.issues.map(i=>draftIssue("LAYOUT_CROWD_ACTIVE","$.layout",i.detail,i.instanceId))};
+      this.applyFlexibleProof(proof,outcome.snapshot);
     }
     this.committed = outcome.snapshot;
     this.draft = null;

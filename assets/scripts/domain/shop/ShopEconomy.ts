@@ -1,3 +1,4 @@
+import {isFlexibleBackroom} from "../layout/FlexibleBackroomProfile";
 import {isControlledBackroomRest,REST_INSTALL_TARGET,REST_INSTALL_PRICE} from "../layout/BackroomRestControlledProfile";
 import {getCheckoutDeviceSlotId} from "./CheckoutDeviceCatalog";
 import type { GameConfigRegistry } from "../config/ConfigRegistry";
@@ -588,16 +589,30 @@ export class ShopEconomy {
     if(!isControlledBackroomRest(this.config.getStoreLayout()))throw Error("REST_MODE");const existing=this.getRestChairReceipt();if(existing)return {transactionId:existing,feeCents:REST_INSTALL_PRICE,targetIds:[REST_INSTALL_TARGET],idempotent:true};
     if(!this.restInstallGuard?.(gameTime))throw Error("REST_INSTALL_UNSAFE");return this.settleLayoutInternal({shopId:this.shopId,fees:[{targetId:REST_INSTALL_TARGET,amountCents:REST_INSTALL_PRICE}],shelfSpecs:[]},gameTime);
   }
+  private flexibleWarehouseGuard?:(capacity:number,fees:StoreLayoutSettlementCommand["fees"],time:GameTime)=>boolean;
+  public bindFlexibleWarehouseGuard(guard:(capacity:number,fees:StoreLayoutSettlementCommand["fees"],time:GameTime)=>boolean):void{
+    if(!isFlexibleBackroom(this.config.getStoreLayout())||this.flexibleWarehouseGuard)throw Error("FLEXIBLE_BACKROOM_MODE_REQUIRED");this.flexibleWarehouseGuard=guard;
+  }
+  public settleFlexibleWarehouse(capacity:number,fees:StoreLayoutSettlementCommand["fees"],time:GameTime):StoreLayoutSettlementResult{
+    if(!this.flexibleWarehouseGuard?.(capacity,fees,time))throw Error("FLEXIBLE_WAREHOUSE_UNAUTHORIZED");
+    return this.settleLayoutInternal({shopId:this.shopId,fees,shelfSpecs:[]},time,capacity);
+  }
   public settleStoreLayout(command:StoreLayoutSettlementCommand,gameTime:GameTime):StoreLayoutSettlementResult{
-    if(Array.isArray(command.fees)&&command.fees.some(f=>typeof f?.targetId==="string"&&f.targetId.startsWith("rest-install:")))throw Error("REST_RESERVED_INSTALL_TARGET");return this.settleLayoutInternal(command,gameTime);
+    if(Array.isArray(command.fees)&&command.fees.some(f=>typeof f?.targetId==="string"&&(f.targetId.startsWith("rest-install:")||f.targetId.startsWith("warehouse-install:"))))throw Error("REST_RESERVED_INSTALL_TARGET");return this.settleLayoutInternal(command,gameTime);
   }
   private settleLayoutInternal(
     command: StoreLayoutSettlementCommand,
     gameTime: GameTime,
+    warehouseCapacity?:number,
   ): StoreLayoutSettlementResult {
     const shopId = requireNonEmptyString(command.shopId, "shopId");
     this.requireShop(shopId);
     const ledgerTime = this.validateGameTime(gameTime);
+    const warehouseId=this.config.getShop(shopId).warehouseContainerId;
+    if(warehouseCapacity!==undefined){
+      const warehouse=this.containers.get(warehouseId);
+      if(!isFlexibleBackroom(this.config.getStoreLayout())||!isPositiveSafeInteger(warehouseCapacity)||warehouse?.kind!=="warehouse"||warehouse.getTotalQuantity()>warehouseCapacity)throw Error("WAREHOUSE_CAPACITY_EXCEEDED");
+    }
     if (!Array.isArray(command.shelfSpecs) || !Array.isArray(command.fees)) {
       throw new EconomyError("INVALID_LAYOUT_SETTLEMENT", "布局结算需要 shelfSpecs 与 fees 数组。");
     }
@@ -670,6 +685,7 @@ export class ShopEconomy {
       "layout", this.shopId, ordinal,
       fees.map((fee) => [fee.targetId, fee.amountCents]),
       preparedSpecs.map((item) => [item.spec.containerId, item.spec.baseCapacity, item.spec.allowedCategoryIds]),
+      ...(warehouseCapacity===undefined?[]:[warehouseCapacity]),
     ]);
     const existing = this.transactions.get(transactionId);
     if (existing !== undefined) {
@@ -680,6 +696,10 @@ export class ShopEconomy {
     }
 
     return this.transact((draft) => {
+      if(warehouseCapacity!==undefined){
+        const current=this.requireContainer(draft,warehouseId);
+        draft.containers.set(warehouseId,InventoryContainer.fromRecords(warehouseId,"warehouse",warehouseCapacity,current.getRecords()));
+      }
       for (const prepared of preparedSpecs) {
         const current = this.requireContainer(draft, prepared.spec.containerId);
         draft.containers.set(
@@ -1217,6 +1237,7 @@ export class ShopEconomy {
     raw: unknown,
     config: GameConfigRegistry,
     shelfSpecs?: readonly StoreLayoutShelfSpecInput[],
+    warehouseCapacity?:number,
   ): ShopEconomy {
     const root = readSnapshotRecord(raw, "快照根");
     const foodMode = hasPreparedFoodConfig(config);
@@ -1284,7 +1305,8 @@ export class ShopEconomy {
     const effectiveSpecs = shelfSpecs ?? resolveStoreShelfSpecs(config.getStoreLayout().defaultLayout, config.getStoreLayout());
     const specByContainer = new Map(effectiveSpecs.map((spec) => [spec.containerId, spec] as const));
     const shelfCategoryAllowances = new Map<string, readonly string[] | null>();
-    expectedContainers.set(shop.warehouseContainerId, { kind: "warehouse", capacity: shop.warehouseCapacity + bonuses.warehouse });
+    if(isFlexibleBackroom(config.getStoreLayout())?!isPositiveSafeInteger(warehouseCapacity):warehouseCapacity!==undefined)snapshotFail("flexible warehouse requires real geometry capacity");
+    expectedContainers.set(shop.warehouseContainerId, { kind: "warehouse", capacity: warehouseCapacity??shop.warehouseCapacity + bonuses.warehouse });
     for (const shelfId of shop.shelfContainerIds) {
       const spec = specByContainer.get(shelfId);
       expectedContainers.set(shelfId, { kind: "shelf", capacity: (spec?.baseCapacity ?? shop.shelfCapacity) + bonuses.shelf });
@@ -1507,6 +1529,15 @@ export class ShopEconomy {
         if((rawTargetIds as string[]).some(id=>id.startsWith("rest-install:"))){
           const ordinal=ledger.getEntries().findIndex(e=>e.transactionId===transactionId);
           if(!isControlledBackroomRest(config.getStoreLayout())||rawTargetIds.length!==1||rawTargetIds[0]!==REST_INSTALL_TARGET||amountCents!==REST_INSTALL_PRICE||ordinal<0||ledger.getEntries()[ordinal]?.entryId!=="entry:"+transactionId||transactionId!==`layout:${ordinal}:${REST_INSTALL_TARGET}:${REST_INSTALL_PRICE}`||fingerprint!==JSON.stringify(["layout",shopId,ordinal,[[REST_INSTALL_TARGET,REST_INSTALL_PRICE]],[]])||Array.from(transactions.values()).some(x=>x.type==="layout"&&x.targetIds.includes(REST_INSTALL_TARGET)))snapshotFail("invalid rest installation receipt");
+        }
+        if((rawTargetIds as string[]).some(id=>id.startsWith("warehouse-install:"))){
+          const ordinal=ledger.getEntries().findIndex(e=>e.transactionId===transactionId);
+          let data:unknown;try{data=JSON.parse(fingerprint);}catch{snapshotFail("invalid warehouse receipt fingerprint");}
+          const parsed=data as unknown[];
+          const fees=Array.isArray(parsed)?parsed[3]:null;
+          if(!isFlexibleBackroom(config.getStoreLayout())||ordinal<0||!Array.isArray(parsed)||parsed.length!==6||parsed[0]!=="layout"||parsed[1]!==shopId||parsed[2]!==ordinal||!Array.isArray(fees)||!Array.isArray(parsed[4])||parsed[4].length!==0||!isPositiveSafeInteger(parsed[5])||fees.length!==rawTargetIds.length||
+            fees.some((f,i)=>!Array.isArray(f)||f.length!==2||f[0]!==rawTargetIds[i]||!isPositiveSafeInteger(f[1])||!/^warehouse-install:(?:warehouse_paid_[1-9]\d*:(?:small40|wide80)|rest_paid_[1-9]\d*:(?:rest_chair|rest_area|rest_premium))$/.test(f[0])||f[1]!==({small40:1000,wide80:2000,rest_chair:1500,rest_area:3500,rest_premium:7000} as Record<string,number>)[f[0].split(":")[2]])||fees.reduce((sum,f)=>sum+f[1],0)!==amountCents||transactionId!==`layout:${ordinal}:${rawTargetIds.join("+")}:${amountCents}`||
+            Array.from(transactions.values()).some(x=>x.type==="layout"&&x.targetIds.some(id=>rawTargetIds.includes(id))))snapshotFail("invalid warehouse installation receipt");
         }
         transactions.set(transactionId, Object.freeze({
           transactionId, type: "layout", fingerprint, amountCents: amountCents as MoneyCents,

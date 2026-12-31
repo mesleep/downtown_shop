@@ -261,6 +261,7 @@ export interface StoreLayoutDefinition {
   /** Fixed, explicit v17-only spatial template. Not a new v4 save marker. */
   readonly backroomLayoutMode?:"backroom-layout-v1";
   readonly backroomRestMode?:"backroom-rest-v1";
+  readonly flexibleBackroomPlan?:import("./FlexibleBackroomProfile").FlexibleBackroomPlan;
   /** 室内世界（shop_floor）尺寸：960×704。 */
   readonly world: { readonly width: number; readonly height: number };
   readonly fixedRegions: readonly StoreFixedRegion[];

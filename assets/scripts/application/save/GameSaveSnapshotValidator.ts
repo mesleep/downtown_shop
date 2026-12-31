@@ -1,3 +1,5 @@
+import {withFlexibleBackroomConfig} from "../../domain/config/FlexibleBackroomConfig";
+import {isFlexibleBackroom,readFlexibleBackroomPlan,resolveFlexibleBackroom} from "../../domain/layout/FlexibleBackroomProfile";
 import {withProcurementConfig} from "../../domain/config/ProcurementConfig";
 import {withBackroomRestConfig} from "../../domain/config/BackroomLayoutConfig";
 import {isControlledBackroomRest,restMarker} from "../../domain/layout/BackroomRestControlledProfile";
@@ -25,7 +27,7 @@ import {
   GAME_SAVE_SCHEMA_VERSION,
   GAME_SAVE_SCHEMA_VERSION_COARSE,
   GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE,
-  GAME_SAVE_SCHEMA_VERSION_CROWD, GAME_SAVE_SCHEMA_VERSION_MANAGEMENT, GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD, GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK, GAME_SAVE_SCHEMA_VERSION_SOLO_START,GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK,GAME_SAVE_SCHEMA_VERSION_ENDURANCE,GAME_SAVE_SCHEMA_VERSION_EQUIPMENT_GROWTH,GAME_SAVE_SCHEMA_VERSION_BACKROOM,GAME_SAVE_SCHEMA_VERSION_BACKROOM_REST,GAME_SAVE_SCHEMA_VERSION_DAILY_OPERATIONS,GAME_SAVE_SCHEMA_VERSION_PROCUREMENT,
+  GAME_SAVE_SCHEMA_VERSION_CROWD, GAME_SAVE_SCHEMA_VERSION_MANAGEMENT, GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD, GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK, GAME_SAVE_SCHEMA_VERSION_SOLO_START,GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK,GAME_SAVE_SCHEMA_VERSION_ENDURANCE,GAME_SAVE_SCHEMA_VERSION_EQUIPMENT_GROWTH,GAME_SAVE_SCHEMA_VERSION_BACKROOM,GAME_SAVE_SCHEMA_VERSION_BACKROOM_REST,GAME_SAVE_SCHEMA_VERSION_DAILY_OPERATIONS,GAME_SAVE_SCHEMA_VERSION_PROCUREMENT,GAME_SAVE_SCHEMA_VERSION_FLEXIBLE_BACKROOM,
   GAME_SAVE_SCHEMA_VERSION_V2,
   GAME_SAVE_SCHEMA_VERSION_V3,
   GAME_SAVE_SCHEMA_VERSION_V4,
@@ -67,7 +69,7 @@ const SECTION_KEYS = [
   "shopOperation",
 ] as const;
 const MANAGEMENT_SECTIONS=["employment","employeeRoster","storeEnvironment"] as const;
-type SectionKey = (typeof SECTION_KEYS)[number]|(typeof MANAGEMENT_SECTIONS)[number]|"preparedFood"|"playerWork"|"workClaims"|"workScheduler"|"employeeEndurance"|"backroom"|"backroomRest"|"dailyOperations"|"procurement";
+type SectionKey = (typeof SECTION_KEYS)[number]|(typeof MANAGEMENT_SECTIONS)[number]|"preparedFood"|"playerWork"|"workClaims"|"workScheduler"|"employeeEndurance"|"backroom"|"backroomRest"|"dailyOperations"|"procurement"|"flexibleBackroom";
 const LAYOUT_SECTION_KEY = "layout" as const;
 /** v5 必填根字段：除 layout 外的全部 section + 元数据。layout 缺失/非法走默认布局回退 + 诊断。 */
 const ROOT_REQUIRED_KEYS: readonly string[] = [
@@ -103,7 +105,7 @@ function errorDetail(error: unknown): string {
  * the player must be inside walkable bounds and outside obstacles, and facing must be known.
  * Matches the region collision extents used by WorldNavigation (touching an obstacle is legal).
  */
-function validateNavigationSection(raw: unknown, config: GameConfigRegistry, layout?:StoreLayoutSnapshot,crowd=false): void {
+function validateNavigationSection(raw: unknown, config: GameConfigRegistry, layout?:StoreLayoutSnapshot,crowd=false, flexiblePlan?:unknown): void {
   if (!isPlainRecord(raw)) fail("INVALID_SAVE_SECTION", "$.navigation", "navigation must be an object.");
   if (typeof raw.regionId !== "string" || raw.regionId.trim() === "") {
     fail("INVALID_SAVE_SECTION", "$.navigation.regionId", "navigation.regionId must be a non-empty string.");
@@ -112,7 +114,11 @@ function validateNavigationSection(raw: unknown, config: GameConfigRegistry, lay
   let region;
   try {
     region = config.getRegion(regionId);
-    if (regionId==="scene_shop" && layout?.roomProfile === "coarse80-v1") region=buildShopRuntimeRegion(region,layout,crowd?deriveCrowdShopDefinition(config.getStoreLayout()):resolveProfiledShopDefinition(layout,config.getStoreLayout()));
+    if (regionId==="scene_shop" && layout?.roomProfile === "coarse80-v1"){
+      let definition=crowd?deriveCrowdShopDefinition(config.getStoreLayout()):resolveProfiledShopDefinition(layout,config.getStoreLayout());
+      if(flexiblePlan!==undefined){const proof=resolveFlexibleBackroom(layout,definition,flexiblePlan);if(!proof.ok)throw Error("invalid warehouse geometry");definition=proof.physicalDefinition;}
+      region=buildShopRuntimeRegion(region,layout,definition);
+    }
   } catch {
     fail("INVALID_SAVE_SECTION", "$.navigation.regionId", `navigation references region "${regionId}" which is not in the current config.`);
   }
@@ -329,12 +335,12 @@ function validateCrossDomain(snapshot: GameSaveSnapshot, components: RestoredSav
     cross("$.checkout.firstSale", `firstSale ${String(snapshot.checkout.firstSale)} is inconsistent with the sale ledger (expected ${String(expectedFirstSale)}: the very first sale must be a store-customer checkout sale for firstSale to be true).`);
   }
 
-  if(snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_EQUIPMENT_GROWTH||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_BACKROOM||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_BACKROOM_REST||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_DAILY_OPERATIONS||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_PROCUREMENT){
+  if(snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_EQUIPMENT_GROWTH||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_BACKROOM||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_BACKROOM_REST||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_DAILY_OPERATIONS||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_PROCUREMENT||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_FLEXIBLE_BACKROOM){
     const active=snapshot.checkout.active;
     if(active&&snapshot.economy.transactions.some(t=>t.type==="equipment_purchase"&&absMinute(t.gameTime)>active.startedAtMinute))cross("$.checkout.active","Equipment cannot be installed during an active checkout.");
   }
   // ---- Employee operator / restock sequence consistency ----------------------------------
-  const solo=snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_SOLO_START||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_ENDURANCE||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_EQUIPMENT_GROWTH||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_BACKROOM||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_BACKROOM_REST||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_DAILY_OPERATIONS||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_PROCUREMENT;
+  const solo=snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_SOLO_START||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_ENDURANCE||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_EQUIPMENT_GROWTH||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_BACKROOM||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_BACKROOM_REST||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_DAILY_OPERATIONS||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_PROCUREMENT||snapshot.schemaVersion===GAME_SAVE_SCHEMA_VERSION_FLEXIBLE_BACKROOM;
   const employees=snapshot.employeeRoster?.schemaVersion===2?snapshot.employeeRoster.workers:
     [...(snapshot.employee?[snapshot.employee]:[]),...(snapshot.employeeRoster?.schemaVersion===1?snapshot.employeeRoster.additional:[])];
   const operatorId = snapshot.checkout.occupiedBy;
@@ -588,7 +594,7 @@ export function validateGameSaveSnapshot(
   // rejected rather than guessed.
   let source: Record<string, unknown>;
   let migratedFromVersion: number | null = null;
-  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PROCUREMENT||raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_DAILY_OPERATIONS||raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_BACKROOM_REST||raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_BACKROOM || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_EQUIPMENT_GROWTH || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_ENDURANCE || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_SOLO_START || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_MANAGEMENT || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_CROWD || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_COARSE) {
+  if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_FLEXIBLE_BACKROOM||raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PROCUREMENT||raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_DAILY_OPERATIONS||raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_BACKROOM_REST||raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_BACKROOM || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_EQUIPMENT_GROWTH || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_ENDURANCE || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_SCHEDULED_WORK || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_SOLO_START || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_MANUAL_WORK || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PREPARED_FOOD || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_MANAGEMENT || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_CROWD || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_PHYSICAL_EMPLOYEE || raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION_COARSE) {
     if (!isMarkedCoarseShopLayout(raw.layout)) fail("UNSUPPORTED_SAVE_SCHEMA_VERSION", "$.schemaVersion", "schemaVersion 7 requires a marked coarse layout v4.");
     source = raw;
   } else if (raw.schemaVersion === GAME_SAVE_SCHEMA_VERSION) {
@@ -634,7 +640,8 @@ export function validateGameSaveSnapshot(
     );
   }
 
-  const procurement=source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_PROCUREMENT;
+  const flexible=source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_FLEXIBLE_BACKROOM;
+  const procurement=flexible||source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_PROCUREMENT;
   const daily=procurement||source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_DAILY_OPERATIONS;
   const rest=source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_BACKROOM_REST;
   const backroom=rest||source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_BACKROOM;
@@ -650,15 +657,18 @@ export function validateGameSaveSnapshot(
   if(rest)config=withBackroomRestConfig(config);
   if(daily)config=withDailyOperationsConfig(config);
   if(procurement)config=withProcurementConfig(config);
+  if(flexible)config=withFlexibleBackroomConfig(config);
+  if(flexible!==isFlexibleBackroom(config.getStoreLayout()))fail("INVALID_SAVE_SECTION","$.flexibleBackroom","Flexible backroom requires v21");
   if(procurement!==!!config.getProcurementMode())fail("INVALID_SAVE_SECTION","$.procurement","Procurement requires v20");
   if(daily!==!!config.getDailyOperationsMode())fail("INVALID_SAVE_SECTION","$.dailyOperations","Daily operations profile requires v19");
   if(!rest&&(!backroom&&isControlledBackroom(config.getStoreLayout())||isControlledBackroomRest(config.getStoreLayout())))fail("INVALID_SAVE_SECTION","$.backroom","Backroom profile requires v17");
   assertRootFields(
     source,
-    solo?[...ROOT_REQUIRED_KEYS.filter(k=>k!=="employee"),...MANAGEMENT_SECTIONS,"preparedFood","playerWork",scheduled?"workScheduler":"workClaims",...(endurance?["employeeEndurance"]:[]),...(backroom?["backroom"]:[]),...(rest?["backroomRest"]:[]),...(daily?["dailyOperations"]:[]),...(procurement?["procurement"]:[])]:manual?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS,"preparedFood","playerWork","workClaims"]:food?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS,"preparedFood"]:source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_MANAGEMENT?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS]:ROOT_REQUIRED_KEYS,
+    solo?[...ROOT_REQUIRED_KEYS.filter(k=>k!=="employee"),...MANAGEMENT_SECTIONS,"preparedFood","playerWork",scheduled?"workScheduler":"workClaims",...(endurance?["employeeEndurance"]:[]),...(backroom?["backroom"]:[]),...(rest?["backroomRest"]:[]),...(daily?["dailyOperations"]:[]),...(procurement?["procurement"]:[]),...(flexible?["flexibleBackroom"]:[])]:manual?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS,"preparedFood","playerWork","workClaims"]:food?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS,"preparedFood"]:source.schemaVersion===GAME_SAVE_SCHEMA_VERSION_MANAGEMENT?[...ROOT_REQUIRED_KEYS,...MANAGEMENT_SECTIONS]:ROOT_REQUIRED_KEYS,
     ROOT_OPTIONAL_KEYS,
     migratedFromVersion === null ? `schema v${String(source.schemaVersion)}` : `migrated schema v${migratedFromVersion}→v6`,
   );
+  if(flexible){try{if(canonicalJson(source.flexibleBackroom)!==canonicalJson(readFlexibleBackroomPlan(source.flexibleBackroom)))throw Error("noncanonical plan");}catch(e){fail("INVALID_SAVE_SECTION","$.flexibleBackroom",errorDetail(e));}}
   if(daily&&canonicalJson(source.dailyOperations)!==canonicalJson(DAILY_OPERATIONS_MARKER))fail("INVALID_SAVE_SECTION","$.dailyOperations","Invalid daily operations marker");
   if(rest){const marker=source.backroomRest as {installation?:{purchaseTransactionId?:unknown}|null}|undefined;const receipt=marker?.installation?.purchaseTransactionId;if((marker?.installation!==null&&(typeof receipt!=="string"||!receipt))||canonicalJson(marker)!==canonicalJson(restMarker(typeof receipt==="string"?receipt:null)))fail("INVALID_SAVE_SECTION","$.backroomRest","Invalid rest installation marker");}
   if(backroom&&canonicalJson(source.backroom)!==canonicalJson(BACKROOM_MARKER))fail("INVALID_SAVE_SECTION","$.backroom","v17 requires exact controlled backroom marker");
@@ -711,7 +721,7 @@ export function validateGameSaveSnapshot(
   for (const diagnostic of layoutResolution.diagnostics) options.onLayoutDiagnostic?.(diagnostic);
   source = { ...source, layout: layoutResolution.snapshot };
   const uiSequences = Object.prototype.hasOwnProperty.call(source, "uiSequences") ? validateUiSequences(source.uiSequences) : undefined;
-  validateNavigationSection(source.navigation, config, layoutResolution.snapshot,crowd);
+  validateNavigationSection(source.navigation, config, layoutResolution.snapshot,crowd,flexible?source.flexibleBackroom:undefined);
 
   const snapshot = source as unknown as GameSaveSnapshot;
   const components = restoreComponentsOrFail(snapshot, config, weatherRulesRaw);
@@ -723,6 +733,7 @@ export function validateGameSaveSnapshot(
   if(backroom)assertSectionRoundTrips("backroom",snapshot.backroom,restoredSections.backroom);
   if(daily)assertSectionRoundTrips("dailyOperations",snapshot.dailyOperations,restoredSections.dailyOperations);
   if(procurement)assertSectionRoundTrips("procurement",snapshot.procurement,restoredSections.procurement);
+  if(flexible)assertSectionRoundTrips("flexibleBackroom",snapshot.flexibleBackroom,restoredSections.flexibleBackroom);
   if(rest)assertSectionRoundTrips("backroomRest",snapshot.backroomRest,restoredSections.backroomRest);
   if(manual){assertSectionRoundTrips("playerWork",snapshot.playerWork,restoredSections.playerWork);if(scheduled)assertSectionRoundTrips("workScheduler",snapshot.workScheduler,restoredSections.workScheduler);else assertSectionRoundTrips("workClaims",snapshot.workClaims,restoredSections.workClaims);}
   validateCrossDomain(snapshot, components, config);

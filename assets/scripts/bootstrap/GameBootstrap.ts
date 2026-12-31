@@ -1,3 +1,8 @@
+import {FLEXIBLE_BACKROOM_MODE,FLEXIBLE_BACKROOM_MAIN_KEY,FLEXIBLE_BACKROOM_BACKUP_KEY,isFlexibleBackroom,rackPrice,facilityPrice,type FlexibleBackroomPlan} from "../domain/layout/FlexibleBackroomProfile";
+import {BACKROOM_REST_CATALOG,type BackroomRestKind} from "../domain/layout/BackroomRestFacilityPrototype";
+import {createStorePlacementGridSpace,gridCellsCoveredByRect} from "../domain/layout/GridSpace";
+import {findStoreModuleCatalogEntry,getStoreModuleRect} from "../domain/layout/StoreLayoutRules";
+import type {BackroomRackKind} from "../domain/layout/BackroomGeometryPrototype";
 import { PROCUREMENT_MAIN_KEY, PROCUREMENT_BACKUP_KEY, type ProcurementPhase } from "../application/procurement/EmployeeProcurementService";
 import { EmployeeProcurementView } from "../presentation/employee/EmployeeProcurementView";
 import { DAILY_OPERATIONS_MAIN_KEY, DAILY_OPERATIONS_BACKUP_KEY, type DailyOperationsMode } from "../domain/shop/ShopOperation";
@@ -14,6 +19,7 @@ import {
   Component,
   EventKeyboard,
   EventTouch,
+  Graphics,
   Game,
   Input,
   KeyCode,
@@ -219,9 +225,13 @@ export class GameBootstrap extends Component {
   private worldCancelOrderId:string|null=null;
   private lastManualResult:string|null=null;
   private manualTargetCache:{jobId:string;name:string;rect:{x:number;y:number;width:number;height:number};interactionPoint:{x:number;y:number}|null}|null=null;
+  private flexibleBackroomMode():typeof FLEXIBLE_BACKROOM_MODE|undefined{
+    if(typeof location==="undefined")return undefined;
+    return /\/town-shop-047\//.test(location.pathname)||/(?:^|[?&])flexibleBackroom=1(?:&|$)/.test(location.search)?FLEXIBLE_BACKROOM_MODE:undefined;
+  }
   private procurementMode():"employee-procurement-v1"|undefined{
     if(typeof location==="undefined")return undefined;
-    return /\/town-shop-046\//.test(location.pathname)||/(?:^|[?&])employeeProcurement=1(?:&|$)/.test(location.search)?"employee-procurement-v1":undefined;
+    return this.flexibleBackroomMode()!==undefined||/\/town-shop-046\//.test(location.pathname)||/(?:^|[?&])employeeProcurement=1(?:&|$)/.test(location.search)?"employee-procurement-v1":undefined;
   }
   private dailyOperationsMode():DailyOperationsMode|undefined{
     if(typeof location==="undefined")return undefined;
@@ -308,7 +318,7 @@ export class GameBootstrap extends Component {
         const businessRaw = await loadCocosWeatherBusinessRules();
         this.weatherBusinessRulesRaw = businessRaw;
         return businessRaw;
-      }, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode(),this.soloStartMode(),this.scheduledWorkMode(),this.enduranceMode(),this.equipmentGrowthMode(),this.backroomLayoutMode(),this.backroomRestMode(),this.dailyOperationsMode(),this.procurementMode());
+      }, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode(),this.soloStartMode(),this.scheduledWorkMode(),this.enduranceMode(),this.equipmentGrowthMode(),this.backroomLayoutMode(),this.backroomRestMode(),this.dailyOperationsMode(),this.procurementMode(),this.flexibleBackroomMode());
       if (this.destroyed || !this.node.isValid) {
         return;
       }
@@ -353,7 +363,7 @@ export class GameBootstrap extends Component {
       this.ensureAudioManager();
       this.statusView?.destroy();
       this.statusView = null;
-      this.saveSlotStore = new SaveSlotStore(new CocosSaveStorage(), runtime.config, { weatherRulesRaw: this.weatherRulesRaw,...(runtime.config.getProcurementMode()?{mainKey:PROCUREMENT_MAIN_KEY,backupKey:PROCUREMENT_BACKUP_KEY}:runtime.config.getDailyOperationsMode()?{mainKey:DAILY_OPERATIONS_MAIN_KEY,backupKey:DAILY_OPERATIONS_BACKUP_KEY}:isControlledBackroomRest(runtime.storeLayout.getDefinition())?{mainKey:BACKROOM_REST_MAIN_KEY,backupKey:BACKROOM_REST_BACKUP_KEY}:isControlledBackroom(runtime.storeLayout.getDefinition())?{mainKey:BACKROOM_MAIN_KEY,backupKey:BACKROOM_BACKUP_KEY}:runtime.checkoutDevices?{mainKey:EQUIPMENT_GROWTH_MAIN_KEY,backupKey:EQUIPMENT_GROWTH_BACKUP_KEY}:runtime.employment?.hasEndurance()?{mainKey:ENDURANCE_MAIN_KEY,backupKey:ENDURANCE_BACKUP_KEY}:runtime.manualWork?.scheduler?{mainKey:SCHEDULED_WORK_MAIN_KEY,backupKey:SCHEDULED_WORK_BACKUP_KEY}:runtime.employeeRoster?.isSoloRoster()?{mainKey:SOLO_START_MAIN_KEY,backupKey:SOLO_START_BACKUP_KEY}:runtime.manualWork?{mainKey:MANUAL_WORK_MAIN_KEY,backupKey:MANUAL_WORK_BACKUP_KEY}:{}) });
+      this.saveSlotStore = new SaveSlotStore(new CocosSaveStorage(), runtime.config, { weatherRulesRaw: this.weatherRulesRaw,...(isFlexibleBackroom(runtime.storeLayout.getDefinition())?{mainKey:FLEXIBLE_BACKROOM_MAIN_KEY,backupKey:FLEXIBLE_BACKROOM_BACKUP_KEY}:runtime.config.getProcurementMode()?{mainKey:PROCUREMENT_MAIN_KEY,backupKey:PROCUREMENT_BACKUP_KEY}:runtime.config.getDailyOperationsMode()?{mainKey:DAILY_OPERATIONS_MAIN_KEY,backupKey:DAILY_OPERATIONS_BACKUP_KEY}:isControlledBackroomRest(runtime.storeLayout.getDefinition())?{mainKey:BACKROOM_REST_MAIN_KEY,backupKey:BACKROOM_REST_BACKUP_KEY}:isControlledBackroom(runtime.storeLayout.getDefinition())?{mainKey:BACKROOM_MAIN_KEY,backupKey:BACKROOM_BACKUP_KEY}:runtime.checkoutDevices?{mainKey:EQUIPMENT_GROWTH_MAIN_KEY,backupKey:EQUIPMENT_GROWTH_BACKUP_KEY}:runtime.employment?.hasEndurance()?{mainKey:ENDURANCE_MAIN_KEY,backupKey:ENDURANCE_BACKUP_KEY}:runtime.manualWork?.scheduler?{mainKey:SCHEDULED_WORK_MAIN_KEY,backupKey:SCHEDULED_WORK_BACKUP_KEY}:runtime.employeeRoster?.isSoloRoster()?{mainKey:SOLO_START_MAIN_KEY,backupKey:SOLO_START_BACKUP_KEY}:runtime.manualWork?{mainKey:MANUAL_WORK_MAIN_KEY,backupKey:MANUAL_WORK_BACKUP_KEY}:{}) });
       if (GameBootstrap.skipStartMenuOnNextScene) {
         GameBootstrap.skipStartMenuOnNextScene = false;
         this.initializeScene(runtime);
@@ -1433,7 +1443,7 @@ export class GameBootstrap extends Component {
           soloStart:roster.isSoloRoster(),
           scheduled:!!runtime.manualWork?.scheduler,
           endurance:runtime.employment?.hasEndurance()??false,
-          restFacilityMode:isControlledBackroomRest(runtime.storeLayout.getDefinition()),
+          restFacilityMode:isControlledBackroomRest(runtime.storeLayout.getDefinition())||isFlexibleBackroom(runtime.storeLayout.getDefinition()),
           visualCards:!!runtime.config.getDailyOperationsMode(),
           extraStaffAction:runtime.procurement?id=>({label:runtime.procurement!.activeFor(id)?"采购订单":"委派采购",enabled:true,invoke:()=>{this.closeManagementPanel(true);this.openEmployeeProcurementPanel(id);}}):undefined,
           getEndurance:id=>roster.getEndurance(id),
@@ -1550,7 +1560,12 @@ export class GameBootstrap extends Component {
     });
     if(daily){
       modal.addLabel("DailyManagementHint","营业、打烊和睡觉由独立按钮操作",18,0,-30,560,34,shopColor("cream"),Label.HorizontalAlign.CENTER);
-      if(runtime.procurement){
+      if(isFlexibleBackroom(runtime.storeLayout.getDefinition())){
+        modal.addButton({text:"装修",x:-210,y:-91,width:128,height:44,onClick:()=>{this.closeShopOperationMenu();this.handleShopExteriorRequest();}});
+        modal.addButton({text:"后仓布局",x:-70,y:-91,width:128,height:44,onClick:()=>this.openFlexibleBackroomPanel()});
+        modal.addButton({text:"委派采购",x:70,y:-91,width:128,height:44,onClick:()=>{this.closeShopOperationMenu();this.openEmployeeProcurementPanel();}});
+        modal.addButton({text:"返回现场",x:210,y:-91,width:128,height:44,onClick:()=>this.closeShopOperationMenu()});
+      }else if(runtime.procurement){
         modal.addButton({text:"装修",x:-190,y:-91,width:170,height:44,onClick:()=>{this.closeShopOperationMenu();this.handleShopExteriorRequest();}});
         modal.addButton({text:"委派采购",x:0,y:-91,width:170,height:44,onClick:()=>{this.closeShopOperationMenu();this.openEmployeeProcurementPanel();}});
         modal.addButton({text:"返回现场",x:190,y:-91,width:170,height:44,onClick:()=>this.closeShopOperationMenu()});
@@ -1615,6 +1630,93 @@ export class GameBootstrap extends Component {
       catch(err){this.renderDailySleep(err instanceof Error?err.message:"睡眠条件变化，请刷新");}
     }});
     m.addLabel("SleepAccounting","按实际时间结算工资、房租、天气和事件。",14,0,-153,w-28,22,shopColor("mutedText"),center);
+    for(const name of ["ModalTitle","Button_关闭"]){const n=m.panel.getChildByName(name);if(n)n.setSiblingIndex(m.panel.children.length-1);}
+  }
+  private backroomDraft:FlexibleBackroomPlan|null=null;
+  private backroomSelection="";
+  private openFlexibleBackroomPanel():void{
+    const r=this.runtime;if(!r||!isFlexibleBackroom(r.storeLayout.getDefinition())||r.navigation.getCurrentRegion().id!=="scene_shop"||this.isManagementPanelOpen())return;
+    this.closeShopOperationMenu();this.hideCustomerIntent();this.clearInput();this.fractionalMilliseconds=0;
+    this.backroomDraft=r.storeLayout.getFlexibleBackroomPlan();this.backroomSelection="";
+    this.restChairPanel=new ModalController(this.node,this.getViewportSize(),"后仓布局",()=>this.closeManagementPanel(true),undefined,{width:840,height:600});
+    this.renderFlexibleBackroom();this.refreshHud();
+  }
+  private renderFlexibleBackroom(message=""):void{
+    const r=this.runtime,m=this.restChairPanel,d=this.backroomDraft;if(!r||!m||!d)return;
+    const def=r.storeLayout.getDefinition(),snap=r.storeLayout.getSnapshot(),grid=createStorePlacementGridSpace(def,snap.unlockedRegions);
+    const q=r.getFlexibleBackroomQuote(d);if(!q)return;
+    m.clearBody(); const center=Label.HorizontalAlign.CENTER,w=m.width,h=m.height;
+    const cell=Math.min(48,(w*.52-35)/8,(h-178)/grid.rows),left=-w*.23,top=h/2-72;
+    const front=shopColor("woodButton"),rear=shopColor("mintAction",150),fixture=shopColor("inkPanel"),gold=shopColor("goldText");
+    const set=(p:FlexibleBackroomPlan)=>{this.backroomDraft=p;this.renderFlexibleBackroom();};
+    const select=(id:string)=>{this.backroomSelection=this.backroomSelection===id?"":id;this.renderFlexibleBackroom();};
+    const rackCells=new Map<string,{id:string;text:string;rest:boolean}>(),frontCells=new Set<string>();
+    for(const i of snap.instances.filter(i=>i.area==="interior")){
+      const c=findStoreModuleCatalogEntry(def,i.catalogId);if(c)for(const p of gridCellsCoveredByRect(grid,getStoreModuleRect(c,i,def)))frontCells.add(p.gridX+":"+p.gridY);
+    }
+    for(const f of def.fixedRegions.filter(x=>x.kind==="checkout"))for(const p of gridCellsCoveredByRect(grid,f.rect))frontCells.add(p.gridX+":"+p.gridY);
+    for(const f of [...d.racks,...d.rest]){
+      const rest=f.kind.startsWith("rest_"),cat=BACKROOM_REST_CATALOG.find(c=>c.kind===f.kind),cols=cat?.cols??(f.kind==="wide80"?2:1),rows=cat?.rows??1,turned=f.rotation===90||f.rotation===270;
+      for(let x=0;x<(turned?rows:cols);x++)for(let y=0;y<(turned?cols:rows);y++)rackCells.set((f.col+x)+":"+(f.row+y),{id:f.id,text:x||y?"":rest?"椅":f.kind==="wide80"?"80":"40",rest});
+    }
+    const chosen=[...d.racks,...d.rest].find(f=>f.id===this.backroomSelection);
+    const place=(col:number,row:number)=>{
+      if(this.backroomSelection==="door"){set({...d,zoning:{...d.zoning,doorCol:col}});return;}
+      const hit=rackCells.get(col+":"+row);
+      if(chosen&&row>=d.zoning.boundaryRow&&(!hit||hit.id===chosen.id)){
+        set({...d,racks:d.racks.map(f=>f.id===chosen.id?{...f,col,row}:f),rest:d.rest.map(f=>f.id===chosen.id?{...f,col,row}:f)});return;
+      }
+      if(this.backroomSelection.startsWith("add:")&&row>=d.zoning.boundaryRow&&!hit){
+        const kind=this.backroomSelection.slice(4),n=d.nextSerial;
+        if(kind==="small40"||kind==="wide80"){const f={id:"warehouse_paid_"+n,kind:kind as BackroomRackKind,col,row,rotation:0 as const};this.backroomSelection=f.id;set({...d,racks:[...d.racks,f],nextSerial:n+1});}
+        else if(BACKROOM_REST_CATALOG.some(c=>c.kind===kind)){const f={id:"rest_paid_"+n,kind:kind as BackroomRestKind,col,row,rotation:0 as const};this.backroomSelection=f.id;set({...d,rest:[...d.rest,f],nextSerial:n+1});}return;
+      }
+      if(hit)select(hit.id);
+    };
+    const yAt=(row:number)=>top-(grid.rows-1-row+.5)*cell;
+    for(let row=0;row<grid.rows;row++)for(let col=0;col<grid.cols;col++){
+      const key=col+":"+row,hit=rackCells.get(key),occupied=frontCells.has(key),x=left+(col-3.5)*cell,y=yAt(row);
+      const keep=col===d.zoning.doorCol&&(row===d.zoning.boundaryRow||row===d.zoning.boundaryRow-1);
+      const selected=hit&&hit.id===this.backroomSelection;
+      const invalid=(occupied&&row>=d.zoning.boundaryRow)||(hit&&(keep||row<d.zoning.boundaryRow||occupied));
+      const box=addShopBox(m.bodyRoot,"RearCell_"+col+"_"+row,{x,y,width:cell-3,height:cell-3},{fill:invalid?shopColor("coralStatus"):hit||occupied?fixture:keep?shopColor("cream",175):row>=d.zoning.boundaryRow?rear:front,stroke:selected?gold:shopColor("rowStroke"),strokeWidth:selected?3:1,radius:3});
+      if(hit||occupied){
+        const icon=new Node("FixtureIcon");icon.parent=box;icon.layer=box.layer;const g=icon.addComponent(Graphics),size=cell*.44;
+        g.strokeColor=shopColor("cream",180);g.lineWidth=2;
+        if(hit?.rest){g.roundRect(-size/2,-size/4,size,size*.6,2);g.stroke();g.moveTo(-size/2,-size/4);g.lineTo(-size/2,-size/2);g.moveTo(size/2,-size/4);g.lineTo(size/2,-size/2);g.moveTo(-size/2,size*.35);g.lineTo(-size/2,size/2);g.lineTo(size/2,size/2);g.lineTo(size/2,size*.35);g.stroke();}
+        else {g.rect(-size/2,-size/2,size,size);g.stroke();g.moveTo(-size/2,0);g.lineTo(size/2,0);g.stroke();}
+        if(hit&&!hit.rest&&hit.text){icon.setPosition(0,5,0);m.addLabel("CellCapacity",hit.text,Math.min(14,cell*.36),x,y-cell*.28,cell-3,cell*.38,shopColor("warmWhite"),center);}
+      }else if(keep)m.addLabel("CellIcon","↕",Math.min(17,cell*.46),x,y,cell-3,cell-3,fixture,center);
+      box.on(Node.EventType.TOUCH_END,(event:EventTouch)=>{event.propagationStopped=true;place(col,row);});
+      if(row===d.zoning.boundaryRow&&col!==d.zoning.doorCol)addShopBox(m.bodyRoot,"Partition",{x,y:y-cell/2,width:cell,height:5},{fill:shopColor("warmWhite"),radius:1});
+    }
+    const low=top-grid.rows*cell;
+    const legend=[{text:"营业区",fill:front},{text:"后仓",fill:rear},{text:"门口",fill:shopColor("cream",175)},{text:"设施",fill:fixture}];
+    for(let i=0;i<legend.length;i++){const legendEntry=legend[i]!,x=left+(i-1.5)*cell*1.75;addShopBox(m.bodyRoot,"ZoneSwatch",{x:x-cell*.56,y:low-17,width:13,height:13},{fill:legendEntry.fill,stroke:shopColor("cream",140),radius:2});m.addLabel("ZoneLegend",legendEntry.text,15,x+6,low-17,cell*1.3,25,shopColor("cream"),center);}
+
+    const sx=w*.26,sw=w*.43,button=(text:string,y:number,onClick:()=>void,enabled=true)=>addShopButton(m.bodyRoot,{name:"RearAction_"+text,box:{x:sx,y,width:sw,height:35},text,disabled:!enabled,tone:enabled?"wood":"ghost",onClick});
+    m.addLabel("RearRatio",d.zoning.boundaryRow+" 行营业区 / "+(grid.rows-d.zoning.boundaryRow)+" 行后仓",17,sx,top-8,sw,25,shopColor("warmWhite"),center);
+    const half=(sw-8)/2;
+    addShopButton(m.bodyRoot,{name:"RearLess",box:{x:sx-half/2-3,y:top-40,width:half,height:35},text:"后仓 −",disabled:d.zoning.boundaryRow>=grid.rows-2,onClick:()=>set({...d,zoning:{...d.zoning,boundaryRow:d.zoning.boundaryRow+1}})});
+    addShopButton(m.bodyRoot,{name:"RearMore",box:{x:sx+half/2+3,y:top-40,width:half,height:35},text:"后仓 +",disabled:d.zoning.boundaryRow<=4,onClick:()=>set({...d,zoning:{...d.zoning,boundaryRow:d.zoning.boundaryRow-1}})});
+    button(this.backroomSelection==="door"?"点击格子选择门列":"移动仓门",top-80,()=>select("door"));
+    button("＋ 小货架 40 · "+formatYuan(rackPrice("small40")),top-120,()=>select("add:small40"));
+    button("＋ 大货架 80 · "+formatYuan(rackPrice("wide80")),top-160,()=>select("add:wide80"));
+    button("＋ 休息椅 · "+formatYuan(facilityPrice("rest_chair")),top-200,()=>select("add:rest_chair"));
+    if(chosen){
+      addShopButton(m.bodyRoot,{name:"RotateRack",box:{x:sx-half/2-3,y:top-240,width:half,height:35},text:"↻ 旋转",onClick:()=>{const rotation=((chosen.rotation+90)%360) as 0|90|180|270;set({...d,racks:d.racks.map(f=>f.id===chosen.id?{...f,rotation}:f),rest:d.rest.map(f=>f.id===chosen.id?{...f,rotation}:f)});}});
+      addShopButton(m.bodyRoot,{name:"RemoveRack",box:{x:sx+half/2+3,y:top-240,width:half,height:35},text:"移除",disabled:chosen.kind==="base40",onClick:()=>{this.backroomSelection="";set({...d,racks:d.racks.filter(f=>f.id!==chosen.id),rest:d.rest.filter(f=>f.id!==chosen.id)});}});
+    }
+    const caption=chosen?"点空格移动设施":this.backroomSelection.startsWith("add:")?"点击后仓空格放置":this.backroomSelection==="door"?"点任一列移动门":"点设施选择 / 移动";
+    m.addLabel("RearHint",caption,14,sx,top-269,sw,25,shopColor("goldText"),center);
+    const cap=q.capacityAfter??d.racks.reduce((n,f)=>n+(f.kind==="wide80"?80:40),0),barY=top-315,barW=sw-14;
+    m.addLabel("RearCapacity","仓库库存 "+q.quantity+" / "+cap+" 件",16,sx,barY+18,sw,24,shopColor("cream"),center);
+    addShopBox(m.bodyRoot,"CapacityTrack",{x:sx,y:barY,width:barW,height:12},{fill:shopColor("inkPanel"),radius:3});
+    if(q.quantity>0){const fill=Math.min(1,q.quantity/Math.max(1,cap))*barW;addShopBox(m.bodyRoot,"CapacityFill",{x:sx-barW/2+fill/2,y:barY,width:fill,height:12},{fill:shopColor("mintStroke"),radius:3});}
+    const bottom=-h/2+28;
+    m.addLabel("RearStatus",message||(!q.eligible?q.reasons[0]??"布局非法":"✓ 通道有效 · 费用 "+formatYuan(q.costCents)),16,0,bottom+51,w-22,30,shopColor(q.eligible?"mintStroke":"coralStatus"),center,true);
+    m.addButton({text:"重置草稿",x:-w*.25,y:bottom,width:w*.37,height:40,onClick:()=>{this.backroomSelection="";set(r.storeLayout.getFlexibleBackroomPlan()!);}});
+    addShopButton(m.bodyRoot,{name:"ConfirmFlexibleBackroom",box:{x:w*.25,y:bottom,width:w*.37,height:40},text:"确认 · "+formatYuan(q.costCents),tone:"primary",disabled:!q.eligible,onClick:()=>{try{r.commitFlexibleBackroom(d);this.backroomDraft=r.storeLayout.getFlexibleBackroomPlan();this.backroomSelection="";this.syncTownPresentation();this.syncManagementWorld(r);this.autoSaveIfSafe(true);this.renderFlexibleBackroom("✓ 已保存布局");}catch(e){this.renderFlexibleBackroom(e instanceof Error?e.message:"布局未保存");}}});
     for(const name of ["ModalTitle","Button_关闭"]){const n=m.panel.getChildByName(name);if(n)n.setSiblingIndex(m.panel.children.length-1);}
   }
   private openRestChairPanel():void{
@@ -2545,7 +2647,7 @@ export class GameBootstrap extends Component {
     this.saveMenuConfirmNew = false;
     this.startMenuError = null;
     try {
-      const fresh = GameRuntime.createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode(),this.soloStartMode(),this.scheduledWorkMode(),this.enduranceMode(),this.equipmentGrowthMode(),this.backroomLayoutMode(),this.backroomRestMode(),this.dailyOperationsMode(),this.procurementMode());
+      const fresh = GameRuntime.createNewFromConfig(base.config, this.eventPackRaw, this.weatherRulesRaw, this.weatherBusinessRulesRaw, "coarse80-v1", "physical-v1","crowd-v1","management-v1","prepared-food-v1",this.manualWorkMode(),this.soloStartMode(),this.scheduledWorkMode(),this.enduranceMode(),this.equipmentGrowthMode(),this.backroomLayoutMode(),this.backroomRestMode(),this.dailyOperationsMode(),this.procurementMode(),this.flexibleBackroomMode());
       this.hideSaveMenuModal();
       this.saveMenuKind = "in-game";
       this.lastAutoSaveMinute = -1;
