@@ -1,3 +1,5 @@
+> **TASK-049 · 待试玩** [一架开店和场景派工](tasks/TASK-049.md) · 独立新档，保留原版。
+
 > **2026-12-28 TASK-020 · NEEDS_REVIEW** [斜上步态重绘与新旧实录](tasks/TASK-020.md)，保留 160 px/s 和 16 fps。
 
 > **2026-12-28 TASK-019 · NEEDS_REVIEW** [试玩反馈复核](tasks/TASK-019.md) · 动作表现、柜体交互、采购与经营反馈。

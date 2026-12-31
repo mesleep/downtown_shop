@@ -1,3 +1,4 @@
+import { FIRST_SALE, withFirstSaleConfig } from "../domain/config/FlexibleBackroomConfig";
 import {withFlexibleBackroomConfig} from "../domain/config/FlexibleBackroomConfig";
 import {FLEXIBLE_BACKROOM_MODE,isFlexibleBackroom,readFlexibleBackroomPlan,flexibleFixtureFees,type FlexibleBackroomPlan} from "../domain/layout/FlexibleBackroomProfile";
 import type {BackroomRestValidated} from "../domain/layout/BackroomRestFacilityPrototype";
@@ -428,6 +429,7 @@ export class GameRuntime {
     if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&(raw.schemaVersion===19||(raw.schemaVersion===20||raw.schemaVersion===21)))config=withDailyOperationsConfig(config);
     if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&(raw.schemaVersion===20||raw.schemaVersion===21))config=withProcurementConfig(config);
     if(raw&&typeof raw==="object"&&"schemaVersion" in raw&&raw.schemaVersion===21)config=withFlexibleBackroomConfig(config);
+    if(raw && typeof raw==="object" && "contentVersion" in raw && typeof raw.contentVersion==="string" && raw.contentVersion.endsWith(FIRST_SALE))config=withFirstSaleConfig(config);
     const collectedLayoutDiagnostics: StoreLayoutDiagnostic[] = [];
     const snapshot = validateGameSaveSnapshot(raw, config, weatherRulesRaw, {
       onLayoutDiagnostic: (diagnostic) => collectedLayoutDiagnostics.push(diagnostic),

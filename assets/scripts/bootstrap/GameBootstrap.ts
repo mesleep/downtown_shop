@@ -1,3 +1,5 @@
+import {quickJobs} from "../presentation/employee/QuickJobsView";
+import { FIRST_SALE, withFirstSaleConfig } from "../domain/config/FlexibleBackroomConfig";
 import {FLEXIBLE_BACKROOM_MODE,FLEXIBLE_BACKROOM_MAIN_KEY,FLEXIBLE_BACKROOM_BACKUP_KEY,isFlexibleBackroom,rackPrice,facilityPrice,type FlexibleBackroomPlan} from "../domain/layout/FlexibleBackroomProfile";
 import {BACKROOM_REST_CATALOG,type BackroomRestKind} from "../domain/layout/BackroomRestFacilityPrototype";
 import {createStorePlacementGridSpace,gridCellsCoveredByRect} from "../domain/layout/GridSpace";
@@ -228,7 +230,7 @@ export class GameBootstrap extends Component {
   private manualTargetCache:{jobId:string;name:string;rect:{x:number;y:number;width:number;height:number};interactionPoint:{x:number;y:number}|null}|null=null;
   private flexibleBackroomMode():typeof FLEXIBLE_BACKROOM_MODE|undefined{
     if(typeof location==="undefined")return undefined;
-    return /\/town-shop-04[78]\//.test(location.pathname)||/(?:^|[?&])flexibleBackroom=1(?:&|$)/.test(location.search)?FLEXIBLE_BACKROOM_MODE:undefined;
+    return /\/town-shop-04[789]\//.test(location.pathname)||/(?:^|[?&])flexibleBackroom=1(?:&|$)/.test(location.search)?FLEXIBLE_BACKROOM_MODE:undefined;
   }
   private procurementMode():"employee-procurement-v1"|undefined{
     if(typeof location==="undefined")return undefined;
@@ -998,7 +1000,7 @@ export class GameBootstrap extends Component {
 
     const shopRegionId = runtime.config.getCustomerRoute(runtime.economy.shopId).regionId;
     const inConsultShop = runtime.navigation.getCurrentRegion().id === shopRegionId;
-    const employee=this.getControlEmployee(runtime), employeeVisible=inConsultShop&&!this.isManagementPanelOpen();
+    const employee=this.getControlEmployee(runtime), employeeVisible=!runtime.config.getContentVersion().endsWith(FIRST_SALE)&&inConsultShop&&!this.isManagementPanelOpen();
     if(employee&&runtime.manualWork?.scheduler){
       const roleText={cashier:"收银",restock:"补货",consultation:"咨询",idle:"待命",cook:"制作"} as const;
       const policy=runtime.employeeRoster?.getPolicy(employee.definition.id),actual=employee.getPresentationState();
@@ -1424,7 +1426,7 @@ export class GameBootstrap extends Component {
   }
 
   private isManagementPanelOpen():boolean {
-    return this.employeeManagementView!==null||this.storeEnvironmentPanel!==null||this.preparedFoodPanel!==null||this.restChairPanel!==null||this.dailySleepPanel!==null||this.employeeProcurementPanel!==null;
+    return this.jobCard!==null||this.employeeManagementView!==null||this.storeEnvironmentPanel!==null||this.preparedFoodPanel!==null||this.restChairPanel!==null||this.dailySleepPanel!==null||this.employeeProcurementPanel!==null;
   }
 
   private openManagementPanel(kind:"employees"|"environment"|"food",openPolicy=false):void {
@@ -1442,6 +1444,7 @@ export class GameBootstrap extends Component {
     try {
       if(kind==="employees"&&roster!==undefined&&employment!==undefined){
         this.employeeManagementView=new EmployeeManagementView(this.node,this.getViewportSize(),employment,{
+          quickJobs:runtime.config.getContentVersion().endsWith(FIRST_SALE),
           soloStart:roster.isSoloRoster(),
           scheduled:!!runtime.manualWork?.scheduler,
           endurance:runtime.employment?.hasEndurance()??false,
@@ -1514,6 +1517,7 @@ export class GameBootstrap extends Component {
 
   private closeManagementPanel(refresh:boolean):void{
     const wasOpen=this.isManagementPanelOpen()||this.managementPauseToken!==null;
+    this.jobCard?.destroy();this.jobCard=null;
     this.employeeManagementView?.destroy();this.employeeManagementView=null;
     this.storeEnvironmentPanel?.destroy();this.storeEnvironmentPanel=null;
     this.preparedFoodPanel?.destroy();this.preparedFoodPanel=null;
@@ -2278,6 +2282,36 @@ export class GameBootstrap extends Component {
     view.show(model, placement, viewport);
   }
 
+  private jobCard:Node|null=null;
+  private tryStaffTap(r:GameRuntime,x:number,y:number):boolean{
+    const roster=r.employeeRoster;
+    if(!roster||!r.config.getContentVersion().endsWith(FIRST_SALE)||r.session.isPaused()||this.shopOperationModal)return false;
+    const v=this.getViewportSize();
+    for(const worker of r.getEmployeeAutomations()){
+      const id=worker.definition.id,actor=this.worldRoot?.getChildByName("Employee_"+id);
+      if(!actor?.activeInHierarchy)continue;
+      const foot=actor.worldPosition;
+      if(Math.abs(foot.x-x)>40||y<foot.y-9||y>foot.y+100)continue;
+      const p=worker.getPresentationState(),away=!!r.procurement?.activeFor(id),rest=!!p.endurance&&p.endurance.phase!=="available";
+      const status=away?"外出采购":rest?"休息中":!p.onDuty?"未上班":p.work?.statusLabel??"等待任务";
+      this.hideCustomerIntent();this.clearInput();this.cameraHeldKeys.clear();
+      this.managementPauseToken=r.session.acquirePause("store-management-panel");
+      const close=()=>this.closeManagementPanel(true);
+      this.jobCard=quickJobs(this.node,v,foot.x-v.width/2,foot.y-v.height/2,worker.definition.displayName,status,
+        roster.getPolicy(id)?.orderedRoles??[],away||rest||!p.onDuty,roles=>{
+          if(!roster.setPolicy(id,roles))return false;
+          close();
+          const empty=r.economy.getTotalInventoryQuantity()===r.economy.getTotalShelfQuantity();
+          this.debugView?.showMessage(roles[0]==="idle"?"已安排待命":
+            roles[0]==="restock"&&empty?"已安排补货 · 仓库暂无备货":
+            roles[0]==="cashier"&&!r.customerSimulation.getOperatingStatistics().waiting?"已安排收银 · 等待顾客":"岗位已更新 · 交接后按需接单");
+          return true;
+        },close,()=>{close();this.openEmployeeProcurementPanel(id);});
+      return true;
+    }
+    return false;
+  }
+
   private handleWorldPointerEnd(event: EventTouch): void {
     if(this.isManagementPanelOpen()||this.managementInputGuard)return;
     const location = event.getUILocation();
@@ -2295,6 +2329,7 @@ export class GameBootstrap extends Component {
     if (runtime === null || view === null) return;
     if (this.eventStudioFallbackView !== null) return;
     if (this.saveMenuView?.isOpen() === true || this.shopUi?.isOpen() === true) return;
+    if(this.tryStaffTap(runtime,location.x,location.y))return;
     // TASK-012B：真实门点击优先于世界其它交互；门不在店内时也能用鼠标/触摸直接进入。
     if (this.handleDoorPointer(runtime, location)) return;
     // TASK-012B：室内批发柜台直接点击/触摸打开采购 UI（与走到柜台按 E 同一 action）。
@@ -2644,8 +2679,10 @@ export class GameBootstrap extends Component {
   }
 
   private startNewGame(): void {
-    const base = GameRuntime.peek();
-    if (base === null) return;
+    const source = GameRuntime.peek();
+    if (source === null) return;
+    const base = typeof location!=="undefined" && location.pathname.includes("/town-shop-049/")
+      ? {config:withFirstSaleConfig(source.config)} : source;
     this.emitAudioEvent("ui.confirm");
     this.saveMenuConfirmNew = false;
     this.startMenuError = null;
@@ -2677,6 +2714,8 @@ export class GameBootstrap extends Component {
       }
       // 新游戏的第一份存档由 initializeScene 末尾的安全自动保存落盘；已有存档前已明确确认覆盖并保留备份。
       this.initializeScene(fresh);
+      if(fresh.config.getContentVersion().endsWith(FIRST_SALE))
+        this.debugView?.showMessage("点店员采购 → 选补货和收银 → 开门营业");
     } catch (error: unknown) {
       this.emitAudioEvent("ui.blocked");
       this.startMenuError = `开始新游戏失败：${error instanceof Error ? error.message : String(error)}`;
@@ -2839,6 +2878,10 @@ export class GameBootstrap extends Component {
     if (!paused) {
       const completion = this.checkoutPresentationTracker?.observe(view, runtime.checkoutService.getLastResult()) ?? null;
       if (completion !== null) this.checkoutCashFeedbackView?.play(completion.revenueCents);
+      if(completion!==null&&runtime.config.getContentVersion().endsWith(FIRST_SALE)){
+        const day=runtime.economy.getDailySummary(runtime.session.getTime().dayIndex);
+        this.debugView?.showMessage("入账 +¥"+(completion.revenueCents/100).toFixed(2)+" · 库存 "+runtime.economy.getTotalInventoryQuantity()+" 件 · 今日毛利 ¥"+(day.grossProfitCents/100).toFixed(2));
+      }
       // TASK-014C：每笔收银完成只触发一次金币/收款音（由同一 completion 追踪保证）；不改变原收款表现条件。
       if (completion !== null) this.emitSpecialAudio("checkout.complete");
     }

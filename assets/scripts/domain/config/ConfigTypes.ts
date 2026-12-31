@@ -53,6 +53,7 @@ export interface CustomerSpawnRulesConfig {
   readonly shopId: string;
   readonly checkIntervalMinutes: number;
   readonly spawnProbabilityBps: number;
+  readonly openingTraffic?: { readonly firstCheckBps:number; readonly dailyStepBps:number; readonly ceilingBps:number };
   readonly maxActiveCustomers: number;
   readonly visitStartMinuteOfDay: number;
   readonly visitEndMinuteOfDay: number;

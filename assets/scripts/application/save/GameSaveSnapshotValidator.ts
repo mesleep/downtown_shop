@@ -1,3 +1,4 @@
+import { FIRST_SALE, withFirstSaleConfig } from "../../domain/config/FlexibleBackroomConfig";
 import {withFlexibleBackroomConfig} from "../../domain/config/FlexibleBackroomConfig";
 import {isFlexibleBackroom,readFlexibleBackroomPlan,resolveFlexibleBackroom} from "../../domain/layout/FlexibleBackroomProfile";
 import {withProcurementConfig} from "../../domain/config/ProcurementConfig";
@@ -658,6 +659,7 @@ export function validateGameSaveSnapshot(
   if(daily)config=withDailyOperationsConfig(config);
   if(procurement)config=withProcurementConfig(config);
   if(flexible)config=withFlexibleBackroomConfig(config);
+  if(flexible && typeof source.contentVersion==="string" && source.contentVersion.endsWith(FIRST_SALE))config=withFirstSaleConfig(config);
   if(flexible!==isFlexibleBackroom(config.getStoreLayout()))fail("INVALID_SAVE_SECTION","$.flexibleBackroom","Flexible backroom requires v21");
   if(procurement!==!!config.getProcurementMode())fail("INVALID_SAVE_SECTION","$.procurement","Procurement requires v20");
   if(daily!==!!config.getDailyOperationsMode())fail("INVALID_SAVE_SECTION","$.dailyOperations","Daily operations profile requires v19");

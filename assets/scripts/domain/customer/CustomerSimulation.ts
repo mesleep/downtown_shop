@@ -23,6 +23,7 @@ export interface CustomerArchetype {
 export interface CustomerSpawnRules {
   readonly checkIntervalMinutes: number;
   readonly spawnProbabilityBps: number;
+  readonly openingTraffic?: { readonly firstCheckBps:number; readonly dailyStepBps:number; readonly ceilingBps:number };
   readonly maxActiveCustomers: number;
   readonly visitStartMinuteOfDay: number;
   readonly visitEndMinuteOfDay: number;

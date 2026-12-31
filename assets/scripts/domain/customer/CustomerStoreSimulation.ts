@@ -751,7 +751,10 @@ export class CustomerStoreSimulation {
     const minuteOfDay = this.atMinute % 1440;
     if (minuteOfDay < r.visitStartMinuteOfDay || minuteOfDay >= r.visitEndMinuteOfDay || this.active.length >= activeLimit) return;
     const spawnMultiplierBps = Math.max(0, this.policy.spawnProbabilityMultiplierBps?.(this.registry.config.shopId) ?? 10000);
-    const effectiveSpawnProbabilityBps = Math.max(0, Math.min(10000, Math.round(r.spawnProbabilityBps * spawnMultiplierBps / 10000)));
+    const ramp=r.openingTraffic;
+    const baseBps=!ramp ? r.spawnProbabilityBps : this.sequence===0 ? ramp.firstCheckBps
+      : Math.min(ramp.ceilingBps,r.spawnProbabilityBps+Math.floor(this.atMinute/1440)*ramp.dailyStepBps);
+    const effectiveSpawnProbabilityBps = Math.max(0, Math.min(10000, Math.round(baseBps * spawnMultiplierBps / 10000)));
     for (let i = 0; i < r.maxSpawnPerCheck && this.active.length < activeLimit; i += 1) {
       let crowdBrowse:string|null=null;
       if(this.crowd){
