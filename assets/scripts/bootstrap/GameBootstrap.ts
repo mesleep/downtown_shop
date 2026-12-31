@@ -228,7 +228,7 @@ export class GameBootstrap extends Component {
   private manualTargetCache:{jobId:string;name:string;rect:{x:number;y:number;width:number;height:number};interactionPoint:{x:number;y:number}|null}|null=null;
   private flexibleBackroomMode():typeof FLEXIBLE_BACKROOM_MODE|undefined{
     if(typeof location==="undefined")return undefined;
-    return /\/town-shop-047\//.test(location.pathname)||/(?:^|[?&])flexibleBackroom=1(?:&|$)/.test(location.search)?FLEXIBLE_BACKROOM_MODE:undefined;
+    return /\/town-shop-04[78]\//.test(location.pathname)||/(?:^|[?&])flexibleBackroom=1(?:&|$)/.test(location.search)?FLEXIBLE_BACKROOM_MODE:undefined;
   }
   private procurementMode():"employee-procurement-v1"|undefined{
     if(typeof location==="undefined")return undefined;
