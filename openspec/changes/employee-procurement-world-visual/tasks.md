@@ -1,5 +1,5 @@
 - [x] Record baseline, user scope, proposal/spec/design before implementation.
-- [ ] Expose read-only actual motion/carry state and filter region.
-- [ ] Wire one employee visual across scenes with existing movement/carry presentation.
-- [ ] Verify core true trip/stop/cancel/restore, typecheck and full regression.
+- [x] Expose read-only actual motion/carry state and filter region.
+- [x] Wire one employee visual across scenes with existing movement/carry presentation.
+- [x] Verify core true trip/stop/cancel/restore, typecheck and full regression.
 - [ ] Verify actual desktop/touch H5 visuals in coordinated integrated build.

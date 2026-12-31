@@ -4,6 +4,8 @@ import {PRODUCTION_GAME_CONFIG as cfg} from "../../fixtures/config/ProductionCon
 import {currentAbsMinute,EMPTY_UI_SEQUENCES} from "../../fixtures/save/SaveRuntimeFixture";
 import {PROCUREMENT_MAIN_KEY,PROCUREMENT_BACKUP_KEY} from "../../../assets/scripts/application/procurement/EmployeeProcurementService";
 import {DAILY_OPERATIONS_MAIN_KEY,DAILY_OPERATIONS_BACKUP_KEY} from "../../../assets/scripts/domain/shop/ShopOperation";
+import {employeeWorldStateForRegion,EmployeePresentationTrace} from "../../../assets/scripts/presentation/animation/EmployeePresentationTrace";
+import {procurementSegmentClear} from "../../../assets/scripts/application/procurement/ProcurementRoute";
 import {SaveSlotStore} from "../../../assets/scripts/infrastructure/storage/SaveSlotStore";
 const fresh=(mode=true,eventPack?:unknown)=>GameRuntime.createNewFromConfig(cfg,eventPack,undefined,undefined,"coarse80-v1","physical-v1","crowd-v1","management-v1","prepared-food-v1","manual-work-v1","solo-start-v1","scheduled-work-v1","endurance-v1","equipment-growth-v1",undefined,undefined,"daily-operations-v1",mode?"employee-procurement-v1":undefined);
 const save={savedAt:"2026-12-30T09:00:00.000Z",saveId:"v20-procurement-test",uiSequences:EMPTY_UI_SEQUENCES};
@@ -109,4 +111,92 @@ describe("046 delegated single employee actual daily runtime",()=>{
    expect(r.procurement!.getView(o.orderId)).toMatchObject({phase:"failed",reason:"insufficient_funds",actualCostCents:null,transactionId:null});
    expect(r.economy.getWalletBalanceCents()).toBe(1);expect(r.economy.getWarehouseTotalQuantity()).toBe(0);
  });
+ it("048 projects the actual worker only in their live scene; exact walk traces, crate, station and restore without purchases",()=>{
+   let r=fresh(),input=req(r,"visual-trip"),id=r.procurement!.request(input).order!.orderId;
+   const regions=["scene_shop","scene_old_street","scene_market"],shop=regions[0]!;
+   const worker=()=>r.getEmployeeAutomations()[0]!.getPresentationState();
+   expect(worker().procurement?.motion).toBeNull();
+   expect(employeeWorldStateForRegion(worker(),shop,shop)?.work).toEqual(worker().work);
+   expect(employeeWorldStateForRegion(worker(),regions[1]!,shop)).toBeNull();
+   let last:{region:string;position:{x:number;y:number}}|null=null,renderer=new EmployeePresentationTrace();
+   const observed=new Set<string>(),restoredRegions=new Set<string>();
+   for(let i=0;i<200;i++){
+     tick(r);const o=r.procurement!.getView(id)!;
+     if(o.phase==="completed")break;
+     const p=worker().procurement!;
+     if(!p.motion)continue;
+     const m=p.motion;
+     expect(p.position).toEqual(o.journey!.position);
+     expect(p.regionId).toBe(o.journey!.regionId);
+     expect(m.motionRevision).toBe(currentAbsMinute(r));
+     if(o.phase==="market_processing"||o.phase==="receiving"){
+       const total=o.phase==="market_processing"?5:2;
+       expect(m.serviceProgressBps).toBe(Math.round((1-o.journey!.serviceRemaining/total)*10000));
+     }else expect(m.serviceProgressBps).toBeNull();
+     const visible=regions.map(region=>employeeWorldStateForRegion(worker(),region,shop));
+     expect(visible.filter(Boolean)).toHaveLength(1);
+     const render=visible[regions.indexOf(p.regionId)]!;
+     expect(render.work?.position).toEqual(p.position);
+     expect(render.onDuty).toBe(true);
+     expect(render.stationedAtCheckout).toBe(false);
+     expect(m.carrying).toBe(["returning","walking_to_warehouse","receiving"].includes(o.phase)&&o.marketQuoteCents!==null&&!o.cancelRequested&&!o.reason);
+     if(last&&last.region===p.regionId){
+       if(m.walkTrace.length>0){
+         expect(m.walkTrace[0]).toEqual(last.position);
+         expect(m.walkTrace.at(-1)).toEqual(p.position);
+         expect(m.walkTrace.every((pt,j)=>j===0||p.regionId===shop||procurementSegmentClear(r.config.getRegion(p.regionId),m.walkTrace[j-1]!,pt))).toBe(true);
+       }
+       const motion=renderer.sync(render.work!,true,.625,625);
+       expect(motion.x).toBeCloseTo(p.position.x,5);
+       expect(motion.y).toBeCloseTo(p.position.y,5);
+       if(motion.travel>0)observed.add(p.regionId+":"+(m.carrying?"carry":"walk"));
+       if(o.phase==="market_processing"&&!m.walkTrace.length){
+         expect(motion.travel).toBe(0);observed.add("market-standing");
+       }
+     }else{
+       if(last)expect(m.walkTrace).toHaveLength(0); // portal handoff, no cross-region interpolation
+       renderer=new EmployeePresentationTrace();
+       expect(renderer.sync(render.work!,true,0,625)).toMatchObject({...p.position,reset:true,travel:0});
+     }
+     // Save and restore once in each actual region; no visual state is stored by the schema.
+     if(!restoredRegions.has(p.regionId)){
+       const before=r.exportSaveSnapshot(save);
+       r=restore(r);restoredRegions.add(p.regionId);
+       const after=worker().procurement!;
+       expect(after.motion?.walkTrace).toEqual([]);
+       expect(after.position).toEqual(p.position);
+       const v=employeeWorldStateForRegion(worker(),p.regionId,shop)!;
+       renderer=new EmployeePresentationTrace();
+       expect(renderer.sync(v.work!,true,0,625)).toMatchObject({...p.position,travel:0,reset:true});
+       expect(r.exportSaveSnapshot(save)).toEqual(before);
+     }
+     expect(r.economy.getWarehouseTotalQuantity()).toBe(0);
+     expect(r.economy.getLedgerEntries()).toHaveLength(0);
+     last={region:p.regionId,position:p.position};
+   }
+   expect(r.procurement!.getView(id)?.phase).toBe("completed");
+   expect(restoredRegions.size).toBe(3);
+   // This initial idle employee starts beside the door; actual outbound portal is in the first minute. Do not invent an indoor walk.
+   expect(observed).toEqual(new Set(["scene_old_street:walk","scene_market:walk","market-standing","scene_market:carry","scene_old_street:carry","scene_shop:carry"]));
+   expect(r.economy.getLedgerEntries().filter(x=>x.transactionId==="purchase:"+id)).toHaveLength(1);
+   for(const region of regions)expect(!!employeeWorldStateForRegion(worker(),region,shop)).toBe(region===shop);
+ });
+ it("048 cancelled valid market quote turns empty-handed, and no unrelated staff appears outside",()=>{
+   const r=fresh(),input=req(r,"visual-cancel"),o=r.procurement!.request(input).order!;
+   for(let i=0;i<160&&r.procurement!.getView(o.orderId)?.phase!=="returning";i++)tick(r);
+   expect(r.getEmployeeAutomations()[0]!.getPresentationState().procurement?.motion?.carrying).toBe(true);
+   expect(r.procurement!.cancel(o.orderId)).toBe(true);
+   const worker=()=>r.getEmployeeAutomations()[0]!.getPresentationState();
+   for(let i=0;i<160;i++){
+     expect(worker().procurement?.motion?.carrying??false).toBe(false);
+     if(!worker().procurement)break;
+     tick(r);
+   }
+   expect(r.procurement!.getView(o.orderId)?.phase).toBe("cancelled");
+   expect(r.economy.getWarehouseTotalQuantity()).toBe(0);
+   const old=fresh(false).getEmployeeAutomations()[0]!.getPresentationState();
+   expect(employeeWorldStateForRegion(old,"scene_old_street","scene_shop")).toBeNull();
+   expect(employeeWorldStateForRegion(old,"scene_shop","scene_shop")).toBe(old);
+ });
+
 });

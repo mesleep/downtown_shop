@@ -6,7 +6,7 @@ import { PIXEL_ART_CELL_HEIGHT, PIXEL_ART_CELL_WIDTH, type PixelArtLibrary } fro
 import { CharacterAnimationController } from "../animation/CharacterAnimationController";
 import { resolveWalkCycle } from "../animation/WalkCycle";
 import { isShopIsoRoot, projectShopPoint, viewPoint, setIsoActorFoot, SHOP_ISO_ACTOR_SCALE } from "../world/ShopIsoProjection";
-import { EmployeePresentationTrace, type EmployeeWorkPresentation } from "../animation/EmployeePresentationTrace";
+import { EmployeePresentationTrace, type EmployeeWorldPresentation } from "../animation/EmployeePresentationTrace";
 import { EMPLOYEE_APPEARANCE } from "../animation/CharacterAppearance";
 import { PrototypeCharacterView, prototypeAppearanceEnabled } from "../animation/PrototypeCharacterView";
 import { applyWorldDepthOrder } from "../world/WorldDepthOrder";
@@ -27,13 +27,16 @@ export class EmployeeWorldView {
   private readonly crate: Node;
   private restIndicator:Node|null=null;
   private restIndicatorKey="";
+  private procurementIndicator:Node|null=null;
+  private procurementIndicatorKey="";
   private readonly prototype: PrototypeCharacterView | null = null;
   private readonly sprite: Sprite | null = null;
   /** Actual physical-work trace drives the same displacement-based gait as other characters. */
   private readonly animator: CharacterAnimationController | null;
   private poseKey = "";
   private column = 0;
-  private readonly trace = new EmployeePresentationTrace();
+  private trace = new EmployeePresentationTrace();
+  private motionSource = "staff";
   private destroyed = false;
 
   public constructor(parent: Node, private readonly art: PixelArtLibrary | null = null, private readonly minuteMs = 625, private readonly identity?: {readonly id:string;readonly displayName:string}) {
@@ -101,15 +104,19 @@ export class EmployeeWorldView {
 
   /** Read-only visual sync; 0dt preserves the current pose and consumes no path. */
   public sync(
-    display: { readonly task: EmployeeTask; readonly onDuty: boolean; readonly stationedAtCheckout: boolean; readonly work?: EmployeeWorkPresentation; readonly endurance?:EnduranceView },
+    display: EmployeeWorldPresentation,
     deltaSeconds = 0,
   ): void {
     if (this.destroyed) return;
     this.node.active = display.onDuty;
     this.markerNode.active = display.onDuty;
     this.marker.string = `${this.identity?.displayName??"店员"}·${TASK_LABEL[display.task]}${display.stationedAtCheckout ? "·在台" : ""}`;
+    const procurement=display.procurement?.phase!=="pending_dispatch"&&display.procurement?.motion?display.procurement:null;
+    const motionSource=procurement?.orderId??"staff";
+    const sourceChanged=motionSource!==this.motionSource;
+    if(sourceChanged){this.trace=new EmployeePresentationTrace();this.motionSource=motionSource;this.animator?.reset();this.poseKey="";}
     let travel=0, reset=false;
-    const resting=display.endurance?.phase==="resting_here"||display.endurance?.phase==="resting_facility";
+    const resting=!procurement&&(display.endurance?.phase==="resting_here"||display.endurance?.phase==="resting_facility");
     if(display.work !== undefined){
       const step=this.trace.sync(display.work,display.onDuty&&!resting,deltaSeconds,this.minuteMs);
       travel=step.travel; reset=step.reset;
@@ -118,12 +125,13 @@ export class EmployeeWorldView {
       if(isShopIsoRoot(parent)){
         setIsoActorFoot(this.node,step.x,step.y);
         this.markerNode.setPosition(foot.x,foot.y+(this.prototype?.profile.height ?? PIXEL_ART_CELL_HEIGHT)*SHOP_ISO_ACTOR_SCALE+6,0);
-      }else this.markerNode.setPosition(foot.x,foot.y+(this.prototype ? this.prototype.profile.height+8 : EMPLOYEE_MARKER_OFFSET_Y),0);
-      const heading=isShopIsoRoot(parent)?projectShopPoint(step.headingX,step.headingY):{x:step.headingX,y:step.headingY};
-      if(travel>0.0001)this.column=((Math.round((-Math.atan2(heading.y,heading.x)*180/Math.PI-90)/45)%8)+8)%8;
-      this.marker.string=`${this.identity?.displayName??"店员"}·${step.pending||travel>0 ? "行走"+(display.work.targetName?"·"+display.work.targetName:"") : display.work.statusLabel}`;
+      }else this.markerNode.setPosition(foot.x,foot.y+(this.prototype ? this.prototype.profile.height+8 : procurement ? PIXEL_ART_CELL_HEIGHT+6 : EMPLOYEE_MARKER_OFFSET_Y),0);
+      const vector=(travel>0.0001)?{x:step.headingX,y:step.headingY}:procurement?.motion?.heading??{x:0,y:0};
+      const heading=isShopIsoRoot(parent)?projectShopPoint(vector.x,vector.y):vector;
+      if(travel>0.0001||procurement&&Math.hypot(heading.x,heading.y)>0.0001)this.column=((Math.round((-Math.atan2(heading.y,heading.x)*180/Math.PI-90)/45)%8)+8)%8;
+      this.marker.string=`${this.identity?.displayName??"店员"}·${procurement?procurement.statusLabel:step.pending||travel>0 ? "行走"+(display.work.targetName?"·"+display.work.targetName:"") : display.work.statusLabel}`;
     }
-    const carrying = display.onDuty && !resting && (display.work?.phase === "to_shelf" || display.work?.phase === "shelving");
+    const carrying = display.onDuty && !resting && (procurement?procurement.motion!.carrying:display.work?.phase === "to_shelf" || display.work?.phase === "shelving");
     if ((this.sprite !== null || this.prototype !== null) && this.animator !== null && (deltaSeconds>0 || reset || !this.poseKey)) {
       const pose = this.animator.update(this.column, travel>0, deltaSeconds, travel);
       this.prototype?.update({...pose, carrying});
@@ -142,9 +150,36 @@ export class EmployeeWorldView {
       this.crate.setPosition(left?-10:right?10:0,24+bob,0);
       this.crate.setSiblingIndex(back?0:this.node.children.length-1);
     }
-    this.syncEnduranceIndicator(display.endurance,display.onDuty);
+    this.syncEnduranceIndicator(display.endurance,display.onDuty&&!procurement);
+    this.syncProcurementIndicator(procurement);
     // Actual visible foot participates in the same footprint depth order as every actor.
     applyWorldDepthOrder(this.node.parent?.children ?? []);
+  }
+
+  /** Small receipt/arrival graphic with the genuine service progress, never a second timer. */
+  private syncProcurementIndicator(p:EmployeeWorldPresentation["procurement"]|null):void{
+    const progress=p?.motion?.serviceProgressBps;
+    if(progress===undefined||progress===null){if(this.procurementIndicator)this.procurementIndicator.active=false;return;}
+    if(!this.procurementIndicator){
+      const n=new Node("EmployeeProcurementIndicator");n.layer=this.markerNode.layer;n.parent=this.markerNode;
+      n.addComponent(UITransform).setContentSize(35,29);n.setPosition(0,25,0);n.addComponent(Graphics);this.procurementIndicator=n;
+    }
+    const n=this.procurementIndicator;n.active=true;
+    const key=p!.phase+":"+progress;if(key===this.procurementIndicatorKey)return;this.procurementIndicatorKey=key;
+    const g=n.getComponent(Graphics)!;g.clear();const ink=new Color(47,45,40),accent=new Color(235,181,95);
+    g.fillColor=new Color(26,61,68,245);g.strokeColor=accent;g.lineWidth=1.4;g.roundRect(-16,-13,32,26,5);g.fill();g.stroke();
+    g.fillColor=new Color(252,233,191);
+    if(p!.phase==="market_processing"){
+      // Receipt, three short lines (visible even in compact mobile view).
+      g.rect(-6,-4,12,13);g.fill();g.strokeColor=ink;g.lineWidth=1.5;
+      for(const y of [6,2,-2]){g.moveTo(-3,y);g.lineTo(3,y);}g.stroke();
+    }else{
+      // Crate at arrival, distinguish the stationary receiving step from walking with the actual box.
+      g.rect(-7,0,14,9);g.fill();g.strokeColor=ink;g.lineWidth=1;g.moveTo(0,0);g.lineTo(0,9);g.stroke();
+      g.strokeColor=new Color(252,233,191);g.lineWidth=2;g.moveTo(-8,-3);g.lineTo(8,-3);g.stroke();
+    }
+    g.fillColor=new Color(58,77,79);g.roundRect(-12,-10,24,3,1);g.fill();
+    if(progress>0){g.fillColor=accent;g.roundRect(-12,-10,Math.min(1,progress/10000)*24,3,1);g.fill();}
   }
 
   private syncEnduranceIndicator(e:EnduranceView|undefined,onDuty:boolean):void{

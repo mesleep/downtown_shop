@@ -25,7 +25,12 @@ export interface ProcurementJourney{
  readonly abortAt:null|{readonly legIndex:1|2;readonly nextPoint:number;readonly position:WorldPosition};
 }
 export type ProcurementActivity="procurement_walk"|"procurement_carry"|"procurement_process"|"procurement_receive";
-export interface ProcurementPresentation{readonly orderId:string;readonly phase:ProcurementPhase;readonly regionId:string;readonly position:WorldPosition;readonly statusLabel:string;readonly remainingMinutes:number;readonly progressBps:number}
+/** Read-only visual trajectory for the last executed minute. Not stored or replayed. */
+export interface ProcurementMotion {
+ readonly motionRevision:number;readonly walkTrace:readonly WorldPosition[];readonly walkSpeedPxPerMinute:number;
+ readonly heading:WorldPosition;readonly carrying:boolean;readonly serviceProgressBps:number|null;
+}
+export interface ProcurementPresentation{readonly orderId:string;readonly phase:ProcurementPhase;readonly regionId:string;readonly position:WorldPosition;readonly statusLabel:string;readonly remainingMinutes:number;readonly progressBps:number;readonly motion:ProcurementMotion|null}
 export interface ProcurementStep{readonly activity:ProcurementActivity|null;readonly regionId:string;readonly position:WorldPosition;readonly storePosition:WorldPosition;readonly trace:readonly WorldPosition[];readonly finished:boolean}
 export interface ProcurementSnapshot{readonly schemaVersion:1;readonly mode:typeof PROCUREMENT_MODE;readonly minute:number;readonly nextSequence:number;readonly orders:readonly ProcurementOrder[]}
 const terminal=(p:ProcurementPhase)=>["completed","cancelled","failed"].includes(p);
@@ -43,10 +48,18 @@ function normalized(r:ProcurementRequest):ProcurementRequest|null{
 const requestShape=(o:ProcurementOrder):ProcurementRequest=>({requestId:o.requestId,employeeId:o.employeeId,supplierId:o.supplierId,lines:o.lines,budgetCents:o.budgetCents});
 function phaseFor(l:ProcurementLeg):ProcurementPhase{return l.id==="shop_out"?"walking_to_exit":l.id==="street_out"||l.id==="market_out"?"outbound":l.id==="shop_return"?"walking_to_warehouse":"returning";}
 const time=(minute:number)=>({dayIndex:Math.floor(minute/1440),minuteOfDay:minute%1440});
+const routeSpeed=(speedBps:number)=>80*Math.max(4500,Math.min(14500,speedBps))/10000;
+const validReturnCargo=(o:ProcurementOrder)=>o.marketQuoteCents!==null&&!o.cancelRequested&&!o.reason;
+const routeHeading=(l:ProcurementLeg|undefined,j:ProcurementJourney):WorldPosition=>{
+ const next=l?.points[j.nextPoint],previous=l?.points[j.nextPoint-2];
+ // At a station face the last real direction of approach; never invent movement.
+ return next?{x:next.x-j.position.x,y:next.y-j.position.y}:previous?{x:j.position.x-previous.x,y:j.position.y-previous.y}:{x:0,y:0};
+};
 
 export class EmployeeProcurementService{
  private minute:number;private nextSequence=1;private orders:ProcurementOrder[]=[];
  private presentationCache=new Map<string,{minute:number;remainingMinutes:number}>();
+ private lastMotion:{orderId:string;minute:number;regionId:string;trace:readonly WorldPosition[];speed:number}|null=null;
  constructor(private readonly economy:ShopEconomy,private readonly config:GameConfigRegistry,private readonly port:ProcurementPort,startMinute:number){this.minute=startMinute;}
  getOrders():readonly ProcurementOrder[]{return copy(this.orders);}
  getView(orderId:string):ProcurementOrder|null{return copy(this.orders.find(o=>o.orderId===orderId)??null);}
@@ -54,15 +67,20 @@ export class EmployeeProcurementService{
  presentationFor(employeeId:string):ProcurementPresentation|null{
   const o=this.orders.find(o=>o.employeeId===employeeId&&!terminal(o.phase));if(!o)return null;const j=o.journey,w=this.port.worker(employeeId,this.minute);
   const labels:Record<ProcurementPhase,string>={pending_dispatch:"等待岗位交接",walking_to_exit:"前往店门",outbound:"去市场进货",market_processing:"市场办理采购",returning:"采购返程",walking_to_warehouse:"前往仓库",receiving:"验收到货",completed:"采购完成",cancelled:"采购取消",failed:"采购失败"};
-  let remaining=0;
+  let remaining=0,motion:ProcurementMotion|null=null;
   if(!j){const cached=this.presentationCache.get(o.orderId);if(cached?.minute===this.minute)remaining=cached.remainingMinutes;else{remaining=this.quote(o.employeeId,o.supplierId,o.lines,o.budgetCents).estimatedMinutes??0;this.presentationCache.set(o.orderId,{minute:this.minute,remainingMinutes:remaining});}}
-  else{const legs=this.legs(j),l=legs[j.legIndex],speed=80*Math.max(4500,Math.min(14500,w?.speedBps??10000))/10000;
+  else{const legs=this.legs(j),l=legs[j.legIndex],speed=routeSpeed(w?.speedBps??10000);
+   const sample=this.lastMotion?.orderId===o.orderId&&this.lastMotion.minute===this.minute&&this.lastMotion.regionId===j.regionId?this.lastMotion:null;
+   motion={motionRevision:this.minute,walkTrace:copy(sample?.trace??[]),walkSpeedPxPerMinute:sample?.speed??speed,
+    heading:routeHeading(l,j),carrying:["returning","walking_to_warehouse","receiving"].includes(o.phase)&&validReturnCargo(o),
+    serviceProgressBps:o.phase==="market_processing"?Math.round((1-j.serviceRemaining/PROCUREMENT_PROCESS_MINUTES)*10000):
+     o.phase==="receiving"?Math.round((1-j.serviceRemaining/PROCUREMENT_RECEIVE_MINUTES)*10000):null};
    const d=l&&j.nextPoint<l.points.length?dist(j.position,l.points[j.nextPoint]!)+l.points.slice(j.nextPoint+1).reduce((sum,p,i)=>sum+dist(l.points[j.nextPoint+i]!,p),0):0;
    remaining=Math.ceil(d/speed)+legs.slice(j.legIndex+1).reduce((sum,x)=>sum+Math.ceil(procurementLegDistance(x)/speed),0);
    remaining+=o.phase==="market_processing"?j.serviceRemaining:o.phase==="outbound"||o.phase==="walking_to_exit"?PROCUREMENT_PROCESS_MINUTES:0;
    remaining+=o.phase==="receiving"?j.serviceRemaining:PROCUREMENT_RECEIVE_MINUTES;
   }
-  return {orderId:o.orderId,phase:o.phase,regionId:j?.regionId??"scene_shop",position:copy(j?.position??w?.position??{x:480,y:64}),statusLabel:labels[o.phase],remainingMinutes:remaining,progressBps:Math.min(9999,Math.round(o.activeMinutes*10000/Math.max(1,o.activeMinutes+remaining)))};
+  return {orderId:o.orderId,phase:o.phase,regionId:j?.regionId??"scene_shop",position:copy(j?.position??w?.position??{x:480,y:64}),statusLabel:labels[o.phase],remainingMinutes:remaining,motion,progressBps:Math.min(9999,Math.round(o.activeMinutes*10000/Math.max(1,o.activeMinutes+remaining)))};
  }
  pending():ProcurementOrder|null{return copy(this.orders.find(o=>o.phase==="pending_dispatch")??null);}
  private put(o:ProcurementOrder){this.orders=this.orders.map(x=>x.orderId===o.orderId?o:x);if(terminal(o.phase))this.presentationCache.delete(o.orderId);}
@@ -144,8 +162,8 @@ export class EmployeeProcurementService{
       }}
     }else{
       const legs=this.legs(j),l=legs[j.legIndex];if(!l)throw Error("PROCUREMENT_LEG_MISSING");
-      const a=advanceProcurementLeg(this.port.geometry(),l,j.position,j.nextPoint,80*Math.max(4500,Math.min(14500,speedBps))/10000);
-      trace=a.trace;activity=(o.phase==="returning"||o.phase==="walking_to_warehouse")&&o.marketQuoteCents!==null&&!o.cancelRequested&&!o.reason?"procurement_carry":"procurement_walk";
+      const a=advanceProcurementLeg(this.port.geometry(),l,j.position,j.nextPoint,routeSpeed(speedBps));
+      trace=a.trace;activity=(o.phase==="returning"||o.phase==="walking_to_warehouse")&&validReturnCargo(o)?"procurement_carry":"procurement_walk";
       j={...j,position:a.position,nextPoint:a.nextPoint,...(l.regionId==="scene_shop"?{storePosition:a.position}:{})};
       if(a.arrived){
        if(l.id==="market_out"&&!j.abortAt){j={...j,serviceRemaining:PROCUREMENT_PROCESS_MINUTES};o={...o,phase:"market_processing"};}
@@ -157,6 +175,7 @@ export class EmployeeProcurementService{
     }
   }
   o={...o,journey:j,activeMinutes:o.activeMinutes+1,walkMinutes:o.walkMinutes+Number(activity==="procurement_walk"),carryMinutes:o.carryMinutes+Number(activity==="procurement_carry"),processMinutes:o.processMinutes+Number(activity==="procurement_process"),receiveMinutes:o.receiveMinutes+Number(activity==="procurement_receive")};this.put(o);
+  this.lastMotion={orderId,minute,regionId:j.regionId,trace:copy(trace),speed:routeSpeed(speedBps)};
   return {activity,regionId:j.regionId,position:copy(j.position),storePosition:copy(j.storePosition),trace:copy(trace),finished:terminal(o.phase)};
  }
  exportSnapshot():ProcurementSnapshot{return {schemaVersion:1,mode:PROCUREMENT_MODE,minute:this.minute,nextSequence:this.nextSequence,orders:copy(this.orders)};}
@@ -203,6 +222,6 @@ export class EmployeeProcurementService{
    }else if(tx||o.transactionId!==null||o.actualCostCents!==null)return fail();
   }
   if(nonterminal>1||s.nextSequence<=max||this.economy.exportSnapshot().transactions.some(t=>t.transactionId.startsWith("purchase:employee_procurement_")&&!ids.has(t.transactionId.slice(9))))return fail();
-  this.orders=copy(s.orders);this.nextSequence=s.nextSequence;this.presentationCache.clear();
+  this.orders=copy(s.orders);this.nextSequence=s.nextSequence;this.presentationCache.clear();this.lastMotion=null;
  }
 }

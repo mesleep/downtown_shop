@@ -75,6 +75,7 @@ import { CheckoutPresentationTracker } from "../presentation/checkout/CheckoutPr
 import { resolveContinuousCheckoutProgress } from "../presentation/checkout/PresentationClock";
 import { EmployeeControlView } from "../presentation/employee/EmployeeControlView";
 import { EmployeeWorldView } from "../presentation/employee/EmployeeWorldView";
+import { employeeWorldStateForRegion } from "../presentation/animation/EmployeePresentationTrace";
 import { PreparedFoodManagementView } from "../presentation/prepared-food/PreparedFoodManagementView";
 import { EmployeeManagementView } from "../presentation/employee/EmployeeManagementView";
 import { StoreEnvironmentPanel } from "../presentation/environment/StoreEnvironmentPanel";
@@ -661,10 +662,11 @@ export class GameBootstrap extends Component {
         this.employeeWorldView.setCounterRegion(runtime.navigation.getCurrentRegion());
         this.employeeWorldView.sync(runtime.legacyEmployeeAutomation.getPresentationState());
       }
-      this.syncAdditionalEmployeeWorldViews(runtime,0);
       this.customerWorldView = new CustomerWorldView(worldView.root, runtime.customerSimulation, pixelArt,runtime.consultationService,(actorId,requestId)=>this.answerCustomerConsultation(actorId,requestId),{getOrder:id=>runtime.economy.getOrder(id),getFoodVisit:id=>runtime.preparedFood?.getVisit(id)??null});
       this.customerWorldView.sync();
     }
+    // TASK-048: restore the actual trip actor immediately in the loaded region, even when paused.
+    this.syncAdditionalEmployeeWorldViews(runtime,0);
     // TASK-009H：收银进度条与完成追踪只读同一 runtime 的 CheckoutService；baseline=当前已完成笔数，
     // 读档/切场景重进不会重播历史收款反馈。挂在 WorldView.root（地图/角色坐标空间）。
     this.checkoutProgressView?.destroy();
@@ -1893,21 +1895,22 @@ export class GameBootstrap extends Component {
 
   private syncAdditionalEmployeeWorldViews(runtime:GameRuntime,deltaSeconds:number):void {
     const roster=runtime.employeeRoster,root=this.worldRoot;
-    if(roster===undefined||root===null||runtime.navigation.getCurrentRegion().id!==runtime.customerSimulation.getRoute().regionId){
+    if(roster===undefined||root===null){
       this.destroyAdditionalEmployeeWorldViews();return;
     }
     const primaryId=runtime.legacyEmployeeAutomation?.definition.id;
+    const regionId=runtime.navigation.getCurrentRegion().id,shopRegionId=runtime.customerSimulation.getRoute().regionId;
     const seen=new Set<string>();
     for(const worker of roster.getAutomations()){
       const identity=worker.definition;
       if(identity.id===primaryId||runtime.employment?.getContract(identity.id)?.status==="resigned")continue;
-      const presentation=worker.getPresentationState();
-      if(presentation.procurement&&presentation.procurement.regionId!==runtime.navigation.getCurrentRegion().id)continue;
+      const presentation=employeeWorldStateForRegion(worker.getPresentationState(),regionId,shopRegionId);
+      if(presentation===null)continue;
       seen.add(identity.id);
       let world=this.additionalEmployeeWorldViews.get(identity.id);
       if(world===undefined){
         world=new EmployeeWorldView(root,PixelArtLibrary.getCurrent(),runtime.config.getBalance().realMillisecondsPerGameMinute,{id:identity.id,displayName:identity.displayName});
-        world.setCounterRegion(runtime.navigation.getCurrentRegion());
+        if(regionId===shopRegionId)world.setCounterRegion(runtime.navigation.getCurrentRegion());
         this.additionalEmployeeWorldViews.set(identity.id,world);
       }
       world.sync(presentation,deltaSeconds);

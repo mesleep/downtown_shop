@@ -1,3 +1,7 @@
+import type {ProcurementPresentation} from "../../application/procurement/EmployeeProcurementService";
+import type {EnduranceView} from "../../domain/employee/EmployeeEndurance";
+import type {EmployeeTask} from "../../domain/employee/Employee";
+
 /** Read-only authoritative employee work presentation contract; never mutates work or inventory. */
 export interface EmployeeTracePoint { readonly x: number; readonly y: number }
 export interface EmployeeWorkPresentation {
@@ -10,6 +14,21 @@ export interface EmployeeWorkPresentation {
   readonly targetName: string | null;
   readonly statusLabel: string;
 }
+/** Existing staff state plus a read-only journey; no separate NPC, clock or inventory. */
+export interface EmployeeWorldPresentation {
+  readonly task:EmployeeTask;readonly onDuty:boolean;readonly stationedAtCheckout:boolean;
+  readonly work?:EmployeeWorkPresentation;readonly endurance?:EnduranceView;readonly procurement?:ProcurementPresentation;
+}
+/** Pending requests do not displace a worker; only an actual journey makes its actor visible outside. */
+export function employeeWorldStateForRegion(display:EmployeeWorldPresentation,regionId:string,shopRegionId:string):EmployeeWorldPresentation|null{
+  const p=display.procurement;
+  if(!p||p.phase==="pending_dispatch"||p.motion===null)return regionId===shopRegionId?display:null;
+  if(p.regionId!==regionId)return null;
+  const m=p.motion;
+  return {...display,onDuty:true,stationedAtCheckout:false,work:{phase:p.phase,position:p.position,motionRevision:m.motionRevision,
+    walkTrace:m.walkTrace,walkSpeedPxPerMinute:m.walkSpeedPxPerMinute,targetShelfId:null,targetName:null,statusLabel:p.statusLabel}};
+}
+
 const close = (a: EmployeeTracePoint, b: EmployeeTracePoint): boolean =>
   Math.hypot(a.x - b.x, a.y - b.y) < 0.001;
 const finite = (p: EmployeeTracePoint): boolean => Number.isFinite(p.x) && Number.isFinite(p.y);
